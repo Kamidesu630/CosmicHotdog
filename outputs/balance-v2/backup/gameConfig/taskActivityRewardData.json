@@ -1,0 +1,156 @@
+{
+  "1": {
+    "activityType": "daily",
+    "tier": 1,
+    "requiredPoint": 20,
+    "rewardIds": [
+      501,
+      20001,
+      20004
+    ],
+    "rewardCounts": [
+      100,
+      1,
+      2
+    ]
+  },
+  "2": {
+    "activityType": "daily",
+    "tier": 2,
+    "requiredPoint": 40,
+    "rewardIds": [
+      501,
+      20001,
+      20004
+    ],
+    "rewardCounts": [
+      200,
+      1,
+      4
+    ]
+  },
+  "3": {
+    "activityType": "daily",
+    "tier": 3,
+    "requiredPoint": 60,
+    "rewardIds": [
+      501,
+      20001,
+      20004
+    ],
+    "rewardCounts": [
+      300,
+      1,
+      6
+    ]
+  },
+  "4": {
+    "activityType": "daily",
+    "tier": 4,
+    "requiredPoint": 80,
+    "rewardIds": [
+      501,
+      20001,
+      20004
+    ],
+    "rewardCounts": [
+      400,
+      1,
+      8
+    ]
+  },
+  "5": {
+    "activityType": "daily",
+    "tier": 5,
+    "requiredPoint": 100,
+    "rewardIds": [
+      501,
+      20001,
+      20004,
+      20005
+    ],
+    "rewardCounts": [
+      500,
+      1,
+      10,
+      1
+    ]
+  },
+  "6": {
+    "activityType": "weekly",
+    "tier": 1,
+    "requiredPoint": 20,
+    "rewardIds": [
+      501,
+      20001,
+      20004
+    ],
+    "rewardCounts": [
+      300,
+      2,
+      5
+    ]
+  },
+  "7": {
+    "activityType": "weekly",
+    "tier": 2,
+    "requiredPoint": 40,
+    "rewardIds": [
+      501,
+      20001,
+      20004
+    ],
+    "rewardCounts": [
+      600,
+      2,
+      10
+    ]
+  },
+  "8": {
+    "activityType": "weekly",
+    "tier": 3,
+    "requiredPoint": 60,
+    "rewardIds": [
+      501,
+      20001,
+      20004
+    ],
+    "rewardCounts": [
+      900,
+      2,
+      15
+    ]
+  },
+  "9": {
+    "activityType": "weekly",
+    "tier": 4,
+    "requiredPoint": 80,
+    "rewardIds": [
+      501,
+      20001,
+      20004
+    ],
+    "rewardCounts": [
+      1200,
+      2,
+      20
+    ]
+  },
+  "10": {
+    "activityType": "weekly",
+    "tier": 5,
+    "requiredPoint": 100,
+    "rewardIds": [
+      501,
+      20001,
+      20004,
+      20005
+    ],
+    "rewardCounts": [
+      1500,
+      2,
+      25,
+      1
+    ]
+  }
+}

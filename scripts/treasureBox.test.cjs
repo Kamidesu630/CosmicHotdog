@@ -66,7 +66,7 @@ test('奖励数量缺失、长度不一致、零或小数均显式报错', () =>
 });
 
 test('错误奖励配置显式报错，预留编号只能以零权重占位', () => {
-    assert.throws(() => createRewardData({ rewardIds: [3], rewardWeights: [1], rewardNum: [1], equipmentQualityWeights: [] }), /预留奖励/);
+    assert.throws(() => createRewardData({ rewardIds: [5], rewardWeights: [1], rewardNum: [1], equipmentQualityWeights: [] }), /预留奖励/);
     assert.throws(() => createRewardData({ rewardIds: [1], rewardWeights: [0], rewardNum: [1], equipmentQualityWeights: [] }), /权重/);
     assert.throws(() => createRewardData({ rewardIds: [1], rewardWeights: [1, 1], rewardNum: [1], equipmentQualityWeights: [] }), /数量/);
     assert.throws(() => createRewardData({ rewardIds: [2], rewardWeights: [1], rewardNum: [1], equipmentQualityWeights: [1] }), /一到五/);
@@ -77,13 +77,13 @@ test('正式关卡配置均可构建宝箱奖励，引用物品和装备有效',
     /** 运行时配置表 */
     const maps = readConfig('mapData');
     const groups = readConfig('globalDropData');
-    const items = readConfig('dropItemData');
+    const items = { ...readConfig('dropItemData'), ...readConfig('consumableData') };
     const equipment = readConfig('equipmentData');
     for (const map of Object.values(maps)) {
         /** 当前关卡经过完整校验的奖励数据 */
         const data = new TreasureBoxRewardData(map, groups, equipment, id => assert.ok(items[String(id)]));
         assert.equal(data.boxWeights, 5);
-        assert.ok(data.getEquipmentIds().length > 0);
+        assert.equal(data.getEquipmentIds().length > 0, map.dropGroupId !== 1);
     }
 });
 
@@ -396,9 +396,9 @@ test('金币30作为一个带数量的地面掉落生成，拾取结束时结算
     app.notification.emit = () => {};
     app.taskSystem = { recordTaskProgressByAdd(type, key, count) { assert.equal(count, 30); } };
     app.combatData.unitRegistrySystem = { getUnitWorldPositionByNode() {} };
-    app.combatData.battleItemSystem = { applyItemById(id) { assert.equal(id, 501); grants++; } };
+    app.combatData.battleItemSystem = { applyItemRuntime(row, target, multiplier, count) { assert.equal(row.key, 'gold'); grants += count; } };
     registry.pickupDrop({ dropId: 1, itemId: data.itemId, count: data.count, experienceMultiplier: 1, dropItem: { equipmentItemId: 0, isSpecialHealDrop: false, playPickupAnimation(hero, callback) { apply = callback; } } }, {});
-    assert.equal(grants, 0);
+    assert.equal(grants, 30);
     apply();
     assert.equal(grants, 30);
 });

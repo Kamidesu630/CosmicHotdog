@@ -64,7 +64,7 @@
     ],
     "projectileInterval": 0.05,
     "waveInterval": 0.1,
-    "projectileFlyDistance": 1500,
+    "projectileFlyDistance": 700,
     "projectileHitRadius": 20,
     "scatterCountByLevel": [
       0
@@ -103,7 +103,7 @@
     ],
     "projectileInterval": 0.05,
     "waveInterval": 0.1,
-    "projectileFlyDistance": 1500,
+    "projectileFlyDistance": 700,
     "projectileHitRadius": 20,
     "scatterCountByLevel": [
       0
@@ -142,7 +142,7 @@
     ],
     "projectileInterval": 0.05,
     "waveInterval": 0.1,
-    "projectileFlyDistance": 1500,
+    "projectileFlyDistance": 700,
     "projectileHitRadius": 20,
     "scatterCountByLevel": [
       0
@@ -181,7 +181,7 @@
     ],
     "projectileInterval": 0.05,
     "waveInterval": 0.1,
-    "projectileFlyDistance": 1500,
+    "projectileFlyDistance": 700,
     "projectileHitRadius": 20,
     "scatterCountByLevel": [
       2
@@ -220,7 +220,7 @@
     ],
     "projectileInterval": 0.05,
     "waveInterval": 0.1,
-    "projectileFlyDistance": 1500,
+    "projectileFlyDistance": 700,
     "projectileHitRadius": 20,
     "scatterCountByLevel": [
       2

@@ -7,6 +7,7 @@ import { EnemyHpBar } from '../../battle/ui/enemyHpBar';
 import { ShowNumber } from '../../battle/ui/showNumber';
 import { BattleAttributeStats } from '../common/battleAttributeStats';
 import type { UnitController } from './unitController';
+import { getEnemyJadeReward } from '../../../model/balanceProgression';
 
 const { ccclass } = _decorator;
 
@@ -202,7 +203,8 @@ export class UnitStats extends BattleAttributeStats {
             return 0;
         }
         return this.getColorAffixDamageBonusPercent(casterNode) + (this.unitController.campId === 2
-            ? app.combatData.heroData.stats.equipmentSetEffects.getDirectDamageBonusPercent(this) : 0);
+            ? app.combatData.heroData.stats.equipmentSetEffects.getDirectDamageBonusPercent(this)
+                + app.combatData.getConsumableDamageBonus(this.isBossUnit()) : 0);
     }
 
     /** 读取彩词条的全伤害与距离条件增伤百分点 */
@@ -309,7 +311,7 @@ export class UnitStats extends BattleAttributeStats {
                 app.combatData.battleSkillSystem.notifyEnemyKilled(this._lastDamageCasterNode, 1);
             }
         }
-        if (this.unitController.unitData.summonerUnitId === undefined && this.shouldRecordEnemyTask()) {
+        if (!isSelfDestruct && this._lastDamageCasterNode !== null && this.unitController.unitData.summonerUnitId === undefined && this.shouldRecordEnemyTask()) {
             app.taskSystem.recordKillEnemy(this.readTaskTypeKey(), 1);
         }
         this.cancelActiveEnemySkills();
@@ -436,7 +438,8 @@ export class UnitStats extends BattleAttributeStats {
             /** 当前掉落条目 */
             const dropResult = dropResultList[i];
             /** 当前散落目标点 */
-            const targetWorldPosition = this.buildScatterWorldPosition(this._dropSpawnWorldPosition);
+            const targetWorldPosition = dropResult.itemId === 506
+                ? this._dropSpawnWorldPosition.clone() : this.buildScatterWorldPosition(this._dropSpawnWorldPosition);
             /** 当前掉落物实际编号与运行时配置，避免普通掉落重复查询 */
             const itemId = this.resolveDeathDropItemId(dropResult.itemId);
             const itemRuntime = app.itemRuntimeData.getItemRuntime(itemId);
@@ -446,6 +449,8 @@ export class UnitStats extends BattleAttributeStats {
             }
             /** 当前掉落初始化参数 */
             const initData: DropItemInitData = {
+                logicalRewardId: app.combatData.dropRegistrySystem.trackLogicalReward({ itemId, count: dropResult.count,
+                    experienceMultiplier: finalExperienceDropMultiplier, source: 'monster' }, this._dropSpawnWorldPosition),
                 itemId: itemId,
                 count: dropResult.count,
                 spawnWorldPosition: this._dropSpawnWorldPosition.clone(),
@@ -455,6 +460,7 @@ export class UnitStats extends BattleAttributeStats {
                 experienceMultiplier: finalExperienceDropMultiplier,
                 autoRecycleDelaySec: 10,
                 isBossDrop: this.isBossUnit(),
+                source: 'monster',
             };
             ordinaryDropCount += 1;
             spawnTaskList.push(
@@ -466,6 +472,9 @@ export class UnitStats extends BattleAttributeStats {
                 )
             );
         }
+        // 逻辑奖励已在入队前登记，精英磁吸无需等待对象池异步生成。
+        if (this.unitController.unitType === 'elites') app.combatData.dropRegistrySystem.pickupAllExperienceByHero();
+        Promise.all(spawnTaskList).catch(error => console.error('[UnitStats] 死亡掉落生成失败', error));
         return ordinaryDropCount;
     }
 
@@ -505,13 +514,10 @@ export class UnitStats extends BattleAttributeStats {
                 continue;
             }
             /** 本次固定掉落数量 */
-            const dropCount = selectedEntry.count;
-            for (let j = 0; j < dropCount; j++) {
-                dropResultList.push({
-                    itemId: selectedEntry.itemId,
-                    count: 1,
-                });
-            }
+            const dropCount = selectedEntry.itemId === 501 && (this.isBossUnit() || this.unitController.unitType === 'elites')
+                ? getEnemyJadeReward(app.combatData.mapId, this.isBossUnit()) : selectedEntry.count;
+            // 同一条奖励聚合为一个可追踪节点，数量保持不变，避免金币/经验挤满对象池。
+            dropResultList.push({ itemId: selectedEntry.itemId, count: dropCount });
         }
         return dropResultList;
     }

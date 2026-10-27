@@ -1252,7 +1252,7 @@
     "name": "镇邪黄符",
     "itemPath": "item/icon_item_weapon_talisman_1",
     "itemType": "weapon",
-    "desc": "黄色符纸，朱砂红字，基础道教符箓。初始武器词条：符箓。",
+    "desc": "黄色符纸，朱砂红字，基础道教符箓。",
     "grade": 1,
     "effectKey": "attack",
     "effectValue": [
@@ -1260,7 +1260,7 @@
     ],
     "initEnhanceLevel": 1,
     "currencyType": "gold",
-    "price": 300,
+    "price": 375,
     "weaponOptionId": 1006,
     "weaponEffectKeys": [],
     "weaponEffectValues": [],
@@ -1273,7 +1273,7 @@
     "name": "缚魂草偶",
     "itemPath": "item/icon_item_weapon_doll_2",
     "itemType": "weapon",
-    "desc": "稻草编成的小人，缠绕红线，额头贴符。初始武器词条：咒灵力。",
+    "desc": "稻草编成的小人，缠绕红线，额头贴符。",
     "grade": 1,
     "effectKey": "attack",
     "effectValue": [
@@ -1281,7 +1281,7 @@
     ],
     "initEnhanceLevel": 1,
     "currencyType": "gold",
-    "price": 300,
+    "price": 375,
     "weaponOptionId": 1001,
     "weaponEffectKeys": [],
     "weaponEffectValues": [],
@@ -1294,7 +1294,7 @@
     "name": "引雷木令",
     "itemPath": "item/icon_item_weapon_thunder_1",
     "itemType": "weapon",
-    "desc": "刻有雷纹的深色木质令牌，顶端系红绳。初始武器词条：五雷法。",
+    "desc": "刻有雷纹的深色木质令牌，顶端系红绳。",
     "grade": 1,
     "effectKey": "attack",
     "effectValue": [
@@ -1302,7 +1302,7 @@
     ],
     "initEnhanceLevel": 1,
     "currencyType": "gold",
-    "price": 300,
+    "price": 375,
     "weaponOptionId": 1002,
     "weaponEffectKeys": [],
     "weaponEffectValues": [],
@@ -1315,7 +1315,7 @@
     "name": "桃木法剑",
     "itemPath": "item/icon_item_weapon_sword_1",
     "itemType": "weapon",
-    "desc": "传统桃木剑，剑身刻符，剑柄绑红绳。初始武器词条：辟邪剑。",
+    "desc": "传统桃木剑，剑身刻符，剑柄绑红绳。",
     "grade": 1,
     "effectKey": "attack",
     "effectValue": [
@@ -1323,7 +1323,7 @@
     ],
     "initEnhanceLevel": 1,
     "currencyType": "gold",
-    "price": 300,
+    "price": 375,
     "weaponOptionId": 1005,
     "weaponEffectKeys": [],
     "weaponEffectValues": [],
@@ -1336,7 +1336,7 @@
     "name": "八卦铜镜",
     "itemPath": "item/icon_item_weapon_mirror_1",
     "itemType": "weapon",
-    "desc": "普通青铜圆镜，边缘刻八卦纹，中央镜面光洁。初始武器词条：八卦飞镜。",
+    "desc": "普通青铜圆镜，边缘刻八卦纹，中央镜面光洁。",
     "grade": 1,
     "effectKey": "attack",
     "effectValue": [
@@ -1344,7 +1344,7 @@
     ],
     "initEnhanceLevel": 1,
     "currencyType": "gold",
-    "price": 300,
+    "price": 375,
     "weaponOptionId": 1009,
     "weaponEffectKeys": [],
     "weaponEffectValues": [],
@@ -1357,7 +1357,7 @@
     "name": "敕令符卷",
     "itemPath": "item/icon_item_weapon_talisman_2",
     "itemType": "weapon",
-    "desc": "卷轴形式的符箓，以红绳封卷，略显高级。初始武器词条：符箓。对应符箓词条技能伤害增加20%。",
+    "desc": "卷轴形式的符箓，以红绳封卷，略显高级。",
     "grade": 2,
     "effectKey": "attack",
     "effectValue": [
@@ -1365,7 +1365,7 @@
     ],
     "initEnhanceLevel": 1,
     "currencyType": "gold",
-    "price": 650,
+    "price": 813,
     "weaponOptionId": 1006,
     "weaponEffectKeys": [
       "skillDamageBonusPct"
@@ -1383,7 +1383,7 @@
     "name": "锁灵木偶",
     "itemPath": "item/icon_item_weapon_doll_1",
     "itemType": "weapon",
-    "desc": "雕刻成人形的桃木偶，胸口嵌入镇魂铜钉。初始武器词条：咒灵力。对应咒灵力词条技能伤害增加20%。",
+    "desc": "雕刻成人形的桃木偶，胸口嵌入镇魂铜钉。",
     "grade": 2,
     "effectKey": "attack",
     "effectValue": [
@@ -1391,7 +1391,7 @@
     ],
     "initEnhanceLevel": 1,
     "currencyType": "gold",
-    "price": 650,
+    "price": 813,
     "weaponOptionId": 1001,
     "weaponEffectKeys": [
       "skillDamageBonusPct"
@@ -1409,7 +1409,7 @@
     "name": "五雷令牌",
     "itemPath": "item/icon_item_weapon_thunder_2",
     "itemType": "weapon",
-    "desc": "铜质令牌，中央刻有雷法符印，边缘有云雷纹。初始武器词条：五雷法。对应五雷法词条技能伤害增加20%。",
+    "desc": "铜质令牌，中央刻有雷法符印，边缘有云雷纹。",
     "grade": 2,
     "effectKey": "attack",
     "effectValue": [
@@ -1417,7 +1417,7 @@
     ],
     "initEnhanceLevel": 1,
     "currencyType": "gold",
-    "price": 650,
+    "price": 813,
     "weaponOptionId": 1002,
     "weaponEffectKeys": [
       "skillDamageBonusPct"
@@ -1435,7 +1435,7 @@
     "name": "七星铜剑",
     "itemPath": "item/icon_item_weapon_sword_2",
     "itemType": "weapon",
-    "desc": "青铜法剑，剑身刻北斗七星纹路。初始武器词条：辟邪剑。对应辟邪剑词条技能伤害增加20%。",
+    "desc": "青铜法剑，剑身刻北斗七星纹路。",
     "grade": 2,
     "effectKey": "attack",
     "effectValue": [
@@ -1443,7 +1443,7 @@
     ],
     "initEnhanceLevel": 1,
     "currencyType": "gold",
-    "price": 650,
+    "price": 813,
     "weaponOptionId": 1005,
     "weaponEffectKeys": [
       "skillDamageBonusPct"
@@ -1461,7 +1461,7 @@
     "name": "阴阳法镜",
     "itemPath": "item/icon_item_weapon_mirror_2",
     "itemType": "weapon",
-    "desc": "黑金双色镜框，中心刻太极纹，整体更加神秘。初始武器词条：八卦飞镜。对应八卦飞镜词条技能伤害增加20%。",
+    "desc": "黑金双色镜框，中心刻太极纹，整体更加神秘。",
     "grade": 2,
     "effectKey": "attack",
     "effectValue": [
@@ -1469,7 +1469,7 @@
     ],
     "initEnhanceLevel": 1,
     "currencyType": "gold",
-    "price": 650,
+    "price": 813,
     "weaponOptionId": 1009,
     "weaponEffectKeys": [
       "skillDamageBonusPct"
@@ -1480,6 +1480,533 @@
     "weaponFeatureDesc": [
       "角色初始获得<color=#FF9900>八卦飞镜</color>词条",
       "对应词条技能伤害提升20%。"
+    ]
+  },
+  "30021": {
+    "key": "equipment_weapon_1006_2_grade3",
+    "name": "敕令符卷",
+    "itemPath": "item/icon_item_weapon_talisman_2",
+    "itemType": "weapon",
+    "desc": "卷轴形式的符箓，以红绳封卷，略显高级。",
+    "grade": 3,
+    "effectKey": "attack",
+    "effectValue": [
+      4
+    ],
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 1750,
+    "weaponOptionId": 1006,
+    "weaponEffectKeys": [
+      "skillDamageBonusPct"
+    ],
+    "weaponEffectValues": [
+      30
+    ],
+    "weaponFeatureDesc": [
+      "角色初始获得<color=#FF9900>符箓</color>词条",
+      "对应词条技能伤害提升30%。"
+    ]
+  },
+  "30022": {
+    "key": "equipment_weapon_1001_2_grade3",
+    "name": "锁灵木偶",
+    "itemPath": "item/icon_item_weapon_doll_1",
+    "itemType": "weapon",
+    "desc": "雕刻成人形的桃木偶，胸口嵌入镇魂铜钉。",
+    "grade": 3,
+    "effectKey": "attack",
+    "effectValue": [
+      4
+    ],
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 1750,
+    "weaponOptionId": 1001,
+    "weaponEffectKeys": [
+      "skillDamageBonusPct"
+    ],
+    "weaponEffectValues": [
+      30
+    ],
+    "weaponFeatureDesc": [
+      "角色初始获得<color=#FF9900>咒灵力</color>词条",
+      "对应词条技能伤害提升30%。"
+    ]
+  },
+  "30023": {
+    "key": "equipment_weapon_1002_2_grade3",
+    "name": "五雷令牌",
+    "itemPath": "item/icon_item_weapon_thunder_2",
+    "itemType": "weapon",
+    "desc": "铜质令牌，中央刻有雷法符印，边缘有云雷纹。",
+    "grade": 3,
+    "effectKey": "attack",
+    "effectValue": [
+      4
+    ],
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 1750,
+    "weaponOptionId": 1002,
+    "weaponEffectKeys": [
+      "skillDamageBonusPct"
+    ],
+    "weaponEffectValues": [
+      30
+    ],
+    "weaponFeatureDesc": [
+      "角色初始获得<color=#FF9900>五雷法</color>词条",
+      "对应词条技能伤害提升30%。"
+    ]
+  },
+  "30024": {
+    "key": "equipment_weapon_1005_2_grade3",
+    "name": "七星铜剑",
+    "itemPath": "item/icon_item_weapon_sword_2",
+    "itemType": "weapon",
+    "desc": "青铜法剑，剑身刻北斗七星纹路。",
+    "grade": 3,
+    "effectKey": "attack",
+    "effectValue": [
+      4
+    ],
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 1750,
+    "weaponOptionId": 1005,
+    "weaponEffectKeys": [
+      "skillDamageBonusPct"
+    ],
+    "weaponEffectValues": [
+      30
+    ],
+    "weaponFeatureDesc": [
+      "角色初始获得<color=#FF9900>辟邪剑</color>词条",
+      "对应词条技能伤害提升30%。"
+    ]
+  },
+  "30025": {
+    "key": "equipment_weapon_1009_2_grade3",
+    "name": "阴阳法镜",
+    "itemPath": "item/icon_item_weapon_mirror_2",
+    "itemType": "weapon",
+    "desc": "黑金双色镜框，中心刻太极纹，整体更加神秘。",
+    "grade": 3,
+    "effectKey": "attack",
+    "effectValue": [
+      4
+    ],
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 1750,
+    "weaponOptionId": 1009,
+    "weaponEffectKeys": [
+      "skillDamageBonusPct"
+    ],
+    "weaponEffectValues": [
+      30
+    ],
+    "weaponFeatureDesc": [
+      "角色初始获得<color=#FF9900>八卦飞镜</color>词条",
+      "对应词条技能伤害提升30%。"
+    ]
+  },
+  "30031": {
+    "key": "equipment_weapon_1006_2_grade4",
+    "name": "敕令符卷",
+    "itemPath": "item/icon_item_weapon_talisman_2",
+    "itemType": "weapon",
+    "desc": "卷轴形式的符箓，以红绳封卷，略显高级。",
+    "grade": 4,
+    "effectKey": "attack",
+    "effectValue": [
+      4
+    ],
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 3750,
+    "weaponOptionId": 1006,
+    "weaponEffectKeys": [
+      "skillDamageBonusPct"
+    ],
+    "weaponEffectValues": [
+      40
+    ],
+    "weaponFeatureDesc": [
+      "角色初始获得<color=#FF9900>符箓</color>词条",
+      "对应词条技能伤害提升40%。"
+    ]
+  },
+  "30032": {
+    "key": "equipment_weapon_1001_2_grade4",
+    "name": "锁灵木偶",
+    "itemPath": "item/icon_item_weapon_doll_1",
+    "itemType": "weapon",
+    "desc": "雕刻成人形的桃木偶，胸口嵌入镇魂铜钉。",
+    "grade": 4,
+    "effectKey": "attack",
+    "effectValue": [
+      4
+    ],
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 3750,
+    "weaponOptionId": 1001,
+    "weaponEffectKeys": [
+      "skillDamageBonusPct"
+    ],
+    "weaponEffectValues": [
+      40
+    ],
+    "weaponFeatureDesc": [
+      "角色初始获得<color=#FF9900>咒灵力</color>词条",
+      "对应词条技能伤害提升40%。"
+    ]
+  },
+  "30033": {
+    "key": "equipment_weapon_1002_2_grade4",
+    "name": "五雷令牌",
+    "itemPath": "item/icon_item_weapon_thunder_2",
+    "itemType": "weapon",
+    "desc": "铜质令牌，中央刻有雷法符印，边缘有云雷纹。",
+    "grade": 4,
+    "effectKey": "attack",
+    "effectValue": [
+      4
+    ],
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 3750,
+    "weaponOptionId": 1002,
+    "weaponEffectKeys": [
+      "skillDamageBonusPct"
+    ],
+    "weaponEffectValues": [
+      40
+    ],
+    "weaponFeatureDesc": [
+      "角色初始获得<color=#FF9900>五雷法</color>词条",
+      "对应词条技能伤害提升40%。"
+    ]
+  },
+  "30034": {
+    "key": "equipment_weapon_1005_2_grade4",
+    "name": "七星铜剑",
+    "itemPath": "item/icon_item_weapon_sword_2",
+    "itemType": "weapon",
+    "desc": "青铜法剑，剑身刻北斗七星纹路。",
+    "grade": 4,
+    "effectKey": "attack",
+    "effectValue": [
+      4
+    ],
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 3750,
+    "weaponOptionId": 1005,
+    "weaponEffectKeys": [
+      "skillDamageBonusPct"
+    ],
+    "weaponEffectValues": [
+      40
+    ],
+    "weaponFeatureDesc": [
+      "角色初始获得<color=#FF9900>辟邪剑</color>词条",
+      "对应词条技能伤害提升40%。"
+    ]
+  },
+  "30035": {
+    "key": "equipment_weapon_1009_2_grade4",
+    "name": "阴阳法镜",
+    "itemPath": "item/icon_item_weapon_mirror_2",
+    "itemType": "weapon",
+    "desc": "黑金双色镜框，中心刻太极纹，整体更加神秘。",
+    "grade": 4,
+    "effectKey": "attack",
+    "effectValue": [
+      4
+    ],
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 3750,
+    "weaponOptionId": 1009,
+    "weaponEffectKeys": [
+      "skillDamageBonusPct"
+    ],
+    "weaponEffectValues": [
+      40
+    ],
+    "weaponFeatureDesc": [
+      "角色初始获得<color=#FF9900>八卦飞镜</color>词条",
+      "对应词条技能伤害提升40%。"
+    ]
+  },
+  "30041": {
+    "key": "equipment_weapon_1006_2_grade5",
+    "name": "敕令符卷",
+    "itemPath": "item/icon_item_weapon_talisman_2",
+    "itemType": "weapon",
+    "desc": "卷轴形式的符箓，以红绳封卷，略显高级。",
+    "grade": 5,
+    "effectKey": "attack",
+    "effectValue": [
+      4
+    ],
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 8125,
+    "weaponOptionId": 1006,
+    "weaponEffectKeys": [
+      "skillDamageBonusPct"
+    ],
+    "weaponEffectValues": [
+      50
+    ],
+    "weaponFeatureDesc": [
+      "角色初始获得<color=#FF9900>符箓</color>词条",
+      "对应词条技能伤害提升50%。"
+    ]
+  },
+  "30042": {
+    "key": "equipment_weapon_1001_2_grade5",
+    "name": "锁灵木偶",
+    "itemPath": "item/icon_item_weapon_doll_1",
+    "itemType": "weapon",
+    "desc": "雕刻成人形的桃木偶，胸口嵌入镇魂铜钉。",
+    "grade": 5,
+    "effectKey": "attack",
+    "effectValue": [
+      4
+    ],
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 8125,
+    "weaponOptionId": 1001,
+    "weaponEffectKeys": [
+      "skillDamageBonusPct"
+    ],
+    "weaponEffectValues": [
+      50
+    ],
+    "weaponFeatureDesc": [
+      "角色初始获得<color=#FF9900>咒灵力</color>词条",
+      "对应词条技能伤害提升50%。"
+    ]
+  },
+  "30043": {
+    "key": "equipment_weapon_1002_2_grade5",
+    "name": "五雷令牌",
+    "itemPath": "item/icon_item_weapon_thunder_2",
+    "itemType": "weapon",
+    "desc": "铜质令牌，中央刻有雷法符印，边缘有云雷纹。",
+    "grade": 5,
+    "effectKey": "attack",
+    "effectValue": [
+      4
+    ],
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 8125,
+    "weaponOptionId": 1002,
+    "weaponEffectKeys": [
+      "skillDamageBonusPct"
+    ],
+    "weaponEffectValues": [
+      50
+    ],
+    "weaponFeatureDesc": [
+      "角色初始获得<color=#FF9900>五雷法</color>词条",
+      "对应词条技能伤害提升50%。"
+    ]
+  },
+  "30044": {
+    "key": "equipment_weapon_1005_2_grade5",
+    "name": "七星铜剑",
+    "itemPath": "item/icon_item_weapon_sword_2",
+    "itemType": "weapon",
+    "desc": "青铜法剑，剑身刻北斗七星纹路。",
+    "grade": 5,
+    "effectKey": "attack",
+    "effectValue": [
+      4
+    ],
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 8125,
+    "weaponOptionId": 1005,
+    "weaponEffectKeys": [
+      "skillDamageBonusPct"
+    ],
+    "weaponEffectValues": [
+      50
+    ],
+    "weaponFeatureDesc": [
+      "角色初始获得<color=#FF9900>辟邪剑</color>词条",
+      "对应词条技能伤害提升50%。"
+    ]
+  },
+  "30045": {
+    "key": "equipment_weapon_1009_2_grade5",
+    "name": "阴阳法镜",
+    "itemPath": "item/icon_item_weapon_mirror_2",
+    "itemType": "weapon",
+    "desc": "黑金双色镜框，中心刻太极纹，整体更加神秘。",
+    "grade": 5,
+    "effectKey": "attack",
+    "effectValue": [
+      4
+    ],
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 8125,
+    "weaponOptionId": 1009,
+    "weaponEffectKeys": [
+      "skillDamageBonusPct"
+    ],
+    "weaponEffectValues": [
+      50
+    ],
+    "weaponFeatureDesc": [
+      "角色初始获得<color=#FF9900>八卦飞镜</color>词条",
+      "对应词条技能伤害提升50%。"
+    ]
+  },
+  "35001": {
+    "key": "equipment_clothing_underworldSet",
+    "name": "阴司拘魂衣",
+    "itemPath": "item/icon_item_clothing_4",
+    "itemType": "clothing",
+    "desc": "阴司鬼差执灯踏过黄泉渡口，引领迷途的亡魂。",
+    "grade": 4,
+    "effectKey": "armor",
+    "effectValue": [
+      8
+    ],
+    "setKey": "underworldSet",
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 3000
+  },
+  "35002": {
+    "key": "equipment_clothing_tianshiSet",
+    "name": "天师敕令袍",
+    "itemPath": "item/icon_item_clothing_4",
+    "itemType": "clothing",
+    "desc": "天师门人披衣踏罡，衣襟间犹存龙虎山的晨露。",
+    "grade": 4,
+    "effectKey": "armor",
+    "effectValue": [
+      8
+    ],
+    "setKey": "tianshiSet",
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 3000
+  },
+  "40001": {
+    "key": "underworldGrowth_head",
+    "name": "阴司鬼面",
+    "itemPath": "item/icon_item_head_4",
+    "itemType": "head",
+    "desc": "阴司鬼差执灯踏过黄泉渡口，引领迷途的亡魂。",
+    "grade": 4,
+    "effectKey": "maxHp",
+    "effectValue": [
+      55
+    ],
+    "setKey": "underworldGrowth",
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 300,
+    "systemOnly": true,
+    "growthRates": [
+      1.5,
+      0.15419999999999998
+    ]
+  },
+  "40002": {
+    "key": "underworldGrowth_clothing",
+    "name": "阴司拘魂衣",
+    "itemPath": "item/icon_item_clothing_1",
+    "itemType": "clothing",
+    "desc": "阴司鬼差执灯踏过黄泉渡口，引领迷途的亡魂。",
+    "grade": 4,
+    "effectKey": "armor",
+    "effectValue": [
+      8
+    ],
+    "setKey": "underworldGrowth",
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 300,
+    "systemOnly": true,
+    "growthRates": [
+      1.5,
+      0.15419999999999998
+    ]
+  },
+  "40003": {
+    "key": "underworldGrowth_legs",
+    "name": "阴司追魂靴",
+    "itemPath": "item/icon_item_legs_4",
+    "itemType": "legs",
+    "desc": "阴司鬼差执灯踏过黄泉渡口，引领迷途的亡魂。",
+    "grade": 4,
+    "effectKey": "moveSpeed",
+    "effectValue": [
+      5
+    ],
+    "setKey": "underworldGrowth",
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 300,
+    "systemOnly": true,
+    "growthRates": [
+      1.5,
+      0.15419999999999998
+    ]
+  },
+  "40004": {
+    "key": "underworldGrowth_necklace",
+    "name": "阴司勾魂链",
+    "itemPath": "item/icon_item_necklace_4",
+    "itemType": "necklace",
+    "desc": "阴司鬼差执灯踏过黄泉渡口，引领迷途的亡魂。",
+    "grade": 4,
+    "effectKey": "critRate",
+    "effectValue": [
+      3
+    ],
+    "setKey": "underworldGrowth",
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 300,
+    "systemOnly": true,
+    "growthRates": [
+      1.5,
+      0.15419999999999998
+    ]
+  },
+  "40005": {
+    "key": "underworldGrowth_amulet",
+    "name": "阴司拘魂令",
+    "itemPath": "item/icon_item_amulet_4",
+    "itemType": "amulet",
+    "desc": "阴司鬼差执灯踏过黄泉渡口，引领迷途的亡魂。",
+    "grade": 4,
+    "effectKey": "critDamage",
+    "effectValue": [
+      10
+    ],
+    "setKey": "underworldGrowth",
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 300,
+    "systemOnly": true,
+    "growthRates": [
+      1.5,
+      0.15419999999999998
     ]
   }
 }

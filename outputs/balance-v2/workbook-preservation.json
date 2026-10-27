@@ -1,0 +1,57 @@
+[
+  {
+    "file": "物品表.xlsx",
+    "changedCells": 448,
+    "preservedParts": 16
+  },
+  {
+    "file": "每日签到表.xlsx",
+    "changedCells": 7,
+    "preservedParts": 17
+  },
+  {
+    "file": "任务表.xlsx",
+    "changedCells": 75,
+    "preservedParts": 27
+  },
+  {
+    "file": "怪物表.xlsx",
+    "changedCells": 5,
+    "preservedParts": 10
+  },
+  {
+    "file": "游戏基础参数.xlsx",
+    "changedCells": 11,
+    "preservedParts": 17
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "changedCells": 4060,
+    "preservedParts": 12
+  },
+  {
+    "file": "商店表.xlsx",
+    "changedCells": 933,
+    "preservedParts": 19
+  },
+  {
+    "file": "技能系统/玩家技能/1006_符箓.xlsx",
+    "changedCells": 5,
+    "preservedParts": 9
+  },
+  {
+    "file": "技能系统/玩家技能/1001_咒灵力.xlsx",
+    "changedCells": 5,
+    "preservedParts": 9
+  },
+  {
+    "file": "怪物生态表.xlsx",
+    "changedCells": 1280,
+    "preservedParts": 8
+  },
+  {
+    "file": "技能系统/怪物技能/303_钟声.xlsx",
+    "changedCells": 1,
+    "preservedParts": 8
+  }
+]

@@ -97,6 +97,7 @@ function createContext() {
         } },
         heroRuntimeData: { getHeroRuntime: id => ({ name: `角色${id}` }) },
         heroDataSystem: {
+            getHeroPower: () => ({ totalPower: 15 }),
             getHeroData: () => ({ outGameLevel: starLevel }),
             getHeroPreviewAttributes: () => ({ health: 10, attack: 5, powerAttributes: {} }),
         },

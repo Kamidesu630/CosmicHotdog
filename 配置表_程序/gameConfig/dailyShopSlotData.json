@@ -1,11 +1,11 @@
 {
   "1": {
-    "poolId": 101,
+    "poolId": 100,
     "buyLimit": 1,
     "enabled": 1
   },
   "2": {
-    "poolId": 102,
+    "poolId": 100,
     "buyLimit": 1,
     "enabled": 1
   },
@@ -36,6 +36,26 @@
   },
   "8": {
     "poolId": 100,
+    "buyLimit": 1,
+    "enabled": 1
+  },
+  "9": {
+    "poolId": 200,
+    "buyLimit": 1,
+    "enabled": 1
+  },
+  "10": {
+    "poolId": 200,
+    "buyLimit": 1,
+    "enabled": 1
+  },
+  "11": {
+    "poolId": 200,
+    "buyLimit": 1,
+    "enabled": 1
+  },
+  "12": {
+    "poolId": 200,
     "buyLimit": 1,
     "enabled": 1
   }

@@ -77,6 +77,7 @@ export class TaskSystem {
         this._isReady = true;
         app.timeMgr.refresh();
         this.refreshTaskPeriods();
+        this.syncUnderworldClearReward();
         app.timeMgr.registerDailyReset(this.refreshTaskPeriods.bind(this));
     }
 
@@ -94,6 +95,7 @@ export class TaskSystem {
         this.syncClaimedTaskRewardAuthorization();
         app.timeMgr.refresh();
         this.refreshTaskPeriods();
+        this.syncUnderworldClearReward();
         this.emitTaskProgressUpdated();
     }
 
@@ -150,6 +152,19 @@ export class TaskSystem {
     public recordClearStageByCurrentMap() {
         this.ensureReady();
         this.recordTaskProgressByAdd('clearStage', this.getCurrentMapStageKey(), 1);
+        this.syncUnderworldClearReward();
+    }
+
+    /** 第30关实际通关即发放拘魂令；旧击杀进度清零，已领取的不重复补发。 */
+    private syncUnderworldClearReward() {
+        /** 保留原任务编号，继续沿用一次领取的持久化标记。 */
+        const progress = this.getTaskProgressData(9002);
+        if (progress.isFinished) return;
+        /** 包含历史存档和本次胜利刚写入的真实通关记录。 */
+        const cleared = this._userModel.hasClearedMap(30);
+        this.setTaskProgressValue(progress, cleared ? 1 : 0);
+        this.setTaskClaimable(progress, cleared);
+        if (cleared) this.claimTaskReward(9002);
     }
 
     /**按单局最高值记录任务进度*/
@@ -394,6 +409,7 @@ export class TaskSystem {
         }
         if (taskLineRuntime.taskType === 'achievement') {
             this.applyTaskReward(currentStageRuntime.rewardKey, currentStageRuntime.rewardValue);
+            if (currentStageRuntime.goldReward > 0) this._userModel.addGold(currentStageRuntime.goldReward, '成就奖励');
         } else {
             this._userModel.taskCycleData[taskLineRuntime.taskType].point += currentStageRuntime.activityPoint;
         }
@@ -575,6 +591,9 @@ export class TaskSystem {
         /** 安全奖励值 */
         const safeRewardValue = Math.max(0, rewardValue | 0);
         switch (rewardKey) {
+            case 'equipment':
+                this._userModel.equipment.addItem(safeRewardValue, 1);
+                return;
             case 'addGold':
                 app.userModel.addGold(safeRewardValue, '关卡获得');
                 return;
@@ -612,8 +631,11 @@ export class TaskSystem {
     }
 
     /**构建奖励描述文本*/
-    private buildRewardText(rewardKey: string, rewardValue: number) {
+    private buildRewardText(rewardKey: string, rewardValue: number, goldReward = 0) {
+        if (goldReward > 0) return `奖励：勾玉 +${goldReward}`;
         switch (rewardKey) {
+            case 'equipment':
+                return `奖励：${this._userModel.equipment.getRow(rewardValue).name} ×1`;
             case 'activity':
                 return `活跃值 +${rewardValue}`;
             case 'addGold':
@@ -676,7 +698,7 @@ export class TaskSystem {
                 desc: this.buildTaskDesc(taskLineRuntime.desc, stageRuntime.value, stageRuntime.value),
                 bundle: stageRuntime.bundle,
                 icon: stageRuntime.icon,
-                rewardText: this.buildRewardText(stageRuntime.rewardKey, stageRuntime.rewardValue),
+                rewardText: this.buildRewardText(stageRuntime.rewardKey, stageRuntime.rewardValue, stageRuntime.goldReward),
                 progressValue: stageRuntime.value,
                 targetValue: stageRuntime.value,
                 isClaimable: false,
@@ -717,6 +739,8 @@ export class TaskSystem {
                     taskProgressData.claimedStageIdList[j],
                 );
                 switch (claimedStageRuntime.rewardKey) {
+                    case 'equipment':
+                        break;
                     case 'addGold':
                         break;
                     case 'addAttributeSlot':
@@ -792,7 +816,7 @@ export class TaskSystem {
             desc: this.buildTaskDesc(taskLineRuntime.desc, currentStageRuntime.value, displayProgressValue),
             bundle: currentStageRuntime.bundle,
             icon: currentStageRuntime.icon,
-            rewardText: this.buildRewardText(currentStageRuntime.rewardKey, currentStageRuntime.rewardValue),
+            rewardText: this.buildRewardText(currentStageRuntime.rewardKey, currentStageRuntime.rewardValue, currentStageRuntime.goldReward),
             progressValue: displayProgressValue,
             targetValue: currentStageRuntime.value,
             isClaimable: taskProgressData.isClaimable,

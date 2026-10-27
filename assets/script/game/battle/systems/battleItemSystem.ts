@@ -28,12 +28,14 @@ export class BattleItemSystem extends BaseWindow {
         targetNode: Node,
         /** 经验拾取倍率 */
         experienceMultiplier: number = 1,
+        /** 聚合数量，默认单件保持旧调用行为。 */
+        count = 1,
     ) {
         await app.itemRuntimeData.ensureInitialized();
 
         /** 目标物品运行时数据 */
         const itemRuntime = app.itemRuntimeData.getItemRuntime(itemId);
-        this.applyItemRuntime(itemRuntime, targetNode, experienceMultiplier);
+        this.applyItemRuntime(itemRuntime, targetNode, experienceMultiplier, count);
     }
 
     /**
@@ -50,13 +52,20 @@ export class BattleItemSystem extends BaseWindow {
         targetNode: Node,
         /** 经验拾取倍率 */
         experienceMultiplier: number = 1,
+        /** 逻辑聚合数量，逐件取整后再汇总。 */
+        count = 1,
     ) {
-        if (itemRuntime.itemType === 'fragment') {
-            app.heroDataSystem.addHeroFragments(itemRuntime.itemId, 1);
+        if (!Number.isSafeInteger(count) || count <= 0) throw new Error(`[BattleItemSystem] 物品聚合数量非法: itemId=${itemRuntime.itemId}, count=${count}`);
+        if (['fragment', 'randomFragment', 'enhanceMat', 'reviveCoin', 'treasureMap', 'battleBuff', 'teleport'].includes(itemRuntime.itemType)) {
+            app.combatData.addBattleBackpackItem(itemRuntime.itemId, count);
             return;
         }
         if (!Number.isFinite(experienceMultiplier) || experienceMultiplier <= 0) {
             throw new Error(`[BattleItemSystem] 经验拾取倍率非法: itemId=${itemRuntime.itemId}, multiplier=${experienceMultiplier}`);
+        }
+        if (count > 1 && itemRuntime.itemType !== 'exp' && itemRuntime.itemType !== 'currency') {
+            for (let index = 0; index < count; index++) this.applyItemRuntime(itemRuntime, targetNode, experienceMultiplier);
+            return;
         }
         /** 物品效果执行上下文 */
         const context: EffectApplyContext = {
@@ -64,6 +73,7 @@ export class BattleItemSystem extends BaseWindow {
             sourceId: itemRuntime.itemId,
             casterNode: targetNode,
             itemExperienceMultiplier: experienceMultiplier,
+            itemCount: count,
             isHealItemPickup: itemRuntime.itemType === 'heal',
         };
         app.combatData.battleEffectSystem.applyEffectList(itemRuntime.effectList, context, targetNode);

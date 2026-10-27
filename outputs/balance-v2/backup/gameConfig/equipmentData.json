@@ -1,0 +1,1485 @@
+{
+  "601": {
+    "key": "equipment_head_1",
+    "name": "粗布巾",
+    "itemPath": "item/icon_item_head_1",
+    "itemType": "head",
+    "desc": "山野求生者以寻常器物抵御夜林邪祟，护住头面。",
+    "grade": 1,
+    "effectKey": "maxHp",
+    "effectValue": [
+      55
+    ],
+    "setKey": "travelerWhite",
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 300
+  },
+  "602": {
+    "key": "equipment_head_2",
+    "name": "游方道冠",
+    "itemPath": "item/icon_item_head_2",
+    "itemType": "head",
+    "desc": "游方道士以符法与桃木镇压阴邪，护住头面。",
+    "grade": 1,
+    "effectKey": "maxHp",
+    "effectValue": [
+      55
+    ],
+    "setKey": "taoistWhite",
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 300
+  },
+  "603": {
+    "key": "equipment_head_3",
+    "name": "巡夜斗笠",
+    "itemPath": "item/icon_item_head_3",
+    "itemType": "head",
+    "desc": "巡夜更夫以铜锣与灯火守护村落，护住头面。",
+    "grade": 1,
+    "effectKey": "maxHp",
+    "effectValue": [
+      55
+    ],
+    "setKey": "watchmanWhite",
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 300
+  },
+  "604": {
+    "key": "equipment_head_4",
+    "name": "走阴面巾",
+    "itemPath": "item/icon_item_head_4",
+    "itemType": "head",
+    "desc": "走阴人借古老禁术游走阴阳，护住头面。",
+    "grade": 1,
+    "effectKey": "maxHp",
+    "effectValue": [
+      55
+    ],
+    "setKey": "shamanWhite",
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 300
+  },
+  "605": {
+    "key": "equipment_head_5",
+    "name": "坚韧皮帽",
+    "itemPath": "item/icon_item_head_5",
+    "itemType": "head",
+    "desc": "历经险境的行者以精制护具求生，护住头面。",
+    "grade": 2,
+    "effectKey": "maxHp",
+    "effectValue": [
+      55
+    ],
+    "setKey": "travelerGreen",
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 650
+  },
+  "606": {
+    "key": "equipment_head_6",
+    "name": "开光道冠",
+    "itemPath": "item/icon_item_head_1",
+    "itemType": "head",
+    "desc": "开光法器蕴藏清正道炁，护住头面。",
+    "grade": 2,
+    "effectKey": "maxHp",
+    "effectValue": [
+      55
+    ],
+    "setKey": "taoistGreen",
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 650
+  },
+  "607": {
+    "key": "equipment_head_7",
+    "name": "守夜铁盔",
+    "itemPath": "item/icon_item_head_2",
+    "itemType": "head",
+    "desc": "守夜卫士以坚甲利刃镇守长夜，护住头面。",
+    "grade": 2,
+    "effectKey": "maxHp",
+    "effectValue": [
+      55
+    ],
+    "setKey": "watchmanGreen",
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 650
+  },
+  "608": {
+    "key": "equipment_head_8",
+    "name": "通幽面具",
+    "itemPath": "item/icon_item_head_3",
+    "itemType": "head",
+    "desc": "通幽术士借幽冥之力驱使邪煞，护住头面。",
+    "grade": 2,
+    "effectKey": "maxHp",
+    "effectValue": [
+      55
+    ],
+    "setKey": "shamanGreen",
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 650
+  },
+  "609": {
+    "key": "equipment_head_9",
+    "name": "百炼铁冠",
+    "itemPath": "item/icon_item_head_4",
+    "itemType": "head",
+    "desc": "百炼器具经锻打与符火淬炼，护住头面。",
+    "grade": 3,
+    "effectKey": "maxHp",
+    "effectValue": [
+      55
+    ],
+    "setKey": "travelerBlue",
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 1400
+  },
+  "610": {
+    "key": "equipment_head_10",
+    "name": "玄门法冠",
+    "itemPath": "item/icon_item_head_5",
+    "itemType": "head",
+    "desc": "玄门正统法器刻有护身符箓，护住头面。",
+    "grade": 3,
+    "effectKey": "maxHp",
+    "effectValue": [
+      55
+    ],
+    "setKey": "taoistBlue",
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 1400
+  },
+  "611": {
+    "key": "equipment_head_11",
+    "name": "镇夜玄盔",
+    "itemPath": "item/icon_item_head_1",
+    "itemType": "head",
+    "desc": "镇夜军留下的玄铁镇魔装备，护住头面。",
+    "grade": 3,
+    "effectKey": "maxHp",
+    "effectValue": [
+      55
+    ],
+    "setKey": "watchmanBlue",
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 1400
+  },
+  "612": {
+    "key": "equipment_head_12",
+    "name": "摄魂鬼面",
+    "itemPath": "item/icon_item_head_2",
+    "itemType": "head",
+    "desc": "摄魂秘器封存游魂的幽寒气息，护住头面。",
+    "grade": 3,
+    "effectKey": "maxHp",
+    "effectValue": [
+      55
+    ],
+    "setKey": "shamanBlue",
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 1400
+  },
+  "613": {
+    "key": "equipment_head_13",
+    "name": "天师冠",
+    "itemPath": "item/icon_item_head_3",
+    "itemType": "head",
+    "desc": "天师传承蕴含雷法与敕令，护住头面。",
+    "grade": 4,
+    "effectKey": "maxHp",
+    "effectValue": [
+      55
+    ],
+    "setKey": "tianshiSet",
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 3000
+  },
+  "614": {
+    "key": "equipment_head_14",
+    "name": "阴司鬼面",
+    "itemPath": "item/icon_item_head_4",
+    "itemType": "head",
+    "desc": "阴司鬼差遗物可拘摄游魂，护住头面。",
+    "grade": 4,
+    "effectKey": "maxHp",
+    "effectValue": [
+      55
+    ],
+    "setKey": "underworldSet",
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 3000
+  },
+  "615": {
+    "key": "equipment_head_15",
+    "name": "玄甲镇魔盔",
+    "itemPath": "item/icon_item_head_5",
+    "itemType": "head",
+    "desc": "古代镇魔军玄甲可抵御妖邪，护住头面。",
+    "grade": 4,
+    "effectKey": "maxHp",
+    "effectValue": [
+      55
+    ],
+    "setKey": "demonGuardSet",
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 3000
+  },
+  "616": {
+    "key": "equipment_head_16",
+    "name": "钟馗伏魔冠",
+    "itemPath": "item/icon_item_head_1",
+    "itemType": "head",
+    "desc": "钟馗伏魔法器承载斩鬼镇邪之威，护住头面。",
+    "grade": 5,
+    "effectKey": "maxHp",
+    "effectValue": [
+      55
+    ],
+    "setKey": "zhongkuiSet",
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 6500
+  },
+  "617": {
+    "key": "equipment_clothing_1",
+    "name": "粗布衣",
+    "itemPath": "item/icon_item_clothing_1",
+    "itemType": "clothing",
+    "desc": "山野求生者以寻常器物抵御夜林邪祟，护持周身。",
+    "grade": 1,
+    "effectKey": "armor",
+    "effectValue": [
+      8
+    ],
+    "setKey": "travelerWhite",
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 300
+  },
+  "618": {
+    "key": "equipment_clothing_2",
+    "name": "游方道袍",
+    "itemPath": "item/icon_item_clothing_2",
+    "itemType": "clothing",
+    "desc": "游方道士以符法与桃木镇压阴邪，护持周身。",
+    "grade": 1,
+    "effectKey": "armor",
+    "effectValue": [
+      8
+    ],
+    "setKey": "taoistWhite",
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 300
+  },
+  "619": {
+    "key": "equipment_clothing_3",
+    "name": "更夫短褂",
+    "itemPath": "item/icon_item_clothing_3",
+    "itemType": "clothing",
+    "desc": "巡夜更夫以铜锣与灯火守护村落，护持周身。",
+    "grade": 1,
+    "effectKey": "armor",
+    "effectValue": [
+      8
+    ],
+    "setKey": "watchmanWhite",
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 300
+  },
+  "620": {
+    "key": "equipment_clothing_4",
+    "name": "走阴法衣",
+    "itemPath": "item/icon_item_clothing_4",
+    "itemType": "clothing",
+    "desc": "走阴人借古老禁术游走阴阳，护持周身。",
+    "grade": 1,
+    "effectKey": "armor",
+    "effectValue": [
+      8
+    ],
+    "setKey": "shamanWhite",
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 300
+  },
+  "621": {
+    "key": "equipment_clothing_5",
+    "name": "坚韧皮甲",
+    "itemPath": "item/icon_item_clothing_5",
+    "itemType": "clothing",
+    "desc": "历经险境的行者以精制护具求生，护持周身。",
+    "grade": 2,
+    "effectKey": "armor",
+    "effectValue": [
+      8
+    ],
+    "setKey": "travelerGreen",
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 650
+  },
+  "622": {
+    "key": "equipment_clothing_6",
+    "name": "开光道袍",
+    "itemPath": "item/icon_item_clothing_1",
+    "itemType": "clothing",
+    "desc": "开光法器蕴藏清正道炁，护持周身。",
+    "grade": 2,
+    "effectKey": "armor",
+    "effectValue": [
+      8
+    ],
+    "setKey": "taoistGreen",
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 650
+  },
+  "623": {
+    "key": "equipment_clothing_7",
+    "name": "守夜锁甲",
+    "itemPath": "item/icon_item_clothing_2",
+    "itemType": "clothing",
+    "desc": "守夜卫士以坚甲利刃镇守长夜，护持周身。",
+    "grade": 2,
+    "effectKey": "armor",
+    "effectValue": [
+      8
+    ],
+    "setKey": "watchmanGreen",
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 650
+  },
+  "624": {
+    "key": "equipment_clothing_8",
+    "name": "通幽法袍",
+    "itemPath": "item/icon_item_clothing_3",
+    "itemType": "clothing",
+    "desc": "通幽术士借幽冥之力驱使邪煞，护持周身。",
+    "grade": 2,
+    "effectKey": "armor",
+    "effectValue": [
+      8
+    ],
+    "setKey": "shamanGreen",
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 650
+  },
+  "625": {
+    "key": "equipment_clothing_9",
+    "name": "百炼铁衣",
+    "itemPath": "item/icon_item_clothing_4",
+    "itemType": "clothing",
+    "desc": "百炼器具经锻打与符火淬炼，护持周身。",
+    "grade": 3,
+    "effectKey": "armor",
+    "effectValue": [
+      8
+    ],
+    "setKey": "travelerBlue",
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 1400
+  },
+  "626": {
+    "key": "equipment_clothing_10",
+    "name": "玄门法衣",
+    "itemPath": "item/icon_item_clothing_5",
+    "itemType": "clothing",
+    "desc": "玄门正统法器刻有护身符箓，护持周身。",
+    "grade": 3,
+    "effectKey": "armor",
+    "effectValue": [
+      8
+    ],
+    "setKey": "taoistBlue",
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 1400
+  },
+  "627": {
+    "key": "equipment_clothing_11",
+    "name": "镇夜玄甲",
+    "itemPath": "item/icon_item_clothing_1",
+    "itemType": "clothing",
+    "desc": "镇夜军留下的玄铁镇魔装备，护持周身。",
+    "grade": 3,
+    "effectKey": "armor",
+    "effectValue": [
+      8
+    ],
+    "setKey": "watchmanBlue",
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 1400
+  },
+  "628": {
+    "key": "equipment_clothing_12",
+    "name": "摄魂幽衣",
+    "itemPath": "item/icon_item_clothing_2",
+    "itemType": "clothing",
+    "desc": "摄魂秘器封存游魂的幽寒气息，护持周身。",
+    "grade": 3,
+    "effectKey": "armor",
+    "effectValue": [
+      8
+    ],
+    "setKey": "shamanBlue",
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 1400
+  },
+  "631": {
+    "key": "equipment_clothing_15",
+    "name": "玄甲镇魔铠",
+    "itemPath": "item/icon_item_clothing_5",
+    "itemType": "clothing",
+    "desc": "古代镇魔军玄甲可抵御妖邪，护持周身。",
+    "grade": 4,
+    "effectKey": "armor",
+    "effectValue": [
+      8
+    ],
+    "setKey": "demonGuardSet",
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 3000
+  },
+  "632": {
+    "key": "equipment_clothing_16",
+    "name": "钟馗伏魔袍",
+    "itemPath": "item/icon_item_clothing_1",
+    "itemType": "clothing",
+    "desc": "钟馗伏魔法器承载斩鬼镇邪之威，护持周身。",
+    "grade": 5,
+    "effectKey": "armor",
+    "effectValue": [
+      8
+    ],
+    "setKey": "zhongkuiSet",
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 6500
+  },
+  "633": {
+    "key": "equipment_legs_1",
+    "name": "草编履",
+    "itemPath": "item/icon_item_legs_1",
+    "itemType": "legs",
+    "desc": "山野求生者以寻常器物抵御夜林邪祟，便于穿林疾行。",
+    "grade": 1,
+    "effectKey": "moveSpeed",
+    "effectValue": [
+      5
+    ],
+    "setKey": "travelerWhite",
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 300
+  },
+  "634": {
+    "key": "equipment_legs_2",
+    "name": "行云履",
+    "itemPath": "item/icon_item_legs_2",
+    "itemType": "legs",
+    "desc": "游方道士以符法与桃木镇压阴邪，便于穿林疾行。",
+    "grade": 1,
+    "effectKey": "moveSpeed",
+    "effectValue": [
+      5
+    ],
+    "setKey": "taoistWhite",
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 300
+  },
+  "635": {
+    "key": "equipment_legs_3",
+    "name": "巡夜布靴",
+    "itemPath": "item/icon_item_legs_3",
+    "itemType": "legs",
+    "desc": "巡夜更夫以铜锣与灯火守护村落，便于穿林疾行。",
+    "grade": 1,
+    "effectKey": "moveSpeed",
+    "effectValue": [
+      5
+    ],
+    "setKey": "watchmanWhite",
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 300
+  },
+  "636": {
+    "key": "equipment_legs_4",
+    "name": "踏阴履",
+    "itemPath": "item/icon_item_legs_4",
+    "itemType": "legs",
+    "desc": "走阴人借古老禁术游走阴阳，便于穿林疾行。",
+    "grade": 1,
+    "effectKey": "moveSpeed",
+    "effectValue": [
+      5
+    ],
+    "setKey": "shamanWhite",
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 300
+  },
+  "637": {
+    "key": "equipment_legs_5",
+    "name": "厚底行靴",
+    "itemPath": "item/icon_item_legs_5",
+    "itemType": "legs",
+    "desc": "历经险境的行者以精制护具求生，便于穿林疾行。",
+    "grade": 2,
+    "effectKey": "moveSpeed",
+    "effectValue": [
+      5
+    ],
+    "setKey": "travelerGreen",
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 650
+  },
+  "638": {
+    "key": "equipment_legs_6",
+    "name": "开光云履",
+    "itemPath": "item/icon_item_legs_1",
+    "itemType": "legs",
+    "desc": "开光法器蕴藏清正道炁，便于穿林疾行。",
+    "grade": 2,
+    "effectKey": "moveSpeed",
+    "effectValue": [
+      5
+    ],
+    "setKey": "taoistGreen",
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 650
+  },
+  "639": {
+    "key": "equipment_legs_7",
+    "name": "守夜战靴",
+    "itemPath": "item/icon_item_legs_2",
+    "itemType": "legs",
+    "desc": "守夜卫士以坚甲利刃镇守长夜，便于穿林疾行。",
+    "grade": 2,
+    "effectKey": "moveSpeed",
+    "effectValue": [
+      5
+    ],
+    "setKey": "watchmanGreen",
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 650
+  },
+  "640": {
+    "key": "equipment_legs_8",
+    "name": "通幽鬼履",
+    "itemPath": "item/icon_item_legs_3",
+    "itemType": "legs",
+    "desc": "通幽术士借幽冥之力驱使邪煞，便于穿林疾行。",
+    "grade": 2,
+    "effectKey": "moveSpeed",
+    "effectValue": [
+      5
+    ],
+    "setKey": "shamanGreen",
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 650
+  },
+  "641": {
+    "key": "equipment_legs_9",
+    "name": "百炼行履",
+    "itemPath": "item/icon_item_legs_4",
+    "itemType": "legs",
+    "desc": "百炼器具经锻打与符火淬炼，便于穿林疾行。",
+    "grade": 3,
+    "effectKey": "moveSpeed",
+    "effectValue": [
+      5
+    ],
+    "setKey": "travelerBlue",
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 1400
+  },
+  "642": {
+    "key": "equipment_legs_10",
+    "name": "玄门踏风履",
+    "itemPath": "item/icon_item_legs_5",
+    "itemType": "legs",
+    "desc": "玄门正统法器刻有护身符箓，便于穿林疾行。",
+    "grade": 3,
+    "effectKey": "moveSpeed",
+    "effectValue": [
+      5
+    ],
+    "setKey": "taoistBlue",
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 1400
+  },
+  "643": {
+    "key": "equipment_legs_11",
+    "name": "镇夜疾风靴",
+    "itemPath": "item/icon_item_legs_1",
+    "itemType": "legs",
+    "desc": "镇夜军留下的玄铁镇魔装备，便于穿林疾行。",
+    "grade": 3,
+    "effectKey": "moveSpeed",
+    "effectValue": [
+      5
+    ],
+    "setKey": "watchmanBlue",
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 1400
+  },
+  "644": {
+    "key": "equipment_legs_12",
+    "name": "摄魂影履",
+    "itemPath": "item/icon_item_legs_2",
+    "itemType": "legs",
+    "desc": "摄魂秘器封存游魂的幽寒气息，便于穿林疾行。",
+    "grade": 3,
+    "effectKey": "moveSpeed",
+    "effectValue": [
+      5
+    ],
+    "setKey": "shamanBlue",
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 1400
+  },
+  "645": {
+    "key": "equipment_legs_13",
+    "name": "天师追云履",
+    "itemPath": "item/icon_item_legs_3",
+    "itemType": "legs",
+    "desc": "天师传承蕴含雷法与敕令，便于穿林疾行。",
+    "grade": 4,
+    "effectKey": "moveSpeed",
+    "effectValue": [
+      5
+    ],
+    "setKey": "tianshiSet",
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 3000
+  },
+  "646": {
+    "key": "equipment_legs_14",
+    "name": "阴司追魂靴",
+    "itemPath": "item/icon_item_legs_4",
+    "itemType": "legs",
+    "desc": "阴司鬼差遗物可拘摄游魂，便于穿林疾行。",
+    "grade": 4,
+    "effectKey": "moveSpeed",
+    "effectValue": [
+      5
+    ],
+    "setKey": "underworldSet",
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 3000
+  },
+  "647": {
+    "key": "equipment_legs_15",
+    "name": "玄甲镇魔靴",
+    "itemPath": "item/icon_item_legs_5",
+    "itemType": "legs",
+    "desc": "古代镇魔军玄甲可抵御妖邪，便于穿林疾行。",
+    "grade": 4,
+    "effectKey": "moveSpeed",
+    "effectValue": [
+      5
+    ],
+    "setKey": "demonGuardSet",
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 3000
+  },
+  "648": {
+    "key": "equipment_legs_16",
+    "name": "钟馗踏煞靴",
+    "itemPath": "item/icon_item_legs_1",
+    "itemType": "legs",
+    "desc": "钟馗伏魔法器承载斩鬼镇邪之威，便于穿林疾行。",
+    "grade": 5,
+    "effectKey": "moveSpeed",
+    "effectValue": [
+      5
+    ],
+    "setKey": "zhongkuiSet",
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 6500
+  },
+  "665": {
+    "key": "equipment_necklace_1",
+    "name": "草木坠",
+    "itemPath": "item/icon_item_necklace_1",
+    "itemType": "necklace",
+    "desc": "山野求生者以寻常器物抵御夜林邪祟，佩于颈间凝聚灵气。",
+    "grade": 1,
+    "effectKey": "critRate",
+    "effectValue": [
+      3
+    ],
+    "setKey": "travelerWhite",
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 300
+  },
+  "666": {
+    "key": "equipment_necklace_2",
+    "name": "五帝钱链",
+    "itemPath": "item/icon_item_necklace_2",
+    "itemType": "necklace",
+    "desc": "游方道士以符法与桃木镇压阴邪，佩于颈间凝聚灵气。",
+    "grade": 1,
+    "effectKey": "critRate",
+    "effectValue": [
+      3
+    ],
+    "setKey": "taoistWhite",
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 300
+  },
+  "667": {
+    "key": "equipment_necklace_3",
+    "name": "更漏铜坠",
+    "itemPath": "item/icon_item_necklace_3",
+    "itemType": "necklace",
+    "desc": "巡夜更夫以铜锣与灯火守护村落，佩于颈间凝聚灵气。",
+    "grade": 1,
+    "effectKey": "critRate",
+    "effectValue": [
+      3
+    ],
+    "setKey": "watchmanWhite",
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 300
+  },
+  "668": {
+    "key": "equipment_necklace_4",
+    "name": "镇煞骨链",
+    "itemPath": "item/icon_item_necklace_4",
+    "itemType": "necklace",
+    "desc": "走阴人借古老禁术游走阴阳，佩于颈间凝聚灵气。",
+    "grade": 1,
+    "effectKey": "critRate",
+    "effectValue": [
+      3
+    ],
+    "setKey": "shamanWhite",
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 300
+  },
+  "669": {
+    "key": "equipment_necklace_5",
+    "name": "山灵玉坠",
+    "itemPath": "item/icon_item_necklace_5",
+    "itemType": "necklace",
+    "desc": "历经险境的行者以精制护具求生，佩于颈间凝聚灵气。",
+    "grade": 2,
+    "effectKey": "critRate",
+    "effectValue": [
+      3
+    ],
+    "setKey": "travelerGreen",
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 650
+  },
+  "670": {
+    "key": "equipment_necklace_6",
+    "name": "开光钱链",
+    "itemPath": "item/icon_item_necklace_1",
+    "itemType": "necklace",
+    "desc": "开光法器蕴藏清正道炁，佩于颈间凝聚灵气。",
+    "grade": 2,
+    "effectKey": "critRate",
+    "effectValue": [
+      3
+    ],
+    "setKey": "taoistGreen",
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 650
+  },
+  "671": {
+    "key": "equipment_necklace_7",
+    "name": "守夜铜佩",
+    "itemPath": "item/icon_item_necklace_2",
+    "itemType": "necklace",
+    "desc": "守夜卫士以坚甲利刃镇守长夜，佩于颈间凝聚灵气。",
+    "grade": 2,
+    "effectKey": "critRate",
+    "effectValue": [
+      3
+    ],
+    "setKey": "watchmanGreen",
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 650
+  },
+  "672": {
+    "key": "equipment_necklace_8",
+    "name": "通幽骨链",
+    "itemPath": "item/icon_item_necklace_3",
+    "itemType": "necklace",
+    "desc": "通幽术士借幽冥之力驱使邪煞，佩于颈间凝聚灵气。",
+    "grade": 2,
+    "effectKey": "critRate",
+    "effectValue": [
+      3
+    ],
+    "setKey": "shamanGreen",
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 650
+  },
+  "673": {
+    "key": "equipment_necklace_9",
+    "name": "百炼护心玉",
+    "itemPath": "item/icon_item_necklace_4",
+    "itemType": "necklace",
+    "desc": "百炼器具经锻打与符火淬炼，佩于颈间凝聚灵气。",
+    "grade": 3,
+    "effectKey": "critRate",
+    "effectValue": [
+      3
+    ],
+    "setKey": "travelerBlue",
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 1400
+  },
+  "674": {
+    "key": "equipment_necklace_10",
+    "name": "玄门阴阳佩",
+    "itemPath": "item/icon_item_necklace_5",
+    "itemType": "necklace",
+    "desc": "玄门正统法器刻有护身符箓，佩于颈间凝聚灵气。",
+    "grade": 3,
+    "effectKey": "critRate",
+    "effectValue": [
+      3
+    ],
+    "setKey": "taoistBlue",
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 1400
+  },
+  "675": {
+    "key": "equipment_necklace_11",
+    "name": "镇夜魂玉",
+    "itemPath": "item/icon_item_necklace_1",
+    "itemType": "necklace",
+    "desc": "镇夜军留下的玄铁镇魔装备，佩于颈间凝聚灵气。",
+    "grade": 3,
+    "effectKey": "critRate",
+    "effectValue": [
+      3
+    ],
+    "setKey": "watchmanBlue",
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 1400
+  },
+  "676": {
+    "key": "equipment_necklace_12",
+    "name": "摄魂骨玉链",
+    "itemPath": "item/icon_item_necklace_2",
+    "itemType": "necklace",
+    "desc": "摄魂秘器封存游魂的幽寒气息，佩于颈间凝聚灵气。",
+    "grade": 3,
+    "effectKey": "critRate",
+    "effectValue": [
+      3
+    ],
+    "setKey": "shamanBlue",
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 1400
+  },
+  "677": {
+    "key": "equipment_necklace_13",
+    "name": "天师法印链",
+    "itemPath": "item/icon_item_necklace_3",
+    "itemType": "necklace",
+    "desc": "天师传承蕴含雷法与敕令，佩于颈间凝聚灵气。",
+    "grade": 4,
+    "effectKey": "critRate",
+    "effectValue": [
+      3
+    ],
+    "setKey": "tianshiSet",
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 3000
+  },
+  "678": {
+    "key": "equipment_necklace_14",
+    "name": "阴司勾魂链",
+    "itemPath": "item/icon_item_necklace_4",
+    "itemType": "necklace",
+    "desc": "阴司鬼差遗物可拘摄游魂，佩于颈间凝聚灵气。",
+    "grade": 4,
+    "effectKey": "critRate",
+    "effectValue": [
+      3
+    ],
+    "setKey": "underworldSet",
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 3000
+  },
+  "679": {
+    "key": "equipment_necklace_15",
+    "name": "玄甲护心坠",
+    "itemPath": "item/icon_item_necklace_5",
+    "itemType": "necklace",
+    "desc": "古代镇魔军玄甲可抵御妖邪，佩于颈间凝聚灵气。",
+    "grade": 4,
+    "effectKey": "critRate",
+    "effectValue": [
+      3
+    ],
+    "setKey": "demonGuardSet",
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 3000
+  },
+  "680": {
+    "key": "equipment_necklace_16",
+    "name": "钟馗镇邪印",
+    "itemPath": "item/icon_item_necklace_1",
+    "itemType": "necklace",
+    "desc": "钟馗伏魔法器承载斩鬼镇邪之威，佩于颈间凝聚灵气。",
+    "grade": 5,
+    "effectKey": "critRate",
+    "effectValue": [
+      3
+    ],
+    "setKey": "zhongkuiSet",
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 6500
+  },
+  "681": {
+    "key": "equipment_amulet_1",
+    "name": "平安符",
+    "itemPath": "item/icon_item_amulet_1",
+    "itemType": "amulet",
+    "desc": "山野求生者以寻常器物抵御夜林邪祟，贴身镇煞辟邪。",
+    "grade": 1,
+    "effectKey": "critDamage",
+    "effectValue": [
+      10
+    ],
+    "setKey": "travelerWhite",
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 300
+  },
+  "682": {
+    "key": "equipment_amulet_2",
+    "name": "护身黄符",
+    "itemPath": "item/icon_item_amulet_2",
+    "itemType": "amulet",
+    "desc": "游方道士以符法与桃木镇压阴邪，贴身镇煞辟邪。",
+    "grade": 1,
+    "effectKey": "critDamage",
+    "effectValue": [
+      10
+    ],
+    "setKey": "taoistWhite",
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 300
+  },
+  "683": {
+    "key": "equipment_amulet_3",
+    "name": "守夜灯符",
+    "itemPath": "item/icon_item_amulet_3",
+    "itemType": "amulet",
+    "desc": "巡夜更夫以铜锣与灯火守护村落，贴身镇煞辟邪。",
+    "grade": 1,
+    "effectKey": "critDamage",
+    "effectValue": [
+      10
+    ],
+    "setKey": "watchmanWhite",
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 300
+  },
+  "684": {
+    "key": "equipment_amulet_4",
+    "name": "引魂符",
+    "itemPath": "item/icon_item_amulet_4",
+    "itemType": "amulet",
+    "desc": "走阴人借古老禁术游走阴阳，贴身镇煞辟邪。",
+    "grade": 1,
+    "effectKey": "critDamage",
+    "effectValue": [
+      10
+    ],
+    "setKey": "shamanWhite",
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 300
+  },
+  "685": {
+    "key": "equipment_amulet_5",
+    "name": "避灾符",
+    "itemPath": "item/icon_item_amulet_5",
+    "itemType": "amulet",
+    "desc": "历经险境的行者以精制护具求生，贴身镇煞辟邪。",
+    "grade": 2,
+    "effectKey": "critDamage",
+    "effectValue": [
+      10
+    ],
+    "setKey": "travelerGreen",
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 650
+  },
+  "686": {
+    "key": "equipment_amulet_6",
+    "name": "朱砂护身符",
+    "itemPath": "item/icon_item_amulet_1",
+    "itemType": "amulet",
+    "desc": "开光法器蕴藏清正道炁，贴身镇煞辟邪。",
+    "grade": 2,
+    "effectKey": "critDamage",
+    "effectValue": [
+      10
+    ],
+    "setKey": "taoistGreen",
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 650
+  },
+  "687": {
+    "key": "equipment_amulet_7",
+    "name": "辟邪灯符",
+    "itemPath": "item/icon_item_amulet_2",
+    "itemType": "amulet",
+    "desc": "守夜卫士以坚甲利刃镇守长夜，贴身镇煞辟邪。",
+    "grade": 2,
+    "effectKey": "critDamage",
+    "effectValue": [
+      10
+    ],
+    "setKey": "watchmanGreen",
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 650
+  },
+  "688": {
+    "key": "equipment_amulet_8",
+    "name": "摄魂符",
+    "itemPath": "item/icon_item_amulet_3",
+    "itemType": "amulet",
+    "desc": "通幽术士借幽冥之力驱使邪煞，贴身镇煞辟邪。",
+    "grade": 2,
+    "effectKey": "critDamage",
+    "effectValue": [
+      10
+    ],
+    "setKey": "shamanGreen",
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 650
+  },
+  "689": {
+    "key": "equipment_amulet_9",
+    "name": "百炼镇邪符",
+    "itemPath": "item/icon_item_amulet_4",
+    "itemType": "amulet",
+    "desc": "百炼器具经锻打与符火淬炼，贴身镇煞辟邪。",
+    "grade": 3,
+    "effectKey": "critDamage",
+    "effectValue": [
+      10
+    ],
+    "setKey": "travelerBlue",
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 1400
+  },
+  "690": {
+    "key": "equipment_amulet_10",
+    "name": "玄门八卦符",
+    "itemPath": "item/icon_item_amulet_5",
+    "itemType": "amulet",
+    "desc": "玄门正统法器刻有护身符箓，贴身镇煞辟邪。",
+    "grade": 3,
+    "effectKey": "critDamage",
+    "effectValue": [
+      10
+    ],
+    "setKey": "taoistBlue",
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 1400
+  },
+  "691": {
+    "key": "equipment_amulet_11",
+    "name": "镇夜护命符",
+    "itemPath": "item/icon_item_amulet_1",
+    "itemType": "amulet",
+    "desc": "镇夜军留下的玄铁镇魔装备，贴身镇煞辟邪。",
+    "grade": 3,
+    "effectKey": "critDamage",
+    "effectValue": [
+      10
+    ],
+    "setKey": "watchmanBlue",
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 1400
+  },
+  "692": {
+    "key": "equipment_amulet_12",
+    "name": "摄魂禁符",
+    "itemPath": "item/icon_item_amulet_2",
+    "itemType": "amulet",
+    "desc": "摄魂秘器封存游魂的幽寒气息，贴身镇煞辟邪。",
+    "grade": 3,
+    "effectKey": "critDamage",
+    "effectValue": [
+      10
+    ],
+    "setKey": "shamanBlue",
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 1400
+  },
+  "693": {
+    "key": "equipment_amulet_13",
+    "name": "天师敕令符",
+    "itemPath": "item/icon_item_amulet_3",
+    "itemType": "amulet",
+    "desc": "天师传承蕴含雷法与敕令，贴身镇煞辟邪。",
+    "grade": 4,
+    "effectKey": "critDamage",
+    "effectValue": [
+      10
+    ],
+    "setKey": "tianshiSet",
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 3000
+  },
+  "694": {
+    "key": "equipment_amulet_14",
+    "name": "阴司拘魂令",
+    "itemPath": "item/icon_item_amulet_4",
+    "itemType": "amulet",
+    "desc": "阴司鬼差遗物可拘摄游魂，贴身镇煞辟邪。",
+    "grade": 4,
+    "effectKey": "critDamage",
+    "effectValue": [
+      10
+    ],
+    "setKey": "underworldSet",
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 3000
+  },
+  "695": {
+    "key": "equipment_amulet_15",
+    "name": "玄甲护命符",
+    "itemPath": "item/icon_item_amulet_5",
+    "itemType": "amulet",
+    "desc": "古代镇魔军玄甲可抵御妖邪，贴身镇煞辟邪。",
+    "grade": 4,
+    "effectKey": "critDamage",
+    "effectValue": [
+      10
+    ],
+    "setKey": "demonGuardSet",
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 3000
+  },
+  "696": {
+    "key": "equipment_amulet_16",
+    "name": "钟馗伏魔符",
+    "itemPath": "item/icon_item_amulet_1",
+    "itemType": "amulet",
+    "desc": "钟馗伏魔法器承载斩鬼镇邪之威，贴身镇煞辟邪。",
+    "grade": 5,
+    "effectKey": "critDamage",
+    "effectValue": [
+      10
+    ],
+    "setKey": "zhongkuiSet",
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 6500
+  },
+  "30001": {
+    "key": "equipment_weapon_1006_1",
+    "name": "镇邪黄符",
+    "itemPath": "item/icon_item_weapon_talisman_1",
+    "itemType": "weapon",
+    "desc": "黄色符纸，朱砂红字，基础道教符箓。初始武器词条：符箓。",
+    "grade": 1,
+    "effectKey": "attack",
+    "effectValue": [
+      4
+    ],
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 300,
+    "weaponOptionId": 1006,
+    "weaponEffectKeys": [],
+    "weaponEffectValues": [],
+    "weaponFeatureDesc": [
+      "角色初始获得<color=#FF9900>符箓</color>词条"
+    ]
+  },
+  "30002": {
+    "key": "equipment_weapon_1001_1",
+    "name": "缚魂草偶",
+    "itemPath": "item/icon_item_weapon_doll_2",
+    "itemType": "weapon",
+    "desc": "稻草编成的小人，缠绕红线，额头贴符。初始武器词条：咒灵力。",
+    "grade": 1,
+    "effectKey": "attack",
+    "effectValue": [
+      4
+    ],
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 300,
+    "weaponOptionId": 1001,
+    "weaponEffectKeys": [],
+    "weaponEffectValues": [],
+    "weaponFeatureDesc": [
+      "角色初始获得<color=#FF9900>咒灵力</color>词条"
+    ]
+  },
+  "30003": {
+    "key": "equipment_weapon_1002_1",
+    "name": "引雷木令",
+    "itemPath": "item/icon_item_weapon_thunder_1",
+    "itemType": "weapon",
+    "desc": "刻有雷纹的深色木质令牌，顶端系红绳。初始武器词条：五雷法。",
+    "grade": 1,
+    "effectKey": "attack",
+    "effectValue": [
+      4
+    ],
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 300,
+    "weaponOptionId": 1002,
+    "weaponEffectKeys": [],
+    "weaponEffectValues": [],
+    "weaponFeatureDesc": [
+      "角色初始获得<color=#FF9900>五雷法</color>词条"
+    ]
+  },
+  "30004": {
+    "key": "equipment_weapon_1005_1",
+    "name": "桃木法剑",
+    "itemPath": "item/icon_item_weapon_sword_1",
+    "itemType": "weapon",
+    "desc": "传统桃木剑，剑身刻符，剑柄绑红绳。初始武器词条：辟邪剑。",
+    "grade": 1,
+    "effectKey": "attack",
+    "effectValue": [
+      4
+    ],
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 300,
+    "weaponOptionId": 1005,
+    "weaponEffectKeys": [],
+    "weaponEffectValues": [],
+    "weaponFeatureDesc": [
+      "角色初始获得<color=#FF9900>辟邪剑</color>词条"
+    ]
+  },
+  "30005": {
+    "key": "equipment_weapon_1009_1",
+    "name": "八卦铜镜",
+    "itemPath": "item/icon_item_weapon_mirror_1",
+    "itemType": "weapon",
+    "desc": "普通青铜圆镜，边缘刻八卦纹，中央镜面光洁。初始武器词条：八卦飞镜。",
+    "grade": 1,
+    "effectKey": "attack",
+    "effectValue": [
+      4
+    ],
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 300,
+    "weaponOptionId": 1009,
+    "weaponEffectKeys": [],
+    "weaponEffectValues": [],
+    "weaponFeatureDesc": [
+      "角色初始获得<color=#FF9900>八卦飞镜</color>词条"
+    ]
+  },
+  "30011": {
+    "key": "equipment_weapon_1006_2",
+    "name": "敕令符卷",
+    "itemPath": "item/icon_item_weapon_talisman_2",
+    "itemType": "weapon",
+    "desc": "卷轴形式的符箓，以红绳封卷，略显高级。初始武器词条：符箓。对应符箓词条技能伤害增加20%。",
+    "grade": 2,
+    "effectKey": "attack",
+    "effectValue": [
+      4
+    ],
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 650,
+    "weaponOptionId": 1006,
+    "weaponEffectKeys": [
+      "skillDamageBonusPct"
+    ],
+    "weaponEffectValues": [
+      20
+    ],
+    "weaponFeatureDesc": [
+      "角色初始获得<color=#FF9900>符箓</color>词条",
+      "对应词条技能伤害提升20%。"
+    ]
+  },
+  "30012": {
+    "key": "equipment_weapon_1001_2",
+    "name": "锁灵木偶",
+    "itemPath": "item/icon_item_weapon_doll_1",
+    "itemType": "weapon",
+    "desc": "雕刻成人形的桃木偶，胸口嵌入镇魂铜钉。初始武器词条：咒灵力。对应咒灵力词条技能伤害增加20%。",
+    "grade": 2,
+    "effectKey": "attack",
+    "effectValue": [
+      4
+    ],
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 650,
+    "weaponOptionId": 1001,
+    "weaponEffectKeys": [
+      "skillDamageBonusPct"
+    ],
+    "weaponEffectValues": [
+      20
+    ],
+    "weaponFeatureDesc": [
+      "角色初始获得<color=#FF9900>咒灵力</color>词条",
+      "对应词条技能伤害提升20%。"
+    ]
+  },
+  "30013": {
+    "key": "equipment_weapon_1002_2",
+    "name": "五雷令牌",
+    "itemPath": "item/icon_item_weapon_thunder_2",
+    "itemType": "weapon",
+    "desc": "铜质令牌，中央刻有雷法符印，边缘有云雷纹。初始武器词条：五雷法。对应五雷法词条技能伤害增加20%。",
+    "grade": 2,
+    "effectKey": "attack",
+    "effectValue": [
+      4
+    ],
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 650,
+    "weaponOptionId": 1002,
+    "weaponEffectKeys": [
+      "skillDamageBonusPct"
+    ],
+    "weaponEffectValues": [
+      20
+    ],
+    "weaponFeatureDesc": [
+      "角色初始获得<color=#FF9900>五雷法</color>词条",
+      "对应词条技能伤害提升20%。"
+    ]
+  },
+  "30014": {
+    "key": "equipment_weapon_1005_2",
+    "name": "七星铜剑",
+    "itemPath": "item/icon_item_weapon_sword_2",
+    "itemType": "weapon",
+    "desc": "青铜法剑，剑身刻北斗七星纹路。初始武器词条：辟邪剑。对应辟邪剑词条技能伤害增加20%。",
+    "grade": 2,
+    "effectKey": "attack",
+    "effectValue": [
+      4
+    ],
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 650,
+    "weaponOptionId": 1005,
+    "weaponEffectKeys": [
+      "skillDamageBonusPct"
+    ],
+    "weaponEffectValues": [
+      20
+    ],
+    "weaponFeatureDesc": [
+      "角色初始获得<color=#FF9900>辟邪剑</color>词条",
+      "对应词条技能伤害提升20%。"
+    ]
+  },
+  "30015": {
+    "key": "equipment_weapon_1009_2",
+    "name": "阴阳法镜",
+    "itemPath": "item/icon_item_weapon_mirror_2",
+    "itemType": "weapon",
+    "desc": "黑金双色镜框，中心刻太极纹，整体更加神秘。初始武器词条：八卦飞镜。对应八卦飞镜词条技能伤害增加20%。",
+    "grade": 2,
+    "effectKey": "attack",
+    "effectValue": [
+      4
+    ],
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 650,
+    "weaponOptionId": 1009,
+    "weaponEffectKeys": [
+      "skillDamageBonusPct"
+    ],
+    "weaponEffectValues": [
+      20
+    ],
+    "weaponFeatureDesc": [
+      "角色初始获得<color=#FF9900>八卦飞镜</color>词条",
+      "对应词条技能伤害提升20%。"
+    ]
+  }
+}

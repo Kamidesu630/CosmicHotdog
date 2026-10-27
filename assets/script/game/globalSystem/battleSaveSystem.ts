@@ -12,6 +12,7 @@ import type { BattleBossSaveData, BattleEnemySaveState } from '../battle/systems
 import type { TreasureBoxSaveEntry } from '../battle/systems/treasureBoxSystem';
 import type { TreasureLocationSaveData } from '../battle/systems/treasureLocationData';
 import type { WeaponLoadout } from '../../model/equipmentData';
+import type { LogicalDropSave } from '../battle/systems/dropRegistrySystem';
 import { validateEnemySpawnScaling } from '../battle/systems/spawn/enemyStageBalance';
 
 /** 局内词条存档数据 */
@@ -36,6 +37,10 @@ interface BattleSaveWeaponData {
 
 /** 局内战斗存档数据 */
 export interface BattleSaveSnapshot {
+    /** 未领取的怪物经验/勾玉账本，旧版本没有。 */
+    logicalDrops?: LogicalDropSave[];
+    /** 本场已经锁定的增益，旧存档缺失时不补吃下场道具。 */
+    battleBuffs?: number[];
     /** 本局定位来源与剩余冷却，旧存档没有 */
     treasureLocation?: TreasureLocationSaveData;
     /** 本局初始武器绑定及增伤，旧存档没有此字段 */
@@ -174,6 +179,8 @@ export class BattleSaveSystem {
         /** 保存时英雄所在的世界坐标 */
         const heroWorldPosition = app.combatData.heroData.node.worldPosition;
         const snapshot: BattleSaveSnapshot = {
+            logicalDrops: app.combatData.dropRegistrySystem.getLogicalRewardSaveData(),
+            battleBuffs: app.combatData.battleBuffs.slice(),
             experienceUnit: app.dataConfig.getTable('dropItemData')['502'].effectValue[0],
             version: this._saveVersion,
             battleMode: app.combatData.battleMode,
@@ -267,6 +274,15 @@ export class BattleSaveSystem {
         return this._pendingSnapshot !== null;
     }
 
+    /** 恢复本局增益，永不读取当前账号待生效道具。 */
+    public get pendingBattleBuffs() {
+        /** 已通过版本和关卡校验的快照。 */
+        const buffs = this._pendingSnapshot.battleBuffs;
+        if (buffs !== undefined && (!Array.isArray(buffs) || new Set(buffs).size !== buffs.length
+            || buffs.some(id => ![20008, 20009, 20010, 20011].includes(id)))) throw new Error('[BattleSaveSystem] 本局增益存档非法');
+        return buffs === undefined ? [] : buffs.slice();
+    }
+
     /** 待恢复的英雄世界坐标，新开战斗或旧存档没有坐标 */
     public get pendingHeroWorldPosition() {
         if (this._pendingSnapshot === null) {
@@ -347,6 +363,7 @@ export class BattleSaveSystem {
             app.combatData.setBattleGoldGain(snapshot.battleGoldGain);
             // 旧存档的装备已发放，不能再次补发，只恢复新增字段内的暂存物品。
             if (snapshot.battleBackpack !== undefined) app.combatData.restoreBattleBackpack(snapshot.battleBackpack);
+            if (snapshot.logicalDrops !== undefined) await app.combatData.dropRegistrySystem.restoreLogicalRewards(snapshot.logicalDrops);
             app.combatData.initializeAffixRerollRemainCount(snapshot.affixRerollRemainCount);
             app.combatData.initializeEntrySelectAdRemainCount(
                 snapshot.affixAdRerollRemainCount,

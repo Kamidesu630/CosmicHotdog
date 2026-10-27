@@ -323,5 +323,27 @@
       "4件：印记触发概率提升至15%",
       "5件：爆炸范围+30%"
     ]
+  },
+  "17": {
+    "setKey": "underworldGrowth",
+    "setName": "阴司拘魂",
+    "effectKey": "underworldSet",
+    "effectValue_1": [
+      30,
+      1,
+      901,
+      20
+    ],
+    "effectValue_2": [
+      20
+    ],
+    "effectValue_3": [
+      1
+    ],
+    "effectDesc": [
+      "2件：每30秒召唤1名骷髅兵持续20秒",
+      "4件：召唤间隔缩短为20秒",
+      "5件：每次额外召唤1名骷髅兵"
+    ]
   }
 }

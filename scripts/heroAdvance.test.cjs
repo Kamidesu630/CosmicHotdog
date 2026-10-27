@@ -176,15 +176,17 @@ test('非法或缺失成长配置显式报错，计算失败不消耗碎片', ()
     assert.equal(state.user.heroList[0].outGameLevel, 0);
 });
 
-test('碎片使用真实物品拾取入口入库', () => {
+test('碎片使用真实物品拾取入口暂存，胜利或撤离后才入库', () => {
     /** 测试存档与服务 */
     const state = createHeroes();
     /** 拾取入口 */
+    const pending = [];
     const Items = extractClass('assets/script/game/battle/systems/battleItemSystem.ts', ['applyItemRuntime'], {
-        app: { heroDataSystem: state.heroes },
+        app: { combatData: { addBattleBackpackItem: (itemId, count) => pending.push({ itemId, count }) } },
     });
     new Items().applyItemRuntime({ itemId: 20001, itemType: 'fragment' }, {});
-    assert.equal(state.heroes.getHeroData(1).fragmentCount, 1);
+    assert.equal(state.heroes.getHeroData(1).fragmentCount, 0);
+    assert.deepEqual(pending, [{ itemId: 20001, count: 1 }]);
 });
 
 test('进阶获得本次技能强化，后续无强化星级保留等级，重新加载星级恢复技能等级', () => {

@@ -37,7 +37,7 @@ test('每天仅领一次，禁止跳领，漏签保留累计进度，七天结�
     today += 86400000;
     assert.equal(sign.getStatus(1), 'claimed');
     assert.equal(sign.claim(7), null);
-    assert.deepEqual(granted, [[501, 400], [602, 1], [607, 1], [612, 1], [617, 1], [622, 1], [20001, 20]]);
+    assert.deepEqual(granted, [[501, 400], [20005, 1], [20005, 2], [40001, 1], [40002, 1], [40003, 1], [20001, 10]]);
 });
 
 test('保存时包含本次进度，恢复后防止重领，回拨日期不会额外发奖', () => {
@@ -83,14 +83,17 @@ test('真实用户发奖方法将金币、装备和碎片路由到项目现有�
     /** 配置及角色碎片入口 */
     const app = { dataConfig: { getTable: readConfig }, heroDataSystem: { addHeroFragments: (...args) => grants.push(['fragment', ...args]) } };
     /** 正式用户模型中的签到发奖方法 */
-    const User = extractClass('assets/script/model/userModel.ts', ['grantDailySignReward', 'addConsumableItem'], { app });
+    const User = extractClass('assets/script/model/userModel.ts', ['grantDailySignReward', 'addConsumableItem'], { app, AppEventType: { UPDATE_HERO_PROFILE_EVENT: 'inventory' } });
     /** 待核验的发奖用户 */
     const user = new User();
+    user._consumableCounts = {};
+    user.saveToLocalCache = () => {};
+    app.notification = { emit() {} };
     user.addGold = (...args) => grants.push(['gold', ...args]);
     user.equipment = { addItem: (...args) => grants.push(['equipment', ...args]) };
     for (const row of Object.values(readConfig('dailySignData'))) user.grantDailySignReward(row.rewardIds, row.rewardCounts);
-    assert.deepEqual(grants, [['gold', 400, '每日签到'], ['equipment', 602, 1], ['equipment', 607, 1], ['equipment', 612, 1],
-        ['equipment', 617, 1], ['equipment', 622, 1], ['fragment', 20001, 20]]);
+    assert.deepEqual(grants, [['gold', 400, '每日签到'], ['equipment', 40001, 1], ['equipment', 40002, 1], ['equipment', 40003, 1], ['fragment', 20001, 10]]);
+    assert.equal(user._consumableCounts[20005], 3);
 });
 
 test('普通消耗品叠加保存，保存失败回滚数量和购买扣费，旧存档恢复为空库存', () => {

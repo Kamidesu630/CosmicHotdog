@@ -22,7 +22,7 @@ function createSkillContext(overrides = {}, deferred = false) {
     /** 正式模块缓存 */
     const cache = new Map();
     /** 技能所属单位组件的引擎边界 */
-    class UnitController {}
+    class UnitController { constructor() { this.unitData = {}; this.baseMultiplier = 1; } }
     /** 向量运算边界 */
     class Vec3 {
         constructor(x = 0, y = 0, z = 0) { Object.assign(this, { x, y, z }); }

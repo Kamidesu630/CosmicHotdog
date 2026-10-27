@@ -215,7 +215,7 @@ test('天赋固定减伤先于防御，护盾消耗实际伤害，阻挡后不�
     close(battle.hero.totalDamageShield, 0);
     close(battle.hero.takeDamage(100, boss.node), 28);
     close(battle.hero.takeDamage(100), 40);
-    close(battle.hero.takeDamage(5, monster.node), 0);
+    close(battle.hero.takeDamage(5, monster.node), 1);
     battle.hero.addEquipmentSetShield(5, 100);
     /** 阻挡器看到的是防御和护盾之后剩余的实际伤害 */
     let blockedDamage = 0;

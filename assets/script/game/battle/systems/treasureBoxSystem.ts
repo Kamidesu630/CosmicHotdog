@@ -474,6 +474,7 @@ export class TreasureBoxSystem {
             autoRecycleDelaySec: 0,
             countsTowardGlobalActiveLimit: false,
             isBossDrop: false,
+            source: 'chest',
             showGoldLine: true,
         };
         /** 本次奖励使用的掉落对象池键 */

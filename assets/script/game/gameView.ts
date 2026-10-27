@@ -23,6 +23,43 @@ interface MapDataRow {
 
 @ccclass('GameView')
 export class GameView extends BaseView {
+    /** 蓄力期间复用组件定时器，不新增逐帧组件。 */
+    private _evacuationCheck: (() => void) | null = null;
+
+    /** 传送按战斗时钟计时，暂停不推进，死亡取消。 */
+    private startEvacuation() {
+        if (this._evacuationCheck !== null || this.isBattleSettlementStarting() || app.combatData.battleMode !== BattleMode.NORMAL) return;
+        if (!app.combatData.consumeBattleTeleport() && !app.userModel.consumeTeleport()) return;
+        /** 本次对局与结束时刻，跨局后不能继续结算。 */
+        const clock = app.combatData.battleTimeSystem;
+        /** 暂停不推进的传送完成时刻。 */
+        const readyAt = clock.elapsedSeconds + 3;
+        app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW, '正在蓄力传送，3秒后撤离');
+        this._evacuationCheck = () => {
+            if (clock !== app.combatData.battleTimeSystem || this.isBattleSettlementStarting()) {
+                this.cancelEvacuation();
+                return;
+            }
+            if (clock.elapsedSeconds < readyAt) return;
+            this.cancelEvacuation();
+            /** 撤离只带已记账战利品，不调用通关奖励和关卡解锁。 */
+            const jade = app.combatData.settleBattleGoldGain(1);
+            if (jade > 0) app.userModel.addGold(jade, '撤离战利品');
+            app.combatData.settleBattleBackpack();
+            app.battleSaveSystem.clearSave();
+            app.sdkMgr.trackLevelExit(app.combatData.mapId, clock.elapsedSeconds);
+            app.notification.emit(AppEventType.GAME_INIT_GAME);
+        };
+        this.schedule(this._evacuationCheck, .1);
+    }
+
+    /** 已完成、死亡或切换对局时取消蓄力回调。 */
+    private cancelEvacuation() {
+        if (this._evacuationCheck !== null) {
+            this.unschedule(this._evacuationCheck);
+            this._evacuationCheck = null;
+        }
+    }
     /** 战斗切换流程锁 */
     private _isBattleTransitionRunning: boolean = false;
     /** 每帧最多销毁的战斗根节点数量 */
@@ -69,6 +106,7 @@ export class GameView extends BaseView {
         app.notification.on(AppEventType.GAME_OVER_EVENT, this.onGameOver, this);
         app.notification.on(AppEventType.GAME_CONFIRM_FAILURE_EVENT, this.onGameFailureConfirmed, this);
         app.notification.on(AppEventType.GAME_VICTORY_EVENT, this.onGameVictory, this);
+        app.notification.on(AppEventType.BATTLE_EVACUATE_REQUEST, this.startEvacuation, this);
         app.notification.on(AppEventType.GAME_DOUBLE_MAP_REWARD_EVENT, this.doubleMapReward, this);
         app.notification.on(AppEventType.DIRECT_PLAY_FIRST_JOYSTICK_TOUCH_EVENT, this.startDirectPlayRuntime, this);
         app.globalObjectPoolManager.registerConfigByPath('tipsConst','prefab/tipsConst',10,100,'common','TipsConst')
@@ -232,6 +270,7 @@ export class GameView extends BaseView {
     private async enterCurrentBattle() {
         /** 本次是否恢复已有局内存档 */
         const isResumingBattle = app.battleSaveSystem.hasPendingResume;
+        app.combatData.battleBuffs = isResumingBattle ? app.battleSaveSystem.pendingBattleBuffs : app.userModel.pendingBattleBuffs;
         app.combatData.initializeAffixRerollRemainCount(app.gameRulesConfig.defaultAffixRerollCount);
         app.combatData.initializeEntrySelectAdRemainCount(
             app.gameRulesConfig.refreshCount,
@@ -266,6 +305,7 @@ export class GameView extends BaseView {
         await app.uiMgr.showView(AppEventType.GAME_TOUCH_WINDOW, this.node);
         await app.uiMgr.showView(AppEventType.GAME_BATTLE_COMMON_UI_WINDOW, this.node);
         await mapInitScript.waitUntilReady();
+        if (!isResumingBattle) app.userModel.consumePendingBattleBuffs(app.combatData.battleBuffs);
         /** 本次恢复战斗需要继承的完整观看广告次数 */
         const resumedRewardedAdCount = app.battleSaveSystem.consumeResumedRewardedAdCount();
         if (isResumingBattle) {
@@ -551,7 +591,10 @@ export class GameView extends BaseView {
         /** 直玩模式不结算局内金币 */
         let battleGoldRewardRate = 0;
         if (!app.directPlayMgr.isActive) {
-            app.userModel.recordMapClear(app.combatData.mapId);
+            /** 首次解锁的系统赠品独立于基础通关奖励与招财猫倍率。 */
+            const firstClear = app.userModel.recordMapClear(app.combatData.mapId);
+            if (firstClear && app.combatData.mapId === 3) app.heroDataSystem.unlockHero(2);
+            if (firstClear && app.combatData.mapId === 5) app.userModel.equipment.addItem(601, 1);
             /** 每次通关均全额发放本局金币 */
             battleGoldRewardRate = 1;
             if (typeof tt !== 'undefined') {
@@ -644,15 +687,13 @@ export class GameView extends BaseView {
         const rewardItemIdList = mapData.reward;
         /** 当前关卡额外奖励物品数量列表 */
         const rewardCountList = mapData.rewardNum;
-        if (rewardItemIdList === undefined || rewardCountList === undefined) {
-            return;
-        }
         if (rewardItemIdList.length !== rewardCountList.length) {
             throw new Error(`[GameView] 关卡奖励配置长度不一致: mapId=${app.combatData.mapId}, reward=${rewardItemIdList.length}, rewardNum=${rewardCountList.length}`);
         }
         for (let i = 0; i < rewardItemIdList.length; i++) {
             /** 当前奖励物品编号 */
             const itemId = rewardItemIdList[i];
+            if (itemId !== 501) throw new Error(`[GameView] 通关基础奖励只允许勾玉: mapId=${app.combatData.mapId}, itemId=${itemId}`);
             /** 当前奖励物品数量 */
             const rewardCount = rewardCountList[i];
             if (!Number.isInteger(rewardCount) || rewardCount <= 0) {
@@ -660,24 +701,13 @@ export class GameView extends BaseView {
             }
             /** 当前奖励物品运行时数据 */
             const itemRuntime = app.itemRuntimeData.getItemRuntime(itemId);
-            if (itemRuntime.itemType === 'fragment') {
-                app.userModel.addConsumableItem(itemId, rewardCount);
-                continue;
-            }
             /** 当前奖励物品效果 */
             const rewardEffect = itemRuntime.effectList[0];
-            if (itemRuntime.itemType === 'physical') {
-                if (rewardEffect.effectKey !== 'addPhysical') {
-                    throw new Error(`[GameView] 体力奖励效果配置错误: itemId=${itemId}, effectKey=${rewardEffect.effectKey}`);
-                }
-                app.userModel.addPhysical(rewardEffect.value * rewardCount, '关卡获得');
-                continue;
-            }
             if (itemRuntime.itemType === 'currency') {
                 if (rewardEffect.effectKey !== 'addGold') {
                     throw new Error(`[GameView] 金币奖励效果配置错误: itemId=${itemId}, effectKey=${rewardEffect.effectKey}`);
                 }
-                app.userModel.addGold(rewardEffect.value * rewardCount, '关卡获得');
+                app.userModel.addGold(rewardEffect.value * rewardCount * (app.combatData.battleBuffs.includes(20008) ? 2 : 1), '基础通关奖励');
                 continue;
             }
             throw new Error(`[GameView] 当前关卡额外奖励类型未支持: itemId=${itemId}, itemType=${itemRuntime.itemType}`);
@@ -726,6 +756,7 @@ export class GameView extends BaseView {
 
     /** 退出当前战斗并清空对象池，保证下一局从全新运行时开始 */
     private async exitCurrentBattleAndClearObjectPools() {
+        this.cancelEvacuation();
         app.audioMgr.stopLowHealthClip();
         const battlePauseSystem = app.combatData.battlePauseSystem;
         if (battlePauseSystem !== null) {

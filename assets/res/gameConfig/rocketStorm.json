@@ -64,7 +64,7 @@
       1
     ],
     "waveInterval": 0.25,
-    "spawnRadius": 50,
+    "spawnRadius": 150,
     "explosionRadiusByLevel": [
       75
     ]
@@ -101,7 +101,7 @@
       2
     ],
     "waveInterval": 0.25,
-    "spawnRadius": 50,
+    "spawnRadius": 150,
     "explosionRadiusByLevel": [
       75
     ]
@@ -138,7 +138,7 @@
       2
     ],
     "waveInterval": 0.25,
-    "spawnRadius": 50,
+    "spawnRadius": 150,
     "explosionRadiusByLevel": [
       75
     ]
@@ -175,7 +175,7 @@
       2
     ],
     "waveInterval": 0.25,
-    "spawnRadius": 50,
+    "spawnRadius": 150,
     "explosionRadiusByLevel": [
       75
     ]
@@ -212,7 +212,7 @@
       2
     ],
     "waveInterval": 0.25,
-    "spawnRadius": 50,
+    "spawnRadius": 150,
     "explosionRadiusByLevel": [
       90
     ]

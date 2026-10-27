@@ -62,7 +62,7 @@ test('按目标等级减五计算材料，四舍五入，门槛前不消耗；�
     const growth = await createGrowth();
     assert.deepEqual(growth.getEnhanceMaterialCosts(1), []);
     assert.deepEqual(growth.getEnhanceMaterialCosts(5), []);
-    for (const [level, count] of [[6, 1], [7, 1], [8, 2], [10, 4], [15, 10], [20, 19], [25, 30], [30, 44], [40, 79], [50, 124], [60, 179]]) {
+    for (const [level, count] of [[6, 1], [7, 1], [8, 1], [10, 1], [15, 2], [20, 4], [25, 6], [30, 9], [40, 16], [50, 25], [60, 36]]) {
         assert.deepEqual(growth.getEnhanceMaterialCosts(level), [{ itemId: 20004, count }]);
     }
     assert.throws(() => growth.getEnhanceMaterialCosts(NaN), /目标等级非法/);
@@ -144,7 +144,7 @@ test('已穿戴装备同样扣除朱砂，快照保留角色槽位，材料费�
     const { user, saves } = await createUser(7);
     user.equipment.equip(1, 1);
     saves.length = 0;
-    user._consumableCounts[20004] = 2;
+    user._consumableCounts[20004] = 1;
     assert.equal(user.enhanceEquipment(1), 'SUCCESS');
     assert.equal(user.equipment.getSlotInstances(1)[0].enhanceLevel, 8);
     assert.equal(saves[0].equipment.heroes['1'][0].enhanceLevel, 8);

@@ -64,8 +64,13 @@ async function taskWorld(context, time = '2026-10-19T23:59:59') {
     /** 可观察的账号状态 */
     const user = {
         taskProgressMap: {},
+        /** 测试账号的实际通关记录，独立于击杀和解锁进度。 */
+        clearedMaps: new Set(),
+        hasClearedMap(mapId) { return this.clearedMaps.has(mapId); },
         taskCycleData: { daily: { period: 0, point: 0, claimedTierList: [] }, weekly: { period: 0, point: 0, claimedTierList: [] } },
         saves: 0, slots: 0,
+        equipment: { getRow: id => readConfig('equipmentData')[id], addItem: (itemId, count) => grants.push({ itemId, count }) },
+        addGold: count => grants.push({ itemId: 501, count }),
         /** 已实际领取的属性词条奖励 */
         unlockedEntries: [],
         saveToLocalCache() { this.saves++; },
@@ -104,6 +109,52 @@ async function taskWorld(context, time = '2026-10-19T23:59:59') {
     return { app, user, system, runtime, grants, tables, setTime(value) { now = Date.parse(value); } };
 }
 
+test('拘魂令只在实际通关30后自动发放，击杀和其他关卡不会触发，重复通关不重复发放', async context => {
+    /** 正式任务系统与配置。 */
+    const world = await taskWorld(context);
+    world.system.recordKillEnemy('enemy_melee', 100000);
+    assert.equal(world.user.taskProgressMap[9001].isClaimable, true);
+    assert.equal(world.user.taskProgressMap[9002].isClaimable, false);
+    assert.deepEqual(world.grants.filter(row => row.itemId === 40005), []);
+    world.app.combatData = { mapId: 29 };
+    world.user.clearedMaps.add(29);
+    world.system.recordClearStageByCurrentMap();
+    assert.equal(world.user.taskProgressMap[9002].isFinished, false);
+    world.app.combatData.mapId = 30;
+    world.user.clearedMaps.add(30);
+    world.system.recordClearStageByCurrentMap();
+    assert.deepEqual(world.grants.filter(row => row.itemId === 40005), [{ itemId: 40005, count: 1 }]);
+    assert.equal(world.user.taskProgressMap[9002].isFinished, true);
+    assert.deepEqual(world.user.taskProgressMap[9002].claimedStageIdList, [1]);
+    world.system.recordClearStageByCurrentMap();
+    world.system.claimTaskReward(9002);
+    world.system.refreshAfterCloudSaveLoaded();
+    assert.equal(world.grants.filter(row => row.itemId === 40005).length, 1);
+});
+
+test('拘魂令旧击杀进度不抵通关，已有30关通关记录补发且已领取不重复', async context => {
+    /** 模拟旧击杀任务已达标但尚未领取。 */
+    const world = await taskWorld(context);
+    const progress = world.user.taskProgressMap[9002];
+    progress.progressValue = 61000;
+    progress.isClaimable = true;
+    world.system.refreshAfterCloudSaveLoaded();
+    assert.equal(progress.progressValue, 0);
+    assert.equal(progress.isClaimable, false);
+    assert.equal(progress.isFinished, false);
+    assert.deepEqual(world.grants.filter(row => row.itemId === 40005), []);
+    /** 载入历史真实通关记录后，自动补发一次。 */
+    world.user.clearedMaps.add(30);
+    world.system.refreshAfterCloudSaveLoaded();
+    world.system.refreshAfterCloudSaveLoaded();
+    assert.deepEqual(world.grants.filter(row => row.itemId === 40005), [{ itemId: 40005, count: 1 }]);
+    /** 已按旧规则领过的账号即使没有30关记录，也保留领取状态和原装备。 */
+    world.user.clearedMaps.clear();
+    world.system.refreshAfterCloudSaveLoaded();
+    assert.equal(progress.isFinished, true);
+    assert.equal(world.grants.filter(row => row.itemId === 40005).length, 1);
+});
+
 test('新版配置按三类分组，修正重复任务、英雄名称和 Boss 目标，排序沿用配置', async context => {
     /** 实际任务环境 */
     const world = await taskWorld(context);
@@ -132,7 +183,7 @@ test('完成任务不增加活跃值，领取只增加一次，奖励仅在达�
     assert.equal(world.user.taskCycleData.daily.point, 20);
     assert.equal(world.system.claimTaskActivityReward('daily', 1), true);
     assert.equal(world.system.claimTaskActivityReward('daily', 1), false);
-    assert.deepEqual(world.grants, [{ itemId: 501, count: 100 }, { itemId: 20001, count: 1 }, { itemId: 20004, count: 2 }]);
+    assert.deepEqual(world.grants, [{ itemId: 501, count: 100 }]);
     assert.deepEqual(world.user.taskCycleData.daily.claimedTierList, [1]);
     assert.equal(world.system.getTaskDisplayDataList('daily').at(-1).isFinished, true);
 });
@@ -492,7 +543,7 @@ test('真实窗口初始化三页互斥，五档图标按条目复用，溢出�
     assert.equal(window._dailyVirtualList.data.length, 5);
     assert.equal(window._achievementPanel.active, false);
     assert.equal(window._tabs.filter(tab => tab.pressed.active).length, 1);
-    assert.deepEqual(window._activityPoints.map(point => point.items.length), [3, 3, 3, 3, 4]);
+    assert.deepEqual(window._activityPoints.map(point => point.items.length), [1, 1, 2, 2, 1]);
     window.views.btnLayout.getChildByName('weekly').getChildByName('btn').click();
     assert.deepEqual(window._tabs.map(tab => tab.pressed.active), [false, true, false]);
     assert.deepEqual(window._tabs.map(tab => tab.normal.active), [true, false, true]);
@@ -501,7 +552,7 @@ test('真实窗口初始化三页互斥，五档图标按条目复用，溢出�
     world.user.taskCycleData.weekly.point = 120;
     window.refreshTaskList();
     assert.equal(window._activityBar.fillRange, 1);
-    assert.deepEqual(window._activityPoints.map(point => point.items.length), [3, 3, 3, 3, 4]);
+    assert.deepEqual(window._activityPoints.map(point => point.items.length), [1, 2, 2, 2, 2]);
     assert.equal(window._activityPoints.every(point => point.light.active), true);
     window.views.btnLayout.getChildByName('achievement').getChildByName('btn').click();
     assert.deepEqual(window._tabs.map(tab => tab.pressed.active), [false, false, true]);

@@ -259,7 +259,19 @@ export class BackpackPopWindow extends CommonPopupWindow {
 
     /** 局外展示装备表与消耗品表对应的实际库存 */
     private getItems(): BackpackItem[] {
-        if (!this._isHome) return app.combatData.getBattleBackpackItems();
+        if (!this._isHome) {
+            /** 传送符可使用局外库存，展示合并但不写入战利品。 */
+            const items = app.combatData.getBattleBackpackItems();
+            /** 仓库中可供本局使用的传送符箓。 */
+            const teleport = app.userModel.getConsumableItems().find(item => item.itemId === 20012);
+            if (teleport !== undefined) {
+                /** 背包中已有的同类传送符箓条目。 */
+                const current = items.find(item => item.itemId === 20012);
+                if (current === undefined) items.push(teleport);
+                else current.count += teleport.count;
+            }
+            return items;
+        }
         /** 保留独立编号和强化等级的装备库存 */
         const items: BackpackItem[] = app.userModel.equipment.getAllInstances().map(item => ({ ...item, count: 1 }));
         items.push(...app.userModel.getConsumableItems());
@@ -315,6 +327,21 @@ export class BackpackPopWindow extends CommonPopupWindow {
     private onItemClick(iconNode: Node) {
         /** 图标复用后的当前条目 */
         const item = this._itemDataMap.get(iconNode);
+        if (!this._isHome && item.itemId === 20012) {
+            /** 先关闭背包释放暂停，再按真实战斗时间蓄力。 */
+            this.closeSelf();
+            app.notification.emit(AppEventType.BATTLE_EVACUATE_REQUEST);
+            return;
+        }
+        if (this._isHome && item.enhanceLevel === undefined && app.dataConfig.getTable('consumableData')[item.itemId].itemType === 'battleBuff') {
+            /** 使用当前配置文案，复用现有确认窗口。 */
+            const row = app.dataConfig.getTable('consumableData')[item.itemId];
+            /** 当前操作的初始化参数。 */
+            const data: TipsPopUpWindowData = { title: `使用${row.name}`, content: row.desc,
+                confirmType: TipsPopUpConfirmType.NORMAL, onConfirm: () => { app.userModel.useBattleBuff(item.itemId); }, onCancel: () => {} };
+            app.uiMgr.showUniqueWindow(AppEventType.GAME_TIPS_POP_UP_WINDOW, data).catch(error => console.error('[BackpackPopWindow] 增益道具窗口打开失败', error));
+            return;
+        }
         if (this._isHome && item.itemId === TREASURE_MAP_ITEM_ID) {
             /** 复用现有确认窗口，重复使用的消耗规则明确展示 */
             const data: TipsPopUpWindowData = {

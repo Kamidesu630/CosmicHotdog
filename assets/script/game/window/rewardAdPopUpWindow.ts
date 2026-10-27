@@ -112,7 +112,7 @@ export class RewardAdPopUpWindow extends BaseWindow {
         const rewardType = this._rewardType;
         /** 当日已成功领取的分享奖励次数 */
         const shareRewardCount = this.getTodayShareRewardCount(rewardType);
-        if (shareRewardCount >= this._dailyShareRewardLimit) {
+        if (shareRewardCount >= this.getRewardDailyLimit(rewardType, true)) {
             this.showDailyRewardLimitTip();
             return;
         }
@@ -132,7 +132,7 @@ export class RewardAdPopUpWindow extends BaseWindow {
         }
     }
 
-    /** 点击看广告三倍奖励 */
+    /** 点击观看广告领取对应奖励 */
     private async tripleReward() {
         if (this._isRewardProcessing) {
             return;
@@ -142,7 +142,7 @@ export class RewardAdPopUpWindow extends BaseWindow {
         const rewardType = this._rewardType;
         /** 当日已成功领取的广告奖励次数 */
         const adRewardCount = this.getTodayAdRewardCount(rewardType);
-        if (adRewardCount >= this._dailyAdRewardLimit) {
+        if (adRewardCount >= this.getRewardDailyLimit(rewardType, false)) {
             this.showDailyRewardLimitTip();
             return;
         }
@@ -157,7 +157,7 @@ export class RewardAdPopUpWindow extends BaseWindow {
                 return;
             }
             app.timeMgr.addTodayCount(this.getDailyAdRewardKey(rewardType));
-            this.grantReward(rewardType, this.getBaseReward(rewardType) * this._adRewardMultiple);
+            this.grantReward(rewardType, this.getBaseReward(rewardType) * (rewardType === RewardAdType.PHYSICAL ? 1 : this._adRewardMultiple));
         }
         finally {
             this._isRewardProcessing = false;
@@ -229,21 +229,36 @@ export class RewardAdPopUpWindow extends BaseWindow {
         /** 当日已成功领取的广告奖励次数 */
         const adRewardCount = this.getTodayAdRewardCount(this._rewardType);
         /** 今日剩余分享奖励次数 */
-        const remainingShareRewardCount = this._dailyShareRewardLimit - shareRewardCount;
+        const remainingShareRewardCount = this.getRewardDailyLimit(this._rewardType, true) - shareRewardCount;
         /** 今日剩余广告奖励次数 */
-        const remainingAdRewardCount = this._dailyAdRewardLimit - adRewardCount;
+        const remainingAdRewardCount = this.getRewardDailyLimit(this._rewardType, false) - adRewardCount;
         this._shareCountText.string = `今日剩余分享奖励次数:${remainingShareRewardCount}`;
         this._adCountText.string = `今日剩余广告奖励次数:${remainingAdRewardCount}`;
     }
 
     /** 获取当日已成功领取的分享奖励次数 */
     private getTodayShareRewardCount(rewardType: RewardAdType) {
+        if (rewardType === RewardAdType.PHYSICAL) return this.getPhysicalSupplyCount();
         return app.timeMgr.getTodayCount(this.getDailyShareRewardKey(rewardType));
     }
 
     /** 获取当日已成功领取的广告奖励次数 */
     private getTodayAdRewardCount(rewardType: RewardAdType) {
+        if (rewardType === RewardAdType.PHYSICAL) return this.getPhysicalSupplyCount();
         return app.timeMgr.getTodayCount(this.getDailyAdRewardKey(rewardType));
+    }
+
+    /** 体力补给共用源表额度，金币仍沿用各自分享和广告额度。 */
+    private getRewardDailyLimit(rewardType: RewardAdType, share: boolean) {
+        return rewardType === RewardAdType.PHYSICAL
+            ? app.dataConfig.getTable('gameRules')['1'].physicalAdDailyLimit
+            : share ? this._dailyShareRewardLimit : this._dailyAdRewardLimit;
+    }
+
+    /** 体力分享和广告共用每日补给额度。 */
+    private getPhysicalSupplyCount() {
+        return app.timeMgr.getTodayCount(this._physicalDailyShareRewardKey)
+            + app.timeMgr.getTodayCount(this._physicalDailyAdRewardKey);
     }
 
     /** 显示每日奖励额度已用完提示 */

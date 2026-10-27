@@ -1,3 +1,5 @@
+import { getUnlockedEquipmentGrade } from './balanceProgression';
+
 /** 每日商城槽位配置 */
 interface DailyShopSlotRow {
     /** 商品池编号 */
@@ -50,6 +52,8 @@ interface DailyShopSlotState {
 
 /** 每日商城存档，与金币和物品一起进入用户快照 */
 export interface DailyShopSnapshot {
+    /** 商品结构版本，旧8槽存档迁移时保留今日次数。 */
+    configVersion?: number;
     /** 本轮商品所属的本地零点时间戳 */
     day: number;
     /** 今日已使用的广告刷新次数 */
@@ -60,8 +64,6 @@ export interface DailyShopSnapshot {
 
 /** 每日商城数据，无逐帧更新，配置池按需构建一次 */
 export class DailyShopData {
-    /** 每日广告刷新上限 */
-    private readonly _refreshLimit = 5;
     /** 当前存档，旧用户尚未进入商城时为空 */
     private _state: DailyShopSnapshot = null;
     /** 已启用槽位配置 */
@@ -78,6 +80,10 @@ export class DailyShopData {
         private readonly _getGold: () => number,
         /** 同步扣费并发放物品 */
         private readonly _purchaseGoods: (itemId: number, count: number, price: number) => void,
+        /** 当前可挑战关卡，生产入口传入真实通关进度。 */
+        private readonly _getStage = () => 1,
+        /** 生产入口读取基础规则，工具与旧调用保持原五次上限。 */
+        private readonly _getRefreshLimit = () => 5,
     ) {}
 
     /** 获取当日本地零点，跨日判断与现有时间管理器一致 */
@@ -139,8 +145,7 @@ export class DailyShopData {
         /** 当前商品物品配置 */
         const item = equipment === undefined
             ? this._getTable<ShopItemRow>('consumableData')[String(itemId)] : equipment;
-        if (item === undefined || (equipment === undefined && item.itemType !== 'fragment'
-            && item.itemType !== 'enhanceMat' && item.itemType !== 'reviveCoin') ||
+        if (item === undefined || (equipment === undefined && !['fragment', 'enhanceMat', 'reviveCoin', 'treasureMap', 'battleBuff', 'teleport'].includes(item.itemType)) ||
             item.currencyType !== 'gold' || !Number.isSafeInteger(item.price) || item.price <= 0) {
             throw new Error(`[DailyShopData] 商城物品不存在、类型或价格非法: itemId=${itemId}`);
         }
@@ -155,7 +160,12 @@ export class DailyShopData {
         const excludedItemIds = new Set<number>();
         return this._slots.map(slot => {
             /** 过滤前面槽位已抽中的不可重复物品，保留数量不同的可重复条目 */
-            const candidates = this._pools.get(slot.row.poolId).filter(id => !excludedItemIds.has(goods[String(id)].itemId));
+            const candidates = this._pools.get(slot.row.poolId).filter(id => {
+                /** 候选装备和当前章节品质门槛。 */
+                const equipment = this._getTable<ShopItemRow & { grade: number; systemOnly?: boolean }>('equipmentData')[String(goods[String(id)].itemId)];
+                return !excludedItemIds.has(goods[String(id)].itemId) && (equipment === undefined
+                    || (equipment.systemOnly !== true && equipment.grade <= getUnlockedEquipmentGrade(this._getStage())));
+            });
             /** 候选商品总权重 */
             const totalWeight = candidates.reduce((sum, id) => sum + goods[String(id)].weight, 0);
             if (totalWeight <= 0 || !Number.isFinite(totalWeight)) {
@@ -182,8 +192,24 @@ export class DailyShopData {
         if (this._slots === null) this.buildConfig();
         /** 当日本地零点 */
         const day = this.getDay();
-        if (this._state !== null && this._state.day === day) return false;
-        this._state = { day, refreshCount: 0, slots: this.rollSlots() };
+        if (this._state !== null && this._state.day === day) {
+            if (this._state.configVersion !== 2) {
+                /** 仅迁移旧结构，不返还当日广告及购买额度。 */
+                const slots = this.rollSlots();
+                for (const slot of slots) {
+                    /** 原8槽中的同编号购买记录。 */
+                    const previous = this._state.slots.find(value => value.slotId === slot.slotId);
+                    if (previous !== undefined) {
+                        slot.boughtCount = previous.boughtCount;
+                        slot.purchaseRefreshUsed = previous.purchaseRefreshUsed;
+                    }
+                }
+                this._state = { ...this._state, configVersion: 2, slots };
+                this._onChanged();
+            }
+            return false;
+        }
+        this._state = { day, configVersion: 2, refreshCount: 0, slots: this.rollSlots() };
         this._onChanged();
         return true;
     }
@@ -195,12 +221,15 @@ export class DailyShopData {
 
     /** 今日广告刷新剩余次数 */
     public get remainingRefreshCount() {
-        return this._refreshLimit - this._state.refreshCount;
+        return Math.max(0, this.refreshLimit - this._state.refreshCount);
     }
 
     /** 提供界面展示每日广告刷新上限 */
     public get refreshLimit() {
-        return this._refreshLimit;
+        /** 配置非法时直接暴露，不限制成错误的业务次数。 */
+        const limit = this._getRefreshLimit();
+        if (!Number.isSafeInteger(limit) || limit < 0) throw new Error('[DailyShopData] 广告刷新次数配置非法');
+        return limit;
     }
 
     /** 下一次本地零点，使用日期运算兼容不同时区 */
@@ -303,10 +332,12 @@ export class DailyShopData {
             return;
         }
         if (!Number.isSafeInteger(snapshot.day) || snapshot.day < 0 ||
-            !Number.isInteger(snapshot.refreshCount) || snapshot.refreshCount < 0 || snapshot.refreshCount > this.refreshLimit ||
+            (snapshot.configVersion !== undefined && snapshot.configVersion !== 1 && snapshot.configVersion !== 2) ||
+            !Number.isSafeInteger(snapshot.refreshCount) || snapshot.refreshCount < 0 ||
             !Array.isArray(snapshot.slots)) {
             throw new Error('[DailyShopData] 每日商城存档非法');
         }
+        // 启动恢复先于配置初始化，只校验已用次数；当前配置额度在商城使用时读取。
         /** 用于检查存档中重复的槽位编号 */
         const seenSlots = new Set<number>();
         /** 待校验的存档槽位 */

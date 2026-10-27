@@ -34,9 +34,9 @@ function load(relative) {
 }
 
 /** 从当前正式源码提取真实方法体，保留旧计算基线。 */
-function extractClass(relative, methods, dependencies = {}) {
+function extractClass(relative, methods, dependencies = {}, readCurrent = false) {
     /** 当前源码语法树。 */
-    const ast = ts.createSourceFile(relative, Object.hasOwn(originalAttributeSources, relative)
+    const ast = ts.createSourceFile(relative, !readCurrent && Object.hasOwn(originalAttributeSources, relative)
         ? originalAttributeSources[relative] : fs.readFileSync(path.resolve(root, relative), 'utf8'), ts.ScriptTarget.Latest, true);
     /** 已找到方法。 */
     const found = new Map();

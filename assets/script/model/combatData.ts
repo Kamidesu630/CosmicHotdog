@@ -56,6 +56,25 @@ export enum BattleMode {
 }
 
 export class CombatData{
+    /** 消耗本场刚拾取的传送符，不扣局外库存。 */
+    public consumeBattleTeleport() {
+        /** 临时背包中的可叠加传送符。 */
+        const item = this._battleBackpackStackMap.get(20012);
+        if (item === undefined) return false;
+        item.count--;
+        if (item.count === 0) {
+            this._battleBackpackStackMap.delete(20012);
+            this._battleBackpack.splice(this._battleBackpack.indexOf(item), 1);
+        }
+        return true;
+    }
+    /** 本场锁定的增益道具，与下场预使用状态隔离。 */
+    public battleBuffs: number[] = [];
+
+    /** 目标增伤接入同一个条件增伤池，不在伤害入口重复相乘。 */
+    public getConsumableDamageBonus(isBoss: boolean) {
+        return this.battleBuffs.includes(isBoss ? 20009 : 20010) ? (isBoss ? 20 : 10) : 0;
+    }
     /** 本局按拾取顺序排列的背包物品 */
     private _battleBackpack: BattleBackpackItem[] = [];
     /** 可叠加物品索引，拾取时常数时间累计 */
@@ -125,7 +144,8 @@ export class CombatData{
                     throw new Error(`[CombatData] 背包装备存档非法: itemId=${item.itemId}`);
                 }
             } else {
-                if (item.itemId === 501 || app.dataConfig.getTable('dropItemData')[String(item.itemId)] === undefined || stackIds.has(item.itemId)) {
+                if (item.itemId === 501 || (app.dataConfig.getTable('dropItemData')[String(item.itemId)] === undefined
+                    && app.dataConfig.getTable('consumableData')[String(item.itemId)] === undefined) || stackIds.has(item.itemId)) {
                     throw new Error(`[CombatData] 背包物品存档编号非法或重复: itemId=${item.itemId}`);
                 }
                 stackIds.add(item.itemId);
@@ -161,6 +181,11 @@ export class CombatData{
             if (item.enhanceLevel !== undefined) equipmentIds.push(item.itemId);
         }
         app.userModel.equipment.addItems(equipmentIds);
+        for (const item of this._battleBackpack) {
+            if (item.enhanceLevel === undefined && app.dataConfig.getTable('consumableData')[String(item.itemId)] !== undefined) {
+                app.userModel.addConsumableItem(item.itemId, item.count);
+            }
+        }
         /** 本局暂存体力 */
         const physical = this._battleBackpackStackMap.get(505);
         if (physical !== undefined) app.userModel.addPhysical(physical.count, '关卡获得');
@@ -811,6 +836,7 @@ export class CombatData{
 
     /** 重置当前战斗运行时数据 */
     public resetBattleRuntimeState() {
+        this.battleBuffs = [];
         this._battleBackpack.length = 0;
         this._battleBackpackStackMap.clear();
         this._hasBattleBackpackSettled = false;

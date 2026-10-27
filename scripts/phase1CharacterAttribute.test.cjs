@@ -48,9 +48,9 @@ function createBattle() {
             if (!entries.has(id)) throw new Error(`测试词条配置不存在: ${id}`);
             return entries.get(id);
         } },
-        taskSystem: { recordTaskProgressByMax() {} },
+        taskSystem: { recordTaskProgressByMax() {}, recordTaskProgressByAdd() {} },
         notification: { emit() {} },
-        combatData: { battleTimeSystem: { elapsedSeconds: 0, deltaSeconds: 0 }, unitRegistrySystem: {
+        combatData: { battleBuffs: [], getConsumableDamageBonus: () => 0, battleTimeSystem: { elapsedSeconds: 0, deltaSeconds: 0 }, unitRegistrySystem: {
             getUnitByNode: node => units.has(node) ? units.get(node) : null,
             getUnit: id => Array.from(units.values()).find(unit => unit.unitId === id) || null,
         } },
@@ -89,7 +89,7 @@ function createBattle() {
         if (modules.has(relative)) return modules.get(relative);
         if (Object.hasOwn(stubs, relative)) return stubs[relative];
         if (relative.includes('/attribute/') || relative.includes('/damage/') || ['assets/script/model/equipmentSetRuntime.ts', 'assets/script/appEventType.ts',
-            'assets/script/cfg/shopUpgradeConfig.ts', 'assets/script/game/battle/config/gameRulesConfig.ts'].includes(relative)) return load(relative);
+            'assets/script/cfg/shopUpgradeConfig.ts', 'assets/script/model/balanceProgression.ts', 'assets/script/game/battle/config/gameRulesConfig.ts'].includes(relative)) return load(relative);
         if (!actualFiles.has(relative)) throw new Error(`未声明的测试依赖: ${relative}`);
         /** 提前注册容器，允许效果执行器引用英雄类。 */
         const container = { exports: {} };
@@ -500,5 +500,5 @@ test('怪物与首领天赋减伤分别生效，环境伤害正常结算且不�
     close(battle.hero.takeDamage(50, boss), 48 * multiplier);
     close(battle.hero.takeDamage(50), 50 * multiplier);
     close(battle.hero.takeDamage(10, monster), 9 * multiplier);
-    close(battle.hero.takeDamage(0.5, monster), 0);
+    close(battle.hero.takeDamage(0.5, monster), 1);
 });

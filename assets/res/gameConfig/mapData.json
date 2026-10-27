@@ -5,17 +5,15 @@
     "name": "诡异森林",
     "spawnWave": "spawnWaveData1",
     "enemyMaxCount": 160,
-    "physical": 2,
+    "physical": 1,
     "ecologyMonsterIds": [
       201
     ],
     "reward": [
-      501,
-      20001
+      501
     ],
     "rewardNum": [
-      375,
-      1
+      375
     ],
     "globalMultiplier": 1,
     "daytime": false,
@@ -38,7 +36,8 @@
       1.15
     ],
     "monsterEcologyId": 1,
-    "bossLevel": 1
+    "bossLevel": 1,
+    "normalWaveMultiplier": 1
   },
   "2": {
     "mapKey": "forest",
@@ -46,17 +45,15 @@
     "name": "诡异森林",
     "spawnWave": "spawnWaveData2",
     "enemyMaxCount": 180,
-    "physical": 2,
+    "physical": 1,
     "ecologyMonsterIds": [
       201
     ],
     "reward": [
-      501,
-      20001
+      501
     ],
     "rewardNum": [
-      500,
-      1
+      400
     ],
     "globalMultiplier": 1.12,
     "daytime": true,
@@ -79,7 +76,8 @@
       1.15
     ],
     "monsterEcologyId": 2,
-    "bossLevel": 1
+    "bossLevel": 1,
+    "normalWaveMultiplier": 1
   },
   "3": {
     "mapKey": "forest",
@@ -87,17 +85,15 @@
     "name": "诡异森林",
     "spawnWave": "spawnWaveData3",
     "enemyMaxCount": 200,
-    "physical": 2,
+    "physical": 1,
     "ecologyMonsterIds": [
       201
     ],
     "reward": [
-      501,
-      20001
+      501
     ],
     "rewardNum": [
-      625,
-      1
+      425
     ],
     "globalMultiplier": 1.28,
     "daytime": false,
@@ -120,7 +116,8 @@
       1.15
     ],
     "monsterEcologyId": 3,
-    "bossLevel": 1
+    "bossLevel": 1,
+    "normalWaveMultiplier": 0.9333
   },
   "4": {
     "mapKey": "forest",
@@ -128,22 +125,20 @@
     "name": "诡异森林",
     "spawnWave": "spawnWaveData4",
     "enemyMaxCount": 220,
-    "physical": 2,
+    "physical": 1,
     "ecologyMonsterIds": [
       201
     ],
     "reward": [
-      501,
-      20001
+      501
     ],
     "rewardNum": [
-      750,
-      1
+      450
     ],
     "globalMultiplier": 1.48,
     "daytime": false,
     "boxWeights": 5,
-    "dropGroupId": 2,
+    "dropGroupId": 1,
     "levelName": "1-4",
     "eliteStartTime": 189,
     "secondHalfMultiplier": [
@@ -161,7 +156,8 @@
       1.15
     ],
     "monsterEcologyId": 4,
-    "bossLevel": 1
+    "bossLevel": 1,
+    "normalWaveMultiplier": 0.8667
   },
   "5": {
     "mapKey": "forest",
@@ -169,17 +165,15 @@
     "name": "诡异森林",
     "spawnWave": "spawnWaveData5",
     "enemyMaxCount": 240,
-    "physical": 2,
+    "physical": 1,
     "ecologyMonsterIds": [
       201
     ],
     "reward": [
-      501,
-      20001
+      501
     ],
     "rewardNum": [
-      875,
-      3
+      475
     ],
     "globalMultiplier": 1.7,
     "daytime": true,
@@ -202,7 +196,8 @@
       1.15
     ],
     "monsterEcologyId": 5,
-    "bossLevel": 2
+    "bossLevel": 2,
+    "normalWaveMultiplier": 0.8
   },
   "6": {
     "mapKey": "forest",
@@ -210,17 +205,15 @@
     "name": "诡异森林",
     "spawnWave": "spawnWaveData6",
     "enemyMaxCount": 260,
-    "physical": 2,
+    "physical": 1,
     "ecologyMonsterIds": [
       201
     ],
     "reward": [
-      501,
-      20001
+      501
     ],
     "rewardNum": [
-      1000,
-      1
+      500
     ],
     "globalMultiplier": 1.95,
     "daytime": false,
@@ -243,7 +236,8 @@
       1.15
     ],
     "monsterEcologyId": 6,
-    "bossLevel": 3
+    "bossLevel": 3,
+    "normalWaveMultiplier": 0.76
   },
   "7": {
     "mapKey": "forest",
@@ -251,17 +245,15 @@
     "name": "诡异森林",
     "spawnWave": "spawnWaveData7",
     "enemyMaxCount": 280,
-    "physical": 2,
+    "physical": 1,
     "ecologyMonsterIds": [
       201
     ],
     "reward": [
-      501,
-      20001
+      501
     ],
     "rewardNum": [
-      1125,
-      1
+      525
     ],
     "globalMultiplier": 2.25,
     "daytime": false,
@@ -284,7 +276,8 @@
       1.15
     ],
     "monsterEcologyId": 7,
-    "bossLevel": 4
+    "bossLevel": 4,
+    "normalWaveMultiplier": 0.72
   },
   "8": {
     "mapKey": "forest",
@@ -292,22 +285,20 @@
     "name": "诡异森林",
     "spawnWave": "spawnWaveData8",
     "enemyMaxCount": 300,
-    "physical": 2,
+    "physical": 1,
     "ecologyMonsterIds": [
       201
     ],
     "reward": [
-      501,
-      20001
+      501
     ],
     "rewardNum": [
-      1250,
-      1
+      550
     ],
     "globalMultiplier": 2.6,
     "daytime": false,
     "boxWeights": 5,
-    "dropGroupId": 3,
+    "dropGroupId": 2,
     "levelName": "1-8",
     "eliteStartTime": 270,
     "secondHalfMultiplier": [
@@ -325,7 +316,8 @@
       1.15
     ],
     "monsterEcologyId": 8,
-    "bossLevel": 5
+    "bossLevel": 5,
+    "normalWaveMultiplier": 0.68
   },
   "9": {
     "mapKey": "forest",
@@ -333,22 +325,20 @@
     "name": "诡异森林",
     "spawnWave": "spawnWaveData9",
     "enemyMaxCount": 320,
-    "physical": 2,
+    "physical": 1,
     "ecologyMonsterIds": [
       201
     ],
     "reward": [
-      501,
-      20001
+      501
     ],
     "rewardNum": [
-      1375,
-      1
+      575
     ],
     "globalMultiplier": 3,
     "daytime": false,
     "boxWeights": 5,
-    "dropGroupId": 3,
+    "dropGroupId": 2,
     "levelName": "1-9",
     "eliteStartTime": 270,
     "secondHalfMultiplier": [
@@ -366,7 +356,8 @@
       1.15
     ],
     "monsterEcologyId": 9,
-    "bossLevel": 6
+    "bossLevel": 6,
+    "normalWaveMultiplier": 0.64
   },
   "10": {
     "mapKey": "forest",
@@ -374,22 +365,20 @@
     "name": "诡异森林",
     "spawnWave": "spawnWaveData10",
     "enemyMaxCount": 340,
-    "physical": 2,
+    "physical": 1,
     "ecologyMonsterIds": [
       201
     ],
     "reward": [
-      501,
-      20001
+      501
     ],
     "rewardNum": [
-      1500,
-      3
+      600
     ],
     "globalMultiplier": 3.5,
     "daytime": true,
     "boxWeights": 5,
-    "dropGroupId": 3,
+    "dropGroupId": 2,
     "levelName": "1-10",
     "eliteStartTime": 270,
     "secondHalfMultiplier": [
@@ -407,28 +396,26 @@
       1.15
     ],
     "monsterEcologyId": 10,
-    "bossLevel": 7
+    "bossLevel": 7,
+    "normalWaveMultiplier": 0.6
   },
   "11": {
     "mapKey": "forest",
-    "bundle": "map_2",
+    "bundle": "map_1",
     "name": "诡异森林",
     "spawnWave": "spawnWaveData9",
-    "enemyMaxCount": 340,
-    "physical": 2,
+    "enemyMaxCount": 285,
+    "physical": 1,
     "ecologyMonsterIds": [
-      201,
-      202
+      201
     ],
     "reward": [
-      501,
-      20001
+      501
     ],
     "rewardNum": [
-      1625,
-      1
+      625
     ],
-    "globalMultiplier": 3.542,
+    "globalMultiplier": 3.54,
     "daytime": false,
     "boxWeights": 5,
     "dropGroupId": 3,
@@ -449,28 +436,38 @@
       1.15
     ],
     "monsterEcologyId": 11,
-    "bossLevel": 8
+    "bossLevel": 2,
+    "normalWaveMultiplier": 0.576,
+    "phaseCountMultipliers": [
+      0.785,
+      1.025,
+      0.8,
+      1.195,
+      0.755,
+      0.95,
+      1.1,
+      0.875,
+      1.125,
+      1.05
+    ]
   },
   "12": {
     "mapKey": "forest",
-    "bundle": "map_2",
+    "bundle": "map_1",
     "name": "诡异森林",
     "spawnWave": "spawnWaveData9",
-    "enemyMaxCount": 340,
-    "physical": 2,
+    "enemyMaxCount": 285,
+    "physical": 1,
     "ecologyMonsterIds": [
-      201,
-      202
+      201
     ],
     "reward": [
-      501,
-      20001
+      501
     ],
     "rewardNum": [
-      1750,
-      1
+      650
     ],
-    "globalMultiplier": 3.585,
+    "globalMultiplier": 3.58,
     "daytime": false,
     "boxWeights": 5,
     "dropGroupId": 3,
@@ -491,28 +488,38 @@
       1.15
     ],
     "monsterEcologyId": 12,
-    "bossLevel": 9
+    "bossLevel": 2,
+    "normalWaveMultiplier": 0.552,
+    "phaseCountMultipliers": [
+      0.81,
+      1.05,
+      0.825,
+      1.045,
+      0.78,
+      0.975,
+      1.125,
+      0.9,
+      1.15,
+      1.075
+    ]
   },
   "13": {
     "mapKey": "forest",
-    "bundle": "map_2",
+    "bundle": "map_1",
     "name": "诡异森林",
     "spawnWave": "spawnWaveData9",
-    "enemyMaxCount": 340,
-    "physical": 2,
+    "enemyMaxCount": 285,
+    "physical": 1,
     "ecologyMonsterIds": [
-      201,
-      202
+      201
     ],
     "reward": [
-      501,
-      20001
+      501
     ],
     "rewardNum": [
-      1875,
-      1
+      675
     ],
-    "globalMultiplier": 3.628,
+    "globalMultiplier": 3.62,
     "daytime": false,
     "boxWeights": 5,
     "dropGroupId": 3,
@@ -533,28 +540,38 @@
       1.15
     ],
     "monsterEcologyId": 13,
-    "bossLevel": 10
+    "bossLevel": 2,
+    "normalWaveMultiplier": 0.528,
+    "phaseCountMultipliers": [
+      0.835,
+      1.075,
+      0.85,
+      1.07,
+      0.805,
+      0.825,
+      1.15,
+      0.925,
+      1.175,
+      1.1
+    ]
   },
   "14": {
     "mapKey": "forest",
-    "bundle": "map_2",
+    "bundle": "map_1",
     "name": "诡异森林",
     "spawnWave": "spawnWaveData9",
-    "enemyMaxCount": 340,
-    "physical": 2,
+    "enemyMaxCount": 285,
+    "physical": 1,
     "ecologyMonsterIds": [
-      201,
-      202
+      201
     ],
     "reward": [
-      501,
-      20001
+      501
     ],
     "rewardNum": [
-      2000,
-      1
+      700
     ],
-    "globalMultiplier": 3.671,
+    "globalMultiplier": 3.66,
     "daytime": false,
     "boxWeights": 5,
     "dropGroupId": 3,
@@ -575,28 +592,38 @@
       1.15
     ],
     "monsterEcologyId": 14,
-    "bossLevel": 11
+    "bossLevel": 2,
+    "normalWaveMultiplier": 0.504,
+    "phaseCountMultipliers": [
+      0.685,
+      1.1,
+      0.875,
+      1.095,
+      0.83,
+      0.85,
+      1.175,
+      0.775,
+      1.2,
+      1.125
+    ]
   },
   "15": {
     "mapKey": "forest",
     "bundle": "map_2",
     "name": "诡异森林",
     "spawnWave": "spawnWaveData10",
-    "enemyMaxCount": 340,
-    "physical": 2,
+    "enemyMaxCount": 285,
+    "physical": 1,
     "ecologyMonsterIds": [
-      201,
-      202
+      201
     ],
     "reward": [
-      501,
-      20001
+      501
     ],
     "rewardNum": [
-      2125,
-      1
+      725
     ],
-    "globalMultiplier": 3.715,
+    "globalMultiplier": 3.7,
     "daytime": true,
     "boxWeights": 5,
     "dropGroupId": 3,
@@ -617,28 +644,38 @@
       1.15
     ],
     "monsterEcologyId": 15,
-    "bossLevel": 12
+    "bossLevel": 3,
+    "normalWaveMultiplier": 0.48,
+    "phaseCountMultipliers": [
+      0.71,
+      1.125,
+      0.725,
+      1.12,
+      0.855,
+      0.875,
+      1.2,
+      0.8,
+      1.225,
+      0.975
+    ]
   },
   "16": {
     "mapKey": "forest",
-    "bundle": "map_2",
+    "bundle": "map_1",
     "name": "诡异森林",
     "spawnWave": "spawnWaveData9",
-    "enemyMaxCount": 340,
-    "physical": 2,
+    "enemyMaxCount": 285,
+    "physical": 1,
     "ecologyMonsterIds": [
-      201,
-      202
+      201
     ],
     "reward": [
-      501,
-      20001
+      501
     ],
     "rewardNum": [
-      2250,
-      1
+      750
     ],
-    "globalMultiplier": 3.76,
+    "globalMultiplier": 3.74,
     "daytime": false,
     "boxWeights": 5,
     "dropGroupId": 3,
@@ -659,28 +696,38 @@
       1.15
     ],
     "monsterEcologyId": 16,
-    "bossLevel": 13
+    "bossLevel": 3,
+    "normalWaveMultiplier": 0.456,
+    "phaseCountMultipliers": [
+      0.735,
+      1.15,
+      0.75,
+      1.145,
+      0.705,
+      0.9,
+      1.225,
+      0.825,
+      1.25,
+      1
+    ]
   },
   "17": {
     "mapKey": "forest",
-    "bundle": "map_2",
+    "bundle": "map_1",
     "name": "诡异森林",
     "spawnWave": "spawnWaveData9",
-    "enemyMaxCount": 340,
-    "physical": 2,
+    "enemyMaxCount": 285,
+    "physical": 1,
     "ecologyMonsterIds": [
-      201,
-      202
+      201
     ],
     "reward": [
-      501,
-      20001
+      501
     ],
     "rewardNum": [
-      2375,
-      1
+      775
     ],
-    "globalMultiplier": 3.805,
+    "globalMultiplier": 3.78,
     "daytime": false,
     "boxWeights": 5,
     "dropGroupId": 3,
@@ -701,28 +748,38 @@
       1.15
     ],
     "monsterEcologyId": 17,
-    "bossLevel": 14
+    "bossLevel": 3,
+    "normalWaveMultiplier": 0.432,
+    "phaseCountMultipliers": [
+      0.76,
+      1.175,
+      0.775,
+      1.17,
+      0.73,
+      0.925,
+      1.075,
+      0.85,
+      1.275,
+      1.025
+    ]
   },
   "18": {
     "mapKey": "forest",
-    "bundle": "map_2",
+    "bundle": "map_1",
     "name": "诡异森林",
     "spawnWave": "spawnWaveData9",
-    "enemyMaxCount": 340,
-    "physical": 2,
+    "enemyMaxCount": 285,
+    "physical": 1,
     "ecologyMonsterIds": [
-      201,
-      202
+      201
     ],
     "reward": [
-      501,
-      20001
+      501
     ],
     "rewardNum": [
-      2500,
-      1
+      800
     ],
-    "globalMultiplier": 3.85,
+    "globalMultiplier": 3.82,
     "daytime": false,
     "boxWeights": 5,
     "dropGroupId": 3,
@@ -743,28 +800,38 @@
       1.15
     ],
     "monsterEcologyId": 18,
-    "bossLevel": 15
+    "bossLevel": 3,
+    "normalWaveMultiplier": 0.408,
+    "phaseCountMultipliers": [
+      0.785,
+      1.025,
+      0.8,
+      1.195,
+      0.755,
+      0.95,
+      1.1,
+      0.875,
+      1.125,
+      1.05
+    ]
   },
   "19": {
     "mapKey": "forest",
-    "bundle": "map_2",
+    "bundle": "map_1",
     "name": "诡异森林",
     "spawnWave": "spawnWaveData9",
-    "enemyMaxCount": 340,
-    "physical": 2,
+    "enemyMaxCount": 285,
+    "physical": 1,
     "ecologyMonsterIds": [
-      201,
-      202
+      201
     ],
     "reward": [
-      501,
-      20001
+      501
     ],
     "rewardNum": [
-      2625,
-      1
+      825
     ],
-    "globalMultiplier": 3.897,
+    "globalMultiplier": 3.86,
     "daytime": false,
     "boxWeights": 5,
     "dropGroupId": 3,
@@ -785,28 +852,38 @@
       1.15
     ],
     "monsterEcologyId": 19,
-    "bossLevel": 16
+    "bossLevel": 3,
+    "normalWaveMultiplier": 0.384,
+    "phaseCountMultipliers": [
+      0.81,
+      1.05,
+      0.825,
+      1.045,
+      0.78,
+      0.975,
+      1.125,
+      0.9,
+      1.15,
+      1.075
+    ]
   },
   "20": {
     "mapKey": "forest",
     "bundle": "map_2",
     "name": "诡异森林",
     "spawnWave": "spawnWaveData10",
-    "enemyMaxCount": 340,
-    "physical": 2,
+    "enemyMaxCount": 290,
+    "physical": 1,
     "ecologyMonsterIds": [
-      201,
-      202
+      201
     ],
     "reward": [
-      501,
-      20001
+      501
     ],
     "rewardNum": [
-      2750,
-      1
+      850
     ],
-    "globalMultiplier": 3.943,
+    "globalMultiplier": 3.9,
     "daytime": true,
     "boxWeights": 5,
     "dropGroupId": 3,
@@ -827,31 +904,41 @@
       1.15
     ],
     "monsterEcologyId": 20,
-    "bossLevel": 17
+    "bossLevel": 4,
+    "normalWaveMultiplier": 0.36,
+    "phaseCountMultipliers": [
+      0.835,
+      1.075,
+      0.85,
+      1.07,
+      0.805,
+      0.825,
+      1.15,
+      0.925,
+      1.175,
+      1.1
+    ]
   },
   "21": {
     "mapKey": "forest",
-    "bundle": "map_2",
+    "bundle": "map_1",
     "name": "诡异森林",
     "spawnWave": "spawnWaveData9",
-    "enemyMaxCount": 340,
-    "physical": 2,
+    "enemyMaxCount": 290,
+    "physical": 1,
     "ecologyMonsterIds": [
-      201,
-      202
+      201
     ],
     "reward": [
-      501,
-      20001
+      501
     ],
     "rewardNum": [
-      2875,
-      1
+      875
     ],
-    "globalMultiplier": 3.991,
+    "globalMultiplier": 3.9433,
     "daytime": false,
     "boxWeights": 5,
-    "dropGroupId": 3,
+    "dropGroupId": 4,
     "levelName": "1-21",
     "eliteStartTime": 270,
     "secondHalfMultiplier": [
@@ -869,31 +956,41 @@
       1.15
     ],
     "monsterEcologyId": 21,
-    "bossLevel": 18
+    "bossLevel": 4,
+    "normalWaveMultiplier": 0.344,
+    "phaseCountMultipliers": [
+      0.685,
+      1.1,
+      0.875,
+      1.095,
+      0.83,
+      0.85,
+      1.175,
+      0.775,
+      1.2,
+      1.125
+    ]
   },
   "22": {
     "mapKey": "forest",
-    "bundle": "map_2",
+    "bundle": "map_1",
     "name": "诡异森林",
     "spawnWave": "spawnWaveData9",
-    "enemyMaxCount": 340,
-    "physical": 2,
+    "enemyMaxCount": 290,
+    "physical": 1,
     "ecologyMonsterIds": [
-      201,
-      202
+      201
     ],
     "reward": [
-      501,
-      20001
+      501
     ],
     "rewardNum": [
-      3000,
-      1
+      900
     ],
-    "globalMultiplier": 4.039,
+    "globalMultiplier": 3.9867,
     "daytime": false,
     "boxWeights": 5,
-    "dropGroupId": 3,
+    "dropGroupId": 4,
     "levelName": "1-22",
     "eliteStartTime": 270,
     "secondHalfMultiplier": [
@@ -911,31 +1008,41 @@
       1.15
     ],
     "monsterEcologyId": 22,
-    "bossLevel": 19
+    "bossLevel": 4,
+    "normalWaveMultiplier": 0.328,
+    "phaseCountMultipliers": [
+      0.71,
+      1.125,
+      0.725,
+      1.12,
+      0.855,
+      0.875,
+      1.2,
+      0.8,
+      1.225,
+      0.975
+    ]
   },
   "23": {
     "mapKey": "forest",
-    "bundle": "map_2",
+    "bundle": "map_1",
     "name": "诡异森林",
     "spawnWave": "spawnWaveData9",
-    "enemyMaxCount": 340,
-    "physical": 2,
+    "enemyMaxCount": 290,
+    "physical": 1,
     "ecologyMonsterIds": [
-      201,
-      202
+      201
     ],
     "reward": [
-      501,
-      20001
+      501
     ],
     "rewardNum": [
-      3125,
-      1
+      925
     ],
-    "globalMultiplier": 4.087,
+    "globalMultiplier": 4.03,
     "daytime": false,
     "boxWeights": 5,
-    "dropGroupId": 3,
+    "dropGroupId": 4,
     "levelName": "1-23",
     "eliteStartTime": 270,
     "secondHalfMultiplier": [
@@ -953,31 +1060,41 @@
       1.15
     ],
     "monsterEcologyId": 23,
-    "bossLevel": 20
+    "bossLevel": 4,
+    "normalWaveMultiplier": 0.312,
+    "phaseCountMultipliers": [
+      0.735,
+      1.15,
+      0.75,
+      1.145,
+      0.705,
+      0.9,
+      1.225,
+      0.825,
+      1.25,
+      1
+    ]
   },
   "24": {
     "mapKey": "forest",
-    "bundle": "map_2",
+    "bundle": "map_1",
     "name": "诡异森林",
     "spawnWave": "spawnWaveData9",
-    "enemyMaxCount": 340,
-    "physical": 2,
+    "enemyMaxCount": 290,
+    "physical": 1,
     "ecologyMonsterIds": [
-      201,
-      202
+      201
     ],
     "reward": [
-      501,
-      20001
+      501
     ],
     "rewardNum": [
-      3250,
-      1
+      950
     ],
-    "globalMultiplier": 4.136,
+    "globalMultiplier": 4.0733,
     "daytime": false,
     "boxWeights": 5,
-    "dropGroupId": 3,
+    "dropGroupId": 4,
     "levelName": "1-24",
     "eliteStartTime": 270,
     "secondHalfMultiplier": [
@@ -995,31 +1112,41 @@
       1.15
     ],
     "monsterEcologyId": 24,
-    "bossLevel": 21
+    "bossLevel": 4,
+    "normalWaveMultiplier": 0.296,
+    "phaseCountMultipliers": [
+      0.76,
+      1.175,
+      0.775,
+      1.17,
+      0.73,
+      0.925,
+      1.075,
+      0.85,
+      1.275,
+      1.025
+    ]
   },
   "25": {
     "mapKey": "forest",
     "bundle": "map_2",
     "name": "诡异森林",
     "spawnWave": "spawnWaveData10",
-    "enemyMaxCount": 340,
-    "physical": 2,
+    "enemyMaxCount": 290,
+    "physical": 1,
     "ecologyMonsterIds": [
-      201,
-      202
+      201
     ],
     "reward": [
-      501,
-      20001
+      501
     ],
     "rewardNum": [
-      3375,
-      1
+      975
     ],
-    "globalMultiplier": 4.186,
+    "globalMultiplier": 4.1167,
     "daytime": true,
     "boxWeights": 5,
-    "dropGroupId": 3,
+    "dropGroupId": 4,
     "levelName": "1-25",
     "eliteStartTime": 270,
     "secondHalfMultiplier": [
@@ -1037,31 +1164,41 @@
       1.15
     ],
     "monsterEcologyId": 25,
-    "bossLevel": 22
+    "bossLevel": 5,
+    "normalWaveMultiplier": 0.28,
+    "phaseCountMultipliers": [
+      0.785,
+      1.025,
+      0.8,
+      1.195,
+      0.755,
+      0.95,
+      1.1,
+      0.875,
+      1.125,
+      1.05
+    ]
   },
   "26": {
     "mapKey": "forest",
-    "bundle": "map_2",
+    "bundle": "map_1",
     "name": "诡异森林",
     "spawnWave": "spawnWaveData9",
-    "enemyMaxCount": 340,
-    "physical": 2,
+    "enemyMaxCount": 290,
+    "physical": 1,
     "ecologyMonsterIds": [
-      201,
-      202
+      201
     ],
     "reward": [
-      501,
-      20001
+      501
     ],
     "rewardNum": [
-      3500,
-      1
+      1000
     ],
-    "globalMultiplier": 4.236,
+    "globalMultiplier": 4.16,
     "daytime": false,
     "boxWeights": 5,
-    "dropGroupId": 3,
+    "dropGroupId": 4,
     "levelName": "1-26",
     "eliteStartTime": 270,
     "secondHalfMultiplier": [
@@ -1079,31 +1216,41 @@
       1.15
     ],
     "monsterEcologyId": 26,
-    "bossLevel": 23
+    "bossLevel": 5,
+    "normalWaveMultiplier": 0.264,
+    "phaseCountMultipliers": [
+      0.81,
+      1.05,
+      0.825,
+      1.045,
+      0.78,
+      0.975,
+      1.125,
+      0.9,
+      1.15,
+      1.075
+    ]
   },
   "27": {
     "mapKey": "forest",
-    "bundle": "map_2",
+    "bundle": "map_1",
     "name": "诡异森林",
     "spawnWave": "spawnWaveData9",
-    "enemyMaxCount": 340,
-    "physical": 2,
+    "enemyMaxCount": 290,
+    "physical": 1,
     "ecologyMonsterIds": [
-      201,
-      202
+      201
     ],
     "reward": [
-      501,
-      20001
+      501
     ],
     "rewardNum": [
-      3625,
-      1
+      1025
     ],
-    "globalMultiplier": 4.287,
+    "globalMultiplier": 4.2033,
     "daytime": false,
     "boxWeights": 5,
-    "dropGroupId": 3,
+    "dropGroupId": 4,
     "levelName": "1-27",
     "eliteStartTime": 270,
     "secondHalfMultiplier": [
@@ -1121,31 +1268,41 @@
       1.15
     ],
     "monsterEcologyId": 27,
-    "bossLevel": 24
+    "bossLevel": 5,
+    "normalWaveMultiplier": 0.248,
+    "phaseCountMultipliers": [
+      0.835,
+      1.075,
+      0.85,
+      1.07,
+      0.805,
+      0.825,
+      1.15,
+      0.925,
+      1.175,
+      1.1
+    ]
   },
   "28": {
     "mapKey": "forest",
-    "bundle": "map_2",
+    "bundle": "map_1",
     "name": "诡异森林",
     "spawnWave": "spawnWaveData9",
-    "enemyMaxCount": 340,
-    "physical": 2,
+    "enemyMaxCount": 290,
+    "physical": 1,
     "ecologyMonsterIds": [
-      201,
-      202
+      201
     ],
     "reward": [
-      501,
-      20001
+      501
     ],
     "rewardNum": [
-      3750,
-      1
+      1050
     ],
-    "globalMultiplier": 4.338,
+    "globalMultiplier": 4.2467,
     "daytime": false,
     "boxWeights": 5,
-    "dropGroupId": 3,
+    "dropGroupId": 4,
     "levelName": "1-28",
     "eliteStartTime": 270,
     "secondHalfMultiplier": [
@@ -1163,31 +1320,41 @@
       1.15
     ],
     "monsterEcologyId": 28,
-    "bossLevel": 25
+    "bossLevel": 5,
+    "normalWaveMultiplier": 0.232,
+    "phaseCountMultipliers": [
+      0.685,
+      1.1,
+      0.875,
+      1.095,
+      0.83,
+      0.85,
+      1.175,
+      0.775,
+      1.2,
+      1.125
+    ]
   },
   "29": {
     "mapKey": "forest",
-    "bundle": "map_2",
+    "bundle": "map_1",
     "name": "诡异森林",
     "spawnWave": "spawnWaveData9",
-    "enemyMaxCount": 340,
-    "physical": 2,
+    "enemyMaxCount": 290,
+    "physical": 1,
     "ecologyMonsterIds": [
-      201,
-      202
+      201
     ],
     "reward": [
-      501,
-      20001
+      501
     ],
     "rewardNum": [
-      3875,
-      1
+      1075
     ],
-    "globalMultiplier": 4.39,
+    "globalMultiplier": 4.29,
     "daytime": false,
     "boxWeights": 5,
-    "dropGroupId": 3,
+    "dropGroupId": 4,
     "levelName": "1-29",
     "eliteStartTime": 270,
     "secondHalfMultiplier": [
@@ -1205,32 +1372,41 @@
       1.15
     ],
     "monsterEcologyId": 29,
-    "bossLevel": 26
+    "bossLevel": 5,
+    "normalWaveMultiplier": 0.216,
+    "phaseCountMultipliers": [
+      0.71,
+      1.125,
+      0.725,
+      1.12,
+      0.855,
+      0.875,
+      1.2,
+      0.8,
+      1.225,
+      0.975
+    ]
   },
   "30": {
     "mapKey": "forest",
     "bundle": "map_2",
     "name": "诡异森林",
     "spawnWave": "spawnWaveData10",
-    "enemyMaxCount": 340,
-    "physical": 2,
+    "enemyMaxCount": 295,
+    "physical": 1,
     "ecologyMonsterIds": [
-      201,
-      202,
-      203
+      201
     ],
     "reward": [
-      501,
-      20001
+      501
     ],
     "rewardNum": [
-      4000,
-      1
+      1100
     ],
-    "globalMultiplier": 4.443,
+    "globalMultiplier": 4.3333,
     "daytime": true,
     "boxWeights": 5,
-    "dropGroupId": 3,
+    "dropGroupId": 4,
     "levelName": "1-30",
     "eliteStartTime": 270,
     "secondHalfMultiplier": [
@@ -1248,32 +1424,41 @@
       1.15
     ],
     "monsterEcologyId": 30,
-    "bossLevel": 27
+    "bossLevel": 6,
+    "normalWaveMultiplier": 0.2,
+    "phaseCountMultipliers": [
+      0.735,
+      1.15,
+      0.75,
+      1.145,
+      0.705,
+      0.9,
+      1.225,
+      0.825,
+      1.25,
+      1
+    ]
   },
   "31": {
     "mapKey": "forest",
-    "bundle": "map_2",
+    "bundle": "map_1",
     "name": "诡异森林",
     "spawnWave": "spawnWaveData9",
-    "enemyMaxCount": 340,
-    "physical": 2,
+    "enemyMaxCount": 295,
+    "physical": 1,
     "ecologyMonsterIds": [
-      201,
-      202,
-      203
+      201
     ],
     "reward": [
-      501,
-      20001
+      501
     ],
     "rewardNum": [
-      4125,
-      1
+      1125
     ],
-    "globalMultiplier": 4.496,
+    "globalMultiplier": 4.3767,
     "daytime": false,
     "boxWeights": 5,
-    "dropGroupId": 3,
+    "dropGroupId": 5,
     "levelName": "1-31",
     "eliteStartTime": 270,
     "secondHalfMultiplier": [
@@ -1291,32 +1476,41 @@
       1.15
     ],
     "monsterEcologyId": 31,
-    "bossLevel": 28
+    "bossLevel": 6,
+    "normalWaveMultiplier": 0.199,
+    "phaseCountMultipliers": [
+      0.76,
+      1.175,
+      0.775,
+      1.17,
+      0.73,
+      0.925,
+      1.075,
+      0.85,
+      1.275,
+      1.025
+    ]
   },
   "32": {
     "mapKey": "forest",
-    "bundle": "map_2",
+    "bundle": "map_1",
     "name": "诡异森林",
     "spawnWave": "spawnWaveData9",
-    "enemyMaxCount": 340,
-    "physical": 2,
+    "enemyMaxCount": 295,
+    "physical": 1,
     "ecologyMonsterIds": [
-      201,
-      202,
-      203
+      201
     ],
     "reward": [
-      501,
-      20001
+      501
     ],
     "rewardNum": [
-      4250,
-      1
+      1150
     ],
-    "globalMultiplier": 4.55,
+    "globalMultiplier": 4.42,
     "daytime": false,
     "boxWeights": 5,
-    "dropGroupId": 3,
+    "dropGroupId": 5,
     "levelName": "1-32",
     "eliteStartTime": 270,
     "secondHalfMultiplier": [
@@ -1334,32 +1528,41 @@
       1.15
     ],
     "monsterEcologyId": 32,
-    "bossLevel": 29
+    "bossLevel": 6,
+    "normalWaveMultiplier": 0.198,
+    "phaseCountMultipliers": [
+      0.785,
+      1.025,
+      0.8,
+      1.195,
+      0.755,
+      0.95,
+      1.1,
+      0.875,
+      1.125,
+      1.05
+    ]
   },
   "33": {
     "mapKey": "forest",
-    "bundle": "map_2",
+    "bundle": "map_1",
     "name": "诡异森林",
     "spawnWave": "spawnWaveData9",
-    "enemyMaxCount": 340,
-    "physical": 2,
+    "enemyMaxCount": 295,
+    "physical": 1,
     "ecologyMonsterIds": [
-      201,
-      202,
-      203
+      201
     ],
     "reward": [
-      501,
-      20001
+      501
     ],
     "rewardNum": [
-      4375,
-      1
+      1175
     ],
-    "globalMultiplier": 4.605,
+    "globalMultiplier": 4.4633,
     "daytime": false,
     "boxWeights": 5,
-    "dropGroupId": 3,
+    "dropGroupId": 5,
     "levelName": "1-33",
     "eliteStartTime": 270,
     "secondHalfMultiplier": [
@@ -1377,32 +1580,41 @@
       1.15
     ],
     "monsterEcologyId": 33,
-    "bossLevel": 30
+    "bossLevel": 6,
+    "normalWaveMultiplier": 0.197,
+    "phaseCountMultipliers": [
+      0.81,
+      1.05,
+      0.825,
+      1.045,
+      0.78,
+      0.975,
+      1.125,
+      0.9,
+      1.15,
+      1.075
+    ]
   },
   "34": {
     "mapKey": "forest",
-    "bundle": "map_2",
+    "bundle": "map_1",
     "name": "诡异森林",
     "spawnWave": "spawnWaveData9",
-    "enemyMaxCount": 340,
-    "physical": 2,
+    "enemyMaxCount": 295,
+    "physical": 1,
     "ecologyMonsterIds": [
-      201,
-      202,
-      203
+      201
     ],
     "reward": [
-      501,
-      20001
+      501
     ],
     "rewardNum": [
-      4500,
-      1
+      1200
     ],
-    "globalMultiplier": 4.66,
+    "globalMultiplier": 4.5067,
     "daytime": false,
     "boxWeights": 5,
-    "dropGroupId": 3,
+    "dropGroupId": 5,
     "levelName": "1-34",
     "eliteStartTime": 270,
     "secondHalfMultiplier": [
@@ -1420,32 +1632,41 @@
       1.15
     ],
     "monsterEcologyId": 34,
-    "bossLevel": 31
+    "bossLevel": 6,
+    "normalWaveMultiplier": 0.196,
+    "phaseCountMultipliers": [
+      0.835,
+      1.075,
+      0.85,
+      1.07,
+      0.805,
+      0.825,
+      1.15,
+      0.925,
+      1.175,
+      1.1
+    ]
   },
   "35": {
     "mapKey": "forest",
     "bundle": "map_2",
     "name": "诡异森林",
     "spawnWave": "spawnWaveData10",
-    "enemyMaxCount": 340,
-    "physical": 2,
+    "enemyMaxCount": 295,
+    "physical": 1,
     "ecologyMonsterIds": [
-      201,
-      202,
-      203
+      201
     ],
     "reward": [
-      501,
-      20001
+      501
     ],
     "rewardNum": [
-      4625,
-      1
+      1225
     ],
-    "globalMultiplier": 4.716,
+    "globalMultiplier": 4.55,
     "daytime": true,
     "boxWeights": 5,
-    "dropGroupId": 3,
+    "dropGroupId": 5,
     "levelName": "1-35",
     "eliteStartTime": 270,
     "secondHalfMultiplier": [
@@ -1463,32 +1684,41 @@
       1.15
     ],
     "monsterEcologyId": 35,
-    "bossLevel": 32
+    "bossLevel": 7,
+    "normalWaveMultiplier": 0.195,
+    "phaseCountMultipliers": [
+      0.685,
+      1.1,
+      0.875,
+      1.095,
+      0.83,
+      0.85,
+      1.175,
+      0.775,
+      1.2,
+      1.125
+    ]
   },
   "36": {
     "mapKey": "forest",
-    "bundle": "map_2",
+    "bundle": "map_1",
     "name": "诡异森林",
     "spawnWave": "spawnWaveData9",
-    "enemyMaxCount": 340,
-    "physical": 2,
+    "enemyMaxCount": 295,
+    "physical": 1,
     "ecologyMonsterIds": [
-      201,
-      202,
-      203
+      201
     ],
     "reward": [
-      501,
-      20001
+      501
     ],
     "rewardNum": [
-      4750,
-      1
+      1250
     ],
-    "globalMultiplier": 4.773,
+    "globalMultiplier": 4.5933,
     "daytime": false,
     "boxWeights": 5,
-    "dropGroupId": 3,
+    "dropGroupId": 5,
     "levelName": "1-36",
     "eliteStartTime": 270,
     "secondHalfMultiplier": [
@@ -1506,32 +1736,41 @@
       1.15
     ],
     "monsterEcologyId": 36,
-    "bossLevel": 33
+    "bossLevel": 7,
+    "normalWaveMultiplier": 0.194,
+    "phaseCountMultipliers": [
+      0.71,
+      1.125,
+      0.725,
+      1.12,
+      0.855,
+      0.875,
+      1.2,
+      0.8,
+      1.225,
+      0.975
+    ]
   },
   "37": {
     "mapKey": "forest",
-    "bundle": "map_2",
+    "bundle": "map_1",
     "name": "诡异森林",
     "spawnWave": "spawnWaveData9",
-    "enemyMaxCount": 340,
-    "physical": 2,
+    "enemyMaxCount": 295,
+    "physical": 1,
     "ecologyMonsterIds": [
-      201,
-      202,
-      203
+      201
     ],
     "reward": [
-      501,
-      20001
+      501
     ],
     "rewardNum": [
-      4875,
-      1
+      1275
     ],
-    "globalMultiplier": 4.83,
+    "globalMultiplier": 4.6367,
     "daytime": false,
     "boxWeights": 5,
-    "dropGroupId": 3,
+    "dropGroupId": 5,
     "levelName": "1-37",
     "eliteStartTime": 270,
     "secondHalfMultiplier": [
@@ -1549,32 +1788,41 @@
       1.15
     ],
     "monsterEcologyId": 37,
-    "bossLevel": 34
+    "bossLevel": 7,
+    "normalWaveMultiplier": 0.193,
+    "phaseCountMultipliers": [
+      0.735,
+      1.15,
+      0.75,
+      1.145,
+      0.705,
+      0.9,
+      1.225,
+      0.825,
+      1.25,
+      1
+    ]
   },
   "38": {
     "mapKey": "forest",
-    "bundle": "map_2",
+    "bundle": "map_1",
     "name": "诡异森林",
     "spawnWave": "spawnWaveData9",
-    "enemyMaxCount": 340,
-    "physical": 2,
+    "enemyMaxCount": 295,
+    "physical": 1,
     "ecologyMonsterIds": [
-      201,
-      202,
-      203
+      201
     ],
     "reward": [
-      501,
-      20001
+      501
     ],
     "rewardNum": [
-      5000,
-      1
+      1300
     ],
-    "globalMultiplier": 4.888,
+    "globalMultiplier": 4.68,
     "daytime": false,
     "boxWeights": 5,
-    "dropGroupId": 3,
+    "dropGroupId": 5,
     "levelName": "1-38",
     "eliteStartTime": 270,
     "secondHalfMultiplier": [
@@ -1592,32 +1840,41 @@
       1.15
     ],
     "monsterEcologyId": 38,
-    "bossLevel": 35
+    "bossLevel": 7,
+    "normalWaveMultiplier": 0.192,
+    "phaseCountMultipliers": [
+      0.76,
+      1.175,
+      0.775,
+      1.17,
+      0.73,
+      0.925,
+      1.075,
+      0.85,
+      1.275,
+      1.025
+    ]
   },
   "39": {
     "mapKey": "forest",
-    "bundle": "map_2",
+    "bundle": "map_1",
     "name": "诡异森林",
     "spawnWave": "spawnWaveData9",
-    "enemyMaxCount": 340,
-    "physical": 2,
+    "enemyMaxCount": 295,
+    "physical": 1,
     "ecologyMonsterIds": [
-      201,
-      202,
-      203
+      201
     ],
     "reward": [
-      501,
-      20001
+      501
     ],
     "rewardNum": [
-      5125,
-      1
+      1325
     ],
-    "globalMultiplier": 4.947,
+    "globalMultiplier": 4.7233,
     "daytime": false,
     "boxWeights": 5,
-    "dropGroupId": 3,
+    "dropGroupId": 5,
     "levelName": "1-39",
     "eliteStartTime": 270,
     "secondHalfMultiplier": [
@@ -1635,32 +1892,41 @@
       1.15
     ],
     "monsterEcologyId": 39,
-    "bossLevel": 36
+    "bossLevel": 7,
+    "normalWaveMultiplier": 0.191,
+    "phaseCountMultipliers": [
+      0.785,
+      1.025,
+      0.8,
+      1.195,
+      0.755,
+      0.95,
+      1.1,
+      0.875,
+      1.125,
+      1.05
+    ]
   },
   "40": {
     "mapKey": "forest",
     "bundle": "map_2",
     "name": "诡异森林",
     "spawnWave": "spawnWaveData10",
-    "enemyMaxCount": 340,
-    "physical": 2,
+    "enemyMaxCount": 300,
+    "physical": 1,
     "ecologyMonsterIds": [
-      201,
-      202,
-      203
+      201
     ],
     "reward": [
-      501,
-      20001
+      501
     ],
     "rewardNum": [
-      5250,
-      1
+      1350
     ],
-    "globalMultiplier": 5.006,
+    "globalMultiplier": 4.7667,
     "daytime": true,
     "boxWeights": 5,
-    "dropGroupId": 3,
+    "dropGroupId": 5,
     "levelName": "1-40",
     "eliteStartTime": 270,
     "secondHalfMultiplier": [
@@ -1678,6 +1944,8339 @@
       1.15
     ],
     "monsterEcologyId": 40,
-    "bossLevel": 37
+    "bossLevel": 8,
+    "normalWaveMultiplier": 0.19,
+    "phaseCountMultipliers": [
+      0.81,
+      1.05,
+      0.825,
+      1.045,
+      0.78,
+      0.975,
+      1.125,
+      0.9,
+      1.15,
+      1.075
+    ]
+  },
+  "41": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 300,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      1375
+    ],
+    "globalMultiplier": 4.81,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 6,
+    "levelName": "1-41",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 41,
+    "bossLevel": 8,
+    "normalWaveMultiplier": 0.191,
+    "phaseCountMultipliers": [
+      0.835,
+      1.075,
+      0.85,
+      1.07,
+      0.805,
+      0.825,
+      1.15,
+      0.925,
+      1.175,
+      1.1
+    ]
+  },
+  "42": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 300,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      1400
+    ],
+    "globalMultiplier": 4.8533,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 6,
+    "levelName": "1-42",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 42,
+    "bossLevel": 8,
+    "normalWaveMultiplier": 0.192,
+    "phaseCountMultipliers": [
+      0.685,
+      1.1,
+      0.875,
+      1.095,
+      0.83,
+      0.85,
+      1.175,
+      0.775,
+      1.2,
+      1.125
+    ]
+  },
+  "43": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 300,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      1425
+    ],
+    "globalMultiplier": 4.8967,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 6,
+    "levelName": "1-43",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 43,
+    "bossLevel": 8,
+    "normalWaveMultiplier": 0.193,
+    "phaseCountMultipliers": [
+      0.71,
+      1.125,
+      0.725,
+      1.12,
+      0.855,
+      0.875,
+      1.2,
+      0.8,
+      1.225,
+      0.975
+    ]
+  },
+  "44": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 300,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      1450
+    ],
+    "globalMultiplier": 4.94,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 6,
+    "levelName": "1-44",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 44,
+    "bossLevel": 8,
+    "normalWaveMultiplier": 0.194,
+    "phaseCountMultipliers": [
+      0.735,
+      1.15,
+      0.75,
+      1.145,
+      0.705,
+      0.9,
+      1.225,
+      0.825,
+      1.25,
+      1
+    ]
+  },
+  "45": {
+    "mapKey": "forest",
+    "bundle": "map_2",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData10",
+    "enemyMaxCount": 300,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      1475
+    ],
+    "globalMultiplier": 4.9833,
+    "daytime": true,
+    "boxWeights": 5,
+    "dropGroupId": 6,
+    "levelName": "1-45",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 45,
+    "bossLevel": 9,
+    "normalWaveMultiplier": 0.195,
+    "phaseCountMultipliers": [
+      0.76,
+      1.175,
+      0.775,
+      1.17,
+      0.73,
+      0.925,
+      1.075,
+      0.85,
+      1.275,
+      1.025
+    ]
+  },
+  "46": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 300,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      1500
+    ],
+    "globalMultiplier": 5.0267,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 6,
+    "levelName": "1-46",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 46,
+    "bossLevel": 9,
+    "normalWaveMultiplier": 0.196,
+    "phaseCountMultipliers": [
+      0.785,
+      1.025,
+      0.8,
+      1.195,
+      0.755,
+      0.95,
+      1.1,
+      0.875,
+      1.125,
+      1.05
+    ]
+  },
+  "47": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 300,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      1525
+    ],
+    "globalMultiplier": 5.07,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 6,
+    "levelName": "1-47",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 47,
+    "bossLevel": 9,
+    "normalWaveMultiplier": 0.197,
+    "phaseCountMultipliers": [
+      0.81,
+      1.05,
+      0.825,
+      1.045,
+      0.78,
+      0.975,
+      1.125,
+      0.9,
+      1.15,
+      1.075
+    ]
+  },
+  "48": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 300,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      1550
+    ],
+    "globalMultiplier": 5.1133,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 6,
+    "levelName": "1-48",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 48,
+    "bossLevel": 9,
+    "normalWaveMultiplier": 0.198,
+    "phaseCountMultipliers": [
+      0.835,
+      1.075,
+      0.85,
+      1.07,
+      0.805,
+      0.825,
+      1.15,
+      0.925,
+      1.175,
+      1.1
+    ]
+  },
+  "49": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 300,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      1575
+    ],
+    "globalMultiplier": 5.1567,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 6,
+    "levelName": "1-49",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 49,
+    "bossLevel": 9,
+    "normalWaveMultiplier": 0.199,
+    "phaseCountMultipliers": [
+      0.685,
+      1.1,
+      0.875,
+      1.095,
+      0.83,
+      0.85,
+      1.175,
+      0.775,
+      1.2,
+      1.125
+    ]
+  },
+  "50": {
+    "mapKey": "forest",
+    "bundle": "map_2",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData10",
+    "enemyMaxCount": 305,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      1600
+    ],
+    "globalMultiplier": 5.2,
+    "daytime": true,
+    "boxWeights": 5,
+    "dropGroupId": 6,
+    "levelName": "1-50",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 50,
+    "bossLevel": 10,
+    "normalWaveMultiplier": 0.2,
+    "phaseCountMultipliers": [
+      0.71,
+      1.125,
+      0.725,
+      1.12,
+      0.855,
+      0.875,
+      1.2,
+      0.8,
+      1.225,
+      0.975
+    ]
+  },
+  "51": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 305,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      1625
+    ],
+    "globalMultiplier": 5.2433,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 7,
+    "levelName": "1-51",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 51,
+    "bossLevel": 10,
+    "normalWaveMultiplier": 0.2003,
+    "phaseCountMultipliers": [
+      0.75,
+      1.165,
+      0.765,
+      1.16,
+      0.72,
+      0.915,
+      1.24,
+      0.84,
+      1.265,
+      1.015
+    ]
+  },
+  "52": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 305,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      1650
+    ],
+    "globalMultiplier": 5.2867,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 7,
+    "levelName": "1-52",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 52,
+    "bossLevel": 10,
+    "normalWaveMultiplier": 0.2007,
+    "phaseCountMultipliers": [
+      0.775,
+      1.19,
+      0.79,
+      1.185,
+      0.745,
+      0.94,
+      1.09,
+      0.865,
+      1.29,
+      1.04
+    ]
+  },
+  "53": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 305,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      1675
+    ],
+    "globalMultiplier": 5.33,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 7,
+    "levelName": "1-53",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 53,
+    "bossLevel": 10,
+    "normalWaveMultiplier": 0.201,
+    "phaseCountMultipliers": [
+      0.8,
+      1.04,
+      0.815,
+      1.21,
+      0.77,
+      0.965,
+      1.115,
+      0.89,
+      1.14,
+      1.065
+    ]
+  },
+  "54": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 305,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      1700
+    ],
+    "globalMultiplier": 5.3733,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 7,
+    "levelName": "1-54",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 54,
+    "bossLevel": 10,
+    "normalWaveMultiplier": 0.2013,
+    "phaseCountMultipliers": [
+      0.825,
+      1.065,
+      0.84,
+      1.06,
+      0.795,
+      0.99,
+      1.14,
+      0.915,
+      1.165,
+      1.09
+    ]
+  },
+  "55": {
+    "mapKey": "forest",
+    "bundle": "map_2",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData10",
+    "enemyMaxCount": 305,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      1725
+    ],
+    "globalMultiplier": 5.4167,
+    "daytime": true,
+    "boxWeights": 5,
+    "dropGroupId": 7,
+    "levelName": "1-55",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 55,
+    "bossLevel": 11,
+    "normalWaveMultiplier": 0.2017,
+    "phaseCountMultipliers": [
+      0.85,
+      1.09,
+      0.865,
+      1.085,
+      0.82,
+      0.84,
+      1.165,
+      0.94,
+      1.19,
+      1.115
+    ]
+  },
+  "56": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 305,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      1750
+    ],
+    "globalMultiplier": 5.46,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 7,
+    "levelName": "1-56",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 56,
+    "bossLevel": 11,
+    "normalWaveMultiplier": 0.202,
+    "phaseCountMultipliers": [
+      0.7,
+      1.115,
+      0.89,
+      1.11,
+      0.845,
+      0.865,
+      1.19,
+      0.79,
+      1.215,
+      1.14
+    ]
+  },
+  "57": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 305,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      1775
+    ],
+    "globalMultiplier": 5.5033,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 7,
+    "levelName": "1-57",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 57,
+    "bossLevel": 11,
+    "normalWaveMultiplier": 0.2023,
+    "phaseCountMultipliers": [
+      0.725,
+      1.14,
+      0.74,
+      1.135,
+      0.87,
+      0.89,
+      1.215,
+      0.815,
+      1.24,
+      0.99
+    ]
+  },
+  "58": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 305,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      1800
+    ],
+    "globalMultiplier": 5.5467,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 7,
+    "levelName": "1-58",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 58,
+    "bossLevel": 11,
+    "normalWaveMultiplier": 0.2027,
+    "phaseCountMultipliers": [
+      0.75,
+      1.165,
+      0.765,
+      1.16,
+      0.72,
+      0.915,
+      1.24,
+      0.84,
+      1.265,
+      1.015
+    ]
+  },
+  "59": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 305,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      1825
+    ],
+    "globalMultiplier": 5.59,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 7,
+    "levelName": "1-59",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 59,
+    "bossLevel": 11,
+    "normalWaveMultiplier": 0.203,
+    "phaseCountMultipliers": [
+      0.775,
+      1.19,
+      0.79,
+      1.185,
+      0.745,
+      0.94,
+      1.09,
+      0.865,
+      1.29,
+      1.04
+    ]
+  },
+  "60": {
+    "mapKey": "forest",
+    "bundle": "map_2",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData10",
+    "enemyMaxCount": 310,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      1850
+    ],
+    "globalMultiplier": 5.6333,
+    "daytime": true,
+    "boxWeights": 5,
+    "dropGroupId": 7,
+    "levelName": "1-60",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 60,
+    "bossLevel": 12,
+    "normalWaveMultiplier": 0.2033,
+    "phaseCountMultipliers": [
+      0.8,
+      1.04,
+      0.815,
+      1.21,
+      0.77,
+      0.965,
+      1.115,
+      0.89,
+      1.14,
+      1.065
+    ]
+  },
+  "61": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 310,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      1875
+    ],
+    "globalMultiplier": 5.6767,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 8,
+    "levelName": "1-61",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 61,
+    "bossLevel": 12,
+    "normalWaveMultiplier": 0.2037,
+    "phaseCountMultipliers": [
+      0.825,
+      1.065,
+      0.84,
+      1.06,
+      0.795,
+      0.99,
+      1.14,
+      0.915,
+      1.165,
+      1.09
+    ]
+  },
+  "62": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 310,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      1900
+    ],
+    "globalMultiplier": 5.72,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 8,
+    "levelName": "1-62",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 62,
+    "bossLevel": 12,
+    "normalWaveMultiplier": 0.204,
+    "phaseCountMultipliers": [
+      0.85,
+      1.09,
+      0.865,
+      1.085,
+      0.82,
+      0.84,
+      1.165,
+      0.94,
+      1.19,
+      1.115
+    ]
+  },
+  "63": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 310,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      1925
+    ],
+    "globalMultiplier": 5.7633,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 8,
+    "levelName": "1-63",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 63,
+    "bossLevel": 12,
+    "normalWaveMultiplier": 0.2043,
+    "phaseCountMultipliers": [
+      0.7,
+      1.115,
+      0.89,
+      1.11,
+      0.845,
+      0.865,
+      1.19,
+      0.79,
+      1.215,
+      1.14
+    ]
+  },
+  "64": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 310,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      1950
+    ],
+    "globalMultiplier": 5.8067,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 8,
+    "levelName": "1-64",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 64,
+    "bossLevel": 12,
+    "normalWaveMultiplier": 0.2047,
+    "phaseCountMultipliers": [
+      0.725,
+      1.14,
+      0.74,
+      1.135,
+      0.87,
+      0.89,
+      1.215,
+      0.815,
+      1.24,
+      0.99
+    ]
+  },
+  "65": {
+    "mapKey": "forest",
+    "bundle": "map_2",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData10",
+    "enemyMaxCount": 310,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      1975
+    ],
+    "globalMultiplier": 5.85,
+    "daytime": true,
+    "boxWeights": 5,
+    "dropGroupId": 8,
+    "levelName": "1-65",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 65,
+    "bossLevel": 13,
+    "normalWaveMultiplier": 0.205,
+    "phaseCountMultipliers": [
+      0.75,
+      1.165,
+      0.765,
+      1.16,
+      0.72,
+      0.915,
+      1.24,
+      0.84,
+      1.265,
+      1.015
+    ]
+  },
+  "66": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 310,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      2000
+    ],
+    "globalMultiplier": 5.8933,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 8,
+    "levelName": "1-66",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 66,
+    "bossLevel": 13,
+    "normalWaveMultiplier": 0.2053,
+    "phaseCountMultipliers": [
+      0.775,
+      1.19,
+      0.79,
+      1.185,
+      0.745,
+      0.94,
+      1.09,
+      0.865,
+      1.29,
+      1.04
+    ]
+  },
+  "67": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 310,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      2025
+    ],
+    "globalMultiplier": 5.9367,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 8,
+    "levelName": "1-67",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 67,
+    "bossLevel": 13,
+    "normalWaveMultiplier": 0.2057,
+    "phaseCountMultipliers": [
+      0.8,
+      1.04,
+      0.815,
+      1.21,
+      0.77,
+      0.965,
+      1.115,
+      0.89,
+      1.14,
+      1.065
+    ]
+  },
+  "68": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 310,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      2050
+    ],
+    "globalMultiplier": 5.98,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 8,
+    "levelName": "1-68",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 68,
+    "bossLevel": 13,
+    "normalWaveMultiplier": 0.206,
+    "phaseCountMultipliers": [
+      0.825,
+      1.065,
+      0.84,
+      1.06,
+      0.795,
+      0.99,
+      1.14,
+      0.915,
+      1.165,
+      1.09
+    ]
+  },
+  "69": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 310,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      2075
+    ],
+    "globalMultiplier": 6.0233,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 8,
+    "levelName": "1-69",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 69,
+    "bossLevel": 13,
+    "normalWaveMultiplier": 0.2063,
+    "phaseCountMultipliers": [
+      0.85,
+      1.09,
+      0.865,
+      1.085,
+      0.82,
+      0.84,
+      1.165,
+      0.94,
+      1.19,
+      1.115
+    ]
+  },
+  "70": {
+    "mapKey": "forest",
+    "bundle": "map_2",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData10",
+    "enemyMaxCount": 315,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      2100
+    ],
+    "globalMultiplier": 6.0667,
+    "daytime": true,
+    "boxWeights": 5,
+    "dropGroupId": 8,
+    "levelName": "1-70",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 70,
+    "bossLevel": 14,
+    "normalWaveMultiplier": 0.2067,
+    "phaseCountMultipliers": [
+      0.7,
+      1.115,
+      0.89,
+      1.11,
+      0.845,
+      0.865,
+      1.19,
+      0.79,
+      1.215,
+      1.14
+    ]
+  },
+  "71": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 315,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      2125
+    ],
+    "globalMultiplier": 6.11,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 9,
+    "levelName": "1-71",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 71,
+    "bossLevel": 14,
+    "normalWaveMultiplier": 0.207,
+    "phaseCountMultipliers": [
+      0.725,
+      1.14,
+      0.74,
+      1.135,
+      0.87,
+      0.89,
+      1.215,
+      0.815,
+      1.24,
+      0.99
+    ]
+  },
+  "72": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 315,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      2150
+    ],
+    "globalMultiplier": 6.1533,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 9,
+    "levelName": "1-72",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 72,
+    "bossLevel": 14,
+    "normalWaveMultiplier": 0.2073,
+    "phaseCountMultipliers": [
+      0.75,
+      1.165,
+      0.765,
+      1.16,
+      0.72,
+      0.915,
+      1.24,
+      0.84,
+      1.265,
+      1.015
+    ]
+  },
+  "73": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 315,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      2175
+    ],
+    "globalMultiplier": 6.1967,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 9,
+    "levelName": "1-73",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 73,
+    "bossLevel": 14,
+    "normalWaveMultiplier": 0.2077,
+    "phaseCountMultipliers": [
+      0.775,
+      1.19,
+      0.79,
+      1.185,
+      0.745,
+      0.94,
+      1.09,
+      0.865,
+      1.29,
+      1.04
+    ]
+  },
+  "74": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 315,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      2200
+    ],
+    "globalMultiplier": 6.24,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 9,
+    "levelName": "1-74",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 74,
+    "bossLevel": 14,
+    "normalWaveMultiplier": 0.208,
+    "phaseCountMultipliers": [
+      0.8,
+      1.04,
+      0.815,
+      1.21,
+      0.77,
+      0.965,
+      1.115,
+      0.89,
+      1.14,
+      1.065
+    ]
+  },
+  "75": {
+    "mapKey": "forest",
+    "bundle": "map_2",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData10",
+    "enemyMaxCount": 315,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      2225
+    ],
+    "globalMultiplier": 6.2833,
+    "daytime": true,
+    "boxWeights": 5,
+    "dropGroupId": 9,
+    "levelName": "1-75",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 75,
+    "bossLevel": 15,
+    "normalWaveMultiplier": 0.2083,
+    "phaseCountMultipliers": [
+      0.825,
+      1.065,
+      0.84,
+      1.06,
+      0.795,
+      0.99,
+      1.14,
+      0.915,
+      1.165,
+      1.09
+    ]
+  },
+  "76": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 315,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      2250
+    ],
+    "globalMultiplier": 6.3267,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 9,
+    "levelName": "1-76",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 76,
+    "bossLevel": 15,
+    "normalWaveMultiplier": 0.2087,
+    "phaseCountMultipliers": [
+      0.85,
+      1.09,
+      0.865,
+      1.085,
+      0.82,
+      0.84,
+      1.165,
+      0.94,
+      1.19,
+      1.115
+    ]
+  },
+  "77": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 315,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      2275
+    ],
+    "globalMultiplier": 6.37,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 9,
+    "levelName": "1-77",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 77,
+    "bossLevel": 15,
+    "normalWaveMultiplier": 0.209,
+    "phaseCountMultipliers": [
+      0.7,
+      1.115,
+      0.89,
+      1.11,
+      0.845,
+      0.865,
+      1.19,
+      0.79,
+      1.215,
+      1.14
+    ]
+  },
+  "78": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 315,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      2300
+    ],
+    "globalMultiplier": 6.4133,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 9,
+    "levelName": "1-78",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 78,
+    "bossLevel": 15,
+    "normalWaveMultiplier": 0.2093,
+    "phaseCountMultipliers": [
+      0.725,
+      1.14,
+      0.74,
+      1.135,
+      0.87,
+      0.89,
+      1.215,
+      0.815,
+      1.24,
+      0.99
+    ]
+  },
+  "79": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 315,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      2325
+    ],
+    "globalMultiplier": 6.4567,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 9,
+    "levelName": "1-79",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 79,
+    "bossLevel": 15,
+    "normalWaveMultiplier": 0.2097,
+    "phaseCountMultipliers": [
+      0.75,
+      1.165,
+      0.765,
+      1.16,
+      0.72,
+      0.915,
+      1.24,
+      0.84,
+      1.265,
+      1.015
+    ]
+  },
+  "80": {
+    "mapKey": "forest",
+    "bundle": "map_2",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData10",
+    "enemyMaxCount": 320,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      2350
+    ],
+    "globalMultiplier": 6.5,
+    "daytime": true,
+    "boxWeights": 5,
+    "dropGroupId": 9,
+    "levelName": "1-80",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 80,
+    "bossLevel": 16,
+    "normalWaveMultiplier": 0.21,
+    "phaseCountMultipliers": [
+      0.775,
+      1.19,
+      0.79,
+      1.185,
+      0.745,
+      0.94,
+      1.09,
+      0.865,
+      1.29,
+      1.04
+    ]
+  },
+  "81": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 320,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      2375
+    ],
+    "globalMultiplier": 6.55,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 10,
+    "levelName": "1-81",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 81,
+    "bossLevel": 16,
+    "normalWaveMultiplier": 0.2105,
+    "phaseCountMultipliers": [
+      0.8,
+      1.04,
+      0.815,
+      1.21,
+      0.77,
+      0.965,
+      1.115,
+      0.89,
+      1.14,
+      1.065
+    ]
+  },
+  "82": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 320,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      2400
+    ],
+    "globalMultiplier": 6.6,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 10,
+    "levelName": "1-82",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 82,
+    "bossLevel": 16,
+    "normalWaveMultiplier": 0.211,
+    "phaseCountMultipliers": [
+      0.825,
+      1.065,
+      0.84,
+      1.06,
+      0.795,
+      0.99,
+      1.14,
+      0.915,
+      1.165,
+      1.09
+    ]
+  },
+  "83": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 320,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      2425
+    ],
+    "globalMultiplier": 6.65,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 10,
+    "levelName": "1-83",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 83,
+    "bossLevel": 16,
+    "normalWaveMultiplier": 0.2115,
+    "phaseCountMultipliers": [
+      0.85,
+      1.09,
+      0.865,
+      1.085,
+      0.82,
+      0.84,
+      1.165,
+      0.94,
+      1.19,
+      1.115
+    ]
+  },
+  "84": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 320,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      2450
+    ],
+    "globalMultiplier": 6.7,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 10,
+    "levelName": "1-84",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 84,
+    "bossLevel": 16,
+    "normalWaveMultiplier": 0.212,
+    "phaseCountMultipliers": [
+      0.7,
+      1.115,
+      0.89,
+      1.11,
+      0.845,
+      0.865,
+      1.19,
+      0.79,
+      1.215,
+      1.14
+    ]
+  },
+  "85": {
+    "mapKey": "forest",
+    "bundle": "map_2",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData10",
+    "enemyMaxCount": 320,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      2475
+    ],
+    "globalMultiplier": 6.75,
+    "daytime": true,
+    "boxWeights": 5,
+    "dropGroupId": 10,
+    "levelName": "1-85",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 85,
+    "bossLevel": 17,
+    "normalWaveMultiplier": 0.2125,
+    "phaseCountMultipliers": [
+      0.725,
+      1.14,
+      0.74,
+      1.135,
+      0.87,
+      0.89,
+      1.215,
+      0.815,
+      1.24,
+      0.99
+    ]
+  },
+  "86": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 320,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      2500
+    ],
+    "globalMultiplier": 6.8,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 10,
+    "levelName": "1-86",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 86,
+    "bossLevel": 17,
+    "normalWaveMultiplier": 0.213,
+    "phaseCountMultipliers": [
+      0.75,
+      1.165,
+      0.765,
+      1.16,
+      0.72,
+      0.915,
+      1.24,
+      0.84,
+      1.265,
+      1.015
+    ]
+  },
+  "87": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 320,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      2525
+    ],
+    "globalMultiplier": 6.85,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 10,
+    "levelName": "1-87",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 87,
+    "bossLevel": 17,
+    "normalWaveMultiplier": 0.2135,
+    "phaseCountMultipliers": [
+      0.775,
+      1.19,
+      0.79,
+      1.185,
+      0.745,
+      0.94,
+      1.09,
+      0.865,
+      1.29,
+      1.04
+    ]
+  },
+  "88": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 320,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      2550
+    ],
+    "globalMultiplier": 6.9,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 10,
+    "levelName": "1-88",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 88,
+    "bossLevel": 17,
+    "normalWaveMultiplier": 0.214,
+    "phaseCountMultipliers": [
+      0.8,
+      1.04,
+      0.815,
+      1.21,
+      0.77,
+      0.965,
+      1.115,
+      0.89,
+      1.14,
+      1.065
+    ]
+  },
+  "89": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 320,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      2575
+    ],
+    "globalMultiplier": 6.95,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 10,
+    "levelName": "1-89",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 89,
+    "bossLevel": 17,
+    "normalWaveMultiplier": 0.2145,
+    "phaseCountMultipliers": [
+      0.825,
+      1.065,
+      0.84,
+      1.06,
+      0.795,
+      0.99,
+      1.14,
+      0.915,
+      1.165,
+      1.09
+    ]
+  },
+  "90": {
+    "mapKey": "forest",
+    "bundle": "map_2",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData10",
+    "enemyMaxCount": 325,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      2600
+    ],
+    "globalMultiplier": 7,
+    "daytime": true,
+    "boxWeights": 5,
+    "dropGroupId": 10,
+    "levelName": "1-90",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 90,
+    "bossLevel": 18,
+    "normalWaveMultiplier": 0.215,
+    "phaseCountMultipliers": [
+      0.85,
+      1.09,
+      0.865,
+      1.085,
+      0.82,
+      0.84,
+      1.165,
+      0.94,
+      1.19,
+      1.115
+    ]
+  },
+  "91": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 325,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      2625
+    ],
+    "globalMultiplier": 7.05,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 11,
+    "levelName": "1-91",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 91,
+    "bossLevel": 18,
+    "normalWaveMultiplier": 0.2155,
+    "phaseCountMultipliers": [
+      0.715,
+      1.13,
+      0.905,
+      1.125,
+      0.86,
+      0.88,
+      1.205,
+      0.805,
+      1.23,
+      1.155
+    ]
+  },
+  "92": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 325,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      2650
+    ],
+    "globalMultiplier": 7.1,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 11,
+    "levelName": "1-92",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 92,
+    "bossLevel": 18,
+    "normalWaveMultiplier": 0.216,
+    "phaseCountMultipliers": [
+      0.74,
+      1.155,
+      0.755,
+      1.15,
+      0.885,
+      0.905,
+      1.23,
+      0.83,
+      1.255,
+      1.005
+    ]
+  },
+  "93": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 325,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      2675
+    ],
+    "globalMultiplier": 7.15,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 11,
+    "levelName": "1-93",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 93,
+    "bossLevel": 18,
+    "normalWaveMultiplier": 0.2165,
+    "phaseCountMultipliers": [
+      0.765,
+      1.18,
+      0.78,
+      1.175,
+      0.735,
+      0.93,
+      1.255,
+      0.855,
+      1.28,
+      1.03
+    ]
+  },
+  "94": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 325,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      2700
+    ],
+    "globalMultiplier": 7.2,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 11,
+    "levelName": "1-94",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 94,
+    "bossLevel": 18,
+    "normalWaveMultiplier": 0.217,
+    "phaseCountMultipliers": [
+      0.79,
+      1.205,
+      0.805,
+      1.2,
+      0.76,
+      0.955,
+      1.105,
+      0.88,
+      1.305,
+      1.055
+    ]
+  },
+  "95": {
+    "mapKey": "forest",
+    "bundle": "map_2",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData10",
+    "enemyMaxCount": 325,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      2725
+    ],
+    "globalMultiplier": 7.25,
+    "daytime": true,
+    "boxWeights": 5,
+    "dropGroupId": 11,
+    "levelName": "1-95",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 95,
+    "bossLevel": 19,
+    "normalWaveMultiplier": 0.2175,
+    "phaseCountMultipliers": [
+      0.815,
+      1.055,
+      0.83,
+      1.225,
+      0.785,
+      0.98,
+      1.13,
+      0.905,
+      1.155,
+      1.08
+    ]
+  },
+  "96": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 325,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      2750
+    ],
+    "globalMultiplier": 7.3,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 11,
+    "levelName": "1-96",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 96,
+    "bossLevel": 19,
+    "normalWaveMultiplier": 0.218,
+    "phaseCountMultipliers": [
+      0.84,
+      1.08,
+      0.855,
+      1.075,
+      0.81,
+      1.005,
+      1.155,
+      0.93,
+      1.18,
+      1.105
+    ]
+  },
+  "97": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 325,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      2775
+    ],
+    "globalMultiplier": 7.35,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 11,
+    "levelName": "1-97",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 97,
+    "bossLevel": 19,
+    "normalWaveMultiplier": 0.2185,
+    "phaseCountMultipliers": [
+      0.865,
+      1.105,
+      0.88,
+      1.1,
+      0.835,
+      0.855,
+      1.18,
+      0.955,
+      1.205,
+      1.13
+    ]
+  },
+  "98": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 325,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      2800
+    ],
+    "globalMultiplier": 7.4,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 11,
+    "levelName": "1-98",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 98,
+    "bossLevel": 19,
+    "normalWaveMultiplier": 0.219,
+    "phaseCountMultipliers": [
+      0.715,
+      1.13,
+      0.905,
+      1.125,
+      0.86,
+      0.88,
+      1.205,
+      0.805,
+      1.23,
+      1.155
+    ]
+  },
+  "99": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 325,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      2825
+    ],
+    "globalMultiplier": 7.45,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 11,
+    "levelName": "1-99",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 99,
+    "bossLevel": 19,
+    "normalWaveMultiplier": 0.2195,
+    "phaseCountMultipliers": [
+      0.74,
+      1.155,
+      0.755,
+      1.15,
+      0.885,
+      0.905,
+      1.23,
+      0.83,
+      1.255,
+      1.005
+    ]
+  },
+  "100": {
+    "mapKey": "forest",
+    "bundle": "map_2",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData10",
+    "enemyMaxCount": 330,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      2850
+    ],
+    "globalMultiplier": 7.5,
+    "daytime": true,
+    "boxWeights": 5,
+    "dropGroupId": 11,
+    "levelName": "1-100",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 100,
+    "bossLevel": 20,
+    "normalWaveMultiplier": 0.22,
+    "phaseCountMultipliers": [
+      0.765,
+      1.18,
+      0.78,
+      1.175,
+      0.735,
+      0.93,
+      1.255,
+      0.855,
+      1.28,
+      1.03
+    ]
+  },
+  "101": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 330,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      2875
+    ],
+    "globalMultiplier": 7.53,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 12,
+    "levelName": "1-101",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 101,
+    "bossLevel": 20,
+    "normalWaveMultiplier": 0.2206,
+    "phaseCountMultipliers": [
+      0.79,
+      1.205,
+      0.805,
+      1.2,
+      0.76,
+      0.955,
+      1.105,
+      0.88,
+      1.305,
+      1.055
+    ]
+  },
+  "102": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 330,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      2900
+    ],
+    "globalMultiplier": 7.56,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 12,
+    "levelName": "1-102",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 102,
+    "bossLevel": 20,
+    "normalWaveMultiplier": 0.2212,
+    "phaseCountMultipliers": [
+      0.815,
+      1.055,
+      0.83,
+      1.225,
+      0.785,
+      0.98,
+      1.13,
+      0.905,
+      1.155,
+      1.08
+    ]
+  },
+  "103": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 330,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      2925
+    ],
+    "globalMultiplier": 7.59,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 12,
+    "levelName": "1-103",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 103,
+    "bossLevel": 20,
+    "normalWaveMultiplier": 0.2218,
+    "phaseCountMultipliers": [
+      0.84,
+      1.08,
+      0.855,
+      1.075,
+      0.81,
+      1.005,
+      1.155,
+      0.93,
+      1.18,
+      1.105
+    ]
+  },
+  "104": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 330,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      2950
+    ],
+    "globalMultiplier": 7.62,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 12,
+    "levelName": "1-104",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 104,
+    "bossLevel": 20,
+    "normalWaveMultiplier": 0.2224,
+    "phaseCountMultipliers": [
+      0.865,
+      1.105,
+      0.88,
+      1.1,
+      0.835,
+      0.855,
+      1.18,
+      0.955,
+      1.205,
+      1.13
+    ]
+  },
+  "105": {
+    "mapKey": "forest",
+    "bundle": "map_2",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData10",
+    "enemyMaxCount": 330,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      2975
+    ],
+    "globalMultiplier": 7.65,
+    "daytime": true,
+    "boxWeights": 5,
+    "dropGroupId": 12,
+    "levelName": "1-105",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 105,
+    "bossLevel": 21,
+    "normalWaveMultiplier": 0.223,
+    "phaseCountMultipliers": [
+      0.715,
+      1.13,
+      0.905,
+      1.125,
+      0.86,
+      0.88,
+      1.205,
+      0.805,
+      1.23,
+      1.155
+    ]
+  },
+  "106": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 330,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      3000
+    ],
+    "globalMultiplier": 7.68,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 12,
+    "levelName": "1-106",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 106,
+    "bossLevel": 21,
+    "normalWaveMultiplier": 0.2236,
+    "phaseCountMultipliers": [
+      0.74,
+      1.155,
+      0.755,
+      1.15,
+      0.885,
+      0.905,
+      1.23,
+      0.83,
+      1.255,
+      1.005
+    ]
+  },
+  "107": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 330,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      3025
+    ],
+    "globalMultiplier": 7.71,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 12,
+    "levelName": "1-107",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 107,
+    "bossLevel": 21,
+    "normalWaveMultiplier": 0.2242,
+    "phaseCountMultipliers": [
+      0.765,
+      1.18,
+      0.78,
+      1.175,
+      0.735,
+      0.93,
+      1.255,
+      0.855,
+      1.28,
+      1.03
+    ]
+  },
+  "108": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 330,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      3050
+    ],
+    "globalMultiplier": 7.74,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 12,
+    "levelName": "1-108",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 108,
+    "bossLevel": 21,
+    "normalWaveMultiplier": 0.2248,
+    "phaseCountMultipliers": [
+      0.79,
+      1.205,
+      0.805,
+      1.2,
+      0.76,
+      0.955,
+      1.105,
+      0.88,
+      1.305,
+      1.055
+    ]
+  },
+  "109": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 330,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      3075
+    ],
+    "globalMultiplier": 7.77,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 12,
+    "levelName": "1-109",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 109,
+    "bossLevel": 21,
+    "normalWaveMultiplier": 0.2254,
+    "phaseCountMultipliers": [
+      0.815,
+      1.055,
+      0.83,
+      1.225,
+      0.785,
+      0.98,
+      1.13,
+      0.905,
+      1.155,
+      1.08
+    ]
+  },
+  "110": {
+    "mapKey": "forest",
+    "bundle": "map_2",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData10",
+    "enemyMaxCount": 335,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      3100
+    ],
+    "globalMultiplier": 7.8,
+    "daytime": true,
+    "boxWeights": 5,
+    "dropGroupId": 12,
+    "levelName": "1-110",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 110,
+    "bossLevel": 22,
+    "normalWaveMultiplier": 0.226,
+    "phaseCountMultipliers": [
+      0.84,
+      1.08,
+      0.855,
+      1.075,
+      0.81,
+      1.005,
+      1.155,
+      0.93,
+      1.18,
+      1.105
+    ]
+  },
+  "111": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 335,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      3125
+    ],
+    "globalMultiplier": 7.83,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 13,
+    "levelName": "1-111",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 111,
+    "bossLevel": 22,
+    "normalWaveMultiplier": 0.2266,
+    "phaseCountMultipliers": [
+      0.865,
+      1.105,
+      0.88,
+      1.1,
+      0.835,
+      0.855,
+      1.18,
+      0.955,
+      1.205,
+      1.13
+    ]
+  },
+  "112": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 335,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      3150
+    ],
+    "globalMultiplier": 7.86,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 13,
+    "levelName": "1-112",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 112,
+    "bossLevel": 22,
+    "normalWaveMultiplier": 0.2272,
+    "phaseCountMultipliers": [
+      0.715,
+      1.13,
+      0.905,
+      1.125,
+      0.86,
+      0.88,
+      1.205,
+      0.805,
+      1.23,
+      1.155
+    ]
+  },
+  "113": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 335,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      3175
+    ],
+    "globalMultiplier": 7.89,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 13,
+    "levelName": "1-113",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 113,
+    "bossLevel": 22,
+    "normalWaveMultiplier": 0.2278,
+    "phaseCountMultipliers": [
+      0.74,
+      1.155,
+      0.755,
+      1.15,
+      0.885,
+      0.905,
+      1.23,
+      0.83,
+      1.255,
+      1.005
+    ]
+  },
+  "114": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 335,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      3200
+    ],
+    "globalMultiplier": 7.92,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 13,
+    "levelName": "1-114",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 114,
+    "bossLevel": 22,
+    "normalWaveMultiplier": 0.2284,
+    "phaseCountMultipliers": [
+      0.765,
+      1.18,
+      0.78,
+      1.175,
+      0.735,
+      0.93,
+      1.255,
+      0.855,
+      1.28,
+      1.03
+    ]
+  },
+  "115": {
+    "mapKey": "forest",
+    "bundle": "map_2",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData10",
+    "enemyMaxCount": 335,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      3225
+    ],
+    "globalMultiplier": 7.95,
+    "daytime": true,
+    "boxWeights": 5,
+    "dropGroupId": 13,
+    "levelName": "1-115",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 115,
+    "bossLevel": 23,
+    "normalWaveMultiplier": 0.229,
+    "phaseCountMultipliers": [
+      0.79,
+      1.205,
+      0.805,
+      1.2,
+      0.76,
+      0.955,
+      1.105,
+      0.88,
+      1.305,
+      1.055
+    ]
+  },
+  "116": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 335,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      3250
+    ],
+    "globalMultiplier": 7.98,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 13,
+    "levelName": "1-116",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 116,
+    "bossLevel": 23,
+    "normalWaveMultiplier": 0.2296,
+    "phaseCountMultipliers": [
+      0.815,
+      1.055,
+      0.83,
+      1.225,
+      0.785,
+      0.98,
+      1.13,
+      0.905,
+      1.155,
+      1.08
+    ]
+  },
+  "117": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 335,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      3275
+    ],
+    "globalMultiplier": 8.01,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 13,
+    "levelName": "1-117",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 117,
+    "bossLevel": 23,
+    "normalWaveMultiplier": 0.2302,
+    "phaseCountMultipliers": [
+      0.84,
+      1.08,
+      0.855,
+      1.075,
+      0.81,
+      1.005,
+      1.155,
+      0.93,
+      1.18,
+      1.105
+    ]
+  },
+  "118": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 335,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      3300
+    ],
+    "globalMultiplier": 8.04,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 13,
+    "levelName": "1-118",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 118,
+    "bossLevel": 23,
+    "normalWaveMultiplier": 0.2308,
+    "phaseCountMultipliers": [
+      0.865,
+      1.105,
+      0.88,
+      1.1,
+      0.835,
+      0.855,
+      1.18,
+      0.955,
+      1.205,
+      1.13
+    ]
+  },
+  "119": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 335,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      3325
+    ],
+    "globalMultiplier": 8.07,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 13,
+    "levelName": "1-119",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 119,
+    "bossLevel": 23,
+    "normalWaveMultiplier": 0.2314,
+    "phaseCountMultipliers": [
+      0.715,
+      1.13,
+      0.905,
+      1.125,
+      0.86,
+      0.88,
+      1.205,
+      0.805,
+      1.23,
+      1.155
+    ]
+  },
+  "120": {
+    "mapKey": "forest",
+    "bundle": "map_2",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData10",
+    "enemyMaxCount": 340,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      3350
+    ],
+    "globalMultiplier": 8.1,
+    "daytime": true,
+    "boxWeights": 5,
+    "dropGroupId": 13,
+    "levelName": "1-120",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 120,
+    "bossLevel": 24,
+    "normalWaveMultiplier": 0.232,
+    "phaseCountMultipliers": [
+      0.74,
+      1.155,
+      0.755,
+      1.15,
+      0.885,
+      0.905,
+      1.23,
+      0.83,
+      1.255,
+      1.005
+    ]
+  },
+  "121": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 340,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      3375
+    ],
+    "globalMultiplier": 8.13,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 14,
+    "levelName": "1-121",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 121,
+    "bossLevel": 24,
+    "normalWaveMultiplier": 0.2326,
+    "phaseCountMultipliers": [
+      0.765,
+      1.18,
+      0.78,
+      1.175,
+      0.735,
+      0.93,
+      1.255,
+      0.855,
+      1.28,
+      1.03
+    ]
+  },
+  "122": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 340,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      3400
+    ],
+    "globalMultiplier": 8.16,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 14,
+    "levelName": "1-122",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 122,
+    "bossLevel": 24,
+    "normalWaveMultiplier": 0.2332,
+    "phaseCountMultipliers": [
+      0.79,
+      1.205,
+      0.805,
+      1.2,
+      0.76,
+      0.955,
+      1.105,
+      0.88,
+      1.305,
+      1.055
+    ]
+  },
+  "123": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 340,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      3425
+    ],
+    "globalMultiplier": 8.19,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 14,
+    "levelName": "1-123",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 123,
+    "bossLevel": 24,
+    "normalWaveMultiplier": 0.2338,
+    "phaseCountMultipliers": [
+      0.815,
+      1.055,
+      0.83,
+      1.225,
+      0.785,
+      0.98,
+      1.13,
+      0.905,
+      1.155,
+      1.08
+    ]
+  },
+  "124": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 340,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      3450
+    ],
+    "globalMultiplier": 8.22,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 14,
+    "levelName": "1-124",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 124,
+    "bossLevel": 24,
+    "normalWaveMultiplier": 0.2344,
+    "phaseCountMultipliers": [
+      0.84,
+      1.08,
+      0.855,
+      1.075,
+      0.81,
+      1.005,
+      1.155,
+      0.93,
+      1.18,
+      1.105
+    ]
+  },
+  "125": {
+    "mapKey": "forest",
+    "bundle": "map_2",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData10",
+    "enemyMaxCount": 340,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      3475
+    ],
+    "globalMultiplier": 8.25,
+    "daytime": true,
+    "boxWeights": 5,
+    "dropGroupId": 14,
+    "levelName": "1-125",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 125,
+    "bossLevel": 25,
+    "normalWaveMultiplier": 0.235,
+    "phaseCountMultipliers": [
+      0.865,
+      1.105,
+      0.88,
+      1.1,
+      0.835,
+      0.855,
+      1.18,
+      0.955,
+      1.205,
+      1.13
+    ]
+  },
+  "126": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 340,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      3500
+    ],
+    "globalMultiplier": 8.28,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 14,
+    "levelName": "1-126",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 126,
+    "bossLevel": 25,
+    "normalWaveMultiplier": 0.2356,
+    "phaseCountMultipliers": [
+      0.715,
+      1.13,
+      0.905,
+      1.125,
+      0.86,
+      0.88,
+      1.205,
+      0.805,
+      1.23,
+      1.155
+    ]
+  },
+  "127": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 340,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      3525
+    ],
+    "globalMultiplier": 8.31,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 14,
+    "levelName": "1-127",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 127,
+    "bossLevel": 25,
+    "normalWaveMultiplier": 0.2362,
+    "phaseCountMultipliers": [
+      0.74,
+      1.155,
+      0.755,
+      1.15,
+      0.885,
+      0.905,
+      1.23,
+      0.83,
+      1.255,
+      1.005
+    ]
+  },
+  "128": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 340,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      3550
+    ],
+    "globalMultiplier": 8.34,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 14,
+    "levelName": "1-128",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 128,
+    "bossLevel": 25,
+    "normalWaveMultiplier": 0.2368,
+    "phaseCountMultipliers": [
+      0.765,
+      1.18,
+      0.78,
+      1.175,
+      0.735,
+      0.93,
+      1.255,
+      0.855,
+      1.28,
+      1.03
+    ]
+  },
+  "129": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 340,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      3575
+    ],
+    "globalMultiplier": 8.37,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 14,
+    "levelName": "1-129",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 129,
+    "bossLevel": 25,
+    "normalWaveMultiplier": 0.2374,
+    "phaseCountMultipliers": [
+      0.79,
+      1.205,
+      0.805,
+      1.2,
+      0.76,
+      0.955,
+      1.105,
+      0.88,
+      1.305,
+      1.055
+    ]
+  },
+  "130": {
+    "mapKey": "forest",
+    "bundle": "map_2",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData10",
+    "enemyMaxCount": 340,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      3600
+    ],
+    "globalMultiplier": 8.4,
+    "daytime": true,
+    "boxWeights": 5,
+    "dropGroupId": 14,
+    "levelName": "1-130",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 130,
+    "bossLevel": 26,
+    "normalWaveMultiplier": 0.238,
+    "phaseCountMultipliers": [
+      0.815,
+      1.055,
+      0.83,
+      1.225,
+      0.785,
+      0.98,
+      1.13,
+      0.905,
+      1.155,
+      1.08
+    ]
+  },
+  "131": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 340,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      3625
+    ],
+    "globalMultiplier": 8.43,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 15,
+    "levelName": "1-131",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 131,
+    "bossLevel": 26,
+    "normalWaveMultiplier": 0.2386,
+    "phaseCountMultipliers": [
+      0.855,
+      1.095,
+      0.87,
+      1.09,
+      0.825,
+      1.02,
+      1.17,
+      0.945,
+      1.195,
+      1.12
+    ]
+  },
+  "132": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 340,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      3650
+    ],
+    "globalMultiplier": 8.46,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 15,
+    "levelName": "1-132",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 132,
+    "bossLevel": 26,
+    "normalWaveMultiplier": 0.2392,
+    "phaseCountMultipliers": [
+      0.88,
+      1.12,
+      0.895,
+      1.115,
+      0.85,
+      0.87,
+      1.195,
+      0.97,
+      1.22,
+      1.145
+    ]
+  },
+  "133": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 340,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      3675
+    ],
+    "globalMultiplier": 8.49,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 15,
+    "levelName": "1-133",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 133,
+    "bossLevel": 26,
+    "normalWaveMultiplier": 0.2398,
+    "phaseCountMultipliers": [
+      0.73,
+      1.145,
+      0.92,
+      1.14,
+      0.875,
+      0.895,
+      1.22,
+      0.82,
+      1.245,
+      1.17
+    ]
+  },
+  "134": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 340,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      3700
+    ],
+    "globalMultiplier": 8.52,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 15,
+    "levelName": "1-134",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 134,
+    "bossLevel": 26,
+    "normalWaveMultiplier": 0.2404,
+    "phaseCountMultipliers": [
+      0.755,
+      1.17,
+      0.77,
+      1.165,
+      0.9,
+      0.92,
+      1.245,
+      0.845,
+      1.27,
+      1.02
+    ]
+  },
+  "135": {
+    "mapKey": "forest",
+    "bundle": "map_2",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData10",
+    "enemyMaxCount": 340,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      3725
+    ],
+    "globalMultiplier": 8.55,
+    "daytime": true,
+    "boxWeights": 5,
+    "dropGroupId": 15,
+    "levelName": "1-135",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 135,
+    "bossLevel": 27,
+    "normalWaveMultiplier": 0.241,
+    "phaseCountMultipliers": [
+      0.78,
+      1.195,
+      0.795,
+      1.19,
+      0.75,
+      0.945,
+      1.27,
+      0.87,
+      1.295,
+      1.045
+    ]
+  },
+  "136": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 340,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      3750
+    ],
+    "globalMultiplier": 8.58,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 15,
+    "levelName": "1-136",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 136,
+    "bossLevel": 27,
+    "normalWaveMultiplier": 0.2416,
+    "phaseCountMultipliers": [
+      0.805,
+      1.22,
+      0.82,
+      1.215,
+      0.775,
+      0.97,
+      1.12,
+      0.895,
+      1.32,
+      1.07
+    ]
+  },
+  "137": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 340,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      3775
+    ],
+    "globalMultiplier": 8.61,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 15,
+    "levelName": "1-137",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 137,
+    "bossLevel": 27,
+    "normalWaveMultiplier": 0.2422,
+    "phaseCountMultipliers": [
+      0.83,
+      1.07,
+      0.845,
+      1.24,
+      0.8,
+      0.995,
+      1.145,
+      0.92,
+      1.17,
+      1.095
+    ]
+  },
+  "138": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 340,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      3800
+    ],
+    "globalMultiplier": 8.64,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 15,
+    "levelName": "1-138",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 138,
+    "bossLevel": 27,
+    "normalWaveMultiplier": 0.2428,
+    "phaseCountMultipliers": [
+      0.855,
+      1.095,
+      0.87,
+      1.09,
+      0.825,
+      1.02,
+      1.17,
+      0.945,
+      1.195,
+      1.12
+    ]
+  },
+  "139": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 340,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      3825
+    ],
+    "globalMultiplier": 8.67,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 15,
+    "levelName": "1-139",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 139,
+    "bossLevel": 27,
+    "normalWaveMultiplier": 0.2434,
+    "phaseCountMultipliers": [
+      0.88,
+      1.12,
+      0.895,
+      1.115,
+      0.85,
+      0.87,
+      1.195,
+      0.97,
+      1.22,
+      1.145
+    ]
+  },
+  "140": {
+    "mapKey": "forest",
+    "bundle": "map_2",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData10",
+    "enemyMaxCount": 340,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      3850
+    ],
+    "globalMultiplier": 8.7,
+    "daytime": true,
+    "boxWeights": 5,
+    "dropGroupId": 15,
+    "levelName": "1-140",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 140,
+    "bossLevel": 28,
+    "normalWaveMultiplier": 0.244,
+    "phaseCountMultipliers": [
+      0.73,
+      1.145,
+      0.92,
+      1.14,
+      0.875,
+      0.895,
+      1.22,
+      0.82,
+      1.245,
+      1.17
+    ]
+  },
+  "141": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 340,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      3875
+    ],
+    "globalMultiplier": 8.73,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 16,
+    "levelName": "1-141",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 141,
+    "bossLevel": 28,
+    "normalWaveMultiplier": 0.2446,
+    "phaseCountMultipliers": [
+      0.755,
+      1.17,
+      0.77,
+      1.165,
+      0.9,
+      0.92,
+      1.245,
+      0.845,
+      1.27,
+      1.02
+    ]
+  },
+  "142": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 340,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      3900
+    ],
+    "globalMultiplier": 8.76,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 16,
+    "levelName": "1-142",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 142,
+    "bossLevel": 28,
+    "normalWaveMultiplier": 0.2452,
+    "phaseCountMultipliers": [
+      0.78,
+      1.195,
+      0.795,
+      1.19,
+      0.75,
+      0.945,
+      1.27,
+      0.87,
+      1.295,
+      1.045
+    ]
+  },
+  "143": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 340,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      3925
+    ],
+    "globalMultiplier": 8.79,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 16,
+    "levelName": "1-143",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 143,
+    "bossLevel": 28,
+    "normalWaveMultiplier": 0.2458,
+    "phaseCountMultipliers": [
+      0.805,
+      1.22,
+      0.82,
+      1.215,
+      0.775,
+      0.97,
+      1.12,
+      0.895,
+      1.32,
+      1.07
+    ]
+  },
+  "144": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 340,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      3950
+    ],
+    "globalMultiplier": 8.82,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 16,
+    "levelName": "1-144",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 144,
+    "bossLevel": 28,
+    "normalWaveMultiplier": 0.2464,
+    "phaseCountMultipliers": [
+      0.83,
+      1.07,
+      0.845,
+      1.24,
+      0.8,
+      0.995,
+      1.145,
+      0.92,
+      1.17,
+      1.095
+    ]
+  },
+  "145": {
+    "mapKey": "forest",
+    "bundle": "map_2",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData10",
+    "enemyMaxCount": 340,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      3975
+    ],
+    "globalMultiplier": 8.85,
+    "daytime": true,
+    "boxWeights": 5,
+    "dropGroupId": 16,
+    "levelName": "1-145",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 145,
+    "bossLevel": 29,
+    "normalWaveMultiplier": 0.247,
+    "phaseCountMultipliers": [
+      0.855,
+      1.095,
+      0.87,
+      1.09,
+      0.825,
+      1.02,
+      1.17,
+      0.945,
+      1.195,
+      1.12
+    ]
+  },
+  "146": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 340,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      4000
+    ],
+    "globalMultiplier": 8.88,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 16,
+    "levelName": "1-146",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 146,
+    "bossLevel": 29,
+    "normalWaveMultiplier": 0.2476,
+    "phaseCountMultipliers": [
+      0.88,
+      1.12,
+      0.895,
+      1.115,
+      0.85,
+      0.87,
+      1.195,
+      0.97,
+      1.22,
+      1.145
+    ]
+  },
+  "147": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 340,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      4025
+    ],
+    "globalMultiplier": 8.91,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 16,
+    "levelName": "1-147",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 147,
+    "bossLevel": 29,
+    "normalWaveMultiplier": 0.2482,
+    "phaseCountMultipliers": [
+      0.73,
+      1.145,
+      0.92,
+      1.14,
+      0.875,
+      0.895,
+      1.22,
+      0.82,
+      1.245,
+      1.17
+    ]
+  },
+  "148": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 340,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      4050
+    ],
+    "globalMultiplier": 8.94,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 16,
+    "levelName": "1-148",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 148,
+    "bossLevel": 29,
+    "normalWaveMultiplier": 0.2488,
+    "phaseCountMultipliers": [
+      0.755,
+      1.17,
+      0.77,
+      1.165,
+      0.9,
+      0.92,
+      1.245,
+      0.845,
+      1.27,
+      1.02
+    ]
+  },
+  "149": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 340,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      4075
+    ],
+    "globalMultiplier": 8.97,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 16,
+    "levelName": "1-149",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 149,
+    "bossLevel": 29,
+    "normalWaveMultiplier": 0.2494,
+    "phaseCountMultipliers": [
+      0.78,
+      1.195,
+      0.795,
+      1.19,
+      0.75,
+      0.945,
+      1.27,
+      0.87,
+      1.295,
+      1.045
+    ]
+  },
+  "150": {
+    "mapKey": "forest",
+    "bundle": "map_2",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData10",
+    "enemyMaxCount": 340,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      4100
+    ],
+    "globalMultiplier": 9,
+    "daytime": true,
+    "boxWeights": 5,
+    "dropGroupId": 16,
+    "levelName": "1-150",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 150,
+    "bossLevel": 30,
+    "normalWaveMultiplier": 0.25,
+    "phaseCountMultipliers": [
+      0.805,
+      1.22,
+      0.82,
+      1.215,
+      0.775,
+      0.97,
+      1.12,
+      0.895,
+      1.32,
+      1.07
+    ]
+  },
+  "151": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 340,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      4125
+    ],
+    "globalMultiplier": 9.04,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 17,
+    "levelName": "1-151",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 151,
+    "bossLevel": 30,
+    "normalWaveMultiplier": 0.25,
+    "phaseCountMultipliers": [
+      0.83,
+      1.07,
+      0.845,
+      1.24,
+      0.8,
+      0.995,
+      1.145,
+      0.92,
+      1.17,
+      1.095
+    ]
+  },
+  "152": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 340,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      4150
+    ],
+    "globalMultiplier": 9.08,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 17,
+    "levelName": "1-152",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 152,
+    "bossLevel": 30,
+    "normalWaveMultiplier": 0.25,
+    "phaseCountMultipliers": [
+      0.855,
+      1.095,
+      0.87,
+      1.09,
+      0.825,
+      1.02,
+      1.17,
+      0.945,
+      1.195,
+      1.12
+    ]
+  },
+  "153": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 340,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      4175
+    ],
+    "globalMultiplier": 9.12,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 17,
+    "levelName": "1-153",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 153,
+    "bossLevel": 30,
+    "normalWaveMultiplier": 0.25,
+    "phaseCountMultipliers": [
+      0.88,
+      1.12,
+      0.895,
+      1.115,
+      0.85,
+      0.87,
+      1.195,
+      0.97,
+      1.22,
+      1.145
+    ]
+  },
+  "154": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 340,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      4200
+    ],
+    "globalMultiplier": 9.16,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 17,
+    "levelName": "1-154",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 154,
+    "bossLevel": 30,
+    "normalWaveMultiplier": 0.25,
+    "phaseCountMultipliers": [
+      0.73,
+      1.145,
+      0.92,
+      1.14,
+      0.875,
+      0.895,
+      1.22,
+      0.82,
+      1.245,
+      1.17
+    ]
+  },
+  "155": {
+    "mapKey": "forest",
+    "bundle": "map_2",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData10",
+    "enemyMaxCount": 340,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      4225
+    ],
+    "globalMultiplier": 9.2,
+    "daytime": true,
+    "boxWeights": 5,
+    "dropGroupId": 17,
+    "levelName": "1-155",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 155,
+    "bossLevel": 31,
+    "normalWaveMultiplier": 0.25,
+    "phaseCountMultipliers": [
+      0.755,
+      1.17,
+      0.77,
+      1.165,
+      0.9,
+      0.92,
+      1.245,
+      0.845,
+      1.27,
+      1.02
+    ]
+  },
+  "156": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 340,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      4250
+    ],
+    "globalMultiplier": 9.24,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 17,
+    "levelName": "1-156",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 156,
+    "bossLevel": 31,
+    "normalWaveMultiplier": 0.25,
+    "phaseCountMultipliers": [
+      0.78,
+      1.195,
+      0.795,
+      1.19,
+      0.75,
+      0.945,
+      1.27,
+      0.87,
+      1.295,
+      1.045
+    ]
+  },
+  "157": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 340,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      4275
+    ],
+    "globalMultiplier": 9.28,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 17,
+    "levelName": "1-157",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 157,
+    "bossLevel": 31,
+    "normalWaveMultiplier": 0.25,
+    "phaseCountMultipliers": [
+      0.805,
+      1.22,
+      0.82,
+      1.215,
+      0.775,
+      0.97,
+      1.12,
+      0.895,
+      1.32,
+      1.07
+    ]
+  },
+  "158": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 340,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      4300
+    ],
+    "globalMultiplier": 9.32,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 17,
+    "levelName": "1-158",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 158,
+    "bossLevel": 31,
+    "normalWaveMultiplier": 0.25,
+    "phaseCountMultipliers": [
+      0.83,
+      1.07,
+      0.845,
+      1.24,
+      0.8,
+      0.995,
+      1.145,
+      0.92,
+      1.17,
+      1.095
+    ]
+  },
+  "159": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 340,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      4325
+    ],
+    "globalMultiplier": 9.36,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 17,
+    "levelName": "1-159",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 159,
+    "bossLevel": 31,
+    "normalWaveMultiplier": 0.25,
+    "phaseCountMultipliers": [
+      0.855,
+      1.095,
+      0.87,
+      1.09,
+      0.825,
+      1.02,
+      1.17,
+      0.945,
+      1.195,
+      1.12
+    ]
+  },
+  "160": {
+    "mapKey": "forest",
+    "bundle": "map_2",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData10",
+    "enemyMaxCount": 340,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      4350
+    ],
+    "globalMultiplier": 9.4,
+    "daytime": true,
+    "boxWeights": 5,
+    "dropGroupId": 17,
+    "levelName": "1-160",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 160,
+    "bossLevel": 32,
+    "normalWaveMultiplier": 0.25,
+    "phaseCountMultipliers": [
+      0.88,
+      1.12,
+      0.895,
+      1.115,
+      0.85,
+      0.87,
+      1.195,
+      0.97,
+      1.22,
+      1.145
+    ]
+  },
+  "161": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 340,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      4375
+    ],
+    "globalMultiplier": 9.44,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 18,
+    "levelName": "1-161",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 161,
+    "bossLevel": 32,
+    "normalWaveMultiplier": 0.25,
+    "phaseCountMultipliers": [
+      0.73,
+      1.145,
+      0.92,
+      1.14,
+      0.875,
+      0.895,
+      1.22,
+      0.82,
+      1.245,
+      1.17
+    ]
+  },
+  "162": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 340,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      4400
+    ],
+    "globalMultiplier": 9.48,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 18,
+    "levelName": "1-162",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 162,
+    "bossLevel": 32,
+    "normalWaveMultiplier": 0.25,
+    "phaseCountMultipliers": [
+      0.755,
+      1.17,
+      0.77,
+      1.165,
+      0.9,
+      0.92,
+      1.245,
+      0.845,
+      1.27,
+      1.02
+    ]
+  },
+  "163": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 340,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      4425
+    ],
+    "globalMultiplier": 9.52,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 18,
+    "levelName": "1-163",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 163,
+    "bossLevel": 32,
+    "normalWaveMultiplier": 0.25,
+    "phaseCountMultipliers": [
+      0.78,
+      1.195,
+      0.795,
+      1.19,
+      0.75,
+      0.945,
+      1.27,
+      0.87,
+      1.295,
+      1.045
+    ]
+  },
+  "164": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 340,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      4450
+    ],
+    "globalMultiplier": 9.56,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 18,
+    "levelName": "1-164",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 164,
+    "bossLevel": 32,
+    "normalWaveMultiplier": 0.25,
+    "phaseCountMultipliers": [
+      0.805,
+      1.22,
+      0.82,
+      1.215,
+      0.775,
+      0.97,
+      1.12,
+      0.895,
+      1.32,
+      1.07
+    ]
+  },
+  "165": {
+    "mapKey": "forest",
+    "bundle": "map_2",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData10",
+    "enemyMaxCount": 340,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      4475
+    ],
+    "globalMultiplier": 9.6,
+    "daytime": true,
+    "boxWeights": 5,
+    "dropGroupId": 18,
+    "levelName": "1-165",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 165,
+    "bossLevel": 33,
+    "normalWaveMultiplier": 0.25,
+    "phaseCountMultipliers": [
+      0.83,
+      1.07,
+      0.845,
+      1.24,
+      0.8,
+      0.995,
+      1.145,
+      0.92,
+      1.17,
+      1.095
+    ]
+  },
+  "166": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 340,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      4500
+    ],
+    "globalMultiplier": 9.64,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 18,
+    "levelName": "1-166",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 166,
+    "bossLevel": 33,
+    "normalWaveMultiplier": 0.25,
+    "phaseCountMultipliers": [
+      0.855,
+      1.095,
+      0.87,
+      1.09,
+      0.825,
+      1.02,
+      1.17,
+      0.945,
+      1.195,
+      1.12
+    ]
+  },
+  "167": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 340,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      4525
+    ],
+    "globalMultiplier": 9.68,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 18,
+    "levelName": "1-167",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 167,
+    "bossLevel": 33,
+    "normalWaveMultiplier": 0.25,
+    "phaseCountMultipliers": [
+      0.88,
+      1.12,
+      0.895,
+      1.115,
+      0.85,
+      0.87,
+      1.195,
+      0.97,
+      1.22,
+      1.145
+    ]
+  },
+  "168": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 340,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      4550
+    ],
+    "globalMultiplier": 9.72,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 18,
+    "levelName": "1-168",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 168,
+    "bossLevel": 33,
+    "normalWaveMultiplier": 0.25,
+    "phaseCountMultipliers": [
+      0.73,
+      1.145,
+      0.92,
+      1.14,
+      0.875,
+      0.895,
+      1.22,
+      0.82,
+      1.245,
+      1.17
+    ]
+  },
+  "169": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 340,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      4575
+    ],
+    "globalMultiplier": 9.76,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 18,
+    "levelName": "1-169",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 169,
+    "bossLevel": 33,
+    "normalWaveMultiplier": 0.25,
+    "phaseCountMultipliers": [
+      0.755,
+      1.17,
+      0.77,
+      1.165,
+      0.9,
+      0.92,
+      1.245,
+      0.845,
+      1.27,
+      1.02
+    ]
+  },
+  "170": {
+    "mapKey": "forest",
+    "bundle": "map_2",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData10",
+    "enemyMaxCount": 340,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      4600
+    ],
+    "globalMultiplier": 9.8,
+    "daytime": true,
+    "boxWeights": 5,
+    "dropGroupId": 18,
+    "levelName": "1-170",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 170,
+    "bossLevel": 34,
+    "normalWaveMultiplier": 0.25,
+    "phaseCountMultipliers": [
+      0.78,
+      1.195,
+      0.795,
+      1.19,
+      0.75,
+      0.945,
+      1.27,
+      0.87,
+      1.295,
+      1.045
+    ]
+  },
+  "171": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 340,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      4625
+    ],
+    "globalMultiplier": 9.84,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 19,
+    "levelName": "1-171",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 171,
+    "bossLevel": 34,
+    "normalWaveMultiplier": 0.25,
+    "phaseCountMultipliers": [
+      0.82,
+      1.235,
+      0.835,
+      1.23,
+      0.79,
+      0.985,
+      1.135,
+      0.91,
+      1.335,
+      1.085
+    ]
+  },
+  "172": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 340,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      4650
+    ],
+    "globalMultiplier": 9.88,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 19,
+    "levelName": "1-172",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 172,
+    "bossLevel": 34,
+    "normalWaveMultiplier": 0.25,
+    "phaseCountMultipliers": [
+      0.845,
+      1.085,
+      0.86,
+      1.255,
+      0.815,
+      1.01,
+      1.16,
+      0.935,
+      1.185,
+      1.11
+    ]
+  },
+  "173": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 340,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      4675
+    ],
+    "globalMultiplier": 9.92,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 19,
+    "levelName": "1-173",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 173,
+    "bossLevel": 34,
+    "normalWaveMultiplier": 0.25,
+    "phaseCountMultipliers": [
+      0.87,
+      1.11,
+      0.885,
+      1.105,
+      0.84,
+      1.035,
+      1.185,
+      0.96,
+      1.21,
+      1.135
+    ]
+  },
+  "174": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 340,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      4700
+    ],
+    "globalMultiplier": 9.96,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 19,
+    "levelName": "1-174",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 174,
+    "bossLevel": 34,
+    "normalWaveMultiplier": 0.25,
+    "phaseCountMultipliers": [
+      0.895,
+      1.135,
+      0.91,
+      1.13,
+      0.865,
+      0.885,
+      1.21,
+      0.985,
+      1.235,
+      1.16
+    ]
+  },
+  "175": {
+    "mapKey": "forest",
+    "bundle": "map_2",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData10",
+    "enemyMaxCount": 340,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      4725
+    ],
+    "globalMultiplier": 10,
+    "daytime": true,
+    "boxWeights": 5,
+    "dropGroupId": 19,
+    "levelName": "1-175",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 175,
+    "bossLevel": 35,
+    "normalWaveMultiplier": 0.25,
+    "phaseCountMultipliers": [
+      0.745,
+      1.16,
+      0.935,
+      1.155,
+      0.89,
+      0.91,
+      1.235,
+      0.835,
+      1.26,
+      1.185
+    ]
+  },
+  "176": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 340,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      4750
+    ],
+    "globalMultiplier": 10.04,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 19,
+    "levelName": "1-176",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 176,
+    "bossLevel": 35,
+    "normalWaveMultiplier": 0.25,
+    "phaseCountMultipliers": [
+      0.77,
+      1.185,
+      0.785,
+      1.18,
+      0.915,
+      0.935,
+      1.26,
+      0.86,
+      1.285,
+      1.035
+    ]
+  },
+  "177": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 340,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      4775
+    ],
+    "globalMultiplier": 10.08,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 19,
+    "levelName": "1-177",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 177,
+    "bossLevel": 35,
+    "normalWaveMultiplier": 0.25,
+    "phaseCountMultipliers": [
+      0.795,
+      1.21,
+      0.81,
+      1.205,
+      0.765,
+      0.96,
+      1.285,
+      0.885,
+      1.31,
+      1.06
+    ]
+  },
+  "178": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 340,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      4800
+    ],
+    "globalMultiplier": 10.12,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 19,
+    "levelName": "1-178",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 178,
+    "bossLevel": 35,
+    "normalWaveMultiplier": 0.25,
+    "phaseCountMultipliers": [
+      0.82,
+      1.235,
+      0.835,
+      1.23,
+      0.79,
+      0.985,
+      1.135,
+      0.91,
+      1.335,
+      1.085
+    ]
+  },
+  "179": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 340,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      4825
+    ],
+    "globalMultiplier": 10.16,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 19,
+    "levelName": "1-179",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 179,
+    "bossLevel": 35,
+    "normalWaveMultiplier": 0.25,
+    "phaseCountMultipliers": [
+      0.845,
+      1.085,
+      0.86,
+      1.255,
+      0.815,
+      1.01,
+      1.16,
+      0.935,
+      1.185,
+      1.11
+    ]
+  },
+  "180": {
+    "mapKey": "forest",
+    "bundle": "map_2",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData10",
+    "enemyMaxCount": 340,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      4850
+    ],
+    "globalMultiplier": 10.2,
+    "daytime": true,
+    "boxWeights": 5,
+    "dropGroupId": 19,
+    "levelName": "1-180",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 180,
+    "bossLevel": 36,
+    "normalWaveMultiplier": 0.25,
+    "phaseCountMultipliers": [
+      0.87,
+      1.11,
+      0.885,
+      1.105,
+      0.84,
+      1.035,
+      1.185,
+      0.96,
+      1.21,
+      1.135
+    ]
+  },
+  "181": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 340,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      4875
+    ],
+    "globalMultiplier": 10.24,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 20,
+    "levelName": "1-181",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 181,
+    "bossLevel": 36,
+    "normalWaveMultiplier": 0.25,
+    "phaseCountMultipliers": [
+      0.895,
+      1.135,
+      0.91,
+      1.13,
+      0.865,
+      0.885,
+      1.21,
+      0.985,
+      1.235,
+      1.16
+    ]
+  },
+  "182": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 340,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      4900
+    ],
+    "globalMultiplier": 10.28,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 20,
+    "levelName": "1-182",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 182,
+    "bossLevel": 36,
+    "normalWaveMultiplier": 0.25,
+    "phaseCountMultipliers": [
+      0.745,
+      1.16,
+      0.935,
+      1.155,
+      0.89,
+      0.91,
+      1.235,
+      0.835,
+      1.26,
+      1.185
+    ]
+  },
+  "183": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 340,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      4925
+    ],
+    "globalMultiplier": 10.32,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 20,
+    "levelName": "1-183",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 183,
+    "bossLevel": 36,
+    "normalWaveMultiplier": 0.25,
+    "phaseCountMultipliers": [
+      0.77,
+      1.185,
+      0.785,
+      1.18,
+      0.915,
+      0.935,
+      1.26,
+      0.86,
+      1.285,
+      1.035
+    ]
+  },
+  "184": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 340,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      4950
+    ],
+    "globalMultiplier": 10.36,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 20,
+    "levelName": "1-184",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 184,
+    "bossLevel": 36,
+    "normalWaveMultiplier": 0.25,
+    "phaseCountMultipliers": [
+      0.795,
+      1.21,
+      0.81,
+      1.205,
+      0.765,
+      0.96,
+      1.285,
+      0.885,
+      1.31,
+      1.06
+    ]
+  },
+  "185": {
+    "mapKey": "forest",
+    "bundle": "map_2",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData10",
+    "enemyMaxCount": 340,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      4975
+    ],
+    "globalMultiplier": 10.4,
+    "daytime": true,
+    "boxWeights": 5,
+    "dropGroupId": 20,
+    "levelName": "1-185",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 185,
+    "bossLevel": 37,
+    "normalWaveMultiplier": 0.25,
+    "phaseCountMultipliers": [
+      0.82,
+      1.235,
+      0.835,
+      1.23,
+      0.79,
+      0.985,
+      1.135,
+      0.91,
+      1.335,
+      1.085
+    ]
+  },
+  "186": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 340,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      5000
+    ],
+    "globalMultiplier": 10.44,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 20,
+    "levelName": "1-186",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 186,
+    "bossLevel": 37,
+    "normalWaveMultiplier": 0.25,
+    "phaseCountMultipliers": [
+      0.845,
+      1.085,
+      0.86,
+      1.255,
+      0.815,
+      1.01,
+      1.16,
+      0.935,
+      1.185,
+      1.11
+    ]
+  },
+  "187": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 340,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      5025
+    ],
+    "globalMultiplier": 10.48,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 20,
+    "levelName": "1-187",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 187,
+    "bossLevel": 37,
+    "normalWaveMultiplier": 0.25,
+    "phaseCountMultipliers": [
+      0.87,
+      1.11,
+      0.885,
+      1.105,
+      0.84,
+      1.035,
+      1.185,
+      0.96,
+      1.21,
+      1.135
+    ]
+  },
+  "188": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 340,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      5050
+    ],
+    "globalMultiplier": 10.52,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 20,
+    "levelName": "1-188",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 188,
+    "bossLevel": 37,
+    "normalWaveMultiplier": 0.25,
+    "phaseCountMultipliers": [
+      0.895,
+      1.135,
+      0.91,
+      1.13,
+      0.865,
+      0.885,
+      1.21,
+      0.985,
+      1.235,
+      1.16
+    ]
+  },
+  "189": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 340,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      5075
+    ],
+    "globalMultiplier": 10.56,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 20,
+    "levelName": "1-189",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 189,
+    "bossLevel": 37,
+    "normalWaveMultiplier": 0.25,
+    "phaseCountMultipliers": [
+      0.745,
+      1.16,
+      0.935,
+      1.155,
+      0.89,
+      0.91,
+      1.235,
+      0.835,
+      1.26,
+      1.185
+    ]
+  },
+  "190": {
+    "mapKey": "forest",
+    "bundle": "map_2",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData10",
+    "enemyMaxCount": 340,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      5100
+    ],
+    "globalMultiplier": 10.6,
+    "daytime": true,
+    "boxWeights": 5,
+    "dropGroupId": 20,
+    "levelName": "1-190",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 190,
+    "bossLevel": 38,
+    "normalWaveMultiplier": 0.25,
+    "phaseCountMultipliers": [
+      0.77,
+      1.185,
+      0.785,
+      1.18,
+      0.915,
+      0.935,
+      1.26,
+      0.86,
+      1.285,
+      1.035
+    ]
+  },
+  "191": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 340,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      5125
+    ],
+    "globalMultiplier": 10.64,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 21,
+    "levelName": "1-191",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 191,
+    "bossLevel": 38,
+    "normalWaveMultiplier": 0.25,
+    "phaseCountMultipliers": [
+      0.795,
+      1.21,
+      0.81,
+      1.205,
+      0.765,
+      0.96,
+      1.285,
+      0.885,
+      1.31,
+      1.06
+    ]
+  },
+  "192": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 340,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      5150
+    ],
+    "globalMultiplier": 10.68,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 21,
+    "levelName": "1-192",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 192,
+    "bossLevel": 38,
+    "normalWaveMultiplier": 0.25,
+    "phaseCountMultipliers": [
+      0.82,
+      1.235,
+      0.835,
+      1.23,
+      0.79,
+      0.985,
+      1.135,
+      0.91,
+      1.335,
+      1.085
+    ]
+  },
+  "193": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 340,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      5175
+    ],
+    "globalMultiplier": 10.72,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 21,
+    "levelName": "1-193",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 193,
+    "bossLevel": 38,
+    "normalWaveMultiplier": 0.25,
+    "phaseCountMultipliers": [
+      0.845,
+      1.085,
+      0.86,
+      1.255,
+      0.815,
+      1.01,
+      1.16,
+      0.935,
+      1.185,
+      1.11
+    ]
+  },
+  "194": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 340,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      5200
+    ],
+    "globalMultiplier": 10.76,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 21,
+    "levelName": "1-194",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 194,
+    "bossLevel": 38,
+    "normalWaveMultiplier": 0.25,
+    "phaseCountMultipliers": [
+      0.87,
+      1.11,
+      0.885,
+      1.105,
+      0.84,
+      1.035,
+      1.185,
+      0.96,
+      1.21,
+      1.135
+    ]
+  },
+  "195": {
+    "mapKey": "forest",
+    "bundle": "map_2",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData10",
+    "enemyMaxCount": 340,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      5225
+    ],
+    "globalMultiplier": 10.8,
+    "daytime": true,
+    "boxWeights": 5,
+    "dropGroupId": 21,
+    "levelName": "1-195",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 195,
+    "bossLevel": 39,
+    "normalWaveMultiplier": 0.25,
+    "phaseCountMultipliers": [
+      0.895,
+      1.135,
+      0.91,
+      1.13,
+      0.865,
+      0.885,
+      1.21,
+      0.985,
+      1.235,
+      1.16
+    ]
+  },
+  "196": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 340,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      5250
+    ],
+    "globalMultiplier": 10.84,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 21,
+    "levelName": "1-196",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 196,
+    "bossLevel": 39,
+    "normalWaveMultiplier": 0.25,
+    "phaseCountMultipliers": [
+      0.745,
+      1.16,
+      0.935,
+      1.155,
+      0.89,
+      0.91,
+      1.235,
+      0.835,
+      1.26,
+      1.185
+    ]
+  },
+  "197": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 340,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      5275
+    ],
+    "globalMultiplier": 10.88,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 21,
+    "levelName": "1-197",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 197,
+    "bossLevel": 39,
+    "normalWaveMultiplier": 0.25,
+    "phaseCountMultipliers": [
+      0.77,
+      1.185,
+      0.785,
+      1.18,
+      0.915,
+      0.935,
+      1.26,
+      0.86,
+      1.285,
+      1.035
+    ]
+  },
+  "198": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 340,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      5300
+    ],
+    "globalMultiplier": 10.92,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 21,
+    "levelName": "1-198",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 198,
+    "bossLevel": 39,
+    "normalWaveMultiplier": 0.25,
+    "phaseCountMultipliers": [
+      0.795,
+      1.21,
+      0.81,
+      1.205,
+      0.765,
+      0.96,
+      1.285,
+      0.885,
+      1.31,
+      1.06
+    ]
+  },
+  "199": {
+    "mapKey": "forest",
+    "bundle": "map_1",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData9",
+    "enemyMaxCount": 340,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      5325
+    ],
+    "globalMultiplier": 10.96,
+    "daytime": false,
+    "boxWeights": 5,
+    "dropGroupId": 21,
+    "levelName": "1-199",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 199,
+    "bossLevel": 39,
+    "normalWaveMultiplier": 0.25,
+    "phaseCountMultipliers": [
+      0.82,
+      1.235,
+      0.835,
+      1.23,
+      0.79,
+      0.985,
+      1.135,
+      0.91,
+      1.335,
+      1.085
+    ]
+  },
+  "200": {
+    "mapKey": "forest",
+    "bundle": "map_2",
+    "name": "诡异森林",
+    "spawnWave": "spawnWaveData10",
+    "enemyMaxCount": 340,
+    "physical": 1,
+    "ecologyMonsterIds": [
+      201
+    ],
+    "reward": [
+      501
+    ],
+    "rewardNum": [
+      5350
+    ],
+    "globalMultiplier": 11,
+    "daytime": true,
+    "boxWeights": 5,
+    "dropGroupId": 21,
+    "levelName": "1-200",
+    "eliteStartTime": 270,
+    "secondHalfMultiplier": [
+      1.25,
+      1.15,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.1,
+      1.1,
+      1,
+      1,
+      1.15
+    ],
+    "monsterEcologyId": 200,
+    "bossLevel": 40,
+    "normalWaveMultiplier": 0.25,
+    "phaseCountMultipliers": [
+      0.845,
+      1.085,
+      0.86,
+      1.255,
+      0.815,
+      1.01,
+      1.16,
+      0.935,
+      1.185,
+      1.11
+    ]
   }
 }

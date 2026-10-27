@@ -80,6 +80,10 @@ interface UserSettingCacheData {
 
 /** 用户本地进度缓存 */
 interface UserProgressCacheData {
+    /** v2签到补发和装备解锁赠品迁移标识，不能依赖当前是否持有装备判断。 */
+    balanceV2Migrated?: boolean;
+    /** 下一场新开对局生效的增益道具编号，旧存档没有。 */
+    pendingBattleBuffs?: number[];
     /** 下一场新开对局待生效的寻龙宝图批次，旧存档没有 */
     pendingTreasureMapToken?: string;
     /** 新版周期任务存档，旧存档缺失时首次初始化 */
@@ -172,6 +176,78 @@ export const REVIVE_COIN_ITEM_ID = 20005;
 export const TREASURE_MAP_ITEM_ID = 20006;
 
 export class UserModel{
+    /** 补发状态与奖励进入同一份账号快照。 */
+    private _balanceV2Migrated = false;
+
+    /** 原签到已领天数不清零，只补新版本指定奖励一次。 */
+    public migrateBalanceV2Rewards() {
+        if (this._balanceV2Migrated) return;
+        /** 迁移前库存及签到历史。 */
+        const previousRevives = this._consumableCounts[20005];
+        /** 旧存档已领取的签到天数。 */
+        const claimed = this.dailySign.snapshot().claimedDays;
+        /** 本次兼容迁移应补发的专属装备编号。 */
+        const equipmentIds: number[] = [];
+        for (let day = 4; day <= Math.min(6, claimed); day++) equipmentIds.push(39997 + day);
+        if (this.highestClearedMapId >= 5) equipmentIds.push(601);
+        /** 只为已经领取旧版第二/三天奖励的用户补足新复活币。 */
+        const revives = (claimed >= 2 ? 1 : 0) + (claimed >= 3 ? 2 : 0);
+        if (revives > 0) this._consumableCounts[20005] = (previousRevives === undefined ? 0 : previousRevives) + revives;
+        this._balanceV2Migrated = true;
+        try {
+            if (equipmentIds.length > 0) this.equipment.addItems(equipmentIds);
+            else this.saveToLocalCache();
+        } catch (error) {
+            this._balanceV2Migrated = false;
+            if (previousRevives === undefined) delete this._consumableCounts[20005];
+            else this._consumableCounts[20005] = previousRevives;
+            throw error;
+        }
+    }
+    /** 局内传送符消耗，未持有时返回正常业务失败态。 */
+    public consumeTeleport() {
+        /** 局外已有库存；新拾取道具由临时背包负责。 */
+        const count = this._consumableCounts[20012];
+        if (count === undefined) return false;
+        if (count === 1) delete this._consumableCounts[20012];
+        else this._consumableCounts[20012] = count - 1;
+        try { this.saveToLocalCache(); }
+        catch (error) { this._consumableCounts[20012] = count; throw error; }
+        return true;
+    }
+    /** 去重保存下场增益；重复使用只扣道具，不累加效果或场次。 */
+    private _pendingBattleBuffs: number[] = [];
+
+    /** 只返回隔离快照，不允许界面直接修改待生效状态。 */
+    public get pendingBattleBuffs() { return this._pendingBattleBuffs.slice(); }
+
+    /** 局外预使用增益，不修改当前战斗和旧局存档。 */
+    public useBattleBuff(itemId: number) {
+        /** 实际配置及库存。 */
+        const row = app.dataConfig.getTable<Record<string, { itemType: string }>>('consumableData')[itemId];
+        /** 本次使用前的道具库存数量。 */
+        const count = this._consumableCounts[itemId];
+        if (row.itemType !== 'battleBuff') throw new Error(`[UserModel] 物品不是下场增益: ${itemId}`);
+        if (count === undefined) return false;
+        /** 存储失败时恢复完整状态。 */
+        const previous = this._pendingBattleBuffs.slice();
+        if (count === 1) delete this._consumableCounts[itemId];
+        else this._consumableCounts[itemId] = count - 1;
+        if (!this._pendingBattleBuffs.includes(itemId)) this._pendingBattleBuffs.push(itemId);
+        try { this.saveToLocalCache(); }
+        catch (error) { this._consumableCounts[itemId] = count; this._pendingBattleBuffs = previous; throw error; }
+        app.notification.emit(AppEventType.UPDATE_HERO_PROFILE_EVENT);
+        return true;
+    }
+
+    /** 成功创建新对局后消耗本次快照，续局不调用。 */
+    public consumePendingBattleBuffs(items: readonly number[]) {
+        /** 本局开始前的待生效列表。 */
+        const previous = this._pendingBattleBuffs;
+        this._pendingBattleBuffs = previous.filter(id => !items.includes(id));
+        try { this.saveToLocalCache(); }
+        catch (error) { this._pendingBattleBuffs = previous; throw error; }
+    }
     /** 下一场新开对局的宝图效果，重复使用不叠加或顺延 */
     private _pendingTreasureMapToken = '';
 
@@ -265,6 +341,14 @@ export class UserModel{
         }
         if (row.itemType === 'fragment') {
             app.heroDataSystem.addHeroFragments(itemId, count);
+        } else if (row.itemType === 'randomFragment') {
+            /** 实际角色碎片池；随机片不等同指定角色片。 */
+            const fragments = Object.entries(app.dataConfig.getTable<Record<string, { itemType: string }>>('consumableData'))
+                .filter(([, item]) => item.itemType === 'fragment').map(([id]) => Number(id));
+            if (fragments.length === 0) throw new Error('[UserModel] 随机角色碎片池为空');
+            for (let index = 0; index < count; index++) {
+                app.heroDataSystem.addHeroFragments(fragments[Math.floor(Math.random() * fragments.length)], 1);
+            }
         } else {
             /** 发放前的库存记录，未持有的物品没有记录 */
             const previous = this._consumableCounts[itemId];
@@ -338,6 +422,8 @@ export class UserModel{
         () => this.saveToLocalCache(),
         () => this._gold,
         (itemId, count, price) => this.purchaseDailyShopGoods(itemId, count, price),
+        () => this.highestClearedMapId + 1,
+        () => app.dataConfig.getTable('gameRules')['1'].shopRefreshLimit,
     );
     /** 装备数据统一接入本地及云端用户快照 */
     public readonly equipment = new EquipmentData(
@@ -962,6 +1048,11 @@ export class UserModel{
         return true;
     }
 
+    /** 查询实际通关记录，不把解锁关卡或击杀进度当成通关。 */
+    public hasClearedMap(mapId: number) {
+        return this._clearedMapIdSet.has(mapId);
+    }
+
     /** 获取历史最高通关关卡编号 */
     public get highestClearedMapId() {
         /** 历史最高通关关卡编号 */
@@ -1342,6 +1433,8 @@ export class UserModel{
             progress: {
                 equipment: this.equipment.snapshot(),
                 pendingTreasureMapToken: this._pendingTreasureMapToken,
+                balanceV2Migrated: this._balanceV2Migrated,
+                pendingBattleBuffs: this._pendingBattleBuffs.slice(),
                 consumableCounts: { ...this._consumableCounts },
                 dailyShop: this.dailyShop.snapshot(),
                 dailySign: this.dailySign.snapshot(),
@@ -1387,6 +1480,13 @@ export class UserModel{
     private applyProgressCacheData(progressCacheData: UserProgressCacheData) {
         /** 旧用户存档没有待生效宝图 */
         const treasureMapToken = progressCacheData.pendingTreasureMapToken;
+        if (progressCacheData.balanceV2Migrated !== undefined && typeof progressCacheData.balanceV2Migrated !== 'boolean') throw new Error('[UserModel] v2迁移状态非法');
+        this._balanceV2Migrated = progressCacheData.balanceV2Migrated === true;
+        /** 只迁移旧版本缺失字段，非法增益列表显式报错。 */
+        const pendingBuffs = progressCacheData.pendingBattleBuffs;
+        if (pendingBuffs !== undefined && (!Array.isArray(pendingBuffs) || new Set(pendingBuffs).size !== pendingBuffs.length
+            || pendingBuffs.some(id => ![20008, 20009, 20010, 20011].includes(id)))) throw new Error('[UserModel] 下场增益存档非法');
+        this._pendingBattleBuffs = pendingBuffs === undefined ? [] : pendingBuffs.slice();
         if (treasureMapToken !== undefined && typeof treasureMapToken !== 'string') throw new Error('[UserModel] 待生效宝图批次非法');
         this._pendingTreasureMapToken = treasureMapToken === undefined ? '' : treasureMapToken;
         this._consumableCounts = this.cloneConsumableCounts(progressCacheData.consumableCounts);

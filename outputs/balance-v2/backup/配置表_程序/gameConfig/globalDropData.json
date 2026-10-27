@@ -1,0 +1,77 @@
+{
+  "1": {
+    "rewardIds": [
+      501,
+      1,
+      2
+    ],
+    "rewardWeights": [
+      55,
+      30,
+      15
+    ],
+    "rewardNum": [
+      80,
+      1,
+      1
+    ],
+    "equipmentQualityWeights": [
+      70,
+      23,
+      6,
+      1,
+      0
+    ],
+    "description": "第1档：金币、词条、装备依次按rewardWeights相对权重抽取；装备另抽品质"
+  },
+  "2": {
+    "rewardIds": [
+      501,
+      1,
+      2
+    ],
+    "rewardWeights": [
+      45,
+      30,
+      25
+    ],
+    "rewardNum": [
+      160,
+      1,
+      1
+    ],
+    "equipmentQualityWeights": [
+      50,
+      30,
+      15,
+      4,
+      1
+    ],
+    "description": "第2档：金币、词条、装备依次按rewardWeights相对权重抽取；装备另抽品质"
+  },
+  "3": {
+    "rewardIds": [
+      501,
+      1,
+      2
+    ],
+    "rewardWeights": [
+      40,
+      25,
+      35
+    ],
+    "rewardNum": [
+      240,
+      1,
+      1
+    ],
+    "equipmentQualityWeights": [
+      30,
+      35,
+      25,
+      8,
+      2
+    ],
+    "description": "第3档：金币、词条、装备依次按rewardWeights相对权重抽取；装备另抽品质"
+  }
+}

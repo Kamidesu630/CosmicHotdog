@@ -1,0 +1,11 @@
+{
+  "date": "2026-10-27",
+  "relatedTests": 48,
+  "relatedPass": 48,
+  "fullTests": 599,
+  "fullPass": 544,
+  "fullFail": 55,
+  "failureNamesAndCountsUnchanged": true,
+  "typecheck": "passed",
+  "engineStartupManuallyVerified": false
+}

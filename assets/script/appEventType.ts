@@ -1,4 +1,6 @@
 ﻿export enum AppEventType {
+    /** 请求使用传送符箓，蓄力完成后按撤离结算。 */
+    BATTLE_EVACUATE_REQUEST = 'BATTLE_EVACUATE_REQUEST',
     /** 方尖碑修复完成，携带所属支线实例编号 */
     BATTLE_OBELISK_REPAIRED = 'BATTLE_OBELISK_REPAIRED',
     /**更新加载界面进度条 */

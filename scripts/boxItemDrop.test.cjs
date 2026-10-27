@@ -72,6 +72,7 @@ test('死亡掉落506生成对应数量宝箱，普通掉落继续生成且Boss�
     const Stats = extractClass('assets/script/game/entity/unit/unitStats.ts', ['spawnDeathDrops'], {
         app: { itemRuntimeData: { getItemRuntime: id => ({ itemType: id === 506 ? 'box' : 'currency' }) },
             combatData: { worldRoot: { entityRoot: {} }, dropRegistrySystem: {
+                trackLogicalReward: () => 1,
                 spawnDroppedTreasureBox: (position, isBossDrop) => boxDrops.push({ position, isBossDrop }) } },
             objectPoolManager: { spawnAndInit: (key, data) => { normalDrops.push(data.itemId); return Promise.resolve({}); } } },
         getDropItemPoolKey: () => 'dropItem',
@@ -152,7 +153,7 @@ test('Boss宝箱收取等待开箱动画及异步奖励生成，随机宝箱不�
     assert.equal(boxes.hasPendingBossDrops, false);
 });
 
-test('只有宝箱的Boss死亡不立即结算，倒计时到零也等待全场收取完成回调', () => {
+test('只有宝箱的Boss死亡保留10秒，到点不等待未手拾宝箱', () => {
     /** 全场收取结束回调 */
     let finishPickup;
     /** 当前触发提前结算的次数 */
@@ -161,20 +162,25 @@ test('只有宝箱的Boss死亡不立即结算，倒计时到零也等待全场�
     const Spawn = extractClass('assets/script/game/battle/systems/spawn/enemySpawnSystems.ts', [
         '_onBossDead', 'updateBossDeathSettlementDelay',
     ], { app: { combatData: { commonBattleHUD: { recordMainQuestBossKilled() {} }, dropRegistrySystem: {
-        hasPendingBossBoxes: true, pickupAllDropsByHero: callback => { finishPickup = callback; },
+        hasPendingBossBoxes: true, hasPendingBossPickup: true, pickupAllDropsByHero: callback => { finishPickup = callback; },
+        finishBossMagnet() {},
     } } }, BOSS_DEATH_SETTLEMENT_DELAY: 10, BOSS_DEATH_PICKUP_TRIGGER_REMAINING_TIME: 1 });
     /** 正式结算状态实例 */
     const spawn = Object.assign(new Spawn(), { _bossDeathSettlementVersion: 0,
-        scheduleOnce: () => { throw new Error('不应立即结算'); }, finishBossDeathSettlementWait: () => finished++ });
+        scheduleOnce: () => { throw new Error('不应立即结算'); }, finishBossDeathSettlementWait(version) {
+            if (version !== this._bossDeathSettlementVersion || !this._isBossDeathSettlementActive) return;
+            this._isBossDeathSettlementActive = false;
+            finished++;
+        } });
     spawn._onBossDead(0);
     spawn.updateBossDeathSettlementDelay(20);
-    assert.equal(finished, 0);
+    assert.equal(finished, 1);
     assert.equal(spawn._hasTriggeredBossDeathPickup, true);
     finishPickup();
     assert.equal(finished, 1);
 });
 
-test('全场收取完成回调等待Boss宝箱动画、奖励生成和奖励拾取全部完成', async () => {
+test('全场磁吸不打开Boss宝箱，未手拾宝箱阻止提前完成', async () => {
     /** 正式宝箱系统 */
     const boxes = createBoxes();
     boxes.spawnDroppedBox(new Vec3(100, 200), true);
@@ -182,10 +188,12 @@ test('全场收取完成回调等待Boss宝箱动画、奖励生成和奖励拾�
     let completed = 0;
     /** 正式掉落收取方法 */
     const Registry = extractClass('assets/script/game/battle/systems/dropRegistrySystem.ts', [
-        'pickupAllDropsByHero', 'tryFinishPickupAllDrops', 'hasPendingBossBoxes', 'finishTreasureBoxPickup',
+        'pickupAllDropsByHero', 'tryFinishPickupAllDrops', 'hasPendingBossBoxes', 'hasPendingBossPickup', 'isBossMagnetEligible', 'finishTreasureBoxPickup',
+        'finishPendingDrops', 'collectReservedRewards', 'collectLogicalRewards', 'rewardKey',
     ], { app });
     /** 正式全场收取实例 */
-    const registry = Object.assign(new Registry(), { _treasureBoxSystem: boxes, _dropMap: new Map(), _activePickupCount: 0 });
+    const registry = Object.assign(new Registry(), { _treasureBoxSystem: boxes, _dropMap: new Map(), _activePickupCount: 0,
+        _pendingSpawnDrops: new Set(), _reservedRewards: new Map(), _logicalRewards: new Map() });
     app.combatData.heroData = { node: {} };
     app.combatData.dropRegistrySystem = registry;
     /** 受控的异步奖励生成结束事件 */
@@ -194,16 +202,12 @@ test('全场收取完成回调等待Boss宝箱动画、奖励生成和奖励拾�
     boxes.spawnRewardDrop = () => new Promise(resolve => { rewardCreated = () => { registry._activePickupCount++; resolve(); }; });
     registry.pickupAllDropsByHero(() => completed++);
     assert.equal(completed, 0);
-    /** 当前开启中的Boss宝箱 */
+    /** Boss宝箱仍未开启，也不会生成宝箱奖励。 */
     const runtime = Array.from(boxes._runtimeByBox.values())[0];
-    runtime.box.recycleSelf(); runtime.box.finished();
-    assert.equal(completed, 0);
-    rewardCreated();
-    await new Promise(resolve => setImmediate(resolve));
-    assert.equal(completed, 0);
-    registry._activePickupCount--;
+    assert.notEqual(runtime.box.picked, true);
+    assert.equal(rewardCreated, undefined);
     registry.finishTreasureBoxPickup();
-    assert.equal(completed, 1);
+    assert.equal(completed, 0);
 });
 
 test('新掉落宝箱从怪物坐标播放散落动画，读档恢复只恢复落点', () => {

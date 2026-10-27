@@ -1,0 +1,927 @@
+TAP version 13
+# Subtest: 禁止重复按物品编号跨池剔除，数量不同也不能重复，刷新后恢复候选
+not ok 1 - 禁止重复按物品编号跨池剔除，数量不同也不能重复，刷新后恢复候选
+  ---
+  duration_ms: 11.3368
+  type: 'test'
+  location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\dailyShop.test.cjs:35:1'
+  failureType: 'testCodeFailure'
+  error: '[DailyShopData] 去重后商品池为空或总权重非法: slotId=1, poolId=101'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    eval (eval at loadSource (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\combatPowerTestHelpers.cjs:21:5), <anonymous>:117:23)
+    Array.map (<anonymous>)
+    DailyShopData.rollSlots (eval at loadSource (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\combatPowerTestHelpers.cjs:21:5), <anonymous>:106:28)
+    DailyShopData.ensureToday (eval at loadSource (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\combatPowerTestHelpers.cjs:21:5), <anonymous>:158:77)
+    TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\dailyShop.test.cjs:44:14)
+    Test.runInAsyncScope (node:async_hooks:228:14)
+    Test.run (node:internal/test_runner/test:1118:25)
+    Test.start (node:internal/test_runner/test:1015:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17)
+  ...
+# Subtest: 允许重复的物品保留候选，同物品可跨池以不同数量出现
+not ok 2 - 允许重复的物品保留候选，同物品可跨池以不同数量出现
+  ---
+  duration_ms: 1.1584
+  type: 'test'
+  location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\dailyShop.test.cjs:53:1'
+  failureType: 'testCodeFailure'
+  error: '[DailyShopData] 去重后商品池为空或总权重非法: slotId=1, poolId=101'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    eval (eval at loadSource (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\combatPowerTestHelpers.cjs:21:5), <anonymous>:117:23)
+    Array.map (<anonymous>)
+    DailyShopData.rollSlots (eval at loadSource (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\combatPowerTestHelpers.cjs:21:5), <anonymous>:106:28)
+    DailyShopData.ensureToday (eval at loadSource (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\combatPowerTestHelpers.cjs:21:5), <anonymous>:158:77)
+    TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\dailyShop.test.cjs:62:14)
+    Test.runInAsyncScope (node:async_hooks:228:14)
+    Test.run (node:internal/test_runner/test:1118:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+    Test.postRun (node:internal/test_runner/test:1247:19)
+    Test.run (node:internal/test_runner/test:1175:12)
+  ...
+# Subtest: 剔除后按剩余权重重新抽取，正确处理累计权重边界
+not ok 3 - 剔除后按剩余权重重新抽取，正确处理累计权重边界
+  ---
+  duration_ms: 1.1176
+  type: 'test'
+  location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\dailyShop.test.cjs:69:1'
+  failureType: 'testCodeFailure'
+  error: '[DailyShopData] 去重后商品池为空或总权重非法: slotId=1, poolId=101'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    eval (eval at loadSource (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\combatPowerTestHelpers.cjs:21:5), <anonymous>:117:23)
+    Array.map (<anonymous>)
+    DailyShopData.rollSlots (eval at loadSource (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\combatPowerTestHelpers.cjs:21:5), <anonymous>:106:28)
+    DailyShopData.ensureToday (eval at loadSource (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\combatPowerTestHelpers.cjs:21:5), <anonymous>:158:77)
+    TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\dailyShop.test.cjs:84:18)
+    Test.runInAsyncScope (node:async_hooks:228:14)
+    Test.run (node:internal/test_runner/test:1118:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+    Test.postRun (node:internal/test_runner/test:1247:19)
+    Test.run (node:internal/test_runner/test:1175:12)
+  ...
+# Subtest: 去重耗尽显式报错且不保存半轮商品，重复规则缺失或冲突直接报错
+not ok 4 - 去重耗尽显式报错且不保存半轮商品，重复规则缺失或冲突直接报错
+  ---
+  duration_ms: 2.2187
+  type: 'test'
+  location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\dailyShop.test.cjs:92:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /去重后商品池为空.*slotId=2, poolId=102/. Input:
+    
+    'Error: [DailyShopData] 去重后商品池为空或总权重非法: slotId=1, poolId=101'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+  error: '[DailyShopData] 去重后商品池为空或总权重非法: slotId=1, poolId=101'
+  stack: |-
+    eval (eval at loadSource (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\combatPowerTestHelpers.cjs:21:5), <anonymous>:117:23)
+    Array.map (<anonymous>)
+    DailyShopData.rollSlots (eval at loadSource (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\combatPowerTestHelpers.cjs:21:5), <anonymous>:106:28)
+    DailyShopData.ensureToday (eval at loadSource (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\combatPowerTestHelpers.cjs:21:5), <anonymous>:158:77)
+    F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\dailyShop.test.cjs:101:30
+    getActual (node:assert:611:5)
+    strict.throws (node:assert:759:24)
+    TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\dailyShop.test.cjs:101:12)
+    Test.runInAsyncScope (node:async_hooks:228:14)
+    Test.run (node:internal/test_runner/test:1118:25)
+  operator: 'throws'
+  stack: |-
+    TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\dailyShop.test.cjs:101:12)
+    Test.runInAsyncScope (node:async_hooks:228:14)
+    Test.run (node:internal/test_runner/test:1118:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+    Test.postRun (node:internal/test_runner/test:1247:19)
+    Test.run (node:internal/test_runner/test:1175:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+  ...
+# Subtest: 正式配置的装备本轮不重复，允许重复的消耗品仍可多次抽中
+not ok 5 - 正式配置的装备本轮不重复，允许重复的消耗品仍可多次抽中
+  ---
+  duration_ms: 486.9859
+  type: 'test'
+  location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\dailyShop.test.cjs:114:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The expression evaluated to a falsy value:
+    
+      assert.ok(itemIds.filter(id => id === 20005).length > 1)
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\dailyShop.test.cjs:127:16)
+    Test.runInAsyncScope (node:async_hooks:228:14)
+    Test.run (node:internal/test_runner/test:1118:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+    Test.postRun (node:internal/test_runner/test:1247:19)
+    Test.run (node:internal/test_runner/test:1175:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+  ...
+# Subtest: 朱砂与复活币使用正式价格、扣费和消耗品入库入口，测试物品仍被拒绝
+not ok 6 - 朱砂与复活币使用正式价格、扣费和消耗品入库入口，测试物品仍被拒绝
+  ---
+  duration_ms: 22.1325
+  type: 'test'
+  location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\dailyShop.test.cjs:156:1'
+  failureType: 'testCodeFailure'
+  error: '[DailyShopData] 槽位配置非法或商品池为空: slotId=1'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    DailyShopData.buildConfig (eval at loadSource (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\combatPowerTestHelpers.cjs:21:5), <anonymous>:80:23)
+    DailyShopData.ensureToday (eval at loadSource (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\combatPowerTestHelpers.cjs:21:5), <anonymous>:138:18)
+    TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\dailyShop.test.cjs:173:10)
+    Test.runInAsyncScope (node:async_hooks:228:14)
+    Test.run (node:internal/test_runner/test:1118:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+    Test.postRun (node:internal/test_runner/test:1247:19)
+    Test.run (node:internal/test_runner/test:1175:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+  ...
+# Subtest: 正式配置生成八个槽位，指定装备池与碎片池有效，关闭重开不重抽
+not ok 7 - 正式配置生成八个槽位，指定装备池与碎片池有效，关闭重开不重抽
+  ---
+  duration_ms: 370.518
+  type: 'test'
+  location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\dailyShop.test.cjs:183:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    12 !== 8
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 8
+  actual: 12
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\dailyShop.test.cjs:189:12)
+    Test.runInAsyncScope (node:async_hooks:228:14)
+    Test.run (node:internal/test_runner/test:1118:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+    Test.postRun (node:internal/test_runner/test:1247:19)
+    Test.run (node:internal/test_runner/test:1175:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+  ...
+# Subtest: 购买按单价乘数量扣费，装备与碎片入库，售罄不能重复扣费
+ok 8 - 购买按单价乘数量扣费，装备与碎片入库，售罄不能重复扣费
+  ---
+  duration_ms: 433.5479
+  type: 'test'
+  ...
+# Subtest: 金币不足不扣费不消耗限购，购买失败显式抛错并撤销购买记录
+ok 9 - 金币不足不扣费不消耗限购，购买失败显式抛错并撤销购买记录
+  ---
+  duration_ms: 657.966
+  type: 'test'
+  ...
+# Subtest: 广告刷新最多五次，重启后保留次数，刷新解除售罄并拒绝旧商品轮次
+ok 10 - 广告刷新最多五次，重启后保留次数，刷新解除售罄并拒绝旧商品轮次
+  ---
+  duration_ms: 1700.6266
+  type: 'test'
+  ...
+# Subtest: 跨日重置商品、限购与次数，跨日旧商品点击不会扣费
+ok 11 - 跨日重置商品、限购与次数，跨日旧商品点击不会扣费
+  ---
+  duration_ms: 562.4914
+  type: 'test'
+  ...
+# Subtest: 权重边界抽取、禁用槽位、外部存档损坏与缺失商品池明确处理
+not ok 12 - 权重边界抽取、禁用槽位、外部存档损坏与缺失商品池明确处理
+  ---
+  duration_ms: 1.3973
+  type: 'test'
+  location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\dailyShop.test.cjs:289:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    11 !== 7
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 7
+  actual: 11
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\dailyShop.test.cjs:300:16)
+    Test.runInAsyncScope (node:async_hooks:228:14)
+    Test.run (node:internal/test_runner/test:1118:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+    Test.postRun (node:internal/test_runner/test:1247:19)
+    Test.run (node:internal/test_runner/test:1175:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+  ...
+# Subtest: 真实用户模型扣费与装备、碎片、限购状态一起保存，用户快照保留商城
+not ok 13 - 真实用户模型扣费与装备、碎片、限购状态一起保存，用户快照保留商城
+  ---
+  duration_ms: 412.2683
+  type: 'test'
+  location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\dailyShop.test.cjs:321:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of undefined (reading 'itemId')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\dailyShop.test.cjs:377:56)
+    Test.runInAsyncScope (node:async_hooks:228:14)
+    Test.run (node:internal/test_runner/test:1118:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+    Test.postRun (node:internal/test_runner/test:1247:19)
+    Test.run (node:internal/test_runner/test:1175:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+  ...
+# Subtest: 真实广告按钮取消不扣次数，重复点击只播放一次，窗口销毁后仍兑现奖励
+ok 14 - 真实广告按钮取消不扣次数，重复点击只播放一次，窗口销毁后仍兑现奖励
+  ---
+  duration_ms: 561.452
+  type: 'test'
+  ...
+# Subtest: 点击未售罄商品只打开确认弹窗，确认后才扣费发奖；售罄点击只提示
+not ok 15 - 点击未售罄商品只打开确认弹窗，确认后才扣费发奖；售罄点击只提示
+  ---
+  duration_ms: 364.4742
+  type: 'test'
+  location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\dailyShop.test.cjs:499:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    0 !== 1
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 1
+  actual: 0
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\dailyShop.test.cjs:517:12)
+    Test.runInAsyncScope (node:async_hooks:228:14)
+    Test.run (node:internal/test_runner/test:1118:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+    Test.postRun (node:internal/test_runner/test:1247:19)
+    Test.run (node:internal/test_runner/test:1175:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+  ...
+# Subtest: 确认时重新检查金币和商品轮次，弹窗期间刷新不会购买新商品
+ok 16 - 确认时重新检查金币和商品轮次，弹窗期间刷新不会购买新商品
+  ---
+  duration_ms: 631.7642
+  type: 'test'
+  ...
+# Subtest: 购买弹窗取消不扣费，关闭动画期间连续确认只执行一次购买
+not ok 17 - 购买弹窗取消不扣费，关闭动画期间连续确认只执行一次购买
+  ---
+  duration_ms: 352.2093
+  type: 'test'
+  location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\dailyShop.test.cjs:561:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    0 !== 1
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 1
+  actual: 0
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\dailyShop.test.cjs:587:12)
+    Test.runInAsyncScope (node:async_hooks:228:14)
+    Test.run (node:internal/test_runner/test:1118:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+    Test.postRun (node:internal/test_runner/test:1247:19)
+    Test.run (node:internal/test_runner/test:1175:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+  ...
+# Subtest: 奖励关闭前商品刷新或商城销毁，不对新商品播放旧售罄反馈
+ok 18 - 奖励关闭前商品刷新或商城销毁，不对新商品播放旧售罄反馈
+  ---
+  duration_ms: 991.3468
+  type: 'test'
+  ...
+# Subtest: 限购多次的商品未买完时，关闭奖励弹窗不播放售罄反馈
+not ok 19 - 限购多次的商品未买完时，关闭奖励弹窗不播放售罄反馈
+  ---
+  duration_ms: 9.6358
+  type: 'test'
+  location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\dailyShop.test.cjs:613:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\dailyShop.test.cjs:630:12)
+    Test.runInAsyncScope (node:async_hooks:228:14)
+    Test.run (node:internal/test_runner/test:1118:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+    Test.postRun (node:internal/test_runner/test:1247:19)
+    Test.run (node:internal/test_runner/test:1175:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+  ...
+# Subtest: 获得物品窗口在销毁阶段才通知关闭，未传回调的其他奖励保持兼容
+ok 20 - 获得物品窗口在销毁阶段才通知关闭，未传回调的其他奖励保持兼容
+  ---
+  duration_ms: 2.0359
+  type: 'test'
+  ...
+# Subtest: 非装备商品每天可恢复一次购买，广告不扣金币不发奖，装备不允许恢复
+not ok 21 - 非装备商品每天可恢复一次购买，广告不扣金币不发奖，装备不允许恢复
+  ---
+  duration_ms: 326.5132
+  type: 'test'
+  location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\dailyShop.test.cjs:653:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + 'success'
+    - 'unavailable'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'unavailable'
+  actual: 'success'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\dailyShop.test.cjs:663:12)
+    Test.runInAsyncScope (node:async_hooks:228:14)
+    Test.run (node:internal/test_runner/test:1118:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+    Test.postRun (node:internal/test_runner/test:1247:19)
+    Test.run (node:internal/test_runner/test:1175:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+  ...
+# Subtest: 恢复额度按槽位独立记录，整店刷新保留已用额度，跨日重置并拒绝旧广告
+ok 22 - 恢复额度按槽位独立记录，整店刷新保留已用额度，跨日重置并拒绝旧广告
+  ---
+  duration_ms: 884.8837
+  type: 'test'
+  ...
+# Subtest: 旧存档迁移购买恢复字段，损坏字段显式报错且快照不共享引用
+ok 23 - 旧存档迁移购买恢复字段，损坏字段显式报错且快照不共享引用
+  ---
+  duration_ms: 302.6685
+  type: 'test'
+  ...
+# Subtest: 非装备购买后切换广告图标和刷新购买，恢复后回到金币购买且不触发售罄动画
+ok 24 - 非装备购买后切换广告图标和刷新购买，恢复后回到金币购买且不触发售罄动画
+  ---
+  duration_ms: 431.3898
+  type: 'test'
+  ...
+# Subtest: 恢复购买广告取消保留额度，连续点击不重复播放，销毁后仍保存有效奖励
+ok 25 - 恢复购买广告取消保留额度，连续点击不重复播放，销毁后仍保存有效奖励
+  ---
+  duration_ms: 357.972
+  type: 'test'
+  ...
+# Subtest: 恢复购买广告期间整店刷新，完成回调不覆盖新商品和恢复额度
+ok 26 - 恢复购买广告期间整店刷新，完成回调不覆盖新商品和恢复额度
+  ---
+  duration_ms: 600.9287
+  type: 'test'
+  ...
+# Subtest: 每天仅领一次，禁止跳领，漏签保留累计进度，七天结束
+not ok 27 - 每天仅领一次，禁止跳领，漏签保留累计进度，七天结束
+  ---
+  duration_ms: 5.0761
+  type: 'test'
+  location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\dailySign.test.cjs:16:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      [
+        [
+          501,
+          400
+        ],
+        [
+    +     20005,
+    -     602,
+          1
+        ],
+        [
+    +     20005,
+    +     2
+    -     607,
+    -     1
+        ],
+        [
+    +     40001,
+    -     612,
+          1
+        ],
+        [
+    +     40002,
+    -     617,
+          1
+        ],
+        [
+    +     40003,
+    -     622,
+          1
+        ],
+        [
+          20001,
+    +     10
+    -     20
+        ]
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0:
+      0: 501
+      1: 400
+    1:
+      0: 602
+      1: 1
+    2:
+      0: 607
+      1: 1
+    3:
+      0: 612
+      1: 1
+    4:
+      0: 617
+      1: 1
+    5:
+      0: 622
+      1: 1
+    6:
+      0: 20001
+      1: 20
+  actual:
+    0:
+      0: 501
+      1: 400
+    1:
+      0: 20005
+      1: 1
+    2:
+      0: 20005
+      1: 2
+    3:
+      0: 40001
+      1: 1
+    4:
+      0: 40002
+      1: 1
+    5:
+      0: 40003
+      1: 1
+    6:
+      0: 20001
+      1: 10
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\dailySign.test.cjs:40:12)
+    Test.runInAsyncScope (node:async_hooks:228:14)
+    Test.run (node:internal/test_runner/test:1118:25)
+    Test.start (node:internal/test_runner/test:1015:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17)
+  ...
+# Subtest: 保存时包含本次进度，恢复后防止重领，回拨日期不会额外发奖
+ok 28 - 保存时包含本次进度，恢复后防止重领，回拨日期不会额外发奖
+  ---
+  duration_ms: 1.0257
+  type: 'test'
+  ...
+# Subtest: 发奖失败明确抛出并恢复领取资格，损坏配置和存档明确报错
+ok 29 - 发奖失败明确抛出并恢复领取资格，损坏配置和存档明确报错
+  ---
+  duration_ms: 1.2826
+  type: 'test'
+  ...
+# Subtest: 真实用户发奖方法将金币、装备和碎片路由到项目现有入口
+not ok 30 - 真实用户发奖方法将金币、装备和碎片路由到项目现有入口
+  ---
+  duration_ms: 41.5395
+  type: 'test'
+  location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\dailySign.test.cjs:80:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of undefined (reading '20005')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    SourceMethods.addConsumableItem (eval at extractClass (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0TestHelpers.cjs:54:12), <anonymous>:25:52)
+    SourceMethods.grantDailySignReward (eval at extractClass (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0TestHelpers.cjs:54:12), <anonymous>:52:18)
+    TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\dailySign.test.cjs:91:72)
+    Test.runInAsyncScope (node:async_hooks:228:14)
+    Test.run (node:internal/test_runner/test:1118:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+    Test.postRun (node:internal/test_runner/test:1247:19)
+    Test.run (node:internal/test_runner/test:1175:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+  ...
+# Subtest: 普通消耗品叠加保存，保存失败回滚数量和购买扣费，旧存档恢复为空库存
+ok 31 - 普通消耗品叠加保存，保存失败回滚数量和购买扣费，旧存档恢复为空库存
+  ---
+  duration_ms: 84.6527
+  type: 'test'
+  ...
+# Subtest: 窗口三态背景、文字、颜色及领取勾随领取和跨日正确切换
+ok 32 - 窗口三态背景、文字、颜色及领取勾随领取和跨日正确切换
+  ---
+  duration_ms: 10.9224
+  type: 'test'
+  ...
+# Subtest: 待领取点击发奖，未开启及已领取点击切换共用描述且不打开装备弹窗
+not ok 33 - 待领取点击发奖，未开启及已领取点击切换共用描述且不打开装备弹窗
+  ---
+  duration_ms: 23.6196
+  type: 'test'
+  location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\dailySign.test.cjs:175:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of undefined (reading 'name')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\dailySign.test.cjs:211:43
+    Array.map (<anonymous>)
+    TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\dailySign.test.cjs:202:52)
+    Test.runInAsyncScope (node:async_hooks:228:14)
+    Test.run (node:internal/test_runner/test:1118:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+    Test.postRun (node:internal/test_runner/test:1247:19)
+    Test.run (node:internal/test_runner/test:1175:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+  ...
+# Subtest: 描述渲染器按实际换行增高，重复使用不累计高度
+ok 34 - 描述渲染器按实际换行增高，重复使用不累计高度
+  ---
+  duration_ms: 7.3537
+  type: 'test'
+  ...
+# Subtest: 启动页签到红点随领取立即隐藏、次日恢复，七天领完隐藏且不干扰任务红点
+not ok 35 - 启动页签到红点随领取立即隐藏、次日恢复，七天领完隐藏且不干扰任务红点
+  ---
+  duration_ms: 26.5786
+  type: 'test'
+  location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\dailySign.test.cjs:290:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of undefined (reading 'catch')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    SourceMethods.claim (eval at extractClass (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0TestHelpers.cjs:54:12), <anonymous>:12:15)
+    TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\dailySign.test.cjs:319:12)
+    Test.runInAsyncScope (node:async_hooks:228:14)
+    Test.run (node:internal/test_runner/test:1118:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+    Test.postRun (node:internal/test_runner/test:1247:19)
+    Test.run (node:internal/test_runner/test:1175:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+  ...
+# Subtest: 每次启动首次进入主页有奖励才自动弹出，返回主页不重复弹出
+ok 36 - 每次启动首次进入主页有奖励才自动弹出，返回主页不重复弹出
+  ---
+  duration_ms: 41.0378
+  type: 'test'
+  ...
+# Subtest: 签到预制体保留原名子节点且层级组件匹配，首页入口存在
+ok 37 - 签到预制体保留原名子节点且层级组件匹配，首页入口存在
+  ---
+  duration_ms: 6.2914
+  type: 'test'
+  ...
+# 装备数据验证通过：交换与存档、GM发放、独立强化、金币不足、满级、异常传播、旧存档迁移、饰品替换、多属性校验与实际属性取整
+# Subtest: scripts\\equipmentData.test.cjs
+ok 3 - scripts\\equipmentData.test.cjs
+  ---
+  duration_ms: 596.0936
+  type: 'test'
+  ...
+# Subtest: 四类套装常驻属性进入真实英雄与技能快照，重入及卸装不残留
+ok 39 - 四类套装常驻属性进入真实英雄与技能快照，重入及卸装不残留
+  ---
+  duration_ms: 914.7331
+  type: 'test'
+  ...
+# Subtest: 套装护盾独立累计与吸收，技能护盾到期不清空套装护盾
+ok 40 - 套装护盾独立累计与吸收，技能护盾到期不清空套装护盾
+  ---
+  duration_ms: 131.36
+  type: 'test'
+  ...
+# Subtest: 完整英雄入局使用真实商店配置，装备与养成只应用一次，重新初始化不累计
+ok 41 - 完整英雄入局使用真实商店配置，装备与养成只应用一次，重新初始化不累计
+  ---
+  duration_ms: 127.3284
+  type: 'test'
+  ...
+# Subtest: 换装、卸装及局外养成重新加载后，重新入局只读取当前来源
+ok 42 - 换装、卸装及局外养成重新加载后，重新入局只读取当前来源
+  ---
+  duration_ms: 122.6644
+  type: 'test'
+  ...
+# Subtest: 实际复活入口恢复满血并保留本局词条，Buff到期后不会累计或复活旧贡献
+ok 43 - 实际复活入口恢复满血并保留本局词条，Buff到期后不会累计或复活旧贡献
+  ---
+  duration_ms: 120.5841
+  type: 'test'
+  ...
+# Subtest: 两层属性经实际效果入口聚合，最终向下取整为304
+ok 44 - 两层属性经实际效果入口聚合，最终向下取整为304
+  ---
+  duration_ms: 112.4068
+  type: 'test'
+  ...
+# Subtest: 普通词条升级只发布最终来源，撤销旧等级时最大生命不中断，GM降级及移除保持比例
+ok 45 - 普通词条升级只发布最终来源，撤销旧等级时最大生命不中断，GM降级及移除保持比例
+  ---
+  duration_ms: 120.7502
+  type: 'test'
+  ...
+# Subtest: 独立Buff实例分别到期、来源撤销可恢复属性，未到期推进不重算
+ok 46 - 独立Buff实例分别到期、来源撤销可恢复属性，未到期推进不重算
+  ---
+  duration_ms: 119.3568
+  type: 'test'
+  ...
+# Subtest: 生命Buff到期按比例回落，永久养成和临时百分比属于独立层
+ok 47 - 生命Buff到期按比例回落，永久养成和临时百分比属于独立层
+  ---
+  duration_ms: 128.5657
+  type: 'test'
+  ...
+# Subtest: 同一技能效果列表先加生命Buff再治疗，按既有顺序结算且治疗量不随生命比例放大
+ok 48 - 同一技能效果列表先加生命Buff再治疗，按既有顺序结算且治疗量不随生命比例放大
+  ---
+  duration_ms: 112.5687
+  type: 'test'
+  ...
+# Subtest: 自然回血按战斗整秒结算，局外局内回血百分比乘算并钳制至满血
+ok 49 - 自然回血按战斗整秒结算，局外局内回血百分比乘算并钳制至满血
+  ---
+  duration_ms: 120.1534
+  type: 'test'
+  ...
+# Subtest: 经验与金币以拾取量为基础，双层分别修正，最后只取整一次
+ok 50 - 经验与金币以拾取量为基础，双层分别修正，最后只取整一次
+  ---
+  duration_ms: 117.1212
+  type: 'test'
+  ...
+# Subtest: 主要getter统一读取结果，负减益受最终边界保护，不启用暴击或移速软阈值
+ok 51 - 主要getter统一读取结果，负减益受最终边界保护，不启用暴击或移速软阈值
+  ---
+  duration_ms: 124.9353
+  type: 'test'
+  ...
+# Subtest: 临时效果持续百分比跨层加算；无变更重复getter只读缓存
+ok 52 - 临时效果持续百分比跨层加算；无变更重复getter只读缓存
+  ---
+  duration_ms: 116.0311
+  type: 'test'
+  ...
+# Subtest: 未初始化英雄属性显式报错；怪物原公式及非属性目标效果入口保留
+ok 53 - 未初始化英雄属性显式报错；怪物原公式及非属性目标效果入口保留
+  ---
+  duration_ms: 104.617
+  type: 'test'
+  ...
+# Subtest: 进阶属性进入局外层，与装备及商店加算，重新入局不重复累计
+ok 54 - 进阶属性进入局外层，与装备及商店加算，重新入局不重复累计
+  ---
+  duration_ms: 120.7434
+  type: 'test'
+  ...
+# Subtest: 账号天赋进入局外层，重复入局不累计，回血与暴击使用一致单位
+ok 55 - 账号天赋进入局外层，重复入局不累计，回血与暴击使用一致单位
+  ---
+  duration_ms: 113.3647
+  type: 'test'
+  ...
+# Subtest: 怪物与首领天赋减伤分别生效，环境伤害正常结算且不会被减为负数
+not ok 56 - 怪物与首领天赋减伤分别生效，环境伤害正常结算且不会被减为负数
+  ---
+  duration_ms: 115.9454
+  type: 'test'
+  location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\phase1CharacterAttribute.test.cjs:483:1'
+  failureType: 'testCodeFailure'
+  error: '1 != 0'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    close (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase1CharacterAttribute.test.cjs:151:43)
+    TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase1CharacterAttribute.test.cjs:503:5)
+    Test.runInAsyncScope (node:async_hooks:228:14)
+    Test.run (node:internal/test_runner/test:1118:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+    Test.postRun (node:internal/test_runner/test:1247:19)
+    Test.run (node:internal/test_runner/test:1175:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+  ...
+# Subtest: 宝箱概率使用百分比，0不生成、100必生成，5%的边界正确
+ok 57 - 宝箱概率使用百分比，0不生成、100必生成，5%的边界正确
+  ---
+  duration_ms: 2.516
+  type: 'test'
+  ...
+# Subtest: 奖励类型按相对权重抽取，装备再次抽品质和同品质装备
+ok 58 - 奖励类型按相对权重抽取，装备再次抽品质和同品质装备
+  ---
+  duration_ms: 1.5405
+  type: 'test'
+  ...
+# Subtest: 装备数量为2时，每件重新抽品质和装备，金币数量直接保留
+ok 59 - 装备数量为2时，每件重新抽品质和装备，金币数量直接保留
+  ---
+  duration_ms: 0.3886
+  type: 'test'
+  ...
+# Subtest: 起始宝箱仅在金币和词条之间按原权重随机，数量沿用配置
+ok 60 - 起始宝箱仅在金币和词条之间按原权重随机，数量沿用配置
+  ---
+  duration_ms: 0.3696
+  type: 'test'
+  ...
+# Subtest: 奖励数量缺失、长度不一致、零或小数均显式报错
+ok 61 - 奖励数量缺失、长度不一致、零或小数均显式报错
+  ---
+  duration_ms: 0.4479
+  type: 'test'
+  ...
+# Subtest: 错误奖励配置显式报错，预留编号只能以零权重占位
+not ok 62 - 错误奖励配置显式报错，预留编号只能以零权重占位
+  ---
+  duration_ms: 0.9621
+  type: 'test'
+  location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\treasureBox.test.cjs:68:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /预留奖励/. Input:
+    
+    'Error: [TreasureBoxRewardData] 权重配置非法: field=consumableWeights'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+  error: '[TreasureBoxRewardData] 权重配置非法: field=consumableWeights'
+  stack: |-
+    TreasureBoxRewardData.validateWeights (eval at load (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0TestHelpers.cjs:28:5), <anonymous>:104:19)
+    new TreasureBoxRewardData (eval at load (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0TestHelpers.cjs:28:5), <anonymous>:68:18)
+    createRewardData (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\treasureBox.test.cjs:13:12)
+    F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\treasureBox.test.cjs:69:25
+    getActual (node:assert:611:5)
+    strict.throws (node:assert:759:24)
+    TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\treasureBox.test.cjs:69:12)
+    Test.runInAsyncScope (node:async_hooks:228:14)
+    Test.run (node:internal/test_runner/test:1118:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+  operator: 'throws'
+  stack: |-
+    TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\treasureBox.test.cjs:69:12)
+    Test.runInAsyncScope (node:async_hooks:228:14)
+    Test.run (node:internal/test_runner/test:1118:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+    Test.postRun (node:internal/test_runner/test:1247:19)
+    Test.run (node:internal/test_runner/test:1175:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+  ...
+# Subtest: 正式关卡配置均可构建宝箱奖励，引用物品和装备有效
+not ok 63 - 正式关卡配置均可构建宝箱奖励，引用物品和装备有效
+  ---
+  duration_ms: 7.2617
+  type: 'test'
+  location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\treasureBox.test.cjs:76:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The expression evaluated to a falsy value:
+    
+      assert.ok(items[String(id)])
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  operator: '=='
+  stack: |-
+    F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\treasureBox.test.cjs:84:85
+    new TreasureBoxRewardData (eval at load (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0TestHelpers.cjs:28:5), <anonymous>:73:17)
+    TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\treasureBox.test.cjs:84:22)
+    Test.runInAsyncScope (node:async_hooks:228:14)
+    Test.run (node:internal/test_runner/test:1118:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+    Test.postRun (node:internal/test_runner/test:1247:19)
+    Test.run (node:internal/test_runner/test:1175:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+  ...
+# Subtest: 同局地块重载不重复抽概率，已开启地块不再生成宝箱
+ok 64 - 同局地块重载不重复抽概率，已开启地块不再生成宝箱
+  ---
+  duration_ms: 0.9908
+  type: 'test'
+  ...
+# Subtest: 起始地块跳过零概率固定生成一个宝箱，重载保留且开启后不再生成
+ok 65 - 起始地块跳过零概率固定生成一个宝箱，重载保留且开启后不再生成
+  ---
+  duration_ms: 0.746
+  type: 'test'
+  ...
+# Subtest: 词条数量为2时，开箱完成后向现有选择队列通知两次
+ok 66 - 词条数量为2时，开箱完成后向现有选择队列通知两次
+  ---
+  duration_ms: 0.364
+  type: 'test'
+  ...
+# Subtest: 非原点出生地块必出限定奖励宝箱，原点恢复普通概率
+ok 67 - 非原点出生地块必出限定奖励宝箱，原点恢复普通概率
+  ---
+  duration_ms: 0.3408
+  type: 'test'
+  ...
+# Subtest: 未抽中宝箱的地块重载后不会再次抽取，近身拾取边界为50
+ok 68 - 未抽中宝箱的地块重载后不会再次抽取，近身拾取边界为50
+  ---
+  duration_ms: 0.6188
+  type: 'test'
+  ...
+# Subtest: GM当前每个地块追加一个宝箱，后续新地块跳过概率，重复追加全部可卸载
+ok 69 - GM当前每个地块追加一个宝箱，后续新地块跳过概率，重复追加全部可卸载
+  ---
+  duration_ms: 2.1841
+  type: 'test'
+  ...
+# Subtest: GM宝箱按钮触发刷新后关闭窗口，预制体只在layout_6中注册唯一按钮名
+ok 70 - GM宝箱按钮触发刷新后关闭窗口，预制体只在layout_6中注册唯一按钮名
+  ---
+  duration_ms: 16.5618
+  type: 'test'
+  ...
+# Subtest: 装备只在拾取飞行完成后入库，结束后完成掉落回收
+ok 71 - 装备只在拾取飞行完成后入库，结束后完成掉落回收
+  ---
+  duration_ms: 0.8211
+  type: 'test'
+  ...
+# Subtest: 开箱切换图片并使用0.3秒缓动，复用时恢复关闭状态
+ok 72 - 开箱切换图片并使用0.3秒缓动，复用时恢复关闭状态
+  ---
+  duration_ms: 6.9307
+  type: 'test'
+  ...
+# Subtest: 地形完成后通知一次，卸载宽限期结束后才回收宝箱
+ok 73 - 地形完成后通知一次，卸载宽限期结束后才回收宝箱
+  ---
+  duration_ms: 15.5826
+  type: 'test'
+  ...
+# Subtest: 宝箱奖励生成使用普通散落参数与光柱，异步退出后回收掉落
+ok 74 - 宝箱奖励生成使用普通散落参数与光柱，异步退出后回收掉落
+  ---
+  duration_ms: 10.6911
+  type: 'test'
+  ...
+# Subtest: 金币30作为一个带数量的地面掉落生成，拾取结束时结算30次
+not ok 75 - 金币30作为一个带数量的地面掉落生成，拾取结束时结算30次
+  ---
+  duration_ms: 12.2235
+  type: 'test'
+  location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\treasureBox.test.cjs:381:1'
+  failureType: 'testCodeFailure'
+  error: 'app.combatData.battleItemSystem.applyItemRuntime is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    SourceMethods.pickupDrop (eval at extractClass (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0TestHelpers.cjs:54:12), <anonymous>:51:45)
+    TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\treasureBox.test.cjs:400:14)
+    async Test.run (node:internal/test_runner/test:1125:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+  ...
+1..75
+# tests 75
+# suites 0
+# pass 54
+# fail 21
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 11119.3604

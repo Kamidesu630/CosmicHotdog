@@ -327,7 +327,9 @@ export abstract class BaseEnemySkill extends BaseWindow {
     protected buildScaledSkillDamage(baseDamage: number) {
         /** 所属怪物的波次基础倍率 */
         const baseMultiplier = this._unitController.baseMultiplier;
-        return baseDamage * baseMultiplier;
+        /** 老入口及友军没有半场字段，敌方出生时锁定的攻击倍率只应用一次。 */
+        const scaling = this._unitController.unitData.spawnScaling;
+        return baseDamage * baseMultiplier * (scaling === undefined ? 1 : scaling.attack);
     }
 
     /** 构建标准伤害效果 */

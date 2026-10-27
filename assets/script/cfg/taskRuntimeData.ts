@@ -51,6 +51,8 @@ interface TaskRow extends DataConfigRow {
 }
 
 export interface TaskStageRuntime {
+    /** 普通成就的勾玉奖励，权限解锁与货币奖励分开。 */
+    goldReward?: number;
     /** 领取获得的活跃值 */
     activityPoint: number;
     /**阶段编号*/
@@ -172,6 +174,7 @@ export class TaskRuntimeData {
                 throw new Error(`[TaskRuntimeData] 任务类别不一致或阶段重复: row=${rowId}, taskId=${taskId}, stageId=${stageId}`);
             }
             taskLineRuntime.stageList.push({
+                goldReward: taskRow.goldReward === undefined ? 0 : this.parseRequiredPositiveNumber(taskRow.goldReward, 'taskData', rowId, 'goldReward'),
                 stageId, activityPoint: taskRow.activityPoint,
                 bundle: 'common',
                 icon: this.parseRequiredString(taskRow.icon, 'taskData', rowId, 'icon'),

@@ -1,0 +1,270 @@
+﻿TAP version 13
+# Subtest: v2前10关正式加载器、时长、生态预算及通关奖励一致
+ok 1 - v2前10关正式加载器、时长、生态预算及通关奖励一致
+  ---
+  duration_ms: 46.9465
+  type: 'test'
+  ...
+# Subtest: v2宝箱只抽一种奖励，前4关无装备，正常池类型概率与子池有效
+ok 2 - v2宝箱只抽一种奖励，前4关无装备，正常池类型概率与子池有效
+  ---
+  duration_ms: 40.0671
+  type: 'test'
+  ...
+# Subtest: v2商店12槽，前期品质门槛及4个道具专槽不出现装备
+ok 3 - v2商店12槽，前期品质门槛及4个道具专槽不出现装备
+  ---
+  duration_ms: 607.9656
+  type: 'test'
+  ...
+# Subtest: v2特殊紫装独立成长、武器参与六件计数，普通紫装不受影响
+ok 4 - v2特殊紫装独立成长、武器参与六件计数，普通紫装不受影响
+  ---
+  duration_ms: 33.6332
+  type: 'test'
+  ...
+# Subtest: v2签到与日周活跃采用新结构，第7天恰好满足首次进阶
+ok 5 - v2签到与日周活跃采用新结构，第7天恰好满足首次进阶
+  ---
+  duration_ms: 0.6745
+  type: 'test'
+  ...
+# Subtest: v2精英与Boss磁吸按类型/来源分流，拾取实例防重入
+ok 6 - v2精英与Boss磁吸按类型/来源分流，拾取实例防重入
+  ---
+  duration_ms: 13.6518
+  type: 'test'
+  ...
+# Subtest: v2Boss即使全部手拾完毕仍保留10秒，第9秒启动，第10秒补收
+ok 7 - v2Boss即使全部手拾完毕仍保留10秒，第9秒启动，第10秒补收
+  ---
+  duration_ms: 16.361
+  type: 'test'
+  ...
+# Subtest: v2持续体力预算按登录时段支持7局和3次广告10局
+ok 8 - v2持续体力预算按登录时段支持7局和3次广告10局
+  ---
+  duration_ms: 0.4951
+  type: 'test'
+  ...
+# Subtest: v2下场增益重复使用扣件但不叠加，持久化失败回滚
+ok 9 - v2下场增益重复使用扣件但不叠加，持久化失败回滚
+  ---
+  duration_ms: 16.727
+  type: 'test'
+  ...
+# Subtest: v2旧8槽存档迁移为12槽，保留购买与广告额度且只迁移一次
+ok 10 - v2旧8槽存档迁移为12槽，保留购买与广告额度且只迁移一次
+  ---
+  duration_ms: 340.2492
+  type: 'test'
+  ...
+# Subtest: v2旧签到补发专属紫装只执行一次，保留旧签到天数
+ok 11 - v2旧签到补发专属紫装只执行一次，保留旧签到天数
+  ---
+  duration_ms: 13.1173
+  type: 'test'
+  ...
+# Subtest: v2怪物技能伤害复用出生攻击半场倍率，旧入口倍率保持1
+ok 12 - v2怪物技能伤害复用出生攻击半场倍率，旧入口倍率保持1
+  ---
+  duration_ms: 3.065
+  type: 'test'
+  ...
+# Subtest: v2全200关生态、独立普通波倍率和阶段预算合法
+ok 13 - v2全200关生态、独立普通波倍率和阶段预算合法
+  ---
+  duration_ms: 282.46
+  type: 'test'
+  ...
+# Subtest: v2对象池无可用视觉节点时，3000份排队经验和金币仍能幂等结算与续局恢复
+ok 14 - v2对象池无可用视觉节点时，3000份排队经验和金币仍能幂等结算与续局恢复
+  ---
+  duration_ms: 15.4364
+  type: 'test'
+  ...
+# Subtest: v2聚合经验先逐件取整再累加，只触发一次经验刷新
+ok 15 - v2聚合经验先逐件取整再累加，只触发一次经验刷新
+  ---
+  duration_ms: 9.657
+  type: 'test'
+  ...
+# Subtest: v2满池强制结束拾取后，旧动画完成回调不会重发或影响下一次复用
+ok 16 - v2满池强制结束拾取后，旧动画完成回调不会重发或影响下一次复用
+  ---
+  duration_ms: 4.8834
+  type: 'test'
+  ...
+# Subtest: 按目标等级减五计算材料，四舍五入，门槛前不消耗；覆盖全套对照值
+ok 17 - 按目标等级减五计算材料，四舍五入，门槛前不消耗；覆盖全套对照值
+  ---
+  duration_ms: 5.4049
+  type: 'test'
+  ...
+# Subtest: 非法材料引用、错误类型、重复材料、缺失规则和非法系数在初始化时明确报错
+ok 18 - 非法材料引用、错误类型、重复材料、缺失规则和非法系数在初始化时明确报错
+  ---
+  duration_ms: 7.8238
+  type: 'test'
+  ...
+# Subtest: 金币和朱砂与装备等级仅保存一次；材料扣光后旧存档入口可正常恢复
+ok 19 - 金币和朱砂与装备等级仅保存一次；材料扣光后旧存档入口可正常恢复
+  ---
+  duration_ms: 77.0513
+  type: 'test'
+  ...
+# Subtest: 金币不足、材料不足和满级均不扣费、不保存、不增加强化任务
+ok 20 - 金币不足、材料不足和满级均不扣费、不保存、不增加强化任务
+  ---
+  duration_ms: 86.3337
+  type: 'test'
+  ...
+# Subtest: 门槛前只扣金币，普通品质满级不会要求朱砂，免费金币配置仍扣材料
+ok 21 - 门槛前只扣金币，普通品质满级不会要求朱砂，免费金币配置仍扣材料
+  ---
+  duration_ms: 47.5363
+  type: 'test'
+  ...
+# Subtest: 已穿戴装备同样扣除朱砂，快照保留角色槽位，材料费用不足时不能连点越级
+ok 22 - 已穿戴装备同样扣除朱砂，快照保留角色槽位，材料费用不足时不能连点越级
+  ---
+  duration_ms: 32.5859
+  type: 'test'
+  ...
+# Subtest: 保存异常完整回滚等级、金币和材料；保存后的通知异常不撤销已提交数据
+ok 23 - 保存异常完整回滚等级、金币和材料；保存后的通知异常不撤销已提交数据
+  ---
+  duration_ms: 42.1666
+  type: 'test'
+  ...
+# Subtest: 费用行随强化门槛扩容并复用，缺材料标红，满级隐藏费用与按钮
+ok 24 - 费用行随强化门槛扩容并复用，缺材料标红，满级隐藏费用与按钮
+  ---
+  duration_ms: 44.9975
+  type: 'test'
+  ...
+# Subtest: 同品质套装按2、4、5件累计，混品质不凑件，配置缺失直接报错
+ok 25 - 同品质套装按2、4、5件累计，混品质不凑件，配置缺失直接报错
+  ---
+  duration_ms: 2.8847
+  type: 'test'
+  ...
+# Subtest: 武器不计入二、四、五件套，五个套装部位无需武器即可满套
+ok 26 - 武器不计入二、四、五件套，五个套装部位无需武器即可满套
+  ---
+  duration_ms: 0.3644
+  type: 'test'
+  ...
+# Subtest: 四件尚未激活原六件的回血和暴伤效果，五件即可激活
+ok 27 - 四件尚未激活原六件的回血和暴伤效果，五件即可激活
+  ---
+  duration_ms: 220.142
+  type: 'test'
+  ...
+# Subtest: 山野回血与道装临时暴伤只响应玩家直接击杀；暴伤刷新但不叠加
+ok 28 - 山野回血与道装临时暴伤只响应玩家直接击杀；暴伤刷新但不叠加
+  ---
+  duration_ms: 57.9026
+  type: 'test'
+  ...
+# Subtest: 巡夜四件护盾上限20%，五件提升至35%，不受召唤物击杀触发
+ok 29 - 巡夜四件护盾上限20%，五件提升至35%，不受召唤物击杀触发
+  ---
+  duration_ms: 104.7088
+  type: 'test'
+  ...
+# Subtest: 大型怪物只包括精英和首领，套装与召唤物伤害不接受法衣增伤或彩词条
+ok 30 - 大型怪物只包括精英和首领，套装与召唤物伤害不接受法衣增伤或彩词条
+  ---
+  duration_ms: 42.1593
+  type: 'test'
+  ...
+# Subtest: 天师概率覆盖、共享冷却、额外落雷且不会递归触发套装
+ok 31 - 天师概率覆盖、共享冷却、额外落雷且不会递归触发套装
+  ---
+  duration_ms: 116.7819
+  type: 'test'
+  ...
+# Subtest: 阴司按配置间隔召唤901友军，五件追加数量，20秒自动死亡
+ok 32 - 阴司按配置间隔召唤901友军，五件追加数量，20秒自动死亡
+  ---
+  duration_ms: 99.5134
+  type: 'test'
+  ...
+# Subtest: 玄甲冲击波沿途只命中一次，五件共三道且套装伤害不递归
+ok 33 - 玄甲冲击波沿途只命中一次，五件共三道且套装伤害不递归
+  ---
+  duration_ms: 39.2118
+  type: 'test'
+  ...
+# Subtest: 伏魔印记致死命中立即爆炸，4件仅概率变化，5件扩大范围；套装击杀不连锁
+not ok 34 - 伏魔印记致死命中立即爆炸，4件仅概率变化，5件扩大范围；套装击杀不连锁
+  ---
+  duration_ms: 29.245
+  type: 'test'
+  location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\equipmentSetEffects.test.cjs:279:1'
+  failureType: 'testCodeFailure'
+  error: 'this.unitController.recycleRampageEffect is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    UnitStats.onCurrentHealthZero (eval at loadGame (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\equipmentSetEffects.test.cjs:86:9), <anonymous>:280:29)
+    UnitStats.takeDamage (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\equipmentSetEffects.test.cjs:45:43)
+    UnitStats.takeDamage (eval at loadGame (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\equipmentSetEffects.test.cjs:86:9), <anonymous>:182:35)
+    TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\equipmentSetEffects.test.cjs:286:22)
+    Test.runInAsyncScope (node:async_hooks:228:14)
+    Test.run (node:internal/test_runner/test:1118:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+    Test.postRun (node:internal/test_runner/test:1247:19)
+    Test.run (node:internal/test_runner/test:1175:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+  ...
+# Subtest: 伏魔印记超时失效；套装和召唤物击杀不能回血、加盾、加暴伤或掉金币
+not ok 35 - 伏魔印记超时失效；套装和召唤物击杀不能回血、加盾、加暴伤或掉金币
+  ---
+  duration_ms: 29.5113
+  type: 'test'
+  location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\equipmentSetEffects.test.cjs:301:1'
+  failureType: 'testCodeFailure'
+  error: 'this.unitController.recycleRampageEffect is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    UnitStats.onCurrentHealthZero (eval at loadGame (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\equipmentSetEffects.test.cjs:86:9), <anonymous>:280:29)
+    UnitStats.takeDamage (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\equipmentSetEffects.test.cjs:45:43)
+    UnitStats.takeDamage (eval at loadGame (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\equipmentSetEffects.test.cjs:86:9), <anonymous>:182:35)
+    TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\equipmentSetEffects.test.cjs:307:18)
+    Test.runInAsyncScope (node:async_hooks:228:14)
+    Test.run (node:internal/test_runner/test:1118:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+    Test.postRun (node:internal/test_runner/test:1247:19)
+    Test.run (node:internal/test_runner/test:1175:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+  ...
+# Subtest: 两份配置保持一致，召唤与钟馗的各档参数符合文档
+ok 36 - 两份配置保持一致，召唤与钟馗的各档参数符合文档
+  ---
+  duration_ms: 0.8906
+  type: 'test'
+  ...
+# Subtest: 同类4+2件混品质时，二件套不会覆盖已激活的四件触发效果
+ok 37 - 同类4+2件混品质时，二件套不会覆盖已激活的四件触发效果
+  ---
+  duration_ms: 29.0921
+  type: 'test'
+  ...
+# Subtest: 回收单位立即释放印记，召唤物编号消失后不会误伤其他生命周期
+ok 38 - 回收单位立即释放印记，召唤物编号消失后不会误伤其他生命周期
+  ---
+  duration_ms: 59.3415
+  type: 'test'
+  ...
+1..38
+# tests 38
+# suites 0
+# pass 36
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2132.1755

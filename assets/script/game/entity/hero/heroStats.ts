@@ -519,14 +519,15 @@ export class HeroStats extends BattleAttributeStats {
     }
 
     /** 更新经验值 */
-    public updateExperience(exp: number) {
+    public updateExperience(exp: number, count = 1) {
         if (this.level >= this.maxLevel) {
             this.experience = 0;
             this.nextLevelExp = 0;
             app.notification.emit(AppEventType.UPDATE_EXP_EVENT, this.experience, this.nextLevelExp, this.level);
             return;
         }
-        const finalExp = exp > 0 ? this.calculateExperienceGain(exp) : exp;
+        /** 逐件取整后合计的经验，保持原有收益语义。 */
+        const finalExp = (exp > 0 ? this.calculateExperienceGain(exp) : exp) * count;
         this.experience += finalExp;
         if (finalExp > 0) {
             this.totalBattleExperience += finalExp;
@@ -641,6 +642,8 @@ export class HeroStats extends BattleAttributeStats {
 
     /** 受到伤害 */
     public takeDamage(damage: number, casterNode?: Node, isCritical: boolean = false, sourceId: number = 0) {
+        /** 原始正伤害先记录，天赋减伤到零后仍可执行最低伤害规则。 */
+        const hasEffectiveHit = damage > 0;
         if (this._isDead) {
             return 0;
         }
@@ -660,7 +663,10 @@ export class HeroStats extends BattleAttributeStats {
             }
         }
         /** 固定减伤后依次结算护甲、独立免伤，护盾吸收的是实际伤害 */
-        const shieldDamage = this.consumeDamageShield(this.calculateTakenDamage(damage));
+        /** 金刚符箓只进入一次减伤，护盾在最低伤害之后吸收。 */
+        const takenDamage = this.calculateTakenDamage(damage) * (app.combatData.battleBuffs.includes(20011) ? 0.8 : 1);
+        /** 最低有效伤害规则处理后的护盾吸收量。 */
+        const shieldDamage = this.consumeDamageShield(hasEffectiveHit ? Math.max(1, takenDamage) : takenDamage);
         if (shieldDamage <= 0) {
             return 0;
         }

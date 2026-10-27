@@ -260,6 +260,8 @@ class App{
             console.warn('[App] 退出直玩后的云存档同步失败', error);
         }
         this._heroDataSystem.initializeDefaultWeapons();
+        this._userModel.migrateBalanceV2Rewards();
+        if (this._userModel.highestClearedMapId >= 3) this._heroDataSystem.unlockHero(2);
     }
 
     public get hasInit() {

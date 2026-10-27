@@ -496,11 +496,19 @@ export class StartWindow extends BaseWindow {
 
     /**开启英雄系统窗口*/
     public openHeroWindow() {
+        if (app.userModel.highestClearedMapId < 3) {
+            app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW, '通关第3关后开放角色系统');
+            return;
+        }
         this.openIndependentWindow(AppEventType.GAME_HERO_WINDOW);
     }
 
     /**开启装备系统窗口*/
     public openEquipWindow() {
+        if (app.userModel.highestClearedMapId < 5) {
+            app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW, '通关第5关后开放装备系统');
+            return;
+        }
         this.openIndependentWindow(AppEventType.GAME_EQUIP_WINDOW);
     }
 

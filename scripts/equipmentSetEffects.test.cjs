@@ -52,7 +52,8 @@ function createBattle(setIds, count = 5) {
         addEquipmentSetShield(value, cap) { this.shield = Math.min(cap, (this.shield === undefined ? 0 : this.shield) + value); },
         getTalentDamageBonus() { return 500; } };
     /** 实际代码依赖的应用边界 */
-    const app = { combatData: { heroData: { node: hero.node, stats: hero }, colorAffixId: 214,
+    const app = { combatData: { getConsumableDamageBonus: () => 0, heroData: { node: hero.node, stats: hero }, colorAffixId: 214,
+        dropRegistrySystem: { trackLogicalReward: () => 1 },
         battleTimeSystem: { elapsedSeconds: 0 }, worldRoot: { effectRoot: new Node(), entityRoot: new Node() },
         battleEffectSystem: { clearEffectsByUnitNode() {} }, battleSkillSystem: { notifyEnemyKilled() {} },
         unitRegistrySystem: {
@@ -85,6 +86,7 @@ function createBattle(setIds, count = 5) {
         new Function('require', 'exports', 'module', compiled)(name => {
             if (name === 'cc') return { Vec3, Node, Graphics, Color: class {}, _decorator: { ccclass: () => Type => Type } };
             if (name.endsWith('/app')) return { default: app };
+            if (name.endsWith('/balanceProgression')) return require('./phase0TestHelpers.cjs').load('assets/script/model/balanceProgression.ts');
             if (name.endsWith('/appEventType')) return { AppEventType: {} };
             if (name.endsWith('/unitRegistrySystem')) return { BattleUnitType: { ENEMY: 'enemy' } };
             if (name.endsWith('/dropItem')) return { getDropItemPoolKey: () => 'gold' };
@@ -239,10 +241,10 @@ test('天师概率覆盖、共享冷却、额外落雷且不会递归触发套�
     }
 });
 
-test('阴司按配置间隔召唤901友军，五件追加数量，20秒自动死亡', async () => {
-    for (const count of [2, 4, 5]) {
+test('普通与专属阴司均按五件追加召唤数量，20秒自动死亡', async () => {
+    for (const setId of [14, 17]) for (const count of [2, 4, 5]) {
         /** 当前档位的召唤环境 */
-        const state = createBattle([14], count);
+        const state = createBattle([setId], count);
         state.advance(count >= 4 ? 19 : 29);
         assert.equal(state.spawns.length, 0);
         state.advance(1);

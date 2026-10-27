@@ -328,10 +328,12 @@ export class EquipPopWindow extends CommonPopupWindow {
             }
         }
         /** 套装名称及穿戴进度沿用青色，全部激活所需件数对应最后一档条件 */
-        this._setContainer.getChildByName('title').getChildByName('txt').getComponent(RichText).string = `<b><outline color=#000000 width=2><color=#FFFFFF>套装效果 · </color><color=#00E0FF>${this._setRow.setName}（${count}/5）</color></outline></b>`;
+        /** 所有套装均由五个防具部位组成。 */
+        const finalCount = 5;
+        this._setContainer.getChildByName('title').getChildByName('txt').getComponent(RichText).string = `<b><outline color=#000000 width=2><color=#FFFFFF>套装效果 · </color><color=#00E0FF>${this._setRow.setName}（${count}/${finalCount}）</color></outline></b>`;
         for (let i = 0; i < this._setLabels.length; i++) {
             // 配置描述依次对应二、四、五件套条件。
-            this._setLabels[i].color = count >= (i === 2 ? 5 : (i + 1) * 2) ? SET_ACTIVE_COLOR : SET_INACTIVE_COLOR;
+            this._setLabels[i].color = count >= (i === 2 ? finalCount : (i + 1) * 2) ? SET_ACTIVE_COLOR : SET_INACTIVE_COLOR;
         }
         this._setContainer.getComponent(Layout).updateLayout();
     }

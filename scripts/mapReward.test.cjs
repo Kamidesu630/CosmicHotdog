@@ -16,7 +16,7 @@ function createSettlement(mapId) {
     /** 真实方法所需应用依赖 */
     const app = {
         dataConfig: { getTable: name => tables[name] },
-        combatData: { mapId, battleMode: 'normal', tryDoubleMapReward() {
+        combatData: { mapId, battleBuffs: [], battleMode: 'normal', tryDoubleMapReward() {
             if (doubled) return false;
             doubled = true;
             return true;

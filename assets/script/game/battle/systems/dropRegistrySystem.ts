@@ -2,7 +2,7 @@
 import app from '../../../app';
 import { AppEventType } from '../../../appEventType';
 import { BaseWindow } from '../../../framework/base/baseWindow';
-import { DropItem } from '../common/dropItem';
+import { DropItem, DropRewardPayload, DropItemInitData, getDropItemPoolKey } from '../common/dropItem';
 import { BattleSpatialHashChannel, BattleSpatialHashSystem } from './battleSpatialHashSystem';
 import { CLOSE_PICKUP_RADIUS } from '../common/dropPickupRules';
 import type { TreasureBoxSystem } from './treasureBoxSystem';
@@ -13,6 +13,12 @@ const { ccclass } = _decorator;
 /** 场上可拾取掉落物全局上限 */
 const MAX_ACTIVE_DROP_COUNT = 100;
 
+/** 续局保存的聚合怪物奖励，位置采用组内首个真实掉落点。 */
+export interface LogicalDropSave extends DropRewardPayload {
+    /** 原始世界坐标，不使用玩家位置补造掉落。 */
+    position: { x: number; y: number; z: number };
+}
+
 /**
  * 掉落运行时缓存
  * 用途
@@ -20,6 +26,8 @@ const MAX_ACTIVE_DROP_COUNT = 100;
  * - 供拾取检测、回收、动画回调等链路复用。
  */
 export interface DropRuntime {
+    /** 怪物、地图或宝箱来源，用于结算筛选。 */
+    source: 'monster' | 'map' | 'chest';
     /** 掉落唯一编号 */
     dropId: number;
     /** 物品编号 */
@@ -48,6 +56,121 @@ export interface DropRuntime {
 
 @ccclass('DropRegistrySystem')
 export class DropRegistrySystem extends BaseWindow {
+    /** 奖励从生成请求开始计账，不受对象池排队、满载和出生动画影响。 */
+    private _logicalRewards = new Map<number, DropRewardPayload & { position: Vec3 }>();
+    /** 本局自增逻辑编号，领取后即删除，重入不能重复发放。 */
+    private _nextLogicalRewardId = 1;
+
+    /** 在异步生成表现之前登记奖励。 */
+    public trackLogicalReward(reward: DropRewardPayload, position: Vec3) {
+        /** 本次独立奖励编号。 */
+        const id = this._nextLogicalRewardId++;
+        this._logicalRewards.set(id, { ...reward, position: position.clone() });
+        return id;
+    }
+    /** 迟到的视觉节点只检查已有账本，不重新创建奖励。 */
+    public hasLogicalReward(id: number) { return this._logicalRewards.has(id); }
+    /** 单个视觉节点领取时先撤销逻辑账本，重复回调无效。 */
+    private claimLogicalReward(id: number) { return this._logicalRewards.delete(id); }
+
+    /** 保存未领取账本，包括尚在对象池队列中的奖励；已领取项已删除。 */
+    public getLogicalRewardSaveData() {
+        /** 按来源与倍率压缩续局数据，避免恢复时重建数千个节点。 */
+        const groups = new Map<string, LogicalDropSave>();
+        for (const reward of this._logicalRewards.values()) {
+            /** 保留来源与倍率的奖励聚合键。 */
+            const key = this.rewardKey(reward);
+            /** 已有的同类奖励批次。 */
+            const previous = groups.get(key);
+            if (previous === undefined) groups.set(key, { itemId: reward.itemId, count: reward.count, source: reward.source,
+                experienceMultiplier: reward.experienceMultiplier, position: { x: reward.position.x, y: reward.position.y, z: reward.position.z } });
+            else previous.count += reward.count;
+        }
+        return Array.from(groups.values());
+    }
+
+    /** 恢复未领取怪物奖励，旧存档没有字段时维持原行为。 */
+    public async restoreLogicalRewards(rows: LogicalDropSave[]) {
+        if (!Array.isArray(rows)) throw new Error('[DropRegistrySystem] 奖励账本存档不是数组');
+        /** 先完整校验再生成，损坏快照不能部分入场。 */
+        for (const row of rows) {
+            if (row === null || row.source !== 'monster' || ![501, 502, 504].includes(row.itemId)
+                || !Number.isSafeInteger(row.count) || row.count <= 0 || !Number.isFinite(row.experienceMultiplier) || row.experienceMultiplier <= 0
+                || row.position === null || typeof row.position !== 'object'
+                || ![row.position.x, row.position.y, row.position.z].every(Number.isFinite)) throw new Error('[DropRegistrySystem] 奖励账本存档非法');
+        }
+        await Promise.all(rows.map(async row => {
+            /** 存档记录的原始世界坐标。 */
+            const position = new Vec3(row.position.x, row.position.y, row.position.z);
+            /** 本批奖励对应的正式物品运行时。 */
+            const item = app.itemRuntimeData.getItemRuntime(row.itemId);
+            /** 当前操作的初始化参数。 */
+            const data: DropItemInitData = { ...row, logicalRewardId: this.trackLogicalReward(row, position), spawnWorldPosition: position,
+                targetWorldPosition: position, spawnDelaySec: 0, autoRecycleDelaySec: 0, isBossDrop: false };
+            await app.objectPoolManager.spawnAndInit(getDropItemPoolKey(item), data, app.combatData.worldRoot.entityRoot, position);
+        }));
+    }
+
+    /** 对象池队列中尚无视觉节点的奖励也必须在磁吸截止前入账。 */
+    private collectLogicalRewards(experienceOnly: boolean) {
+        /** 同来源、同倍率成批发奖，保持原单件取整语义。 */
+        const groups = new Map<string, DropRewardPayload>();
+        for (const [id, reward] of this._logicalRewards) {
+            if (experienceOnly ? !this.isExpDrop(reward.itemId) : reward.source !== 'monster' || (reward.itemId !== 501 && !this.isExpDrop(reward.itemId))) continue;
+            /** 保留来源与倍率的奖励聚合键。 */
+            const key = this.rewardKey(reward);
+            /** 已有的同类奖励批次。 */
+            const previous = groups.get(key);
+            if (previous === undefined) groups.set(key, { ...reward });
+            else previous.count += reward.count;
+            this._logicalRewards.delete(id);
+        }
+        for (const reward of groups.values()) {
+            /** 本批奖励对应的正式物品运行时。 */
+            const item = app.itemRuntimeData.getItemRuntime(reward.itemId);
+            app.combatData.battleItemSystem.applyItemRuntime(item, app.combatData.heroData.node, reward.experienceMultiplier, reward.count);
+            app.taskSystem.recordTaskProgressByAdd('pickupItem', item.itemType === 'exp' ? 'exp' : item.key, reward.count);
+            app.notification.emit(AppEventType.HERO_PICKUP_ITEM_EVENT, reward.itemId, reward.count);
+        }
+    }
+    /** 正在播放出生动画的掉落，结算不能漏掉尚未落地节点。 */
+    private _pendingSpawnDrops = new Set<DropItem>();
+    /** 同物品、同来源、同倍率聚合的未拾取奖励，容量与奖励种类相关。 */
+    private _reservedRewards = new Map<string, DropRewardPayload>();
+    /** 精英磁吸仅在事件处理期间生效，不影响后续普通拾取。 */
+    private _isPickingAllExperience = false;
+
+    /** 出生开始即登记，避免最后一秒的异步落地遗漏。 */
+    public trackPendingDrop(drop: DropItem) { this._pendingSpawnDrops.add(drop); }
+    /** 正常落地和提前回收共用注销。 */
+    public untrackPendingDrop(drop: DropItem) { this._pendingSpawnDrops.delete(drop); }
+    /** 聚合键完整保留来源与经验倍率，不能混入地图自然金币。 */
+    private rewardKey(reward: DropRewardPayload) { return `${reward.itemId}:${reward.source}:${reward.experienceMultiplier}`; }
+
+    /** 结算聚合奖励；视觉仍由本轮保留的节点成批播放。 */
+    private collectReservedRewards(experienceOnly: boolean) {
+        for (const [key, reward] of this._reservedRewards) {
+            if (experienceOnly ? !this.isExpDrop(reward.itemId) : reward.source !== 'monster' || (reward.itemId !== 501 && !this.isExpDrop(reward.itemId))) continue;
+            /** 缓存正式运行时，逐件应用保留现有取整语义。 */
+            const item = app.itemRuntimeData.getItemRuntime(reward.itemId);
+            app.combatData.battleItemSystem.applyItemRuntime(item, app.combatData.heroData.node, reward.experienceMultiplier, reward.count);
+            app.taskSystem.recordTaskProgressByAdd('pickupItem', item.itemType === 'exp' ? 'exp' : item.key, reward.count);
+            app.notification.emit(AppEventType.HERO_PICKUP_ITEM_EVENT, reward.itemId, reward.count);
+            this._reservedRewards.delete(key);
+        }
+    }
+
+    /** 磁吸前纳入尚未落地的节点，保持真实世界位置。 */
+    private finishPendingDrops(experienceOnly: boolean) {
+        /** 注册过程会修改待落地集合，先复制本次事件快照。 */
+        const pending = Array.from(this._pendingSpawnDrops);
+        for (const drop of pending) {
+            /** 待处理节点尚未领取的奖励。 */
+            const reward = drop.rewardPayload;
+            if (experienceOnly ? this.isExpDrop(reward.itemId)
+                : reward.source === 'monster' && (reward.itemId === 501 || this.isExpDrop(reward.itemId))) drop.finishPendingSpawn();
+        }
+    }
     /** 宝箱定位与各来源的被动冷却 */
     public treasureLocation: TreasureLocationSystem;
     /** 当前战斗的宝箱系统，使用同一次玩家坐标采样检测近身交互 */
@@ -82,6 +205,16 @@ export class DropRegistrySystem extends BaseWindow {
     /** Boss 宝箱及其奖励是否仍在完成过程中 */
     public get hasPendingBossBoxes() {
         return this._treasureBoxSystem.hasPendingBossDrops;
+    }
+
+    /** 提前结束要等待合资格奖励及手拾宝箱；视觉尚未生成的奖励也计入。 */
+    public get hasPendingBossPickup() {
+        if (this.hasPendingBossBoxes || this._activePickupCount > 0) return true;
+        for (const reward of this._logicalRewards.values()) if (this.isBossMagnetEligible(reward)) return true;
+        for (const reward of this._reservedRewards.values()) if (this.isBossMagnetEligible(reward)) return true;
+        for (const runtime of this._dropMap.values()) if (this.isBossMagnetEligible(runtime)) return true;
+        for (const drop of this._pendingSpawnDrops) if (this.isBossMagnetEligible(drop.rewardPayload)) return true;
+        return false;
     }
 
     /** 开箱动画与奖励生成完成后检查全场收取 */
@@ -172,6 +305,20 @@ export class DropRegistrySystem extends BaseWindow {
         if (dropItem === null) {
             throw new Error(`[DropRegistrySystem] 掉落对象池节点缺少 DropItem 组件: node=${oldestActiveNode.name}`);
         }
+        if (dropItem.finishActivePickup()) return true;
+        if (dropItem.logicalRewardId > 0) {
+            // 只回收表现，未领取奖励仍由逻辑账本管理。
+            dropItem.recycleSelf();
+            return true;
+        }
+        /** 未拾取的奖励先转移账本，再回收视觉节点。 */
+        const reward = dropItem.rewardPayload;
+        /** 保留来源与倍率的奖励聚合键。 */
+        const key = this.rewardKey(reward);
+        /** 已有的同类奖励批次。 */
+        const previous = this._reservedRewards.get(key);
+        if (previous === undefined) this._reservedRewards.set(key, reward);
+        else previous.count += reward.count;
         dropItem.recycleSelf();
         return true;
     }
@@ -207,6 +354,16 @@ export class DropRegistrySystem extends BaseWindow {
         count: number,
         dropItem: DropItem,
     ) {
+        this._pendingSpawnDrops.delete(dropItem);
+        /** 满池聚合数量并入后续同类节点，源和倍率不一致时不合并。 */
+        const key = this.rewardKey(dropItem.rewardPayload);
+        /** 对象池回收后保留的同类奖励。 */
+        const reserved = this._reservedRewards.get(key);
+        if (reserved !== undefined) {
+            count += reserved.count;
+            dropItem.addRewardCount(reserved.count);
+            this._reservedRewards.delete(key);
+        }
         const nodeUuid = node.uuid;
         const oldDropId = this._nodeDropIdMap.get(nodeUuid);
         if (oldDropId !== undefined) {
@@ -231,6 +388,7 @@ export class DropRegistrySystem extends BaseWindow {
             worldPosition: worldPosition,
             isPicking: false,
             isBossDrop: dropItem.isBossDrop,
+            source: dropItem.source,
             elapsedLifetime: 0,
         };
 
@@ -249,7 +407,7 @@ export class DropRegistrySystem extends BaseWindow {
             this._autoRecycleDropSet.add(runtime);
         }
         dropItem.bindDropId(dropId);
-        if (this._isPickingAllDrops) {
+        if ((this._isPickingAllDrops && this.isBossMagnetEligible(runtime)) || (this._isPickingAllExperience && this.isExpDrop(itemId))) {
             this.pickupDrop(runtime, app.combatData.heroData.node);
         } else {
             this.recycleExcessDrops();
@@ -362,15 +520,49 @@ export class DropRegistrySystem extends BaseWindow {
     public pickupAllDropsByHero(finishedCallback: () => void) {
         this._isPickingAllDrops = true;
         this._pickupAllFinishedCallback = finishedCallback;
-        this._treasureBoxSystem.pickupBossDrops();
+        this.finishPendingDrops(false);
+        this.collectReservedRewards(false);
         /** 本次全场收取开始时的掉落物列表 */
         const dropRuntimeList = Array.from(this._dropMap.values());
         /** 当前玩家节点 */
         const heroNode = app.combatData.heroData.node;
         for (let i = 0; i < dropRuntimeList.length; i++) {
-            this.pickupDrop(dropRuntimeList[i], heroNode);
+            if (this.isBossMagnetEligible(dropRuntimeList[i])) this.pickupDrop(dropRuntimeList[i], heroNode);
         }
+        this.collectLogicalRewards(false);
         this.tryFinishPickupAllDrops();
+    }
+
+    /** Boss 只吸怪物来源经验与勾玉，宝箱、探索资源和开箱奖励不参与。 */
+    private isBossMagnetEligible(runtime: Pick<DropRuntime, 'source' | 'itemId'>) {
+        return runtime.source === 'monster' && (runtime.itemId === 501 || this.isExpDrop(runtime.itemId));
+    }
+
+    /** 精英立即吸全图经验，其他奖励保持原位置。 */
+    public pickupAllExperienceByHero() {
+        this._isPickingAllExperience = true;
+        this.finishPendingDrops(true);
+        this.collectReservedRewards(true);
+        /** 拾取会注销节点，先隔离本次遍历集合。 */
+        const drops = Array.from(this._dropMap.values());
+        for (const runtime of drops) {
+            if (this.isExpDrop(runtime.itemId)) this.pickupDrop(runtime, app.combatData.heroData.node);
+        }
+        this.collectLogicalRewards(true);
+        this._isPickingAllExperience = false;
+    }
+
+    /** 第十秒补收新落地的合资格奖励，记账不等待视觉动画。 */
+    public finishBossMagnet() {
+        this.finishPendingDrops(false);
+        this.collectReservedRewards(false);
+        /** 本帧仍未开始收取的怪物奖励。 */
+        const drops = Array.from(this._dropMap.values());
+        for (const runtime of drops) {
+            if (this.isBossMagnetEligible(runtime)) this.pickupDrop(runtime, app.combatData.heroData.node);
+        }
+        this.collectLogicalRewards(false);
+        this.stopPickupAllDrops();
     }
 
     /** 结束全场掉落收取状态，不影响已经开始的拾取动画 */
@@ -381,6 +573,10 @@ export class DropRegistrySystem extends BaseWindow {
 
     /** 清空整局掉落缓存 */
     public clearAllDrops(shouldClearSpatialHash: boolean = true) {
+        this._pendingSpawnDrops.clear();
+        this._logicalRewards.clear();
+        this._reservedRewards.clear();
+        this._isPickingAllExperience = false;
         this._dropMap.clear();
         this._nodeDropIdMap.clear();
         this._activeLimitDropCount = 0;
@@ -401,9 +597,19 @@ export class DropRegistrySystem extends BaseWindow {
 
     /** 执行一次掉落拾取 */
     private pickupDrop(runtime: DropRuntime, heroNode: Node) {
+        // 同一个注册实例只能发放一次，异步动画回调不再拥有奖励记账权。
+        if (runtime.isPicking) return;
         runtime.isPicking = true;
         this._activePickupCount += 1;
         this.unregisterDrop(runtime.dropId);
+        if (runtime.dropItem.logicalRewardId > 0 && !this.claimLogicalReward(runtime.dropItem.logicalRewardId)) {
+            // 全场磁吸已完成逻辑结算，迟到表现只播放飞行，不再重复发奖。
+            runtime.dropItem.playPickupAnimation(heroNode, () => {}, () => {
+                runtime.dropItem.recycleSelf();
+                this.finishDropPickup(runtime);
+            });
+            return;
+        }
         if (runtime.dropItem.equipmentItemId > 0) {
             runtime.dropItem.playPickupAnimation(heroNode, () => {
                 /** 暂存的装备逐件显示战力与图标，胜利后才入库 */
@@ -422,14 +628,16 @@ export class DropRegistrySystem extends BaseWindow {
         const taskPickupKey = itemRuntime.itemType === 'exp' ? 'exp' : itemRuntime.key;
         app.taskSystem.recordTaskProgressByAdd('pickupItem', taskPickupKey, runtime.count);
         if (this.isExpDrop(runtime.itemId)) {
-            this.playExpHudPickupAndApply(runtime, heroNode);
+            app.combatData.battleItemSystem.applyItemRuntime(itemRuntime, heroNode, runtime.experienceMultiplier, runtime.count);
+            runtime.dropItem.playPickupAnimation(heroNode, () => {}, () => {
+                runtime.dropItem.recycleSelf();
+                this.finishDropPickup(runtime);
+            });
             return;
         }
         if (runtime.dropItem.isSpecialHealDrop) {
             app.audioMgr.playHealthPackHealClip();
-            for (let i = 0; i < runtime.count; i++) {
-                app.combatData.battleItemSystem.applyItemById(runtime.itemId, heroNode, runtime.experienceMultiplier);
-            }
+            app.combatData.battleItemSystem.applyItemRuntime(itemRuntime, heroNode, runtime.experienceMultiplier, runtime.count);
             runtime.dropItem.playSpecialHealPickupAnimation(() => {
                 runtime.dropItem.recycleSelf();
                 this.finishDropPickup(runtime);
@@ -437,11 +645,8 @@ export class DropRegistrySystem extends BaseWindow {
             return;
         }
         app.combatData.unitRegistrySystem.getUnitWorldPositionByNode(heroNode, this._heroWorldPosition);
-        runtime.dropItem.playPickupAnimation(heroNode, () => {
-            for (let i = 0; i < runtime.count; i++) {
-                app.combatData.battleItemSystem.applyItemById(runtime.itemId, heroNode, runtime.experienceMultiplier);
-            }
-        }, () => {
+        app.combatData.battleItemSystem.applyItemRuntime(itemRuntime, heroNode, runtime.experienceMultiplier, runtime.count);
+        runtime.dropItem.playPickupAnimation(heroNode, () => {}, () => {
             runtime.dropItem.recycleSelf();
             this.finishDropPickup(runtime);
         });
@@ -461,8 +666,7 @@ export class DropRegistrySystem extends BaseWindow {
 
     /** 检查全场掉落物是否已经全部拾取完成 */
     private tryFinishPickupAllDrops() {
-        if (!this._isPickingAllDrops || this._dropMap.size > 0 || this._activePickupCount > 0
-            || this.hasPendingBossBoxes) {
+        if (!this._isPickingAllDrops || this.hasPendingBossPickup) {
             return;
         }
         this._isPickingAllDrops = false;

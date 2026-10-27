@@ -28,6 +28,10 @@ export interface EquipmentRow {
     effectValue: number[];
     /** 同品质套装关联键，独立武器为空字符串 */
     setKey: string;
+    /** 特殊系统赠品不进入随机装备池。 */
+    systemOnly?: boolean;
+    /** 专属成长的初始倍率与每级增量，空数组表示使用普通品质成长。 */
+    growthRates?: number[];
     /** 武器提供的初始词条编号，其他部位不填写 */
     weaponOptionId?: number;
     /** 关联武器的额外效果键，与参数按索引对应 */
@@ -146,6 +150,10 @@ export class EquipmentData {
             if (!ATTRIBUTE_KEYS.includes(keys[i]) || !Number.isFinite(row.effectValue[i])) {
                 throw new Error(`[EquipmentData] 装备属性非法: itemId=${itemId}, index=${i}`);
             }
+        }
+        if (row.growthRates !== undefined && (row.growthRates.length !== 0 &&
+            (row.growthRates.length !== 2 || row.growthRates.some(value => !Number.isFinite(value) || value <= 0)))) {
+            throw new Error(`[EquipmentData] 专属成长参数非法: itemId=${itemId}`);
         }
         return row;
     }
@@ -467,7 +475,11 @@ export class EquipmentData {
         const growth = this._getGrowth(row.grade);
         /** 属性键列表 */
         const keys = typeof row.effectKey === 'string' ? [row.effectKey] : row.effectKey;
-        return keys.map((key, index) => ({ key, value: Math.floor(row.effectValue[index] * growth.attributeRate * (1 + (enhanceLevel - 1) * growth.enhanceRate)) }));
+        /** 特殊紫装使用独立初始倍率与线性增量，不修改普通紫装。 */
+        const multiplier = row.growthRates !== undefined && row.growthRates.length > 0
+            ? row.growthRates[0] + (enhanceLevel - 1) * row.growthRates[1]
+            : growth.attributeRate * (1 + (enhanceLevel - 1) * growth.enhanceRate);
+        return keys.map((key, index) => ({ key, value: Math.floor(row.effectValue[index] * multiplier) }));
     }
 
     /** 汇总角色已装备的普通属性 */
@@ -612,8 +624,18 @@ export class EquipmentData {
         }
         if (current !== null) {
             this._state = JSON.parse(JSON.stringify(current));
+            // 已领取的旧套装武器改为同为紫色、强化上限相同的普通符卷，保留实例编号和等级。
+            for (const slots of [this._state.warehouse, ...Object.values(this._state.heroes)]) {
+                for (const item of slots) if (item !== null && item.itemId === 40006) item.itemId = 30031;
+            }
             this._legacy = null;
-        } else this._legacy = JSON.parse(JSON.stringify(snapshot));
+        } else {
+            this._legacy = JSON.parse(JSON.stringify(snapshot));
+            // 旧编号存档同样迁移，不能等配置清理时直接删除玩家已得装备。
+            for (const slots of [this._legacy.warehouse, ...Object.values(this._legacy.heroes)]) {
+                for (let index = 0; index < slots.length; index++) if (slots[index] === 40006) slots[index] = 30031;
+            }
+        }
         this._needsConfigCleanup = true;
         return false;
     }
@@ -703,7 +725,11 @@ export class EquipmentData {
         /** 单件装备贡献属性 */
         const attributes = { attack: 0, armor: 0, maxHp: 0, moveSpeed: 0, critRate: 0, critDamage: 0 };
         for (const attribute of this.getInstanceAttributes(item, enhanceLevel)) attributes[attribute.key] += attribute.value;
-        return this._calculatePower(attributes);
+        /** 强化评价分与实际属性分分列，绝不接入伤害公式。 */
+        const result = this._calculatePower(attributes);
+        /** 强化评价补偿，不进入实际战斗属性。 */
+        const enhancementPower = (enhanceLevel - 1) * 10;
+        return { ...result, specialEffectPower: result.specialEffectPower + enhancementPower, totalPower: result.totalPower + enhancementPower };
     }
 
     /** 校验角色编号 */

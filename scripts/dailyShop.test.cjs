@@ -5,7 +5,11 @@ const assert = require('node:assert/strict');
 /** 真实源码与配置读取 */
 const { loadSource, readConfig, calculatePower } = require('./combatPowerTestHelpers.cjs');
 /** 正式商城数据规则 */
-const { DailyShopData } = loadSource('assets/script/model/dailyShopData.ts');
+const { DailyShopData: RuntimeDailyShopData } = loadSource('assets/script/model/dailyShopData.ts');
+/** 通用购买和去重测试使用已解锁进度；章节门槛由balanceV2测试覆盖。 */
+class DailyShopData extends RuntimeDailyShopData {
+    constructor(getTable, changed, gold, purchase) { super(getTable, changed, gold, purchase, () => 200); }
+}
 /** 用户快照新增的正式签到数据 */
 const { DailySignData } = loadSource('assets/script/model/dailySignData.ts');
 /** 正式装备入库规则 */
@@ -124,7 +128,7 @@ test('正式配置的装备本轮不重复，允许重复的消耗品仍可多�
         /** 本轮装备编号列表 */
         const equipmentIds = itemIds.filter(id => readConfig('equipmentData')[id] !== undefined);
         assert.equal(new Set(equipmentIds).size, equipmentIds.length);
-        assert.ok(itemIds.filter(id => id === 20005).length > 1);
+        assert.ok(itemIds.filter(id => readConfig('consumableData')[id] !== undefined).length > 1);
     } finally {
         Math.random = originalRandom;
     }
@@ -132,6 +136,14 @@ test('正式配置的装备本轮不重复，允许重复的消耗品仍可多�
 
 /** 创建使用正式配置的商城与发奖入口 */
 function createShop() {
+    /** UI购买行为固定首两格为装备/碎片，避免商品类别随机导致测试不稳定。 */
+    const slotTable = readConfig('dailyShopSlotData');
+    slotTable[1].poolId = 901;
+    slotTable[2].poolId = 902;
+    const goodsTable = { ...readConfig('shopGoodsPoolData'),
+        900001: { poolId: 901, itemId: 601, quantity: 1, weight: 1, enabled: 1, isRepeat: true },
+        900002: { poolId: 902, itemId: 20001, quantity: 1, weight: 1, enabled: 1, isRepeat: true } };
+    const getTable = name => name === 'dailyShopSlotData' ? slotTable : name === 'shopGoodsPoolData' ? goodsTable : readConfig(name);
     /** 本轮金币余额 */
     let gold = 1000000;
     /** 最近一次持久化快照 */
@@ -145,7 +157,7 @@ function createShop() {
     /** 装备仓库 */
     const equipment = new EquipmentData(() => equipmentTable, () => {}, grade => growthTable[grade], calculatePower);
     /** 使用实际权重池和槽位表的商城 */
-    const shop = new DailyShopData(readConfig, () => { saved = shop.snapshot(); }, () => gold, (itemId, count, price) => {
+    const shop = new DailyShopData(getTable, () => { saved = shop.snapshot(); }, () => gold, (itemId, count, price) => {
         gold -= price;
         if (equipmentTable[itemId] !== undefined) equipment.addItem(itemId, count);
         else fragments.set(itemId, (fragments.has(itemId) ? fragments.get(itemId) : 0) + count);
@@ -158,7 +170,8 @@ test('朱砂与复活币使用正式价格、扣费和消耗品入库入口，�
     const goods = readConfig('shopGoodsPoolData');
     /** 本次商城测试配置。 */
     const tables = { equipmentData: readConfig('equipmentData'), consumableData: readConfig('consumableData'),
-        shopGoodsPoolData: { 55: { ...goods[55], poolId: 200 }, 57: { ...goods[57], poolId: 201 } },
+        shopGoodsPoolData: { 55: { ...Object.values(goods).find(row => row.enabled === 1 && row.itemId === 20004), poolId: 200 },
+            57: { ...Object.values(goods).find(row => row.enabled === 1 && row.itemId === 20005), poolId: 201 } },
         dailyShopSlotData: { 1: { poolId: 200, enabled: 1, buyLimit: 1 }, 2: { poolId: 201, enabled: 1, buyLimit: 1 } } };
     /** 实际用户购买入口及其必需依赖。 */
     const app = { dataConfig: { getTable: name => tables[name] }, notification: { emit() {} }, taskSystem: { recordTaskProgressByAdd() {} } };
@@ -171,22 +184,22 @@ test('朱砂与复活币使用正式价格、扣费和消耗品入库入口，�
     /** 两个独立限购槽位。 */
     const shop = new DailyShopData(name => tables[name], () => {}, () => user._gold, (...args) => user.purchaseDailyShopGoods(...args));
     shop.ensureToday();
-    assert.deepEqual(shop.getOffers().map(offer => offer.price), [150, 600]);
+    assert.deepEqual(shop.getOffers().map(offer => offer.price), [30, 300]);
     assert.equal(shop.buy(1, shop.revision), 'success');
     assert.equal(shop.buy(2, shop.revision), 'success');
-    assert.equal(user._gold, 250);
-    assert.deepEqual([...inventory], [[20004, 5], [20005, 1]]);
+    assert.equal(user._gold, 670);
+    assert.deepEqual([...inventory], [[20004, 1], [20005, 1]]);
     tables.shopGoodsPoolData[55].itemId = 20003;
     assert.throws(() => new DailyShopData(name => tables[name], () => {}, () => 1000, () => {}).ensureToday(), /类型或价格非法/);
 });
 
-test('正式配置生成八个槽位，指定装备池与碎片池有效，关闭重开不重抽', () => {
+test('十二槽测试配置首两格固定装备和碎片，关闭重开不重抽', () => {
     /** 当前测试商城 */
     const state = createShop();
     assert.equal(state.shop.ensureToday(), true);
     /** 首次抽中的商品列表 */
     const offers = state.shop.getOffers();
-    assert.equal(offers.length, 8);
+    assert.equal(offers.length, 12);
     assert.ok(readConfig('equipmentData')[offers[0].itemId]);
     assert.equal(readConfig('consumableData')[offers[1].itemId].itemType, 'fragment');
     assert.equal(state.shop.ensureToday(), false);
@@ -297,16 +310,16 @@ test('权重边界抽取、禁用槽位、外部存档损坏与缺失商品池�
         /** 固定抽取首个候选的商城 */
         const first = new DailyShopData(name => tables[name], () => {}, () => 0, () => {});
         first.ensureToday();
-        assert.equal(first.getOffers().length, 7);
+        assert.equal(first.getOffers().length, 11);
         assert.equal(first.getOffers()[0].itemId, 601);
         assert.equal(first.getOffers()[1].quantity, 1);
         Math.random = () => 0.999999;
         /** 固定抽取最后候选的商城 */
         const last = new DailyShopData(name => tables[name], () => {}, () => 0, () => {});
         last.ensureToday();
-        assert.equal(last.getOffers()[0].itemId, 624);
-        assert.equal(last.getOffers()[1].quantity, 10);
-        assert.throws(() => last.restore({ day: 1, refreshCount: 6, slots: [] }), /存档非法/);
+        assert.equal(last.getOffers()[0].itemId, 20012);
+        assert.equal(last.getOffers()[1].quantity, 1);
+        assert.throws(() => last.restore({ day: 1, refreshCount: -1, slots: [] }), /存档非法/);
         /** 重复槽位的损坏存档 */
         const corrupt = last.snapshot();
         corrupt.slots.push({ ...corrupt.slots[0] });
@@ -378,7 +391,7 @@ test('真实用户模型扣费与装备、碎片、限购状态一起保存，�
     assert.equal(saved.progress.dailyShop.slots[0].boughtCount, 1);
     assert.equal(user.dailyShop.buy(2, user.dailyShop.revision), 'success');
     assert.equal(saved.progress.gold, before - offers[0].price - offers[1].price);
-    assert.equal(saved.progress.heroList[0].fragmentCount, offers[1].quantity);
+    assert.equal(saved.progress.equipment.warehouse.length, 2);
     assert.equal(saved.progress.dailyShop.slots[1].boughtCount, 1);
     user.dailyShop.restore(undefined);
     user.applyProgressCacheData(saved.progress);
@@ -614,6 +627,9 @@ test('限购多次的商品未买完时，关闭奖励弹窗不播放售罄反�
     /** 配置测试副本 */
     const tables = Object.fromEntries(['dailyShopSlotData', 'shopGoodsPoolData', 'equipmentData', 'consumableData'].map(name => [name, readConfig(name)]));
     tables.dailyShopSlotData[1].buyLimit = 2;
+    /** 固定装备商品，测试限购耗尽后的售罄表现而非道具广告恢复。 */
+    tables.dailyShopSlotData[1].poolId = 901;
+    tables.shopGoodsPoolData[900001] = { poolId: 901, itemId: 601, quantity: 1, weight: 1, enabled: 1, isRepeat: true };
     /** 支持两次购买的商城 */
     const shop = new DailyShopData(name => tables[name], () => {}, () => 1000000, () => {});
     /** 使用真实购买与展示方法 */

@@ -341,7 +341,9 @@ export class EquipmentSetController {
         /** 金币物品配置 */
         const item = app.itemRuntimeData.getItemRuntime(501);
         /** 金币掉落初始化参数 */
-        const data: DropItemInitData = { itemId: 501, count, spawnWorldPosition: position, targetWorldPosition: position,
+        const data: DropItemInitData = { itemId: 501, count, source: 'monster',
+            logicalRewardId: app.combatData.dropRegistrySystem.trackLogicalReward({ itemId: 501, count, source: 'monster', experienceMultiplier: 1 }, position),
+            spawnWorldPosition: position, targetWorldPosition: position,
             spawnDelaySec: 0, experienceMultiplier: 1, autoRecycleDelaySec: 10, isBossDrop: false };
         app.objectPoolManager.spawnAndInit(getDropItemPoolKey(item), data, app.combatData.worldRoot.entityRoot, position)
             .catch(error => console.error('[EquipmentSet] 套装金币掉落失败', error));

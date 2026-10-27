@@ -183,7 +183,11 @@ export class HeroDataSystem {
 
     /** 最终角色属性只评分一次，不叠加六件装备评分 */
     public getHeroPower(heroId: number) {
-        return app.combatPowerWeightData.calculate(this.getHeroPreviewAttributes(heroId).powerAttributes);
+        /** 强化与进阶评价分独立列入特殊补偿，不进入战斗模型。 */
+        const progressionPower = this._userModel.equipment.getSlotInstances(heroId)
+            .reduce((sum, item) => sum + (item === null ? 0 : (item.enhanceLevel - 1) * 10), 0)
+            + this.getHeroData(heroId).outGameLevel * 100;
+        return app.combatPowerWeightData.calculate(this.getHeroPreviewAttributes(heroId).powerAttributes, progressionPower);
     }
 
     /**获取当前使用英雄局外养成数据*/

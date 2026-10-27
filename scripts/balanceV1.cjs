@@ -318,4 +318,4 @@ if (require.main === module) {
     console.table(report.enhancement);
     console.log('配置校验通过；战斗数据为固定种子估算。');
 }
-module.exports = { validate, simulate };
+module.exports = { validate, simulate, player, output, builds, skillRate };

@@ -10,6 +10,10 @@ export interface TreasureBoxMapData {
 
 /** 宝箱奖励组原始配置 */
 export interface TreasureBoxRewardGroup {
+    /** 消耗品子池编号与权重，奖励类型3使用。 */
+    consumableIds?: number[];
+    /** 消耗品子池相对权重。 */
+    consumableWeights?: number[];
     /** 特殊奖励编号或掉落物品编号 */
     rewardIds: number[];
     /** 与奖励编号逐项对应的权重 */
@@ -90,10 +94,18 @@ export class TreasureBoxRewardData {
             }
             if (rewardId > 500) {
                 validateItem(rewardId);
-            } else if (rewardId !== 1 && rewardId !== 2) {
+            } else if (rewardId !== 1 && rewardId !== 2 && rewardId !== 3 && rewardId !== 4) {
                 throw new Error(`[TreasureBoxRewardData] 预留奖励尚未实现，权重必须为0: id=${rewardId}`);
             }
         }
+        if (this._group.rewardIds.some((id, index) => id === 3 && this._group.rewardWeights[index] > 0)) {
+            this.validateWeights(this._group.consumableWeights, 'consumableWeights');
+            if (this._group.consumableIds.length !== this._group.consumableWeights.length) {
+                throw new Error('[TreasureBoxRewardData] 消耗品子池编号和权重长度不一致');
+            }
+            for (const id of this._group.consumableIds) validateItem(id);
+        }
+        if (this._group.rewardIds.some((id, index) => id === 4 && this._group.rewardWeights[index] > 0)) validateItem(20007);
         this._startingRewardWeights = this._group.rewardIds.map((id, index) =>
             id === 501 || id === 1 ? this._group.rewardWeights[index] : 0);
         if (this._group.rewardIds.some((id, index) => id === 2 && this._group.rewardWeights[index] > 0)) {
@@ -102,8 +114,10 @@ export class TreasureBoxRewardData {
                 throw new Error('[TreasureBoxRewardData] 装备品质权重必须包含一到五品质');
             }
             for (const [id, row] of Object.entries(equipmentTable)) {
-                if (Number.isInteger(row.grade) && row.grade >= 1 && row.grade <= 5) {
+                if (Number.isInteger(row.grade) && row.grade >= 1 && row.grade <= 5 && row.systemOnly !== true) {
+                    // 同品质单件武器权重1、其他部位2，保持品质概率不变。
                     this._equipmentIdsByGrade[row.grade - 1].push(Number(id));
+                    if (row.itemType !== 'weapon') this._equipmentIdsByGrade[row.grade - 1].push(Number(id));
                 }
             }
             for (let index = 0; index < 5; index++) {
@@ -126,7 +140,7 @@ export class TreasureBoxRewardData {
 
     /** 返回需提前加载图标的装备编号 */
     public getEquipmentIds() {
-        return this._equipmentIdsByGrade.flat();
+        return Array.from(new Set(this._equipmentIdsByGrade.flat()));
     }
 
     /** 每个地块独立抽取，随机入口默认使用非种子随机 */
@@ -145,6 +159,12 @@ export class TreasureBoxRewardData {
         if (rewardId === 1) {
             return [{ kind: 'entry', count }];
         }
+        if (rewardId === 3) {
+            /** 先抽消费奖励类别，再选子池中的实际物品。 */
+            const itemId = this._group.consumableIds[rollTreasureWeight(this._group.consumableWeights, random)];
+            return [{ kind: 'item', itemId, count }];
+        }
+        if (rewardId === 4) return [{ kind: 'item', itemId: 20007, count }];
         if (rewardId === 2) {
             /** 每件装备独立抽取后的奖励列表 */
             const rewards: TreasureBoxReward[] = [];

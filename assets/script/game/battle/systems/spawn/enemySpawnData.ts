@@ -8,6 +8,10 @@ export const ENDLESS_SPAWN_WAVE_TABLE_NAME = 'endlessData';
 
 /** 地图配置 */
 interface MapRow {
+    /** 普通常规波的属性倍率；精英和Boss独立波次保持原倍率。 */
+    normalWaveMultiplier?: number;
+    /** 十阶段普通怪数量倍率，空数组或旧表缺失时沿用原波次预算。 */
+    phaseCountMultipliers?: number[];
     /** 独立的普通怪生态编号，缺失表示沿用旧表。 */
     monsterEcologyId?: number;
     /** 地图名称 */
@@ -185,6 +189,15 @@ export class EnemySpawnData {
             const waveKey = waveKeyList[i];
             const waveRow = spawnWaveTable[waveKey];
             const waveRuntime = this.buildWaveRuntime(waveKey, waveRow, globalMultiplier);
+            if (this._battleMode === BattleMode.NORMAL && mapRow.normalWaveMultiplier !== undefined) {
+                /** 精英/Boss与杂兵使用已分开的波次，不混改大型目标数值。 */
+                const units = app.dataConfig.getTable<Record<string, { unitType: string }>>('unitData');
+                if (!Number.isFinite(mapRow.normalWaveMultiplier) || mapRow.normalWaveMultiplier <= 0) throw new Error('[EnemySpawnData] 普通波次倍率非法');
+                if (waveRuntime.enemySpawnList.every(entry => units[entry.enemyId].unitType === 'enemy')) waveRuntime.baseMultiplier *= mapRow.normalWaveMultiplier;
+            }
+            if (this._battleMode === BattleMode.NORMAL && mapRow.phaseCountMultipliers !== undefined && mapRow.phaseCountMultipliers.length > 0) {
+                this.applyPhaseBudget(waveRuntime, mapRow.phaseCountMultipliers, spawnWaveTable);
+            }
             if (this._battleMode === BattleMode.NORMAL && mapRow.monsterEcologyId !== undefined) {
                 this.applyMonsterEcology(waveRuntime, mapRow.monsterEcologyId);
             }
@@ -207,6 +220,26 @@ export class EnemySpawnData {
         if (normalWaves.length === 0) throw new Error('[EnemySpawnData] 关卡缺少常规波次');
         stageRuntime.plannedDuration = Math.max(...normalWaves.map(wave => wave.startTime)) + BATTLE_CLEAR_EXTEND_SECOND;
         this._currentStageRuntime = stageRuntime;
+    }
+
+    /** 只在加载阶段按十阶段预算调整普通怪，不增加逐帧调度开销。 */
+    private applyPhaseBudget(wave: SpawnWaveRuntime, multipliers: number[], rows: Record<string, SpawnWaveRow>) {
+        if (multipliers.length !== 10 || multipliers.some(value => !Number.isFinite(value) || value <= 0)) {
+            throw new Error(`[EnemySpawnData] 十阶段数量倍率非法: mapId=${this._mapId}`);
+        }
+        /** 波次模板的实际预定总时长，不依赖玩家实时属性。 */
+        const duration = Math.max(...Object.values(rows).filter(row => row.bossWave !== true).map(row => row.startTime)) + BATTLE_CLEAR_EXTEND_SECOND;
+        /** 当前波次所属的十段节奏索引。 */
+        const phase = Math.min(9, Math.floor(wave.startTime / duration * 10));
+        /** 单位类型配置，用于仅调整普通怪预算。 */
+        const units = app.dataConfig.getTable<Record<string, { unitType: string }>>('unitData');
+        for (const entry of wave.enemySpawnList) {
+            if (units[entry.enemyId].unitType === 'enemy') {
+                entry.count = Math.max(1, Math.round(entry.count * multipliers[phase]));
+                entry.spawnInterval = wave.duration > 0 ? wave.duration / entry.count : 0;
+            }
+        }
+        wave.totalCount = wave.enemySpawnList.reduce((sum, entry) => sum + entry.count, 0);
     }
 
     /** 构建单波运行时数据 */

@@ -105,7 +105,7 @@ test('启动云存档覆盖本地装备后，再按最终存档发放默认武�
     const app = { initBeforeAgree() {}, init() {}, timeMgr: { tick() {} },
         uiMgr: { async waitLoadingGameWindowReady() {}, setLoadingGameWindowDescription() {}, completeLoadingGameWindow() {} },
         dataConfig: { async init() {} }, directPlayMgr: { isActive: false, prepareMapConfig() {} },
-        userModel: { normalizeShopUpgradeLevelsByConfig() {} }, async initRuntimeData() {},
+        userModel: { normalizeShopUpgradeLevelsByConfig() {}, migrateBalanceV2Rewards() {}, highestClearedMapId: 0 }, async initRuntimeData() {},
         iaaMgr: { async synchronizeCloudSaveOnStartup() { equipment.restore({ warehouse: [], heroes: {} }); } },
         taskSystem: { refreshAfterCloudSaveLoaded() {} },
         heroDataSystem: { initializeDefaultWeapons() { equipment.ensureStarterWeapon(1, 30001); } } };
@@ -137,7 +137,7 @@ test('十把武器准确绑定开局词条，灰色无增伤，绿色只作用�
             for (const entry of app.weaponEntryRuntimeData.weaponEntryRuntimeList) {
                 const bound = entry.entryId === row.weaponOptionId || entry.sourceWeaponEntryId === row.weaponOptionId;
                 assert.equal(weapon.skillDamageBonuses.has(entry.skillId), bound);
-                if (bound) assert.equal(weapon.skillDamageBonuses.get(entry.skillId), row.grade === 2 ? 20 : 0);
+                if (bound) assert.equal(weapon.skillDamageBonuses.get(entry.skillId), row.weaponEffectValues.reduce((sum, value) => sum + value, 0));
             }
             equipment.unequip(1, item.uid);
             assert.equal(weapon.initialWeaponLoadout.entryId, row.weaponOptionId);

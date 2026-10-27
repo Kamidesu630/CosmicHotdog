@@ -53,7 +53,7 @@
     "itemType": "reviveCoin",
     "useCount": 1,
     "currencyType": "gold",
-    "price": 600
+    "price": 300
   },
   "20006": {
     "key": "treasureMap",
@@ -63,7 +63,7 @@
     "itemType": "treasureMap",
     "useCount": 1,
     "currencyType": "gold",
-    "price": 0,
+    "price": 120,
     "initialDelay": 3,
     "cooldown": 10,
     "nearDistance": 1000,
@@ -74,5 +74,64 @@
     "maxErrorDeg": 20,
     "errorScalePower": 3,
     "priority": 0
+  },
+  "20007": {
+    "key": "randomFragment",
+    "name": "随机角色碎片",
+    "desc": "从实际角色碎片池随机获得1枚角色碎片。",
+    "itemPath": "item/icon_fragment_3",
+    "itemType": "randomFragment",
+    "currencyType": "gold",
+    "price": 250
+  },
+  "20008": {
+    "key": "luckyCat",
+    "name": "招财猫",
+    "desc": "下一场新开对局获胜后基础通关勾玉翻倍。重复使用仍消耗1件，同种效果不叠加、不顺延。",
+    "itemPath": "item/icon_item_revive",
+    "itemType": "battleBuff",
+    "useCount": 1,
+    "currencyType": "gold",
+    "price": 150
+  },
+  "20009": {
+    "key": "bossDamage",
+    "name": "糯米",
+    "desc": "下一场新开对局对Boss伤害增加20%。重复使用仍消耗1件，同种效果不叠加、不顺延。",
+    "itemPath": "item/icon_item_revive",
+    "itemType": "battleBuff",
+    "useCount": 1,
+    "currencyType": "gold",
+    "price": 100
+  },
+  "20010": {
+    "key": "monsterDamage",
+    "name": "水银",
+    "desc": "下一场新开对局对普通敌人伤害增加10%。重复使用仍消耗1件，同种效果不叠加、不顺延。",
+    "itemPath": "item/icon_item_revive",
+    "itemType": "battleBuff",
+    "useCount": 1,
+    "currencyType": "gold",
+    "price": 100
+  },
+  "20011": {
+    "key": "damageReduction",
+    "name": "金刚符箓",
+    "desc": "下一场新开对局有效受伤减少20%，保留最低1点伤害及护盾免疫规则。重复使用仍消耗1件，同种效果不叠加、不顺延。",
+    "itemPath": "item/icon_item_revive",
+    "itemType": "battleBuff",
+    "useCount": 1,
+    "currencyType": "gold",
+    "price": 150
+  },
+  "20012": {
+    "key": "teleport",
+    "name": "传送符箓",
+    "desc": "局内使用后蓄力3秒撤离并携带已拾取战利品；没有通关勾玉、不解锁下一关，蓄力中死亡会失败。",
+    "itemPath": "item/icon_item_weapon_talisman_1",
+    "itemType": "teleport",
+    "useCount": 1,
+    "currencyType": "gold",
+    "price": 150
   }
 }

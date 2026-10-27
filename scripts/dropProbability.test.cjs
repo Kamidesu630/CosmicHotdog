@@ -19,15 +19,15 @@ function roll(weights, samples, counts = weights.map(() => 1)) {
         } },
     });
     /** 掉落算法输出 */
-    const result = new Stats().buildDropResultList(1);
+    const stats = Object.assign(new Stats(), { isBossUnit: () => false, unitController: { unitType: 'enemy' } });
+    const result = stats.buildDropResultList(1);
     assert.equal(randomValues.length, 0);
     return result;
 }
 
 test('金币100必掉，经验50独立判定，命中后按count生成', () => {
     assert.deepEqual(roll([100, 50], [0.49], [2, 3]), [
-        { itemId: 501, count: 1 }, { itemId: 501, count: 1 },
-        { itemId: 502, count: 1 }, { itemId: 502, count: 1 }, { itemId: 502, count: 1 },
+        { itemId: 501, count: 2 }, { itemId: 502, count: 3 },
     ]);
     assert.deepEqual(roll([100, 50], [0.5]), [{ itemId: 501, count: 1 }]);
 });
@@ -64,7 +64,7 @@ test('配置允许零到一百概率，拒绝越界及非整数，不修改现�
     }
 });
 
-test('当前完整掉落配置通过正式加载器，普通怪血包概率为整数百分之二', () => {
+test('当前完整掉落配置通过正式加载器，v2普通怪只产经验', () => {
     /** 正式掉落配置解析类 */
     const Items = extractClass('assets/script/cfg/itemRuntimeData.ts', [
         'buildDropPoolRuntimeMap', 'readRequiredNumberListField', 'parseRequiredNumber',
@@ -76,5 +76,5 @@ test('当前完整掉落配置通过正式加载器，普通怪血包概率为�
     /** 使用正式方法构建的全部掉落池 */
     const pools = new Items().buildDropPoolRuntimeMap(readConfig('dropPoolItemData'), itemMap);
     assert.equal(pools.size, Object.keys(readConfig('dropPoolItemData')).length);
-    assert.equal(pools.get(101).entryList.find(entry => entry.itemId === 503).weight, 2);
+    assert.deepEqual(pools.get(101).entryList.map(entry => entry.itemId), [502]);
 });

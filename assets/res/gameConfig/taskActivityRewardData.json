@@ -4,14 +4,10 @@
     "tier": 1,
     "requiredPoint": 20,
     "rewardIds": [
-      501,
-      20001,
-      20004
+      501
     ],
     "rewardCounts": [
-      100,
-      1,
-      2
+      100
     ]
   },
   "2": {
@@ -19,14 +15,10 @@
     "tier": 2,
     "requiredPoint": 40,
     "rewardIds": [
-      501,
-      20001,
-      20004
+      20005
     ],
     "rewardCounts": [
-      200,
-      1,
-      4
+      1
     ]
   },
   "3": {
@@ -35,13 +27,11 @@
     "requiredPoint": 60,
     "rewardIds": [
       501,
-      20001,
       20004
     ],
     "rewardCounts": [
-      300,
-      1,
-      6
+      200,
+      1
     ]
   },
   "4": {
@@ -50,13 +40,11 @@
     "requiredPoint": 80,
     "rewardIds": [
       501,
-      20001,
-      20004
+      20005
     ],
     "rewardCounts": [
-      400,
-      1,
-      8
+      300,
+      1
     ]
   },
   "5": {
@@ -64,15 +52,9 @@
     "tier": 5,
     "requiredPoint": 100,
     "rewardIds": [
-      501,
-      20001,
-      20004,
-      20005
+      20007
     ],
     "rewardCounts": [
-      500,
-      1,
-      10,
       1
     ]
   },
@@ -81,14 +63,10 @@
     "tier": 1,
     "requiredPoint": 20,
     "rewardIds": [
-      501,
-      20001,
-      20004
+      501
     ],
     "rewardCounts": [
-      300,
-      2,
-      5
+      300
     ]
   },
   "7": {
@@ -97,13 +75,11 @@
     "requiredPoint": 40,
     "rewardIds": [
       501,
-      20001,
-      20004
+      20005
     ],
     "rewardCounts": [
       600,
-      2,
-      10
+      1
     ]
   },
   "8": {
@@ -112,13 +88,11 @@
     "requiredPoint": 60,
     "rewardIds": [
       501,
-      20001,
-      20004
+      20007
     ],
     "rewardCounts": [
       900,
-      2,
-      15
+      1
     ]
   },
   "9": {
@@ -126,14 +100,12 @@
     "tier": 4,
     "requiredPoint": 80,
     "rewardIds": [
-      501,
-      20001,
-      20004
+      20004,
+      20007
     ],
     "rewardCounts": [
-      1200,
-      2,
-      20
+      1,
+      1
     ]
   },
   "10": {
@@ -142,15 +114,11 @@
     "requiredPoint": 100,
     "rewardIds": [
       501,
-      20001,
-      20004,
-      20005
+      20007
     ],
     "rewardCounts": [
-      1500,
-      2,
-      25,
-      1
+      1200,
+      3
     ]
   }
 }

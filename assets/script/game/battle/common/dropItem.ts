@@ -22,6 +22,10 @@ export function getDropItemPoolKey(itemRuntime: ItemRuntime) {
 
 /** 掉落物初始化参数 */
 export interface DropItemInitData {
+    /** 生成请求进入对象池队列前已登记的逻辑奖励编号。 */
+    logicalRewardId?: number;
+    /** 掉落来源；旧入口未填写时视为地图资源，避免误吸。 */
+    source?: 'monster' | 'map' | 'chest';
     /** 装备奖励外观，传入时使用装备拾取流程 */
     equipmentReward?: { itemId: number; spriteFrame: SpriteFrame };
     /** 是否显示奖励金色光柱 */
@@ -46,8 +50,56 @@ export interface DropItemInitData {
     isBossDrop: boolean;
 }
 
+/** 逻辑奖励载荷，用于对象池满载时聚合，不能依赖视觉节点存活。 */
+export interface DropRewardPayload {
+    /** 物品编号。 */
+    itemId: number;
+    /** 尚未发放数量。 */
+    count: number;
+    /** 已锁定经验倍率。 */
+    experienceMultiplier: number;
+    /** 真实奖励来源。 */
+    source: 'monster' | 'map' | 'chest';
+}
+
 @ccclass('DropItem')
 export class DropItem extends BaseWindow {
+    /** 未登记逻辑账本的地图旧入口使用0。 */
+    public logicalRewardId = 0;
+    /** 拾取效果已记账后，只剩表现完成回调，满池可安全结束。 */
+    private _pickupComplete: (() => void) | null = null;
+
+    /** 奖励载荷与表现节点隔离，旧节点回收不会丢数量。 */
+    public get rewardPayload(): DropRewardPayload {
+        return { itemId: this._itemId, count: this._count, experienceMultiplier: this._experienceMultiplier, source: this.source };
+    }
+
+    /** 聚合进同一个节点后同步逻辑数量，下一次回收仍能完整转移。 */
+    public addRewardCount(count: number) {
+        this._count += count;
+        if (!Number.isSafeInteger(this._count)) throw new Error('[DropItem] 聚合奖励数量超出安全范围');
+    }
+
+    /** 磁吸时结束出生动画，立即进入已存在的注册和拾取流程。 */
+    public finishPendingSpawn() {
+        if (this._dropId === 0) {
+            Tween.stopAllByTarget(this.node);
+            this.registerDropAtTargetPosition();
+        }
+    }
+
+    /** 满池时完成已开始的拾取，不重复发奖，不遗留完成计数。 */
+    public finishActivePickup() {
+        if (this._pickupComplete === null) return false;
+        Tween.stopAllByTarget(this.node);
+        /** 清空后再回调，避免回收重入。 */
+        const complete = this._pickupComplete;
+        this._pickupComplete = null;
+        complete();
+        return true;
+    }
+    /** 当前生命周期的来源，复用节点时重新写入。 */
+    public source: 'monster' | 'map' | 'chest' = 'map';
     /** 掉落唯一编号 */
     private _dropId: number = 0;
 
@@ -162,6 +214,11 @@ export class DropItem extends BaseWindow {
         this.registerPauseListener();
         this.resetRuntimeState();
         this.initDropData(data);
+        if (this.logicalRewardId > 0 && !app.combatData.dropRegistrySystem.hasLogicalReward(this.logicalRewardId)) {
+            this.recycleSelf();
+            return;
+        }
+        app.combatData.dropRegistrySystem.trackPendingDrop(this);
         this.refreshBossDropGoldLine();
         this.playSpawnAnimation(data.spawnDelaySec);
     }
@@ -219,10 +276,18 @@ export class DropItem extends BaseWindow {
         this.setVisualCulled(false);
         Tween.stopAllByTarget(this.node);
         this.node.getPosition(this._pickupStartLocalPosition);
-        this.playPickupFlightAnimation(this._pickupStartLocalPosition, heroNode, () => {
+        /** 逻辑与表现完成只执行一次。 */
+        let completed = false;
+        /** 当前拾取生命周期的唯一完成回调。 */
+        const complete = () => {
+            if (completed) return;
+            completed = true;
+            this._pickupComplete = null;
             pickupCallback();
             finishCallback();
-        });
+        };
+        this._pickupComplete = complete;
+        this.playPickupFlightAnimation(this._pickupStartLocalPosition, heroNode, complete);
     }
 
     /** 播放特殊生命回复掉落物的拾取动画 */
@@ -232,11 +297,15 @@ export class DropItem extends BaseWindow {
         }
         this.setVisualCulled(false);
         Tween.stopAllByTarget(this.node);
-        this._healDropAnimation.playPickupAnimation(finishCallback);
+        /** 特殊动画可能在回池后通知完成，局部标记防止旧回调再次结算。 */
+        let completed = false;
+        this._pickupComplete = () => { if (completed) return; completed = true; this._pickupComplete = null; finishCallback(); };
+        this._healDropAnimation.playPickupAnimation(this._pickupComplete);
     }
 
     /** 回收到对象池 */
     public recycleSelf() {
+        app.combatData.dropRegistrySystem.untrackPendingDrop(this);
         this.recycleBossDropGoldLine();
         app.combatData.dropRegistrySystem.unregisterDropByNode(this.node);
         app.objectPoolManager.recycle(this._poolKey, this.node);
@@ -244,6 +313,8 @@ export class DropItem extends BaseWindow {
 
     /** 初始化掉落运行时数据 */
     private initDropData(initData: DropItemInitData) {
+        this.logicalRewardId = initData.logicalRewardId === undefined ? 0 : initData.logicalRewardId;
+        this.source = initData.source === undefined ? (initData.isBossDrop ? 'monster' : 'map') : initData.source;
         this._itemId = initData.itemId | 0;
         this._count = initData.count | 0;
         if (!Number.isFinite(initData.experienceMultiplier) || initData.experienceMultiplier <= 0) {
@@ -415,6 +486,7 @@ export class DropItem extends BaseWindow {
 
     /** 重置运行时状态 */
     private resetRuntimeState() {
+        this._pickupComplete = null;
         Tween.stopAllByTarget(this.node);
         this.recycleBossDropGoldLine();
         this._dropId = 0;

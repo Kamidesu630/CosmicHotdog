@@ -16,6 +16,8 @@ const { ccclass } = _decorator;
 
 /** 效果执行来源上下文 */
 export interface EffectApplyContext {
+    /** 聚合物品数量，未提供时沿用单件效果。 */
+    itemCount?: number;
     sourceType: string;
     sourceId: number;
     casterNode: Node;
@@ -586,7 +588,7 @@ export class BattleEffectSystem extends BaseWindow {
 
         switch (effectRuntime.effectKey) {
             case 'addGold':
-                this.battleEffect.applyAddGold(effectRuntime, targetNode);
+                this.battleEffect.applyAddGold(effectRuntime, targetNode, context);
                 return;
             case 'addExp':
                 this.battleEffect.applyAddExp(effectRuntime, targetNode, context);

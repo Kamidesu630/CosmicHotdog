@@ -152,8 +152,6 @@ export class EnemySpawnSystems extends BaseWindow {
 
     /** Boss 死亡后尚未完成拾取的掉落节点数量 */
     private _remainingBossDropCount: number = 0;
-    /** 本次 Boss 死亡包含宝箱，等待结算收取以包含开箱后的奖励 */
-    private _waitForBossBoxes = false;
 
     /** Boss 死亡后的全场掉落拾取流程是否生效 */
     private _isBossDeathSettlementActive: boolean = false;
@@ -287,15 +285,16 @@ export class EnemySpawnSystems extends BaseWindow {
         this._bossDeathSettlementVersion += 1;
         this._bossDeathSettlementRemainingTime = BOSS_DEATH_SETTLEMENT_DELAY;
         this._remainingBossDropCount = deathDropCount;
-        this._waitForBossBoxes = app.combatData.dropRegistrySystem.hasPendingBossBoxes;
         this._isBossDeathSettlementActive = true;
         this._isBossDeathSettlementReady = false;
         this._hasTriggeredBossDeathPickup = false;
-        if (this._remainingBossDropCount <= 0 && !app.combatData.dropRegistrySystem.hasPendingBossBoxes) {
-            /** 当前 Boss 死亡拾取流程轮次 */
+        if (this._remainingBossDropCount <= 0 && !app.combatData.dropRegistrySystem.hasPendingBossPickup) {
+            /** 当前死亡流程版本，旧的跨帧回调不能结束下一轮。 */
             const settlementVersion = this._bossDeathSettlementVersion;
             this.scheduleOnce(() => {
-                this.finishBossDeathSettlementWait(settlementVersion);
+                if (this._remainingBossDropCount <= 0 && !app.combatData.dropRegistrySystem.hasPendingBossPickup) {
+                    this.finishBossDeathSettlementWait(settlementVersion);
+                }
             }, 0);
         }
     }
@@ -306,9 +305,7 @@ export class EnemySpawnSystems extends BaseWindow {
             return;
         }
         this._remainingBossDropCount -= 1;
-        if (this._remainingBossDropCount <= 0 && !this._hasTriggeredBossDeathPickup
-            && !this._waitForBossBoxes
-            && !app.combatData.dropRegistrySystem.hasPendingBossBoxes) {
+        if (this._remainingBossDropCount <= 0 && !app.combatData.dropRegistrySystem.hasPendingBossPickup) {
             this.finishBossDeathSettlementWait(this._bossDeathSettlementVersion);
         }
     }
@@ -376,7 +373,6 @@ export class EnemySpawnSystems extends BaseWindow {
                 this._bossDeathSettlementRemainingTime = bosses.settlement.remainingSeconds;
                 this._isBossDeathSettlementReady = bosses.settlement.ready;
                 this._isBossDeathSettlementActive = !bosses.settlement.ready;
-                this._waitForBossBoxes = app.combatData.dropRegistrySystem.hasPendingBossBoxes;
                 app.combatData.commonBattleHUD.recordMainQuestBossKilled();
             }
             /** 已恢复过待生成 Boss 的来源波次 */
@@ -860,15 +856,22 @@ export class EnemySpawnSystems extends BaseWindow {
         if (!this._isBossDeathSettlementActive) {
             return;
         }
+        // 宝箱手拾完成或续局恢复后同样允许提前结束；未生成的奖励由账本检查。
+        if (this._remainingBossDropCount <= 0 && !app.combatData.dropRegistrySystem.hasPendingBossPickup) {
+            this.finishBossDeathSettlementWait(this._bossDeathSettlementVersion);
+            return;
+        }
         this._bossDeathSettlementRemainingTime = Math.max(0, this._bossDeathSettlementRemainingTime - deltaTime);
         if (!this._hasTriggeredBossDeathPickup
             && this._bossDeathSettlementRemainingTime <= BOSS_DEATH_PICKUP_TRIGGER_REMAINING_TIME) {
             this._hasTriggeredBossDeathPickup = true;
-            /** 当前 Boss 死亡拾取流程轮次 */
+            /** 磁吸完成回调只能结束本轮死亡流程。 */
             const settlementVersion = this._bossDeathSettlementVersion;
-            app.combatData.dropRegistrySystem.pickupAllDropsByHero(() => {
-                this.finishBossDeathSettlementWait(settlementVersion);
-            });
+            app.combatData.dropRegistrySystem.pickupAllDropsByHero(() => this.finishBossDeathSettlementWait(settlementVersion));
+        }
+        if (this._isBossDeathSettlementActive && this._bossDeathSettlementRemainingTime === 0) {
+            app.combatData.dropRegistrySystem.finishBossMagnet();
+            this.finishBossDeathSettlementWait(this._bossDeathSettlementVersion);
         }
     }
 
@@ -905,7 +908,6 @@ export class EnemySpawnSystems extends BaseWindow {
 
     /** 重置 Boss 死亡后的掉落拾取状态 */
     private resetBossDeathSettlementState() {
-        this._waitForBossBoxes = false;
         this._bossDeathSettlementRemainingTime = 0;
         this._remainingBossDropCount = 0;
         this._isBossDeathSettlementActive = false;

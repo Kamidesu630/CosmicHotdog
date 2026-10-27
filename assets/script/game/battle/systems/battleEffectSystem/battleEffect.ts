@@ -11,6 +11,8 @@ const { ccclass } = _decorator;
 
 /** 效果执行来源上下文 */
 export interface EffectApplyContext {
+    /** 同类奖励的聚合件数，未提供时保持单件调用。 */
+    itemCount?: number;
     sourceType: string;
     sourceId: number;
     casterNode: Node;
@@ -49,9 +51,10 @@ export class BattleEffect {
 
     //==================================全局通用类效果=================================================
     /** 执行加金币效果 */
-    public applyAddGold(effectRuntime: EffectRuntime, targetNode: Node) {
+    public applyAddGold(effectRuntime: EffectRuntime, targetNode: Node, context?: EffectApplyContext) {
         const heroStats = this.getHeroStats(targetNode);
-        const finalGold = heroStats.calculateGoldGain(effectRuntime.value);
+        /** 先按单件计算收益，再合计本批勾玉。 */
+        const finalGold = heroStats.calculateGoldGain(effectRuntime.value) * (context === undefined || context.itemCount === undefined ? 1 : context.itemCount);
         app.combatData.addBattleGoldGain(finalGold);
         app.notification.emit(AppEventType.GAME_UPDATE_GOLD);
     }
@@ -62,7 +65,7 @@ export class BattleEffect {
         const experienceMultiplier = context.itemExperienceMultiplier === undefined
             ? 1
             : context.itemExperienceMultiplier;
-        heroStats.updateExperience(effectRuntime.value * experienceMultiplier);
+        heroStats.updateExperience(effectRuntime.value * experienceMultiplier, context.itemCount === undefined ? 1 : context.itemCount);
     }
 
     /** 暂存体力，胜利后发放到局外 */

@@ -224,7 +224,7 @@ export class ItemRuntimeData {
         /** 角色碎片迁入消耗品表，仍参与现有碎片掉落与发奖流程 */
         const consumableTable = this._dataConfig.getTable<Record<string, ItemRow>>('consumableData');
         for (const key of Object.keys(consumableTable)) {
-            if (consumableTable[key].itemType === 'fragment') itemTable[key] = consumableTable[key];
+            if (consumableTable[key].itemType !== 'test') itemTable[key] = consumableTable[key];
         }
         /** 按掉落池编号索引的掉落池原始配置表 */
         const dropPoolItemTable = this._dataConfig.getTable<Record<string, DropPoolItemRow>>('dropPoolItemData');
@@ -256,7 +256,7 @@ export class ItemRuntimeData {
             /** 宝箱由宝箱系统负责外观与奖励，不使用普通拾取效果 */
             const isBox = itemRow.itemType === 'box';
             /** 碎片直接入角色存档，不执行战斗属性效果 */
-            const hasNoPickupEffects = isBox || itemRow.itemType === 'fragment';
+            const hasNoPickupEffects = isBox || ['fragment', 'randomFragment', 'enhanceMat', 'reviveCoin', 'treasureMap', 'battleBuff', 'teleport'].includes(itemRow.itemType);
             /** 特殊掉落预制体配置 */
             const specialDropConfig = this.readSpecialDropConfig(itemRow, itemRowKey);
             /** 效果编号列表 */
