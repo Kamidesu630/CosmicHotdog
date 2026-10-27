@@ -56,6 +56,8 @@ export interface TaskCycleProgressData {
 
 /** 每日及每周任务周期存档 */
 export interface TaskCycleData {
+    /** 本周已记录登录的自然日编号，与TimeMgr每日周期一致 */
+    weeklyLoginDayList: number[];
     /** 每日周期 */
     daily: TaskCycleProgressData;
     /** 每周周期 */
@@ -888,6 +890,7 @@ export class UserModel{
 
     /** 当前周期状态，与任务进度一起保存 */
     public taskCycleData: TaskCycleData = {
+        weeklyLoginDayList: [],
         daily: { period: 0, point: 0, claimedTierList: [] },
         weekly: { period: 0, point: 0, claimedTierList: [] },
     };
@@ -1454,6 +1457,7 @@ export class UserModel{
                 unlockedExtraShopUpgradeEntryKeyList: this._unlockedExtraShopUpgradeEntryKeyList.slice(),
                 taskProgressMap: this.cloneTaskProgressMap(this._taskProgressMap),
                 taskCycleData: {
+                    weeklyLoginDayList: this.taskCycleData.weeklyLoginDayList.slice(),
                     daily: { ...this.taskCycleData.daily, claimedTierList: this.taskCycleData.daily.claimedTierList.slice() },
                     weekly: { ...this.taskCycleData.weekly, claimedTierList: this.taskCycleData.weekly.claimedTierList.slice() },
                 },
@@ -1793,6 +1797,7 @@ export class UserModel{
     private cloneTaskCycleData(data: TaskCycleData | undefined): TaskCycleData {
         if (data === undefined) {
             return {
+                weeklyLoginDayList: [],
                 daily: { period: 0, point: 0, claimedTierList: [] },
                 weekly: { period: 0, point: 0, claimedTierList: [] },
             };
@@ -1810,6 +1815,13 @@ export class UserModel{
             }
             result[type] = { period: cycle.period, point: cycle.point, claimedTierList: cycle.claimedTierList.slice() };
         }
+        /** 旧存档缺少周登录日期时从本次登录开始记录 */
+        const loginDays = data.weeklyLoginDayList === undefined ? [] : data.weeklyLoginDayList;
+        if (!Array.isArray(loginDays) || loginDays.length > 7 || new Set(loginDays).size !== loginDays.length
+            || loginDays.some(day => !Number.isSafeInteger(day) || day < 0 || Math.floor((day - 4) / 7) !== result.weekly.period)) {
+            throw new Error('[UserModel] 每周登录日期存档非法');
+        }
+        result.weeklyLoginDayList = loginDays.slice();
         return result;
     }
 

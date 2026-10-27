@@ -67,7 +67,7 @@ async function taskWorld(context, time = '2026-10-19T23:59:59') {
         /** 测试账号的实际通关记录，独立于击杀和解锁进度。 */
         clearedMaps: new Set(),
         hasClearedMap(mapId) { return this.clearedMaps.has(mapId); },
-        taskCycleData: { daily: { period: 0, point: 0, claimedTierList: [] }, weekly: { period: 0, point: 0, claimedTierList: [] } },
+        taskCycleData: { weeklyLoginDayList: [], daily: { period: 0, point: 0, claimedTierList: [] }, weekly: { period: 0, point: 0, claimedTierList: [] } },
         saves: 0, slots: 0,
         equipment: { getRow: id => readConfig('equipmentData')[id], addItem: (itemId, count) => grants.push({ itemId, count }) },
         addGold: count => grants.push({ itemId: 501, count }),
@@ -80,7 +80,7 @@ async function taskWorld(context, time = '2026-10-19T23:59:59') {
     };
     /** 应用服务及事件记录 */
     const app = {
-        userModel: user, dataConfig: config,
+        userModel: user, dataConfig: config, combatData: { mapId: 1 },
         timeMgr,
         notification: {
             events: 0,
@@ -158,8 +158,8 @@ test('拘魂令旧击杀进度不抵通关，已有30关通关记录补发且已
 test('新版配置按三类分组，修正重复任务、英雄名称和 Boss 目标，排序沿用配置', async context => {
     /** 实际任务环境 */
     const world = await taskWorld(context);
-    assert.equal(world.system.getTaskDisplayDataList('daily').length, 5);
-    assert.equal(world.system.getTaskDisplayDataList('weekly').length, 6);
+    assert.equal(world.system.getTaskDisplayDataList('daily').length, 7);
+    assert.equal(world.system.getTaskDisplayDataList('weekly').length, 8);
     assert.ok(Object.values(readConfig('taskData')).every(row => !['unlockWeaponEntry', 'addWeaponSlot', 'addAttributeSlot'].includes(row.rewardKey)));
     /** 当前配置中按显示顺序排列的成就任务 */
     const achievements = Object.values(readConfig('taskData')).filter(row => row.taskType === 'achievement').sort((left, right) => left.sortOrder - right.sortOrder);
@@ -180,12 +180,144 @@ test('完成任务不增加活跃值，领取只增加一次，奖励仅在达�
     assert.equal(world.system.claimTaskActivityReward('daily', 1), false);
     world.system.claimTaskReward(101);
     world.system.claimTaskReward(101);
-    assert.equal(world.user.taskCycleData.daily.point, 20);
+    assert.equal(world.user.taskCycleData.daily.point, 10);
+    assert.equal(world.system.claimTaskActivityReward('daily', 1), false);
+    world.system.recordTaskProgressByAdd('dailyShopBuy', 'all', 1);
+    world.system.claimTaskReward(102);
+    assert.equal(world.user.taskCycleData.daily.point, 30);
     assert.equal(world.system.claimTaskActivityReward('daily', 1), true);
     assert.equal(world.system.claimTaskActivityReward('daily', 1), false);
     assert.deepEqual(world.grants, [{ itemId: 501, count: 100 }]);
     assert.deepEqual(world.user.taskCycleData.daily.claimedTierList, [1]);
     assert.equal(world.system.getTaskDisplayDataList('daily').at(-1).isFinished, true);
+});
+
+test('进阶任务前置领取后即时显示，继承800只累计击杀，锁定期间不能直接领取', async context => {
+    /** 正式任务系统与真实窗口。 */
+    const world = await taskWorld(context);
+    const { window } = taskWindow(world);
+    world.system.recordKillEnemy('enemy_melee', 800);
+    assert.equal(world.user.taskProgressMap[106].progressValue, 500);
+    assert.equal(world.user.taskProgressMap[107].progressValue, 800);
+    assert.equal(window._dailyVirtualList.data.some(row => row.taskId === 107), false);
+    world.system.claimTaskReward(107);
+    assert.equal(world.user.taskCycleData.daily.point, 0);
+    world.system.claimTaskReward(106);
+    /** 原有通知驱动的列表必须即时展示继承的进度。 */
+    const advanced = window._dailyVirtualList.data.find(row => row.taskId === 107);
+    assert.equal(advanced.progressValue, 800);
+    assert.equal(advanced.targetValue, 2000);
+    assert.equal(world.user.taskCycleData.daily.point, 20);
+    world.system.recordKillEnemy('enemy_melee', 1200);
+    world.system.claimTaskReward(107);
+    world.system.claimTaskReward(107);
+    assert.equal(world.user.taskCycleData.daily.point, 50);
+    world.setTime('2026-10-20T00:00:00');
+    world.app.timeMgr.tick();
+    assert.equal(world.user.taskProgressMap[107].progressValue, 0);
+    assert.equal(window._dailyVirtualList.data.some(row => row.taskId === 107), false);
+});
+
+test('周击杀2000和5000并行累计，10000依赖5000领取且云存档恢复保留进阶状态', async context => {
+    /** 同一事件同时推进三档周击杀。 */
+    const world = await taskWorld(context);
+    world.system.recordKillEnemy('enemy_melee', 8000);
+    assert.equal(world.user.taskProgressMap[201].progressValue, 2000);
+    assert.equal(world.user.taskProgressMap[202].progressValue, 5000);
+    assert.equal(world.user.taskProgressMap[207].progressValue, 8000);
+    assert.equal(world.system.getTaskDisplayDataList('weekly').some(row => row.taskId === 207), false);
+    world.system.claimTaskReward(202);
+    assert.equal(world.user.taskProgressMap[201].isFinished, false);
+    assert.equal(world.system.getTaskDisplayDataList('weekly').find(row => row.taskId === 207).progressValue, 8000);
+    /** 模拟同一周期完整存档恢复，前置状态及累计进度都不能丢失。 */
+    const saved = JSON.parse(JSON.stringify({ tasks: world.user.taskProgressMap, cycle: world.user.taskCycleData }));
+    world.user.taskProgressMap = saved.tasks;
+    world.user.taskCycleData = saved.cycle;
+    world.system.refreshAfterCloudSaveLoaded();
+    assert.equal(world.system.getTaskDisplayDataList('weekly').find(row => row.taskId === 207).progressValue, 8000);
+    world.system.recordKillEnemy('enemy_melee', 2000);
+    world.system.claimTaskReward(207);
+    world.system.claimTaskReward(207);
+    assert.equal(world.user.taskCycleData.weekly.point, 50);
+    world.setTime('2026-10-26T00:00:00');
+    world.app.timeMgr.tick();
+    assert.equal(world.user.taskCycleData.weekly.point, 0);
+    assert.equal(world.user.taskProgressMap[207].progressValue, 0);
+    assert.equal(world.system.getTaskDisplayDataList('weekly').some(row => row.taskId === 207), false);
+});
+
+test('每日和每周通关进阶沿用真实通关事件，解锁前的通关次数不会丢失', async context => {
+    /** 正式通关入口及任务配置。 */
+    const world = await taskWorld(context);
+    for (let count = 0; count < 7; count++) world.system.recordClearStageByCurrentMap();
+    world.system.claimTaskReward(109);
+    assert.equal(world.user.taskCycleData.daily.point, 0);
+    world.system.claimTaskReward(108);
+    assert.equal(world.system.getTaskDisplayDataList('daily').find(row => row.taskId === 109).isClaimable, true);
+    world.system.claimTaskReward(109);
+    world.system.claimTaskReward(208);
+    assert.equal(world.system.getTaskDisplayDataList('weekly').find(row => row.taskId === 209).progressValue, 7);
+    for (let count = 0; count < 3; count++) world.system.recordClearStageByCurrentMap();
+    world.system.claimTaskReward(209);
+    assert.equal(world.user.taskCycleData.daily.point, 50);
+    assert.equal(world.user.taskCycleData.weekly.point, 50);
+});
+
+test('周登录按不同自然日去重，跳过日期不补记，回到已记录日期不重复，周一重置', async context => {
+    /** 本周一登录只记录一次，打开列表和恢复云存档均不重复。 */
+    const world = await taskWorld(context, '2026-10-19T08:00:00');
+    const firstDay = world.app.timeMgr.dailyPeriod;
+    for (let count = 0; count < 3; count++) {
+        world.system.getTaskDisplayDataList('weekly');
+        world.system.refreshAfterCloudSaveLoaded();
+    }
+    assert.equal(world.user.taskProgressMap[210].progressValue, 1);
+    assert.deepEqual(world.user.taskCycleData.weeklyLoginDayList, [firstDay]);
+    world.setTime('2026-10-21T08:00:00');
+    world.app.timeMgr.tick();
+    assert.equal(world.user.taskProgressMap[210].progressValue, 2);
+    world.setTime('2026-10-19T09:00:00');
+    world.app.timeMgr.tick();
+    assert.equal(world.user.taskProgressMap[210].progressValue, 2);
+    world.setTime('2026-10-23T08:00:00');
+    world.app.timeMgr.tick();
+    assert.equal(world.user.taskProgressMap[210].progressValue, 3);
+    world.system.claimTaskReward(210);
+    world.system.claimTaskReward(210);
+    assert.equal(world.user.taskCycleData.weekly.point, 20);
+    world.setTime('2026-10-26T00:00:00');
+    world.app.timeMgr.tick();
+    assert.equal(world.user.taskCycleData.weekly.point, 0);
+    assert.deepEqual(world.user.taskCycleData.weeklyLoginDayList, [world.app.timeMgr.dailyPeriod]);
+    assert.equal(world.user.taskProgressMap[210].progressValue, 1);
+    assert.equal(world.user.taskProgressMap[210].isFinished, false);
+});
+
+test('每日190每周220全部可领取，五档门槛准确且奖励不变，超过120不截断', async context => {
+    /** 完成并领取所有本周期任务。 */
+    const world = await taskWorld(context);
+    await world.system.completeAllTasksByGm();
+    for (let id = 101; id <= 109; id++) world.system.claimTaskReward(id);
+    for (let id = 201; id <= 210; id++) world.system.claimTaskReward(id);
+    assert.equal(world.user.taskCycleData.daily.point, 190);
+    assert.equal(world.user.taskCycleData.weekly.point, 220);
+    /** 原有五档奖励的物品和数量必须完整保留。 */
+    const expected = {
+        daily: [[[501], [100]], [[20005], [1]], [[501, 20004], [200, 1]], [[501, 20005], [300, 1]], [[20007], [1]]],
+        weekly: [[[501], [300]], [[501, 20005], [600, 1]], [[501, 20007], [900, 1]], [[20004, 20007], [1, 1]], [[501, 20007], [1200, 3]]],
+    };
+    for (const type of ['daily', 'weekly']) {
+        const rewards = world.system.getTaskActivityData(type).rewards;
+        assert.deepEqual(rewards.map(row => row.requiredPoint), [20, 50, 80, 100, 120]);
+        assert.deepEqual(rewards.map(row => [row.rewardIds, row.rewardCounts]), expected[type]);
+        for (const row of rewards) {
+            world.user.taskCycleData[type].point = row.requiredPoint - 1;
+            assert.equal(world.system.claimTaskActivityReward(type, row.tier), false);
+            world.user.taskCycleData[type].point++;
+            assert.equal(world.system.claimTaskActivityReward(type, row.tier), true);
+            assert.equal(world.system.claimTaskActivityReward(type, row.tier), false);
+        }
+    }
 });
 
 test('新增行为累计每日及每周进度，击杀事件一次保存，已达标任务不再反复保存', async context => {
@@ -271,7 +403,7 @@ test('过期任务无法领取，云端当前周期领取记录保留，过期�
     world.user.taskProgressMap = cloud.tasks;
     world.user.taskCycleData = cloud.cycles;
     world.system.refreshAfterCloudSaveLoaded();
-    assert.equal(world.user.taskCycleData.daily.point, 20);
+    assert.equal(world.user.taskCycleData.daily.point, 10);
     assert.equal(world.system.claimTaskActivityReward('daily', 1), false);
     world.setTime('2026-10-27T00:00:00');
     world.system.refreshAfterCloudSaveLoaded();
@@ -295,7 +427,7 @@ test('任务与 TimeMgr 每日次数使用相同本地零点，四点不再额�
     world.app.timeMgr.addTodayCount('taskTest');
     world.setTime('2026-10-20T04:00:00');
     world.app.timeMgr.tick();
-    assert.equal(world.user.taskCycleData.daily.point, 20);
+    assert.equal(world.user.taskCycleData.daily.point, 10);
     assert.equal(world.app.timeMgr.getTodayCount('taskTest'), 1);
 });
 
@@ -309,7 +441,7 @@ test('本地日历跨夏令时和月末仍在零点切换连续周期，周日�
     world.system.claimTaskReward(101);
     world.setTime('2026-11-01T23:59:59');
     world.app.timeMgr.tick();
-    assert.equal(world.user.taskCycleData.daily.point, 20);
+    assert.equal(world.user.taskCycleData.daily.point, 10);
     assert.equal(world.app.timeMgr.dailyPeriod, daily);
     world.setTime('2026-11-02T00:00:00');
     world.app.timeMgr.tick();
@@ -331,14 +463,47 @@ test('旧存档周期字段迁移，数组深复制，损坏的外部领取记�
     const snapshot = new Snapshot();
     /** 旧存档迁移结果 */
     const initial = snapshot.cloneTaskCycleData(undefined);
-    assert.deepEqual(initial, { daily: { period: 0, point: 0, claimedTierList: [] }, weekly: { period: 0, point: 0, claimedTierList: [] } });
+    assert.deepEqual(initial, { weeklyLoginDayList: [], daily: { period: 0, point: 0, claimedTierList: [] }, weekly: { period: 0, point: 0, claimedTierList: [] } });
     initial.daily.claimedTierList.push(1);
     /** 深复制结果 */
     const copy = snapshot.cloneTaskCycleData(initial);
     copy.daily.claimedTierList.push(2);
     assert.deepEqual(initial.daily.claimedTierList, [1]);
+    /** 周登录日期需要迁移、校验并隔离数组引用。 */
+    const day = Date.parse('2026-10-19') / 86400000;
+    initial.weekly.period = Math.floor((day - 4) / 7);
+    initial.weeklyLoginDayList.push(day);
+    const loggedCopy = snapshot.cloneTaskCycleData(initial);
+    loggedCopy.weeklyLoginDayList.push(day + 1);
+    assert.deepEqual(initial.weeklyLoginDayList, [day]);
+    const legacy = JSON.parse(JSON.stringify(initial));
+    delete legacy.weeklyLoginDayList;
+    assert.deepEqual(snapshot.cloneTaskCycleData(legacy).weeklyLoginDayList, []);
+    for (const days of [[day, day], [day + 7], [-1], ['2026-10-19'], null]) {
+        assert.throws(() => snapshot.cloneTaskCycleData({ ...initial, weeklyLoginDayList: days }), /每周登录日期存档非法/);
+    }
     initial.daily.claimedTierList.push(1);
     assert.throws(() => snapshot.cloneTaskCycleData(initial), /任务周期存档非法/);
+});
+
+test('前置任务不存在、跨周期、循环和非法编号均在配置加载时显式报错', async () => {
+    /** 非法外部配置组合，避免运行到领取时才暴露依赖问题。 */
+    const cases = [{ preTaskId: 99999 }, { preTaskId: 201 }, { preTaskId: 107 }, { preTaskId: -1 }, { preTaskId: 1.5 }];
+    for (const fields of cases) {
+        const tables = Object.fromEntries(['taskData', 'taskActivityRewardData', 'equipmentData', 'dropItemData', 'consumableData'].map(name => [name, readConfig(name)]));
+        Object.assign(tables.taskData[107], fields);
+        const runtime = new TaskRuntimeData({ async ensureLoaded() {}, getTable: name => tables[name] });
+        await assert.rejects(runtime.ensureInitialized(), /前置任务|非法/);
+    }
+    /** 两个任务互相依赖也必须拒绝。 */
+    const tables = Object.fromEntries(['taskData', 'taskActivityRewardData', 'equipmentData', 'dropItemData', 'consumableData'].map(name => [name, readConfig(name)]));
+    tables.taskData[106].preTaskId = 107;
+    const cycle = new TaskRuntimeData({ async ensureLoaded() {}, getTable: name => tables[name] });
+    await assert.rejects(cycle.ensureInitialized(), /循环/);
+    delete tables.taskData[106].preTaskId;
+    const legacy = new TaskRuntimeData({ async ensureLoaded() {}, getTable: name => tables[name] });
+    await legacy.ensureInitialized();
+    assert.equal(legacy.getTaskLineRuntime(106).preTaskId, 0);
 });
 
 test('重复任务阶段及奖励配置错误必须暴露，不允许静默忽略', async () => {
@@ -540,14 +705,14 @@ test('真实窗口初始化三页互斥，五档图标按条目复用，溢出�
     const world = await taskWorld(context);
     /** 使用正式预制体结构的真实窗口 */
     const { window, Label } = taskWindow(world);
-    assert.equal(window._dailyVirtualList.data.length, 5);
+    assert.equal(window._dailyVirtualList.data.length, 7);
     assert.equal(window._achievementPanel.active, false);
     assert.equal(window._tabs.filter(tab => tab.pressed.active).length, 1);
     assert.deepEqual(window._activityPoints.map(point => point.items.length), [1, 1, 2, 2, 1]);
     window.views.btnLayout.getChildByName('weekly').getChildByName('btn').click();
     assert.deepEqual(window._tabs.map(tab => tab.pressed.active), [false, true, false]);
     assert.deepEqual(window._tabs.map(tab => tab.normal.active), [true, false, true]);
-    assert.equal(window._dailyVirtualList.data.length, 6);
+    assert.equal(window._dailyVirtualList.data.length, 8);
     assert.equal(window.views.dailyAndWeekly.getChildByName('title').getChildByName('txt_1').getComponent(Label).string, '每周一 0:00 刷新');
     world.user.taskCycleData.weekly.point = 120;
     window.refreshTaskList();
@@ -584,6 +749,8 @@ test('说明通过画布捕获空白点击关闭，同一手势不重开，窗�
     assert.equal(point.desc.active, false);
     world.system.claimTaskReward(101);
     window.refreshTaskList();
+    world.system.recordTaskProgressByAdd('dailyShopBuy', 'all', 1);
+    world.system.claimTaskReward(102);
     window.onClickActivity(point, 1, { touch: {} });
     assert.equal(world.user.taskCycleData.daily.claimedTierList.includes(1), true);
     window.refreshTaskList();
@@ -616,7 +783,7 @@ test('五档达标播放动画，领取立即停止对应动画并仅弹出一�
         };
     }
     await world.system.completeAllTasksByGm();
-    for (let id = 101; id <= 105; id++) world.system.claimTaskReward(id);
+    for (let id = 101; id <= 109; id++) world.system.claimTaskReward(id);
     assert.ok(window._activityPoints.every(point => point.animation.playing));
     /** 第一档奖励节点 */
     const first = window._activityPoints[0];

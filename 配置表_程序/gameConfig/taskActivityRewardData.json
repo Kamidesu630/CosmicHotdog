@@ -13,7 +13,7 @@
   "2": {
     "activityType": "daily",
     "tier": 2,
-    "requiredPoint": 40,
+    "requiredPoint": 50,
     "rewardIds": [
       20005
     ],
@@ -24,7 +24,7 @@
   "3": {
     "activityType": "daily",
     "tier": 3,
-    "requiredPoint": 60,
+    "requiredPoint": 80,
     "rewardIds": [
       501,
       20004
@@ -37,7 +37,7 @@
   "4": {
     "activityType": "daily",
     "tier": 4,
-    "requiredPoint": 80,
+    "requiredPoint": 100,
     "rewardIds": [
       501,
       20005
@@ -50,7 +50,7 @@
   "5": {
     "activityType": "daily",
     "tier": 5,
-    "requiredPoint": 100,
+    "requiredPoint": 120,
     "rewardIds": [
       20007
     ],
@@ -72,7 +72,7 @@
   "7": {
     "activityType": "weekly",
     "tier": 2,
-    "requiredPoint": 40,
+    "requiredPoint": 50,
     "rewardIds": [
       501,
       20005
@@ -85,7 +85,7 @@
   "8": {
     "activityType": "weekly",
     "tier": 3,
-    "requiredPoint": 60,
+    "requiredPoint": 80,
     "rewardIds": [
       501,
       20007
@@ -98,7 +98,7 @@
   "9": {
     "activityType": "weekly",
     "tier": 4,
-    "requiredPoint": 80,
+    "requiredPoint": 100,
     "rewardIds": [
       20004,
       20007
@@ -111,7 +111,7 @@
   "10": {
     "activityType": "weekly",
     "tier": 5,
-    "requiredPoint": 100,
+    "requiredPoint": 120,
     "rewardIds": [
       501,
       20007

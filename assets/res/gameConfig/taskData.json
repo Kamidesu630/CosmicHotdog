@@ -14,7 +14,8 @@
     "progressScope": "singleRun",
     "sortOrder": 2,
     "activityPoint": 0,
-    "goldReward": 100
+    "goldReward": 100,
+    "preTaskId": 0
   },
   "4": {
     "taskId": 4,
@@ -31,7 +32,8 @@
     "progressScope": "singleRun",
     "sortOrder": 4,
     "activityPoint": 0,
-    "goldReward": 150
+    "goldReward": 150,
+    "preTaskId": 0
   },
   "6": {
     "taskId": 6,
@@ -48,7 +50,8 @@
     "progressScope": "singleRun",
     "sortOrder": 5,
     "activityPoint": 0,
-    "goldReward": 100
+    "goldReward": 100,
+    "preTaskId": 0
   },
   "8": {
     "taskId": 8,
@@ -65,7 +68,8 @@
     "progressScope": "singleRun",
     "sortOrder": 7,
     "activityPoint": 0,
-    "goldReward": 100
+    "goldReward": 100,
+    "preTaskId": 0
   },
   "9": {
     "taskId": 9,
@@ -82,7 +86,8 @@
     "progressScope": "singleRun",
     "sortOrder": 8,
     "activityPoint": 0,
-    "goldReward": 100
+    "goldReward": 100,
+    "preTaskId": 0
   },
   "10": {
     "taskId": 11,
@@ -99,7 +104,8 @@
     "progressScope": "singleRun",
     "sortOrder": 10,
     "activityPoint": 0,
-    "goldReward": 100
+    "goldReward": 100,
+    "preTaskId": 0
   },
   "11": {
     "taskId": 12,
@@ -116,7 +122,8 @@
     "progressScope": "singleRun",
     "sortOrder": 11,
     "activityPoint": 0,
-    "goldReward": 100
+    "goldReward": 100,
+    "preTaskId": 0
   },
   "12": {
     "taskId": 13,
@@ -133,7 +140,8 @@
     "progressScope": "cumulative",
     "sortOrder": 12,
     "activityPoint": 0,
-    "goldReward": 100
+    "goldReward": 100,
+    "preTaskId": 0
   },
   "13": {
     "taskId": 14,
@@ -150,7 +158,8 @@
     "progressScope": "cumulative",
     "sortOrder": 13,
     "activityPoint": 0,
-    "goldReward": 100
+    "goldReward": 100,
+    "preTaskId": 0
   },
   "14": {
     "taskId": 15,
@@ -167,7 +176,8 @@
     "progressScope": "cumulative",
     "sortOrder": 14,
     "activityPoint": 0,
-    "goldReward": 325
+    "goldReward": 325,
+    "preTaskId": 0
   },
   "15": {
     "taskId": 16,
@@ -184,7 +194,8 @@
     "progressScope": "cumulative",
     "sortOrder": 15,
     "activityPoint": 0,
-    "goldReward": 100
+    "goldReward": 100,
+    "preTaskId": 0
   },
   "16": {
     "taskId": 17,
@@ -201,7 +212,8 @@
     "progressScope": "cumulative",
     "sortOrder": 16,
     "activityPoint": 0,
-    "goldReward": 700
+    "goldReward": 700,
+    "preTaskId": 0
   },
   "17": {
     "taskId": 18,
@@ -218,7 +230,8 @@
     "progressScope": "cumulative",
     "sortOrder": 17,
     "activityPoint": 0,
-    "goldReward": 1000
+    "goldReward": 1000,
+    "preTaskId": 0
   },
   "18": {
     "taskId": 19,
@@ -235,7 +248,8 @@
     "progressScope": "cumulative",
     "sortOrder": 18,
     "activityPoint": 0,
-    "goldReward": 2000
+    "goldReward": 2000,
+    "preTaskId": 0
   },
   "19": {
     "taskId": 20,
@@ -252,7 +266,8 @@
     "progressScope": "cumulative",
     "sortOrder": 19,
     "activityPoint": 0,
-    "goldReward": 150
+    "goldReward": 150,
+    "preTaskId": 0
   },
   "20": {
     "taskId": 21,
@@ -269,7 +284,8 @@
     "progressScope": "singleRun",
     "sortOrder": 20,
     "activityPoint": 0,
-    "goldReward": 250
+    "goldReward": 250,
+    "preTaskId": 0
   },
   "23": {
     "taskId": 24,
@@ -286,7 +302,8 @@
     "progressScope": "singleRun",
     "sortOrder": 23,
     "activityPoint": 0,
-    "goldReward": 100
+    "goldReward": 100,
+    "preTaskId": 0
   },
   "101": {
     "taskId": 101,
@@ -300,7 +317,8 @@
     "taskType": "daily",
     "progressScope": "cumulative",
     "sortOrder": 1,
-    "activityPoint": 20
+    "activityPoint": 10,
+    "preTaskId": 0
   },
   "102": {
     "taskId": 102,
@@ -314,7 +332,8 @@
     "taskType": "daily",
     "progressScope": "cumulative",
     "sortOrder": 2,
-    "activityPoint": 20
+    "activityPoint": 20,
+    "preTaskId": 0
   },
   "103": {
     "taskId": 103,
@@ -328,7 +347,8 @@
     "taskType": "daily",
     "progressScope": "cumulative",
     "sortOrder": 3,
-    "activityPoint": 20
+    "activityPoint": 20,
+    "preTaskId": 0
   },
   "104": {
     "taskId": 104,
@@ -342,7 +362,8 @@
     "taskType": "daily",
     "progressScope": "cumulative",
     "sortOrder": 4,
-    "activityPoint": 20
+    "activityPoint": 20,
+    "preTaskId": 0
   },
   "105": {
     "taskId": 105,
@@ -356,7 +377,68 @@
     "taskType": "daily",
     "progressScope": "cumulative",
     "sortOrder": 5,
-    "activityPoint": 20
+    "activityPoint": 20,
+    "preTaskId": 0
+  },
+  "106": {
+    "taskId": 106,
+    "stageId": 1,
+    "title": "每日任务",
+    "desc": "击杀任意怪物{value}只",
+    "icon": "icon_common_task_15",
+    "eventKey": "killEnemy",
+    "target": "all",
+    "value": 500,
+    "taskType": "daily",
+    "progressScope": "cumulative",
+    "sortOrder": 6,
+    "activityPoint": 20,
+    "preTaskId": 0
+  },
+  "107": {
+    "taskId": 107,
+    "stageId": 1,
+    "title": "每日任务",
+    "desc": "击杀任意怪物{value}只",
+    "icon": "icon_common_task_15",
+    "eventKey": "killEnemy",
+    "target": "all",
+    "value": 2000,
+    "taskType": "daily",
+    "progressScope": "cumulative",
+    "sortOrder": 7,
+    "activityPoint": 30,
+    "preTaskId": 106
+  },
+  "108": {
+    "taskId": 108,
+    "stageId": 1,
+    "title": "每日任务",
+    "desc": "通关关卡{value}次",
+    "icon": "icon_common_task_1",
+    "eventKey": "clearStage",
+    "target": "all",
+    "value": 1,
+    "taskType": "daily",
+    "progressScope": "cumulative",
+    "sortOrder": 8,
+    "activityPoint": 20,
+    "preTaskId": 0
+  },
+  "109": {
+    "taskId": 109,
+    "stageId": 1,
+    "title": "每日任务",
+    "desc": "通关关卡{value}次",
+    "icon": "icon_common_task_1",
+    "eventKey": "clearStage",
+    "target": "all",
+    "value": 3,
+    "taskType": "daily",
+    "progressScope": "cumulative",
+    "sortOrder": 9,
+    "activityPoint": 30,
+    "preTaskId": 108
   },
   "201": {
     "taskId": 201,
@@ -370,7 +452,8 @@
     "taskType": "weekly",
     "progressScope": "cumulative",
     "sortOrder": 1,
-    "activityPoint": 20
+    "activityPoint": 20,
+    "preTaskId": 0
   },
   "202": {
     "taskId": 202,
@@ -384,7 +467,8 @@
     "taskType": "weekly",
     "progressScope": "cumulative",
     "sortOrder": 2,
-    "activityPoint": 20
+    "activityPoint": 20,
+    "preTaskId": 0
   },
   "203": {
     "taskId": 203,
@@ -398,7 +482,8 @@
     "taskType": "weekly",
     "progressScope": "cumulative",
     "sortOrder": 3,
-    "activityPoint": 20
+    "activityPoint": 20,
+    "preTaskId": 0
   },
   "204": {
     "taskId": 204,
@@ -412,7 +497,8 @@
     "taskType": "weekly",
     "progressScope": "cumulative",
     "sortOrder": 4,
-    "activityPoint": 20
+    "activityPoint": 20,
+    "preTaskId": 0
   },
   "205": {
     "taskId": 205,
@@ -426,7 +512,8 @@
     "taskType": "weekly",
     "progressScope": "cumulative",
     "sortOrder": 5,
-    "activityPoint": 20
+    "activityPoint": 20,
+    "preTaskId": 0
   },
   "206": {
     "taskId": 206,
@@ -440,7 +527,68 @@
     "taskType": "weekly",
     "progressScope": "cumulative",
     "sortOrder": 6,
-    "activityPoint": 20
+    "activityPoint": 20,
+    "preTaskId": 0
+  },
+  "207": {
+    "taskId": 207,
+    "stageId": 1,
+    "title": "每周任务",
+    "desc": "击杀任意怪物{value}只",
+    "icon": "icon_common_task_15",
+    "eventKey": "killEnemy",
+    "target": "all",
+    "value": 10000,
+    "taskType": "weekly",
+    "progressScope": "cumulative",
+    "sortOrder": 7,
+    "activityPoint": 30,
+    "preTaskId": 202
+  },
+  "208": {
+    "taskId": 208,
+    "stageId": 1,
+    "title": "每周任务",
+    "desc": "通关关卡{value}次",
+    "icon": "icon_common_task_1",
+    "eventKey": "clearStage",
+    "target": "all",
+    "value": 5,
+    "taskType": "weekly",
+    "progressScope": "cumulative",
+    "sortOrder": 8,
+    "activityPoint": 20,
+    "preTaskId": 0
+  },
+  "209": {
+    "taskId": 209,
+    "stageId": 1,
+    "title": "每周任务",
+    "desc": "通关关卡{value}次",
+    "icon": "icon_common_task_1",
+    "eventKey": "clearStage",
+    "target": "all",
+    "value": 10,
+    "taskType": "weekly",
+    "progressScope": "cumulative",
+    "sortOrder": 9,
+    "activityPoint": 30,
+    "preTaskId": 208
+  },
+  "210": {
+    "taskId": 210,
+    "stageId": 1,
+    "title": "每周任务",
+    "desc": "本周累计登录{value}个自然日",
+    "icon": "icon_common_task_10",
+    "eventKey": "dailyLogin",
+    "target": "all",
+    "value": 3,
+    "taskType": "weekly",
+    "progressScope": "cumulative",
+    "sortOrder": 10,
+    "activityPoint": 20,
+    "preTaskId": 0
   },
   "9001": {
     "taskId": 9001,
@@ -456,7 +604,8 @@
     "taskType": "achievement",
     "progressScope": "cumulative",
     "sortOrder": 9001,
-    "activityPoint": 0
+    "activityPoint": 0,
+    "preTaskId": 0
   },
   "9002": {
     "taskId": 9002,
@@ -472,6 +621,7 @@
     "taskType": "achievement",
     "progressScope": "cumulative",
     "sortOrder": 9002,
-    "activityPoint": 0
+    "activityPoint": 0,
+    "preTaskId": 0
   }
 }

@@ -1,0 +1,254 @@
+{
+  "dailyCash": 600,
+  "weeklyCash": 3000,
+  "defaultGold": 300,
+  "dayOneSignCash": 400,
+  "goldAdReward": 250,
+  "salvageMultiplier": 50,
+  "prices": [
+    {
+      "grade": 1,
+      "nonWeapon": [
+        300,
+        300
+      ],
+      "weapon": [
+        375,
+        375
+      ],
+      "enhanceGold": 372,
+      "maxLevel": 5,
+      "salvageAtMinPrice": 150
+    },
+    {
+      "grade": 2,
+      "nonWeapon": [
+        650,
+        650
+      ],
+      "weapon": [
+        813,
+        813
+      ],
+      "enhanceGold": 1633,
+      "maxLevel": 10,
+      "salvageAtMinPrice": 325
+    },
+    {
+      "grade": 3,
+      "nonWeapon": [
+        1400,
+        1400
+      ],
+      "weapon": [
+        1750,
+        1750
+      ],
+      "enhanceGold": 5040,
+      "maxLevel": 15,
+      "salvageAtMinPrice": 700
+    },
+    {
+      "grade": 4,
+      "nonWeapon": [
+        3000,
+        3000
+      ],
+      "weapon": [
+        3750,
+        3750
+      ],
+      "enhanceGold": 13310,
+      "maxLevel": 20,
+      "salvageAtMinPrice": 1500
+    },
+    {
+      "grade": 5,
+      "nonWeapon": [
+        6500,
+        6500
+      ],
+      "weapon": [
+        8125,
+        8125
+      ],
+      "enhanceGold": 33642,
+      "maxLevel": 25,
+      "salvageAtMinPrice": 3250
+    }
+  ],
+  "fourBuffBundle": 500,
+  "progression": [
+    {
+      "clears": 1,
+      "clearCash": 375,
+      "enemyCash": 0,
+      "cashWithStartAndDayOneSign": 1075,
+      "enemyBoxes": 0
+    },
+    {
+      "clears": 2,
+      "clearCash": 775,
+      "enemyCash": 0,
+      "cashWithStartAndDayOneSign": 1475,
+      "enemyBoxes": 0
+    },
+    {
+      "clears": 3,
+      "clearCash": 1200,
+      "enemyCash": 5,
+      "cashWithStartAndDayOneSign": 1900,
+      "enemyBoxes": 1
+    },
+    {
+      "clears": 5,
+      "clearCash": 2125,
+      "enemyCash": 45,
+      "cashWithStartAndDayOneSign": 2825,
+      "enemyBoxes": 7
+    },
+    {
+      "clears": 10,
+      "clearCash": 4875,
+      "enemyCash": 145,
+      "cashWithStartAndDayOneSign": 5575,
+      "enemyBoxes": 22
+    },
+    {
+      "clears": 12,
+      "clearCash": 6150,
+      "enemyCash": 215,
+      "cashWithStartAndDayOneSign": 6850,
+      "enemyBoxes": 28
+    },
+    {
+      "clears": 20,
+      "clearCash": 12210,
+      "enemyCash": 535,
+      "cashWithStartAndDayOneSign": 12910,
+      "enemyBoxes": 56
+    }
+  ],
+  "luckyCat": [
+    {
+      "id": 1,
+      "price": 150,
+      "baseClear": 375,
+      "extraNetOnWin": 225,
+      "breakEvenWinRate": 0.4
+    },
+    {
+      "id": 10,
+      "price": 150,
+      "baseClear": 600,
+      "extraNetOnWin": 450,
+      "breakEvenWinRate": 0.25
+    },
+    {
+      "id": 50,
+      "price": 150,
+      "baseClear": 1550,
+      "extraNetOnWin": 1400,
+      "breakEvenWinRate": 0.0967741935483871
+    },
+    {
+      "id": 100,
+      "price": 150,
+      "baseClear": 2650,
+      "extraNetOnWin": 2500,
+      "breakEvenWinRate": 0.05660377358490566
+    },
+    {
+      "id": 200,
+      "price": 150,
+      "baseClear": 4850,
+      "extraNetOnWin": 4700,
+      "breakEvenWinRate": 0.030927835051546393
+    }
+  ],
+  "stageCash": [
+    {
+      "id": 1,
+      "baseClear": 375,
+      "enemyFixedCash": 0,
+      "configuredEnemyBoxes": 0,
+      "goldPerBox": 34.285714285714285,
+      "expectedCashWithTwoExplorationBoxes": 443.57142857142856,
+      "theoreticalSalvageIfAllBoxGearSold": 0
+    },
+    {
+      "id": 10,
+      "baseClear": 600,
+      "enemyFixedCash": 20,
+      "configuredEnemyBoxes": 3,
+      "goldPerBox": 24,
+      "expectedCashWithTwoExplorationBoxes": 740,
+      "theoreticalSalvageIfAllBoxGearSold": 193.76319444444445
+    },
+    {
+      "id": 20,
+      "baseClear": 840,
+      "enemyFixedCash": 45,
+      "configuredEnemyBoxes": 4,
+      "goldPerBox": 28.5,
+      "expectedCashWithTwoExplorationBoxes": 1056,
+      "theoreticalSalvageIfAllBoxGearSold": 285.1333333333333
+    },
+    {
+      "id": 50,
+      "baseClear": 1550,
+      "enemyFixedCash": 130,
+      "configuredEnemyBoxes": 5,
+      "goldPerBox": 42,
+      "expectedCashWithTwoExplorationBoxes": 1974,
+      "theoreticalSalvageIfAllBoxGearSold": 427.0972222222222
+    },
+    {
+      "id": 100,
+      "baseClear": 2650,
+      "enemyFixedCash": 355,
+      "configuredEnemyBoxes": 7,
+      "goldPerBox": 64.5,
+      "expectedCashWithTwoExplorationBoxes": 3585.5,
+      "theoreticalSalvageIfAllBoxGearSold": 1425.0625
+    },
+    {
+      "id": 150,
+      "baseClear": 3800,
+      "enemyFixedCash": 530,
+      "configuredEnemyBoxes": 7,
+      "goldPerBox": 87,
+      "expectedCashWithTwoExplorationBoxes": 5113,
+      "theoreticalSalvageIfAllBoxGearSold": 1830.6589285714285
+    },
+    {
+      "id": 200,
+      "baseClear": 4850,
+      "enemyFixedCash": 805,
+      "configuredEnemyBoxes": 8,
+      "goldPerBox": 109.5,
+      "expectedCashWithTwoExplorationBoxes": 6750,
+      "theoreticalSalvageIfAllBoxGearSold": 2744.272619047619
+    }
+  ],
+  "shop": {
+    "samples": 10000,
+    "seed": 20261027,
+    "meanAllTwelve": 4564.2488,
+    "medianAllTwelve": 4245,
+    "p90AllTwelve": 6388,
+    "purpleRefreshRate": 0.0877,
+    "orangeRefreshRate": 0.024
+  },
+  "previousModelGaps": [
+    "未计普通成就现金、金币广告、双倍结算与装备分解。",
+    "只在余额达到标价3倍且最大成长潜力更高时购买装备。",
+    "消耗道具只购买朱砂，未模拟招财猫、增伤、减伤、复活等购买决策。",
+    "自动购买天赋和强化会消耗余额，不能用剩余金币直接证明商品不便宜。"
+  ],
+  "assumptions": [
+    "累计通关现金要求对应关卡全部获胜；敌人固定收益需要实际击杀拾取，黑夜Boss不保证击杀。",
+    "两个探索箱是情景假设，不是每局保底；回收列是全部装备都卖出的理论上限，不是新玩家真实收益。",
+    "每日/每周现金需达到各自活跃档位，不应当作每次登录自动获得。"
+  ]
+}

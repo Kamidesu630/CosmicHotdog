@@ -20,6 +20,8 @@ export interface TaskActivityRewardRow {
 }
 
 interface TaskRow extends DataConfigRow {
+    /** 前置任务编号，未配置或0表示无前置 */
+    preTaskId?: number;
     /**任务编号*/
     taskId: number;
     /**阶段编号*/
@@ -76,6 +78,8 @@ export interface TaskStageRuntime {
 }
 
 export interface TaskLineRuntime {
+    /** 奖励已领取后才解锁本任务的前置任务编号 */
+    preTaskId: number;
     /** 任务类别 */
     taskType: TaskType;
     /** 页内排序 */
@@ -158,7 +162,10 @@ export class TaskRuntimeData {
             const taskRow = taskTable[rowId];
             const taskId = this.parseRequiredPositiveNumber(taskRow.taskId, 'taskData', rowId, 'taskId');
             const stageId = this.parseRequiredPositiveNumber(taskRow.stageId, 'taskData', rowId, 'stageId');
+            /** 旧配置未提供前置字段时保持原并行任务逻辑 */
+            const preTaskId = taskRow.preTaskId === undefined ? 0 : taskRow.preTaskId;
             if (!['daily', 'weekly', 'achievement'].includes(taskRow.taskType)
+                || !Number.isSafeInteger(preTaskId) || preTaskId < 0
                 || !['singleRun', 'cumulative'].includes(taskRow.progressScope)
                 || !Number.isInteger(taskRow.activityPoint) || taskRow.activityPoint < 0
                 || !Number.isInteger(taskRow.sortOrder) || taskRow.sortOrder < 0) {
@@ -166,11 +173,11 @@ export class TaskRuntimeData {
             }
             let taskLineRuntime = this._taskLineRuntimeMap.get(taskId);
             if (!taskLineRuntime) {
-                taskLineRuntime = { taskType: taskRow.taskType, sortOrder: taskRow.sortOrder, taskId: taskId, title: this.parseRequiredString(taskRow.title, 'taskData', rowId, 'title'), desc: this.parseRequiredString(taskRow.desc, 'taskData', rowId, 'desc'), stageList: [] };
+                taskLineRuntime = { preTaskId, taskType: taskRow.taskType, sortOrder: taskRow.sortOrder, taskId: taskId, title: this.parseRequiredString(taskRow.title, 'taskData', rowId, 'title'), desc: this.parseRequiredString(taskRow.desc, 'taskData', rowId, 'desc'), stageList: [] };
                 this._taskLineRuntimeMap.set(taskId, taskLineRuntime);
                 this._taskLineRuntimeList.push(taskLineRuntime);
             }
-            if (taskLineRuntime.taskType !== taskRow.taskType || taskLineRuntime.stageList.some(stage => stage.stageId === stageId)) {
+            if (taskLineRuntime.taskType !== taskRow.taskType || taskLineRuntime.preTaskId !== preTaskId || taskLineRuntime.stageList.some(stage => stage.stageId === stageId)) {
                 throw new Error(`[TaskRuntimeData] 任务类别不一致或阶段重复: row=${rowId}, taskId=${taskId}, stageId=${stageId}`);
             }
             taskLineRuntime.stageList.push({
@@ -189,6 +196,21 @@ export class TaskRuntimeData {
         this._taskLineRuntimeList.sort((left, right) => left.taskId - right.taskId);
         for (let i = 0; i < this._taskLineRuntimeList.length; i++) {
             this._taskLineRuntimeList[i].stageList.sort((left, right) => left.stageId - right.stageId);
+            /** 配置加载时检查前置依赖和循环，运行期直接使用 */
+            const line = this._taskLineRuntimeList[i];
+            /** 当前依赖链已经经过的任务编号 */
+            const seen = new Set<number>([line.taskId]);
+            /** 沿任务链向前检查的依赖编号 */
+            let preTaskId = line.preTaskId;
+            while (preTaskId !== 0) {
+                /** 当前依赖任务 */
+                const previous = this._taskLineRuntimeMap.get(preTaskId);
+                if (previous === undefined || previous.taskType !== line.taskType || seen.has(preTaskId)) {
+                    throw new Error(`[TaskRuntimeData] 前置任务缺失、跨类别或存在循环: taskId=${line.taskId}, preTaskId=${preTaskId}`);
+                }
+                seen.add(preTaskId);
+                preTaskId = previous.preTaskId;
+            }
         }
         this.buildActivityRewards();
     }

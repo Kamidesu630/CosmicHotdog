@@ -193,7 +193,7 @@ export class TaskSystem {
         for (let i = 0; i < taskLineRuntimeList.length; i++) {
             /** 当前任务线 */
             const taskLineRuntime = taskLineRuntimeList[i];
-            if (taskLineRuntime.taskType !== taskType) continue;
+            if (taskLineRuntime.taskType !== taskType || !this.isTaskUnlocked(taskLineRuntime)) continue;
             /** 任务进度 */
             const taskProgressData = this.getTaskProgressData(taskLineRuntime.taskId);
             if (!taskProgressData) {
@@ -226,7 +226,7 @@ export class TaskSystem {
             const taskLineRuntime = taskLineRuntimeList[i];
             /** 当前任务进度 */
             const taskProgressData = this.getTaskProgressData(taskLineRuntime.taskId);
-            if (!taskProgressData.isFinished && taskProgressData.isClaimable) {
+            if (this.isTaskUnlocked(taskLineRuntime) && !taskProgressData.isFinished && taskProgressData.isClaimable) {
                 return true;
             }
         }
@@ -382,6 +382,7 @@ export class TaskSystem {
         this.ensureReady();
         /** 当前任务线 */
         const taskLineRuntime = this._taskRuntimeData.getTaskLineRuntime(taskId);
+        if (!this.isTaskUnlocked(taskLineRuntime)) return;
         /** 当前任务进度 */
         const taskProgressData = this.getTaskProgressData(taskId);
         if (!taskProgressData) {
@@ -452,6 +453,7 @@ export class TaskSystem {
                 cycle.period = period;
                 cycle.point = 0;
                 cycle.claimedTierList.length = 0;
+                if (type === 'weekly') this._userModel.taskCycleData.weeklyLoginDayList.length = 0;
                 for (const line of this._taskRuntimeData.taskLineRuntimeList) {
                     if (line.taskType !== type) continue;
                     /** 需要重置的任务进度 */
@@ -462,18 +464,32 @@ export class TaskSystem {
                 changed = true;
             }
         }
-        // 当天进入游戏或在线跨过零点都视为本周期已登录，不自动领取。
+        /** 当天进入游戏或在线跨零点均记录一次，同一自然日重登不重复累计 */
+        const loginDays = this._userModel.taskCycleData.weeklyLoginDayList;
+        /** 与每日任务重置相同的本地自然日编号 */
+        const today = app.timeMgr.dailyPeriod;
+        if (!loginDays.includes(today)) {
+            loginDays.push(today);
+            changed = true;
+        }
         for (const line of this._taskRuntimeData.taskLineRuntimeList) {
-            if (line.taskType !== 'daily' || line.stageList[0].eventKey !== 'dailyLogin') continue;
-            /** 当前每日登录任务 */
+            if (line.taskType === 'achievement' || line.stageList[0].eventKey !== 'dailyLogin') continue;
+            /** 每日登录记一次，每周登录读取不同自然日数量 */
             const progress = this.getTaskProgressData(line.taskId);
-            if (!progress.isFinished && !progress.isClaimable) {
-                progress.progressValue = 1;
+            /** 本周期实际登录天数，任务进度显示到目标值 */
+            const value = Math.min(line.stageList[0].value, line.taskType === 'daily' ? 1 : loginDays.length);
+            if (!progress.isFinished && progress.progressValue !== value) {
+                progress.progressValue = value;
                 progress.isClaimable = progress.progressValue >= line.stageList[0].value;
                 changed = true;
             }
         }
         if (changed) this.emitTaskProgressUpdated();
+    }
+
+    /** 进阶任务继承周期累计进度，仅显示和领取受前置奖励状态限制 */
+    private isTaskUnlocked(line: TaskLineRuntime) {
+        return line.preTaskId === 0 || this.getTaskProgressData(line.preTaskId).isFinished;
     }
 
     /**根据怪物编号读取任务目标类型键*/
