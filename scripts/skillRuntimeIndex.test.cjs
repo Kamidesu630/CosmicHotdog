@@ -94,6 +94,17 @@ test('普通武器精确读取五级行，主动与进化技能保留既有配�
     assert.equal(readSkillRuntimeLevelNumberValue(runtime.getSkillRuntimeConfig(1006, 5), 'damageByLevel', 5), 120);
 });
 
+test('寻龙诀通过正式索引逐级读取，角色二使用新被动，缺少五级直接报错', async () => {
+    /** 已初始化的正式技能索引 */
+    const runtime = await createRuntime();
+    assert.deepEqual(readConfig('heroData')['2'].useSkill, [105, 108, 107]);
+    assert.equal(runtime.getSkillRuntimeConfig(108, 1).maxTargets, 1);
+    assert.equal(runtime.getSkillRuntimeConfig(108, 2).maxTargets, 2);
+    assert.equal(runtime.getSkillRuntimeConfig(108, 3).maxDistance, 8000);
+    assert.equal(runtime.getSkillRuntimeConfig(108, 4).maxErrorDeg, 10);
+    assert.throws(() => runtime.getSkillRuntimeConfig(108, 5), /技能等级配置不存在/);
+});
+
 test('字段缺失、重复等级及一级缺失直接暴露配置错误', async () => {
     /** 一级符箓原始行。 */
     const row = Object.values(readConfig('runeStrike')).find(row => row.skillId === 1006 && row.level === 1);

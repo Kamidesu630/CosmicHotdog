@@ -96,9 +96,9 @@
     "projectileFlySpeed": 1100,
     "explosionRadius": 75,
     "searchRange": 600,
-    "projectileCount": 3,
+    "projectileCount": 6,
     "waveCountByLevel": [
-      2
+      1
     ],
     "waveInterval": 0.25,
     "spawnRadius": 150,
@@ -133,9 +133,9 @@
     "projectileFlySpeed": 1100,
     "explosionRadius": 75,
     "searchRange": 600,
-    "projectileCount": 3,
+    "projectileCount": 6,
     "waveCountByLevel": [
-      2
+      1
     ],
     "waveInterval": 0.25,
     "spawnRadius": 150,
@@ -170,9 +170,9 @@
     "projectileFlySpeed": 1100,
     "explosionRadius": 75,
     "searchRange": 600,
-    "projectileCount": 3,
+    "projectileCount": 6,
     "waveCountByLevel": [
-      2
+      1
     ],
     "waveInterval": 0.25,
     "spawnRadius": 150,
@@ -207,9 +207,9 @@
     "projectileFlySpeed": 1100,
     "explosionRadius": 75,
     "searchRange": 600,
-    "projectileCount": 3,
+    "projectileCount": 6,
     "waveCountByLevel": [
-      2
+      1
     ],
     "waveInterval": 0.25,
     "spawnRadius": 150,

@@ -22,11 +22,19 @@ function collect(directory) {
     }
 }
 collect('assets/script'); collect('assets/res/gameConfig');
+protectedFiles.push('assets/res/battle/skill/heroSkill/weapon/orbitSword/prefab/followerSword.prefab');
 const hash = relative => crypto.createHash('sha256').update(fs.readFileSync(path.join(root, relative))).digest('hex');
 const before = Object.fromEntries(protectedFiles.map(relative => [relative, hash(relative)]));
 /** 实际等级清单、输出清单及可执行机制核查记录。 */
-const levels = Object.entries(table('skillData')).flatMap(([id, registration]) =>
+const configuredLevels = Object.entries(table('skillData')).flatMap(([id, registration]) =>
     Object.values(table(registration.table)).filter(row => row.skillId === Number(id)).map(row => ({ id: Number(id), row })));
+/** 单行进化配置保留旧版多级数组，额外覆盖兼容档位，不将其当成进化后自动拥有的等级。 */
+const levels = configuredLevels.flatMap(entry => {
+    const sameSkill = configuredLevels.filter(value => value.id === entry.id);
+    const count = sameSkill.length === 1 && entry.row.damage !== undefined ? entry.row.damage.length : 1;
+    return Array.from({ length: count }, (_, index) => ({ ...entry,
+        row: index === 0 ? entry.row : { ...entry.row, level: index + 1 }, compatibilityVariant: index > 0 }));
+});
 const results = [];
 const checks = [];
 function check(name, condition, evidence) { assert.ok(condition, name); checks.push({ name, evidence }); }
@@ -82,7 +90,25 @@ async function evaluate(instance, battle) {
     /** 周期、同目标命中系数和附加收益均按机制分别记录。 */
     const output = { id, name: row.name, level: row.level, hit, cooldown: id === 10001 ? 0 : cd,
         cycle: cd, contactHits: 0, crowdDamage: null, utility: {}, notes: [], effect };
-    if ([103, 106, 108].includes(id)) { output.cycle = null; return output; }
+    if ([103, 106, 108].includes(id)) {
+        output.cycle = null;
+        if (id === 103) {
+            /** 被动持续时间通过真实通用Buff持续计算，不使用技能绑定名单过滤。 */
+            const buffs = instance.invoke('buildBuffEffectList');
+            const duration = hero.buildTimedEffectDuration(buffs[0].duration);
+            output.utility = { killsRequired: host.configKillCountTrigger, duration,
+                moveSpeedPercent: host.configMoveSpeedPercent, activeCooldownSpeedPercent: host.configCooldownCountdownSpeedPercent,
+                coverage: [0.5, 2, 5, 10, 20].map(rate => ({ killsPerSecond: rate,
+                    uptime: duration / (host.configKillCountTrigger / rate + duration) })) };
+        }
+        if (id === 106) output.utility = { triggerProbabilityPerWeaponCast: host.configTriggerProbability,
+            extraProjectilesPerTrigger: host.configExtraProjectileCount, consumerSkillId: 1011,
+            noConsumerDamageGain: 0, stacksWithoutCap: true };
+        if (id === 108) output.utility = { initialDelay: host.configInitialDelay, cooldown: host.configCooldownByLevel[0],
+            nearDistance: host.configNearDistance, maxDistance: host.configMaxDistance, maxTargets: host.configMaxTargets,
+            maxErrorDeg: host.configMaxErrorDeg, errorScalePower: host.configErrorScalePower };
+        return output;
+    }
     if ([101, 102, 105, 107].includes(id)) output.contactHits = 1;
     if (id === 104) {
         /** 灵符爆发单波弹数和三波释放时长，由实际通道生成器核对。 */
@@ -252,7 +278,7 @@ async function evaluate(instance, battle) {
     if (id === 105) output.utility = { invincible: host.configInvincibleDurationSeconds,
         shieldPerUnarmoredTarget: hit.mean * host.configDamageToShieldRatio, shieldDuration: host.configShieldDurationSeconds,
         radius: host.configDamageRadius };
-    if (id === 107) output.utility = { zoneDuration: host.configZoneDurationSeconds,
+    if (id === 107) output.utility = { zoneDuration: hero.buildSkillDurationValue(instance.config, host.configZoneDurationSeconds),
         damageBonus: host.configZoneSkillDamagePercent, activeCooldownSpeed: host.configZoneSkillCooldownPercent,
         width: host.configHitWidth, length: host.configFlyDistance };
     /** 所有伤害技能必须有自己的显式机制，不能遗漏后默认当作单次命中。 */
@@ -267,8 +293,13 @@ async function evaluate(instance, battle) {
             : output.utility.burn.mean * output.utility.burnTicks / output.cycle;
         output.contactDps = hit.mean * output.contactHits / output.cycle + output.utility.steadyBurnDps;
     }
-    output.armored = [0, 20, 70, 114.4].map(armor => ({ armor, damage: output.singleContactDamage * 100 / (100 + armor),
-        dps: output.contactDps * 100 / (100 + armor) }));
+    output.armored = [0, 20, 70, 114.4].map(armor => {
+        /** 目标侧也执行当前正式承伤公式，避免与运行代码出现第二套公式。 */
+        const incoming = new battle.BattleAttributeStats();
+        incoming._baseArmor = armor;
+        return { armor, damage: incoming.calculateTakenDamage(output.singleContactDamage),
+            dps: incoming.calculateTakenDamage(output.contactDps) };
+    });
     return output;
 }
 
@@ -286,13 +317,18 @@ async function main() {
             /** 当前技能和实际组件。 */
             const instance = skill(battle, entry.id, entry.row);
             const output = await evaluate(instance, battle);
-            results.push({ context: context.name, hero: { attack: battle.hero.attack, health: battle.hero.maxHealth,
+            output.spatial = require('./spatial.cjs')(instance, battle, output, random, runtime);
+            results.push({ context: context.name, compatibilityVariant: entry.compatibilityVariant,
+                hero: { attack: battle.hero.attack, health: battle.hero.maxHealth,
                 armor: battle.hero.armor, speed: battle.hero.speed }, ...output });
         }
     }
     check('27项技能逐项覆盖', new Set(results.map(row => row.id)).size === Object.keys(table('skillData')).length,
         [...new Set(results.map(row => row.id))]);
-    check('75条等级配置全部覆盖三种角色/构筑情景', results.length === levels.length * contexts.length, results.length);
+    check('全部等级配置覆盖三种角色/构筑情景', results.length === levels.length * contexts.length, { levels: levels.length, results: results.length });
+    check('全部伤害结果、周期与空间预算为有效非负数', results.filter(row => row.hit !== null).every(row =>
+        [row.hit.raw, row.contactDps, row.spatial.damageBudgetPerSecond].every(number => Number.isFinite(number) && number >= 0)
+        && Number.isFinite(row.cycle) && row.cycle > 0), results.filter(row => row.hit !== null).length);
     /** 把同条件的进化前后收益单独列出，不能预设每次进化都提高单体伤害。 */
     const baseline = results.filter(row => row.context === '姜世梅开局');
     const evolution = [[1001, 10001], [1002, 10002], [1004, 10004], [1005, 10005], [1006, 10006],
@@ -312,7 +348,7 @@ async function main() {
     const changed = protectedFiles.filter(relative => hash(relative) !== before[relative]);
     assert.deepEqual(changed, [], '验算期间业务源码或运行配置变化，需重新执行');
     const report = { generatedAt: new Date().toISOString(), seed: 20261027, skillCount: Object.keys(table('skillData')).length,
-        levelCount: levels.length, scenarioCount: contexts.length, results, mechanisms, evolution, checks,
+        levelCount: configuredLevels.length, evaluatedLevelCount: levels.length, scenarioCount: contexts.length, results, mechanisms, evolution, checks,
         sourceMethods: [...usedMethods].sort(), sourceFiles: [...usedFiles].sort(), hashes: before,
         limitations: ['本次是正式公式、技能方法执行与显式条件模型的离线验算，不等同引擎走位试玩或真实通关率。',
             '每项输出分别说明命中、驻留和并发条件，不将所有弹数或全部AOE覆盖当成实际必达。',

@@ -59,6 +59,60 @@ function createContext() {
 /** 等待异步加载与冷却确认完成 */
 const flush = () => new Promise(resolve => setImmediate(resolve));
 
+test('寻龙诀每七秒定位，空目标消耗周期，移动和新增宝箱不提前触发', async () => {
+    /** 正式周期定位环境 */
+    const { app, boxes, system, requests, queries } = createContext();
+    /** 一级技能的真实参数 */
+    const skill = readConfig('treasureHunt')['1'];
+    system.setSource('skill:108', { ...skill, cooldown: skill.cooldown[0], periodic: true });
+    app.combatData.battleTimeSystem.elapsedSeconds = 6.99;
+    system.tick();
+    assert.equal(queries(), 0);
+    app.combatData.battleTimeSystem.elapsedSeconds = 7;
+    system.tick();
+    assert.equal(queries(), 1);
+    assert.equal(system.getSaveData().sources[0].remaining, 7);
+    boxes._chunkRollMap.set('0,0', { x: 6000, y: 0 });
+    boxes.locationRevision++;
+    app.combatData.heroData.node.worldPosition.x = 100;
+    app.combatData.battleTimeSystem.elapsedSeconds = 13.99;
+    system.tick();
+    assert.equal(queries(), 1);
+    app.combatData.battleTimeSystem.elapsedSeconds = 14;
+    system.tick();
+    await flush();
+    assert.equal(requests.length, 1);
+    assert.equal(requests[0].targets[0].x, 6000);
+    app.combatData.battleTimeSystem.elapsedSeconds = 21;
+    system.tick();
+    await flush();
+    assert.equal(requests.length, 2);
+});
+
+test('寻龙诀升级保留计时并提示最近两个宝箱，范围和精度逐级生效', async () => {
+    /** 正式定位环境 */
+    const { app, boxes, system, requests } = createContext();
+    /** 四级正式配置 */
+    const skills = readConfig('treasureHunt');
+    for (let level = 1; level <= 4; level++) {
+        /** 当前等级的完整定位档 */
+        const skill = skills[level];
+        system.setSource('skill:108', { ...skill, cooldown: skill.cooldown[0], periodic: true });
+        assert.equal(system.getSaveData().sources[0].remaining, 7);
+    }
+    boxes._chunkRollMap.set('0,0', { x: 8100, y: 0 });
+    boxes._chunkRollMap.set('1,0', { x: 8000, y: 0 });
+    boxes._chunkRollMap.set('2,0', { x: 7000, y: 0 });
+    boxes._chunkRollMap.set('3,0', { x: 7500, y: 0 });
+    app.combatData.battleTimeSystem.elapsedSeconds = 7;
+    system.tick();
+    await flush();
+    assert.deepEqual(requests[0].targets.map(target => target.x), [7000, 7500]);
+    assert.equal(requests[0].profile.maxBgScaleX, 0.4);
+    assert.ok(data.evaluateTreasureLocation(8000, skills[4]).maxErrorDeg
+        < data.evaluateTreasureLocation(8000, skills[3]).maxErrorDeg);
+});
+
 test('精度随距离与弧线宽度连续变化，缩放0.3时偏差接近零', () => {
     data.validateTreasureLocationProfile(profile);
     /** 最近距离的精度 */

@@ -10,12 +10,14 @@ interface LocationSource {
     readyAt: number;
 }
 
-/** 统一宝箱定位入口，无目标保留冷却，就绪时只在位置或记录变化后搜索 */
+/** 统一宝箱定位入口，技能按周期探测，宝图无目标保留就绪状态 */
 export class TreasureLocationSystem {
     /** 当前生效来源 */
     private readonly _sources = new Map<string, LocationSource>();
     /** 最近目标复用列表 */
     private readonly _targets: TreasureLocationTarget[] = [];
+    /** 本轮就绪来源复用列表 */
+    private readonly _readySources: LocationSource[] = [];
     /** 已经查询过的玩家横坐标 */
     private _lastX = Number.NaN;
     /** 已经查询过的玩家纵坐标 */
@@ -94,8 +96,16 @@ export class TreasureLocationSystem {
         this._nextReadyAt = Number.POSITIVE_INFINITY;
         /** 本次可用来源最大探测距离 */
         let maxDistance = 0;
+        this._readySources.length = 0;
         for (const source of this._sources.values()) {
-            if (source.readyAt <= now) maxDistance = Math.max(maxDistance, source.profile.maxDistance);
+            if (source.readyAt <= now) {
+                this._readySources.push(source);
+                maxDistance = Math.max(maxDistance, source.profile.maxDistance);
+                if (source.profile.periodic === true) {
+                    source.readyAt = now + source.profile.cooldown;
+                    this._nextReadyAt = Math.min(this._nextReadyAt, source.readyAt);
+                }
+            }
             else this._nextReadyAt = Math.min(this._nextReadyAt, source.readyAt);
         }
         if (maxDistance === 0) return;
@@ -113,8 +123,8 @@ export class TreasureLocationSystem {
         const distance = Math.sqrt(this._targets[0].distanceSquared);
         /** 覆盖目标且冷却完成的最佳完整配置 */
         let best: LocationSource = null;
-        for (const source of this._sources.values()) {
-            if (source.readyAt <= now && source.profile.maxDistance >= distance) {
+        for (const source of this._readySources) {
+            if (source.profile.maxDistance >= distance) {
                 if (best === null || this.isMorePrecise(source.profile, best.profile, distance)) best = source;
             }
         }
@@ -137,7 +147,7 @@ export class TreasureLocationSystem {
         return left.priority > right.priority;
     }
 
-    /** 只有提示实际开始后才消耗一次冷却 */
+    /** 宝图在提示开始后消耗冷却，周期技能已经在探测时计时 */
     private async show(profile: TreasureLocationProfile) {
         /** 当前这一批目标快照 */
         const targets = this._targets.slice();
@@ -164,7 +174,8 @@ export class TreasureLocationSystem {
             /** 提示开始时的战斗时间 */
             const now = app.combatData.battleTimeSystem.elapsedSeconds;
             for (const source of this._sources.values()) {
-                if (source.readyAt <= now && source.profile.maxDistance * source.profile.maxDistance >= targets[0].distanceSquared) {
+                if (source.profile.periodic !== true && source.readyAt <= now
+                    && source.profile.maxDistance * source.profile.maxDistance >= targets[0].distanceSquared) {
                     source.readyAt = now + source.profile.cooldown;
                 }
             }

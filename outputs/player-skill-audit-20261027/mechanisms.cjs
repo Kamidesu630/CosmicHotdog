@@ -227,7 +227,7 @@ module.exports = async function({ runtime, amounts, damageEffect, results, check
         return { id, level: row.level, returnSeconds: time, sequentialCycle: cycle,
             primaryOnlySingleDps: row.singleContactDamage / cycle, scatterIgnoredOnPrimaryTarget: id === 10009 };
     }));
-    /** 寻龙诀正式定位配置与精度公式；无目标不消耗冷却另由真实系统验证。 */
+    /** 寻龙诀采用工作区最新完整配置，逐级验证就绪时刻、无目标行为与精度。 */
     const locationBattle = scenario();
     const hunt = skill(locationBattle, 108, rowFor(108));
     const { loadSource } = require('../../scripts/combatPowerTestHelpers.cjs');
@@ -238,12 +238,22 @@ module.exports = async function({ runtime, amounts, damageEffect, results, check
     locationBattle.app.combatData.dropRegistrySystem = { treasureLocation: location };
     locationBattle.hero.node.worldPosition = { x: 0, y: 0 };
     await hunt.invoke('onSkillSourceRegistered', hunt.source);
-    locationBattle.app.combatData.battleTimeSystem.elapsedSeconds = 3;
+    locationBattle.app.combatData.battleTimeSystem.elapsedSeconds = hunt.host.configInitialDelay;
     location.tick();
     const saved = location.getSaveData();
-    check('寻龙诀3秒就绪且无目标不消耗冷却', saved.sources[0].remaining === 0, saved.sources[0]);
+    const expectedRemaining = saved.sources[0].profile.periodic === true ? hunt.host.configCooldownByLevel[0] : 0;
+    check('寻龙诀无目标时遵循当前周期配置', saved.sources[0].remaining === expectedRemaining, saved.sources[0]);
     evidence.treasureHunt = { profile: saved.sources[0].profile,
-        precision: [0, 1000, 3000, 5000].map(distance => ({ distance, ...locationData.evaluateTreasureLocation(distance, saved.sources[0].profile) })),
+        precision: [0, 1000, 3000, saved.sources[0].profile.maxDistance].map(distance => ({ distance, ...locationData.evaluateTreasureLocation(distance, saved.sources[0].profile) })),
         emptyTargetRemainingCooldown: saved.sources[0].remaining };
+    evidence.treasureHunt.levels = Object.values(table('treasureHunt')).filter(row => row.skillId === 108).map(row => {
+        /** 每级直接执行配置应用和来源升级，定位冷却沿用正式系统语义。 */
+        const current = skill(locationBattle, 108, row);
+        current.invoke('onSkillSourceRegistered', current.source);
+        const profile = location.getSaveData().sources[0].profile;
+        return { level: row.level, maxDistance: profile.maxDistance, maxTargets: profile.maxTargets,
+            maxBgScaleX: profile.maxBgScaleX, near: locationData.evaluateTreasureLocation(1000, profile),
+            middle: locationData.evaluateTreasureLocation(3000, profile), far: locationData.evaluateTreasureLocation(profile.maxDistance, profile) };
+    });
     return evidence;
 };

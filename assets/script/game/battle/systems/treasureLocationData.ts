@@ -1,5 +1,7 @@
 /** 同一种来源的完整定位配置，不拼接不同来源的范围与精度 */
 export interface TreasureLocationProfile {
+    /** 是否按固定周期探测，无目标也消耗本轮间隔；宝图不启用 */
+    periodic?: boolean;
     /** 首次提示前等待的战斗秒数 */
     initialDelay: number;
     /** 成功提示后的冷却秒数 */

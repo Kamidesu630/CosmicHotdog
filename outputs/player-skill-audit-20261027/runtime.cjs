@@ -9,8 +9,10 @@ const assert = require('node:assert/strict');
 const root = path.resolve(__dirname, '../..');
 const helpers = require(path.join(root, 'scripts/phase0TestHelpers.cjs'));
 const tableCache = new Map();
+/** UTF-8允许带BOM；仅去除编码标记，不修补任何非法JSON或缺失配置。 */
+const readConfig = name => JSON.parse(fs.readFileSync(path.join(root, 'assets/res/gameConfig', name + '.json'), 'utf8').replace(/^\uFEFF/, ''));
 const table = name => {
-    if (!tableCache.has(name)) tableCache.set(name, helpers.readConfig(name));
+    if (!tableCache.has(name)) tableCache.set(name, readConfig(name));
     return tableCache.get(name);
 };
 /** 直接复用完整角色及效果系统的测试环境定义，不注册或跳过任何既有测试。 */
@@ -21,7 +23,7 @@ const prefix = battleSource.slice(0, battleSource.indexOf("test('"))
     .replace("'assets/script/game/entity/unit/unitController.ts': {}", "'assets/script/game/entity/unit/unitController.ts': { UnitController: class UnitController {} }")
     .replace("'assets/script/game/entity/hero/heroController.ts': {}", "'assets/script/game/entity/hero/heroController.ts': { HeroController: class HeroController {} }");
 const { createBattle } = new Function('require', '__dirname', prefix + '\nreturn {createBattle};')
-    (createRequire(battleFile), path.dirname(battleFile));
+    (name => name === './phase0TestHelpers.cjs' ? { ...helpers, readConfig } : createRequire(battleFile)(name), path.dirname(battleFile));
 /** 只提供几何计算的引擎向量替身，不替代伤害、属性或技能方法。 */
 class Vec3 {
     constructor(x = 0, y = 0, z = 0) { this.x = x; this.y = y; this.z = z; }

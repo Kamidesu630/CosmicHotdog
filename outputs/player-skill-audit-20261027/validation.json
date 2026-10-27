@@ -1,0 +1,12 @@
+{
+  "generatedAt": "2026-10-27T06:51:52.712Z",
+  "skills": 27,
+  "configurationLevels": 78,
+  "evaluatedLevels": 82,
+  "results": 246,
+  "checksPassed": 37,
+  "deterministic": true,
+  "numericalDigest": "675a32dd0aa8b52393f9133ff350ba8c34092799538bf60b389c16861ca27aff",
+  "enginePlaytest": false,
+  "businessValuesModified": false
+}

@@ -60,6 +60,7 @@ export class TreasureHunt extends BaseHeroPassiveSkillConfig {
     /** 配置字段交给统一定位入口校验，业务数值不暴露到 Inspector */
     private updateLocationSource() {
         app.combatData.dropRegistrySystem.treasureLocation.setSource('skill:108', {
+            periodic: true,
             initialDelay: this.configInitialDelay, cooldown: this.configCooldownByLevel[0],
             nearDistance: this.configNearDistance, maxDistance: this.configMaxDistance,
             maxTargets: this.configMaxTargets, minBgScaleX: this.configMinBgScaleX,

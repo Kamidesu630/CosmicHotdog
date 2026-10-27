@@ -10,6 +10,7 @@ import { BaseEnemySkill } from '../../battle/systems/battleSkillSystem/bossSkill
 import { enemySkillFactory } from './enemySkillFactory';
 import { getBrideSkillProgress, resolveWolfSpeed } from '../../battle/systems/spawn/monsterEcology';
 import { NeutralBrain } from './neutralBrain';
+import { SummonBrain } from './summonBrain';
 import { UnitAnimation } from './unitAnimation';
 import { UnitAttackBase } from './unitAttackBase';
 import { UnitBrainBase } from './unitBrainBase';
@@ -78,6 +79,7 @@ const UNIT_BRAIN_MAP: Record<string, new () => UnitBrainBase> = {
     elites: EliteBrain,
     enemy: EnemyBrain,
     neutral: NeutralBrain,
+    summon: SummonBrain,
 };
 
 /** 单位默认阵营映射 */
@@ -431,6 +433,17 @@ export class UnitController extends BaseWindow {
                 });
                 break;
         }
+    }
+
+    /** 移动到指定位置附近，供召唤物跟随玩家时使用。 */
+    public moveToPosition(targetWorldPosition: Vec3, stopDistance: number) {
+        if (this._isBusy) return;
+        if (this._status !== UnitStatus.CHASE) {
+            this._status = UnitStatus.CHASE;
+            this.unitAnimation.playRunAnimation();
+        }
+        this.targetLoock = false;
+        this.unitMove.moveToAttackRange(targetWorldPosition, stopDistance);
     }
 
     /** 获取当前是否处于不可打断状态 */

@@ -252,7 +252,7 @@ test('普通与专属阴司均按五件追加召唤数量，20秒自动死亡', 
         await Promise.resolve();
         assert.equal(state.spawns.length, count === 5 ? 2 : 1);
         assert.ok(state.spawns.every(spawn => spawn.key === 'enemy_melee_901' && spawn.data.runtimeCampId === 1
-            && spawn.data.useHeroFallback === false && spawn.data.dropPoolId === 0));
+            && spawn.data.brainTypeOverride === 'summon' && spawn.data.useHeroFallback === false && spawn.data.dropPoolId === 0));
         /** 首次召唤物 */
         const first = Array.from(state.units.values())[0];
         state.advance(19);

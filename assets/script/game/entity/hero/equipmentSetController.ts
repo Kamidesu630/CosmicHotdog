@@ -299,7 +299,7 @@ export class EquipmentSetController {
         return set.count >= 4 ? set.row.effectValue_2[0] : set.row.effectValue_1[0];
     }
 
-    /** 901 号单位使用友军阵营及现有 AI，伤害来源保持召唤物自身 */
+    /** 召唤单位使用友军阵营及召唤物 AI，伤害来源保持召唤物自身 */
     private async spawnSkeletons(set: ActiveEquipmentSet) {
         /** 当前战斗对象，异步返回时检查是否已换局 */
         const combat = app.combatData;
@@ -315,7 +315,7 @@ export class EquipmentSetController {
             const position = heroNode.worldPosition.clone();
             position.x += (index % 2 === 0 ? 1 : -1) * 40;
             /** 友军初始化参数 */
-            const data: UnitInitData = { ...row, runtimeCampId: 1, useHeroFallback: false, excludeFromVictoryCondition: true, dropPoolId: 0 };
+            const data: UnitInitData = { ...row, runtimeCampId: 1, brainTypeOverride: 'summon', useHeroFallback: false, excludeFromVictoryCondition: true, dropPoolId: 0 };
             /** 从已预热对象池取出的骷髅兵 */
             const node = await app.objectPoolManager.spawnAndInit(row.key, data, combat.worldRoot.entityRoot, position);
             // 对象池生成跨帧，战斗根节点销毁后不能再访问新一局注册表。

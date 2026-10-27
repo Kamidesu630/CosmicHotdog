@@ -17,7 +17,7 @@ export interface HeroEquipWindowData {
 const HERO_1_PASSIVE_SKILL_ID = 103;
 
 /** 霍燃燃被动技能编号 */
-const HERO_2_PASSIVE_SKILL_ID = 106;
+const HERO_2_PASSIVE_SKILL_ID = 108;
 
 /** 技能图标固定资源分包 */
 const SKILL_ICON_BUNDLE_NAME = 'common';
