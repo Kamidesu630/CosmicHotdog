@@ -257,10 +257,14 @@ test('v2全200关生态、独立普通波倍率和阶段预算合法', () => {
     assert.equal(Object.keys(readConfig('mapData')).length, 200);
     for (let id = 1; id <= 200; id++) {
         const runtime = stage(id);
-        assert.ok(runtime.plannedDuration >= 240 && runtime.plannedDuration <= 600);
+        assert.ok(runtime.plannedDuration >= 240 && runtime.plannedDuration <= 900);
         for (const wave of runtime.waveList) {
             assert.equal(wave.enemySpawnList.reduce((sum, value) => sum + value.count, 0), wave.totalCount);
-            if (wave.bossWave) assert.equal(wave.baseMultiplier, readConfig('mapData')[id].globalMultiplier);
+            if (wave.bossWave) {
+                /** Boss独立波次倍率同样参与正式加载，不能再假定全部固定为1。 */
+                const map = readConfig('mapData')[id];
+                assert.equal(wave.baseMultiplier, map.globalMultiplier * readConfig(map.spawnWave)[wave.wave].baseMultiplier);
+            }
         }
     }
 });

@@ -26,8 +26,8 @@ const REMOTE_CONFIG_TABLE_NAME_LIST = [
     'effectData', 'enemySkillData', 'endlessData', 'equipmentData', 'equipmentEnhanceMaterialData', 'equipmentGrowthData', 'equipmentSetData', 'expData', 'expGainUpgrade', 'gameRules', 'globalDropData', 'gmWhitelist', 'goldGainUpgrade', 'healthRegenUpgrade',
     'monsterEcologyData', 'radialBarrage', 'selfDestruct', 'summonUnits', 'bell', 'damageResistance', 'heroData', 'heroStarGrowthData', 'mapData', 'maxHpUpgrade', 'moveSpeedUpgrade', 'optionData', 'pickupRangeUpgrade',
     'projectileCountUpgrade', 'shopGoodsPoolData', 'shopUpgradeData', 'talentData', 'skillData', 'skillRangeUpgrade',
-    'spawnWaveData1', 'spawnWaveData2', 'spawnWaveData3', 'spawnWaveData4', 'spawnWaveData5',
-    'spawnWaveData6', 'spawnWaveData7', 'spawnWaveData8', 'spawnWaveData9', 'spawnWaveData10',
+    // 按零开始的关卡索引登记第1～200关独立波次，仅在启动时生成一次。
+    ...Array.from({ length: 200 }, (_, index) => `spawnWaveData${index + 1}`),
     'questData', 'taskData', 'taskActivityRewardData', 'unitData', 'vitalityUpgrade', 'weaponAdvanceData',
     'boomerang', 'chainLightning', 'explodeProjectile', 'extraAmmo', 'fireBow', 'foxRush',
     'goldenShield', 'iceArmor', 'killingSpree', 'orbitalCannon', 'orbitSword', 'pierceProjectile', 'rabbitGun',

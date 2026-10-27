@@ -1,0 +1,201 @@
+{
+  "201": {
+    "name": "玻璃大炮",
+    "entryKey": "glassCannon",
+    "bundle": "common",
+    "icon": "icon/icon_common_attack",
+    "weight": 100,
+    "description": "获得{paramList[0]}%全伤害加成，最大生命值{paramList[1]}%",
+    "effectKey": "glassCannon",
+    "paramList": [
+      40,
+      -30
+    ],
+    "defaultUnlocked": false
+  },
+  "202": {
+    "name": "博徒之潮",
+    "entryKey": "gamblerTide",
+    "bundle": "common",
+    "icon": "icon/icon_common_attack",
+    "weight": 100,
+    "description": "每{paramList[0]}秒，获得{paramList[1]}至{paramList[2]}之间波动的冷却缩减",
+    "effectKey": "gamblerTide",
+    "paramList": [
+      15,
+      -50,
+      150
+    ],
+    "defaultUnlocked": false
+  },
+  "203": {
+    "name": "酒神因子",
+    "entryKey": "dionysusGene",
+    "bundle": "common",
+    "icon": "icon/icon_common_attack",
+    "weight": 100,
+    "description": "每秒回复{paramList[0]}%最大生命值，最大生命值{paramList[1]}%",
+    "effectKey": "dionysusGene",
+    "paramList": [
+      20,
+      -60
+    ],
+    "defaultUnlocked": false
+  },
+  "204": {
+    "name": "抵近射击",
+    "entryKey": "closeRangeShot",
+    "bundle": "common",
+    "icon": "icon/icon_common_attack",
+    "weight": 100,
+    "description": "对{paramList[0]}范围内敌人造成的全伤害增加{paramList[1]}%",
+    "effectKey": "closeRangeShot",
+    "paramList": [
+      100,
+      20
+    ],
+    "defaultUnlocked": false
+  },
+  "205": {
+    "name": "囤积虫",
+    "entryKey": "hoarderBug",
+    "bundle": "common",
+    "icon": "icon/icon_common_attack",
+    "weight": 100,
+    "description": "每收集1金币，回复{paramList[0]}%最大生命值",
+    "effectKey": "hoarderBug",
+    "paramList": [
+      1
+    ],
+    "defaultUnlocked": false
+  },
+  "206": {
+    "name": "长跑冠军",
+    "entryKey": "marathonChampion",
+    "bundle": "common",
+    "icon": "icon/icon_common_attack",
+    "weight": 100,
+    "description": "移动速度{paramList[0]}%，玩家每升1级移动速度增加{paramList[1]}%",
+    "effectKey": "marathonChampion",
+    "paramList": [
+      -10,
+      3
+    ],
+    "defaultUnlocked": false
+  },
+  "207": {
+    "name": "轻灵之靴",
+    "entryKey": "lightBoots",
+    "bundle": "common",
+    "icon": "icon/icon_common_attack",
+    "weight": 100,
+    "description": "每获得{paramList[0]}%冷却缩减，额外获得{paramList[1]}%移动速度",
+    "effectKey": "lightBoots",
+    "paramList": [
+      2,
+      1
+    ],
+    "defaultUnlocked": false
+  },
+  "208": {
+    "name": "收集者",
+    "entryKey": "collector",
+    "bundle": "common",
+    "icon": "icon/icon_common_attack",
+    "weight": 100,
+    "description": "敌人阵亡时，额外掉落{paramList[0]}至{paramList[1]}金币",
+    "effectKey": "collector",
+    "paramList": [
+      3,
+      10
+    ],
+    "defaultUnlocked": false
+  },
+  "209": {
+    "name": "体积干扰",
+    "entryKey": "sizeInterference",
+    "bundle": "common",
+    "icon": "icon/icon_common_attack",
+    "weight": 100,
+    "description": "每{paramList[0]}秒，获得{paramList[1]}%至{paramList[2]}%技能范围加成，持续{paramList[3]}秒",
+    "effectKey": "sizeInterference",
+    "paramList": [
+      15,
+      -20,
+      60,
+      15
+    ],
+    "defaultUnlocked": false
+  },
+  "210": {
+    "name": "踢踏舞",
+    "entryKey": "tapDance",
+    "bundle": "common",
+    "icon": "icon/icon_common_attack",
+    "weight": 100,
+    "description": "玩家体型{paramList[0]}%、最大生命值{paramList[1]}%，获得{paramList[2]}%移动速度和{paramList[3]}%冷却缩减",
+    "effectKey": "tapDance",
+    "paramList": [
+      -30,
+      -20,
+      20,
+      36
+    ],
+    "defaultUnlocked": false
+  },
+  "211": {
+    "name": "素食主义",
+    "entryKey": "vegetarianism",
+    "bundle": "common",
+    "icon": "icon/icon_common_attack",
+    "weight": 100,
+    "description": "击杀任意敌人有{paramList[0]}%概率掉落{paramList[1]}血包",
+    "effectKey": "vegetarianism",
+    "paramList": [
+      5,
+      1
+    ],
+    "defaultUnlocked": false
+  },
+  "212": {
+    "name": "长距离",
+    "entryKey": "longDistance",
+    "bundle": "common",
+    "icon": "icon/icon_common_attack",
+    "weight": 100,
+    "description": "对{paramList[0]}范围外敌人造成的全伤害增加{paramList[1]}%",
+    "effectKey": "longDistance",
+    "paramList": [
+      200,
+      20
+    ],
+    "defaultUnlocked": false
+  },
+  "213": {
+    "name": "终极加速",
+    "entryKey": "ultimateAcceleration",
+    "bundle": "common",
+    "icon": "icon/icon_common_attack",
+    "weight": 100,
+    "description": "获得{paramList[0]}%冷却缩减",
+    "effectKey": "ultimateAcceleration",
+    "paramList": [
+      100
+    ],
+    "defaultUnlocked": false
+  },
+  "214": {
+    "name": "重型打手",
+    "entryKey": "heavyHitter",
+    "bundle": "common",
+    "icon": "icon/icon_common_attack",
+    "weight": 100,
+    "description": "获得{paramList[0]}%全伤害加成，冷却缩减{paramList[1]}%",
+    "effectKey": "heavyHitter",
+    "paramList": [
+      50,
+      -30
+    ],
+    "defaultUnlocked": false
+  }
+}

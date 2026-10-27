@@ -1,0 +1,148 @@
+{
+  "100101": {
+    "groupId": 1001,
+    "star": 1,
+    "fragmentCost": 10,
+    "attackBonus": 3,
+    "healthBonus": 3,
+    "armorBonus": 0,
+    "speedBonus": 0,
+    "critRateBonus": 0,
+    "critDamageBonus": 0,
+    "hpRegenBonus": 0,
+    "description": "攻击+3%、生命+3%",
+    "skillId": [
+      104,
+      102
+    ],
+    "skillLevel": [
+      2,
+      2
+    ],
+    "skillUpgradeName": [
+      "灵符爆发·强化 I",
+      "惊涛骇浪·强化 I"
+    ],
+    "skillUpgradeDesc": [
+      "灵符爆发伤害提升15%",
+      "惊涛骇浪伤害提升30%"
+    ]
+  },
+  "100102": {
+    "groupId": 1001,
+    "star": 2,
+    "fragmentCost": 25,
+    "attackBonus": 3,
+    "healthBonus": 3,
+    "armorBonus": 3,
+    "speedBonus": 0,
+    "critRateBonus": 1,
+    "critDamageBonus": 0,
+    "hpRegenBonus": 3,
+    "description": "攻击+3%、生命+3%、护甲+3%、暴击率+1百分点、生命恢复+3%"
+  },
+  "100103": {
+    "groupId": 1001,
+    "star": 3,
+    "fragmentCost": 50,
+    "attackBonus": 4,
+    "healthBonus": 4,
+    "armorBonus": 0,
+    "speedBonus": 2,
+    "critRateBonus": 0,
+    "critDamageBonus": 3,
+    "hpRegenBonus": 0,
+    "description": "攻击+4%、生命+4%、速度+2%、暴击伤害+3百分点"
+  },
+  "100104": {
+    "groupId": 1001,
+    "star": 4,
+    "fragmentCost": 100,
+    "attackBonus": 4,
+    "healthBonus": 4,
+    "armorBonus": 4,
+    "speedBonus": 0,
+    "critRateBonus": 1,
+    "critDamageBonus": 0,
+    "hpRegenBonus": 4,
+    "description": "攻击+4%、生命+4%、护甲+4%、暴击率+1百分点、生命恢复+4%"
+  },
+  "100105": {
+    "groupId": 1001,
+    "star": 5,
+    "fragmentCost": 200,
+    "attackBonus": 6,
+    "healthBonus": 6,
+    "armorBonus": 5,
+    "speedBonus": 3,
+    "critRateBonus": 1,
+    "critDamageBonus": 5,
+    "hpRegenBonus": 5,
+    "description": "攻击+6%、生命+6%、护甲+5%、速度+3%、暴击率+1百分点、暴击伤害+5百分点、生命恢复+5%"
+  },
+  "100201": {
+    "groupId": 1002,
+    "star": 1,
+    "fragmentCost": 10,
+    "attackBonus": 3,
+    "healthBonus": 3,
+    "armorBonus": 0,
+    "speedBonus": 0,
+    "critRateBonus": 0,
+    "critDamageBonus": 0,
+    "hpRegenBonus": 0,
+    "description": "攻击+3%、生命+3%"
+  },
+  "100202": {
+    "groupId": 1002,
+    "star": 2,
+    "fragmentCost": 25,
+    "attackBonus": 3,
+    "healthBonus": 3,
+    "armorBonus": 3,
+    "speedBonus": 0,
+    "critRateBonus": 1,
+    "critDamageBonus": 0,
+    "hpRegenBonus": 3,
+    "description": "攻击+3%、生命+3%、护甲+3%、暴击率+1百分点、生命恢复+3%"
+  },
+  "100203": {
+    "groupId": 1002,
+    "star": 3,
+    "fragmentCost": 50,
+    "attackBonus": 4,
+    "healthBonus": 4,
+    "armorBonus": 0,
+    "speedBonus": 2,
+    "critRateBonus": 0,
+    "critDamageBonus": 3,
+    "hpRegenBonus": 0,
+    "description": "攻击+4%、生命+4%、速度+2%、暴击伤害+3百分点"
+  },
+  "100204": {
+    "groupId": 1002,
+    "star": 4,
+    "fragmentCost": 100,
+    "attackBonus": 4,
+    "healthBonus": 4,
+    "armorBonus": 4,
+    "speedBonus": 0,
+    "critRateBonus": 1,
+    "critDamageBonus": 0,
+    "hpRegenBonus": 4,
+    "description": "攻击+4%、生命+4%、护甲+4%、暴击率+1百分点、生命恢复+4%"
+  },
+  "100205": {
+    "groupId": 1002,
+    "star": 5,
+    "fragmentCost": 200,
+    "attackBonus": 6,
+    "healthBonus": 6,
+    "armorBonus": 5,
+    "speedBonus": 3,
+    "critRateBonus": 1,
+    "critDamageBonus": 5,
+    "hpRegenBonus": 5,
+    "description": "攻击+6%、生命+6%、护甲+5%、速度+3%、暴击率+1百分点、暴击伤害+5百分点、生命恢复+5%"
+  }
+}

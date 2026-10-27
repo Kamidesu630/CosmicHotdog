@@ -1,0 +1,53 @@
+﻿✖ 正式受击入口仅用玩家正伤害激活 Boss (1.4074ms)
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+17 !== 8
+
+    at main (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\itemConfigMigration.test.cjs:107:12) {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 17,
+  expected: 8,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+✖ scripts\itemConfigMigration.test.cjs (546.0692ms)
+✖ 灯笼暂停冻结、击杀取消；钟怪独立技能结算范围伤害和共享减速 (106.4696ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 0
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 679.5166
+
+✖ failing tests:
+
+test at scripts\bossWaveHatred.test.cjs:277:1
+✖ 正式受击入口仅用玩家正伤害激活 Boss (1.4074ms)
+  ReferenceError: app is not defined
+      at SourceMethods.activateBossHatredByPlayerAttack (eval at extractClass (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0TestHelpers.cjs:54:12), <anonymous>:5:9)
+      at SourceMethods.takeDamage (eval at extractClass (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0TestHelpers.cjs:54:12), <anonymous>:14:33)
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\bossWaveHatred.test.cjs:293:11)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.start (node:internal/test_runner/test:1015:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17)
+
+test at scripts\itemConfigMigration.test.cjs:1:1
+✖ scripts\itemConfigMigration.test.cjs (546.0692ms)
+  'test failed'
+
+test at scripts\monsterEcology.test.cjs:159:1
+✖ 灯笼暂停冻结、击杀取消；钟怪独立技能结算范围伤害和共享减速 (106.4696ms)
+  TypeError: cc_1.Color is not a constructor
+      at new SelfDestruct (eval at load (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\enemySkillTestHelpers.cjs:71:9), <anonymous>:26:31)
+      at Node.addComponent (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\enemySkillTestHelpers.cjs:41:48)
+      at EnemySkillFactory.createEnemySkillRuntimeComponent (eval at load (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\enemySkillTestHelpers.cjs:71:9), <anonymous>:90:37)
+      at Object.createSkill (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\enemySkillTestHelpers.cjs:102:31)
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\monsterEcology.test.cjs:166:26)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.start (node:internal/test_runner/test:1015:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17)

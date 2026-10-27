@@ -1,0 +1,8 @@
+{
+  "server": {
+    "name": "cocos-mcp-server",
+    "version": "1.0.2"
+  },
+  "toolCount": 16,
+  "readOnly": true
+}
