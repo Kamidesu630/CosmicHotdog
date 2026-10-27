@@ -244,8 +244,4 @@ export class TreasureLocationIndicator extends BaseWindow {
         this.node.active = false;
     }
 
-    protected onDestroy() {
-        this.stop();
-        super.onDestroy();
-    }
 }

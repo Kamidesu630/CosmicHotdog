@@ -1,0 +1,73 @@
+{
+  "fire": [
+    {
+      "level": 1,
+      "radius": 80,
+      "duration": 1.6,
+      "singleCircle": 95.20000000000002,
+      "allCircles": 95.20000000000002
+    },
+    {
+      "level": 2,
+      "radius": 80,
+      "duration": 1.6,
+      "singleCircle": 95.20000000000002,
+      "allCircles": 285.6
+    },
+    {
+      "level": 3,
+      "radius": 80,
+      "duration": 1.6,
+      "singleCircle": 114.24,
+      "allCircles": 342.7199999999998
+    },
+    {
+      "level": 4,
+      "radius": 80,
+      "duration": 2,
+      "singleCircle": 142.79999999999998,
+      "allCircles": 428.39999999999964
+    },
+    {
+      "level": 5,
+      "radius": 80,
+      "duration": 2,
+      "singleCircle": 170,
+      "allCircles": 510
+    }
+  ],
+  "bounce": [
+    {
+      "count": 0,
+      "width": 600,
+      "traveled": 290
+    },
+    {
+      "count": 0,
+      "width": 1200,
+      "traveled": 590
+    },
+    {
+      "count": 1,
+      "width": 600,
+      "traveled": 870
+    },
+    {
+      "count": 1,
+      "width": 1200,
+      "traveled": 1770
+    },
+    {
+      "count": 3,
+      "width": 600,
+      "traveled": 2030
+    },
+    {
+      "count": 3,
+      "width": 1200,
+      "traveled": 4130
+    }
+  ],
+  "checks": 234,
+  "enginePlaytest": false
+}

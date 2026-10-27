@@ -215,19 +215,6 @@ export class BattleCommon extends BaseWindow {
     /** 正在加载的目标请求，用请求身份隔离回收后复用的节点 */
     private _targetIndicatorLoadingMap = new Map<Node, TargetIndicatorData>();
 
-    protected onDestroy() {
-        this.stopTreasureLocation();
-        if (this._treasureLocationPrefab !== null) this._treasureLocationPrefab.decRef();
-        app.uiMgr.invalidateWindowRequests(AppEventType.GAME_TEMP_BACKPACK_POP_WINDOW);
-        this._autoAttackIconLoadVersion += 1;
-        this._enemyWaveWarningAnimation.off(Animation.EventType.FINISHED, this.onEnemyWaveWarningFinished, this);
-        this._eventNoticeAnimation.off(Animation.EventType.FINISHED, this.onEventNoticeFinished, this);
-        this._battleNoticeQueue.length = 0;
-        this.clearAllTargetIndicator();
-        this._skillPanel.destroy();
-        super.onDestroy();
-    }
-
     constructor() {
         super();
         this.views['gold'] = null;

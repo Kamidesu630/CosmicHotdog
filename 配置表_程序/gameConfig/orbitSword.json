@@ -73,7 +73,7 @@
     ],
     "hitDiameter": 130,
     "rotateSpeedByLevel": [
-      360
+      180
     ],
     "hitDiameterByLevel": [
       130
@@ -107,14 +107,14 @@
     "swordCountByLevel": [
       3
     ],
-    "knockbackDistance": 120,
+    "knockbackDistance": 0,
     "knockbackDuration": 0.15,
     "durationByLevel": [
       8
     ],
     "hitDiameter": 130,
     "rotateSpeedByLevel": [
-      432
+      270
     ],
     "hitDiameterByLevel": [
       130
@@ -148,14 +148,14 @@
     "swordCountByLevel": [
       4
     ],
-    "knockbackDistance": 120,
+    "knockbackDistance": 0,
     "knockbackDuration": 0.15,
     "durationByLevel": [
       8
     ],
     "hitDiameter": 130,
     "rotateSpeedByLevel": [
-      432
+      270
     ],
     "hitDiameterByLevel": [
       156
@@ -189,14 +189,14 @@
     "swordCountByLevel": [
       5
     ],
-    "knockbackDistance": 120,
+    "knockbackDistance": 0,
     "knockbackDuration": 0.15,
     "durationByLevel": [
       9
     ],
     "hitDiameter": 130,
     "rotateSpeedByLevel": [
-      432
+      270
     ],
     "hitDiameterByLevel": [
       156
@@ -237,7 +237,7 @@
     ],
     "hitDiameter": 130,
     "rotateSpeedByLevel": [
-      432
+      270
     ],
     "hitDiameterByLevel": [
       156

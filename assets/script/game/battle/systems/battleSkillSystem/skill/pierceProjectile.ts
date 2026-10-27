@@ -49,6 +49,9 @@ export class PierceProjectile extends BaseManualSkillConfig {
     /** 飞行距离 */
     public configFlyDistance: number = 0;
 
+    /** 可视区域边缘允许的反弹次数，仅反射弹使用 */
+    public configBounceCount: number = 0;
+
     /** 矩形瞄准宽度，同时作为弹丸碰撞半径 */
     public configHitWidth: number = 0;
 
@@ -152,6 +155,7 @@ export class PierceProjectile extends BaseManualSkillConfig {
         bulletScript.hitEffectKey = hitEffectKey;
         bulletScript.playHitEffectOnTarget = this.shouldPlayHitEffectOnTarget();
         bulletScript.bounceAtVisibleBounds = this.shouldBounceAtVisibleBounds();
+        bulletScript.maxBounceCount = this.configBounceCount;
         bulletScript.flipVisualOnBounce = this.shouldFlipProjectileVisualVertically();
         const animationEventEffectConfig = this.buildProjectileAnimationEventEffectConfig(skillSource);
         if (animationEventEffectConfig !== null) {
@@ -180,7 +184,7 @@ export class PierceProjectile extends BaseManualSkillConfig {
         return false;
     }
 
-    /** 是否在可视区域边缘反射，并保持配置的总飞行距离 */
+    /** 是否按反弹次数在可视区域边缘反射 */
     protected shouldBounceAtVisibleBounds() {
         return false;
     }
@@ -280,7 +284,12 @@ export class PierceProjectile extends BaseManualSkillConfig {
 
     /** 校验弹丸飞行速度 */
     private buildProjectileFlySpeed() {
-        if (this.configFlyDistance <= 0) {
+        if (this.shouldBounceAtVisibleBounds()) {
+            if (!Number.isSafeInteger(this.configBounceCount) || this.configBounceCount < 0) {
+                throw new Error(`[PierceProjectile] 反弹次数必须为非负整数: bounceCount=${this.configBounceCount}`);
+            }
+        }
+        else if (this.configFlyDistance <= 0) {
             throw new Error(`[PierceProjectile] 弹丸飞行距离必须大于0: flyDistance=${this.configFlyDistance}`);
         }
         if (this.configProjectileFlySpeed <= 0) {

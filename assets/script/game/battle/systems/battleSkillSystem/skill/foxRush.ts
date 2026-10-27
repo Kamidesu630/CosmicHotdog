@@ -80,6 +80,11 @@ export class FoxRush extends PierceProjectile {
         return true;
     }
 
+    /** 瞄准器仅预览初始发射方向，长度不参与反弹寿命结算 */
+    public getManualIndicatorSize(_skillLevel: number) {
+        return { length: this.configAutoCastSearchRange, width: this.configHitWidth, radius: 0 };
+    }
+
     /** 构建狐爷冲击弹丸帧事件水波特效配置 */
     protected buildProjectileAnimationEventEffectConfig(skillSource: BattleSkillSourceRuntime) {
         this.ensureWaterRippleEffectPoolRegistered(skillSource.skillId);

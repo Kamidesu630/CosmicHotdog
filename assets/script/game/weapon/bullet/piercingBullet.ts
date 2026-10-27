@@ -14,6 +14,12 @@ export class PiercingBullet extends bulletBase {
     /** 是否在当前可视区域四边反射 */
     public bounceAtVisibleBounds: boolean = false;
 
+    /** 允许的反弹次数，用尽后在下一次碰边时结束 */
+    public maxBounceCount: number = 0;
+
+    /** 本次飞行已完成的反弹次数 */
+    private _bounceCount: number = 0;
+
     /** 反射后是否按左右朝向翻转表现 */
     public flipVisualOnBounce: boolean = false;
 
@@ -146,6 +152,8 @@ export class PiercingBullet extends bulletBase {
         this.hitEffectScale = 1;
         this.playHitEffectOnTarget = false;
         this.bounceAtVisibleBounds = false;
+        this.maxBounceCount = 0;
+        this._bounceCount = 0;
         this.flipVisualOnBounce = false;
         this._bounceCamera = null;
         this.animationEventEffectPoolKey = '';
@@ -182,6 +190,7 @@ export class PiercingBullet extends bulletBase {
         this._travelDistance = 0;
         this._isEnding = false;
         this._isFlying = true;
+        this._bounceCount = 0;
         this._isFadeOutPlaying = false;
         this._isFadeOutFinished = false;
         this._isWaitingFinishCheck = false;
@@ -261,6 +270,9 @@ export class PiercingBullet extends bulletBase {
         }
 
         this._move(dt);
+        if (this.bounceAtVisibleBounds) {
+            return;
+        }
         this.tryPlayFadeOutBeforeReachEnd();
         if (this._travelDistance >= this.flyDistance) {
             this._isWaitingFinishCheck = true;
@@ -284,6 +296,11 @@ export class PiercingBullet extends bulletBase {
 
     /** 执行 2D 直线飞行 */
     private _move(dt: number) {
+        if (this.bounceAtVisibleBounds) {
+            this.node.getWorldPosition(this._worldPosition);
+            this.moveWithVisibleBoundsReflection(this.flySpeed * dt);
+            return;
+        }
         const remainDistance = this.flyDistance - this._travelDistance;
         if (remainDistance <= 0) {
             return;
@@ -293,10 +310,6 @@ export class PiercingBullet extends bulletBase {
         this._travelDistance += moveDistance;
 
         this.node.getWorldPosition(this._worldPosition);
-        if (this.bounceAtVisibleBounds) {
-            this.moveWithVisibleBoundsReflection(moveDistance);
-            return;
-        }
         this._movement.set(
             this._direction.x * moveDistance,
             this._direction.y * moveDistance,
@@ -355,6 +368,11 @@ export class PiercingBullet extends bulletBase {
             remainingDistance -= segmentDistance;
             if (boundaryDistance <= segmentDistance) {
                 this.checkHitBeforeReflection();
+                if (this._bounceCount >= this.maxBounceCount) {
+                    this._isWaitingFinishCheck = true;
+                    return;
+                }
+                this._bounceCount += 1;
                 if (distanceX <= distanceY) this._direction.x = -this._direction.x;
                 if (distanceY <= distanceX) this._direction.y = -this._direction.y;
                 this.node.angle = Math.atan2(this._direction.y, this._direction.x) * 180 / Math.PI;
@@ -478,6 +496,7 @@ export class PiercingBullet extends bulletBase {
         this._isFlying = false;
         this._isWaitingFinishCheck = false;
         this._travelDistance = 0;
+        this._bounceCount = 0;
         this._hitUnitIdSet.clear();
         this._segmentHitRuntimeList.length = 0;
         this._nearbyRuntimeList.length = 0;

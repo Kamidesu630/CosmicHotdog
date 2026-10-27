@@ -17,11 +17,11 @@
     "entryIdList": [
       107
     ],
-    "desc": "朝瞄准方向释放狐爷，贯穿路径上的敌人，触碰可视区域边缘后反射，累计飞行2000距离后消失。",
+    "desc": "朝瞄准方向高速释放狐爷，贯穿路径上的敌人；可视区域边缘最多反弹3次，次数用尽后在下一次碰边时消失。",
     "effectiveDamageRangeScaleBase": 1,
-    "projectileFlySpeed": 250,
+    "projectileFlySpeed": 750,
     "autoCastSearchRange": 800,
-    "flyDistance": 2000,
+    "bounceCount": 3,
     "hitWidth": 100
   }
 }

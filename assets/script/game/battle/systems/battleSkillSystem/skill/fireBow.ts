@@ -416,16 +416,15 @@ export class FireBow extends BaseWeaponSkillConfig {
     private updateDotAreaRuntime(dt: number) {
         for (let i = this._dotAreaRuntimeList.length - 1; i >= 0; i--) {
             const dotAreaRuntime = this._dotAreaRuntimeList[i];
-            dotAreaRuntime.remainingDuration -= dt;
-            dotAreaRuntime.tickRemaining -= dt;
-
-            while (dotAreaRuntime.tickRemaining <= 0) {
-                if (dotAreaRuntime.remainingDuration <= 0) {
-                    break;
-                }
+            /** 本帧火圈实际存续时间，避免结束帧丢失到期前的伤害 */
+            const activeDelta = Math.min(dt, dotAreaRuntime.remainingDuration);
+            while (dotAreaRuntime.tickRemaining <= activeDelta
+                && dotAreaRuntime.tickRemaining < dotAreaRuntime.remainingDuration - 1e-8) {
                 this.applyDotAreaDamage(dotAreaRuntime);
                 dotAreaRuntime.tickRemaining += dotAreaRuntime.tickInterval;
             }
+            dotAreaRuntime.tickRemaining -= activeDelta;
+            dotAreaRuntime.remainingDuration -= dt;
 
             if (dotAreaRuntime.remainingDuration > 0) {
                 continue;

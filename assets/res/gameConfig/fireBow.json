@@ -34,13 +34,13 @@
     "waveInterval": 0.1,
     "projectileFlyDistance": 1500,
     "projectileHitRadius": 20,
-    "dotRadius": 50,
+    "dotRadius": 80,
     "dotDuration": [
-      1.2
+      1.6
     ],
     "dotTickInterval": 0.2,
     "dotDamageByLevel": [
-      12
+      35
     ],
     "slowPercentByLevel": [
       0
@@ -82,13 +82,13 @@
     "waveInterval": 0.1,
     "projectileFlyDistance": 1500,
     "projectileHitRadius": 20,
-    "dotRadius": 50,
+    "dotRadius": 80,
     "dotDuration": [
-      1.2
+      1.6
     ],
     "dotTickInterval": 0.2,
     "dotDamageByLevel": [
-      12
+      35
     ],
     "slowPercentByLevel": [
       0
@@ -130,13 +130,13 @@
     "waveInterval": 0.1,
     "projectileFlyDistance": 1500,
     "projectileHitRadius": 20,
-    "dotRadius": 50,
+    "dotRadius": 80,
     "dotDuration": [
-      1.2
+      1.6
     ],
     "dotTickInterval": 0.2,
     "dotDamageByLevel": [
-      15
+      42
     ],
     "slowPercentByLevel": [
       0
@@ -178,13 +178,13 @@
     "waveInterval": 0.1,
     "projectileFlyDistance": 1500,
     "projectileHitRadius": 20,
-    "dotRadius": 50,
+    "dotRadius": 80,
     "dotDuration": [
-      1.8
+      2
     ],
     "dotTickInterval": 0.2,
     "dotDamageByLevel": [
-      15
+      42
     ],
     "slowPercentByLevel": [
       0
@@ -226,13 +226,13 @@
     "waveInterval": 0.1,
     "projectileFlyDistance": 1500,
     "projectileHitRadius": 20,
-    "dotRadius": 50,
+    "dotRadius": 80,
     "dotDuration": [
-      1.8
+      2
     ],
     "dotTickInterval": 0.2,
     "dotDamageByLevel": [
-      18
+      50
     ],
     "slowPercentByLevel": [
       30
