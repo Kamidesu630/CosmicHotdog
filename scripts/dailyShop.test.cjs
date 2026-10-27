@@ -4,12 +4,8 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 /** 真实源码与配置读取 */
 const { loadSource, readConfig, calculatePower } = require('./combatPowerTestHelpers.cjs');
-/** 正式商城数据规则 */
-const { DailyShopData: RuntimeDailyShopData } = loadSource('assets/script/model/dailyShopData.ts');
-/** 通用购买和去重测试使用已解锁进度；章节门槛由balanceV2测试覆盖。 */
-class DailyShopData extends RuntimeDailyShopData {
-    constructor(getTable, changed, gold, purchase) { super(getTable, changed, gold, purchase, () => 200); }
-}
+/** 正式商城数据规则，不依赖关卡进度。 */
+const { DailyShopData } = loadSource('assets/script/model/dailyShopData.ts');
 /** 用户快照新增的正式签到数据 */
 const { DailySignData } = loadSource('assets/script/model/dailySignData.ts');
 /** 正式装备入库规则 */

@@ -146,7 +146,7 @@ export class BattleQuestPanel extends BaseWindow {
         }
         /** 本次生成的建筑节点 */
         const node = instantiate(prefab);
-        node.parent = app.combatData.worldRoot.mapRoot;
+        node.parent = app.combatData.worldRoot.mapLightRoot;
         node.setWorldPosition(position);
         /** 方尖碑控制器 */
         const controller = node.addComponent(BuildingController);

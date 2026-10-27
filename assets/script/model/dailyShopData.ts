@@ -1,5 +1,3 @@
-import { getUnlockedEquipmentGrade } from './balanceProgression';
-
 /** 每日商城槽位配置 */
 interface DailyShopSlotRow {
     /** 商品池编号 */
@@ -80,8 +78,6 @@ export class DailyShopData {
         private readonly _getGold: () => number,
         /** 同步扣费并发放物品 */
         private readonly _purchaseGoods: (itemId: number, count: number, price: number) => void,
-        /** 当前可挑战关卡，生产入口传入真实通关进度。 */
-        private readonly _getStage = () => 1,
         /** 生产入口读取基础规则，工具与旧调用保持原五次上限。 */
         private readonly _getRefreshLimit = () => 5,
     ) {}
@@ -161,10 +157,10 @@ export class DailyShopData {
         return this._slots.map(slot => {
             /** 过滤前面槽位已抽中的不可重复物品，保留数量不同的可重复条目 */
             const candidates = this._pools.get(slot.row.poolId).filter(id => {
-                /** 候选装备和当前章节品质门槛。 */
-                const equipment = this._getTable<ShopItemRow & { grade: number; systemOnly?: boolean }>('equipmentData')[String(goods[String(id)].itemId)];
+                /** 系统指定赠品不入商店，普通装备品质不受通关进度限制。 */
+                const equipment = this._getTable<ShopItemRow & { systemOnly?: boolean }>('equipmentData')[String(goods[String(id)].itemId)];
                 return !excludedItemIds.has(goods[String(id)].itemId) && (equipment === undefined
-                    || (equipment.systemOnly !== true && equipment.grade <= getUnlockedEquipmentGrade(this._getStage())));
+                    || equipment.systemOnly !== true);
             });
             /** 候选商品总权重 */
             const totalWeight = candidates.reduce((sum, id) => sum + goods[String(id)].weight, 0);

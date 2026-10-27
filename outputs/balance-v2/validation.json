@@ -1,8 +1,8 @@
 {
   "date": "2026-10-27",
   "tests": {
-    "tests": 609,
-    "pass": 554,
+    "tests": 611,
+    "pass": 556,
     "fail": 55
   },
   "baselineFailures": 55,
@@ -41,10 +41,7 @@
   ],
   "modelSeed": 20261026,
   "hashes": {
-    "assets/res/gameConfig/gameRules.json": "b0a8bce23d1f2a41d45d060fcf2b39a812e064b80faa41dc306a1241a7475bca",
-    "assets/res/gameConfig/mapData.json": "b27069b5ff997c3df557c4612809f5699bcaf327a21c8bf0a23589db698202ba",
-    "配置表_程序/地图关卡表2.xlsx": "1061111426a2ccc6c8c72dd0d6a91298b6b7c49424d3739475a1304582acd53a",
-    "配置表_程序/游戏基础参数.xlsx": "52d659bd7c45f9762a90a0c2bf3794e3068ad054a31a2cb70072b40037f69fe6"
+    "配置表_程序/商店表.xlsx": "4e7b35890b982a2eda9d1e2f03ee05fe82a0a218690a72063520588d1f8058f2"
   },
   "browser": "预览服务HTTP200；自动化浏览器清单为空，未完成实际操作与手机性能测试。",
   "incomplete": [

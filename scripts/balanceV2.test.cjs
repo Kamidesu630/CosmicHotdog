@@ -35,14 +35,41 @@ test('v2宝箱只抽一种奖励，前4关无装备，正常池类型概率与�
     assert.equal(fifth.qualities.slice(2).reduce((a, b) => a + b, 0), 0);
 });
 
-test('v2商店12槽，前期品质门槛及4个道具专槽不出现装备', () => {
+test('v2商店12槽，初期即可刷新所有普通品质，4个道具专槽不出现装备', () => {
     assert.equal(Object.keys(readConfig('dailyShopSlotData')).length, 12);
-    const first = shopProbability(1, 2000);
-    assert.equal(first.counts.equipment, 0);
-    const fifth = shopProbability(5, 2000);
-    assert.ok(fifth.counts.equipment > 0);
-    assert.equal(fifth.qualities.slice(2).reduce((a, b) => a + b, 0), 0);
+    const first = shopProbability(1, 10000);
+    assert.ok(first.qualities.every(count => count > 0));
+    assert.ok(first.counts.purple > 0);
+    assert.ok(first.counts.orange > 0);
     for (const row of Object.values(readConfig('shopGoodsPoolData'))) if (row.enabled === 1) assert.equal(row.quantity, 1);
+});
+
+test('v2初期商店橙装可攒钱购买，余额不足不扣款不消耗购买次数', () => {
+    /** 正式商店和全品质装备配置。 */
+    const { DailyShopData } = load('assets/script/model/dailyShopData.ts');
+    const equipment = readConfig('equipmentData');
+    const goods = readConfig('shopGoodsPoolData');
+    /** 固定正式橙装商品，隔离随机性以验证真实购买路径。 */
+    const [goodsId, row] = Object.entries(goods).find(([, value]) => value.enabled === 1
+        && equipment[value.itemId] !== undefined && equipment[value.itemId].grade === 5);
+    const price = equipment[row.itemId].price;
+    const tables = { equipmentData: equipment, consumableData: readConfig('consumableData'),
+        shopGoodsPoolData: { [goodsId]: row }, dailyShopSlotData: { 1: { poolId: row.poolId, buyLimit: 1, enabled: 1 } } };
+    /** 玩家先缺一枚勾玉，随后攒够售价。 */
+    let gold = price - 1;
+    const granted = [];
+    const shop = new DailyShopData(name => tables[name], () => {}, () => gold,
+        (id, count, cost) => { gold -= cost; granted.push([id, count]); });
+    shop.ensureToday();
+    assert.equal(shop.buy(1, shop.revision), 'insufficientGold');
+    assert.equal(gold, price - 1);
+    assert.equal(shop.getOffers()[0].remainingCount, 1);
+    assert.deepEqual(granted, []);
+    gold = price;
+    assert.equal(shop.buy(1, shop.revision), 'success');
+    assert.equal(gold, 0);
+    assert.deepEqual(granted, [[row.itemId, 1]]);
+    assert.equal(shop.buy(1, shop.revision), 'soldOut');
 });
 
 test('v2紫装五件成套、武器独立，普通紫装不受影响', () => {
@@ -195,7 +222,7 @@ test('v2下场增益重复使用扣件但不叠加，持久化失败回滚', () 
 test('v2旧8槽存档迁移为12槽，保留购买与广告额度且只迁移一次', () => {
     const { DailyShopData } = load('assets/script/model/dailyShopData.ts');
     let saves = 0;
-    const shop = new DailyShopData(readConfig, () => saves++, () => 1e6, () => {}, () => 200);
+    const shop = new DailyShopData(readConfig, () => saves++, () => 1e6, () => {});
     const day = new Date().setHours(0, 0, 0, 0);
     shop.restore({ day, refreshCount: 4, slots: Array.from({ length: 8 }, (_, index) => ({ slotId: index + 1, goodsId: 1, boughtCount: 1, purchaseRefreshUsed: true })) });
     shop.ensureToday();

@@ -99,7 +99,7 @@ export class BackpackPopWindow extends CommonPopupWindow {
         this.initializeBackpackControls();
         /** 背包滚动组件 */
         const scrollView = this.views['backpack'].getComponent(ScrollView);
-        scrollView.node.on(ScrollView.EventType.SCROLLING, this.hideItemDescription, this);
+        scrollView.node.on(ScrollView.EventType.SCROLL_BEGAN, this.hideItemDescription, this);
         /** 背包内容节点 */
         const content = this.views['content'];
         /** 编辑器中的网格布局参数 */
@@ -150,6 +150,7 @@ export class BackpackPopWindow extends CommonPopupWindow {
                     const iconNode = row.children[column];
                     /** 当前列条目，最后一行可以不足整行 */
                     const item = items[column];
+                    app.uiMgr.hideItemDesc(iconNode);
                     this._itemDataMap.set(iconNode, item);
                     iconNode.active = item !== undefined;
                     if (item !== undefined) {
@@ -318,7 +319,7 @@ export class BackpackPopWindow extends CommonPopupWindow {
         this._list.setDataList(rows);
     }
 
-    /** 列表滚动或数据复用时收起描述，避免显示在旧物品位置 */
+    /** 开始滑动或刷新数据时收起描述，后续惯性与回弹不再取消新的展示 */
     private hideItemDescription() {
         app.uiMgr.hideItemDesc(this.node);
     }

@@ -1,5 +1,5 @@
-{"kind":"workbook","id":"wb/gsdemo","sheets":1,"tables":1}
-{"kind":"sheet","id":"ws/o4z2d3","name":"bell","index":0,"range":"A1:L4","address":"A1:L4","tables":1}
+{"kind":"workbook","id":"wb/1tzrba","sheets":1,"tables":1}
+{"kind":"sheet","id":"ws/1ehfdw","name":"bell","index":0,"range":"A1:L4","address":"A1:L4","tables":1}
 {"kind":"table","sheet":"bell","address":"A1:L4","rows":4,"cols":12,"values":[["id","level","skillId","name","reaction","cooldown","searchRange","radius","damageMultiplier","slowPercent","slowDuration","triggeredAnimationDuration"],["编号","技能等级","技能编号","技能名称","施法前摇秒数","技能冷却秒数","触发距离","效果或预警半径","自身当前攻击倍率","减速百分比（0到100）","减速持续秒数","触发攻击动画持续秒数"],["number","number","number","string","number","number","number","number","number","number","number","number"],[1,1,303,"钟声减速",1,8,100,100,1,30,5,0.5]]}
 {"kind":"region","sheet":"bell","address":"A1:L4","rows":4,"cols":12,"nonEmpty":48,"text":48,"maxTextLength":26,"preview":[["id","level","skillId","name","reaction","cooldown"],["编号","技能等级","技能编号","技能名称","施法前摇秒数","技能冷却秒数"],["number","number","number","string","number","number"],["1","1","303","钟声减速","1","8"]],"previewAddress":"A1:F4","previewRows":4,"previewCols":6}
 {"kind":"computedStyle","sheet":"bell","for":"A1","style":{"fill":{"type":3,"color":{"type":1,"value":"20394F"},"gradientStops":[],"pattern":{"patternType":2},"pictureEffects":[]},"font":{"size":11,"name":"Carlito","color":"#FFFFFF"},"border":{},"wrapText":true,"horizontalAlignment":"general","styleId":3}}

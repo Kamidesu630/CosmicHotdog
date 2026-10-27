@@ -104,7 +104,7 @@ function shopProbability(id, samples) {
     const original = Math.random;
     const counts = { purple: 0, orange: 0, equipment: 0 };
     const qualities = [0, 0, 0, 0, 0];
-    const shop = new DailyShopData(table, () => {}, () => 1e9, () => {}, () => id);
+    const shop = new DailyShopData(table, () => {}, () => 1e9, () => {});
     Math.random = random;
     try {
         shop.ensureToday();
@@ -296,8 +296,7 @@ function economy(stages, gamesPerDay, signSet, samples = 500) {
             else if (id === 20007) for (let index = 0; index < count; index++) fragments[Math.floor(random() * 2)]++;
         };
         /** 商店复用正式抽样与购买，广告情景每天最多五次整店刷新。 */
-        let shopStage = 1;
-        const shop = new DailyShopData(table, () => {}, () => jade, (id, count, price) => { jade -= price; spent += price; grant(id, count); }, () => shopStage);
+        const shop = new DailyShopData(table, () => {}, () => jade, (id, count, price) => { jade -= price; spent += price; grant(id, count); });
         shop.buildConfig();
         addEquipment(30001);
         for (const stage of stages) {
@@ -311,7 +310,6 @@ function economy(stages, gamesPerDay, signSet, samples = 500) {
                     const sign = table('dailySignData')[day];
                     if (signSet || ![4, 5, 6].includes(day)) grant(sign.rewardIds, sign.rewardCounts);
                 }
-                shopStage = stage.id;
                 /** 只隔离随机数入口，购买检查及扣费调用正式类。 */
                 const originalRandom = Math.random;
                 Math.random = random;

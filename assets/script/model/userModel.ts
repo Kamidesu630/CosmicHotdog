@@ -422,7 +422,6 @@ export class UserModel{
         () => this.saveToLocalCache(),
         () => this._gold,
         (itemId, count, price) => this.purchaseDailyShopGoods(itemId, count, price),
-        () => this.highestClearedMapId + 1,
         () => app.dataConfig.getTable('gameRules')['1'].shopRefreshLimit,
     );
     /** 装备数据统一接入本地及云端用户快照 */
