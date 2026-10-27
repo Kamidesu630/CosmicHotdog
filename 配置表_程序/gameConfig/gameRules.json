@@ -1,13 +1,13 @@
 {
   "1": {
-    "maxStamina": 7,
-    "staminaRecoveryInterval": 12343,
+    "maxStamina": 120,
+    "staminaRecoveryInterval": 600,
     "defaultGold": 300,
     "defaultAffixRerollCount": 1,
     "defaultAttributeSlotCount": 6,
     "defaultWeaponSlotCount": 5,
     "goldAdReward": 250,
-    "physicalAdReward": 1,
+    "physicalAdReward": 15,
     "sidebarGoldReward": 200,
     "maxReviveCount": 2,
     "reviveInvincibility": 3,

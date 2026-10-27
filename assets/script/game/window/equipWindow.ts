@@ -41,7 +41,7 @@ export class EquipWindow extends BaseWindow {
     private _content: Node = null;
     /** 英雄头像节点索引 */
     private _heads: Map<number, Node> = new Map();
-    /** 按头像排列顺序缓存的角色编号，用于左右循环切换 */
+    /** 按头像排列顺序缓存的已解锁角色编号，用于左右循环切换 */
     private _heroIds: number[] = [];
     /** 避免快速点击重复打开详情弹窗 */
     private _openingDetails = false;
@@ -117,6 +117,9 @@ export class EquipWindow extends BaseWindow {
         await app.heroRuntimeData.ensureInitialized();
         if (!isValid(this.node, true)) {
             return;
+        }
+        if (!app.heroDataSystem.isHeroUnlocked(this._heroId)) {
+            this._heroId = app.userModel.useHeroId;
         }
         for (let i = 0; i < 6; i++) {
             this._slots.push(this.createView(this.views[`equip_${i + 1}`]));
@@ -248,8 +251,10 @@ export class EquipWindow extends BaseWindow {
             return;
         }
         this.views['heroHead'].destroyAllChildren();
-        /** 按编号排序的角色列表 */
-        const heroes = Array.from(app.heroRuntimeData.heroRuntimeMap.values()).sort((left, right) => left.heroId - right.heroId);
+        /** 按编号排序的已解锁角色列表 */
+        const heroes = Array.from(app.heroRuntimeData.heroRuntimeMap.values())
+            .filter(hero => app.heroDataSystem.isHeroUnlocked(hero.heroId))
+            .sort((left, right) => left.heroId - right.heroId);
         this._heroIds = heroes.map(hero => hero.heroId);
         await Promise.all(heroes.map(async (hero) => {
             /** 当前头像项 */

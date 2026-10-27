@@ -1,4 +1,4 @@
-import { _decorator, instantiate, isValid, Label, Node, Prefab, Sprite, SpriteFrame, tween, Vec3 } from 'cc';
+import { _decorator, Color, instantiate, isValid, Label, Node, Prefab, Sprite, SpriteFrame, tween, Vec3 } from 'cc';
 import { BaseWindow } from '../../framework/base/baseWindow';
 import app from '../../app';
 import { AppEventType } from '../../appEventType';
@@ -7,6 +7,11 @@ import { PhyscialUpdate } from '../common/physcialUpdate';
 import { RewardAdType } from './rewardAdPopUpWindow';
 import { BattleMode } from '../../model/combatData';
 const { ccclass } = _decorator;
+
+/** 启动页功能入口的通关解锁编号 */
+const FEATURE_UNLOCK_MAP_IDS = { hero: 3, equip: 5, stats: 3 };
+/** 功能锁定时按钮、图标和文字的颜色 */
+const FEATURE_LOCKED_COLOR = new Color(87, 87, 87, 255);
 
 @ccclass('startWindow')
 export class StartWindow extends BaseWindow {
@@ -123,8 +128,10 @@ export class StartWindow extends BaseWindow {
         app.notification.on(AppEventType.UPDATE_HERO_DISPLAY_EVENT, this.refreshHeroHeadIcon, this);
         app.notification.on(AppEventType.UPDATE_TASK_PROGRESS_EVENT, this.refreshTaskRedPoint, this);
         app.notification.on(AppEventType.UPDATE_DAILY_SIGN_EVENT, this.refreshDailySignRedPoint, this);
+        app.notification.on(AppEventType.UPDATE_LEVEL_RECORD_EVENT, this.refreshFeatureLocks, this);
         app.timeMgr.registerSecondTick(this._dailySignTick);
         this.updateGold();
+        this.refreshFeatureLocks();
         this.refreshTaskRedPoint();
         this.views['physical'].addComponent(PhyscialUpdate).initUI();
         app.uiMgr.registerStartMainNode(this.views['main']);
@@ -453,6 +460,33 @@ export class StartWindow extends BaseWindow {
         this.views['task'].getChildByName('btn').getChildByName('red').active = app.taskSystem.hasClaimableTaskReward();
     }
 
+    /** 按通关进度刷新功能入口的锁图标与颜色 */
+    private refreshFeatureLocks() {
+        /** 当前历史最高通关编号 */
+        const highestClearedMapId = app.userModel.highestClearedMapId;
+        for (const feature of Object.keys(FEATURE_UNLOCK_MAP_IDS)) {
+            /** 当前功能入口 */
+            const entry = this.views[feature];
+            /** 功能是否尚未解锁 */
+            const locked = highestClearedMapId < FEATURE_UNLOCK_MAP_IDS[feature];
+            /** 入口按钮图片节点 */
+            const button = entry.getChildByName('btn');
+            /** 当前入口展示颜色 */
+            const color = locked ? FEATURE_LOCKED_COLOR : Color.WHITE;
+            entry.getChildByName('lock').active = locked;
+            button.getComponent(Sprite).color = color;
+            button.getChildByName('icon').getComponent(Sprite).color = color;
+            button.getChildByName('txt').getComponent(Sprite).color = color;
+        }
+    }
+
+    /** 未解锁功能点击后显示配置中的具体关卡编号 */
+    private showFeatureUnlockTip(mapId: number) {
+        /** 解锁要求对应的地图配置 */
+        const mapData = app.dataConfig.getTable<Record<string, { levelName: string }>>('mapData')[String(mapId)];
+        app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW, `需要通关${mapData.levelName}解锁`);
+    }
+
     /** 有待领取奖励才显示，关闭签到弹窗不会清除红点 */
     private refreshDailySignRedPoint() {
         this._dailySignDate = app.userModel.dailySign.today;
@@ -462,6 +496,10 @@ export class StartWindow extends BaseWindow {
 
     /** 开启账号天赋加点窗口 */
     public openShopAttributeWindow() {
+        if (app.userModel.highestClearedMapId < FEATURE_UNLOCK_MAP_IDS.stats) {
+            this.showFeatureUnlockTip(FEATURE_UNLOCK_MAP_IDS.stats);
+            return;
+        }
         this.openIndependentWindow(AppEventType.GAME_TALENT_WINDOW);
     }
 
@@ -496,8 +534,8 @@ export class StartWindow extends BaseWindow {
 
     /**开启英雄系统窗口*/
     public openHeroWindow() {
-        if (app.userModel.highestClearedMapId < 3) {
-            app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW, '通关第3关后开放角色系统');
+        if (app.userModel.highestClearedMapId < FEATURE_UNLOCK_MAP_IDS.hero) {
+            this.showFeatureUnlockTip(FEATURE_UNLOCK_MAP_IDS.hero);
             return;
         }
         this.openIndependentWindow(AppEventType.GAME_HERO_WINDOW);
@@ -505,8 +543,8 @@ export class StartWindow extends BaseWindow {
 
     /**开启装备系统窗口*/
     public openEquipWindow() {
-        if (app.userModel.highestClearedMapId < 5) {
-            app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW, '通关第5关后开放装备系统');
+        if (app.userModel.highestClearedMapId < FEATURE_UNLOCK_MAP_IDS.equip) {
+            this.showFeatureUnlockTip(FEATURE_UNLOCK_MAP_IDS.equip);
             return;
         }
         this.openIndependentWindow(AppEventType.GAME_EQUIP_WINDOW);

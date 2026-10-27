@@ -81,8 +81,8 @@ for (let index = 0; index < active.length; index++) set('taskActivityRewardData'
 set('dropPoolItemData', 101, { itemId: [502], weight: [100], count: [1] });
 set('dropPoolItemData', 103, { itemId: [501, 502, 506], weight: [100, 100, 100], count: [10, 100, 1] });
 set('dropPoolItemData', 104, { itemId: [501, 502, 506], weight: [100, 100, 100], count: [5, 20, 1] });
-/** 3小时恢复1点，入场1点；7局为全天分散登录可持续量，广告1点最多3次补至10局。 */
-set('gameRules', 1, { maxStamina: 7, staminaRecoveryInterval: 12343, physicalAdReward: 1,
+/** 每局12点，满120可玩10局；每10分钟恢复1点，日均约12局，三次15点补给额外约4局。 */
+set('gameRules', 1, { maxStamina: 120, staminaRecoveryInterval: 600, physicalAdReward: 15,
     physicalAdDailyLimit: 3, shopRefreshLimit: 5 });
 /** 宝箱每章一池，前4关排除装备与碎片后按有效类型重新归一化。 */
 set('globalDropData', 1, { rewardIds: [501, 1, 3], rewardWeights: [30, 30, 10], rewardNum: [80, 1, 1],
@@ -101,7 +101,7 @@ for (let chapter = 1; chapter <= 20; chapter++) set('globalDropData', chapter + 
 /** 前十关先落地；第二次以 --extend 扩展并使用独立波次表。 */
 const maps = await read('mapData');
 for (const [id, row] of Object.entries(maps)) set('mapData', id, { ...row,
-    reward: [501], rewardNum: [375 + 25 * (Number(id) - 1)], physical: 1, dropGroupId: Number(id) < 5 ? 1 : Math.ceil(Number(id) / 10) + 1,
+    reward: [501], rewardNum: [375 + 25 * (Number(id) - 1)], physical: 12, dropGroupId: Number(id) < 5 ? 1 : Math.ceil(Number(id) / 10) + 1,
 });
 /** 前十关验证通过后才扩展。独立十阶段预算与生态让相同资源模板产生不同关卡节奏。 */
 if (process.argv.includes('--extend')) {
@@ -118,7 +118,7 @@ if (process.argv.includes('--extend')) {
         const multiplier = Number((before + (after - before) * (id - from) / (to - from)).toFixed(4));
         const rhythm = [.76, 1.1, .8, 1.12, .78, .9, 1.15, .85, 1.2, 1.05];
         const phaseCountMultipliers = rhythm.map((value, phase) => Number((value + ((id + phase * 3) % 7 - 3) * .025 + Math.floor((id - 11) / 40) * .015).toFixed(3)));
-        set('mapData', id, { ...template, levelName: `1-${id}`, monsterEcologyId: id, daytime, physical: 1,
+        set('mapData', id, { ...template, levelName: `1-${id}`, monsterEcologyId: id, daytime, physical: 12,
             reward: [501], rewardNum: [375 + 25 * (id - 1)], dropGroupId: Math.ceil(id / 10) + 1,
             globalMultiplier: multiplier, bossLevel: Math.max(1, Math.floor(id / 5)), phaseCountMultipliers,
             enemyMaxCount: Math.min(340, 280 + Math.floor(id / 10) * 5) });

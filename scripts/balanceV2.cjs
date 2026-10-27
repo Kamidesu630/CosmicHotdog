@@ -155,27 +155,66 @@ function collection(id, samples) {
 }
 /** 体力按真实时段、自然封顶与广告入账模拟，区别首次满体力和持续收支。 */
 function stamina(games, ads) {
+    /** 正式基础规则、统一关卡消耗和每日补给上限。 */
     const rules = table('gameRules')[1];
+    const cost = table('mapData')[1].physical;
+    assert.ok(Object.values(table('mapData')).every(row => row.physical === cost), '关卡体力消耗不一致');
+    assert.ok(Number.isSafeInteger(ads) && ads >= 0 && ads <= rules.physicalAdDailyLimit, '模拟广告超过每日上限');
+    /** 与真实存档使用同一秒级时间尺度，隔离全局时间和UI。 */
+    let nowSecond = Math.floor(Date.UTC(2026, 9, 27) / 1000);
+    const start = nowSecond;
+    const clock = { now: () => nowSecond * 1000 };
+    const app = { gameRulesConfig: rules, notification: { emit() {} }, userModel: null };
+    /** 恢复、入场和补给执行正式方法，只隔离存储与界面通知。 */
+    const User = extractClass('assets/script/model/userModel.ts', ['tryConsumePhysical', 'addPhysical'], { app, Date: clock, AppEventType: {} }, true);
+    const user = Object.assign(new User(), { _physical: { physical: rules.maxStamina, maxPhysical: rules.maxStamina, time: 0 },
+        saveToLocalCache() {}, reportIaaItemChange() {} });
+    Object.defineProperty(user, 'physical', { get: () => user._physical, set: value => { user._physical = { ...value }; } });
+    app.userModel = user;
+    const Physical = extractClass('assets/script/game/common/physcialUpdate.ts', ['refreshPhysicalDisplay'], { app, Date: clock }, true);
+    const updater = Object.assign(new Physical(), { updatePhysicalText() {}, updatePhysicalTimeText() {} });
+    /** 每日分三次登录并分配补给；实际广告余额允许超过自然恢复上限。 */
     const slots = [8 * 3600, 12 * 3600, 19 * 3600];
-    let current = rules.maxStamina;
-    let next = rules.staminaRecoveryInterval;
     let entered = 0;
     let overflow = 0;
     const days = [];
+    const adsUsed = [];
     for (let day = 0; day < 30; day++) {
+        /** 当日入场与已用补给次数，按本地日重置。 */
         const before = entered;
+        let usedAds = 0;
         for (let visit = 0; visit < 3; visit++) {
-            const now = day * 86400 + slots[visit];
-            while (next <= now) { if (current < rules.maxStamina) current++; else overflow++; next += rules.staminaRecoveryInterval; }
-            if (visit === 2) current += ads * rules.physicalAdReward;
+            nowSecond = start + day * 86400 + slots[visit];
+            /** 正式恢复在满体力时停止，记录本次离线恢复被上限截断的数量。 */
+            const possible = user.physical.physical < rules.maxStamina && user.physical.time > 0
+                ? Math.floor((nowSecond - user.physical.time) / rules.staminaRecoveryInterval) : 0;
+            overflow += Math.max(0, possible - Math.max(0, rules.maxStamina - user.physical.physical));
+            updater.refreshPhysicalDisplay();
+            /** 本次登录的目标局数与累计可用补给次数。 */
             const target = Math.floor(games * (visit + 1) / 3) - Math.floor(games * visit / 3);
-            const actual = Math.min(target, current);
-            current -= actual; entered += actual;
+            const quota = Math.floor(ads * (visit + 1) / 3);
+            for (let index = 0; index < target; index++) {
+                if (user.physical.physical < cost && usedAds < quota) {
+                    user.addPhysical(rules.physicalAdReward, '模拟广告补给');
+                    usedAds++;
+                }
+                if (!user.tryConsumePhysical(cost)) break;
+                entered++;
+            }
+            while (usedAds < quota) {
+                user.addPhysical(rules.physicalAdReward, '模拟广告补给');
+                usedAds++;
+            }
         }
         days.push(entered - before);
+        adsUsed.push(usedAds);
     }
     return { requestedGames: games, adsPerDay: ads, days, meanAfterFirstWeek: days.slice(7).reduce((sum, n) => sum + n, 0) / 23,
-        theoreticalNaturalPerDay: 86400 / rules.staminaRecoveryInterval, overflow };
+        adsUsed, theoreticalNaturalPerDay: 86400 / rules.staminaRecoveryInterval,
+        naturalGamesPerDay: 86400 / rules.staminaRecoveryInterval / cost, costPerGame: cost,
+        maximumStoredGames: rules.maxStamina / cost, overflow,
+        assumptions: [`8/12/19点分次登录，正式恢复和扣费方法；每次补给${rules.physicalAdReward}体力，允许余额超过${rules.maxStamina}。`,
+            '首日库存与首次教程免体力不作为长期日均局数来源。'] };
 }
 /** 校验专属成长边界与逐级真实属性/展示分增量。 */
 function equipmentReport() {
@@ -277,7 +316,7 @@ function economy(stages, gamesPerDay, signSet, samples = 500) {
                 const originalRandom = Math.random;
                 Math.random = random;
                 try {
-                    for (let refresh = 0; refresh < (gamesPerDay === 10 ? 6 : 1); refresh++) {
+                    for (let refresh = 0; refresh < (gamesPerDay === 16 ? 6 : 1); refresh++) {
                         shop._state = { day: new Date(new Date().setHours(0, 0, 0, 0)).getTime(), configVersion: 2, refreshCount: refresh, slots: shop.rollSlots() };
                         for (const offer of shop.getOffers()) {
                             const row = table('equipmentData')[offer.itemId];
@@ -372,11 +411,11 @@ function run(samples = 100000) {
             assumption: '常规四武器4级，命中率70%，短局未必有足够等级，仅为成型输出对照' });
     }
     const report = { seed: 20261026, stages, combat, equipment: equipmentReport(),
-        economy: [economy(stages, 7, false), economy(stages, 7, true), economy(stages, 10, false), economy(stages, 10, true)],
+        economy: [economy(stages, 12, false), economy(stages, 12, true), economy(stages, 16, false), economy(stages, 16, true)],
         boxes: [1, 5, 20, 100, 200].filter(id => table('mapData')[id] !== undefined).map(id => probability(id, samples)),
         shops: [1, 5, 100, 200].filter(id => table('mapData')[id] !== undefined).map(id => shopProbability(id, Math.min(samples, 30000))),
         collection: [5, 100, 200].filter(id => table('mapData')[id] !== undefined).map(id => collection(id, 5000)),
-        stamina: [stamina(7, 0), stamina(10, 3)],
+        stamina: [stamina(12, 0), stamina(16, 3)],
         killMilestones: { firstStageFiftyRuns: stages[0].expectedKills * 50,
             progression30: stages.slice(0, 30).reduce((sum, row) => sum + row.expectedKills, 0),
             progression40: stages.slice(0, 40).reduce((sum, row) => sum + row.expectedKills, 0),

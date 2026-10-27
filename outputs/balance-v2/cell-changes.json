@@ -4442,16 +4442,7 @@
     "id": 1,
     "field": "maxStamina",
     "before": 30,
-    "after": 7
-  },
-  {
-    "file": "游戏基础参数.xlsx",
-    "sheet": "gameRules",
-    "address": "C4",
-    "id": 1,
-    "field": "staminaRecoveryInterval",
-    "before": 600,
-    "after": 12343
+    "after": 120
   },
   {
     "file": "游戏基础参数.xlsx",
@@ -4460,7 +4451,7 @@
     "id": 1,
     "field": "physicalAdReward",
     "before": 6,
-    "after": 1
+    "after": 15
   },
   {
     "file": "游戏基础参数.xlsx",
@@ -4487,7 +4478,7 @@
     "id": 1,
     "field": "physical",
     "before": 2,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -4532,7 +4523,7 @@
     "id": 2,
     "field": "physical",
     "before": 2,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -4577,7 +4568,7 @@
     "id": 3,
     "field": "physical",
     "before": 2,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -4613,7 +4604,7 @@
     "id": 4,
     "field": "physical",
     "before": 2,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -4658,7 +4649,7 @@
     "id": 5,
     "field": "physical",
     "before": 2,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -4694,7 +4685,7 @@
     "id": 6,
     "field": "physical",
     "before": 2,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -4730,7 +4721,7 @@
     "id": 7,
     "field": "physical",
     "before": 2,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -4766,7 +4757,7 @@
     "id": 8,
     "field": "physical",
     "before": 2,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -4811,7 +4802,7 @@
     "id": 9,
     "field": "physical",
     "before": 2,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -4856,7 +4847,7 @@
     "id": 10,
     "field": "physical",
     "before": 2,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -4919,7 +4910,7 @@
     "id": 11,
     "field": "physical",
     "before": 2,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -5009,7 +5000,7 @@
     "id": 12,
     "field": "physical",
     "before": 2,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -5099,7 +5090,7 @@
     "id": 13,
     "field": "physical",
     "before": 2,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -5189,7 +5180,7 @@
     "id": 14,
     "field": "physical",
     "before": 2,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -5270,7 +5261,7 @@
     "id": 15,
     "field": "physical",
     "before": 2,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -5360,7 +5351,7 @@
     "id": 16,
     "field": "physical",
     "before": 2,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -5450,7 +5441,7 @@
     "id": 17,
     "field": "physical",
     "before": 2,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -5540,7 +5531,7 @@
     "id": 18,
     "field": "physical",
     "before": 2,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -5630,7 +5621,7 @@
     "id": 19,
     "field": "physical",
     "before": 2,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -5711,7 +5702,7 @@
     "id": 20,
     "field": "physical",
     "before": 2,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -5801,7 +5792,7 @@
     "id": 21,
     "field": "physical",
     "before": 2,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -5900,7 +5891,7 @@
     "id": 22,
     "field": "physical",
     "before": 2,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -5999,7 +5990,7 @@
     "id": 23,
     "field": "physical",
     "before": 2,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -6098,7 +6089,7 @@
     "id": 24,
     "field": "physical",
     "before": 2,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -6188,7 +6179,7 @@
     "id": 25,
     "field": "physical",
     "before": 2,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -6287,7 +6278,7 @@
     "id": 26,
     "field": "physical",
     "before": 2,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -6386,7 +6377,7 @@
     "id": 27,
     "field": "physical",
     "before": 2,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -6485,7 +6476,7 @@
     "id": 28,
     "field": "physical",
     "before": 2,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -6584,7 +6575,7 @@
     "id": 29,
     "field": "physical",
     "before": 2,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -6674,7 +6665,7 @@
     "id": 30,
     "field": "physical",
     "before": 2,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -6773,7 +6764,7 @@
     "id": 31,
     "field": "physical",
     "before": 2,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -6872,7 +6863,7 @@
     "id": 32,
     "field": "physical",
     "before": 2,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -6971,7 +6962,7 @@
     "id": 33,
     "field": "physical",
     "before": 2,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -7070,7 +7061,7 @@
     "id": 34,
     "field": "physical",
     "before": 2,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -7160,7 +7151,7 @@
     "id": 35,
     "field": "physical",
     "before": 2,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -7259,7 +7250,7 @@
     "id": 36,
     "field": "physical",
     "before": 2,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -7358,7 +7349,7 @@
     "id": 37,
     "field": "physical",
     "before": 2,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -7457,7 +7448,7 @@
     "id": 38,
     "field": "physical",
     "before": 2,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -7556,7 +7547,7 @@
     "id": 39,
     "field": "physical",
     "before": 2,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -7646,7 +7637,7 @@
     "id": 40,
     "field": "physical",
     "before": 2,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -7772,7 +7763,7 @@
     "id": 41,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -7961,7 +7952,7 @@
     "id": 42,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -8150,7 +8141,7 @@
     "id": 43,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -8339,7 +8330,7 @@
     "id": 44,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -8528,7 +8519,7 @@
     "id": 45,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -8717,7 +8708,7 @@
     "id": 46,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -8906,7 +8897,7 @@
     "id": 47,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -9095,7 +9086,7 @@
     "id": 48,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -9284,7 +9275,7 @@
     "id": 49,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -9473,7 +9464,7 @@
     "id": 50,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -9662,7 +9653,7 @@
     "id": 51,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -9851,7 +9842,7 @@
     "id": 52,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -10040,7 +10031,7 @@
     "id": 53,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -10229,7 +10220,7 @@
     "id": 54,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -10418,7 +10409,7 @@
     "id": 55,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -10607,7 +10598,7 @@
     "id": 56,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -10796,7 +10787,7 @@
     "id": 57,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -10985,7 +10976,7 @@
     "id": 58,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -11174,7 +11165,7 @@
     "id": 59,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -11363,7 +11354,7 @@
     "id": 60,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -11552,7 +11543,7 @@
     "id": 61,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -11741,7 +11732,7 @@
     "id": 62,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -11930,7 +11921,7 @@
     "id": 63,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -12119,7 +12110,7 @@
     "id": 64,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -12308,7 +12299,7 @@
     "id": 65,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -12497,7 +12488,7 @@
     "id": 66,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -12686,7 +12677,7 @@
     "id": 67,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -12875,7 +12866,7 @@
     "id": 68,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -13064,7 +13055,7 @@
     "id": 69,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -13253,7 +13244,7 @@
     "id": 70,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -13442,7 +13433,7 @@
     "id": 71,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -13631,7 +13622,7 @@
     "id": 72,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -13820,7 +13811,7 @@
     "id": 73,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -14009,7 +14000,7 @@
     "id": 74,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -14198,7 +14189,7 @@
     "id": 75,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -14387,7 +14378,7 @@
     "id": 76,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -14576,7 +14567,7 @@
     "id": 77,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -14765,7 +14756,7 @@
     "id": 78,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -14954,7 +14945,7 @@
     "id": 79,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -15143,7 +15134,7 @@
     "id": 80,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -15332,7 +15323,7 @@
     "id": 81,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -15521,7 +15512,7 @@
     "id": 82,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -15710,7 +15701,7 @@
     "id": 83,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -15899,7 +15890,7 @@
     "id": 84,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -16088,7 +16079,7 @@
     "id": 85,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -16277,7 +16268,7 @@
     "id": 86,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -16466,7 +16457,7 @@
     "id": 87,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -16655,7 +16646,7 @@
     "id": 88,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -16844,7 +16835,7 @@
     "id": 89,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -17033,7 +17024,7 @@
     "id": 90,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -17222,7 +17213,7 @@
     "id": 91,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -17411,7 +17402,7 @@
     "id": 92,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -17600,7 +17591,7 @@
     "id": 93,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -17789,7 +17780,7 @@
     "id": 94,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -17978,7 +17969,7 @@
     "id": 95,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -18167,7 +18158,7 @@
     "id": 96,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -18356,7 +18347,7 @@
     "id": 97,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -18545,7 +18536,7 @@
     "id": 98,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -18734,7 +18725,7 @@
     "id": 99,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -18923,7 +18914,7 @@
     "id": 100,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -19112,7 +19103,7 @@
     "id": 101,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -19301,7 +19292,7 @@
     "id": 102,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -19490,7 +19481,7 @@
     "id": 103,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -19679,7 +19670,7 @@
     "id": 104,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -19868,7 +19859,7 @@
     "id": 105,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -20057,7 +20048,7 @@
     "id": 106,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -20246,7 +20237,7 @@
     "id": 107,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -20435,7 +20426,7 @@
     "id": 108,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -20624,7 +20615,7 @@
     "id": 109,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -20813,7 +20804,7 @@
     "id": 110,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -21002,7 +20993,7 @@
     "id": 111,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -21191,7 +21182,7 @@
     "id": 112,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -21380,7 +21371,7 @@
     "id": 113,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -21569,7 +21560,7 @@
     "id": 114,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -21758,7 +21749,7 @@
     "id": 115,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -21947,7 +21938,7 @@
     "id": 116,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -22136,7 +22127,7 @@
     "id": 117,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -22325,7 +22316,7 @@
     "id": 118,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -22514,7 +22505,7 @@
     "id": 119,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -22703,7 +22694,7 @@
     "id": 120,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -22892,7 +22883,7 @@
     "id": 121,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -23081,7 +23072,7 @@
     "id": 122,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -23270,7 +23261,7 @@
     "id": 123,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -23459,7 +23450,7 @@
     "id": 124,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -23648,7 +23639,7 @@
     "id": 125,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -23837,7 +23828,7 @@
     "id": 126,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -24026,7 +24017,7 @@
     "id": 127,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -24215,7 +24206,7 @@
     "id": 128,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -24404,7 +24395,7 @@
     "id": 129,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -24593,7 +24584,7 @@
     "id": 130,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -24782,7 +24773,7 @@
     "id": 131,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -24971,7 +24962,7 @@
     "id": 132,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -25160,7 +25151,7 @@
     "id": 133,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -25349,7 +25340,7 @@
     "id": 134,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -25538,7 +25529,7 @@
     "id": 135,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -25727,7 +25718,7 @@
     "id": 136,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -25916,7 +25907,7 @@
     "id": 137,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -26105,7 +26096,7 @@
     "id": 138,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -26294,7 +26285,7 @@
     "id": 139,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -26483,7 +26474,7 @@
     "id": 140,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -26672,7 +26663,7 @@
     "id": 141,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -26861,7 +26852,7 @@
     "id": 142,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -27050,7 +27041,7 @@
     "id": 143,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -27239,7 +27230,7 @@
     "id": 144,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -27428,7 +27419,7 @@
     "id": 145,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -27617,7 +27608,7 @@
     "id": 146,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -27806,7 +27797,7 @@
     "id": 147,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -27995,7 +27986,7 @@
     "id": 148,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -28184,7 +28175,7 @@
     "id": 149,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -28373,7 +28364,7 @@
     "id": 150,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -28562,7 +28553,7 @@
     "id": 151,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -28751,7 +28742,7 @@
     "id": 152,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -28940,7 +28931,7 @@
     "id": 153,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -29129,7 +29120,7 @@
     "id": 154,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -29318,7 +29309,7 @@
     "id": 155,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -29507,7 +29498,7 @@
     "id": 156,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -29696,7 +29687,7 @@
     "id": 157,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -29885,7 +29876,7 @@
     "id": 158,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -30074,7 +30065,7 @@
     "id": 159,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -30263,7 +30254,7 @@
     "id": 160,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -30452,7 +30443,7 @@
     "id": 161,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -30641,7 +30632,7 @@
     "id": 162,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -30830,7 +30821,7 @@
     "id": 163,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -31019,7 +31010,7 @@
     "id": 164,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -31208,7 +31199,7 @@
     "id": 165,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -31397,7 +31388,7 @@
     "id": 166,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -31586,7 +31577,7 @@
     "id": 167,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -31775,7 +31766,7 @@
     "id": 168,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -31964,7 +31955,7 @@
     "id": 169,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -32153,7 +32144,7 @@
     "id": 170,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -32342,7 +32333,7 @@
     "id": 171,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -32531,7 +32522,7 @@
     "id": 172,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -32720,7 +32711,7 @@
     "id": 173,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -32909,7 +32900,7 @@
     "id": 174,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -33098,7 +33089,7 @@
     "id": 175,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -33287,7 +33278,7 @@
     "id": 176,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -33476,7 +33467,7 @@
     "id": 177,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -33665,7 +33656,7 @@
     "id": 178,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -33854,7 +33845,7 @@
     "id": 179,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -34043,7 +34034,7 @@
     "id": 180,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -34232,7 +34223,7 @@
     "id": 181,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -34421,7 +34412,7 @@
     "id": 182,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -34610,7 +34601,7 @@
     "id": 183,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -34799,7 +34790,7 @@
     "id": 184,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -34988,7 +34979,7 @@
     "id": 185,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -35177,7 +35168,7 @@
     "id": 186,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -35366,7 +35357,7 @@
     "id": 187,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -35555,7 +35546,7 @@
     "id": 188,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -35744,7 +35735,7 @@
     "id": 189,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -35933,7 +35924,7 @@
     "id": 190,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -36122,7 +36113,7 @@
     "id": 191,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -36311,7 +36302,7 @@
     "id": 192,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -36500,7 +36491,7 @@
     "id": 193,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -36689,7 +36680,7 @@
     "id": 194,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -36878,7 +36869,7 @@
     "id": 195,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -37067,7 +37058,7 @@
     "id": 196,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -37256,7 +37247,7 @@
     "id": 197,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -37445,7 +37436,7 @@
     "id": 198,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -37634,7 +37625,7 @@
     "id": 199,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",
@@ -37823,7 +37814,7 @@
     "id": 200,
     "field": "physical",
     "before": null,
-    "after": 1
+    "after": 12
   },
   {
     "file": "地图关卡表2.xlsx",

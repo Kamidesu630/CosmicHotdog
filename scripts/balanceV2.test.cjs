@@ -14,7 +14,7 @@ test('v2前10关正式加载器、时长、生态预算及通关奖励一致', (
         const row = readConfig('mapData')[id];
         assert.equal(runtime.plannedDuration, Math.min(600, 180 + 60 * id));
         assert.deepEqual(row.reward, [501]);
-        assert.equal(row.physical, 1);
+        assert.equal(row.physical, 12);
         for (const wave of runtime.waveList) assert.equal(wave.enemySpawnList.reduce((sum, entry) => sum + entry.count, 0), wave.totalCount);
         assert.ok(summarizeStage(id).expectedLevel >= 10);
     }
@@ -106,9 +106,72 @@ test('v2Boss仍有未拾奖励时第9秒启动，第10秒补收', () => {
     spawn.updateBossDeathSettlementDelay(1); assert.deepEqual(calls, ['start', 'flush', 'finish']);
 });
 
-test('v2持续体力预算按登录时段支持7局和3次广告10局', () => {
-    assert.equal(stamina(7, 0).meanAfterFirstWeek, 7);
-    assert.equal(stamina(10, 3).meanAfterFirstWeek, 10);
+test('v2满体力10局、多次登录约12局、补给额外约4局，允许浮动', () => {
+    /** 使用正式恢复、扣费和补给方法，不强制日均等于目标整数。 */
+    const normal = stamina(12, 0);
+    const supplied = stamina(16, 3);
+    assert.ok(normal.meanAfterFirstWeek >= 9 && normal.meanAfterFirstWeek <= 15);
+    assert.ok(supplied.meanAfterFirstWeek - normal.meanAfterFirstWeek >= 3);
+    assert.ok(supplied.meanAfterFirstWeek - normal.meanAfterFirstWeek <= 5);
+    assert.equal(normal.costPerGame, 12);
+    assert.equal(normal.maximumStoredGames, 10);
+    assert.ok(supplied.adsUsed.every(count => count <= 3));
+});
+
+test('体力广告每次15点且可超过120，每日三次，取消不扣次数', async () => {
+    /** 配置及当日计数使用正式入口，隔离广告平台与界面。 */
+    const rules = readConfig('gameRules')[1];
+    const counts = new Map();
+    let adCalls = 0;
+    let rewarded = true;
+    const app = { gameRulesConfig: rules, dataConfig: { getTable: readConfig }, notification: { emit() {} },
+        timeMgr: { getTodayCount: key => counts.get(key) || 0, addTodayCount: key => counts.set(key, (counts.get(key) || 0) + 1) },
+        sdkMgr: { async playRewardedVideo() { adCalls++; return rewarded; } }, userModel: null };
+    const User = extractClass('assets/script/model/userModel.ts', ['addPhysical'], { app, AppEventType: {} }, true);
+    const user = Object.assign(new User(), { _physical: { physical: 120, maxPhysical: 120, time: 0 }, saveToLocalCache() {}, reportIaaItemChange() {} });
+    app.userModel = user;
+    const Window = extractClass('assets/script/game/window/rewardAdPopUpWindow.ts', ['tripleReward', 'getTodayAdRewardCount',
+        'getPhysicalSupplyCount', 'getRewardDailyLimit', 'getBaseReward', 'getDailyAdRewardKey', 'getRewardedVideoPlacement', 'grantReward'],
+        { app, RewardAdType: { GOLD: 'gold', PHYSICAL: 'physical' }, RewardedVideoAdPlacement: { PHYSICAL: 'physical' } });
+    /** 每次重新打开窗口，仍共享同一份每日次数。 */
+    const open = () => Object.assign(new Window(), { _isRewardProcessing: false, _rewardType: 'physical',
+        _physicalDailyShareRewardKey: 'physicalShare', _physicalDailyAdRewardKey: 'physicalAd', closeWindow() {}, showDailyRewardLimitTip() {} });
+    assert.equal(rules.maxStamina, 120);
+    assert.equal(rules.physicalAdReward, 15);
+    assert.equal(rules.physicalAdDailyLimit, 3);
+    for (let index = 0; index < 3; index++) await open().tripleReward();
+    assert.equal(user._physical.physical, 165);
+    assert.equal(adCalls, 3);
+    await open().tripleReward();
+    assert.equal(adCalls, 3);
+    assert.equal(user._physical.physical, 165);
+    /** 次日计数由时间管理器重置，取消广告仍不产生补给和扣次。 */
+    counts.clear(); rewarded = false;
+    await open().tripleReward();
+    assert.equal(user._physical.physical, 165);
+    assert.equal(counts.size, 0);
+});
+
+test('广告超出自然上限时不截断余额，消耗到120以下才重新计时恢复', () => {
+    /** 调用正式消耗与自然恢复代码，时间和UI可控。 */
+    let nowSecond = 10000;
+    const app = { gameRulesConfig: readConfig('gameRules')[1], notification: { emit() {} }, userModel: null };
+    const clock = { now: () => nowSecond * 1000 };
+    const User = extractClass('assets/script/model/userModel.ts', ['tryConsumePhysical'], { app, Date: clock }, true);
+    const user = Object.assign(new User(), { _physical: { physical: 150, maxPhysical: 120, time: 1 }, reportIaaItemChange() {} });
+    Object.defineProperty(user, 'physical', { get: () => user._physical, set: value => { user._physical = { ...value }; } });
+    app.userModel = user;
+    const Physical = extractClass('assets/script/game/common/physcialUpdate.ts', ['refreshPhysicalDisplay'], { app, Date: clock }, true);
+    const updater = Object.assign(new Physical(), { updatePhysicalText() {}, updatePhysicalTimeText() {} });
+    updater.refreshPhysicalDisplay();
+    assert.equal(user.physical.physical, 150);
+    for (let index = 0; index < 3; index++) assert.equal(user.tryConsumePhysical(12), true);
+    assert.equal(user.physical.physical, 114);
+    assert.equal(user.physical.time, 10000);
+    nowSecond += 599; updater.refreshPhysicalDisplay();
+    assert.equal(user.physical.physical, 114);
+    nowSecond++; updater.refreshPhysicalDisplay();
+    assert.equal(user.physical.physical, 115);
 });
 
 test('v2下场增益重复使用扣件但不叠加，持久化失败回滚', () => {

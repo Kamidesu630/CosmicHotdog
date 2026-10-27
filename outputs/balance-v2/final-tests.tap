@@ -2,13 +2,13 @@
 # Subtest: 五类标签正确筛选，选中点亮并放大，取消后恢复
 ok 1 - 五类标签正确筛选，选中点亮并放大，取消后恢复
   ---
-  duration_ms: 408.311
+  duration_ms: 325.1752
   type: 'test'
   ...
 # Subtest: 三种排序遵循各自优先级及道具位置，清空库存后列表清空
 not ok 2 - 三种排序遵循各自优先级及道具位置，清空库存后列表清空
   ---
-  duration_ms: 87.2503
+  duration_ms: 130.4488
   type: 'test'
   location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\backpackWindowInteraction.test.cjs:139:1'
   failureType: 'testCodeFailure'
@@ -28,187 +28,199 @@ not ok 2 - 三种排序遵循各自优先级及道具位置，清空库存后列
 # Subtest: 选项冒泡不重开菜单，外部触摸关闭，销毁移除监听并恢复局内暂停
 ok 3 - 选项冒泡不重开菜单，外部触摸关闭，销毁移除监听并恢复局内暂停
   ---
-  duration_ms: 73.9908
+  duration_ms: 89.3366
   type: 'test'
   ...
 # Subtest: v2前10关正式加载器、时长、生态预算及通关奖励一致
 ok 4 - v2前10关正式加载器、时长、生态预算及通关奖励一致
   ---
-  duration_ms: 166.3892
+  duration_ms: 78.9982
   type: 'test'
   ...
 # Subtest: v2宝箱只抽一种奖励，前4关无装备，正常池类型概率与子池有效
 ok 5 - v2宝箱只抽一种奖励，前4关无装备，正常池类型概率与子池有效
   ---
-  duration_ms: 52.0371
+  duration_ms: 78.2546
   type: 'test'
   ...
 # Subtest: v2商店12槽，前期品质门槛及4个道具专槽不出现装备
 ok 6 - v2商店12槽，前期品质门槛及4个道具专槽不出现装备
   ---
-  duration_ms: 1018.4155
+  duration_ms: 1195.7541
   type: 'test'
   ...
 # Subtest: v2紫装五件成套、武器独立，普通紫装不受影响
 ok 7 - v2紫装五件成套、武器独立，普通紫装不受影响
   ---
-  duration_ms: 115.5247
+  duration_ms: 107.9987
   type: 'test'
   ...
 # Subtest: v2签到与日周活跃采用新结构，第7天恰好满足首次进阶
 ok 8 - v2签到与日周活跃采用新结构，第7天恰好满足首次进阶
   ---
-  duration_ms: 0.8709
+  duration_ms: 1.1229
   type: 'test'
   ...
 # Subtest: v2精英与Boss磁吸按类型/来源分流，拾取实例防重入
 ok 9 - v2精英与Boss磁吸按类型/来源分流，拾取实例防重入
   ---
-  duration_ms: 26.1079
+  duration_ms: 32.1359
   type: 'test'
   ...
 # Subtest: v2Boss仍有未拾奖励时第9秒启动，第10秒补收
 ok 10 - v2Boss仍有未拾奖励时第9秒启动，第10秒补收
   ---
-  duration_ms: 163.1157
+  duration_ms: 132.4544
   type: 'test'
   ...
-# Subtest: v2持续体力预算按登录时段支持7局和3次广告10局
-ok 11 - v2持续体力预算按登录时段支持7局和3次广告10局
+# Subtest: v2满体力10局、多次登录约12局、补给额外约4局，允许浮动
+ok 11 - v2满体力10局、多次登录约12局、补给额外约4局，允许浮动
   ---
-  duration_ms: 0.8524
+  duration_ms: 210.5116
+  type: 'test'
+  ...
+# Subtest: 体力广告每次15点且可超过120，每日三次，取消不扣次数
+ok 12 - 体力广告每次15点且可超过120，每日三次，取消不扣次数
+  ---
+  duration_ms: 32.562
+  type: 'test'
+  ...
+# Subtest: 广告超出自然上限时不截断余额，消耗到120以下才重新计时恢复
+ok 13 - 广告超出自然上限时不截断余额，消耗到120以下才重新计时恢复
+  ---
+  duration_ms: 34.2534
   type: 'test'
   ...
 # Subtest: v2下场增益重复使用扣件但不叠加，持久化失败回滚
-ok 12 - v2下场增益重复使用扣件但不叠加，持久化失败回滚
+ok 14 - v2下场增益重复使用扣件但不叠加，持久化失败回滚
   ---
-  duration_ms: 161.2101
+  duration_ms: 109.482
   type: 'test'
   ...
 # Subtest: v2旧8槽存档迁移为12槽，保留购买与广告额度且只迁移一次
-ok 13 - v2旧8槽存档迁移为12槽，保留购买与广告额度且只迁移一次
+ok 15 - v2旧8槽存档迁移为12槽，保留购买与广告额度且只迁移一次
   ---
-  duration_ms: 730.2661
+  duration_ms: 934.2318
   type: 'test'
   ...
 # Subtest: v2旧签到补发专属紫装只执行一次，保留旧签到天数
-ok 14 - v2旧签到补发专属紫装只执行一次，保留旧签到天数
+ok 16 - v2旧签到补发专属紫装只执行一次，保留旧签到天数
   ---
-  duration_ms: 54.2003
+  duration_ms: 49.753
   type: 'test'
   ...
 # Subtest: v2怪物技能伤害复用出生攻击半场倍率，旧入口倍率保持1
-ok 15 - v2怪物技能伤害复用出生攻击半场倍率，旧入口倍率保持1
+ok 17 - v2怪物技能伤害复用出生攻击半场倍率，旧入口倍率保持1
   ---
-  duration_ms: 7.5315
+  duration_ms: 6.4557
   type: 'test'
   ...
 # Subtest: v2全200关生态、独立普通波倍率和阶段预算合法
-ok 16 - v2全200关生态、独立普通波倍率和阶段预算合法
+ok 18 - v2全200关生态、独立普通波倍率和阶段预算合法
   ---
-  duration_ms: 920.4016
+  duration_ms: 743.6476
   type: 'test'
   ...
 # Subtest: v2对象池无可用视觉节点时，3000份排队经验和金币仍能幂等结算与续局恢复
-ok 17 - v2对象池无可用视觉节点时，3000份排队经验和金币仍能幂等结算与续局恢复
+ok 19 - v2对象池无可用视觉节点时，3000份排队经验和金币仍能幂等结算与续局恢复
   ---
-  duration_ms: 30.7429
+  duration_ms: 32.5336
   type: 'test'
   ...
 # Subtest: v2聚合经验先逐件取整再累加，只触发一次经验刷新
-ok 18 - v2聚合经验先逐件取整再累加，只触发一次经验刷新
+ok 20 - v2聚合经验先逐件取整再累加，只触发一次经验刷新
   ---
-  duration_ms: 28.2247
+  duration_ms: 22.6094
   type: 'test'
   ...
 # Subtest: v2满池强制结束拾取后，旧动画完成回调不会重发或影响下一次复用
-ok 19 - v2满池强制结束拾取后，旧动画完成回调不会重发或影响下一次复用
+ok 21 - v2满池强制结束拾取后，旧动画完成回调不会重发或影响下一次复用
   ---
-  duration_ms: 6.9254
+  duration_ms: 8.2226
   type: 'test'
   ...
 # Subtest: v2传送按局内时钟蓄力3秒，只保存已获战利品且不走胜利流程
-ok 20 - v2传送按局内时钟蓄力3秒，只保存已获战利品且不走胜利流程
+ok 22 - v2传送按局内时钟蓄力3秒，只保存已获战利品且不走胜利流程
   ---
-  duration_ms: 15.0707
+  duration_ms: 15.5366
   type: 'test'
   ...
 # Subtest: v2招财猫只增加基础通关勾玉，不接触局内战利品
-ok 21 - v2招财猫只增加基础通关勾玉，不接触局内战利品
+ok 23 - v2招财猫只增加基础通关勾玉，不接触局内战利品
   ---
-  duration_ms: 13.2013
+  duration_ms: 11.7222
   type: 'test'
   ...
 # Subtest: 五件套装备名称与背景不混入成长及功能说明，取消武器成就
-ok 22 - 五件套装备名称与背景不混入成长及功能说明，取消武器成就
+ok 24 - 五件套装备名称与背景不混入成长及功能说明，取消武器成就
   ---
-  duration_ms: 1.8067
+  duration_ms: 1.7034
   type: 'test'
   ...
 # Subtest: 已领取套装武器迁移为普通紫色符卷，保留强化、编号、位置且重复恢复不重复发放
-ok 23 - 已领取套装武器迁移为普通紫色符卷，保留强化、编号、位置且重复恢复不重复发放
+ok 25 - 已领取套装武器迁移为普通紫色符卷，保留强化、编号、位置且重复恢复不重复发放
   ---
-  duration_ms: 0.7419
+  duration_ms: 0.7527
   type: 'test'
   ...
 # Subtest: Boss掉落拾完即可提前结束，排队奖励和未手拾宝箱未完成时继续等待
-ok 24 - Boss掉落拾完即可提前结束，排队奖励和未手拾宝箱未完成时继续等待
+ok 26 - Boss掉落拾完即可提前结束，排队奖励和未手拾宝箱未完成时继续等待
   ---
-  duration_ms: 66.972
+  duration_ms: 25.6853
   type: 'test'
   ...
 # Subtest: Boss无掉落下一帧即可结束，旧的结束回调不能结束新一轮
-ok 25 - Boss无掉落下一帧即可结束，旧的结束回调不能结束新一轮
+ok 27 - Boss无掉落下一帧即可结束，旧的结束回调不能结束新一轮
   ---
-  duration_ms: 18.2294
+  duration_ms: 23.1858
   type: 'test'
   ...
 # Subtest: 第9秒磁吸完成允许提前结束，旧磁吸回调不能结束新一轮
-ok 26 - 第9秒磁吸完成允许提前结束，旧磁吸回调不能结束新一轮
+ok 28 - 第9秒磁吸完成允许提前结束，旧磁吸回调不能结束新一轮
   ---
-  duration_ms: 68.2496
+  duration_ms: 21.4728
   type: 'test'
   ...
 # Subtest: Boss提前结束检查包含待生成、待落地和回收奖励，野生资源不会阻塞
-ok 27 - Boss提前结束检查包含待生成、待落地和回收奖励，野生资源不会阻塞
+ok 29 - Boss提前结束检查包含待生成、待落地和回收奖励，野生资源不会阻塞
   ---
-  duration_ms: 12.1646
+  duration_ms: 10.4934
   type: 'test'
   ...
 # Subtest: 金币固定首格、消耗品叠加、装备逐件暂存且胜利前不入库
-ok 28 - 金币固定首格、消耗品叠加、装备逐件暂存且胜利前不入库
+ok 30 - 金币固定首格、消耗品叠加、装备逐件暂存且胜利前不入库
   ---
-  duration_ms: 746.06
+  duration_ms: 675.3701
   type: 'test'
   ...
 # Subtest: 胜利只发放装备与体力一次，装备批量入库仅写一次存档
-ok 29 - 胜利只发放装备与体力一次，装备批量入库仅写一次存档
+ok 31 - 胜利只发放装备与体力一次，装备批量入库仅写一次存档
   ---
-  duration_ms: 239.0573
+  duration_ms: 276.7105
   type: 'test'
   ...
 # Subtest: 背包续关快照隔离，恢复后继续叠加，失败重置不发放
-ok 30 - 背包续关快照隔离，恢复后继续叠加，失败重置不发放
+ok 32 - 背包续关快照隔离，恢复后继续叠加，失败重置不发放
   ---
-  duration_ms: 310.4619
+  duration_ms: 378.3768
   type: 'test'
   ...
 # Subtest: 关闭背包只移除自己的暂停来源，设置暂停仍保留
-ok 31 - 关闭背包只移除自己的暂停来源，设置暂停仍保留
+ok 33 - 关闭背包只移除自己的暂停来源，设置暂停仍保留
   ---
-  duration_ms: 103.0311
+  duration_ms: 92.6657
   type: 'test'
   ...
 # Subtest: 旧续关存档中的经验和回血条目不进入背包及后续存档
-ok 32 - 旧续关存档中的经验和回血条目不进入背包及后续存档
+ok 34 - 旧续关存档中的经验和回血条目不进入背包及后续存档
   ---
-  duration_ms: 121.0233
+  duration_ms: 193.0102
   type: 'test'
   ...
 # Subtest: 临时装备详情隐藏操作，只读展示属性和套装且不查询仓库实例
-not ok 33 - 临时装备详情隐藏操作，只读展示属性和套装且不查询仓库实例
+not ok 35 - 临时装备详情隐藏操作，只读展示属性和套装且不查询仓库实例
   ---
-  duration_ms: 142.5592
+  duration_ms: 188.6078
   type: 'test'
   location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\battleBackpack.test.cjs:220:1'
   failureType: 'testCodeFailure'
@@ -223,9 +235,9 @@ not ok 33 - 临时装备详情隐藏操作，只读展示属性和套装且不�
     async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
   ...
 # Subtest: 局外装备详情保留操作与角色刷新事件
-not ok 34 - 局外装备详情保留操作与角色刷新事件
+not ok 36 - 局外装备详情保留操作与角色刷新事件
   ---
-  duration_ms: 208.6583
+  duration_ms: 173.4932
   type: 'test'
   location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\battleBackpack.test.cjs:236:1'
   failureType: 'testCodeFailure'
@@ -240,9 +252,9 @@ not ok 34 - 局外装备详情保留操作与角色刷新事件
     async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
   ...
 # Subtest: 复用图标点击读取当前装备，消耗品不打开详情且加载中不重复创建
-not ok 35 - 复用图标点击读取当前装备，消耗品不打开详情且加载中不重复创建
+not ok 37 - 复用图标点击读取当前装备，消耗品不打开详情且加载中不重复创建
   ---
-  duration_ms: 139.5373
+  duration_ms: 252.9022
   type: 'test'
   location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\battleBackpack.test.cjs:248:1'
   failureType: 'testCodeFailure'
@@ -261,15 +273,15 @@ not ok 35 - 复用图标点击读取当前装备，消耗品不打开详情且�
     async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
   ...
 # Subtest: 局外背包汇总仓库与所有角色穿戴装备，保留独立编号且快照不改存档
-ok 36 - 局外背包汇总仓库与所有角色穿戴装备，保留独立编号且快照不改存档
+ok 38 - 局外背包汇总仓库与所有角色穿戴装备，保留独立编号且快照不改存档
   ---
-  duration_ms: 79.2735
+  duration_ms: 87.9651
   type: 'test'
   ...
 # Subtest: 局外背包详情只隐藏equip容器，保留强化和费用
-not ok 37 - 局外背包详情只隐藏equip容器，保留强化和费用
+not ok 39 - 局外背包详情只隐藏equip容器，保留强化和费用
   ---
-  duration_ms: 171.2213
+  duration_ms: 275.0201
   type: 'test'
   location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\battleBackpack.test.cjs:301:1'
   failureType: 'testCodeFailure'
@@ -284,9 +296,9 @@ not ok 37 - 局外背包详情只隐藏equip容器，保留强化和费用
     async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
   ...
 # Subtest: 局外背包显示装备表和消耗品表的实际库存，包含普通消耗品与角色碎片
-not ok 38 - 局外背包显示装备表和消耗品表的实际库存，包含普通消耗品与角色碎片
+not ok 40 - 局外背包显示装备表和消耗品表的实际库存，包含普通消耗品与角色碎片
   ---
-  duration_ms: 540.3298
+  duration_ms: 357.2579
   type: 'test'
   location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\battleBackpack.test.cjs:319:1'
   failureType: 'testCodeFailure'
@@ -305,9 +317,9 @@ not ok 38 - 局外背包显示装备表和消耗品表的实际库存，包含�
     async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
   ...
 # Subtest: 武器详情复用特性区显示星标及富文本，仍保留基础属性与穿戴操作
-not ok 39 - 武器详情复用特性区显示星标及富文本，仍保留基础属性与穿戴操作
+not ok 41 - 武器详情复用特性区显示星标及富文本，仍保留基础属性与穿戴操作
   ---
-  duration_ms: 137.0012
+  duration_ms: 226.5094
   type: 'test'
   location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\battleBackpack.test.cjs:395:1'
   failureType: 'testCodeFailure'
@@ -330,9 +342,9 @@ not ok 39 - 武器详情复用特性区显示星标及富文本，仍保留基�
     async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
   ...
 # Subtest: 套装按同品质实际穿戴数量激活二四五件，项链护符分别计件且刷新复用效果行
-not ok 40 - 套装按同品质实际穿戴数量激活二四五件，项链护符分别计件且刷新复用效果行
+not ok 42 - 套装按同品质实际穿戴数量激活二四五件，项链护符分别计件且刷新复用效果行
   ---
-  duration_ms: 238.5175
+  duration_ms: 231.3554
   type: 'test'
   location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\battleBackpack.test.cjs:419:1'
   failureType: 'testCodeFailure'
@@ -347,9 +359,9 @@ not ok 40 - 套装按同品质实际穿戴数量激活二四五件，项链护�
     async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
   ...
 # Subtest: 十把武器按说明拆分stats_1，绿色强化独立一行，刷新复用且保留富文本样式
-not ok 41 - 十把武器按说明拆分stats_1，绿色强化独立一行，刷新复用且保留富文本样式
+not ok 43 - 十把武器按说明拆分stats_1，绿色强化独立一行，刷新复用且保留富文本样式
   ---
-  duration_ms: 145.6284
+  duration_ms: 275.7656
   type: 'test'
   location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\battleBackpack.test.cjs:459:1'
   failureType: 'testCodeFailure'
@@ -364,9 +376,9 @@ not ok 41 - 十把武器按说明拆分stats_1，绿色强化独立一行，刷�
     async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
   ...
 # Subtest: 新增多条武器强化说明时逐条克隆stats_1，不把多种说明挤在同一行
-not ok 42 - 新增多条武器强化说明时逐条克隆stats_1，不把多种说明挤在同一行
+not ok 44 - 新增多条武器强化说明时逐条克隆stats_1，不把多种说明挤在同一行
   ---
-  duration_ms: 134.0035
+  duration_ms: 150.2137
   type: 'test'
   location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\battleBackpack.test.cjs:500:1'
   failureType: 'testCodeFailure'
@@ -381,123 +393,123 @@ not ok 42 - 新增多条武器强化说明时逐条克隆stats_1，不把多种�
     async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
   ...
 # Subtest: 四类套装常驻属性进入真实英雄与技能快照，重入及卸装不残留
-ok 43 - 四类套装常驻属性进入真实英雄与技能快照，重入及卸装不残留
+ok 45 - 四类套装常驻属性进入真实英雄与技能快照，重入及卸装不残留
   ---
-  duration_ms: 2330.549
+  duration_ms: 2447.1558
   type: 'test'
   ...
 # Subtest: 套装护盾独立累计与吸收，技能护盾到期不清空套装护盾
-ok 44 - 套装护盾独立累计与吸收，技能护盾到期不清空套装护盾
+ok 46 - 套装护盾独立累计与吸收，技能护盾到期不清空套装护盾
   ---
-  duration_ms: 276.5381
+  duration_ms: 393.9023
   type: 'test'
   ...
 # Subtest: 完整英雄入局使用真实商店配置，装备与养成只应用一次，重新初始化不累计
-ok 45 - 完整英雄入局使用真实商店配置，装备与养成只应用一次，重新初始化不累计
+ok 47 - 完整英雄入局使用真实商店配置，装备与养成只应用一次，重新初始化不累计
   ---
-  duration_ms: 369.1192
+  duration_ms: 276.4106
   type: 'test'
   ...
 # Subtest: 换装、卸装及局外养成重新加载后，重新入局只读取当前来源
-ok 46 - 换装、卸装及局外养成重新加载后，重新入局只读取当前来源
+ok 48 - 换装、卸装及局外养成重新加载后，重新入局只读取当前来源
   ---
-  duration_ms: 257.8509
+  duration_ms: 339.5748
   type: 'test'
   ...
 # Subtest: 实际复活入口恢复满血并保留本局词条，Buff到期后不会累计或复活旧贡献
-ok 47 - 实际复活入口恢复满血并保留本局词条，Buff到期后不会累计或复活旧贡献
+ok 49 - 实际复活入口恢复满血并保留本局词条，Buff到期后不会累计或复活旧贡献
   ---
-  duration_ms: 329.1885
+  duration_ms: 244.9362
   type: 'test'
   ...
 # Subtest: 两层属性经实际效果入口聚合，最终向下取整为304
-ok 48 - 两层属性经实际效果入口聚合，最终向下取整为304
+ok 50 - 两层属性经实际效果入口聚合，最终向下取整为304
   ---
-  duration_ms: 322.9964
+  duration_ms: 226.2208
   type: 'test'
   ...
 # Subtest: 普通词条升级只发布最终来源，撤销旧等级时最大生命不中断，GM降级及移除保持比例
-ok 49 - 普通词条升级只发布最终来源，撤销旧等级时最大生命不中断，GM降级及移除保持比例
+ok 51 - 普通词条升级只发布最终来源，撤销旧等级时最大生命不中断，GM降级及移除保持比例
   ---
-  duration_ms: 230.9759
+  duration_ms: 228.1514
   type: 'test'
   ...
 # Subtest: 独立Buff实例分别到期、来源撤销可恢复属性，未到期推进不重算
-ok 50 - 独立Buff实例分别到期、来源撤销可恢复属性，未到期推进不重算
+ok 52 - 独立Buff实例分别到期、来源撤销可恢复属性，未到期推进不重算
   ---
-  duration_ms: 293.6155
+  duration_ms: 263.8568
   type: 'test'
   ...
 # Subtest: 生命Buff到期按比例回落，永久养成和临时百分比属于独立层
-ok 51 - 生命Buff到期按比例回落，永久养成和临时百分比属于独立层
+ok 53 - 生命Buff到期按比例回落，永久养成和临时百分比属于独立层
   ---
-  duration_ms: 255.5184
+  duration_ms: 377.8841
   type: 'test'
   ...
 # Subtest: 同一技能效果列表先加生命Buff再治疗，按既有顺序结算且治疗量不随生命比例放大
-ok 52 - 同一技能效果列表先加生命Buff再治疗，按既有顺序结算且治疗量不随生命比例放大
+ok 54 - 同一技能效果列表先加生命Buff再治疗，按既有顺序结算且治疗量不随生命比例放大
   ---
-  duration_ms: 187.5651
+  duration_ms: 216.2955
   type: 'test'
   ...
 # Subtest: 自然回血按战斗整秒结算，局外局内回血百分比乘算并钳制至满血
-ok 53 - 自然回血按战斗整秒结算，局外局内回血百分比乘算并钳制至满血
+ok 55 - 自然回血按战斗整秒结算，局外局内回血百分比乘算并钳制至满血
   ---
-  duration_ms: 218.1709
+  duration_ms: 258.8987
   type: 'test'
   ...
 # Subtest: 经验与金币以拾取量为基础，双层分别修正，最后只取整一次
-ok 54 - 经验与金币以拾取量为基础，双层分别修正，最后只取整一次
+ok 56 - 经验与金币以拾取量为基础，双层分别修正，最后只取整一次
   ---
-  duration_ms: 209.1661
+  duration_ms: 337.3132
   type: 'test'
   ...
 # Subtest: 主要getter统一读取结果，负减益受最终边界保护，不启用暴击或移速软阈值
-ok 55 - 主要getter统一读取结果，负减益受最终边界保护，不启用暴击或移速软阈值
+ok 57 - 主要getter统一读取结果，负减益受最终边界保护，不启用暴击或移速软阈值
   ---
-  duration_ms: 246.6764
+  duration_ms: 262.7922
   type: 'test'
   ...
 # Subtest: 临时效果持续百分比跨层加算；无变更重复getter只读缓存
-ok 56 - 临时效果持续百分比跨层加算；无变更重复getter只读缓存
+ok 58 - 临时效果持续百分比跨层加算；无变更重复getter只读缓存
   ---
-  duration_ms: 191.1323
+  duration_ms: 272.9497
   type: 'test'
   ...
 # Subtest: 未初始化英雄属性显式报错；怪物原公式及非属性目标效果入口保留
-ok 57 - 未初始化英雄属性显式报错；怪物原公式及非属性目标效果入口保留
+ok 59 - 未初始化英雄属性显式报错；怪物原公式及非属性目标效果入口保留
   ---
-  duration_ms: 168.6449
+  duration_ms: 201.5687
   type: 'test'
   ...
 # Subtest: 进阶属性进入局外层，与装备及商店加算，重新入局不重复累计
-ok 58 - 进阶属性进入局外层，与装备及商店加算，重新入局不重复累计
+ok 60 - 进阶属性进入局外层，与装备及商店加算，重新入局不重复累计
   ---
-  duration_ms: 204.2884
+  duration_ms: 228.8471
   type: 'test'
   ...
 # Subtest: 账号天赋进入局外层，重复入局不累计，回血与暴击使用一致单位
-ok 59 - 账号天赋进入局外层，重复入局不累计，回血与暴击使用一致单位
+ok 61 - 账号天赋进入局外层，重复入局不累计，回血与暴击使用一致单位
   ---
-  duration_ms: 258.2597
+  duration_ms: 254.3215
   type: 'test'
   ...
 # Subtest: 怪物与首领天赋减伤分别生效，环境伤害正常结算且不会被减为负数
-ok 60 - 怪物与首领天赋减伤分别生效，环境伤害正常结算且不会被减为负数
+ok 62 - 怪物与首领天赋减伤分别生效，环境伤害正常结算且不会被减为负数
   ---
-  duration_ms: 221.7664
+  duration_ms: 247.141
   type: 'test'
   ...
 # Subtest: 绿色武器定向增伤进入真实施法与命中链路，同池加算且不影响其他技能
-ok 61 - 绿色武器定向增伤进入真实施法与命中链路，同池加算且不影响其他技能
+ok 63 - 绿色武器定向增伤进入真实施法与命中链路，同池加算且不影响其他技能
   ---
-  duration_ms: 273.4226
+  duration_ms: 269.2742
   type: 'test'
   ...
 # Subtest: 护心镜六档为独立免伤，升级替换、降级、移除与重新入局不残留
-not ok 62 - 护心镜六档为独立免伤，升级替换、降级、移除与重新入局不残留
+not ok 64 - 护心镜六档为独立免伤，升级替换、降级、移除与重新入局不残留
   ---
-  duration_ms: 242.9403
+  duration_ms: 229.7127
   type: 'test'
   location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\battleDamage.test.cjs:86:1'
   failureType: 'testCodeFailure'
@@ -547,309 +559,309 @@ not ok 62 - 护心镜六档为独立免伤，升级替换、降级、移除与�
     async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
   ...
 # Subtest: 免伤跨来源加算后限制八成，超限临时效果到期恢复真实剩余值
-ok 63 - 免伤跨来源加算后限制八成，超限临时效果到期恢复真实剩余值
+ok 65 - 免伤跨来源加算后限制八成，超限临时效果到期恢复真实剩余值
   ---
-  duration_ms: 238.8142
+  duration_ms: 376.5397
   type: 'test'
   ...
 # Subtest: 怪物近战、弹丸共用受击入口，护甲与免伤相乘，锁血模式使用相同结果
-ok 64 - 怪物近战、弹丸共用受击入口，护甲与免伤相乘，锁血模式使用相同结果
+ok 66 - 怪物近战、弹丸共用受击入口，护甲与免伤相乘，锁血模式使用相同结果
   ---
-  duration_ms: 272.4848
+  duration_ms: 232.7662
   type: 'test'
   ...
 # Subtest: 技能、彩词条、套装与眩晕增伤同池加算，不重复放大或重复暴击
-ok 65 - 技能、彩词条、套装与眩晕增伤同池加算，不重复放大或重复暴击
+ok 67 - 技能、彩词条、套装与眩晕增伤同池加算，不重复放大或重复暴击
   ---
-  duration_ms: 298.4537
+  duration_ms: 231.6196
   type: 'test'
   ...
 # Subtest: 进攻快照保持施法值，目标免伤在每次命中实时读取，暴击只应用一次
-ok 66 - 进攻快照保持施法值，目标免伤在每次命中实时读取，暴击只应用一次
+ok 68 - 进攻快照保持施法值，目标免伤在每次命中实时读取，暴击只应用一次
   ---
-  duration_ms: 255.0289
+  duration_ms: 266.2944
   type: 'test'
   ...
 # Subtest: 天赋固定减伤先于防御，护盾消耗实际伤害，阻挡后不再次减免
-ok 67 - 天赋固定减伤先于防御，护盾消耗实际伤害，阻挡后不再次减免
+ok 69 - 天赋固定减伤先于防御，护盾消耗实际伤害，阻挡后不再次减免
   ---
-  duration_ms: 249.057
+  duration_ms: 228.9005
   type: 'test'
   ...
 # Subtest: 无敌和死亡不消耗护盾；普通小额伤害保留小数，不强制最低一点
-ok 68 - 无敌和死亡不消耗护盾；普通小额伤害保留小数，不强制最低一点
+ok 70 - 无敌和死亡不消耗护盾；普通小额伤害保留小数，不强制最低一点
   ---
-  duration_ms: 254.9887
+  duration_ms: 219.9766
   type: 'test'
   ...
 # Subtest: 程序配置源与游戏资源中的效果及词条数据一致
-ok 69 - 程序配置源与游戏资源中的效果及词条数据一致
+ok 71 - 程序配置源与游戏资源中的效果及词条数据一致
   ---
-  duration_ms: 4.1198
+  duration_ms: 2.5998
   type: 'test'
   ...
 # Subtest: 警告播放期间支线提示等待，结束隐藏后无音效弹出
-ok 70 - 警告播放期间支线提示等待，结束隐藏后无音效弹出
+ok 72 - 警告播放期间支线提示等待，结束隐藏后无音效弹出
   ---
-  duration_ms: 38.1588
+  duration_ms: 43.2641
   type: 'test'
   ...
 # Subtest: 支线提示期间警告等待，实际播放时才发声且保留自定义文本
-ok 71 - 支线提示期间警告等待，实际播放时才发声且保留自定义文本
+ok 73 - 支线提示期间警告等待，实际播放时才发声且保留自定义文本
   ---
-  duration_ms: 112.5237
+  duration_ms: 25.2944
   type: 'test'
   ...
 # Subtest: 连续交错提示按顺序完整播放，同类提示不打断当前动画
-ok 72 - 连续交错提示按顺序完整播放，同类提示不打断当前动画
+ok 74 - 连续交错提示按顺序完整播放，同类提示不打断当前动画
   ---
-  duration_ms: 96.5221
+  duration_ms: 89.0479
   type: 'test'
   ...
 # Subtest: 库存为空时不消耗，最后一枚扣除后清理库存键
-ok 73 - 库存为空时不消耗，最后一枚扣除后清理库存键
+ok 75 - 库存为空时不消耗，最后一枚扣除后清理库存键
   ---
-  duration_ms: 660.619
+  duration_ms: 528.489
   type: 'test'
   ...
 # Subtest: 存档失败恢复复活币并向调用方暴露错误
-ok 74 - 存档失败恢复复活币并向调用方暴露错误
+ok 76 - 存档失败恢复复活币并向调用方暴露错误
   ---
-  duration_ms: 264.6802
+  duration_ms: 228.6665
   type: 'test'
   ...
 # Subtest: 广告次数用尽时仍能用复活币，快速连点只扣一枚
-ok 75 - 广告次数用尽时仍能用复活币，快速连点只扣一枚
+ok 77 - 广告次数用尽时仍能用复活币，快速连点只扣一枚
   ---
-  duration_ms: 269.1063
+  duration_ms: 308.7102
   type: 'test'
   ...
 # Subtest: 没有复活币时完整观看广告才增加复活次数
-ok 76 - 没有复活币时完整观看广告才增加复活次数
+ok 78 - 没有复活币时完整观看广告才增加复活次数
   ---
-  duration_ms: 170.0771
+  duration_ms: 282.078
   type: 'test'
   ...
 # Subtest: 取消广告不复活、不计次，按钮恢复可操作状态
-ok 77 - 取消广告不复活、不计次，按钮恢复可操作状态
+ok 79 - 取消广告不复活、不计次，按钮恢复可操作状态
   ---
-  duration_ms: 217.1935
+  duration_ms: 208.0906
   type: 'test'
   ...
 # Subtest: 无道具且广告次数用尽时不允许复活或请求广告
-ok 78 - 无道具且广告次数用尽时不允许复活或请求广告
+ok 80 - 无道具且广告次数用尽时不允许复活或请求广告
   ---
-  duration_ms: 257.8778
+  duration_ms: 194.3152
   type: 'test'
   ...
 # Subtest: 普通怪物受击不触发血条创建流程
-ok 79 - 普通怪物受击不触发血条创建流程
+ok 81 - 普通怪物受击不触发血条创建流程
   ---
-  duration_ms: 146.1056
+  duration_ms: 200.7424
   type: 'test'
   ...
 # Subtest: 精英与 Boss 满血时可分别创建血条与独立标识
-ok 80 - 精英与 Boss 满血时可分别创建血条与独立标识
+ok 82 - 精英与 Boss 满血时可分别创建血条与独立标识
   ---
-  duration_ms: 460.7163
+  duration_ms: 259.7967
   type: 'test'
   ...
 # Subtest: 异步创建期间怪物被回收时，旧血条不会附着到新生命周期
-ok 81 - 异步创建期间怪物被回收时，旧血条不会附着到新生命周期
+ok 83 - 异步创建期间怪物被回收时，旧血条不会附着到新生命周期
   ---
-  duration_ms: 41.1749
+  duration_ms: 61.9569
   type: 'test'
   ...
 # Subtest: 精英血条常驻标识、按比例更新生命，并归还精英池
-ok 82 - 精英血条常驻标识、按比例更新生命，并归还精英池
+ok 84 - 精英血条常驻标识、按比例更新生命，并归还精英池
   ---
-  duration_ms: 36.4678
+  duration_ms: 55.3036
   type: 'test'
   ...
 # Subtest: Boss 标识不依赖血条子节点，持续跟随并归还标识池
-ok 83 - Boss 标识不依赖血条子节点，持续跟随并归还标识池
+ok 85 - Boss 标识不依赖血条子节点，持续跟随并归还标识池
   ---
-  duration_ms: 99.8431
+  duration_ms: 51.1022
   type: 'test'
   ...
 # Subtest: v3真实配置包含方尖碑和精英，方尖碑按权重触发且不用精英随机编号
-ok 84 - v3真实配置包含方尖碑和精英，方尖碑按权重触发且不用精英随机编号
+ok 86 - v3真实配置包含方尖碑和精英，方尖碑按权重触发且不用精英随机编号
   ---
-  duration_ms: 5.3538
+  duration_ms: 2.8792
   type: 'test'
   ...
 # Subtest: v3限时内修复额外奖励一次，超时修复不再发任务奖励，允许方尖碑不限时恢复
-ok 85 - v3限时内修复额外奖励一次，超时修复不再发任务奖励，允许方尖碑不限时恢复
+ok 87 - v3限时内修复额外奖励一次，超时修复不再发任务奖励，允许方尖碑不限时恢复
   ---
-  duration_ms: 1.7398
+  duration_ms: 1.6178
   type: 'test'
   ...
 # Subtest: 实际修复算法：五秒完成，离开每秒回退0.25，暂停冻结，返回续修，最低为零
-ok 86 - 实际修复算法：五秒完成，离开每秒回退0.25，暂停冻结，返回续修，最低为零
+ok 88 - 实际修复算法：五秒完成，离开每秒回退0.25，暂停冻结，返回续修，最低为零
   ---
-  duration_ms: 0.6386
+  duration_ms: 0.6159
   type: 'test'
   ...
 # Subtest: 实际修复完成入口：自身奖励一次，限时额外奖励独立排队，超时仍给自身奖励
-ok 87 - 实际修复完成入口：自身奖励一次，限时额外奖励独立排队，超时仍给自身奖励
+ok 89 - 实际修复完成入口：自身奖励一次，限时额外奖励独立排队，超时仍给自身奖励
   ---
-  duration_ms: 1.0968
+  duration_ms: 0.6758
   type: 'test'
   ...
 # Subtest: 实际HUD多方尖碑进度显示最近目标，一座离开不隐藏另一座
-ok 88 - 实际HUD多方尖碑进度显示最近目标，一座离开不隐藏另一座
+ok 90 - 实际HUD多方尖碑进度显示最近目标，一座离开不隐藏另一座
   ---
-  duration_ms: 29.8679
+  duration_ms: 76.5029
   type: 'test'
   ...
 # Subtest: 实际方尖碑存档包含已超时目标；恢复位置进度，活动任务与超时目标不重复生成
-ok 89 - 实际方尖碑存档包含已超时目标；恢复位置进度，活动任务与超时目标不重复生成
+ok 91 - 实际方尖碑存档包含已超时目标；恢复位置进度，活动任务与超时目标不重复生成
   ---
-  duration_ms: 26.0354
+  duration_ms: 73.4148
   type: 'test'
   ...
 # Subtest: 实际引导按最近未修复且范围外的方尖碑选择，完成一座继续指向另一座
-ok 90 - 实际引导按最近未修复且范围外的方尖碑选择，完成一座继续指向另一座
+ok 92 - 实际引导按最近未修复且范围外的方尖碑选择，完成一座继续指向另一座
   ---
-  duration_ms: 61.8094
+  duration_ms: 12.7619
   type: 'test'
   ...
 # Subtest: 实际波次事件入口忽略旧方尖碑及治疗包事件字段
-ok 91 - 实际波次事件入口忽略旧方尖碑及治疗包事件字段
+ok 93 - 实际波次事件入口忽略旧方尖碑及治疗包事件字段
   ---
-  duration_ms: 18.8264
+  duration_ms: 44.2987
   type: 'test'
   ...
 # Subtest: 开始时间门槛120秒；每30秒抽取一次；第一版只抽已实现的奖励精英任务
-ok 92 - 开始时间门槛120秒；每30秒抽取一次；第一版只抽已实现的奖励精英任务
+ok 94 - 开始时间门槛120秒；每30秒抽取一次；第一版只抽已实现的奖励精英任务
   ---
-  duration_ms: 1.0635
+  duration_ms: 5.6807
   type: 'test'
   ...
 # Subtest: 5%概率门槛未命中时不生成精英或任务
-ok 93 - 5%概率门槛未命中时不生成精英或任务
+ok 95 - 5%概率门槛未命中时不生成精英或任务
   ---
-  duration_ms: 0.618
+  duration_ms: 2.4963
   type: 'test'
   ...
 # Subtest: 按已达到开始时间的候选权重抽取，不抽未来任务
-ok 94 - 按已达到开始时间的候选权重抽取，不抽未来任务
+ok 96 - 按已达到开始时间的候选权重抽取，不抽未来任务
   ---
-  duration_ms: 0.5247
+  duration_ms: 0.535
   type: 'test'
   ...
 # Subtest: 异步生成也占用名额，最多同时两个支线；目标完成独立发奖
-ok 95 - 异步生成也占用名额，最多同时两个支线；目标完成独立发奖
+ok 97 - 异步生成也占用名额，最多同时两个支线；目标完成独立发奖
   ---
-  duration_ms: 0.5917
+  duration_ms: 1.8353
   type: 'test'
   ...
 # Subtest: 任务满60秒失败移除；超时后击杀及普通精英死亡不发奖
-ok 96 - 任务满60秒失败移除；超时后击杀及普通精英死亡不发奖
+ok 98 - 任务满60秒失败移除；超时后击杀及普通精英死亡不发奖
   ---
-  duration_ms: 0.46
+  duration_ms: 0.7025
   type: 'test'
   ...
 # Subtest: 正常tick到期失败、非击杀回收失败、过期存档不留任务
-ok 97 - 正常tick到期失败、非击杀回收失败、过期存档不留任务
+ok 99 - 正常tick到期失败、非击杀回收失败、过期存档不留任务
   ---
-  duration_ms: 0.4086
+  duration_ms: 0.9513
   type: 'test'
   ...
 # Subtest: 存档恢复保留剩余秒数、目标配置、唯一编号和下一次判定时间
-ok 98 - 存档恢复保留剩余秒数、目标配置、唯一编号和下一次判定时间
+ok 100 - 存档恢复保留剩余秒数、目标配置、唯一编号和下一次判定时间
   ---
-  duration_ms: 0.7838
+  duration_ms: 0.86
   type: 'test'
   ...
 # Subtest: 不限时任务可恢复；旧存档不补抽历史任务；非法存档显式报错
-ok 99 - 不限时任务可恢复；旧存档不补抽历史任务；非法存档显式报错
+ok 101 - 不限时任务可恢复；旧存档不补抽历史任务；非法存档显式报错
   ---
-  duration_ms: 0.8336
+  duration_ms: 0.8972
   type: 'test'
   ...
 # Subtest: 生成失败移除任务并报错，退出本局后异步目标不再有效
-ok 100 - 生成失败移除任务并报错，退出本局后异步目标不再有效
+ok 102 - 生成失败移除任务并报错，退出本局后异步目标不再有效
   ---
-  duration_ms: 25.5955
+  duration_ms: 20.7579
   type: 'test'
   ...
 # Subtest: 实际精英生成入口复用出生点和地图倍率，携带独立任务标记且不进入Boss流程
-ok 101 - 实际精英生成入口复用出生点和地图倍率，携带独立任务标记且不进入Boss流程
+ok 103 - 实际精英生成入口复用出生点和地图倍率，携带独立任务标记且不进入Boss流程
   ---
-  duration_ms: 30.5845
+  duration_ms: 65.3419
   type: 'test'
   ...
 # Subtest: 实际死亡入口读取本次实例标记，精英奖励不调用主线Boss完成逻辑
-ok 102 - 实际死亡入口读取本次实例标记，精英奖励不调用主线Boss完成逻辑
+ok 104 - 实际死亡入口读取本次实例标记，精英奖励不调用主线Boss完成逻辑
   ---
-  duration_ms: 16.6679
+  duration_ms: 10.9841
   type: 'test'
   ...
 # Subtest: GM开局立即触发，跳过5%概率和120秒门槛，保留独立倒计时及两条上限
-ok 103 - GM开局立即触发，跳过5%概率和120秒门槛，保留独立倒计时及两条上限
+ok 105 - GM开局立即触发，跳过5%概率和120秒门槛，保留独立倒计时及两条上限
   ---
-  duration_ms: 1.8039
+  duration_ms: 0.6351
   type: 'test'
   ...
 # Subtest: GM生成失败显式抛错并释放名额，任务系统退出后不可触发
-ok 104 - GM生成失败显式抛错并释放名额，任务系统退出后不可触发
+ok 106 - GM生成失败显式抛错并释放名额，任务系统退出后不可触发
   ---
-  duration_ms: 3.0435
+  duration_ms: 0.5462
   type: 'test'
   ...
 # Subtest: Boss 波开始尚未生成时读档，保留该波生成任务
-ok 105 - Boss 波开始尚未生成时读档，保留该波生成任务
+ok 107 - Boss 波开始尚未生成时读档，保留该波生成任务
   ---
-  duration_ms: 1.7858
+  duration_ms: 1.8751
   type: 'test'
   ...
 # Subtest: Boss 战主动存档后恢复生命状态，跳过已生成数量并保留未生成 Boss
-ok 106 - Boss 战主动存档后恢复生命状态，跳过已生成数量并保留未生成 Boss
+ok 108 - Boss 战主动存档后恢复生命状态，跳过已生成数量并保留未生成 Boss
   ---
-  duration_ms: 1.1262
+  duration_ms: 1.4619
   type: 'test'
   ...
 # Subtest: 普通波存档仍恢复前置白天 Boss，不重开前置波
-ok 107 - 普通波存档仍恢复前置白天 Boss，不重开前置波
+ok 109 - 普通波存档仍恢复前置白天 Boss，不重开前置波
   ---
-  duration_ms: 0.2675
+  duration_ms: 0.2976
   type: 'test'
   ...
 # Subtest: 普通波开始时前置 Boss 尚未全部生成，读档仅续生成缺少的 Boss
-ok 108 - 普通波开始时前置 Boss 尚未全部生成，读档仅续生成缺少的 Boss
+ok 110 - 普通波开始时前置 Boss 尚未全部生成，读档仅续生成缺少的 Boss
   ---
-  duration_ms: 0.2536
+  duration_ms: 0.4742
   type: 'test'
   ...
 # Subtest: 旧存档沿用原波次恢复，Boss 已死亡的生成进度不会重刷
-ok 109 - 旧存档沿用原波次恢复，Boss 已死亡的生成进度不会重刷
+ok 111 - 旧存档沿用原波次恢复，Boss 已死亡的生成进度不会重刷
   ---
-  duration_ms: 0.3737
+  duration_ms: 0.529
   type: 'test'
   ...
 # Subtest: 独立目标恢复使用存档位置倍率血量与仇恨，不重新随机位置
-ok 110 - 独立目标恢复使用存档位置倍率血量与仇恨，不重新随机位置
+ok 112 - 独立目标恢复使用存档位置倍率血量与仇恨，不重新随机位置
   ---
-  duration_ms: 0.5808
+  duration_ms: 0.5487
   type: 'test'
   ...
 # Subtest: Boss 存档只记录存活 Boss，坐标和生成进度不会被后续运行修改
-ok 111 - Boss 存档只记录存活 Boss，坐标和生成进度不会被后续运行修改
+ok 113 - Boss 存档只记录存活 Boss，坐标和生成进度不会被后续运行修改
   ---
-  duration_ms: 0.5005
+  duration_ms: 52.2293
   type: 'test'
   ...
 # Subtest: Boss 死亡期间的主动存档恢复结算，不因没有存活 Boss 卡住关卡
-ok 112 - Boss 死亡期间的主动存档恢复结算，不因没有存活 Boss 卡住关卡
+ok 114 - Boss 死亡期间的主动存档恢复结算，不因没有存活 Boss 卡住关卡
   ---
-  duration_ms: 0.3089
+  duration_ms: 2.3972
   type: 'test'
   ...
 # Subtest: 支线精英读档恢复原位置血量，仍绑定原任务实例
-not ok 113 - 支线精英读档恢复原位置血量，仍绑定原任务实例
+not ok 115 - 支线精英读档恢复原位置血量，仍绑定原任务实例
   ---
-  duration_ms: 0.7078
+  duration_ms: 5.4424
   type: 'test'
   location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\battleWorldSave.test.cjs:162:1'
   failureType: 'testCodeFailure'
@@ -863,99 +875,99 @@ not ok 113 - 支线精英读档恢复原位置血量，仍绑定原任务实例
     async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
   ...
 # Subtest: 只记录有效任务精英，普通精英忽略，再次保存不沿用旧目标位置
-ok 114 - 只记录有效任务精英，普通精英忽略，再次保存不沿用旧目标位置
+ok 116 - 只记录有效任务精英，普通精英忽略，再次保存不沿用旧目标位置
   ---
-  duration_ms: 0.612
+  duration_ms: 11.1053
   type: 'test'
   ...
 # Subtest: 已知宝箱位置和开箱状态跨存档保留，未出宝箱地块不重抽，未知地块正常抽取
-ok 115 - 已知宝箱位置和开箱状态跨存档保留，未出宝箱地块不重抽，未知地块正常抽取
+ok 117 - 已知宝箱位置和开箱状态跨存档保留，未出宝箱地块不重抽，未知地块正常抽取
   ---
-  duration_ms: 0.912
+  duration_ms: 2.5385
   type: 'test'
   ...
 # Subtest: 非法目标和重复宝箱存档显式报错，旧宝箱存档允许没有记录
-ok 116 - 非法目标和重复宝箱存档显式报错，旧宝箱存档允许没有记录
+ok 118 - 非法目标和重复宝箱存档显式报错，旧宝箱存档允许没有记录
   ---
-  duration_ms: 0.8168
+  duration_ms: 1.5299
   type: 'test'
   ...
 # Subtest: 钟声减速命中玩家后复用slow特效并挂bodyBack，重复命中刷新且不重复生成
-ok 117 - 钟声减速命中玩家后复用slow特效并挂bodyBack，重复命中刷新且不重复生成
+ok 119 - 钟声减速命中玩家后复用slow特效并挂bodyBack，重复命中刷新且不重复生成
   ---
-  duration_ms: 358.4388
+  duration_ms: 349.4836
   type: 'test'
   ...
 # Subtest: 暂停冻结减速，时间到期同步回收特效
-ok 118 - 暂停冻结减速，时间到期同步回收特效
+ok 120 - 暂停冻结减速，时间到期同步回收特效
   ---
-  duration_ms: 165.0612
+  duration_ms: 143.9587
   type: 'test'
   ...
 # Subtest: 玩家死亡清理减速与特效，异步出池晚于死亡不会残留特效
-ok 119 - 玩家死亡清理减速与特效，异步出池晚于死亡不会残留特效
+ok 121 - 玩家死亡清理减速与特效，异步出池晚于死亡不会残留特效
   ---
-  duration_ms: 197.1781
+  duration_ms: 170.2428
   type: 'test'
   ...
 # Subtest: 普通怪物减速仍使用原anchors/body挂点
-ok 120 - 普通怪物减速仍使用原anchors/body挂点
+ok 122 - 普通怪物减速仍使用原anchors/body挂点
   ---
-  duration_ms: 69.2257
+  duration_ms: 33.5959
   type: 'test'
   ...
 # Subtest: hatred 支持显式开关和旧表缺省值，非法类型明确报错
-ok 121 - hatred 支持显式开关和旧表缺省值，非法类型明确报错
+ok 123 - hatred 支持显式开关和旧表缺省值，非法类型明确报错
   ---
-  duration_ms: 3.4805
+  duration_ms: 2.0901
   type: 'test'
   ...
 # Subtest: 普通模式 Boss 波不阻塞，同时激活到时的后续波；无尽仍阻塞
-ok 122 - 普通模式 Boss 波不阻塞，同时激活到时的后续波；无尽仍阻塞
+ok 124 - 普通模式 Boss 波不阻塞，同时激活到时的后续波；无尽仍阻塞
   ---
-  duration_ms: 1.1389
+  duration_ms: 0.9008
   type: 'test'
   ...
 # Subtest: 波次 hatred 确实传入对象池初始化数据
-ok 123 - 波次 hatred 确实传入对象池初始化数据
+ok 125 - 波次 hatred 确实传入对象池初始化数据
   ---
-  duration_ms: 0.3368
+  duration_ms: 1.4988
   type: 'test'
   ...
 # Subtest: 未激活 Boss 不注册 AI，其他来源攻击不激活，玩家首次攻击只激活一次
-ok 124 - 未激活 Boss 不注册 AI，其他来源攻击不激活，玩家首次攻击只激活一次
+ok 126 - 未激活 Boss 不注册 AI，其他来源攻击不激活，玩家首次攻击只激活一次
   ---
-  duration_ms: 1.6425
+  duration_ms: 2.4789
   type: 'test'
   ...
 # Subtest: 主动 Boss 沿用原流程，复用初始化重新清除仇恨与施法间隔
-ok 125 - 主动 Boss 沿用原流程，复用初始化重新清除仇恨与施法间隔
+ok 127 - 主动 Boss 沿用原流程，复用初始化重新清除仇恨与施法间隔
   ---
-  duration_ms: 0.504
+  duration_ms: 0.3494
   type: 'test'
   ...
 # Subtest: Boss 排除冷却中及超范围技能，施法完成后等待随机间隔且继续追击
-ok 126 - Boss 排除冷却中及超范围技能，施法完成后等待随机间隔且继续追击
+ok 128 - Boss 排除冷却中及超范围技能，施法完成后等待随机间隔且继续追击
   ---
-  duration_ms: 26.964
+  duration_ms: 0.6432
   type: 'test'
   ...
 # Subtest: 精英与 Boss 共用随机选技规则，并覆盖施法间隔的上下界
-ok 127 - 精英与 Boss 共用随机选技规则，并覆盖施法间隔的上下界
+ok 129 - 精英与 Boss 共用随机选技规则，并覆盖施法间隔的上下界
   ---
-  duration_ms: 0.7286
+  duration_ms: 0.7029
   type: 'test'
   ...
 # Subtest: Boss 过场与阻塞施法期间不启动其他技能，异步完成不能污染回收状态
-ok 128 - Boss 过场与阻塞施法期间不启动其他技能，异步完成不能污染回收状态
+ok 130 - Boss 过场与阻塞施法期间不启动其他技能，异步完成不能污染回收状态
   ---
-  duration_ms: 0.4696
+  duration_ms: 0.4591
   type: 'test'
   ...
 # Subtest: 正式受击入口仅用玩家正伤害激活 Boss
-not ok 129 - 正式受击入口仅用玩家正伤害激活 Boss
+not ok 131 - 正式受击入口仅用玩家正伤害激活 Boss
   ---
-  duration_ms: 0.6507
+  duration_ms: 0.5352
   type: 'test'
   location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\bossWaveHatred.test.cjs:277:1'
   failureType: 'testCodeFailure'
@@ -974,75 +986,75 @@ not ok 129 - 正式受击入口仅用玩家正伤害激活 Boss
     async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
   ...
 # Subtest: 被动 Boss 出生仅显示指示器，主动 Boss 保留警告和血条
-ok 130 - 被动 Boss 出生仅显示指示器，主动 Boss 保留警告和血条
+ok 132 - 被动 Boss 出生仅显示指示器，主动 Boss 保留警告和血条
   ---
-  duration_ms: 0.4179
+  duration_ms: 0.4238
   type: 'test'
   ...
 # Subtest: GM 被动 Boss 出生同样只显示指示器
-ok 131 - GM 被动 Boss 出生同样只显示指示器
+ok 133 - GM 被动 Boss 出生同样只显示指示器
   ---
-  duration_ms: 0.5946
+  duration_ms: 0.428
   type: 'test'
   ...
 # Subtest: 受击激活警告文字准确，异步血条完成后更新首次受击血量
-ok 132 - 受击激活警告文字准确，异步血条完成后更新首次受击血量
+ok 134 - 受击激活警告文字准确，异步血条完成后更新首次受击血量
   ---
-  duration_ms: 119.3741
+  duration_ms: 20.347
   type: 'test'
   ...
 # Subtest: 506最小配置无需图标或效果，并跳过图标预加载
-ok 133 - 506最小配置无需图标或效果，并跳过图标预加载
+ok 135 - 506最小配置无需图标或效果，并跳过图标预加载
   ---
-  duration_ms: 67.2953
+  duration_ms: 79.1599
   type: 'test'
   ...
 # Subtest: 死亡掉落506生成对应数量宝箱，普通掉落继续生成且Boss计数只包含普通掉落
-ok 134 - 死亡掉落506生成对应数量宝箱，普通掉落继续生成且Boss计数只包含普通掉落
+ok 136 - 死亡掉落506生成对应数量宝箱，普通掉落继续生成且Boss计数只包含普通掉落
   ---
-  duration_ms: 44.8685
+  duration_ms: 47.7719
   type: 'test'
   ...
 # Subtest: 同一地块多个506宝箱独立开箱，卸载和存档恢复不会覆盖随机宝箱
-ok 135 - 同一地块多个506宝箱独立开箱，卸载和存档恢复不会覆盖随机宝箱
+ok 137 - 同一地块多个506宝箱独立开箱，卸载和存档恢复不会覆盖随机宝箱
   ---
-  duration_ms: 1.4535
+  duration_ms: 1.67
   type: 'test'
   ...
 # Subtest: 远处掉落只记录状态，地块加载时创建；Boss结算能收取未加载区域宝箱
-ok 136 - 远处掉落只记录状态，地块加载时创建；Boss结算能收取未加载区域宝箱
+ok 138 - 远处掉落只记录状态，地块加载时创建；Boss结算能收取未加载区域宝箱
   ---
-  duration_ms: 0.5037
+  duration_ms: 0.4516
   type: 'test'
   ...
 # Subtest: Boss宝箱收取等待开箱动画及异步奖励生成，随机宝箱不会自动打开
-ok 137 - Boss宝箱收取等待开箱动画及异步奖励生成，随机宝箱不会自动打开
+ok 139 - Boss宝箱收取等待开箱动画及异步奖励生成，随机宝箱不会自动打开
   ---
-  duration_ms: 43.2537
+  duration_ms: 6.717
   type: 'test'
   ...
 # Subtest: 只有宝箱的Boss死亡保留10秒，到点不等待未手拾宝箱
-ok 138 - 只有宝箱的Boss死亡保留10秒，到点不等待未手拾宝箱
+ok 140 - 只有宝箱的Boss死亡保留10秒，到点不等待未手拾宝箱
   ---
-  duration_ms: 39.6524
+  duration_ms: 38.4335
   type: 'test'
   ...
 # Subtest: 全场磁吸不打开Boss宝箱，未手拾宝箱阻止提前完成
-ok 139 - 全场磁吸不打开Boss宝箱，未手拾宝箱阻止提前完成
+ok 141 - 全场磁吸不打开Boss宝箱，未手拾宝箱阻止提前完成
   ---
-  duration_ms: 38.1548
+  duration_ms: 72.9525
   type: 'test'
   ...
 # Subtest: 新掉落宝箱从怪物坐标播放散落动画，读档恢复只恢复落点
-ok 140 - 新掉落宝箱从怪物坐标播放散落动画，读档恢复只恢复落点
+ok 142 - 新掉落宝箱从怪物坐标播放散落动画，读档恢复只恢复落点
   ---
-  duration_ms: 0.3912
+  duration_ms: 0.6246
   type: 'test'
   ...
 # Subtest: 宝箱散落三段总计0.48秒，落地前不能近身拾取，Boss收取在落地后执行
-ok 141 - 宝箱散落三段总计0.48秒，落地前不能近身拾取，Boss收取在落地后执行
+ok 143 - 宝箱散落三段总计0.48秒，落地前不能近身拾取，Boss收取在落地后执行
   ---
-  duration_ms: 10.2368
+  duration_ms: 8.752
   type: 'test'
   ...
 # <anonymous_script>:37
@@ -1063,7 +1075,7 @@ ok 141 - 宝箱散落三段总计0.48秒，落地前不能近身拾取，Boss收
 # Subtest: scripts\\combatPowerCalculator.test.cjs
 not ok 12 - scripts\\combatPowerCalculator.test.cjs
   ---
-  duration_ms: 1433.9112
+  duration_ms: 1463.3018
   type: 'test'
   location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\combatPowerCalculator.test.cjs:1:1'
   failureType: 'testCodeFailure'
@@ -1073,225 +1085,225 @@ not ok 12 - scripts\\combatPowerCalculator.test.cjs
   code: 'ERR_TEST_FAILURE'
   ...
 # Subtest: 禁止重复按物品编号跨池剔除，数量不同也不能重复，刷新后恢复候选
-ok 143 - 禁止重复按物品编号跨池剔除，数量不同也不能重复，刷新后恢复候选
+ok 145 - 禁止重复按物品编号跨池剔除，数量不同也不能重复，刷新后恢复候选
   ---
-  duration_ms: 15.8858
+  duration_ms: 13.2357
   type: 'test'
   ...
 # Subtest: 允许重复的物品保留候选，同物品可跨池以不同数量出现
-ok 144 - 允许重复的物品保留候选，同物品可跨池以不同数量出现
+ok 146 - 允许重复的物品保留候选，同物品可跨池以不同数量出现
   ---
-  duration_ms: 1.3427
+  duration_ms: 1.717
   type: 'test'
   ...
 # Subtest: 剔除后按剩余权重重新抽取，正确处理累计权重边界
-ok 145 - 剔除后按剩余权重重新抽取，正确处理累计权重边界
+ok 147 - 剔除后按剩余权重重新抽取，正确处理累计权重边界
   ---
-  duration_ms: 2.0934
+  duration_ms: 2.3
   type: 'test'
   ...
 # Subtest: 去重耗尽显式报错且不保存半轮商品，重复规则缺失或冲突直接报错
-ok 146 - 去重耗尽显式报错且不保存半轮商品，重复规则缺失或冲突直接报错
+ok 148 - 去重耗尽显式报错且不保存半轮商品，重复规则缺失或冲突直接报错
   ---
-  duration_ms: 3.1331
+  duration_ms: 3.3267
   type: 'test'
   ...
 # Subtest: 正式配置的装备本轮不重复，允许重复的消耗品仍可多次抽中
-ok 147 - 正式配置的装备本轮不重复，允许重复的消耗品仍可多次抽中
+ok 149 - 正式配置的装备本轮不重复，允许重复的消耗品仍可多次抽中
   ---
-  duration_ms: 761.3512
+  duration_ms: 621.2429
   type: 'test'
   ...
 # Subtest: 朱砂与复活币使用正式价格、扣费和消耗品入库入口，测试物品仍被拒绝
-ok 148 - 朱砂与复活币使用正式价格、扣费和消耗品入库入口，测试物品仍被拒绝
+ok 150 - 朱砂与复活币使用正式价格、扣费和消耗品入库入口，测试物品仍被拒绝
   ---
-  duration_ms: 32.6036
+  duration_ms: 32.4371
   type: 'test'
   ...
 # Subtest: 十二槽测试配置首两格固定装备和碎片，关闭重开不重抽
-ok 149 - 十二槽测试配置首两格固定装备和碎片，关闭重开不重抽
+ok 151 - 十二槽测试配置首两格固定装备和碎片，关闭重开不重抽
   ---
-  duration_ms: 700.8899
+  duration_ms: 885.0601
   type: 'test'
   ...
 # Subtest: 购买按单价乘数量扣费，装备与碎片入库，售罄不能重复扣费
-ok 150 - 购买按单价乘数量扣费，装备与碎片入库，售罄不能重复扣费
+ok 152 - 购买按单价乘数量扣费，装备与碎片入库，售罄不能重复扣费
   ---
-  duration_ms: 982.2147
+  duration_ms: 1105.6094
   type: 'test'
   ...
 # Subtest: 金币不足不扣费不消耗限购，购买失败显式抛错并撤销购买记录
-ok 151 - 金币不足不扣费不消耗限购，购买失败显式抛错并撤销购买记录
+ok 153 - 金币不足不扣费不消耗限购，购买失败显式抛错并撤销购买记录
   ---
-  duration_ms: 1154.4937
+  duration_ms: 1386.231
   type: 'test'
   ...
 # Subtest: 广告刷新最多五次，重启后保留次数，刷新解除售罄并拒绝旧商品轮次
-ok 152 - 广告刷新最多五次，重启后保留次数，刷新解除售罄并拒绝旧商品轮次
+ok 154 - 广告刷新最多五次，重启后保留次数，刷新解除售罄并拒绝旧商品轮次
   ---
-  duration_ms: 3724.4805
+  duration_ms: 3939.9152
   type: 'test'
   ...
 # Subtest: 跨日重置商品、限购与次数，跨日旧商品点击不会扣费
-ok 153 - 跨日重置商品、限购与次数，跨日旧商品点击不会扣费
+ok 155 - 跨日重置商品、限购与次数，跨日旧商品点击不会扣费
   ---
-  duration_ms: 1238.6592
+  duration_ms: 1439.1036
   type: 'test'
   ...
 # Subtest: 权重边界抽取、禁用槽位、外部存档损坏与缺失商品池明确处理
-ok 154 - 权重边界抽取、禁用槽位、外部存档损坏与缺失商品池明确处理
+ok 156 - 权重边界抽取、禁用槽位、外部存档损坏与缺失商品池明确处理
   ---
-  duration_ms: 3.0455
+  duration_ms: 2.856
   type: 'test'
   ...
 # Subtest: 真实用户模型扣费与装备、碎片、限购状态一起保存，用户快照保留商城
-ok 155 - 真实用户模型扣费与装备、碎片、限购状态一起保存，用户快照保留商城
+ok 157 - 真实用户模型扣费与装备、碎片、限购状态一起保存，用户快照保留商城
   ---
-  duration_ms: 1071.7427
+  duration_ms: 1255.5693
   type: 'test'
   ...
 # Subtest: 真实广告按钮取消不扣次数，重复点击只播放一次，窗口销毁后仍兑现奖励
-ok 156 - 真实广告按钮取消不扣次数，重复点击只播放一次，窗口销毁后仍兑现奖励
+ok 158 - 真实广告按钮取消不扣次数，重复点击只播放一次，窗口销毁后仍兑现奖励
   ---
-  duration_ms: 953.9182
+  duration_ms: 959.5562
   type: 'test'
   ...
 # Subtest: 点击未售罄商品只打开确认弹窗，确认后才扣费发奖；售罄点击只提示
-ok 157 - 点击未售罄商品只打开确认弹窗，确认后才扣费发奖；售罄点击只提示
+ok 159 - 点击未售罄商品只打开确认弹窗，确认后才扣费发奖；售罄点击只提示
   ---
-  duration_ms: 708.1573
+  duration_ms: 640.7904
   type: 'test'
   ...
 # Subtest: 确认时重新检查金币和商品轮次，弹窗期间刷新不会购买新商品
-ok 158 - 确认时重新检查金币和商品轮次，弹窗期间刷新不会购买新商品
+ok 160 - 确认时重新检查金币和商品轮次，弹窗期间刷新不会购买新商品
   ---
-  duration_ms: 1128.3817
+  duration_ms: 1338.6989
   type: 'test'
   ...
 # Subtest: 购买弹窗取消不扣费，关闭动画期间连续确认只执行一次购买
-ok 159 - 购买弹窗取消不扣费，关闭动画期间连续确认只执行一次购买
+ok 161 - 购买弹窗取消不扣费，关闭动画期间连续确认只执行一次购买
   ---
-  duration_ms: 864.7316
+  duration_ms: 891.7652
   type: 'test'
   ...
 # Subtest: 奖励关闭前商品刷新或商城销毁，不对新商品播放旧售罄反馈
-ok 160 - 奖励关闭前商品刷新或商城销毁，不对新商品播放旧售罄反馈
+ok 162 - 奖励关闭前商品刷新或商城销毁，不对新商品播放旧售罄反馈
   ---
-  duration_ms: 1986.3028
+  duration_ms: 2106.9855
   type: 'test'
   ...
 # Subtest: 限购多次的商品未买完时，关闭奖励弹窗不播放售罄反馈
-ok 161 - 限购多次的商品未买完时，关闭奖励弹窗不播放售罄反馈
+ok 163 - 限购多次的商品未买完时，关闭奖励弹窗不播放售罄反馈
   ---
-  duration_ms: 16.039
+  duration_ms: 14.7664
   type: 'test'
   ...
 # Subtest: 获得物品窗口在销毁阶段才通知关闭，未传回调的其他奖励保持兼容
-ok 162 - 获得物品窗口在销毁阶段才通知关闭，未传回调的其他奖励保持兼容
+ok 164 - 获得物品窗口在销毁阶段才通知关闭，未传回调的其他奖励保持兼容
   ---
-  duration_ms: 2.2659
+  duration_ms: 3.2126
   type: 'test'
   ...
 # Subtest: 非装备商品每天可恢复一次购买，广告不扣金币不发奖，装备不允许恢复
-ok 163 - 非装备商品每天可恢复一次购买，广告不扣金币不发奖，装备不允许恢复
+ok 165 - 非装备商品每天可恢复一次购买，广告不扣金币不发奖，装备不允许恢复
   ---
-  duration_ms: 1373.2461
+  duration_ms: 1025.1338
   type: 'test'
   ...
 # Subtest: 恢复额度按槽位独立记录，整店刷新保留已用额度，跨日重置并拒绝旧广告
-ok 164 - 恢复额度按槽位独立记录，整店刷新保留已用额度，跨日重置并拒绝旧广告
+ok 166 - 恢复额度按槽位独立记录，整店刷新保留已用额度，跨日重置并拒绝旧广告
   ---
-  duration_ms: 1457.6534
+  duration_ms: 1642.2344
   type: 'test'
   ...
 # Subtest: 旧存档迁移购买恢复字段，损坏字段显式报错且快照不共享引用
-ok 165 - 旧存档迁移购买恢复字段，损坏字段显式报错且快照不共享引用
+ok 167 - 旧存档迁移购买恢复字段，损坏字段显式报错且快照不共享引用
   ---
-  duration_ms: 482.7581
+  duration_ms: 453.2272
   type: 'test'
   ...
 # Subtest: 非装备购买后切换广告图标和刷新购买，恢复后回到金币购买且不触发售罄动画
-ok 166 - 非装备购买后切换广告图标和刷新购买，恢复后回到金币购买且不触发售罄动画
+ok 168 - 非装备购买后切换广告图标和刷新购买，恢复后回到金币购买且不触发售罄动画
   ---
-  duration_ms: 937.7437
+  duration_ms: 803.8818
   type: 'test'
   ...
 # Subtest: 恢复购买广告取消保留额度，连续点击不重复播放，销毁后仍保存有效奖励
-ok 167 - 恢复购买广告取消保留额度，连续点击不重复播放，销毁后仍保存有效奖励
+ok 169 - 恢复购买广告取消保留额度，连续点击不重复播放，销毁后仍保存有效奖励
   ---
-  duration_ms: 611.0138
+  duration_ms: 812.6212
   type: 'test'
   ...
 # Subtest: 恢复购买广告期间整店刷新，完成回调不覆盖新商品和恢复额度
-ok 168 - 恢复购买广告期间整店刷新，完成回调不覆盖新商品和恢复额度
+ok 170 - 恢复购买广告期间整店刷新，完成回调不覆盖新商品和恢复额度
   ---
-  duration_ms: 851.6841
+  duration_ms: 955.37
   type: 'test'
   ...
 # Subtest: 商城版本缺省在配置初始化前恢复，加载后保留次数
-ok 169 - 商城版本缺省在配置初始化前恢复，加载后保留次数
+ok 171 - 商城版本缺省在配置初始化前恢复，加载后保留次数
   ---
-  duration_ms: 1150.0947
+  duration_ms: 1124.1542
   type: 'test'
   ...
 # Subtest: 商城版本1在配置初始化前恢复，加载后保留次数
-ok 170 - 商城版本1在配置初始化前恢复，加载后保留次数
+ok 172 - 商城版本1在配置初始化前恢复，加载后保留次数
   ---
-  duration_ms: 915.9208
+  duration_ms: 1263.3733
   type: 'test'
   ...
 # Subtest: 商城版本2在配置初始化前恢复，加载后保留次数
-ok 171 - 商城版本2在配置初始化前恢复，加载后保留次数
+ok 173 - 商城版本2在配置初始化前恢复，加载后保留次数
   ---
-  duration_ms: 254.9879
+  duration_ms: 130.7038
   type: 'test'
   ...
 # Subtest: 首次启动无商城存档不读配置；损坏次数仍明确拒绝
-ok 172 - 首次启动无商城存档不读配置；损坏次数仍明确拒绝
+ok 174 - 首次启动无商城存档不读配置；损坏次数仍明确拒绝
   ---
-  duration_ms: 75.6554
+  duration_ms: 64.0143
   type: 'test'
   ...
 # Subtest: 每天仅领一次，禁止跳领，漏签保留累计进度，七天结束
-ok 173 - 每天仅领一次，禁止跳领，漏签保留累计进度，七天结束
+ok 175 - 每天仅领一次，禁止跳领，漏签保留累计进度，七天结束
   ---
-  duration_ms: 10.3383
+  duration_ms: 3.8225
   type: 'test'
   ...
 # Subtest: 保存时包含本次进度，恢复后防止重领，回拨日期不会额外发奖
-ok 174 - 保存时包含本次进度，恢复后防止重领，回拨日期不会额外发奖
+ok 176 - 保存时包含本次进度，恢复后防止重领，回拨日期不会额外发奖
   ---
-  duration_ms: 1.5131
+  duration_ms: 0.8301
   type: 'test'
   ...
 # Subtest: 发奖失败明确抛出并恢复领取资格，损坏配置和存档明确报错
-ok 175 - 发奖失败明确抛出并恢复领取资格，损坏配置和存档明确报错
+ok 177 - 发奖失败明确抛出并恢复领取资格，损坏配置和存档明确报错
   ---
-  duration_ms: 1.2601
+  duration_ms: 1.0704
   type: 'test'
   ...
 # Subtest: 真实用户发奖方法将金币、装备和碎片路由到项目现有入口
-ok 176 - 真实用户发奖方法将金币、装备和碎片路由到项目现有入口
+ok 178 - 真实用户发奖方法将金币、装备和碎片路由到项目现有入口
   ---
-  duration_ms: 55.0834
+  duration_ms: 109.2423
   type: 'test'
   ...
 # Subtest: 普通消耗品叠加保存，保存失败回滚数量和购买扣费，旧存档恢复为空库存
-ok 177 - 普通消耗品叠加保存，保存失败回滚数量和购买扣费，旧存档恢复为空库存
+ok 179 - 普通消耗品叠加保存，保存失败回滚数量和购买扣费，旧存档恢复为空库存
   ---
-  duration_ms: 42.7013
+  duration_ms: 43.8434
   type: 'test'
   ...
 # Subtest: 窗口三态背景、文字、颜色及领取勾随领取和跨日正确切换
-ok 178 - 窗口三态背景、文字、颜色及领取勾随领取和跨日正确切换
+ok 180 - 窗口三态背景、文字、颜色及领取勾随领取和跨日正确切换
   ---
-  duration_ms: 14.4725
+  duration_ms: 14.1667
   type: 'test'
   ...
 # Subtest: 待领取点击发奖，未开启及已领取点击切换共用描述且不打开装备弹窗
-not ok 179 - 待领取点击发奖，未开启及已领取点击切换共用描述且不打开装备弹窗
+not ok 181 - 待领取点击发奖，未开启及已领取点击切换共用描述且不打开装备弹窗
   ---
-  duration_ms: 21.632
+  duration_ms: 29.6796
   type: 'test'
   location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\dailySign.test.cjs:178:1'
   failureType: 'testCodeFailure'
@@ -1310,15 +1322,15 @@ not ok 179 - 待领取点击发奖，未开启及已领取点击切换共用描�
     async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
   ...
 # Subtest: 描述渲染器按实际换行增高，重复使用不累计高度
-ok 180 - 描述渲染器按实际换行增高，重复使用不累计高度
+ok 182 - 描述渲染器按实际换行增高，重复使用不累计高度
   ---
-  duration_ms: 5.1432
+  duration_ms: 28.4239
   type: 'test'
   ...
 # Subtest: 启动页签到红点随领取立即隐藏、次日恢复，七天领完隐藏且不干扰任务红点
-not ok 181 - 启动页签到红点随领取立即隐藏、次日恢复，七天领完隐藏且不干扰任务红点
+not ok 183 - 启动页签到红点随领取立即隐藏、次日恢复，七天领完隐藏且不干扰任务红点
   ---
-  duration_ms: 15.5289
+  duration_ms: 18.0444
   type: 'test'
   location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\dailySign.test.cjs:293:1'
   failureType: 'testCodeFailure'
@@ -1336,189 +1348,189 @@ not ok 181 - 启动页签到红点随领取立即隐藏、次日恢复，七天�
     async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
   ...
 # Subtest: 每次启动首次进入主页有奖励才自动弹出，返回主页不重复弹出
-ok 182 - 每次启动首次进入主页有奖励才自动弹出，返回主页不重复弹出
+ok 184 - 每次启动首次进入主页有奖励才自动弹出，返回主页不重复弹出
   ---
-  duration_ms: 50.3063
+  duration_ms: 77.2789
   type: 'test'
   ...
 # Subtest: 签到预制体保留原名子节点且层级组件匹配，首页入口存在
-ok 183 - 签到预制体保留原名子节点且层级组件匹配，首页入口存在
+ok 185 - 签到预制体保留原名子节点且层级组件匹配，首页入口存在
   ---
-  duration_ms: 7.49
+  duration_ms: 6.6903
   type: 'test'
   ...
 # Subtest: 冲锋在当前地图开放区域正常移动，沿途同一目标只受伤一次，完成后解除状态锁
-ok 184 - 冲锋在当前地图开放区域正常移动，沿途同一目标只受伤一次，完成后解除状态锁
+ok 186 - 冲锋在当前地图开放区域正常移动，沿途同一目标只受伤一次，完成后解除状态锁
   ---
-  duration_ms: 2.7899
+  duration_ms: 2.8994
   type: 'test'
   ...
 # Subtest: 单帧高速冲锋不会穿过薄墙，撞墙后仍正常结束
-ok 185 - 单帧高速冲锋不会穿过薄墙，撞墙后仍正常结束
+ok 187 - 单帧高速冲锋不会穿过薄墙，撞墙后仍正常结束
   ---
-  duration_ms: 1.0599
+  duration_ms: 1.5507
   type: 'test'
   ...
 # Subtest: 斜向冲锋贴墙时保留切向位移，碰撞检测和伤害均使用实际路径
-ok 186 - 斜向冲锋贴墙时保留切向位移，碰撞检测和伤害均使用实际路径
+ok 188 - 斜向冲锋贴墙时保留切向位移，碰撞检测和伤害均使用实际路径
   ---
-  duration_ms: 3.6723
+  duration_ms: 23.3371
   type: 'test'
   ...
 # Subtest: 零前摇配置也进入冲锋，不会永久停留在原地施法
-ok 187 - 零前摇配置也进入冲锋，不会永久停留在原地施法
+ok 189 - 零前摇配置也进入冲锋，不会永久停留在原地施法
   ---
-  duration_ms: 0.7993
+  duration_ms: 0.5195
   type: 'test'
   ...
 # Subtest: 精英在远离原点的动态地块蓄力结束后沿指定方向冲锋，不被拉回旧地图边界
-ok 188 - 精英在远离原点的动态地块蓄力结束后沿指定方向冲锋，不被拉回旧地图边界
+ok 190 - 精英在远离原点的动态地块蓄力结束后沿指定方向冲锋，不被拉回旧地图边界
   ---
-  duration_ms: 0.5879
+  duration_ms: 1.1901
   type: 'test'
   ...
 # Subtest: 金币100必掉，经验50独立判定，命中后按count生成
-ok 189 - 金币100必掉，经验50独立判定，命中后按count生成
+ok 191 - 金币100必掉，经验50独立判定，命中后按count生成
   ---
-  duration_ms: 75.2894
+  duration_ms: 80.976
   type: 'test'
   ...
 # Subtest: 概率合计不限制掉落项数，两个50可以同时命中或都不命中
-ok 190 - 概率合计不限制掉落项数，两个50可以同时命中或都不命中
+ok 192 - 概率合计不限制掉落项数，两个50可以同时命中或都不命中
   ---
-  duration_ms: 60.8276
+  duration_ms: 62.069
   type: 'test'
   ...
 # Subtest: 零不掉落，百分之百必掉，两种固定概率不消耗随机数
-ok 191 - 零不掉落，百分之百必掉，两种固定概率不消耗随机数
+ok 193 - 零不掉落，百分之百必掉，两种固定概率不消耗随机数
   ---
-  duration_ms: 34.4681
+  duration_ms: 59.5616
   type: 'test'
   ...
 # Subtest: 配置允许零到一百概率，拒绝越界及非整数，不修改现有必掉数量
-ok 192 - 配置允许零到一百概率，拒绝越界及非整数，不修改现有必掉数量
+ok 194 - 配置允许零到一百概率，拒绝越界及非整数，不修改现有必掉数量
   ---
-  duration_ms: 38.9196
+  duration_ms: 37.4995
   type: 'test'
   ...
 # Subtest: 当前完整掉落配置通过正式加载器，v2普通怪只产经验
-ok 193 - 当前完整掉落配置通过正式加载器，v2普通怪只产经验
+ok 195 - 当前完整掉落配置通过正式加载器，v2普通怪只产经验
   ---
-  duration_ms: 44.5747
+  duration_ms: 20.1539
   type: 'test'
   ...
 # Subtest: 玩家在远端地块通过父节点坐标转换和几何碰撞移动，缺失碰撞系统时直接报错
-ok 194 - 玩家在远端地块通过父节点坐标转换和几何碰撞移动，缺失碰撞系统时直接报错
+ok 196 - 玩家在远端地块通过父节点坐标转换和几何碰撞移动，缺失碰撞系统时直接报错
   ---
-  duration_ms: 24.2834
+  duration_ms: 37.4356
   type: 'test'
   ...
 # Subtest: 靶场传送保留远端目标坐标并跳过障碍，全部被阻挡时明确报错
-ok 195 - 靶场传送保留远端目标坐标并跳过障碍，全部被阻挡时明确报错
+ok 197 - 靶场传送保留远端目标坐标并跳过障碍，全部被阻挡时明确报错
   ---
-  duration_ms: 12.1408
+  duration_ms: 13.296
   type: 'test'
   ...
 # Subtest: 半场斩的预警与伤害锁定施法者所在正负坐标地块，原点目标不会被误伤
-ok 196 - 半场斩的预警与伤害锁定施法者所在正负坐标地块，原点目标不会被误伤
+ok 198 - 半场斩的预警与伤害锁定施法者所在正负坐标地块，原点目标不会被误伤
   ---
-  duration_ms: 50.7559
+  duration_ms: 57.8779
   type: 'test'
   ...
 # Subtest: 无技能普通怪直接追击与普攻，普通、精英、首领只注册自身调度类别
-ok 197 - 无技能普通怪直接追击与普攻，普通、精英、首领只注册自身调度类别
+ok 199 - 无技能普通怪直接追击与普攻，普通、精英、首领只注册自身调度类别
   ---
-  duration_ms: 975.5449
+  duration_ms: 1048.2162
   type: 'test'
   ...
 # Subtest: 普通怪按顺序对玩家施法，精英随机对当前目标施法并保留额外间隔
-ok 198 - 普通怪按顺序对玩家施法，精英随机对当前目标施法并保留额外间隔
+ok 200 - 普通怪按顺序对玩家施法，精英随机对当前目标施法并保留额外间隔
   ---
-  duration_ms: 367.3511
+  duration_ms: 377.9398
   type: 'test'
   ...
 # Subtest: 硬控起手和忙碌期间普攻计时保持普通与精英原有差异
-ok 199 - 硬控起手和忙碌期间普攻计时保持普通与精英原有差异
+ok 201 - 硬控起手和忙碌期间普攻计时保持普通与精英原有差异
   ---
-  duration_ms: 256.4524
+  duration_ms: 193.9085
   type: 'test'
   ...
 # Subtest: 未激活首领等待玩家攻击，过场冻结决策，回收后旧施法结果不写入新出生
-ok 200 - 未激活首领等待玩家攻击，过场冻结决策，回收后旧施法结果不写入新出生
+ok 202 - 未激活首领等待玩家攻击，过场冻结决策，回收后旧施法结果不写入新出生
   ---
-  duration_ms: 133.6413
+  duration_ms: 157.6408
   type: 'test'
   ...
 # Subtest: 普通脑选择不误取精英或首领派生类，未注册的脑配置明确报错
-ok 201 - 普通脑选择不误取精英或首领派生类，未注册的脑配置明确报错
+ok 203 - 普通脑选择不误取精英或首领派生类，未注册的脑配置明确报错
   ---
-  duration_ms: 263.1442
+  duration_ms: 269.9249
   type: 'test'
   ...
 # Subtest: 原始波次仅蜘蛛时仍注册生态及GM远程怪的复用弹丸和命中特效，按键去重
-ok 202 - 原始波次仅蜘蛛时仍注册生态及GM远程怪的复用弹丸和命中特效，按键去重
+ok 204 - 原始波次仅蜘蛛时仍注册生态及GM远程怪的复用弹丸和命中特效，按键去重
   ---
-  duration_ms: 140.7918
+  duration_ms: 149.4696
   type: 'test'
   ...
 # Subtest: 全部40关均覆盖所有单位远程弹丸，地图事件建筑弹丸仍被保留
-ok 203 - 全部40关均覆盖所有单位远程弹丸，地图事件建筑弹丸仍被保留
+ok 205 - 全部40关均覆盖所有单位远程弹丸，地图事件建筑弹丸仍被保留
   ---
-  duration_ms: 282.8627
+  duration_ms: 318.6613
   type: 'test'
   ...
 # Subtest: 单位引用不存在的弹丸时在预加载阶段明确报错
-ok 204 - 单位引用不存在的弹丸时在预加载阶段明确报错
+ok 206 - 单位引用不存在的弹丸时在预加载阶段明确报错
   ---
-  duration_ms: 25.0497
+  duration_ms: 109.2624
   type: 'test'
   ...
 # Subtest: 序列帧及Spine技能攻击动作不触发普攻，恢复普通攻击后判定正常
-ok 205 - 序列帧及Spine技能攻击动作不触发普攻，恢复普通攻击后判定正常
+ok 207 - 序列帧及Spine技能攻击动作不触发普攻，恢复普通攻击后判定正常
   ---
-  duration_ms: 40.7862
+  duration_ms: 65.0477
   type: 'test'
   ...
 # Subtest: 独立技能效果结算一次后锁定攻击动作0.5秒，暂停冻结且回收取消
-ok 206 - 独立技能效果结算一次后锁定攻击动作0.5秒，暂停冻结且回收取消
+ok 208 - 独立技能效果结算一次后锁定攻击动作0.5秒，暂停冻结且回收取消
   ---
-  duration_ms: 366.5676
+  duration_ms: 397.3811
   type: 'test'
   ...
 # Subtest: 所有主动技能默认配置0.5秒，环形弹幕末轮等待动作完成且不多发弹丸
-ok 207 - 所有主动技能默认配置0.5秒，环形弹幕末轮等待动作完成且不多发弹丸
+ok 209 - 所有主动技能默认配置0.5秒，环形弹幕末轮等待动作完成且不多发弹丸
   ---
-  duration_ms: 60.9327
+  duration_ms: 43.8919
   type: 'test'
   ...
 # Subtest: 普通怪通过统一技能工厂加载四个独立技能，单位表不持有技能参数
-ok 208 - 普通怪通过统一技能工厂加载四个独立技能，单位表不持有技能参数
+ok 210 - 普通怪通过统一技能工厂加载四个独立技能，单位表不持有技能参数
   ---
-  duration_ms: 594.7433
+  duration_ms: 524.3217
   type: 'test'
   ...
 # Subtest: 召唤参数由独立表应用，非法目标、数组或半径明确报错
-ok 209 - 召唤参数由独立表应用，非法目标、数组或半径明确报错
+ok 211 - 召唤参数由独立表应用，非法目标、数组或半径明确报错
   ---
-  duration_ms: 834.3772
+  duration_ms: 1156.9619
   type: 'test'
   ...
 # Subtest: 编号和等级共同缓存，缺失、重复、非法激活方式及未映射字段明确报错
-ok 210 - 编号和等级共同缓存，缺失、重复、非法激活方式及未映射字段明确报错
+ok 212 - 编号和等级共同缓存，缺失、重复、非法激活方式及未映射字段明确报错
   ---
-  duration_ms: 369.6566
+  duration_ms: 486.053
   type: 'test'
   ...
 # Subtest: 独立减伤被动按来源合并、撤销和复用，不进入精英主动列表
-ok 211 - 独立减伤被动按来源合并、撤销和复用，不进入精英主动列表
+ok 213 - 独立减伤被动按来源合并、撤销和复用，不进入精英主动列表
   ---
-  duration_ms: 121.8301
+  duration_ms: 163.1687
   type: 'test'
   ...
 # Subtest: 混合目标按配置生成且满员仍召唤，异步等待期间施法者消失则停止
-not ok 212 - 混合目标按配置生成且满员仍召唤，异步等待期间施法者消失则停止
+not ok 214 - 混合目标按配置生成且满员仍召唤，异步等待期间施法者消失则停止
   ---
-  duration_ms: 37.595
+  duration_ms: 73.8648
   type: 'test'
   location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\enemySkillConfig.test.cjs:86:1'
   failureType: 'testCodeFailure'
@@ -1537,39 +1549,39 @@ not ok 212 - 混合目标按配置生成且满员仍召唤，异步等待期间�
     async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
   ...
 # Subtest: 正式关卡加载器与计时面板对十关时长和倍率的解释一致
-ok 213 - 正式关卡加载器与计时面板对十关时长和倍率的解释一致
+ok 215 - 正式关卡加载器与计时面板对十关时长和倍率的解释一致
   ---
-  duration_ms: 56.4047
+  duration_ms: 44.2831
   type: 'test'
   ...
 # Subtest: 旧关卡兼容倍率一，缺项、零值、负值和非法数字明确报错
-ok 214 - 旧关卡兼容倍率一，缺项、零值、负值和非法数字明确报错
+ok 216 - 旧关卡兼容倍率一，缺项、零值、负值和非法数字明确报错
   ---
-  duration_ms: 0.738
+  duration_ms: 0.7433
   type: 'test'
   ...
 # Subtest: 十关精确50%强化新怪，暂停、加时不改变既定边界，无尽模式保持原规则
-ok 215 - 十关精确50%强化新怪，暂停、加时不改变既定边界，无尽模式保持原规则
+ok 217 - 十关精确50%强化新怪，暂停、加时不改变既定边界，无尽模式保持原规则
   ---
-  duration_ms: 35.5941
+  duration_ms: 42.4644
   type: 'test'
   ...
 # Subtest: 排队跨中场按实际初始化时刻强化，已存活、配置缓存和友军召唤物不变
-ok 216 - 排队跨中场按实际初始化时刻强化，已存活、配置缓存和友军召唤物不变
+ok 218 - 排队跨中场按实际初始化时刻强化，已存活、配置缓存和友军召唤物不变
   ---
-  duration_ms: 0.9972
+  duration_ms: 4.1077
   type: 'test'
   ...
 # Subtest: 存档中的出生倍率非法时拒绝恢复，旧存档保持兼容
-ok 217 - 存档中的出生倍率非法时拒绝恢复，旧存档保持兼容
+ok 219 - 存档中的出生倍率非法时拒绝恢复，旧存档保持兼容
   ---
-  duration_ms: 0.4659
+  duration_ms: 0.7936
   type: 'test'
   ...
 # Subtest: 旧经验单位按比例换算，保留等级并限制旧曲线余量，不重复换算新存档
-ok 218 - 旧经验单位按比例换算，保留等级并限制旧曲线余量，不重复换算新存档
+ok 220 - 旧经验单位按比例换算，保留等级并限制旧曲线余量，不重复换算新存档
   ---
-  duration_ms: 50.2043
+  duration_ms: 24.8196
   type: 'test'
   ...
 # [Excel Plugin] Converting files: {
@@ -1588,7 +1600,7 @@ ok 218 - 旧经验单位按比例换算，保留等级并限制旧曲线余量�
 #     'F:\\\\GameProjectSVN\\\\game_2\\\\cocosGame\\\\CosmicHotdog\\\\配置表_程序\\\\技能系统\\\\玩家技能\\\\1010_跟你爆了！.xlsx',
 #     'F:\\\\GameProjectSVN\\\\game_2\\\\cocosGame\\\\CosmicHotdog\\\\配置表_程序\\\\技能系统\\\\玩家技能\\\\1011_炎炎焰.xlsx'
 #   ],
-#   outputPath: 'C:\\\\Users\\\\Administrator\\\\AppData\\\\Local\\\\Temp\\\\entry-description-dU0GIM',
+#   outputPath: 'C:\\\\Users\\\\Administrator\\\\AppData\\\\Local\\\\Temp\\\\entry-description-xO0X4g',
 #   generateTypes: false
 # }
 # [Excel Plugin] Files: [
@@ -1606,7 +1618,7 @@ ok 218 - 旧经验单位按比例换算，保留等级并限制旧曲线余量�
 #   'F:\\\\GameProjectSVN\\\\game_2\\\\cocosGame\\\\CosmicHotdog\\\\配置表_程序\\\\技能系统\\\\玩家技能\\\\1010_跟你爆了！.xlsx',
 #   'F:\\\\GameProjectSVN\\\\game_2\\\\cocosGame\\\\CosmicHotdog\\\\配置表_程序\\\\技能系统\\\\玩家技能\\\\1011_炎炎焰.xlsx'
 # ]
-# [Excel Plugin] Output path: C:\\Users\\Administrator\\AppData\\Local\\Temp\\entry-description-dU0GIM
+# [Excel Plugin] Output path: C:\\Users\\Administrator\\AppData\\Local\\Temp\\entry-description-xO0X4g
 # [Excel Plugin] Generate types: false
 # [Excel Plugin] Processing file: F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\词条系统.xlsx
 # [Excel Plugin] Processing raw data: 112 rows
@@ -1627,7 +1639,7 @@ ok 218 - 旧经验单位按比例换算，保留等级并限制旧曲线余量�
 #   '123',
 #   ... 10 more items
 # ]
-# [Excel Plugin] Generated JSON file: C:\\Users\\Administrator\\AppData\\Local\\Temp\\entry-description-dU0GIM\\optionData.json
+# [Excel Plugin] Generated JSON file: C:\\Users\\Administrator\\AppData\\Local\\Temp\\entry-description-xO0X4g\\optionData.json
 # [Excel Plugin] Processing raw data: 9 rows
 # [Excel Plugin] Using KEY field: id
 # [Excel Plugin] Found data rows: 7
@@ -1637,7 +1649,7 @@ ok 218 - 旧经验单位按比例换算，保留等级并限制旧曲线余量�
 #   '10008', '10009',
 #   '10010'
 # ]
-# [Excel Plugin] Generated JSON file: C:\\Users\\Administrator\\AppData\\Local\\Temp\\entry-description-dU0GIM\\weaponAdvanceData.json
+# [Excel Plugin] Generated JSON file: C:\\Users\\Administrator\\AppData\\Local\\Temp\\entry-description-xO0X4g\\weaponAdvanceData.json
 # [Excel Plugin] Processing file: F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\效果表.xlsx
 # [Excel Plugin] Processing raw data: 54 rows
 # [Excel Plugin] Using KEY field: id
@@ -1651,228 +1663,228 @@ ok 218 - 旧经验单位按比例换算，保留等级并限制旧曲线余量�
 #   '36', '37', '38', '39', '40', '41', '42',
 #   '43', '44', '45', '46', '47', '48', '49'
 # ]
-# [Excel Plugin] Generated JSON file: C:\\Users\\Administrator\\AppData\\Local\\Temp\\entry-description-dU0GIM\\effectData.json
+# [Excel Plugin] Generated JSON file: C:\\Users\\Administrator\\AppData\\Local\\Temp\\entry-description-xO0X4g\\effectData.json
 # [Excel Plugin] Processing file: F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\技能系统\\玩家技能\\1001_咒灵力.xlsx
 # [Excel Plugin] Processing raw data: 8 rows
 # [Excel Plugin] Using KEY field: id
 # [Excel Plugin] Found data rows: 6
 # [Excel Plugin] Generated object with keys: [ '2', '10011', '10012', '10013', '10014', '10015' ]
-# [Excel Plugin] Generated JSON file: C:\\Users\\Administrator\\AppData\\Local\\Temp\\entry-description-dU0GIM\\rocketStorm.json
+# [Excel Plugin] Generated JSON file: C:\\Users\\Administrator\\AppData\\Local\\Temp\\entry-description-xO0X4g\\rocketStorm.json
 # [Excel Plugin] Processing file: F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\技能系统\\玩家技能\\1002_五雷法.xlsx
 # [Excel Plugin] Processing raw data: 8 rows
 # [Excel Plugin] Using KEY field: id
 # [Excel Plugin] Found data rows: 6
 # [Excel Plugin] Generated object with keys: [ '2', '10021', '10022', '10023', '10024', '10025' ]
-# [Excel Plugin] Generated JSON file: C:\\Users\\Administrator\\AppData\\Local\\Temp\\entry-description-dU0GIM\\chainLightning.json
+# [Excel Plugin] Generated JSON file: C:\\Users\\Administrator\\AppData\\Local\\Temp\\entry-description-xO0X4g\\chainLightning.json
 # [Excel Plugin] Processing file: F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\技能系统\\玩家技能\\1003_灵车漂移.xlsx
 # [Excel Plugin] Processing raw data: 7 rows
 # [Excel Plugin] Using KEY field: id
 # [Excel Plugin] Found data rows: 5
 # [Excel Plugin] Generated object with keys: [ '10031', '10032', '10033', '10034', '10035' ]
-# [Excel Plugin] Generated JSON file: C:\\Users\\Administrator\\AppData\\Local\\Temp\\entry-description-dU0GIM\\trainCharge.json
+# [Excel Plugin] Generated JSON file: C:\\Users\\Administrator\\AppData\\Local\\Temp\\entry-description-xO0X4g\\trainCharge.json
 # [Excel Plugin] Processing file: F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\技能系统\\玩家技能\\1004_穿风刺.xlsx
 # [Excel Plugin] Processing raw data: 8 rows
 # [Excel Plugin] Using KEY field: id
 # [Excel Plugin] Found data rows: 6
 # [Excel Plugin] Generated object with keys: [ '2', '10041', '10042', '10043', '10044', '10045' ]
-# [Excel Plugin] Generated JSON file: C:\\Users\\Administrator\\AppData\\Local\\Temp\\entry-description-dU0GIM\\rabbitGun.json
+# [Excel Plugin] Generated JSON file: C:\\Users\\Administrator\\AppData\\Local\\Temp\\entry-description-xO0X4g\\rabbitGun.json
 # [Excel Plugin] Processing file: F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\技能系统\\玩家技能\\1005_辟邪剑.xlsx
 # [Excel Plugin] Processing raw data: 8 rows
 # [Excel Plugin] Using KEY field: id
 # [Excel Plugin] Found data rows: 6
 # [Excel Plugin] Generated object with keys: [ '2', '10051', '10052', '10053', '10054', '10055' ]
-# [Excel Plugin] Generated JSON file: C:\\Users\\Administrator\\AppData\\Local\\Temp\\entry-description-dU0GIM\\orbitSword.json
+# [Excel Plugin] Generated JSON file: C:\\Users\\Administrator\\AppData\\Local\\Temp\\entry-description-xO0X4g\\orbitSword.json
 # [Excel Plugin] Processing file: F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\技能系统\\玩家技能\\1006_符箓.xlsx
 # [Excel Plugin] Processing raw data: 8 rows
 # [Excel Plugin] Using KEY field: id
 # [Excel Plugin] Found data rows: 6
 # [Excel Plugin] Generated object with keys: [ '2', '10061', '10062', '10063', '10064', '10065' ]
-# [Excel Plugin] Generated JSON file: C:\\Users\\Administrator\\AppData\\Local\\Temp\\entry-description-dU0GIM\\runeStrike.json
+# [Excel Plugin] Generated JSON file: C:\\Users\\Administrator\\AppData\\Local\\Temp\\entry-description-xO0X4g\\runeStrike.json
 # [Excel Plugin] Processing file: F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\技能系统\\玩家技能\\1007_火弓.xlsx
 # [Excel Plugin] Processing raw data: 7 rows
 # [Excel Plugin] Using KEY field: id
 # [Excel Plugin] Found data rows: 5
 # [Excel Plugin] Generated object with keys: [ '10071', '10072', '10073', '10074', '10075' ]
-# [Excel Plugin] Generated JSON file: C:\\Users\\Administrator\\AppData\\Local\\Temp\\entry-description-dU0GIM\\fireBow.json
+# [Excel Plugin] Generated JSON file: C:\\Users\\Administrator\\AppData\\Local\\Temp\\entry-description-xO0X4g\\fireBow.json
 # [Excel Plugin] Processing file: F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\技能系统\\玩家技能\\1008_冰甲.xlsx
 # [Excel Plugin] Processing raw data: 8 rows
 # [Excel Plugin] Using KEY field: id
 # [Excel Plugin] Found data rows: 6
 # [Excel Plugin] Generated object with keys: [ '2', '10081', '10082', '10083', '10084', '10085' ]
-# [Excel Plugin] Generated JSON file: C:\\Users\\Administrator\\AppData\\Local\\Temp\\entry-description-dU0GIM\\iceArmor.json
+# [Excel Plugin] Generated JSON file: C:\\Users\\Administrator\\AppData\\Local\\Temp\\entry-description-xO0X4g\\iceArmor.json
 # [Excel Plugin] Processing file: F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\技能系统\\玩家技能\\1009_血滴子.xlsx
 # [Excel Plugin] Processing raw data: 8 rows
 # [Excel Plugin] Using KEY field: id
 # [Excel Plugin] Found data rows: 6
 # [Excel Plugin] Generated object with keys: [ '2', '10091', '10092', '10093', '10094', '10095' ]
-# [Excel Plugin] Generated JSON file: C:\\Users\\Administrator\\AppData\\Local\\Temp\\entry-description-dU0GIM\\boomerang.json
+# [Excel Plugin] Generated JSON file: C:\\Users\\Administrator\\AppData\\Local\\Temp\\entry-description-xO0X4g\\boomerang.json
 # [Excel Plugin] Processing file: F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\技能系统\\玩家技能\\1010_跟你爆了！.xlsx
 # [Excel Plugin] Processing raw data: 8 rows
 # [Excel Plugin] Using KEY field: id
 # [Excel Plugin] Found data rows: 6
 # [Excel Plugin] Generated object with keys: [ '2', '10101', '10102', '10103', '10104', '10105' ]
-# [Excel Plugin] Generated JSON file: C:\\Users\\Administrator\\AppData\\Local\\Temp\\entry-description-dU0GIM\\orbitalCannon.json
+# [Excel Plugin] Generated JSON file: C:\\Users\\Administrator\\AppData\\Local\\Temp\\entry-description-xO0X4g\\orbitalCannon.json
 # [Excel Plugin] Processing file: F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\技能系统\\玩家技能\\1011_炎炎焰.xlsx
 # [Excel Plugin] Processing raw data: 7 rows
 # [Excel Plugin] Using KEY field: id
 # [Excel Plugin] Found data rows: 5
 # [Excel Plugin] Generated object with keys: [ '10111', '10112', '10113', '10114', '10115' ]
-# [Excel Plugin] Generated JSON file: C:\\Users\\Administrator\\AppData\\Local\\Temp\\entry-description-dU0GIM\\shotgunPierce.json
+# [Excel Plugin] Generated JSON file: C:\\Users\\Administrator\\AppData\\Local\\Temp\\entry-description-xO0X4g\\shotgunPierce.json
 # Subtest: 全部六级属性与五级普通武器描述读取真实配置，无残留占位符
-ok 219 - 全部六级属性与五级普通武器描述读取真实配置，无残留占位符
+ok 221 - 全部六级属性与五级普通武器描述读取真实配置，无残留占位符
   ---
-  duration_ms: 190.0658
+  duration_ms: 379.4697
   type: 'test'
   ...
 # Subtest: 只调整技能配置即可更新数量、伤害与冷却，无需修改描述
-ok 220 - 只调整技能配置即可更新数量、伤害与冷却，无需修改描述
+ok 222 - 只调整技能配置即可更新数量、伤害与冷却，无需修改描述
   ---
-  duration_ms: 52.2458
+  duration_ms: 77.7649
   type: 'test'
   ...
 # Subtest: 拆行后升级说明比较前后两行，调整一个等级不会改变相邻等级
-ok 221 - 拆行后升级说明比较前后两行，调整一个等级不会改变相邻等级
+ok 223 - 拆行后升级说明比较前后两行，调整一个等级不会改变相邻等级
   ---
-  duration_ms: 116.97
+  duration_ms: 37.9371
   type: 'test'
   ...
 # Subtest: 短数组延续末项、比例转百分数与属性新值遵循配置语义
-ok 222 - 短数组延续末项、比例转百分数与属性新值遵循配置语义
+ok 224 - 短数组延续末项、比例转百分数与属性新值遵循配置语义
   ---
-  duration_ms: 39.7912
+  duration_ms: 27.2364
   type: 'test'
   ...
 # Subtest: 描述缺字段、空数组、非法数值与格式直接暴露错误
-ok 223 - 描述缺字段、空数组、非法数值与格式直接暴露错误
+ok 225 - 描述缺字段、空数组、非法数值与格式直接暴露错误
   ---
-  duration_ms: 94.5836
+  duration_ms: 232.7213
   type: 'test'
   ...
 # Subtest: 进化描述继续沿用原技能说明，不参与普通模板解析
-ok 224 - 进化描述继续沿用原技能说明，不参与普通模板解析
+ok 226 - 进化描述继续沿用原技能说明，不参与普通模板解析
   ---
-  duration_ms: 12.5999
+  duration_ms: 22.4331
   type: 'test'
   ...
 # Subtest: 原始 Excel 经现有导表器导出与两份 JSON 一致，进化配置保持一致
-ok 225 - 原始 Excel 经现有导表器导出与两份 JSON 一致，进化配置保持一致
+ok 227 - 原始 Excel 经现有导表器导出与两份 JSON 一致，进化配置保持一致
   ---
-  duration_ms: 615.9605
+  duration_ms: 978.0378
   type: 'test'
   ...
 # Subtest: 全部、武器、防具、饰品筛选互斥，保留节点并正确隐藏多余条目
-ok 226 - 全部、武器、防具、饰品筛选互斥，保留节点并正确隐藏多余条目
+ok 228 - 全部、武器、防具、饰品筛选互斥，保留节点并正确隐藏多余条目
   ---
-  duration_ms: 447.7559
+  duration_ms: 440.7792
   type: 'test'
   ...
 # Subtest: 等级、品级和默认排序支持升降序，选定后更新文字并收起
-ok 227 - 等级、品级和默认排序支持升降序，选定后更新文字并收起
+ok 229 - 等级、品级和默认排序支持升降序，选定后更新文字并收起
   ---
-  duration_ms: 124.2213
+  duration_ms: 85.8031
   type: 'test'
   ...
 # Subtest: 菜单外触摸收起且继续传播，内部触摸与冒泡不会错误开关，销毁释放监听
-ok 228 - 菜单外触摸收起且继续传播，内部触摸与冒泡不会错误开关，销毁释放监听
+ok 230 - 菜单外触摸收起且继续传播，内部触摸与冒泡不会错误开关，销毁释放监听
   ---
-  duration_ms: 60.4517
+  duration_ms: 89.85
   type: 'test'
   ...
 # Subtest: 创建五颗星星，切换角色和进阶刷新时同步名称及亮星数
-ok 229 - 创建五颗星星，切换角色和进阶刷新时同步名称及亮星数
+ok 231 - 创建五颗星星，切换角色和进阶刷新时同步名称及亮星数
   ---
-  duration_ms: 41.6312
+  duration_ms: 95.9695
   type: 'test'
   ...
 # 装备数据验证通过：交换与存档、GM发放、独立强化、金币不足、满级、异常传播、旧存档迁移、饰品替换、多属性校验与实际属性取整
 # Subtest: scripts\\equipmentData.test.cjs
 ok 26 - scripts\\equipmentData.test.cjs
   ---
-  duration_ms: 1125.9483
+  duration_ms: 1324.8296
   type: 'test'
   ...
 # Subtest: 按目标等级减五计算材料，四舍五入，门槛前不消耗；覆盖全套对照值
-ok 231 - 按目标等级减五计算材料，四舍五入，门槛前不消耗；覆盖全套对照值
+ok 233 - 按目标等级减五计算材料，四舍五入，门槛前不消耗；覆盖全套对照值
   ---
-  duration_ms: 9.5363
+  duration_ms: 4.591
   type: 'test'
   ...
 # Subtest: 非法材料引用、错误类型、重复材料、缺失规则和非法系数在初始化时明确报错
-ok 232 - 非法材料引用、错误类型、重复材料、缺失规则和非法系数在初始化时明确报错
+ok 234 - 非法材料引用、错误类型、重复材料、缺失规则和非法系数在初始化时明确报错
   ---
-  duration_ms: 7.712
+  duration_ms: 8.49
   type: 'test'
   ...
 # Subtest: 金币和朱砂与装备等级仅保存一次；材料扣光后旧存档入口可正常恢复
-ok 233 - 金币和朱砂与装备等级仅保存一次；材料扣光后旧存档入口可正常恢复
+ok 235 - 金币和朱砂与装备等级仅保存一次；材料扣光后旧存档入口可正常恢复
   ---
-  duration_ms: 113.4305
+  duration_ms: 165.4923
   type: 'test'
   ...
 # Subtest: 金币不足、材料不足和满级均不扣费、不保存、不增加强化任务
-ok 234 - 金币不足、材料不足和满级均不扣费、不保存、不增加强化任务
+ok 236 - 金币不足、材料不足和满级均不扣费、不保存、不增加强化任务
   ---
-  duration_ms: 165.8579
+  duration_ms: 232.3301
   type: 'test'
   ...
 # Subtest: 门槛前只扣金币，普通品质满级不会要求朱砂，免费金币配置仍扣材料
-ok 235 - 门槛前只扣金币，普通品质满级不会要求朱砂，免费金币配置仍扣材料
+ok 237 - 门槛前只扣金币，普通品质满级不会要求朱砂，免费金币配置仍扣材料
   ---
-  duration_ms: 150.2311
+  duration_ms: 87.9727
   type: 'test'
   ...
 # Subtest: 已穿戴装备同样扣除朱砂，快照保留角色槽位，材料费用不足时不能连点越级
-ok 236 - 已穿戴装备同样扣除朱砂，快照保留角色槽位，材料费用不足时不能连点越级
+ok 238 - 已穿戴装备同样扣除朱砂，快照保留角色槽位，材料费用不足时不能连点越级
   ---
-  duration_ms: 84.7884
+  duration_ms: 84.7897
   type: 'test'
   ...
 # Subtest: 保存异常完整回滚等级、金币和材料；保存后的通知异常不撤销已提交数据
-ok 237 - 保存异常完整回滚等级、金币和材料；保存后的通知异常不撤销已提交数据
+ok 239 - 保存异常完整回滚等级、金币和材料；保存后的通知异常不撤销已提交数据
   ---
-  duration_ms: 81.0023
+  duration_ms: 113.4241
   type: 'test'
   ...
 # Subtest: 费用行随强化门槛扩容并复用，缺材料标红，满级隐藏费用与按钮
-ok 238 - 费用行随强化门槛扩容并复用，缺材料标红，满级隐藏费用与按钮
+ok 240 - 费用行随强化门槛扩容并复用，缺材料标红，满级隐藏费用与按钮
   ---
-  duration_ms: 113.7291
+  duration_ms: 174.2112
   type: 'test'
   ...
 # Subtest: 真实预制体展示多属性、百分比、单件战力及品质，确定按钮关闭
-ok 239 - 真实预制体展示多属性、百分比、单件战力及品质，确定按钮关闭
+ok 241 - 真实预制体展示多属性、百分比、单件战力及品质，确定按钮关闭
   ---
-  duration_ms: 3453.7667
+  duration_ms: 3816.5322
   type: 'test'
   ...
 # Subtest: 初始化时同步播放内嵌金光及音效，不请求特效资源或新增金光节点
-ok 240 - 初始化时同步播放内嵌金光及音效，不请求特效资源或新增金光节点
+ok 242 - 初始化时同步播放内嵌金光及音效，不请求特效资源或新增金光节点
   ---
-  duration_ms: 17.1809
+  duration_ms: 68.3765
   type: 'test'
   ...
 # Subtest: 读取实例副本生成升级前后快照，弹窗加载期间连点不重复强化
-ok 241 - 读取实例副本生成升级前后快照，弹窗加载期间连点不重复强化
+ok 243 - 读取实例副本生成升级前后快照，弹窗加载期间连点不重复强化
   ---
-  duration_ms: 10.4587
+  duration_ms: 37.6537
   type: 'test'
   ...
 # Subtest: 满级、金币不足和材料不足沿用提示，不打开成功弹窗
-ok 242 - 满级、金币不足和材料不足沿用提示，不打开成功弹窗
+ok 244 - 满级、金币不足和材料不足沿用提示，不打开成功弹窗
   ---
-  duration_ms: 64.1881
+  duration_ms: 27.2781
   type: 'test'
   ...
 # Subtest: 装备背景明确使用无标题模式，保留关闭和遮罩交互；普通背景缺标题仍报错
-ok 243 - 装备背景明确使用无标题模式，保留关闭和遮罩交互；普通背景缺标题仍报错
+ok 245 - 装备背景明确使用无标题模式，保留关闭和遮罩交互；普通背景缺标题仍报错
   ---
-  duration_ms: 3.5147
+  duration_ms: 4.8616
   type: 'test'
   ...
 # Subtest: 多件装备按队列展示，弹出后倒计时3、2、1、0，收起后才展示下一件
-not ok 244 - 多件装备按队列展示，弹出后倒计时3、2、1、0，收起后才展示下一件
+not ok 246 - 多件装备按队列展示，弹出后倒计时3、2、1、0，收起后才展示下一件
   ---
-  duration_ms: 3.4042
+  duration_ms: 1.3339
   type: 'test'
   location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\equipmentPickupNotice.test.cjs:42:1'
   failureType: 'testCodeFailure'
@@ -1888,9 +1900,9 @@ not ok 244 - 多件装备按队列展示，弹出后倒计时3、2、1、0，收
     startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17)
   ...
 # Subtest: 弹出中点击可提前收起，重复点击不跳过下一件，空队列隐藏提示
-not ok 245 - 弹出中点击可提前收起，重复点击不跳过下一件，空队列隐藏提示
+not ok 247 - 弹出中点击可提前收起，重复点击不跳过下一件，空队列隐藏提示
   ---
-  duration_ms: 0.2909
+  duration_ms: 0.2667
   type: 'test'
   location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\equipmentPickupNotice.test.cjs:73:1'
   failureType: 'testCodeFailure'
@@ -1908,132 +1920,132 @@ not ok 245 - 弹出中点击可提前收起，重复点击不跳过下一件，�
     async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3)
   ...
 # Subtest: 入库返回每件真实装备实例的副本，提示不会改写仓库数据
-ok 246 - 入库返回每件真实装备实例的副本，提示不会改写仓库数据
+ok 248 - 入库返回每件真实装备实例的副本，提示不会改写仓库数据
   ---
-  duration_ms: 71.3335
+  duration_ms: 97.0993
   type: 'test'
   ...
 # Subtest: 正式规则读取回收百分比，允许小数，缺失或超出百分比范围直接报错
-ok 247 - 正式规则读取回收百分比，允许小数，缺失或超出百分比范围直接报错
+ok 249 - 正式规则读取回收百分比，允许小数，缺失或超出百分比范围直接报错
   ---
-  duration_ms: 30.5896
+  duration_ms: 27.5209
   type: 'test'
   ...
 # Subtest: 一键卸下只处理当前角色，保留实例与等级，统一保存一次，空槽不重复保存
-ok 248 - 一键卸下只处理当前角色，保留实例与等级，统一保存一次，空槽不重复保存
+ok 250 - 一键卸下只处理当前角色，保留实例与等级，统一保存一次，空槽不重复保存
   ---
-  duration_ms: 40.0506
+  duration_ms: 124.5872
   type: 'test'
   ...
 # Subtest: 报价不改数据，分解仓库实例与金币一起保存，同配置其他实例保留且不能重复领取
-ok 249 - 报价不改数据，分解仓库实例与金币一起保存，同配置其他实例保留且不能重复领取
+ok 251 - 报价不改数据，分解仓库实例与金币一起保存，同配置其他实例保留且不能重复领取
   ---
-  duration_ms: 98.199
+  duration_ms: 96.2588
   type: 'test'
   ...
 # Subtest: 分解已穿戴装备清空所属槽位，百分比支持小数和零，非法配置不删除物品
-ok 250 - 分解已穿戴装备清空所属槽位，百分比支持小数和零，非法配置不删除物品
+ok 252 - 分解已穿戴装备清空所属槽位，百分比支持小数和零，非法配置不删除物品
   ---
-  duration_ms: 51.0001
+  duration_ms: 23.4347
   type: 'test'
   ...
 # Subtest: 本地保存失败时恢复仓库或已穿戴实例及金币，错误向上传递
-ok 251 - 本地保存失败时恢复仓库或已穿戴实例及金币，错误向上传递
+ok 253 - 本地保存失败时恢复仓库或已穿戴实例及金币，错误向上传递
   ---
-  duration_ms: 71.8803
+  duration_ms: 162.9418
   type: 'test'
   ...
 # Subtest: 确认前不删除，取消或关闭不回收，关闭动画期间确认不会分解
-ok 252 - 确认前不删除，取消或关闭不回收，关闭动画期间确认不会分解
+ok 254 - 确认前不删除，取消或关闭不回收，关闭动画期间确认不会分解
   ---
-  duration_ms: 136.7882
+  duration_ms: 168.3276
   type: 'test'
   ...
 # Subtest: 确认只分解一次，删除前解除详情刷新监听，原有普通内容模式保留
-ok 253 - 确认只分解一次，删除前解除详情刷新监听，原有普通内容模式保留
+ok 255 - 确认只分解一次，删除前解除详情刷新监听，原有普通内容模式保留
   ---
-  duration_ms: 132.9583
+  duration_ms: 50.3324
   type: 'test'
   ...
 # [EquipmentData] 已清理配置中不存在的存档装备 [ 507, 522 ]
 # [EquipmentData] 已清理配置中不存在的存档装备 [ 507, 522 ]
 # [CombatData] 已清理局内存档中配置不存在的装备 [ 522 ]
 # Subtest: 旧编号存档清理仓库和角色装备槽，保留有效装备并保存一次
-ok 254 - 旧编号存档清理仓库和角色装备槽，保留有效装备并保存一次
+ok 256 - 旧编号存档清理仓库和角色装备槽，保留有效装备并保存一次
   ---
-  duration_ms: 3.7395
+  duration_ms: 22.4508
   type: 'test'
   ...
 # Subtest: 实例存档只删除缺失装备，保留有效实例编号、强化等级和下次编号
-ok 255 - 实例存档只删除缺失装备，保留有效实例编号、强化等级和下次编号
+ok 257 - 实例存档只删除缺失装备，保留有效实例编号、强化等级和下次编号
   ---
-  duration_ms: 1.0728
+  duration_ms: 2.9553
   type: 'test'
   ...
 # Subtest: 局内暂存背包仅删除配置缺失装备，保留有效装备与体力
-ok 256 - 局内暂存背包仅删除配置缺失装备，保留有效装备与体力
+ok 258 - 局内暂存背包仅删除配置缺失装备，保留有效装备与体力
   ---
-  duration_ms: 42.3179
+  duration_ms: 48.0758
   type: 'test'
   ...
 # Subtest: 同品质套装按2、4、5件累计，混品质不凑件，配置缺失直接报错
-ok 257 - 同品质套装按2、4、5件累计，混品质不凑件，配置缺失直接报错
+ok 259 - 同品质套装按2、4、5件累计，混品质不凑件，配置缺失直接报错
   ---
-  duration_ms: 5.7347
+  duration_ms: 3.5539
   type: 'test'
   ...
 # Subtest: 武器不计入二、四、五件套，五个套装部位无需武器即可满套
-ok 258 - 武器不计入二、四、五件套，五个套装部位无需武器即可满套
+ok 260 - 武器不计入二、四、五件套，五个套装部位无需武器即可满套
   ---
-  duration_ms: 0.4956
+  duration_ms: 0.4258
   type: 'test'
   ...
 # Subtest: 四件尚未激活原六件的回血和暴伤效果，五件即可激活
-ok 259 - 四件尚未激活原六件的回血和暴伤效果，五件即可激活
+ok 261 - 四件尚未激活原六件的回血和暴伤效果，五件即可激活
   ---
-  duration_ms: 449.342
+  duration_ms: 506.9466
   type: 'test'
   ...
 # Subtest: 山野回血与道装临时暴伤只响应玩家直接击杀；暴伤刷新但不叠加
-ok 260 - 山野回血与道装临时暴伤只响应玩家直接击杀；暴伤刷新但不叠加
+ok 262 - 山野回血与道装临时暴伤只响应玩家直接击杀；暴伤刷新但不叠加
   ---
-  duration_ms: 97.3449
+  duration_ms: 120.0075
   type: 'test'
   ...
 # Subtest: 巡夜四件护盾上限20%，五件提升至35%，不受召唤物击杀触发
-ok 261 - 巡夜四件护盾上限20%，五件提升至35%，不受召唤物击杀触发
+ok 263 - 巡夜四件护盾上限20%，五件提升至35%，不受召唤物击杀触发
   ---
-  duration_ms: 219.7057
+  duration_ms: 213.8981
   type: 'test'
   ...
 # Subtest: 大型怪物只包括精英和首领，套装与召唤物伤害不接受法衣增伤或彩词条
-ok 262 - 大型怪物只包括精英和首领，套装与召唤物伤害不接受法衣增伤或彩词条
+ok 264 - 大型怪物只包括精英和首领，套装与召唤物伤害不接受法衣增伤或彩词条
   ---
-  duration_ms: 171.0392
+  duration_ms: 111.2028
   type: 'test'
   ...
 # Subtest: 天师概率覆盖、共享冷却、额外落雷且不会递归触发套装
-ok 263 - 天师概率覆盖、共享冷却、额外落雷且不会递归触发套装
+ok 265 - 天师概率覆盖、共享冷却、额外落雷且不会递归触发套装
   ---
-  duration_ms: 184.5669
+  duration_ms: 293.2632
   type: 'test'
   ...
 # Subtest: 普通与专属阴司均按五件追加召唤数量，20秒自动死亡
-ok 264 - 普通与专属阴司均按五件追加召唤数量，20秒自动死亡
+ok 266 - 普通与专属阴司均按五件追加召唤数量，20秒自动死亡
   ---
-  duration_ms: 410.7641
+  duration_ms: 527.6465
   type: 'test'
   ...
 # Subtest: 玄甲冲击波沿途只命中一次，五件共三道且套装伤害不递归
-ok 265 - 玄甲冲击波沿途只命中一次，五件共三道且套装伤害不递归
+ok 267 - 玄甲冲击波沿途只命中一次，五件共三道且套装伤害不递归
   ---
-  duration_ms: 58.4427
+  duration_ms: 54.1905
   type: 'test'
   ...
 # Subtest: 伏魔印记致死命中立即爆炸，4件仅概率变化，5件扩大范围；套装击杀不连锁
-not ok 266 - 伏魔印记致死命中立即爆炸，4件仅概率变化，5件扩大范围；套装击杀不连锁
+not ok 268 - 伏魔印记致死命中立即爆炸，4件仅概率变化，5件扩大范围；套装击杀不连锁
   ---
-  duration_ms: 63.8444
+  duration_ms: 59.2299
   type: 'test'
   location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\equipmentSetEffects.test.cjs:279:1'
   failureType: 'testCodeFailure'
@@ -2053,9 +2065,9 @@ not ok 266 - 伏魔印记致死命中立即爆炸，4件仅概率变化，5件�
     async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
   ...
 # Subtest: 伏魔印记超时失效；套装和召唤物击杀不能回血、加盾、加暴伤或掉金币
-not ok 267 - 伏魔印记超时失效；套装和召唤物击杀不能回血、加盾、加暴伤或掉金币
+not ok 269 - 伏魔印记超时失效；套装和召唤物击杀不能回血、加盾、加暴伤或掉金币
   ---
-  duration_ms: 52.239
+  duration_ms: 53.1154
   type: 'test'
   location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\equipmentSetEffects.test.cjs:301:1'
   failureType: 'testCodeFailure'
@@ -2075,27 +2087,27 @@ not ok 267 - 伏魔印记超时失效；套装和召唤物击杀不能回血、�
     async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
   ...
 # Subtest: 两份配置保持一致，召唤与钟馗的各档参数符合文档
-ok 268 - 两份配置保持一致，召唤与钟馗的各档参数符合文档
+ok 270 - 两份配置保持一致，召唤与钟馗的各档参数符合文档
   ---
-  duration_ms: 2.3807
+  duration_ms: 0.7828
   type: 'test'
   ...
 # Subtest: 同类4+2件混品质时，二件套不会覆盖已激活的四件触发效果
-ok 269 - 同类4+2件混品质时，二件套不会覆盖已激活的四件触发效果
+ok 271 - 同类4+2件混品质时，二件套不会覆盖已激活的四件触发效果
   ---
-  duration_ms: 94.8793
+  duration_ms: 109.329
   type: 'test'
   ...
 # Subtest: 回收单位立即释放印记，召唤物编号消失后不会误伤其他生命周期
-ok 270 - 回收单位立即释放印记，召唤物编号消失后不会误伤其他生命周期
+ok 272 - 回收单位立即释放印记，召唤物编号消失后不会误伤其他生命周期
   ---
-  duration_ms: 119.7004
+  duration_ms: 177.4688
   type: 'test'
   ...
 # Subtest: 按钮清理玩家以外全部单位，停关卡刷怪并按配置编号升序测试
-not ok 271 - 按钮清理玩家以外全部单位，停关卡刷怪并按配置编号升序测试
+not ok 273 - 按钮清理玩家以外全部单位，停关卡刷怪并按配置编号升序测试
   ---
-  duration_ms: 7.5022
+  duration_ms: 3.1519
   type: 'test'
   location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\gmEnemySequence.test.cjs:72:1'
   failureType: 'testCodeFailure'
@@ -2110,9 +2122,9 @@ not ok 271 - 按钮清理玩家以外全部单位，停关卡刷怪并按配置�
     async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3)
   ...
 # Subtest: 每波两只全部死亡才进入下一种，所有怪物测试完毕后停止
-not ok 272 - 每波两只全部死亡才进入下一种，所有怪物测试完毕后停止
+not ok 274 - 每波两只全部死亡才进入下一种，所有怪物测试完毕后停止
   ---
-  duration_ms: 0.5023
+  duration_ms: 0.4555
   type: 'test'
   location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\gmEnemySequence.test.cjs:92:1'
   failureType: 'testCodeFailure'
@@ -2127,9 +2139,9 @@ not ok 272 - 每波两只全部死亡才进入下一种，所有怪物测试完�
     async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
   ...
 # Subtest: 外围选点暂时失败可继续重试，不少刷或多刷本波怪物
-not ok 273 - 外围选点暂时失败可继续重试，不少刷或多刷本波怪物
+not ok 275 - 外围选点暂时失败可继续重试，不少刷或多刷本波怪物
   ---
-  duration_ms: 0.3354
+  duration_ms: 0.3545
   type: 'test'
   location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\gmEnemySequence.test.cjs:113:1'
   failureType: 'testCodeFailure'
@@ -2144,9 +2156,9 @@ not ok 273 - 外围选点暂时失败可继续重试，不少刷或多刷本波�
     async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
   ...
 # Subtest: 重复点击重新从101开始，暂停期间不生成新单位
-not ok 274 - 重复点击重新从101开始，暂停期间不生成新单位
+not ok 276 - 重复点击重新从101开始，暂停期间不生成新单位
   ---
-  duration_ms: 0.3299
+  duration_ms: 0.3723
   type: 'test'
   location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\gmEnemySequence.test.cjs:129:1'
   failureType: 'testCodeFailure'
@@ -2161,15 +2173,15 @@ not ok 274 - 重复点击重新从101开始，暂停期间不生成新单位
     async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
   ...
 # Subtest: 旧关卡刷怪跨帧恢复时发现GM测试已开始，立即停止生成
-ok 275 - 旧关卡刷怪跨帧恢复时发现GM测试已开始，立即停止生成
+ok 277 - 旧关卡刷怪跨帧恢复时发现GM测试已开始，立即停止生成
   ---
-  duration_ms: 0.4426
+  duration_ms: 1.4264
   type: 'test'
   ...
 # Subtest: 异步取池期间重复点击，旧测试返回的单位回收后重新开始
-not ok 276 - 异步取池期间重复点击，旧测试返回的单位回收后重新开始
+not ok 278 - 异步取池期间重复点击，旧测试返回的单位回收后重新开始
   ---
-  duration_ms: 0.3404
+  duration_ms: 0.4363
   type: 'test'
   location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\gmEnemySequence.test.cjs:152:1'
   failureType: 'testCodeFailure'
@@ -2183,111 +2195,111 @@ not ok 276 - 异步取池期间重复点击，旧测试返回的单位回收后�
     async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
   ...
 # Subtest: 套装常驻属性同步进入局外角色预览，卸装恢复原值
-ok 277 - 套装常驻属性同步进入局外角色预览，卸装恢复原值
+ok 279 - 套装常驻属性同步进入局外角色预览，卸装恢复原值
   ---
-  duration_ms: 1110.8386
+  duration_ms: 1040.8985
   type: 'test'
   ...
 # Subtest: 角色预览与战斗属性在加成汇总后向下取整，小数来源仍可累计生效
-ok 278 - 角色预览与战斗属性在加成汇总后向下取整，小数来源仍可累计生效
+ok 280 - 角色预览与战斗属性在加成汇总后向下取整，小数来源仍可累计生效
   ---
-  duration_ms: 237.4979
+  duration_ms: 285.2048
   type: 'test'
   ...
 # Subtest: 碎片不足不扣费，恰好够用升一星，连续点击不能重复扣费
-ok 279 - 碎片不足不扣费，恰好够用升一星，连续点击不能重复扣费
+ok 281 - 碎片不足不扣费，恰好够用升一星，连续点击不能重复扣费
   ---
-  duration_ms: 143.367
+  duration_ms: 118.1808
   type: 'test'
   ...
 # Subtest: 五星总计消耗385碎片，属性逐星累计，满星不再扣费
-ok 280 - 五星总计消耗385碎片，属性逐星累计，满星不再扣费
+ok 282 - 五星总计消耗385碎片，属性逐星累计，满星不再扣费
   ---
-  duration_ms: 582.6529
+  duration_ms: 619.276
   type: 'test'
   ...
 # Subtest: 两个角色碎片独立记录，未解锁角色不能进阶，解锁后保留碎片
-ok 281 - 两个角色碎片独立记录，未解锁角色不能进阶，解锁后保留碎片
+ok 283 - 两个角色碎片独立记录，未解锁角色不能进阶，解锁后保留碎片
   ---
-  duration_ms: 161.8934
+  duration_ms: 280.3315
   type: 'test'
   ...
 # Subtest: 真实存档克隆保留星级与碎片，旧存档迁移补零，损坏存档显式报错
-ok 282 - 真实存档克隆保留星级与碎片，旧存档迁移补零，损坏存档显式报错
+ok 284 - 真实存档克隆保留星级与碎片，旧存档迁移补零，损坏存档显式报错
   ---
-  duration_ms: 27.7004
+  duration_ms: 49.6987
   type: 'test'
   ...
 # Subtest: 非法或缺失成长配置显式报错，计算失败不消耗碎片
-ok 283 - 非法或缺失成长配置显式报错，计算失败不消耗碎片
+ok 285 - 非法或缺失成长配置显式报错，计算失败不消耗碎片
   ---
-  duration_ms: 52.7519
+  duration_ms: 101.8678
   type: 'test'
   ...
 # Subtest: 碎片使用真实物品拾取入口暂存，胜利或撤离后才入库
-ok 284 - 碎片使用真实物品拾取入口暂存，胜利或撤离后才入库
+ok 286 - 碎片使用真实物品拾取入口暂存，胜利或撤离后才入库
   ---
-  duration_ms: 84.5679
+  duration_ms: 64.9867
   type: 'test'
   ...
 # Subtest: 进阶获得本次技能强化，后续无强化星级保留等级，重新加载星级恢复技能等级
-ok 285 - 进阶获得本次技能强化，后续无强化星级保留等级，重新加载星级恢复技能等级
+ok 287 - 进阶获得本次技能强化，后续无强化星级保留等级，重新加载星级恢复技能等级
   ---
-  duration_ms: 688.4345
+  duration_ms: 589.0065
   type: 'test'
   ...
 # Subtest: 强化数组缺项、长度不一致、重复技能或非法等级直接报错
-ok 286 - 强化数组缺项、长度不一致、重复技能或非法等级直接报错
+ok 288 - 强化数组缺项、长度不一致、重复技能或非法等级直接报错
   ---
-  duration_ms: 2.6542
+  duration_ms: 1.5917
   type: 'test'
   ...
 # Subtest: 技能等级配置不存在时进阶失败，不扣碎片也不改变星级
-ok 287 - 技能等级配置不存在时进阶失败，不扣碎片也不改变星级
+ok 289 - 技能等级配置不存在时进阶失败，不扣碎片也不改变星级
   ---
-  duration_ms: 162.7661
+  duration_ms: 110.7107
   type: 'test'
   ...
 # Subtest: 账号天赋与角色预览属性共用累计值
-ok 288 - 账号天赋与角色预览属性共用累计值
+ok 290 - 账号天赋与角色预览属性共用累计值
   ---
-  duration_ms: 192.4763
+  duration_ms: 200.1538
   type: 'test'
   ...
 # Subtest: 启动阶段完成技能索引初始化，错误继续向上传递
-ok 289 - 启动阶段完成技能索引初始化，错误继续向上传递
+ok 291 - 启动阶段完成技能索引初始化，错误继续向上传递
   ---
-  duration_ms: 68.4158
+  duration_ms: 24.3964
   type: 'test'
   ...
 # Subtest: 提前打开英雄窗口时等待技能配置初始化，失败继续向上抛出
-ok 290 - 提前打开英雄窗口时等待技能配置初始化，失败继续向上抛出
+ok 292 - 提前打开英雄窗口时等待技能配置初始化，失败继续向上抛出
   ---
-  duration_ms: 29.3076
+  duration_ms: 37.8491
   type: 'test'
   ...
 # Subtest: 真实进阶界面在碎片不足、可进阶及满星时更新按钮与进度
-ok 291 - 真实进阶界面在碎片不足、可进阶及满星时更新按钮与进度
+ok 293 - 真实进阶界面在碎片不足、可进阶及满星时更新按钮与进度
   ---
-  duration_ms: 30.747
+  duration_ms: 89.4163
   type: 'test'
   ...
 # Subtest: 真实成功弹窗预制体显示五颗星、七项属性、中文提示与关闭操作
-ok 292 - 真实成功弹窗预制体显示五颗星、七项属性、中文提示与关闭操作
+ok 294 - 真实成功弹窗预制体显示五颗星、七项属性、中文提示与关闭操作
   ---
-  duration_ms: 40.6284
+  duration_ms: 27.309
   type: 'test'
   ...
 # Subtest: 连续五次进阶弹窗关闭只销毁自身遮罩，保留窗口容器并允许再次打开
-ok 293 - 连续五次进阶弹窗关闭只销毁自身遮罩，保留窗口容器并允许再次打开
+ok 295 - 连续五次进阶弹窗关闭只销毁自身遮罩，保留窗口容器并允许再次打开
   ---
-  duration_ms: 66.0407
+  duration_ms: 40.8289
   type: 'test'
   ...
 # Subtest: 一星成功弹窗按本次技能提升克隆两栏，显示技能名称图标及强化名称描述
-ok 294 - 一星成功弹窗按本次技能提升克隆两栏，显示技能名称图标及强化名称描述
+ok 296 - 一星成功弹窗按本次技能提升克隆两栏，显示技能名称图标及强化名称描述
   ---
-  duration_ms: 17.7679
+  duration_ms: 51.8937
   type: 'test'
   ...
 # AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
@@ -2303,7 +2315,7 @@ ok 294 - 一星成功弹窗按本次技能提升克隆两栏，显示技能名�
 # Subtest: scripts\\itemConfigMigration.test.cjs
 not ok 36 - scripts\\itemConfigMigration.test.cjs
   ---
-  duration_ms: 1514.6557
+  duration_ms: 1613.7449
   type: 'test'
   location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\itemConfigMigration.test.cjs:1:1'
   failureType: 'testCodeFailure'
@@ -2313,363 +2325,363 @@ not ok 36 - scripts\\itemConfigMigration.test.cjs
   code: 'ERR_TEST_FAILURE'
   ...
 # Subtest: uiMgr 只转发请求和关闭所属描述，保留返回任务及加载错误
-ok 296 - uiMgr 只转发请求和关闭所属描述，保留返回任务及加载错误
+ok 298 - uiMgr 只转发请求和关闭所属描述，保留返回任务及加载错误
   ---
-  duration_ms: 143.4298
+  duration_ms: 114.5217
   type: 'test'
   ...
 # Subtest: 等待资源期间承载层变化，展示时取得当前容器
-ok 297 - 等待资源期间承载层变化，展示时取得当前容器
+ok 299 - 等待资源期间承载层变化，展示时取得当前容器
   ---
-  duration_ms: 16.0105
+  duration_ms: 24.1297
   type: 'test'
   ...
 # Subtest: 加载期间切换物品只展示最后一次请求，共享一次加载和实例
-ok 298 - 加载期间切换物品只展示最后一次请求，共享一次加载和实例
+ok 300 - 加载期间切换物品只展示最后一次请求，共享一次加载和实例
   ---
-  duration_ms: 11.7084
+  duration_ms: 20.8278
   type: 'test'
   ...
 # Subtest: 首次加载期间触摸、关闭窗口、销毁来源或隐藏来源均取消迟到展示
-ok 299 - 首次加载期间触摸、关闭窗口、销毁来源或隐藏来源均取消迟到展示
+ok 301 - 首次加载期间触摸、关闭窗口、销毁来源或隐藏来源均取消迟到展示
   ---
-  duration_ms: 57.6803
+  duration_ms: 46.4123
   type: 'test'
   ...
 # Subtest: 加载失败继续抛错并清理监听，后续请求可重新加载
-ok 300 - 加载失败继续抛错并清理监听，后续请求可重新加载
+ok 302 - 加载失败继续抛错并清理监听，后续请求可重新加载
   ---
-  duration_ms: 8.967
+  duration_ms: 8.2812
   type: 'test'
   ...
 # Subtest: 隐藏仅作用于所属窗口，旧来源销毁不关闭新物品，场景销毁后重新创建
-ok 301 - 隐藏仅作用于所属窗口，旧来源销毁不关闭新物品，场景销毁后重新创建
+ok 303 - 隐藏仅作用于所属窗口，旧来源销毁不关闭新物品，场景销毁后重新创建
   ---
-  duration_ms: 65.9853
+  duration_ms: 25.1414
   type: 'test'
   ...
 # Subtest: 数量和强化等级按需显示，相同物品不重复请求图片
-ok 302 - 数量和强化等级按需显示，相同物品不重复请求图片
+ok 304 - 数量和强化等级按需显示，相同物品不重复请求图片
   ---
-  duration_ms: 332.2094
+  duration_ms: 366.4399
   type: 'test'
   ...
 # Subtest: 过期请求、清空和异步销毁不会覆盖当前图标
-ok 303 - 过期请求、清空和异步销毁不会覆盖当前图标
+ok 305 - 过期请求、清空和异步销毁不会覆盖当前图标
   ---
-  duration_ms: 162.2207
+  duration_ms: 152.876
   type: 'test'
   ...
 # Subtest: 装备显示部位与品级，覆盖品级后刷新底图，非装备隐藏部位
-ok 304 - 装备显示部位与品级，覆盖品级后刷新底图，非装备隐藏部位
+ok 306 - 装备显示部位与品级，覆盖品级后刷新底图，非装备隐藏部位
   ---
-  duration_ms: 162.728
+  duration_ms: 140.236
   type: 'test'
   ...
 # Subtest: 非法编号显式报错，资源失败输出错误且允许重试
-ok 305 - 非法编号显式报错，资源失败输出错误且允许重试
+ok 307 - 非法编号显式报错，资源失败输出错误且允许重试
   ---
-  duration_ms: 103.5381
+  duration_ms: 184.8205
   type: 'test'
   ...
 # Subtest: 公共图标、六个装备槽和仓库模板的固定节点均能由 BaseView 解析
-ok 306 - 公共图标、六个装备槽和仓库模板的固定节点均能由 BaseView 解析
+ok 308 - 公共图标、六个装备槽和仓库模板的固定节点均能由 BaseView 解析
   ---
-  duration_ms: 822.1521
+  duration_ms: 848.0282
   type: 'test'
   ...
 # Subtest: 物品点击共用唯一描述，重复点击收起，跨物品更新文本且不累加高度
-ok 307 - 物品点击共用唯一描述，重复点击收起，跨物品更新文本且不累加高度
+ok 309 - 物品点击共用唯一描述，重复点击收起，跨物品更新文本且不累加高度
   ---
-  duration_ms: 143.2596
+  duration_ms: 83.5464
   type: 'test'
   ...
 # Subtest: 图标默认顶部和专用锚点均按世界坐标定位，描述不继承按钮缩放
-ok 308 - 图标默认顶部和专用锚点均按世界坐标定位，描述不继承按钮缩放
+ok 310 - 图标默认顶部和专用锚点均按世界坐标定位，描述不继承按钮缩放
   ---
-  duration_ms: 74.4104
+  duration_ms: 93.1964
   type: 'test'
   ...
 # Subtest: 物品复用、清空、来源销毁和窗口关闭均能清理描述，不依赖 onDisable
-ok 309 - 物品复用、清空、来源销毁和窗口关闭均能清理描述，不依赖 onDisable
+ok 311 - 物品复用、清空、来源销毁和窗口关闭均能清理描述，不依赖 onDisable
   ---
-  duration_ms: 60.6155
+  duration_ms: 58.4472
   type: 'test'
   ...
 # Subtest: 任意触摸隐藏描述且不拦截事件，同编号新手势可以重新展开
-ok 310 - 任意触摸隐藏描述且不拦截事件，同编号新手势可以重新展开
+ok 312 - 任意触摸隐藏描述且不拦截事件，同编号新手势可以重新展开
   ---
-  duration_ms: 74.8086
+  duration_ms: 47.856
   type: 'test'
   ...
 # Subtest: 商店列表禁用描述，购买详情默认允许，模板隐藏和改父级无需初始化描述
-ok 311 - 商店列表禁用描述，购买详情默认允许，模板隐藏和改父级无需初始化描述
+ok 313 - 商店列表禁用描述，购买详情默认允许，模板隐藏和改父级无需初始化描述
   ---
-  duration_ms: 112.0387
+  duration_ms: 99.6862
   type: 'test'
   ...
 # Subtest: 各关卡种子不同，同一关卡重复挑战地形种子稳定且出生点安全
-ok 312 - 各关卡种子不同，同一关卡重复挑战地形种子稳定且出生点安全
+ok 314 - 各关卡种子不同，同一关卡重复挑战地形种子稳定且出生点安全
   ---
-  duration_ms: 31.7399
+  duration_ms: 6.7441
   type: 'test'
   ...
 # Subtest: 同关卡重开独立抽取出生位置，继续游戏使用原坐标及种子
-ok 313 - 同关卡重开独立抽取出生位置，继续游戏使用原坐标及种子
+ok 315 - 同关卡重开独立抽取出生位置，继续游戏使用原坐标及种子
   ---
-  duration_ms: 1.2964
+  duration_ms: 1.4728
   type: 'test'
   ...
 # Subtest: 旧存档沿用9527和原点，不切换为新关卡种子或随机出生
-ok 314 - 旧存档沿用9527和原点，不切换为新关卡种子或随机出生
+ok 316 - 旧存档沿用9527和原点，不切换为新关卡种子或随机出生
   ---
-  duration_ms: 0.6218
+  duration_ms: 0.6875
   type: 'test'
   ...
 # Subtest: 宝箱选点使用独立随机，重新挑战同地块可得到不同位置
-ok 315 - 宝箱选点使用独立随机，重新挑战同地块可得到不同位置
+ok 317 - 宝箱选点使用独立随机，重新挑战同地块可得到不同位置
   ---
-  duration_ms: 13.5631
+  duration_ms: 17.6103
   type: 'test'
   ...
 # Subtest: 远处出生地块强制为空地并保留安全圆，卸载重建后规则不变
-ok 316 - 远处出生地块强制为空地并保留安全圆，卸载重建后规则不变
+ok 318 - 远处出生地块强制为空地并保留安全圆，卸载重建后规则不变
   ---
-  duration_ms: 17.6592
+  duration_ms: 20.1378
   type: 'test'
   ...
 # Subtest: 全部当前关卡通关奖励按配置数量入账，碎片无效果列表也能发放
-ok 317 - 全部当前关卡通关奖励按配置数量入账，碎片无效果列表也能发放
+ok 319 - 全部当前关卡通关奖励按配置数量入账，碎片无效果列表也能发放
   ---
-  duration_ms: 8092.7641
+  duration_ms: 8664.8191
   type: 'test'
   ...
 # Subtest: 关卡双倍奖励再次发放金币及碎片，重复领取不会重复入账
-ok 318 - 关卡双倍奖励再次发放金币及碎片，重复领取不会重复入账
+ok 320 - 关卡双倍奖励再次发放金币及碎片，重复领取不会重复入账
   ---
-  duration_ms: 26.0236
+  duration_ms: 27.633
   type: 'test'
   ...
 # Subtest: 无尽模式不发放普通关卡双倍奖励
-ok 319 - 无尽模式不发放普通关卡双倍奖励
+ok 321 - 无尽模式不发放普通关卡双倍奖励
   ---
-  duration_ms: 31.4919
+  duration_ms: 26.5149
   type: 'test'
   ...
 # Subtest: 未支持的关卡奖励类型仍明确报错
-ok 320 - 未支持的关卡奖励类型仍明确报错
+ok 322 - 未支持的关卡奖励类型仍明确报错
   ---
-  duration_ms: 30.9172
+  duration_ms: 32.4395
   type: 'test'
   ...
 # Subtest: 技能型怪物全部保留正数普攻范围，巫婆系列远程距离比召唤小100
-ok 321 - 技能型怪物全部保留正数普攻范围，巫婆系列远程距离比召唤小100
+ok 323 - 技能型怪物全部保留正数普攻范围，巫婆系列远程距离比召唤小100
   ---
-  duration_ms: 2.9269
+  duration_ms: 2.8113
   type: 'test'
   ...
 # Subtest: 技能就绪时优先施法，冷却时普攻；已有普攻完成后再放就绪技能
-ok 322 - 技能就绪时优先施法，冷却时普攻；已有普攻完成后再放就绪技能
+ok 324 - 技能就绪时优先施法，冷却时普攻；已有普攻完成后再放就绪技能
   ---
-  duration_ms: 393.5578
+  duration_ms: 588.2175
   type: 'test'
   ...
 # Subtest: 超出技能范围时追击传入有效普攻范围，连续追击不再触发零范围异常
-ok 323 - 超出技能范围时追击传入有效普攻范围，连续追击不再触发零范围异常
+ok 325 - 超出技能范围时追击传入有效普攻范围，连续追击不再触发零范围异常
   ---
-  duration_ms: 198.7701
+  duration_ms: 204.7555
   type: 'test'
   ...
 # Subtest: 暂停、死亡、硬控不会因普攻基础能力而绕过限制
-ok 324 - 暂停、死亡、硬控不会因普攻基础能力而绕过限制
+ok 326 - 暂停、死亡、硬控不会因普攻基础能力而绕过限制
   ---
-  duration_ms: 113.1518
+  duration_ms: 162.534
   type: 'test'
   ...
 # Subtest: 普攻组件按配置选择近战或远程，巫婆弹丸数量与散射参数有效
-ok 325 - 普攻组件按配置选择近战或远程，巫婆弹丸数量与散射参数有效
+ok 327 - 普攻组件按配置选择近战或远程，巫婆弹丸数量与散射参数有效
   ---
-  duration_ms: 16.8022
+  duration_ms: 46.6351
   type: 'test'
   ...
 # Subtest: 四十关真实加载保留波次时间、方向数、总预算，生态与支线池独立
-ok 326 - 四十关真实加载保留波次时间、方向数、总预算，生态与支线池独立
+ok 328 - 四十关真实加载保留波次时间、方向数、总预算，生态与支线池独立
   ---
-  duration_ms: 18265.1653
+  duration_ms: 17978.3749
   type: 'test'
   ...
 # Subtest: 基础生态边界及零散解锁正确，青铜与钟怪禁止集群
-ok 327 - 基础生态边界及零散解锁正确，青铜与钟怪禁止集群
+ok 329 - 基础生态边界及零散解锁正确，青铜与钟怪禁止集群
   ---
-  duration_ms: 17.0918
+  duration_ms: 15.8449
   type: 'test'
   ...
 # Subtest: 地图显式首领等级控制解锁与弹幕，非法配置直接报错
-ok 328 - 地图显式首领等级控制解锁与弹幕，非法配置直接报错
+ok 330 - 地图显式首领等级控制解锁与弹幕，非法配置直接报错
   ---
-  duration_ms: 0.484
+  duration_ms: 0.4175
   type: 'test'
   ...
 # Subtest: 首领普通生成、重试、读档及GM均读取当前地图配置，不读取旧遭遇次数
-ok 329 - 首领普通生成、重试、读档及GM均读取当前地图配置，不读取旧遭遇次数
+ok 331 - 首领普通生成、重试、读档及GM均读取当前地图配置，不读取旧遭遇次数
   ---
-  duration_ms: 43.2413
+  duration_ms: 39.6714
   type: 'test'
   ...
 # Subtest: 狼出生速度跟随正常玩家移速，超高速构筑仍保留收益
-ok 330 - 狼出生速度跟随正常玩家移速，超高速构筑仍保留收益
+ok 332 - 狼出生速度跟随正常玩家移速，超高速构筑仍保留收益
   ---
-  duration_ms: 0.1604
+  duration_ms: 0.1597
   type: 'test'
   ...
 # Subtest: 辟邪剑和进化是唯一近战技能，分类减伤与护甲及天赋正确相乘
-ok 331 - 辟邪剑和进化是唯一近战技能，分类减伤与护甲及天赋正确相乘
+ok 333 - 辟邪剑和进化是唯一近战技能，分类减伤与护甲及天赋正确相乘
   ---
-  duration_ms: 12.3854
+  duration_ms: 11.7796
   type: 'test'
   ...
 # Subtest: 环形弹幕配置引用有效，逐级错位轮次且达到性能上限后停止加量
-ok 332 - 环形弹幕配置引用有效，逐级错位轮次且达到性能上限后停止加量
+ok 334 - 环形弹幕配置引用有效，逐级错位轮次且达到性能上限后停止加量
   ---
-  duration_ms: 0.8427
+  duration_ms: 0.7406
   type: 'test'
   ...
 # Subtest: 灯笼暂停冻结、击杀取消；钟怪独立技能结算范围伤害和共享减速
-ok 333 - 灯笼暂停冻结、击杀取消；钟怪独立技能结算范围伤害和共享减速
+ok 335 - 灯笼暂停冻结、击杀取消；钟怪独立技能结算范围伤害和共享减速
   ---
-  duration_ms: 112.9586
+  duration_ms: 102.0492
   type: 'test'
   ...
 # Subtest: 环形弹幕实际生成均匀直线弹丸，第二轮错位，取消跨帧生成不留下孤立弹丸
-ok 334 - 环形弹幕实际生成均匀直线弹丸，第二轮错位，取消跨帧生成不留下孤立弹丸
+ok 336 - 环形弹幕实际生成均匀直线弹丸，第二轮错位，取消跨帧生成不留下孤立弹丸
   ---
-  duration_ms: 5.8493
+  duration_ms: 6.3479
   type: 'test'
   ...
 # Subtest: 巫婆满员后仍直接召唤，召唤狼计入总人数并阻止后续常规刷新直到人数下降
-ok 335 - 巫婆满员后仍直接召唤，召唤狼计入总人数并阻止后续常规刷新直到人数下降
+ok 337 - 巫婆满员后仍直接召唤，召唤狼计入总人数并阻止后续常规刷新直到人数下降
   ---
-  duration_ms: 14.6482
+  duration_ms: 14.4513
   type: 'test'
   ...
 # Subtest: 单位统一装配被动，回收统一取消主动和被动，不依赖特殊怪大脑
-ok 336 - 单位统一装配被动，回收统一取消主动和被动，不依赖特殊怪大脑
+ok 338 - 单位统一装配被动，回收统一取消主动和被动，不依赖特殊怪大脑
   ---
-  duration_ms: 537.5746
+  duration_ms: 337.951
   type: 'test'
   ...
 # Subtest: 普通技能脑使用同一工厂，允许多个主动技能且忽略被动
-ok 337 - 普通技能脑使用同一工厂，允许多个主动技能且忽略被动
+ok 339 - 普通技能脑使用同一工厂，允许多个主动技能且忽略被动
   ---
-  duration_ms: 167.2215
+  duration_ms: 173.1772
   type: 'test'
   ...
 # Subtest: 技能资源准备迟于单位回收时不再初始化，也不污染下一次复用
-ok 338 - 技能资源准备迟于单位回收时不再初始化，也不污染下一次复用
+ok 340 - 技能资源准备迟于单位回收时不再初始化，也不污染下一次复用
   ---
-  duration_ms: 139.6045
+  duration_ms: 147.2599
   type: 'test'
   ...
 # Subtest: 施法取消后迟到的预警请求失败不取消下一次施法，异常明确记录
-ok 339 - 施法取消后迟到的预警请求失败不取消下一次施法，异常明确记录
+ok 341 - 施法取消后迟到的预警请求失败不取消下一次施法，异常明确记录
   ---
-  duration_ms: 100.4113
+  duration_ms: 117.6624
   type: 'test'
   ...
 # Subtest: 局外204、局内304.2；两层百分比各自加算
-ok 340 - 局外204、局内304.2；两层百分比各自加算
+ok 342 - 局外204、局内304.2；两层百分比各自加算
   ---
-  duration_ms: 2.493
+  duration_ms: 2.3665
   type: 'test'
   ...
 # Subtest: 同乘区加算、不同乘区乘算；局外局内独立
-ok 341 - 同乘区加算、不同乘区乘算；局外局内独立
+ok 343 - 同乘区加算、不同乘区乘算；局外局内独立
   ---
-  duration_ms: 0.4203
+  duration_ms: 0.3603
   type: 'test'
   ...
 # Subtest: 同组局外局内互不覆盖；各层BASE与PRE_CAP独立
-ok 342 - 同组局外局内互不覆盖；各层BASE与PRE_CAP独立
+ok 344 - 同组局外局内互不覆盖；各层BASE与PRE_CAP独立
   ---
-  duration_ms: 0.3771
+  duration_ms: 0.325
   type: 'test'
   ...
 # Subtest: 统一软阈值只执行一次；最终授权覆盖仍受硬边界保护
-ok 343 - 统一软阈值只执行一次；最终授权覆盖仍受硬边界保护
+ok 345 - 统一软阈值只执行一次；最终授权覆盖仍受硬边界保护
   ---
-  duration_ms: 0.4355
+  duration_ms: 0.3806
   type: 'test'
   ...
 # Subtest: REFRESH到期不复活旧实例；REPLACE到期后候选恢复
-ok 344 - REFRESH到期不复活旧实例；REPLACE到期后候选恢复
+ok 346 - REFRESH到期不复活旧实例；REPLACE到期后候选恢复
   ---
-  duration_ms: 0.3906
+  duration_ms: 0.4075
   type: 'test'
   ...
 # Subtest: MAX减益按lower比较；优先级并列按稳定ID选择
-ok 345 - MAX减益按lower比较；优先级并列按稳定ID选择
+ok 347 - MAX减益按lower比较；优先级并列按稳定ID选择
   ---
-  duration_ms: 0.26
+  duration_ms: 0.2696
   type: 'test'
   ...
 # Subtest: STACK独立到期、共享计时及永久替换
-ok 346 - STACK独立到期、共享计时及永久替换
+ok 348 - STACK独立到期、共享计时及永久替换
   ---
-  duration_ms: 0.9193
+  duration_ms: 1.4542
   type: 'test'
   ...
 # Subtest: 原子升级不累计旧贡献；Buff移除恢复
-ok 347 - 原子升级不累计旧贡献；Buff移除恢复
+ok 349 - 原子升级不累计旧贡献；Buff移除恢复
   ---
-  duration_ms: 0.5009
+  duration_ms: 1.3661
   type: 'test'
   ...
 # Subtest: 刷新、共享STACK生命周期实际推进及撤销
-ok 348 - 刷新、共享STACK生命周期实际推进及撤销
+ok 350 - 刷新、共享STACK生命周期实际推进及撤销
   ---
-  duration_ms: 0.6414
+  duration_ms: 0.7
   type: 'test'
   ...
 # Subtest: 同来源STACK可新增不同实例；REFRESH同来源只保留最新触发
-ok 349 - 同来源STACK可新增不同实例；REFRESH同来源只保留最新触发
+ok 351 - 同来源STACK可新增不同实例；REFRESH同来源只保留最新触发
   ---
-  duration_ms: 0.6253
+  duration_ms: 0.7332
   type: 'test'
   ...
 # Subtest: 范围、技能标签与条件过滤
-ok 350 - 范围、技能标签与条件过滤
+ok 352 - 范围、技能标签与条件过滤
   ---
-  duration_ms: 0.2891
+  duration_ms: 0.3005
   type: 'test'
   ...
 # Subtest: 100次插入乱序保持输出和完整轨迹完全一致
-ok 351 - 100次插入乱序保持输出和完整轨迹完全一致
+ok 353 - 100次插入乱序保持输出和完整轨迹完全一致
   ---
-  duration_ms: 12.1979
+  duration_ms: 4.0923
   type: 'test'
   ...
 # Subtest: 缓存命中不重算、返回不可变；只有变更事务/到期失效
-ok 352 - 缓存命中不重算、返回不可变；只有变更事务/到期失效
+ok 354 - 缓存命中不重算、返回不可变；只有变更事务/到期失效
   ---
-  duration_ms: 17.6229
+  duration_ms: 49.4079
   type: 'test'
   ...
 # Subtest: 取整与负减益合法
-ok 353 - 取整与负减益合法
+ok 355 - 取整与负减益合法
   ---
-  duration_ms: 0.1964
+  duration_ms: 0.2055
   type: 'test'
   ...
 # Subtest: 500组有限合法输入满足单调性与有限输出
-ok 354 - 500组有限合法输入满足单调性与有限输出
+ok 356 - 500组有限合法输入满足单调性与有限输出
   ---
-  duration_ms: 12.5488
+  duration_ms: 15.0831
   type: 'test'
   ...
 # Subtest: 26技能配置、迁移前源码归档及所有旧等级输出与冻结历史基线一致
-not ok 355 - 26技能配置、迁移前源码归档及所有旧等级输出与冻结历史基线一致
+not ok 357 - 26技能配置、迁移前源码归档及所有旧等级输出与冻结历史基线一致
   ---
-  duration_ms: 4.1743
+  duration_ms: 1.7797
   type: 'test'
   location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\phase0Baseline.test.cjs:19:1'
   failureType: 'testCodeFailure'
@@ -2685,87 +2697,87 @@ not ok 355 - 26技能配置、迁移前源码归档及所有旧等级输出与�
     startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17)
   ...
 # Subtest: 历史伤害基线不重录；正式入口已接施法快照，独立模块无引擎/应用依赖
-ok 356 - 历史伤害基线不重录；正式入口已接施法快照，独立模块无引擎/应用依赖
+ok 358 - 历史伤害基线不重录；正式入口已接施法快照，独立模块无引擎/应用依赖
   ---
-  duration_ms: 84.6589
+  duration_ms: 63.8483
   type: 'test'
   ...
 # Subtest: V2一次156，对照当前源码双G223.2；不得重复构建同一hitId
-ok 357 - V2一次156，对照当前源码双G223.2；不得重复构建同一hitId
+ok 359 - V2一次156，对照当前源码双G223.2；不得重复构建同一hitId
   ---
-  duration_ms: 3.4543
+  duration_ms: 4.3522
   type: 'test'
   ...
 # Subtest: 攻击系数显式为0时不继承；冰甲特殊转伤只加一次
-ok 358 - 攻击系数显式为0时不继承；冰甲特殊转伤只加一次
+ok 360 - 攻击系数显式为0时不继承；冰甲特殊转伤只加一次
   ---
-  duration_ms: 2.7127
+  duration_ms: 9.1209
   type: 'test'
   ...
 # Subtest: 武器/技能/施法者条件乘区显式分开
-ok 359 - 武器/技能/施法者条件乘区显式分开
+ok 361 - 武器/技能/施法者条件乘区显式分开
   ---
-  duration_ms: 0.7833
+  duration_ms: 0.6937
   type: 'test'
   ...
 # Subtest: 进攻快照深冻结，飞行中Buff到期只影响下一次施法
-ok 360 - 进攻快照深冻结，飞行中Buff到期只影响下一次施法
+ok 362 - 进攻快照深冻结，飞行中Buff到期只影响下一次施法
   ---
-  duration_ms: 1.1185
+  duration_ms: 0.3938
   type: 'test'
   ...
 # Subtest: DOT十跳共享进攻快照，每跳目标护甲和暴击独立
-ok 361 - DOT十跳共享进攻快照，每跳目标护甲和暴击独立
+ok 363 - DOT十跳共享进攻快照，每跳目标护甲和暴击独立
   ---
-  duration_ms: 0.8901
+  duration_ms: 0.4222
   type: 'test'
   ...
 # Subtest: 无限技能每波重采样，已生成弹继续使用旧波快照
-ok 362 - 无限技能每波重采样，已生成弹继续使用旧波快照
+ok 364 - 无限技能每波重采样，已生成弹继续使用旧波快照
   ---
-  duration_ms: 0.2991
+  duration_ms: 0.247
   type: 'test'
   ...
 # Subtest: 实时无敌/死亡不消耗护盾；数值护盾先于冰甲
-ok 363 - 实时无敌/死亡不消耗护盾；数值护盾先于冰甲
+ok 365 - 实时无敌/死亡不消耗护盾；数值护盾先于冰甲
   ---
-  duration_ms: 0.3682
+  duration_ms: 0.2834
   type: 'test'
   ...
 # Subtest: 过量伤害与直玩保护分别记录，首轮金钟罩保持旧口径
-ok 364 - 过量伤害与直玩保护分别记录，首轮金钟罩保持旧口径
+ok 366 - 过量伤害与直玩保护分别记录，首轮金钟罩保持旧口径
   ---
-  duration_ms: 0.4146
+  duration_ms: 0.311
   type: 'test'
   ...
 # Subtest: 连锁闪电保留仅基础衰减，调用当前源码跳跃方法复核
-ok 365 - 连锁闪电保留仅基础衰减，调用当前源码跳跃方法复核
+ok 367 - 连锁闪电保留仅基础衰减，调用当前源码跳跃方法复核
   ---
-  duration_ms: 83.2192
+  duration_ms: 33.1675
   type: 'test'
   ...
 # Subtest: 眩晕只放大原始基础x；第12次后才加状态，直接执行旧计数方法
-ok 366 - 眩晕只放大原始基础x；第12次后才加状态，直接执行旧计数方法
+ok 368 - 眩晕只放大原始基础x；第12次后才加状态，直接执行旧计数方法
   ---
-  duration_ms: 46.8973
+  duration_ms: 23.2672
   type: 'test'
   ...
 # Subtest: 冷却动态变更保留已完成进度，不受施法快照锁定
-ok 367 - 冷却动态变更保留已完成进度，不受施法快照锁定
+ok 369 - 冷却动态变更保留已完成进度，不受施法快照锁定
   ---
-  duration_ms: 0.5427
+  duration_ms: 0.7475
   type: 'test'
   ...
 # Subtest: 负护甲、非有限参数、可变上下文直接拒绝
-ok 368 - 负护甲、非有限参数、可变上下文直接拒绝
+ok 370 - 负护甲、非有限参数、可变上下文直接拒绝
   ---
-  duration_ms: 0.4617
+  duration_ms: 0.4907
   type: 'test'
   ...
 # Subtest: 迁移表覆盖全部26技能，策略冻结，且原始配置未改
-not ok 369 - 迁移表覆盖全部26技能，策略冻结，且原始配置未改
+not ok 371 - 迁移表覆盖全部26技能，策略冻结，且原始配置未改
   ---
-  duration_ms: 2.6997
+  duration_ms: 5.9377
   type: 'test'
   location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\phase0Damage.test.cjs:196:1'
   failureType: 'testCodeFailure'
@@ -2856,9 +2868,9 @@ not ok 369 - 迁移表覆盖全部26技能，策略冻结，且原始配置未�
     async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
   ...
 # Subtest: 当前源码基线 101 pierceProjectile：各等级、攻击30%、Q20%、暴击
-not ok 370 - 当前源码基线 101 pierceProjectile：各等级、攻击30%、Q20%、暴击
+not ok 372 - 当前源码基线 101 pierceProjectile：各等级、攻击30%、Q20%、暴击
   ---
-  duration_ms: 0.7036
+  duration_ms: 0.5274
   type: 'test'
   location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\phase0Damage.test.cjs:211:5'
   failureType: 'testCodeFailure'
@@ -2875,9 +2887,9 @@ not ok 370 - 当前源码基线 101 pierceProjectile：各等级、攻击30%、Q
     async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
   ...
 # Subtest: 当前源码基线 102 explodeProjectile：各等级、攻击30%、Q20%、暴击
-not ok 371 - 当前源码基线 102 explodeProjectile：各等级、攻击30%、Q20%、暴击
+not ok 373 - 当前源码基线 102 explodeProjectile：各等级、攻击30%、Q20%、暴击
   ---
-  duration_ms: 0.5049
+  duration_ms: 0.5739
   type: 'test'
   location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\phase0Damage.test.cjs:211:5'
   failureType: 'testCodeFailure'
@@ -2894,15 +2906,15 @@ not ok 371 - 当前源码基线 102 explodeProjectile：各等级、攻击30%、
     async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
   ...
 # Subtest: 当前源码基线 103 killingSpree：各等级、攻击30%、Q20%、暴击
-ok 372 - 当前源码基线 103 killingSpree：各等级、攻击30%、Q20%、暴击
+ok 374 - 当前源码基线 103 killingSpree：各等级、攻击30%、Q20%、暴击
   ---
-  duration_ms: 0.3712
+  duration_ms: 0.2704
   type: 'test'
   ...
 # Subtest: 当前源码基线 104 shotgunBurst：各等级、攻击30%、Q20%、暴击
-not ok 373 - 当前源码基线 104 shotgunBurst：各等级、攻击30%、Q20%、暴击
+not ok 375 - 当前源码基线 104 shotgunBurst：各等级、攻击30%、Q20%、暴击
   ---
-  duration_ms: 0.4087
+  duration_ms: 0.3449
   type: 'test'
   location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\phase0Damage.test.cjs:211:5'
   failureType: 'testCodeFailure'
@@ -2919,9 +2931,9 @@ not ok 373 - 当前源码基线 104 shotgunBurst：各等级、攻击30%、Q20%�
     async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
   ...
 # Subtest: 当前源码基线 105 goldenShield：各等级、攻击30%、Q20%、暴击
-not ok 374 - 当前源码基线 105 goldenShield：各等级、攻击30%、Q20%、暴击
+not ok 376 - 当前源码基线 105 goldenShield：各等级、攻击30%、Q20%、暴击
   ---
-  duration_ms: 0.3462
+  duration_ms: 0.3085
   type: 'test'
   location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\phase0Damage.test.cjs:211:5'
   failureType: 'testCodeFailure'
@@ -2938,15 +2950,15 @@ not ok 374 - 当前源码基线 105 goldenShield：各等级、攻击30%、Q20%�
     async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
   ...
 # Subtest: 当前源码基线 106 extraAmmo：各等级、攻击30%、Q20%、暴击
-ok 375 - 当前源码基线 106 extraAmmo：各等级、攻击30%、Q20%、暴击
+ok 377 - 当前源码基线 106 extraAmmo：各等级、攻击30%、Q20%、暴击
   ---
-  duration_ms: 0.2546
+  duration_ms: 0.2145
   type: 'test'
   ...
 # Subtest: 当前源码基线 107 foxRush：各等级、攻击30%、Q20%、暴击
-not ok 376 - 当前源码基线 107 foxRush：各等级、攻击30%、Q20%、暴击
+not ok 378 - 当前源码基线 107 foxRush：各等级、攻击30%、Q20%、暴击
   ---
-  duration_ms: 0.3582
+  duration_ms: 0.2985
   type: 'test'
   location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\phase0Damage.test.cjs:211:5'
   failureType: 'testCodeFailure'
@@ -2963,9 +2975,9 @@ not ok 376 - 当前源码基线 107 foxRush：各等级、攻击30%、Q20%、暴
     async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
   ...
 # Subtest: 当前源码基线 1001 rocketStorm：各等级、攻击30%、Q20%、暴击
-not ok 377 - 当前源码基线 1001 rocketStorm：各等级、攻击30%、Q20%、暴击
+not ok 379 - 当前源码基线 1001 rocketStorm：各等级、攻击30%、Q20%、暴击
   ---
-  duration_ms: 0.347
+  duration_ms: 0.3322
   type: 'test'
   location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\phase0Damage.test.cjs:211:5'
   failureType: 'testCodeFailure'
@@ -2982,9 +2994,9 @@ not ok 377 - 当前源码基线 1001 rocketStorm：各等级、攻击30%、Q20%�
     async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
   ...
 # Subtest: 当前源码基线 10001 trackingRocketStorm：各等级、攻击30%、Q20%、暴击
-not ok 378 - 当前源码基线 10001 trackingRocketStorm：各等级、攻击30%、Q20%、暴击
+not ok 380 - 当前源码基线 10001 trackingRocketStorm：各等级、攻击30%、Q20%、暴击
   ---
-  duration_ms: 0.3469
+  duration_ms: 0.3246
   type: 'test'
   location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\phase0Damage.test.cjs:211:5'
   failureType: 'testCodeFailure'
@@ -3001,9 +3013,9 @@ not ok 378 - 当前源码基线 10001 trackingRocketStorm：各等级、攻击30
     async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
   ...
 # Subtest: 当前源码基线 1002 chainLightning：各等级、攻击30%、Q20%、暴击
-not ok 379 - 当前源码基线 1002 chainLightning：各等级、攻击30%、Q20%、暴击
+not ok 381 - 当前源码基线 1002 chainLightning：各等级、攻击30%、Q20%、暴击
   ---
-  duration_ms: 0.3439
+  duration_ms: 0.339
   type: 'test'
   location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\phase0Damage.test.cjs:211:5'
   failureType: 'testCodeFailure'
@@ -3020,9 +3032,9 @@ not ok 379 - 当前源码基线 1002 chainLightning：各等级、攻击30%、Q2
     async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
   ...
 # Subtest: 当前源码基线 10002 lightningStrike：各等级、攻击30%、Q20%、暴击
-not ok 380 - 当前源码基线 10002 lightningStrike：各等级、攻击30%、Q20%、暴击
+not ok 382 - 当前源码基线 10002 lightningStrike：各等级、攻击30%、Q20%、暴击
   ---
-  duration_ms: 0.328
+  duration_ms: 0.3321
   type: 'test'
   location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\phase0Damage.test.cjs:211:5'
   failureType: 'testCodeFailure'
@@ -3039,140 +3051,7 @@ not ok 380 - 当前源码基线 10002 lightningStrike：各等级、攻击30%、
     async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
   ...
 # Subtest: 当前源码基线 1003 trainCharge：各等级、攻击30%、Q20%、暴击
-not ok 381 - 当前源码基线 1003 trainCharge：各等级、攻击30%、Q20%、暴击
-  ---
-  duration_ms: 0.3673
-  type: 'test'
-  location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\phase0Damage.test.cjs:211:5'
-  failureType: 'testCodeFailure'
-  error: "Cannot read properties of undefined (reading 'damage')"
-  code: 'ERR_TEST_FAILURE'
-  name: 'TypeError'
-  stack: |-
-    TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0Damage.test.cjs:218:42)
-    Test.runInAsyncScope (node:async_hooks:228:14)
-    Test.run (node:internal/test_runner/test:1118:25)
-    Test.processPendingSubtests (node:internal/test_runner/test:787:18)
-    Test.postRun (node:internal/test_runner/test:1247:19)
-    Test.run (node:internal/test_runner/test:1175:12)
-    async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
-  ...
-# Subtest: 当前源码基线 1004 rabbitGun：各等级、攻击30%、Q20%、暴击
-not ok 382 - 当前源码基线 1004 rabbitGun：各等级、攻击30%、Q20%、暴击
-  ---
-  duration_ms: 0.3783
-  type: 'test'
-  location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\phase0Damage.test.cjs:211:5'
-  failureType: 'testCodeFailure'
-  error: "Cannot read properties of undefined (reading 'damage')"
-  code: 'ERR_TEST_FAILURE'
-  name: 'TypeError'
-  stack: |-
-    TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0Damage.test.cjs:218:42)
-    Test.runInAsyncScope (node:async_hooks:228:14)
-    Test.run (node:internal/test_runner/test:1118:25)
-    Test.processPendingSubtests (node:internal/test_runner/test:787:18)
-    Test.postRun (node:internal/test_runner/test:1247:19)
-    Test.run (node:internal/test_runner/test:1175:12)
-    async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
-  ...
-# Subtest: 当前源码基线 10004 rabbitGun：各等级、攻击30%、Q20%、暴击
-not ok 383 - 当前源码基线 10004 rabbitGun：各等级、攻击30%、Q20%、暴击
-  ---
-  duration_ms: 0.3371
-  type: 'test'
-  location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\phase0Damage.test.cjs:211:5'
-  failureType: 'testCodeFailure'
-  error: "Cannot read properties of undefined (reading 'damage')"
-  code: 'ERR_TEST_FAILURE'
-  name: 'TypeError'
-  stack: |-
-    TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0Damage.test.cjs:218:42)
-    Test.runInAsyncScope (node:async_hooks:228:14)
-    Test.run (node:internal/test_runner/test:1118:25)
-    Test.processPendingSubtests (node:internal/test_runner/test:787:18)
-    Test.postRun (node:internal/test_runner/test:1247:19)
-    Test.run (node:internal/test_runner/test:1175:12)
-    async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
-  ...
-# Subtest: 当前源码基线 1005 orbitSword：各等级、攻击30%、Q20%、暴击
-not ok 384 - 当前源码基线 1005 orbitSword：各等级、攻击30%、Q20%、暴击
-  ---
-  duration_ms: 0.3606
-  type: 'test'
-  location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\phase0Damage.test.cjs:211:5'
-  failureType: 'testCodeFailure'
-  error: "Cannot read properties of undefined (reading 'damage')"
-  code: 'ERR_TEST_FAILURE'
-  name: 'TypeError'
-  stack: |-
-    TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0Damage.test.cjs:218:42)
-    Test.runInAsyncScope (node:async_hooks:228:14)
-    Test.run (node:internal/test_runner/test:1118:25)
-    Test.processPendingSubtests (node:internal/test_runner/test:787:18)
-    Test.postRun (node:internal/test_runner/test:1247:19)
-    Test.run (node:internal/test_runner/test:1175:12)
-    async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
-  ...
-# Subtest: 当前源码基线 10005 orbitSword：各等级、攻击30%、Q20%、暴击
-not ok 385 - 当前源码基线 10005 orbitSword：各等级、攻击30%、Q20%、暴击
-  ---
-  duration_ms: 0.3351
-  type: 'test'
-  location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\phase0Damage.test.cjs:211:5'
-  failureType: 'testCodeFailure'
-  error: "Cannot read properties of undefined (reading 'damage')"
-  code: 'ERR_TEST_FAILURE'
-  name: 'TypeError'
-  stack: |-
-    TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0Damage.test.cjs:218:42)
-    Test.runInAsyncScope (node:async_hooks:228:14)
-    Test.run (node:internal/test_runner/test:1118:25)
-    Test.processPendingSubtests (node:internal/test_runner/test:787:18)
-    Test.postRun (node:internal/test_runner/test:1247:19)
-    Test.run (node:internal/test_runner/test:1175:12)
-    async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
-  ...
-# Subtest: 当前源码基线 1006 runeStrike：各等级、攻击30%、Q20%、暴击
-not ok 386 - 当前源码基线 1006 runeStrike：各等级、攻击30%、Q20%、暴击
-  ---
-  duration_ms: 0.3627
-  type: 'test'
-  location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\phase0Damage.test.cjs:211:5'
-  failureType: 'testCodeFailure'
-  error: "Cannot read properties of undefined (reading 'damage')"
-  code: 'ERR_TEST_FAILURE'
-  name: 'TypeError'
-  stack: |-
-    TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0Damage.test.cjs:218:42)
-    Test.runInAsyncScope (node:async_hooks:228:14)
-    Test.run (node:internal/test_runner/test:1118:25)
-    Test.processPendingSubtests (node:internal/test_runner/test:787:18)
-    Test.postRun (node:internal/test_runner/test:1247:19)
-    Test.run (node:internal/test_runner/test:1175:12)
-    async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
-  ...
-# Subtest: 当前源码基线 10006 runeStrikePierce：各等级、攻击30%、Q20%、暴击
-not ok 387 - 当前源码基线 10006 runeStrikePierce：各等级、攻击30%、Q20%、暴击
-  ---
-  duration_ms: 0.3206
-  type: 'test'
-  location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\phase0Damage.test.cjs:211:5'
-  failureType: 'testCodeFailure'
-  error: "Cannot read properties of undefined (reading 'damage')"
-  code: 'ERR_TEST_FAILURE'
-  name: 'TypeError'
-  stack: |-
-    TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0Damage.test.cjs:218:42)
-    Test.runInAsyncScope (node:async_hooks:228:14)
-    Test.run (node:internal/test_runner/test:1118:25)
-    Test.processPendingSubtests (node:internal/test_runner/test:787:18)
-    Test.postRun (node:internal/test_runner/test:1247:19)
-    Test.run (node:internal/test_runner/test:1175:12)
-    async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
-  ...
-# Subtest: 当前源码基线 1007 fireBow：各等级、攻击30%、Q20%、暴击
-not ok 388 - 当前源码基线 1007 fireBow：各等级、攻击30%、Q20%、暴击
+not ok 383 - 当前源码基线 1003 trainCharge：各等级、攻击30%、Q20%、暴击
   ---
   duration_ms: 0.3522
   type: 'test'
@@ -3190,10 +3069,143 @@ not ok 388 - 当前源码基线 1007 fireBow：各等级、攻击30%、Q20%、�
     Test.run (node:internal/test_runner/test:1175:12)
     async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
   ...
-# Subtest: 当前源码基线 1008 iceArmor：各等级、攻击30%、Q20%、暴击
-not ok 389 - 当前源码基线 1008 iceArmor：各等级、攻击30%、Q20%、暴击
+# Subtest: 当前源码基线 1004 rabbitGun：各等级、攻击30%、Q20%、暴击
+not ok 384 - 当前源码基线 1004 rabbitGun：各等级、攻击30%、Q20%、暴击
   ---
-  duration_ms: 0.3612
+  duration_ms: 0.3515
+  type: 'test'
+  location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\phase0Damage.test.cjs:211:5'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of undefined (reading 'damage')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0Damage.test.cjs:218:42)
+    Test.runInAsyncScope (node:async_hooks:228:14)
+    Test.run (node:internal/test_runner/test:1118:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+    Test.postRun (node:internal/test_runner/test:1247:19)
+    Test.run (node:internal/test_runner/test:1175:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+  ...
+# Subtest: 当前源码基线 10004 rabbitGun：各等级、攻击30%、Q20%、暴击
+not ok 385 - 当前源码基线 10004 rabbitGun：各等级、攻击30%、Q20%、暴击
+  ---
+  duration_ms: 0.3475
+  type: 'test'
+  location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\phase0Damage.test.cjs:211:5'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of undefined (reading 'damage')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0Damage.test.cjs:218:42)
+    Test.runInAsyncScope (node:async_hooks:228:14)
+    Test.run (node:internal/test_runner/test:1118:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+    Test.postRun (node:internal/test_runner/test:1247:19)
+    Test.run (node:internal/test_runner/test:1175:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+  ...
+# Subtest: 当前源码基线 1005 orbitSword：各等级、攻击30%、Q20%、暴击
+not ok 386 - 当前源码基线 1005 orbitSword：各等级、攻击30%、Q20%、暴击
+  ---
+  duration_ms: 0.3316
+  type: 'test'
+  location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\phase0Damage.test.cjs:211:5'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of undefined (reading 'damage')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0Damage.test.cjs:218:42)
+    Test.runInAsyncScope (node:async_hooks:228:14)
+    Test.run (node:internal/test_runner/test:1118:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+    Test.postRun (node:internal/test_runner/test:1247:19)
+    Test.run (node:internal/test_runner/test:1175:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+  ...
+# Subtest: 当前源码基线 10005 orbitSword：各等级、攻击30%、Q20%、暴击
+not ok 387 - 当前源码基线 10005 orbitSword：各等级、攻击30%、Q20%、暴击
+  ---
+  duration_ms: 0.3109
+  type: 'test'
+  location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\phase0Damage.test.cjs:211:5'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of undefined (reading 'damage')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0Damage.test.cjs:218:42)
+    Test.runInAsyncScope (node:async_hooks:228:14)
+    Test.run (node:internal/test_runner/test:1118:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+    Test.postRun (node:internal/test_runner/test:1247:19)
+    Test.run (node:internal/test_runner/test:1175:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+  ...
+# Subtest: 当前源码基线 1006 runeStrike：各等级、攻击30%、Q20%、暴击
+not ok 388 - 当前源码基线 1006 runeStrike：各等级、攻击30%、Q20%、暴击
+  ---
+  duration_ms: 0.3424
+  type: 'test'
+  location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\phase0Damage.test.cjs:211:5'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of undefined (reading 'damage')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0Damage.test.cjs:218:42)
+    Test.runInAsyncScope (node:async_hooks:228:14)
+    Test.run (node:internal/test_runner/test:1118:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+    Test.postRun (node:internal/test_runner/test:1247:19)
+    Test.run (node:internal/test_runner/test:1175:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+  ...
+# Subtest: 当前源码基线 10006 runeStrikePierce：各等级、攻击30%、Q20%、暴击
+not ok 389 - 当前源码基线 10006 runeStrikePierce：各等级、攻击30%、Q20%、暴击
+  ---
+  duration_ms: 0.6887
+  type: 'test'
+  location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\phase0Damage.test.cjs:211:5'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of undefined (reading 'damage')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0Damage.test.cjs:218:42)
+    Test.runInAsyncScope (node:async_hooks:228:14)
+    Test.run (node:internal/test_runner/test:1118:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+    Test.postRun (node:internal/test_runner/test:1247:19)
+    Test.run (node:internal/test_runner/test:1175:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+  ...
+# Subtest: 当前源码基线 1007 fireBow：各等级、攻击30%、Q20%、暴击
+not ok 390 - 当前源码基线 1007 fireBow：各等级、攻击30%、Q20%、暴击
+  ---
+  duration_ms: 0.4906
+  type: 'test'
+  location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\phase0Damage.test.cjs:211:5'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of undefined (reading 'damage')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0Damage.test.cjs:218:42)
+    Test.runInAsyncScope (node:async_hooks:228:14)
+    Test.run (node:internal/test_runner/test:1118:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+    Test.postRun (node:internal/test_runner/test:1247:19)
+    Test.run (node:internal/test_runner/test:1175:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+  ...
+# Subtest: 当前源码基线 1008 iceArmor：各等级、攻击30%、Q20%、暴击
+not ok 391 - 当前源码基线 1008 iceArmor：各等级、攻击30%、Q20%、暴击
+  ---
+  duration_ms: 0.4132
   type: 'test'
   location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\phase0Damage.test.cjs:211:5'
   failureType: 'testCodeFailure'
@@ -3210,9 +3222,9 @@ not ok 389 - 当前源码基线 1008 iceArmor：各等级、攻击30%、Q20%、�
     async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
   ...
 # Subtest: 当前源码基线 10008 iceArmor：各等级、攻击30%、Q20%、暴击
-not ok 390 - 当前源码基线 10008 iceArmor：各等级、攻击30%、Q20%、暴击
+not ok 392 - 当前源码基线 10008 iceArmor：各等级、攻击30%、Q20%、暴击
   ---
-  duration_ms: 0.3335
+  duration_ms: 0.3645
   type: 'test'
   location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\phase0Damage.test.cjs:211:5'
   failureType: 'testCodeFailure'
@@ -3229,9 +3241,9 @@ not ok 390 - 当前源码基线 10008 iceArmor：各等级、攻击30%、Q20%、
     async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
   ...
 # Subtest: 当前源码基线 1009 boomerang：各等级、攻击30%、Q20%、暴击
-not ok 391 - 当前源码基线 1009 boomerang：各等级、攻击30%、Q20%、暴击
+not ok 393 - 当前源码基线 1009 boomerang：各等级、攻击30%、Q20%、暴击
   ---
-  duration_ms: 1.0476
+  duration_ms: 0.5235
   type: 'test'
   location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\phase0Damage.test.cjs:211:5'
   failureType: 'testCodeFailure'
@@ -3248,9 +3260,9 @@ not ok 391 - 当前源码基线 1009 boomerang：各等级、攻击30%、Q20%、
     async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
   ...
 # Subtest: 当前源码基线 10009 boomerang：各等级、攻击30%、Q20%、暴击
-not ok 392 - 当前源码基线 10009 boomerang：各等级、攻击30%、Q20%、暴击
+not ok 394 - 当前源码基线 10009 boomerang：各等级、攻击30%、Q20%、暴击
   ---
-  duration_ms: 1.5537
+  duration_ms: 0.3894
   type: 'test'
   location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\phase0Damage.test.cjs:211:5'
   failureType: 'testCodeFailure'
@@ -3267,9 +3279,9 @@ not ok 392 - 当前源码基线 10009 boomerang：各等级、攻击30%、Q20%�
     async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
   ...
 # Subtest: 当前源码基线 1010 orbitalCannon：各等级、攻击30%、Q20%、暴击
-not ok 393 - 当前源码基线 1010 orbitalCannon：各等级、攻击30%、Q20%、暴击
+not ok 395 - 当前源码基线 1010 orbitalCannon：各等级、攻击30%、Q20%、暴击
   ---
-  duration_ms: 0.4851
+  duration_ms: 1.0896
   type: 'test'
   location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\phase0Damage.test.cjs:211:5'
   failureType: 'testCodeFailure'
@@ -3286,9 +3298,9 @@ not ok 393 - 当前源码基线 1010 orbitalCannon：各等级、攻击30%、Q20
     async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
   ...
 # Subtest: 当前源码基线 10010 orbitalCannon：各等级、攻击30%、Q20%、暴击
-not ok 394 - 当前源码基线 10010 orbitalCannon：各等级、攻击30%、Q20%、暴击
+not ok 396 - 当前源码基线 10010 orbitalCannon：各等级、攻击30%、Q20%、暴击
   ---
-  duration_ms: 0.4201
+  duration_ms: 0.3916
   type: 'test'
   location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\phase0Damage.test.cjs:211:5'
   failureType: 'testCodeFailure'
@@ -3305,9 +3317,9 @@ not ok 394 - 当前源码基线 10010 orbitalCannon：各等级、攻击30%、Q2
     async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
   ...
 # Subtest: 当前源码基线 1011 shotgunPierce：各等级、攻击30%、Q20%、暴击
-not ok 395 - 当前源码基线 1011 shotgunPierce：各等级、攻击30%、Q20%、暴击
+not ok 397 - 当前源码基线 1011 shotgunPierce：各等级、攻击30%、Q20%、暴击
   ---
-  duration_ms: 0.3631
+  duration_ms: 0.3424
   type: 'test'
   location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\phase0Damage.test.cjs:211:5'
   failureType: 'testCodeFailure'
@@ -3324,309 +3336,309 @@ not ok 395 - 当前源码基线 1011 shotgunPierce：各等级、攻击30%、Q20
     async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
   ...
 # Subtest: 四类套装常驻属性进入真实英雄与技能快照，重入及卸装不残留
-ok 396 - 四类套装常驻属性进入真实英雄与技能快照，重入及卸装不残留
+ok 398 - 四类套装常驻属性进入真实英雄与技能快照，重入及卸装不残留
   ---
-  duration_ms: 2401.7696
+  duration_ms: 2327.888
   type: 'test'
   ...
 # Subtest: 套装护盾独立累计与吸收，技能护盾到期不清空套装护盾
-ok 397 - 套装护盾独立累计与吸收，技能护盾到期不清空套装护盾
+ok 399 - 套装护盾独立累计与吸收，技能护盾到期不清空套装护盾
   ---
-  duration_ms: 240.1527
+  duration_ms: 227.7016
   type: 'test'
   ...
 # Subtest: 完整英雄入局使用真实商店配置，装备与养成只应用一次，重新初始化不累计
-ok 398 - 完整英雄入局使用真实商店配置，装备与养成只应用一次，重新初始化不累计
+ok 400 - 完整英雄入局使用真实商店配置，装备与养成只应用一次，重新初始化不累计
   ---
-  duration_ms: 297.0438
+  duration_ms: 235.5716
   type: 'test'
   ...
 # Subtest: 换装、卸装及局外养成重新加载后，重新入局只读取当前来源
-ok 399 - 换装、卸装及局外养成重新加载后，重新入局只读取当前来源
+ok 401 - 换装、卸装及局外养成重新加载后，重新入局只读取当前来源
   ---
-  duration_ms: 257.7058
+  duration_ms: 252.8426
   type: 'test'
   ...
 # Subtest: 实际复活入口恢复满血并保留本局词条，Buff到期后不会累计或复活旧贡献
-ok 400 - 实际复活入口恢复满血并保留本局词条，Buff到期后不会累计或复活旧贡献
+ok 402 - 实际复活入口恢复满血并保留本局词条，Buff到期后不会累计或复活旧贡献
   ---
-  duration_ms: 242.2809
+  duration_ms: 265.8556
   type: 'test'
   ...
 # Subtest: 两层属性经实际效果入口聚合，最终向下取整为304
-ok 401 - 两层属性经实际效果入口聚合，最终向下取整为304
+ok 403 - 两层属性经实际效果入口聚合，最终向下取整为304
   ---
-  duration_ms: 312.669
+  duration_ms: 386.6108
   type: 'test'
   ...
 # Subtest: 普通词条升级只发布最终来源，撤销旧等级时最大生命不中断，GM降级及移除保持比例
-ok 402 - 普通词条升级只发布最终来源，撤销旧等级时最大生命不中断，GM降级及移除保持比例
+ok 404 - 普通词条升级只发布最终来源，撤销旧等级时最大生命不中断，GM降级及移除保持比例
   ---
-  duration_ms: 414.5783
+  duration_ms: 248.0149
   type: 'test'
   ...
 # Subtest: 独立Buff实例分别到期、来源撤销可恢复属性，未到期推进不重算
-ok 403 - 独立Buff实例分别到期、来源撤销可恢复属性，未到期推进不重算
+ok 405 - 独立Buff实例分别到期、来源撤销可恢复属性，未到期推进不重算
   ---
-  duration_ms: 229.296
+  duration_ms: 257.566
   type: 'test'
   ...
 # Subtest: 生命Buff到期按比例回落，永久养成和临时百分比属于独立层
-ok 404 - 生命Buff到期按比例回落，永久养成和临时百分比属于独立层
+ok 406 - 生命Buff到期按比例回落，永久养成和临时百分比属于独立层
   ---
-  duration_ms: 204.8074
+  duration_ms: 216.6609
   type: 'test'
   ...
 # Subtest: 同一技能效果列表先加生命Buff再治疗，按既有顺序结算且治疗量不随生命比例放大
-ok 405 - 同一技能效果列表先加生命Buff再治疗，按既有顺序结算且治疗量不随生命比例放大
+ok 407 - 同一技能效果列表先加生命Buff再治疗，按既有顺序结算且治疗量不随生命比例放大
   ---
-  duration_ms: 210.9328
+  duration_ms: 229.969
   type: 'test'
   ...
 # Subtest: 自然回血按战斗整秒结算，局外局内回血百分比乘算并钳制至满血
-ok 406 - 自然回血按战斗整秒结算，局外局内回血百分比乘算并钳制至满血
+ok 408 - 自然回血按战斗整秒结算，局外局内回血百分比乘算并钳制至满血
   ---
-  duration_ms: 253.7829
+  duration_ms: 319.3711
   type: 'test'
   ...
 # Subtest: 经验与金币以拾取量为基础，双层分别修正，最后只取整一次
-ok 407 - 经验与金币以拾取量为基础，双层分别修正，最后只取整一次
+ok 409 - 经验与金币以拾取量为基础，双层分别修正，最后只取整一次
   ---
-  duration_ms: 243.1602
+  duration_ms: 407.5195
   type: 'test'
   ...
 # Subtest: 主要getter统一读取结果，负减益受最终边界保护，不启用暴击或移速软阈值
-ok 408 - 主要getter统一读取结果，负减益受最终边界保护，不启用暴击或移速软阈值
+ok 410 - 主要getter统一读取结果，负减益受最终边界保护，不启用暴击或移速软阈值
   ---
-  duration_ms: 246.2656
+  duration_ms: 367.4734
   type: 'test'
   ...
 # Subtest: 临时效果持续百分比跨层加算；无变更重复getter只读缓存
-ok 409 - 临时效果持续百分比跨层加算；无变更重复getter只读缓存
+ok 411 - 临时效果持续百分比跨层加算；无变更重复getter只读缓存
   ---
-  duration_ms: 229.2867
+  duration_ms: 266.8558
   type: 'test'
   ...
 # Subtest: 未初始化英雄属性显式报错；怪物原公式及非属性目标效果入口保留
-ok 410 - 未初始化英雄属性显式报错；怪物原公式及非属性目标效果入口保留
+ok 412 - 未初始化英雄属性显式报错；怪物原公式及非属性目标效果入口保留
   ---
-  duration_ms: 181.9967
+  duration_ms: 288.9673
   type: 'test'
   ...
 # Subtest: 进阶属性进入局外层，与装备及商店加算，重新入局不重复累计
-ok 411 - 进阶属性进入局外层，与装备及商店加算，重新入局不重复累计
+ok 413 - 进阶属性进入局外层，与装备及商店加算，重新入局不重复累计
   ---
-  duration_ms: 242.9094
+  duration_ms: 222.5284
   type: 'test'
   ...
 # Subtest: 账号天赋进入局外层，重复入局不累计，回血与暴击使用一致单位
-ok 412 - 账号天赋进入局外层，重复入局不累计，回血与暴击使用一致单位
+ok 414 - 账号天赋进入局外层，重复入局不累计，回血与暴击使用一致单位
   ---
-  duration_ms: 268.971
+  duration_ms: 221.4564
   type: 'test'
   ...
 # Subtest: 怪物与首领天赋减伤分别生效，环境伤害正常结算且不会被减为负数
-ok 413 - 怪物与首领天赋减伤分别生效，环境伤害正常结算且不会被减为负数
+ok 415 - 怪物与首领天赋减伤分别生效，环境伤害正常结算且不会被减为负数
   ---
-  duration_ms: 193.3415
+  duration_ms: 286.6899
   type: 'test'
   ...
 # Subtest: 四类套装常驻属性进入真实英雄与技能快照，重入及卸装不残留
-ok 414 - 四类套装常驻属性进入真实英雄与技能快照，重入及卸装不残留
+ok 416 - 四类套装常驻属性进入真实英雄与技能快照，重入及卸装不残留
   ---
-  duration_ms: 2346.4701
+  duration_ms: 2378.8684
   type: 'test'
   ...
 # Subtest: 套装护盾独立累计与吸收，技能护盾到期不清空套装护盾
-ok 415 - 套装护盾独立累计与吸收，技能护盾到期不清空套装护盾
+ok 417 - 套装护盾独立累计与吸收，技能护盾到期不清空套装护盾
   ---
-  duration_ms: 295.1506
+  duration_ms: 334.8402
   type: 'test'
   ...
 # Subtest: 完整英雄入局使用真实商店配置，装备与养成只应用一次，重新初始化不累计
-ok 416 - 完整英雄入局使用真实商店配置，装备与养成只应用一次，重新初始化不累计
+ok 418 - 完整英雄入局使用真实商店配置，装备与养成只应用一次，重新初始化不累计
   ---
-  duration_ms: 272.7364
+  duration_ms: 259.3518
   type: 'test'
   ...
 # Subtest: 换装、卸装及局外养成重新加载后，重新入局只读取当前来源
-ok 417 - 换装、卸装及局外养成重新加载后，重新入局只读取当前来源
+ok 419 - 换装、卸装及局外养成重新加载后，重新入局只读取当前来源
   ---
-  duration_ms: 239.8214
+  duration_ms: 221.5284
   type: 'test'
   ...
 # Subtest: 实际复活入口恢复满血并保留本局词条，Buff到期后不会累计或复活旧贡献
-ok 418 - 实际复活入口恢复满血并保留本局词条，Buff到期后不会累计或复活旧贡献
+ok 420 - 实际复活入口恢复满血并保留本局词条，Buff到期后不会累计或复活旧贡献
   ---
-  duration_ms: 300.5039
+  duration_ms: 309.2751
   type: 'test'
   ...
 # Subtest: 两层属性经实际效果入口聚合，最终向下取整为304
-ok 419 - 两层属性经实际效果入口聚合，最终向下取整为304
+ok 421 - 两层属性经实际效果入口聚合，最终向下取整为304
   ---
-  duration_ms: 237.8662
+  duration_ms: 217.7208
   type: 'test'
   ...
 # Subtest: 普通词条升级只发布最终来源，撤销旧等级时最大生命不中断，GM降级及移除保持比例
-ok 420 - 普通词条升级只发布最终来源，撤销旧等级时最大生命不中断，GM降级及移除保持比例
+ok 422 - 普通词条升级只发布最终来源，撤销旧等级时最大生命不中断，GM降级及移除保持比例
   ---
-  duration_ms: 277.9289
+  duration_ms: 264.6224
   type: 'test'
   ...
 # Subtest: 独立Buff实例分别到期、来源撤销可恢复属性，未到期推进不重算
-ok 421 - 独立Buff实例分别到期、来源撤销可恢复属性，未到期推进不重算
+ok 423 - 独立Buff实例分别到期、来源撤销可恢复属性，未到期推进不重算
   ---
-  duration_ms: 288.8048
+  duration_ms: 209.565
   type: 'test'
   ...
 # Subtest: 生命Buff到期按比例回落，永久养成和临时百分比属于独立层
-ok 422 - 生命Buff到期按比例回落，永久养成和临时百分比属于独立层
+ok 424 - 生命Buff到期按比例回落，永久养成和临时百分比属于独立层
   ---
-  duration_ms: 207.1907
+  duration_ms: 355.9968
   type: 'test'
   ...
 # Subtest: 同一技能效果列表先加生命Buff再治疗，按既有顺序结算且治疗量不随生命比例放大
-ok 423 - 同一技能效果列表先加生命Buff再治疗，按既有顺序结算且治疗量不随生命比例放大
+ok 425 - 同一技能效果列表先加生命Buff再治疗，按既有顺序结算且治疗量不随生命比例放大
   ---
-  duration_ms: 242.5399
+  duration_ms: 327.9105
   type: 'test'
   ...
 # Subtest: 自然回血按战斗整秒结算，局外局内回血百分比乘算并钳制至满血
-ok 424 - 自然回血按战斗整秒结算，局外局内回血百分比乘算并钳制至满血
+ok 426 - 自然回血按战斗整秒结算，局外局内回血百分比乘算并钳制至满血
   ---
-  duration_ms: 203.4623
+  duration_ms: 287.8199
   type: 'test'
   ...
 # Subtest: 经验与金币以拾取量为基础，双层分别修正，最后只取整一次
-ok 425 - 经验与金币以拾取量为基础，双层分别修正，最后只取整一次
+ok 427 - 经验与金币以拾取量为基础，双层分别修正，最后只取整一次
   ---
-  duration_ms: 249.0122
+  duration_ms: 317.5943
   type: 'test'
   ...
 # Subtest: 主要getter统一读取结果，负减益受最终边界保护，不启用暴击或移速软阈值
-ok 426 - 主要getter统一读取结果，负减益受最终边界保护，不启用暴击或移速软阈值
+ok 428 - 主要getter统一读取结果，负减益受最终边界保护，不启用暴击或移速软阈值
   ---
-  duration_ms: 247.0862
+  duration_ms: 289.6557
   type: 'test'
   ...
 # Subtest: 临时效果持续百分比跨层加算；无变更重复getter只读缓存
-ok 427 - 临时效果持续百分比跨层加算；无变更重复getter只读缓存
+ok 429 - 临时效果持续百分比跨层加算；无变更重复getter只读缓存
   ---
-  duration_ms: 229.3908
+  duration_ms: 265.4785
   type: 'test'
   ...
 # Subtest: 未初始化英雄属性显式报错；怪物原公式及非属性目标效果入口保留
-ok 428 - 未初始化英雄属性显式报错；怪物原公式及非属性目标效果入口保留
+ok 430 - 未初始化英雄属性显式报错；怪物原公式及非属性目标效果入口保留
   ---
-  duration_ms: 208.7637
+  duration_ms: 194.7117
   type: 'test'
   ...
 # Subtest: 进阶属性进入局外层，与装备及商店加算，重新入局不重复累计
-ok 429 - 进阶属性进入局外层，与装备及商店加算，重新入局不重复累计
+ok 431 - 进阶属性进入局外层，与装备及商店加算，重新入局不重复累计
   ---
-  duration_ms: 269.9853
+  duration_ms: 294.8309
   type: 'test'
   ...
 # Subtest: 账号天赋进入局外层，重复入局不累计，回血与暴击使用一致单位
-ok 430 - 账号天赋进入局外层，重复入局不累计，回血与暴击使用一致单位
+ok 432 - 账号天赋进入局外层，重复入局不累计，回血与暴击使用一致单位
   ---
-  duration_ms: 411.3071
+  duration_ms: 215.4863
   type: 'test'
   ...
 # Subtest: 怪物与首领天赋减伤分别生效，环境伤害正常结算且不会被减为负数
-ok 431 - 怪物与首领天赋减伤分别生效，环境伤害正常结算且不会被减为负数
+ok 433 - 怪物与首领天赋减伤分别生效，环境伤害正常结算且不会被减为负数
   ---
-  duration_ms: 262.2647
+  duration_ms: 254.1624
   type: 'test'
   ...
 # Subtest: 功能百分比跨层加算；范围阈值只处理一次，系数作用于基础值
-ok 432 - 功能百分比跨层加算；范围阈值只处理一次，系数作用于基础值
+ok 434 - 功能百分比跨层加算；范围阈值只处理一次，系数作用于基础值
   ---
-  duration_ms: 298.0997
+  duration_ms: 274.749
   type: 'test'
   ...
 # Subtest: 范围60%边界、负加成、无上限持续及缓存失效
-ok 433 - 范围60%边界、负加成、无上限持续及缓存失效
+ok 435 - 范围60%边界、负加成、无上限持续及缓存失效
   ---
-  duration_ms: 231.3458
+  duration_ms: 244.2653
   type: 'test'
   ...
 # Subtest: 冷却百分比加算、固定减秒、最低值与零冷却豁免
-ok 434 - 冷却百分比加算、固定减秒、最低值与零冷却豁免
+ok 436 - 冷却百分比加算、固定减秒、最低值与零冷却豁免
   ---
-  duration_ms: 185.5731
+  duration_ms: 250.7835
   type: 'test'
   ...
 # Subtest: 攻击仍分层，技能增伤加算，施法快照不受后续属性和等级变化影响
-ok 435 - 攻击仍分层，技能增伤加算，施法快照不受后续属性和等级变化影响
+ok 437 - 攻击仍分层，技能增伤加算，施法快照不受后续属性和等级变化影响
   ---
-  duration_ms: 290.3826
+  duration_ms: 351.1396
   type: 'test'
   ...
 # Subtest: 目标条件与普通增伤加算，特殊转伤同池放大，暴击独立
-ok 436 - 目标条件与普通增伤加算，特殊转伤同池放大，暴击独立
+ok 438 - 目标条件与普通增伤加算，特殊转伤同池放大，暴击独立
   ---
-  duration_ms: 301.5927
+  duration_ms: 212.4142
   type: 'test'
   ...
 # Subtest: 数量固定追加保留，现代词条109生效；旧固定范围和持续值明确报错
-ok 437 - 数量固定追加保留，现代词条109生效；旧固定范围和持续值明确报错
+ok 439 - 数量固定追加保留，现代词条109生效；旧固定范围和持续值明确报错
   ---
-  duration_ms: 197.5885
+  duration_ms: 220.8946
   type: 'test'
   ...
 # Subtest: 已计算的Buff持续时间只应用一次，表现与到期使用同一秒数
-ok 438 - 已计算的Buff持续时间只应用一次，表现与到期使用同一秒数
+ok 440 - 已计算的Buff持续时间只应用一次，表现与到期使用同一秒数
   ---
-  duration_ms: 185.8195
+  duration_ms: 213.3282
   type: 'test'
   ...
 # Subtest: 当前正式技能 101：各等级系数与施法快照覆盖
-ok 439 - 当前正式技能 101：各等级系数与施法快照覆盖
+ok 441 - 当前正式技能 101：各等级系数与施法快照覆盖
   ---
-  duration_ms: 310.2115
+  duration_ms: 253.7884
   type: 'test'
   ...
 # Subtest: 当前正式技能 102：各等级系数与施法快照覆盖
-ok 440 - 当前正式技能 102：各等级系数与施法快照覆盖
+ok 442 - 当前正式技能 102：各等级系数与施法快照覆盖
   ---
-  duration_ms: 212.9717
+  duration_ms: 191.4318
   type: 'test'
   ...
 # Subtest: 当前正式技能 103：各等级系数与施法快照覆盖
-ok 441 - 当前正式技能 103：各等级系数与施法快照覆盖
+ok 443 - 当前正式技能 103：各等级系数与施法快照覆盖
   ---
-  duration_ms: 183.3375
+  duration_ms: 174.2266
   type: 'test'
   ...
 # Subtest: 当前正式技能 104：各等级系数与施法快照覆盖
-ok 442 - 当前正式技能 104：各等级系数与施法快照覆盖
+ok 444 - 当前正式技能 104：各等级系数与施法快照覆盖
   ---
-  duration_ms: 175.6706
+  duration_ms: 165.3643
   type: 'test'
   ...
 # Subtest: 当前正式技能 105：各等级系数与施法快照覆盖
-ok 443 - 当前正式技能 105：各等级系数与施法快照覆盖
+ok 445 - 当前正式技能 105：各等级系数与施法快照覆盖
   ---
-  duration_ms: 195.3353
+  duration_ms: 164.4896
   type: 'test'
   ...
 # Subtest: 当前正式技能 106：各等级系数与施法快照覆盖
-ok 444 - 当前正式技能 106：各等级系数与施法快照覆盖
+ok 446 - 当前正式技能 106：各等级系数与施法快照覆盖
   ---
-  duration_ms: 161.2862
+  duration_ms: 178.4593
   type: 'test'
   ...
 # Subtest: 当前正式技能 107：各等级系数与施法快照覆盖
-ok 445 - 当前正式技能 107：各等级系数与施法快照覆盖
+ok 447 - 当前正式技能 107：各等级系数与施法快照覆盖
   ---
-  duration_ms: 165.0954
+  duration_ms: 170.0873
   type: 'test'
   ...
 # Subtest: 当前正式技能 108：各等级系数与施法快照覆盖
-not ok 446 - 当前正式技能 108：各等级系数与施法快照覆盖
+not ok 448 - 当前正式技能 108：各等级系数与施法快照覆盖
   ---
-  duration_ms: 175.8166
+  duration_ms: 176.1658
   type: 'test'
   location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\phase2SkillAttribute.test.cjs:192:5'
   failureType: 'testCodeFailure'
@@ -3650,201 +3662,201 @@ not ok 446 - 当前正式技能 108：各等级系数与施法快照覆盖
     async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
   ...
 # Subtest: 当前正式技能 1001：各等级系数与施法快照覆盖
-ok 447 - 当前正式技能 1001：各等级系数与施法快照覆盖
+ok 449 - 当前正式技能 1001：各等级系数与施法快照覆盖
   ---
-  duration_ms: 170.5539
+  duration_ms: 157.9648
   type: 'test'
   ...
 # Subtest: 当前正式技能 1002：各等级系数与施法快照覆盖
-ok 448 - 当前正式技能 1002：各等级系数与施法快照覆盖
+ok 450 - 当前正式技能 1002：各等级系数与施法快照覆盖
   ---
-  duration_ms: 189.5566
+  duration_ms: 194.4695
   type: 'test'
   ...
 # Subtest: 当前正式技能 1003：各等级系数与施法快照覆盖
-ok 449 - 当前正式技能 1003：各等级系数与施法快照覆盖
+ok 451 - 当前正式技能 1003：各等级系数与施法快照覆盖
   ---
-  duration_ms: 174.6249
+  duration_ms: 175.8007
   type: 'test'
   ...
 # Subtest: 当前正式技能 1004：各等级系数与施法快照覆盖
-ok 450 - 当前正式技能 1004：各等级系数与施法快照覆盖
+ok 452 - 当前正式技能 1004：各等级系数与施法快照覆盖
   ---
-  duration_ms: 180.5918
+  duration_ms: 185.2136
   type: 'test'
   ...
 # Subtest: 当前正式技能 1005：各等级系数与施法快照覆盖
-ok 451 - 当前正式技能 1005：各等级系数与施法快照覆盖
+ok 453 - 当前正式技能 1005：各等级系数与施法快照覆盖
   ---
-  duration_ms: 171.7538
+  duration_ms: 171.2823
   type: 'test'
   ...
 # Subtest: 当前正式技能 1006：各等级系数与施法快照覆盖
-ok 452 - 当前正式技能 1006：各等级系数与施法快照覆盖
+ok 454 - 当前正式技能 1006：各等级系数与施法快照覆盖
   ---
-  duration_ms: 173.4012
+  duration_ms: 168.5686
   type: 'test'
   ...
 # Subtest: 当前正式技能 1007：各等级系数与施法快照覆盖
-ok 453 - 当前正式技能 1007：各等级系数与施法快照覆盖
+ok 455 - 当前正式技能 1007：各等级系数与施法快照覆盖
   ---
-  duration_ms: 157.7473
+  duration_ms: 164.8108
   type: 'test'
   ...
 # Subtest: 当前正式技能 1008：各等级系数与施法快照覆盖
-ok 454 - 当前正式技能 1008：各等级系数与施法快照覆盖
+ok 456 - 当前正式技能 1008：各等级系数与施法快照覆盖
   ---
-  duration_ms: 201.8439
+  duration_ms: 188.3714
   type: 'test'
   ...
 # Subtest: 当前正式技能 1009：各等级系数与施法快照覆盖
-ok 455 - 当前正式技能 1009：各等级系数与施法快照覆盖
+ok 457 - 当前正式技能 1009：各等级系数与施法快照覆盖
   ---
-  duration_ms: 189.14
+  duration_ms: 169.5352
   type: 'test'
   ...
 # Subtest: 当前正式技能 1010：各等级系数与施法快照覆盖
-ok 456 - 当前正式技能 1010：各等级系数与施法快照覆盖
+ok 458 - 当前正式技能 1010：各等级系数与施法快照覆盖
   ---
-  duration_ms: 172.6712
+  duration_ms: 167.4139
   type: 'test'
   ...
 # Subtest: 当前正式技能 1011：各等级系数与施法快照覆盖
-ok 457 - 当前正式技能 1011：各等级系数与施法快照覆盖
+ok 459 - 当前正式技能 1011：各等级系数与施法快照覆盖
   ---
-  duration_ms: 154.7826
+  duration_ms: 151.889
   type: 'test'
   ...
 # Subtest: 当前正式技能 10001：各等级系数与施法快照覆盖
-ok 458 - 当前正式技能 10001：各等级系数与施法快照覆盖
+ok 460 - 当前正式技能 10001：各等级系数与施法快照覆盖
   ---
-  duration_ms: 172.0107
+  duration_ms: 163.1124
   type: 'test'
   ...
 # Subtest: 当前正式技能 10002：各等级系数与施法快照覆盖
-ok 459 - 当前正式技能 10002：各等级系数与施法快照覆盖
+ok 461 - 当前正式技能 10002：各等级系数与施法快照覆盖
   ---
-  duration_ms: 170.303
+  duration_ms: 178.5223
   type: 'test'
   ...
 # Subtest: 当前正式技能 10004：各等级系数与施法快照覆盖
-ok 460 - 当前正式技能 10004：各等级系数与施法快照覆盖
+ok 462 - 当前正式技能 10004：各等级系数与施法快照覆盖
   ---
-  duration_ms: 173.9446
+  duration_ms: 165.5315
   type: 'test'
   ...
 # Subtest: 当前正式技能 10005：各等级系数与施法快照覆盖
-ok 461 - 当前正式技能 10005：各等级系数与施法快照覆盖
+ok 463 - 当前正式技能 10005：各等级系数与施法快照覆盖
   ---
-  duration_ms: 238.6873
+  duration_ms: 181.1649
   type: 'test'
   ...
 # Subtest: 当前正式技能 10006：各等级系数与施法快照覆盖
-ok 462 - 当前正式技能 10006：各等级系数与施法快照覆盖
+ok 464 - 当前正式技能 10006：各等级系数与施法快照覆盖
   ---
-  duration_ms: 174.2918
+  duration_ms: 152.6863
   type: 'test'
   ...
 # Subtest: 当前正式技能 10008：各等级系数与施法快照覆盖
-ok 463 - 当前正式技能 10008：各等级系数与施法快照覆盖
+ok 465 - 当前正式技能 10008：各等级系数与施法快照覆盖
   ---
-  duration_ms: 154.8023
+  duration_ms: 161.9106
   type: 'test'
   ...
 # Subtest: 当前正式技能 10009：各等级系数与施法快照覆盖
-ok 464 - 当前正式技能 10009：各等级系数与施法快照覆盖
+ok 466 - 当前正式技能 10009：各等级系数与施法快照覆盖
   ---
-  duration_ms: 164.8031
+  duration_ms: 160.1042
   type: 'test'
   ...
 # Subtest: 当前正式技能 10010：各等级系数与施法快照覆盖
-ok 465 - 当前正式技能 10010：各等级系数与施法快照覆盖
+ok 467 - 当前正式技能 10010：各等级系数与施法快照覆盖
   ---
-  duration_ms: 160.7234
+  duration_ms: 156.4955
   type: 'test'
   ...
 # Subtest: 持续攻击和冰甲在施法采样，连锁复制保留快照，命中入口不读取施法者或技能等级
-ok 466 - 持续攻击和冰甲在施法采样，连锁复制保留快照，命中入口不读取施法者或技能等级
+ok 468 - 持续攻击和冰甲在施法采样，连锁复制保留快照，命中入口不读取施法者或技能等级
   ---
-  duration_ms: 8.339
+  duration_ms: 9.3555
   type: 'test'
   ...
 # Subtest: 实际命中读取目标当前护甲，伤害和目标生命各结算一次
-ok 467 - 实际命中读取目标当前护甲，伤害和目标生命各结算一次
+ok 469 - 实际命中读取目标当前护甲，伤害和目标生命各结算一次
   ---
-  duration_ms: 159.7025
+  duration_ms: 195.8797
   type: 'test'
   ...
 # Subtest: 冰甲、移速及经验转伤执行当前正式特殊方法，火弓各等级DOT保持百分比系数
-ok 468 - 冰甲、移速及经验转伤执行当前正式特殊方法，火弓各等级DOT保持百分比系数
+ok 470 - 冰甲、移速及经验转伤执行当前正式特殊方法，火弓各等级DOT保持百分比系数
   ---
-  duration_ms: 194.7658
+  duration_ms: 203.6431
   type: 'test'
   ...
 # Subtest: 真实配置构建为26技能提供功能系数，自建配置保持属性键及现代词条编号
-ok 469 - 真实配置构建为26技能提供功能系数，自建配置保持属性键及现代词条编号
+ok 471 - 真实配置构建为26技能提供功能系数，自建配置保持属性键及现代词条编号
   ---
-  duration_ms: 23.4494
+  duration_ms: 25.2778
   type: 'test'
   ...
 # Subtest: 十三只密集怪每对只处理一次，单步分帧与一次算完的结果一致
-ok 470 - 十三只密集怪每对只处理一次，单步分帧与一次算完的结果一致
+ok 472 - 十三只密集怪每对只处理一次，单步分帧与一次算完的结果一致
   ---
-  duration_ms: 3.6347
+  duration_ms: 4.9051
   type: 'test'
   ...
 # Subtest: 跨圈只让外圈避开内圈，完成的内圈不会被后面的计算改写
-ok 471 - 跨圈只让外圈避开内圈，完成的内圈不会被后面的计算改写
+ok 473 - 跨圈只让外圈避开内圈，完成的内圈不会被后面的计算改写
   ---
-  duration_ms: 0.3476
+  duration_ms: 0.6953
   type: 'test'
   ...
 # Subtest: 同圈双方同时发布并分担分离，静止单位只允许低速修正
-ok 472 - 同圈双方同时发布并分担分离，静止单位只允许低速修正
+ok 474 - 同圈双方同时发布并分担分离，静止单位只允许低速修正
   ---
-  duration_ms: 0.3196
+  duration_ms: 0.3194
   type: 'test'
   ...
 # Subtest: 完全重叠仍能有限分离，硬控或施法单位不被推动
-ok 473 - 完全重叠仍能有限分离，硬控或施法单位不被推动
+ok 475 - 完全重叠仍能有限分离，硬控或施法单位不被推动
   ---
-  duration_ms: 0.2375
+  duration_ms: 0.2185
   type: 'test'
   ...
 # Subtest: 后排在尚未重叠时提前减速并向侧面分流，不会把前排推向玩家
-ok 474 - 后排在尚未重叠时提前减速并向侧面分流，不会把前排推向玩家
+ok 476 - 后排在尚未重叠时提前减速并向侧面分流，不会把前排推向玩家
   ---
-  duration_ms: 0.3248
+  duration_ms: 0.2266
   type: 'test'
   ...
 # Subtest: 远离或正在相互远离的单位不产生额外推力，改变玩家位置会重排内外圈
-ok 475 - 远离或正在相互远离的单位不产生额外推力，改变玩家位置会重排内外圈
+ok 477 - 远离或正在相互远离的单位不产生额外推力，改变玩家位置会重排内外圈
   ---
-  duration_ms: 0.6644
+  duration_ms: 0.2447
   type: 'test'
   ...
 # Subtest: 三百四十只密集怪按预算向外完成，结果无无穷值且不超移速
-ok 476 - 三百四十只密集怪按预算向外完成，结果无无穷值且不超移速
+ok 478 - 三百四十只密集怪按预算向外完成，结果无无穷值且不超移速
   ---
-  duration_ms: 11.7373
+  duration_ms: 6.6069
   type: 'test'
   ...
 # Subtest: 跨帧回收后复用同一组件，旧出生结果不会污染新单位
-ok 477 - 跨帧回收后复用同一组件，旧出生结果不会污染新单位
+ok 479 - 跨帧回收后复用同一组件，旧出生结果不会污染新单位
   ---
-  duration_ms: 144.0551
+  duration_ms: 147.7788
   type: 'test'
   ...
 # Subtest: 地图阻塞会阻止修正穿墙，硬控和过期结果不改变原移动速度
-ok 478 - 地图阻塞会阻止修正穿墙，硬控和过期结果不改变原移动速度
+ok 480 - 地图阻塞会阻止修正穿墙，硬控和过期结果不改变原移动速度
   ---
-  duration_ms: 165.9086
+  duration_ms: 159.9571
   type: 'test'
   ...
 # Subtest: 自爆与普通死亡共用结算且只执行一次，召唤物仍不提供击杀任务和套装收益
-not ok 479 - 自爆与普通死亡共用结算且只执行一次，召唤物仍不提供击杀任务和套装收益
+not ok 481 - 自爆与普通死亡共用结算且只执行一次，召唤物仍不提供击杀任务和套装收益
   ---
-  duration_ms: 42.7567
+  duration_ms: 178.6518
   type: 'test'
   location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\selfDestructDeath.test.cjs:25:1'
   failureType: 'testCodeFailure'
@@ -3861,781 +3873,781 @@ not ok 479 - 自爆与普通死亡共用结算且只执行一次，召唤物仍�
     startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17)
   ...
 # Subtest: 独立自爆技能生效即伤害和死亡，不进入攻击动作阶段
-ok 480 - 独立自爆技能生效即伤害和死亡，不进入攻击动作阶段
+ok 482 - 独立自爆技能生效即伤害和死亡，不进入攻击动作阶段
   ---
-  duration_ms: 522.0333
+  duration_ms: 371.9047
   type: 'test'
   ...
 # Subtest: 自爆本体立即回收，独立特效不因本体复用移动，普通死亡仍走原状态
-ok 481 - 自爆本体立即回收，独立特效不因本体复用移动，普通死亡仍走原状态
+ok 483 - 自爆本体立即回收，独立特效不因本体复用移动，普通死亡仍走原状态
   ---
-  duration_ms: 278.9637
+  duration_ms: 164.3547
   type: 'test'
   ...
 # Subtest: 切换战斗后迟到的爆炸特效回收，动画播放结束沿用EffectPlayAnim自动回池
-ok 482 - 切换战斗后迟到的爆炸特效回收，动画播放结束沿用EffectPlayAnim自动回池
+ok 484 - 切换战斗后迟到的爆炸特效回收，动画播放结束沿用EffectPlayAnim自动回池
   ---
-  duration_ms: 10.7595
+  duration_ms: 10.978
   type: 'test'
   ...
 # Subtest: 入场预加载登记用户提供的自爆预制体和通用播放脚本，默认动画为单次播放
-ok 483 - 入场预加载登记用户提供的自爆预制体和通用播放脚本，默认动画为单次播放
+ok 485 - 入场预加载登记用户提供的自爆预制体和通用播放脚本，默认动画为单次播放
   ---
-  duration_ms: 49.0508
+  duration_ms: 17.1823
   type: 'test'
   ...
 # Subtest: 白天倒计时耗尽仅狂暴一次，继续战斗且不立即失败
-ok 484 - 白天倒计时耗尽仅狂暴一次，继续战斗且不立即失败
+ok 486 - 白天倒计时耗尽仅狂暴一次，继续战斗且不立即失败
   ---
-  duration_ms: 177.7
+  duration_ms: 164.8236
   type: 'test'
   ...
 # Subtest: 黑夜日出先退散并播放音效，满三秒才且仅结算一次
-ok 485 - 黑夜日出先退散并播放音效，满三秒才且仅结算一次
+ok 487 - 黑夜日出先退散并播放音效，满三秒才且仅结算一次
   ---
-  duration_ms: 24.8915
+  duration_ms: 45.5178
   type: 'test'
   ...
 # Subtest: 日出延迟遵循战斗暂停，暂停期间不推进结算
-ok 486 - 日出延迟遵循战斗暂停，暂停期间不推进结算
+ok 488 - 日出延迟遵循战斗暂停，暂停期间不推进结算
   ---
-  duration_ms: 14.5037
+  duration_ms: 44.1256
   type: 'test'
   ...
 # Subtest: 无尽模式不进入昼夜超时流程
-ok 487 - 无尽模式不进入昼夜超时流程
+ok 489 - 无尽模式不进入昼夜超时流程
   ---
-  duration_ms: 10.8885
+  duration_ms: 58.6113
   type: 'test'
   ...
 # Subtest: 狂暴只放大生命攻击护甲，保留生命比例与移动速度
-ok 488 - 狂暴只放大生命攻击护甲，保留生命比例与移动速度
+ok 490 - 狂暴只放大生命攻击护甲，保留生命比例与移动速度
   ---
-  duration_ms: 85.4665
+  duration_ms: 82.8059
   type: 'test'
   ...
 # Subtest: 重复进入狂暴不叠加，存档和召唤继承原系数
-ok 489 - 重复进入狂暴不叠加，存档和召唤继承原系数
+ok 491 - 重复进入狂暴不叠加，存档和召唤继承原系数
   ---
-  duration_ms: 39.9732
+  duration_ms: 36.5098
   type: 'test'
   ...
 # Subtest: 狂暴死亡后复活币与广告入口均不能触发
-ok 490 - 狂暴死亡后复活币与广告入口均不能触发
+ok 492 - 狂暴死亡后复活币与广告入口均不能触发
   ---
-  duration_ms: 21.0532
+  duration_ms: 28.7308
   type: 'test'
   ...
 # Subtest: 普通怪不强化，精英和首领各自只强化一次且不改变移速
-ok 491 - 普通怪不强化，精英和首领各自只强化一次且不改变移速
+ok 493 - 普通怪不强化，精英和首领各自只强化一次且不改变移速
   ---
-  duration_ms: 23.4591
+  duration_ms: 17.9539
   type: 'test'
   ...
 # Subtest: 月升狼出生移速为当前玩家的1.25倍，不叠加普通狼移速规则或十倍狂暴
-ok 492 - 月升狼出生移速为当前玩家的1.25倍，不叠加普通狼移速规则或十倍狂暴
+ok 494 - 月升狼出生移速为当前玩家的1.25倍，不叠加普通狼移速规则或十倍狂暴
   ---
-  duration_ms: 21.499
+  duration_ms: 50.8482
   type: 'test'
   ...
 # Subtest: 月升集群只入队一次，分帧生成恰好30只十倍狼，超出常规人数上限也能追加且仅警告一次
-ok 493 - 月升集群只入队一次，分帧生成恰好30只十倍狼，超出常规人数上限也能追加且仅警告一次
+ok 495 - 月升集群只入队一次，分帧生成恰好30只十倍狼，超出常规人数上限也能追加且仅警告一次
   ---
-  duration_ms: 80.5544
+  duration_ms: 123.0527
   type: 'test'
   ...
 # Subtest: 狂暴阶段新生狼拥有强化特效但不重复乘十，普通怪不带强化特效
-ok 494 - 狂暴阶段新生狼拥有强化特效但不重复乘十，普通怪不带强化特效
+ok 496 - 狂暴阶段新生狼拥有强化特效但不重复乘十，普通怪不带强化特效
   ---
-  duration_ms: 25.6872
+  duration_ms: 66.7012
   type: 'test'
   ...
 # Subtest: 全部技能按行内编号加载，JSON 行索引改变不影响普通及进化技能
-ok 495 - 全部技能按行内编号加载，JSON 行索引改变不影响普通及进化技能
+ok 497 - 全部技能按行内编号加载，JSON 行索引改变不影响普通及进化技能
   ---
-  duration_ms: 35.0324
+  duration_ms: 56.0749
   type: 'test'
   ...
 # Subtest: 普通武器精确读取五级行，主动与进化技能保留既有配置
-ok 496 - 普通武器精确读取五级行，主动与进化技能保留既有配置
+ok 498 - 普通武器精确读取五级行，主动与进化技能保留既有配置
   ---
-  duration_ms: 30.2975
+  duration_ms: 17.8142
   type: 'test'
   ...
 # Subtest: 字段缺失、重复等级及一级缺失直接暴露配置错误
-ok 497 - 字段缺失、重复等级及一级缺失直接暴露配置错误
+ok 499 - 字段缺失、重复等级及一级缺失直接暴露配置错误
   ---
-  duration_ms: 28.0599
+  duration_ms: 34.685
   type: 'test'
   ...
 # Subtest: 等级属于元数据，应用配置时不要求组件具有 configLevel
-ok 498 - 等级属于元数据，应用配置时不要求组件具有 configLevel
+ok 500 - 等级属于元数据，应用配置时不要求组件具有 configLevel
   ---
-  duration_ms: 2.2511
+  duration_ms: 5.0946
   type: 'test'
   ...
 # Subtest: 战斗升级同步组件参数与来源配置，同等级不重复应用，缺级保留原状态
-ok 499 - 战斗升级同步组件参数与来源配置，同等级不重复应用，缺级保留原状态
+ok 501 - 战斗升级同步组件参数与来源配置，同等级不重复应用，缺级保留原状态
   ---
-  duration_ms: 74.5195
+  duration_ms: 37.5688
   type: 'test'
   ...
 # Subtest: 十一种普通武器逐级升级和降级均切换整行配置，缺级不延续一级
-ok 500 - 十一种普通武器逐级升级和降级均切换整行配置，缺级不延续一级
+ok 502 - 十一种普通武器逐级升级和降级均切换整行配置，缺级不延续一级
   ---
-  duration_ms: 49.5018
+  duration_ms: 72.7972
   type: 'test'
   ...
 # Subtest: 英雄窗口按技能编号和指定等级显示配置，缺失及重复直接报错
-ok 501 - 英雄窗口按技能编号和指定等级显示配置，缺失及重复直接报错
+ok 503 - 英雄窗口按技能编号和指定等级显示配置，缺失及重复直接报错
   ---
-  duration_ms: 18.1127
+  duration_ms: 21.1124
   type: 'test'
   ...
 # Subtest: 怪物技能按编号和等级缓存，应用组件时排除新增元数据
-ok 502 - 怪物技能按编号和等级缓存，应用组件时排除新增元数据
+ok 504 - 怪物技能按编号和等级缓存，应用组件时排除新增元数据
   ---
-  duration_ms: 72.6812
+  duration_ms: 37.7028
   type: 'test'
   ...
 # Subtest: 英雄一星后以二级技能入局，刷新来源及重新入局保留强化并正确切换实际技能配置
-ok 503 - 英雄一星后以二级技能入局，刷新来源及重新入局保留强化并正确切换实际技能配置
+ok 505 - 英雄一星后以二级技能入局，刷新来源及重新入局保留强化并正确切换实际技能配置
   ---
-  duration_ms: 169.9271
+  duration_ms: 130.3714
   type: 'test'
   ...
 # Subtest: 独立技能读条每帧连续刷新并跟随，动作完成后关闭逐帧更新
-ok 504 - 独立技能读条每帧连续刷新并跟随，动作完成后关闭逐帧更新
+ok 506 - 独立技能读条每帧连续刷新并跟随，动作完成后关闭逐帧更新
   ---
-  duration_ms: 344.1308
+  duration_ms: 298.8505
   type: 'test'
   ...
 # Subtest: 暂停冻结读条，警示跨帧取池完成后显示当前进度
-ok 505 - 暂停冻结读条，警示跨帧取池完成后显示当前进度
+ok 507 - 暂停冻结读条，警示跨帧取池完成后显示当前进度
   ---
-  duration_ms: 199.5196
+  duration_ms: 196.2255
   type: 'test'
   ...
 # Subtest: 死亡、取消与换战斗隔离迟到警示，回收后初始化重置冷却且不遗留行为锁
-ok 506 - 死亡、取消与换战斗隔离迟到警示，回收后初始化重置冷却且不遗留行为锁
+ok 508 - 死亡、取消与换战斗隔离迟到警示，回收后初始化重置冷却且不遗留行为锁
   ---
-  duration_ms: 527.7903
+  duration_ms: 516.5167
   type: 'test'
   ...
 # Subtest: 真实百级配置连续解锁，越级、重复和满级点击不扣费
-ok 507 - 真实百级配置连续解锁，越级、重复和满级点击不扣费
+ok 509 - 真实百级配置连续解锁，越级、重复和满级点击不扣费
   ---
-  duration_ms: 2.9527
+  duration_ms: 5.1703
   type: 'test'
   ...
 # Subtest: 金币不足无修改，恰好够用只扣一次
-ok 508 - 金币不足无修改，恰好够用只扣一次
+ok 510 - 金币不足无修改，恰好够用只扣一次
   ---
-  duration_ms: 11.0587
+  duration_ms: 0.855
   type: 'test'
   ...
 # Subtest: 旧存档迁移、重新打开与无效存档显式报错
-ok 509 - 旧存档迁移、重新打开与无效存档显式报错
+ok 511 - 旧存档迁移、重新打开与无效存档显式报错
   ---
-  duration_ms: 7.964
+  duration_ms: 1.2892
   type: 'test'
   ...
 # Subtest: 配置缺级或未知属性直接报错，保存失败回滚进化状态
-ok 510 - 配置缺级或未知属性直接报错，保存失败回滚进化状态
+ok 512 - 配置缺级或未知属性直接报错，保存失败回滚进化状态
   ---
-  duration_ms: 1.0896
+  duration_ms: 2.0416
   type: 'test'
   ...
 # Subtest: 累计使用每级新增量，暴击单位转换一致，恢复后缓存正确失效
-ok 511 - 累计使用每级新增量，暴击单位转换一致，恢复后缓存正确失效
+ok 513 - 累计使用每级新增量，暴击单位转换一致，恢复后缓存正确失效
   ---
-  duration_ms: 1.0989
+  duration_ms: 0.8977
   type: 'test'
   ...
 # Subtest: 实际用户扣费方法一次保存金币和进度，保存失败时两者均回滚
-ok 512 - 实际用户扣费方法一次保存金币和进度，保存失败时两者均回滚
+ok 514 - 实际用户扣费方法一次保存金币和进度，保存失败时两者均回滚
   ---
-  duration_ms: 209.004
+  duration_ms: 111.8066
   type: 'test'
   ...
 # Subtest: 第二级先填充前一级连线，完成后特效与音效只在本次升级图标触发一次
-ok 513 - 第二级先填充前一级连线，完成后特效与音效只在本次升级图标触发一次
+ok 515 - 第二级先填充前一级连线，完成后特效与音效只在本次升级图标触发一次
   ---
-  duration_ms: 60.5877
+  duration_ms: 56.3822
   type: 'test'
   ...
 # Subtest: 第一级升级直接播放；主体结束后等待粒子停止发射并完全消散才回收
-ok 514 - 第一级升级直接播放；主体结束后等待粒子停止发射并完全消散才回收
+ok 516 - 第一级升级直接播放；主体结束后等待粒子停止发射并完全消散才回收
   ---
-  duration_ms: 74.1249
+  duration_ms: 38.5125
   type: 'test'
   ...
 # Subtest: 等待资源期间换绑或关闭窗口，取消旧请求且不播放音效
-ok 515 - 等待资源期间换绑或关闭窗口，取消旧请求且不播放音效
+ok 517 - 等待资源期间换绑或关闭窗口，取消旧请求且不播放音效
   ---
-  duration_ms: 22.9729
+  duration_ms: 49.7287
   type: 'test'
   ...
 # Subtest: 关闭时回收所有活跃特效，取消连线动画和尾效检查，重复清理不重复回收
-ok 516 - 关闭时回收所有活跃特效，取消连线动画和尾效检查，重复清理不重复回收
+ok 518 - 关闭时回收所有活跃特效，取消连线动画和尾效检查，重复清理不重复回收
   ---
-  duration_ms: 41.7652
+  duration_ms: 17.6657
   type: 'test'
   ...
 # Subtest: 升级音效使用现有音量与音效开关，不绕过音频管理器
-ok 517 - 升级音效使用现有音量与音效开关，不绕过音频管理器
+ok 519 - 升级音效使用现有音量与音效开关，不绕过音频管理器
   ---
-  duration_ms: 16.5628
+  duration_ms: 76.1161
   type: 'test'
   ...
 # Subtest: 拘魂令只在实际通关30后自动发放，击杀和其他关卡不会触发，重复通关不重复发放
-ok 518 - 拘魂令只在实际通关30后自动发放，击杀和其他关卡不会触发，重复通关不重复发放
+ok 520 - 拘魂令只在实际通关30后自动发放，击杀和其他关卡不会触发，重复通关不重复发放
   ---
-  duration_ms: 184.5776
+  duration_ms: 249.634
   type: 'test'
   ...
 # Subtest: 拘魂令旧击杀进度不抵通关，已有30关通关记录补发且已领取不重复
-ok 519 - 拘魂令旧击杀进度不抵通关，已有30关通关记录补发且已领取不重复
+ok 521 - 拘魂令旧击杀进度不抵通关，已有30关通关记录补发且已领取不重复
   ---
-  duration_ms: 86.9037
+  duration_ms: 132.5364
   type: 'test'
   ...
 # Subtest: 新版配置按三类分组，修正重复任务、英雄名称和 Boss 目标，排序沿用配置
-ok 520 - 新版配置按三类分组，修正重复任务、英雄名称和 Boss 目标，排序沿用配置
+ok 522 - 新版配置按三类分组，修正重复任务、英雄名称和 Boss 目标，排序沿用配置
   ---
-  duration_ms: 87.449
+  duration_ms: 95.0691
   type: 'test'
   ...
 # Subtest: 完成任务不增加活跃值，领取只增加一次，奖励仅在达标且未领取时发放
-ok 521 - 完成任务不增加活跃值，领取只增加一次，奖励仅在达标且未领取时发放
+ok 523 - 完成任务不增加活跃值，领取只增加一次，奖励仅在达标且未领取时发放
   ---
-  duration_ms: 99.7375
+  duration_ms: 166.488
   type: 'test'
   ...
 # Subtest: 新增行为累计每日及每周进度，击杀事件一次保存，已达标任务不再反复保存
-ok 522 - 新增行为累计每日及每周进度，击杀事件一次保存，已达标任务不再反复保存
+ok 524 - 新增行为累计每日及每周进度，击杀事件一次保存，已达标任务不再反复保存
   ---
-  duration_ms: 112.578
+  duration_ms: 106.4882
   type: 'test'
   ...
 # Subtest: 统一调度器在本地零点清空未领任务、活跃值及领取记录，周任务与永久成就保留
-ok 523 - 统一调度器在本地零点清空未领任务、活跃值及领取记录，周任务与永久成就保留
+ok 525 - 统一调度器在本地零点清空未领任务、活跃值及领取记录，周任务与永久成就保留
   ---
-  duration_ms: 51.8493
+  duration_ms: 85.7339
   type: 'test'
   ...
 # Subtest: 本地周一零点同时重置，领取前检查周期，周活跃值允许累积到一百二十
-ok 524 - 本地周一零点同时重置，领取前检查周期，周活跃值允许累积到一百二十
+ok 526 - 本地周一零点同时重置，领取前检查周期，周活跃值允许累积到一百二十
   ---
-  duration_ms: 51.3397
+  duration_ms: 92.3998
   type: 'test'
   ...
 # Subtest: 过期任务无法领取，云端当前周期领取记录保留，过期云端周期直接重置
-ok 525 - 过期任务无法领取，云端当前周期领取记录保留，过期云端周期直接重置
+ok 527 - 过期任务无法领取，云端当前周期领取记录保留，过期云端周期直接重置
   ---
-  duration_ms: 69.4535
+  duration_ms: 46.8089
   type: 'test'
   ...
 # Subtest: 任务与 TimeMgr 每日次数使用相同本地零点，四点不再额外重置
-ok 526 - 任务与 TimeMgr 每日次数使用相同本地零点，四点不再额外重置
+ok 528 - 任务与 TimeMgr 每日次数使用相同本地零点，四点不再额外重置
   ---
-  duration_ms: 49.7268
+  duration_ms: 45.7273
   type: 'test'
   ...
 # Subtest: 本地日历跨夏令时和月末仍在零点切换连续周期，周日到周一仅增加一周
-ok 527 - 本地日历跨夏令时和月末仍在零点切换连续周期，周日到周一仅增加一周
+ok 529 - 本地日历跨夏令时和月末仍在零点切换连续周期，周日到周一仅增加一周
   ---
-  duration_ms: 45.3204
+  duration_ms: 66.0571
   type: 'test'
   ...
 # Subtest: 旧存档周期字段迁移，数组深复制，损坏的外部领取记录显式报错
-ok 528 - 旧存档周期字段迁移，数组深复制，损坏的外部领取记录显式报错
+ok 530 - 旧存档周期字段迁移，数组深复制，损坏的外部领取记录显式报错
   ---
-  duration_ms: 49.4681
+  duration_ms: 75.8135
   type: 'test'
   ...
 # Subtest: 重复任务阶段及奖励配置错误必须暴露，不允许静默忽略
-ok 529 - 重复任务阶段及奖励配置错误必须暴露，不允许静默忽略
+ok 531 - 重复任务阶段及奖励配置错误必须暴露，不允许静默忽略
   ---
-  duration_ms: 9.5856
+  duration_ms: 2.2279
   type: 'test'
   ...
 # Subtest: 预制体三页与五档结构完整，标准物品图标保留，移除不匹配的公共描述组件
-ok 530 - 预制体三页与五档结构完整，标准物品图标保留，移除不匹配的公共描述组件
+ok 532 - 预制体三页与五档结构完整，标准物品图标保留，移除不匹配的公共描述组件
   ---
-  duration_ms: 4.2109
+  duration_ms: 4.7349
   type: 'test'
   ...
 # Subtest: 真实窗口初始化三页互斥，五档图标按条目复用，溢出活跃值显示满格
-ok 531 - 真实窗口初始化三页互斥，五档图标按条目复用，溢出活跃值显示满格
+ok 533 - 真实窗口初始化三页互斥，五档图标按条目复用，溢出活跃值显示满格
   ---
-  duration_ms: 252.783
+  duration_ms: 185.3778
   type: 'test'
   ...
 # Subtest: 说明通过画布捕获空白点击关闭，同一手势不重开，窗口销毁注销监听
-ok 532 - 说明通过画布捕获空白点击关闭，同一手势不重开，窗口销毁注销监听
+ok 534 - 说明通过画布捕获空白点击关闭，同一手势不重开，窗口销毁注销监听
   ---
-  duration_ms: 220.9625
+  duration_ms: 126.0068
   type: 'test'
   ...
 # Subtest: 五档达标播放动画，领取立即停止对应动画并仅弹出一次全部实际奖励
-ok 533 - 五档达标播放动画，领取立即停止对应动画并仅弹出一次全部实际奖励
+ok 535 - 五档达标播放动画，领取立即停止对应动画并仅弹出一次全部实际奖励
   ---
-  duration_ms: 253.8703
+  duration_ms: 119.5314
   type: 'test'
   ...
 # Subtest: 多物品奖励弹窗按全部条目克隆，每项保留实际数量、品质及强化等级
-ok 534 - 多物品奖励弹窗按全部条目克隆，每项保留实际数量、品质及强化等级
+ok 536 - 多物品奖励弹窗按全部条目克隆，每项保留实际数量、品质及强化等级
   ---
-  duration_ms: 5.7563
+  duration_ms: 7.764
   type: 'test'
   ...
 # Subtest: 单物品奖励仍复用首个模板，商店关闭回调仅在实际销毁时执行
-ok 535 - 单物品奖励仍复用首个模板，商店关闭回调仅在实际销毁时执行
+ok 537 - 单物品奖励仍复用首个模板，商店关闭回调仅在实际销毁时执行
   ---
-  duration_ms: 8.9075
+  duration_ms: 5.7467
   type: 'test'
   ...
 # Subtest: 宝箱概率使用百分比，0不生成、100必生成，5%的边界正确
-ok 536 - 宝箱概率使用百分比，0不生成、100必生成，5%的边界正确
+ok 538 - 宝箱概率使用百分比，0不生成、100必生成，5%的边界正确
   ---
-  duration_ms: 4.0131
+  duration_ms: 6.4326
   type: 'test'
   ...
 # Subtest: 奖励类型按相对权重抽取，装备再次抽品质和同品质装备
-ok 537 - 奖励类型按相对权重抽取，装备再次抽品质和同品质装备
+ok 539 - 奖励类型按相对权重抽取，装备再次抽品质和同品质装备
   ---
-  duration_ms: 1.7778
+  duration_ms: 1.3896
   type: 'test'
   ...
 # Subtest: 装备数量为2时，每件重新抽品质和装备，金币数量直接保留
-ok 538 - 装备数量为2时，每件重新抽品质和装备，金币数量直接保留
+ok 540 - 装备数量为2时，每件重新抽品质和装备，金币数量直接保留
   ---
-  duration_ms: 0.5039
+  duration_ms: 0.4951
   type: 'test'
   ...
 # Subtest: 起始宝箱仅在金币和词条之间按原权重随机，数量沿用配置
-ok 539 - 起始宝箱仅在金币和词条之间按原权重随机，数量沿用配置
+ok 541 - 起始宝箱仅在金币和词条之间按原权重随机，数量沿用配置
   ---
-  duration_ms: 0.5666
+  duration_ms: 0.3751
   type: 'test'
   ...
 # Subtest: 奖励数量缺失、长度不一致、零或小数均显式报错
-ok 540 - 奖励数量缺失、长度不一致、零或小数均显式报错
+ok 542 - 奖励数量缺失、长度不一致、零或小数均显式报错
   ---
-  duration_ms: 0.3891
+  duration_ms: 0.4228
   type: 'test'
   ...
 # Subtest: 错误奖励配置显式报错，预留编号只能以零权重占位
-ok 541 - 错误奖励配置显式报错，预留编号只能以零权重占位
+ok 543 - 错误奖励配置显式报错，预留编号只能以零权重占位
   ---
-  duration_ms: 0.695
+  duration_ms: 11.8412
   type: 'test'
   ...
 # Subtest: 正式关卡配置均可构建宝箱奖励，引用物品和装备有效
-ok 542 - 正式关卡配置均可构建宝箱奖励，引用物品和装备有效
+ok 544 - 正式关卡配置均可构建宝箱奖励，引用物品和装备有效
   ---
-  duration_ms: 24.0035
+  duration_ms: 20.0289
   type: 'test'
   ...
 # Subtest: 同局地块重载不重复抽概率，已开启地块不再生成宝箱
-ok 543 - 同局地块重载不重复抽概率，已开启地块不再生成宝箱
+ok 545 - 同局地块重载不重复抽概率，已开启地块不再生成宝箱
   ---
-  duration_ms: 1.3187
+  duration_ms: 1.0883
   type: 'test'
   ...
 # Subtest: 起始地块跳过零概率固定生成一个宝箱，重载保留且开启后不再生成
-ok 544 - 起始地块跳过零概率固定生成一个宝箱，重载保留且开启后不再生成
+ok 546 - 起始地块跳过零概率固定生成一个宝箱，重载保留且开启后不再生成
   ---
-  duration_ms: 0.5319
+  duration_ms: 0.4889
   type: 'test'
   ...
 # Subtest: 词条数量为2时，开箱完成后向现有选择队列通知两次
-ok 545 - 词条数量为2时，开箱完成后向现有选择队列通知两次
+ok 547 - 词条数量为2时，开箱完成后向现有选择队列通知两次
   ---
-  duration_ms: 0.3911
+  duration_ms: 0.3324
   type: 'test'
   ...
 # Subtest: 非原点出生地块必出限定奖励宝箱，原点恢复普通概率
-ok 546 - 非原点出生地块必出限定奖励宝箱，原点恢复普通概率
+ok 548 - 非原点出生地块必出限定奖励宝箱，原点恢复普通概率
   ---
-  duration_ms: 0.8947
+  duration_ms: 0.3107
   type: 'test'
   ...
 # Subtest: 未抽中宝箱的地块重载后不会再次抽取，近身拾取边界为50
-ok 547 - 未抽中宝箱的地块重载后不会再次抽取，近身拾取边界为50
+ok 549 - 未抽中宝箱的地块重载后不会再次抽取，近身拾取边界为50
   ---
-  duration_ms: 0.8319
+  duration_ms: 0.4733
   type: 'test'
   ...
 # Subtest: GM当前每个地块追加一个宝箱，后续新地块跳过概率，重复追加全部可卸载
-ok 548 - GM当前每个地块追加一个宝箱，后续新地块跳过概率，重复追加全部可卸载
+ok 550 - GM当前每个地块追加一个宝箱，后续新地块跳过概率，重复追加全部可卸载
   ---
-  duration_ms: 0.6969
+  duration_ms: 0.5629
   type: 'test'
   ...
 # Subtest: GM宝箱按钮触发刷新后关闭窗口，预制体只在layout_6中注册唯一按钮名
-ok 549 - GM宝箱按钮触发刷新后关闭窗口，预制体只在layout_6中注册唯一按钮名
+ok 551 - GM宝箱按钮触发刷新后关闭窗口，预制体只在layout_6中注册唯一按钮名
   ---
-  duration_ms: 20.635
+  duration_ms: 25.8814
   type: 'test'
   ...
 # Subtest: 装备只在拾取飞行完成后入库，结束后完成掉落回收
-ok 550 - 装备只在拾取飞行完成后入库，结束后完成掉落回收
+ok 552 - 装备只在拾取飞行完成后入库，结束后完成掉落回收
   ---
-  duration_ms: 3.5597
+  duration_ms: 1.5906
   type: 'test'
   ...
 # Subtest: 开箱切换图片并使用0.3秒缓动，复用时恢复关闭状态
-ok 551 - 开箱切换图片并使用0.3秒缓动，复用时恢复关闭状态
+ok 553 - 开箱切换图片并使用0.3秒缓动，复用时恢复关闭状态
   ---
-  duration_ms: 6.3814
+  duration_ms: 44.0003
   type: 'test'
   ...
 # Subtest: 地形完成后通知一次，卸载宽限期结束后才回收宝箱
-ok 552 - 地形完成后通知一次，卸载宽限期结束后才回收宝箱
+ok 554 - 地形完成后通知一次，卸载宽限期结束后才回收宝箱
   ---
-  duration_ms: 13.695
+  duration_ms: 48.2203
   type: 'test'
   ...
 # Subtest: 宝箱奖励生成使用普通散落参数与光柱，异步退出后回收掉落
-ok 553 - 宝箱奖励生成使用普通散落参数与光柱，异步退出后回收掉落
+ok 555 - 宝箱奖励生成使用普通散落参数与光柱，异步退出后回收掉落
   ---
-  duration_ms: 13.4949
+  duration_ms: 49.5233
   type: 'test'
   ...
 # Subtest: 金币30作为一个带数量的地面掉落生成，拾取结束时结算30次
-ok 554 - 金币30作为一个带数量的地面掉落生成，拾取结束时结算30次
+ok 556 - 金币30作为一个带数量的地面掉落生成，拾取结束时结算30次
   ---
-  duration_ms: 28.5599
+  duration_ms: 17.3263
   type: 'test'
   ...
 # Subtest: 精度随距离与弧线宽度连续变化，缩放0.3时偏差接近零
-ok 555 - 精度随距离与弧线宽度连续变化，缩放0.3时偏差接近零
+ok 557 - 精度随距离与弧线宽度连续变化，缩放0.3时偏差接近零
   ---
-  duration_ms: 3.3008
+  duration_ms: 4.2053
   type: 'test'
   ...
 # Subtest: 查询覆盖已卸载地块，排除已开启、空地块与范围外目标，按距离截断
-ok 556 - 查询覆盖已卸载地块，排除已开启、空地块与范围外目标，按距离截断
+ok 558 - 查询覆盖已卸载地块，排除已开启、空地块与范围外目标，按距离截断
   ---
-  duration_ms: 129.4755
+  duration_ms: 165.995
   type: 'test'
   ...
 # Subtest: 开局3秒后无目标保持就绪，原地不重复遍历，接近目标当次移动立即提示
-ok 557 - 开局3秒后无目标保持就绪，原地不重复遍历，接近目标当次移动立即提示
+ok 559 - 开局3秒后无目标保持就绪，原地不重复遍历，接近目标当次移动立即提示
   ---
-  duration_ms: 143.5494
+  duration_ms: 85.1058
   type: 'test'
   ...
 # Subtest: 就绪时新宝箱记录触发查询，暂停不触发，退出或移除来源取消加载中的请求
-ok 558 - 就绪时新宝箱记录触发查询，暂停不触发，退出或移除来源取消加载中的请求
+ok 560 - 就绪时新宝箱记录触发查询，暂停不触发，退出或移除来源取消加载中的请求
   ---
-  duration_ms: 81.9002
+  duration_ms: 56.4405
   type: 'test'
   ...
 # Subtest: 无目标时按最近距离剪枝，持续移动也不逐帧遍历全部记录
-ok 559 - 无目标时按最近距离剪枝，持续移动也不逐帧遍历全部记录
+ok 561 - 无目标时按最近距离剪枝，持续移动也不逐帧遍历全部记录
   ---
-  duration_ms: 112.5224
+  duration_ms: 60.9993
   type: 'test'
   ...
 # Subtest: 多来源共用一次提示，范围外精度不借用，读档保留本局配置与剩余冷却
-ok 560 - 多来源共用一次提示，范围外精度不借用，读档保留本局配置与剩余冷却
+ok 562 - 多来源共用一次提示，范围外精度不借用，读档保留本局配置与剩余冷却
   ---
-  duration_ms: 102.1773
+  duration_ms: 102.4293
   type: 'test'
   ...
 # Subtest: 宝图重复使用正常扣库存但不叠加批次，保存失败回滚，旧局不消费新批次
-ok 561 - 宝图重复使用正常扣库存但不叠加批次，保存失败回滚，旧局不消费新批次
+ok 563 - 宝图重复使用正常扣库存但不叠加批次，保存失败回滚，旧局不消费新批次
   ---
-  duration_ms: 90.2988
+  duration_ms: 35.0413
   type: 'test'
   ...
 # Subtest: 横竖屏四边与角落按射线贴边，旋转后的弧线与图标均留在安全区
-ok 562 - 横竖屏四边与角落按射线贴边，旋转后的弧线与图标均留在安全区
+ok 564 - 横竖屏四边与角落按射线贴边，旋转后的弧线与图标均留在安全区
   ---
-  duration_ms: 25.3681
+  duration_ms: 15.9092
   type: 'test'
   ...
 # Subtest: 背景宽度在开始前固定，只有root并行动画，透明度时间轴合计1.5秒
-ok 563 - 背景宽度在开始前固定，只有root并行动画，透明度时间轴合计1.5秒
+ok 565 - 背景宽度在开始前固定，只有root并行动画，透明度时间轴合计1.5秒
   ---
-  duration_ms: 14.1672
+  duration_ms: 16.9426
   type: 'test'
   ...
 # Subtest: 两个攻击中完全重叠的怪物逐步分离，位移受限且不登记主动移动
-ok 564 - 两个攻击中完全重叠的怪物逐步分离，位移受限且不登记主动移动
+ok 566 - 两个攻击中完全重叠的怪物逐步分离，位移受限且不登记主动移动
   ---
-  duration_ms: 268.2223
+  duration_ms: 148.8668
   type: 'test'
   ...
 # Subtest: 静止分离不穿墙，也不干扰击退、追击或离开玩家目标后的单位
-ok 565 - 静止分离不穿墙，也不干扰击退、追击或离开玩家目标后的单位
+ok 567 - 静止分离不穿墙，也不干扰击退、追击或离开玩家目标后的单位
   ---
-  duration_ms: 622.357
+  duration_ms: 382.0852
   type: 'test'
   ...
 # Subtest: 已分离的攻击者保持原位，无需重复进行局部邻居查询
-ok 566 - 已分离的攻击者保持原位，无需重复进行局部邻居查询
+ok 568 - 已分离的攻击者保持原位，无需重复进行局部邻居查询
   ---
-  duration_ms: 57.2817
+  duration_ms: 90.7233
   type: 'test'
   ...
 # Subtest: 十二名完全重叠的攻击者能持续散开，收敛后不会继续漂移
-ok 567 - 十二名完全重叠的攻击者能持续散开，收敛后不会继续漂移
+ok 569 - 十二名完全重叠的攻击者能持续散开，收敛后不会继续漂移
   ---
-  duration_ms: 75.0102
+  duration_ms: 116.522
   type: 'test'
   ...
 # Subtest: 攻击忙碌期间仍执行静止分离，死亡、硬控和暂停期间跳过
-ok 568 - 攻击忙碌期间仍执行静止分离，死亡、硬控和暂停期间跳过
+ok 570 - 攻击忙碌期间仍执行静止分离，死亡、硬控和暂停期间跳过
   ---
-  duration_ms: 97.9357
+  duration_ms: 61.7203
   type: 'test'
   ...
 # Subtest: 四类套装常驻属性进入真实英雄与技能快照，重入及卸装不残留
-ok 569 - 四类套装常驻属性进入真实英雄与技能快照，重入及卸装不残留
+ok 571 - 四类套装常驻属性进入真实英雄与技能快照，重入及卸装不残留
   ---
-  duration_ms: 1601.0925
+  duration_ms: 1609.3216
   type: 'test'
   ...
 # Subtest: 套装护盾独立累计与吸收，技能护盾到期不清空套装护盾
-ok 570 - 套装护盾独立累计与吸收，技能护盾到期不清空套装护盾
+ok 572 - 套装护盾独立累计与吸收，技能护盾到期不清空套装护盾
   ---
-  duration_ms: 203.5391
+  duration_ms: 198.6981
   type: 'test'
   ...
 # Subtest: 完整英雄入局使用真实商店配置，装备与养成只应用一次，重新初始化不累计
-ok 571 - 完整英雄入局使用真实商店配置，装备与养成只应用一次，重新初始化不累计
+ok 573 - 完整英雄入局使用真实商店配置，装备与养成只应用一次，重新初始化不累计
   ---
-  duration_ms: 169.2985
+  duration_ms: 190.2379
   type: 'test'
   ...
 # Subtest: 换装、卸装及局外养成重新加载后，重新入局只读取当前来源
-ok 572 - 换装、卸装及局外养成重新加载后，重新入局只读取当前来源
+ok 574 - 换装、卸装及局外养成重新加载后，重新入局只读取当前来源
   ---
-  duration_ms: 167.5714
+  duration_ms: 175.4208
   type: 'test'
   ...
 # Subtest: 实际复活入口恢复满血并保留本局词条，Buff到期后不会累计或复活旧贡献
-ok 573 - 实际复活入口恢复满血并保留本局词条，Buff到期后不会累计或复活旧贡献
+ok 575 - 实际复活入口恢复满血并保留本局词条，Buff到期后不会累计或复活旧贡献
   ---
-  duration_ms: 181.1157
+  duration_ms: 176.6178
   type: 'test'
   ...
 # Subtest: 两层属性经实际效果入口聚合，最终向下取整为304
-ok 574 - 两层属性经实际效果入口聚合，最终向下取整为304
+ok 576 - 两层属性经实际效果入口聚合，最终向下取整为304
   ---
-  duration_ms: 183.965
+  duration_ms: 167.3367
   type: 'test'
   ...
 # Subtest: 普通词条升级只发布最终来源，撤销旧等级时最大生命不中断，GM降级及移除保持比例
-ok 575 - 普通词条升级只发布最终来源，撤销旧等级时最大生命不中断，GM降级及移除保持比例
+ok 577 - 普通词条升级只发布最终来源，撤销旧等级时最大生命不中断，GM降级及移除保持比例
   ---
-  duration_ms: 164.748
+  duration_ms: 173.5394
   type: 'test'
   ...
 # Subtest: 独立Buff实例分别到期、来源撤销可恢复属性，未到期推进不重算
-ok 576 - 独立Buff实例分别到期、来源撤销可恢复属性，未到期推进不重算
+ok 578 - 独立Buff实例分别到期、来源撤销可恢复属性，未到期推进不重算
   ---
-  duration_ms: 177.6193
+  duration_ms: 215.6996
   type: 'test'
   ...
 # Subtest: 生命Buff到期按比例回落，永久养成和临时百分比属于独立层
-ok 577 - 生命Buff到期按比例回落，永久养成和临时百分比属于独立层
+ok 579 - 生命Buff到期按比例回落，永久养成和临时百分比属于独立层
   ---
-  duration_ms: 174.3671
+  duration_ms: 173.3402
   type: 'test'
   ...
 # Subtest: 同一技能效果列表先加生命Buff再治疗，按既有顺序结算且治疗量不随生命比例放大
-ok 578 - 同一技能效果列表先加生命Buff再治疗，按既有顺序结算且治疗量不随生命比例放大
+ok 580 - 同一技能效果列表先加生命Buff再治疗，按既有顺序结算且治疗量不随生命比例放大
   ---
-  duration_ms: 196.1395
+  duration_ms: 183.0165
   type: 'test'
   ...
 # Subtest: 自然回血按战斗整秒结算，局外局内回血百分比乘算并钳制至满血
-ok 579 - 自然回血按战斗整秒结算，局外局内回血百分比乘算并钳制至满血
+ok 581 - 自然回血按战斗整秒结算，局外局内回血百分比乘算并钳制至满血
   ---
-  duration_ms: 176.2604
+  duration_ms: 158.2505
   type: 'test'
   ...
 # Subtest: 经验与金币以拾取量为基础，双层分别修正，最后只取整一次
-ok 580 - 经验与金币以拾取量为基础，双层分别修正，最后只取整一次
+ok 582 - 经验与金币以拾取量为基础，双层分别修正，最后只取整一次
   ---
-  duration_ms: 172.1997
+  duration_ms: 169.122
   type: 'test'
   ...
 # Subtest: 主要getter统一读取结果，负减益受最终边界保护，不启用暴击或移速软阈值
-ok 581 - 主要getter统一读取结果，负减益受最终边界保护，不启用暴击或移速软阈值
+ok 583 - 主要getter统一读取结果，负减益受最终边界保护，不启用暴击或移速软阈值
   ---
-  duration_ms: 181.0883
+  duration_ms: 177.1259
   type: 'test'
   ...
 # Subtest: 临时效果持续百分比跨层加算；无变更重复getter只读缓存
-ok 582 - 临时效果持续百分比跨层加算；无变更重复getter只读缓存
+ok 584 - 临时效果持续百分比跨层加算；无变更重复getter只读缓存
   ---
-  duration_ms: 183.3109
+  duration_ms: 169.8257
   type: 'test'
   ...
 # Subtest: 未初始化英雄属性显式报错；怪物原公式及非属性目标效果入口保留
-ok 583 - 未初始化英雄属性显式报错；怪物原公式及非属性目标效果入口保留
+ok 585 - 未初始化英雄属性显式报错；怪物原公式及非属性目标效果入口保留
   ---
-  duration_ms: 164.4664
+  duration_ms: 146.0902
   type: 'test'
   ...
 # Subtest: 进阶属性进入局外层，与装备及商店加算，重新入局不重复累计
-ok 584 - 进阶属性进入局外层，与装备及商店加算，重新入局不重复累计
+ok 586 - 进阶属性进入局外层，与装备及商店加算，重新入局不重复累计
   ---
-  duration_ms: 176.6485
+  duration_ms: 176.4177
   type: 'test'
   ...
 # Subtest: 账号天赋进入局外层，重复入局不累计，回血与暴击使用一致单位
-ok 585 - 账号天赋进入局外层，重复入局不累计，回血与暴击使用一致单位
+ok 587 - 账号天赋进入局外层，重复入局不累计，回血与暴击使用一致单位
   ---
-  duration_ms: 162.3284
+  duration_ms: 160.935
   type: 'test'
   ...
 # Subtest: 怪物与首领天赋减伤分别生效，环境伤害正常结算且不会被减为负数
-ok 586 - 怪物与首领天赋减伤分别生效，环境伤害正常结算且不会被减为负数
+ok 588 - 怪物与首领天赋减伤分别生效，环境伤害正常结算且不会被减为负数
   ---
-  duration_ms: 166.6425
+  duration_ms: 162.825
   type: 'test'
   ...
 # Subtest: 全部普通武器具有五行完整配置，数值数组只保存当前等级
-ok 587 - 全部普通武器具有五行完整配置，数值数组只保存当前等级
+ok 589 - 全部普通武器具有五行完整配置，数值数组只保存当前等级
   ---
-  duration_ms: 4.2268
+  duration_ms: 3.4591
   type: 'test'
   ...
 # Subtest: 所有普通与进化技能的完整组件接受当前配置，字段类型与实际运行时一致
-ok 588 - 所有普通与进化技能的完整组件接受当前配置，字段类型与实际运行时一致
+ok 590 - 所有普通与进化技能的完整组件接受当前配置，字段类型与实际运行时一致
   ---
-  duration_ms: 265.1724
+  duration_ms: 248.4363
   type: 'test'
   ...
 # Subtest: 红轿五级实际生成两辆，三级后使用加长的真实碰撞距离
-ok 589 - 红轿五级实际生成两辆，三级后使用加长的真实碰撞距离
+ok 591 - 红轿五级实际生成两辆，三级后使用加长的真实碰撞距离
   ---
-  duration_ms: 242.3179
+  duration_ms: 168.8336
   type: 'test'
   ...
 # Subtest: 符箓仅五级主弹和扩散弹穿透，各级均不携带爆炸范围
-ok 590 - 符箓仅五级主弹和扩散弹穿透，各级均不携带爆炸范围
+ok 592 - 符箓仅五级主弹和扩散弹穿透，各级均不携带爆炸范围
   ---
-  duration_ms: 186.6804
+  duration_ms: 184.364
   type: 'test'
   ...
 # Subtest: 辟邪剑一级正常伤害但无击退，二至五级及进化一级保留击退
-ok 591 - 辟邪剑一级正常伤害但无击退，二至五级及进化一级保留击退
+ok 593 - 辟邪剑一级正常伤害但无击退，二至五级及进化一级保留击退
   ---
-  duration_ms: 10.3095
+  duration_ms: 10.1989
   type: 'test'
   ...
 # Subtest: 符箓普通与穿透对象池分别绑定对应组件，重复注册不增加对象池
-ok 592 - 符箓普通与穿透对象池分别绑定对应组件，重复注册不增加对象池
+ok 594 - 符箓普通与穿透对象池分别绑定对应组件，重复注册不增加对象池
   ---
-  duration_ms: 4.5928
+  duration_ms: 16.4387
   type: 'test'
   ...
 # Subtest: 点燃通过实际效果系统按秒结算、同来源刷新、暂停不推进
-ok 593 - 点燃通过实际效果系统按秒结算、同来源刷新、暂停不推进
+ok 595 - 点燃通过实际效果系统按秒结算、同来源刷新、暂停不推进
   ---
-  duration_ms: 149.6015
+  duration_ms: 150.4192
   type: 'test'
   ...
 # Subtest: 火圈五级的真实施放效果包含减速，并进入控制效果系统
-ok 594 - 火圈五级的真实施放效果包含减速，并进入控制效果系统
+ok 596 - 火圈五级的真实施放效果包含减速，并进入控制效果系统
   ---
-  duration_ms: 168.1674
+  duration_ms: 167.8547
   type: 'test'
   ...
 # Subtest: 离火弹五级在实际弹丸上绑定点燃，低等级弹丸没有点燃回调
-ok 595 - 离火弹五级在实际弹丸上绑定点燃，低等级弹丸没有点燃回调
+ok 597 - 离火弹五级在实际弹丸上绑定点燃，低等级弹丸没有点燃回调
   ---
-  duration_ms: 171.1379
+  duration_ms: 163.5496
   type: 'test'
   ...
 # Subtest: 普通替身符实际储存两层，逐次挡伤且三级起触发消耗爆发
-ok 596 - 普通替身符实际储存两层，逐次挡伤且三级起触发消耗爆发
+ok 598 - 普通替身符实际储存两层，逐次挡伤且三级起触发消耗爆发
   ---
-  duration_ms: 198.048
+  duration_ms: 198.4981
   type: 'test'
   ...
 # Subtest: 血参提供固定回血、更漏直接减间隔、桃木剑增伤覆盖特殊转伤
-ok 597 - 血参提供固定回血、更漏直接减间隔、桃木剑增伤覆盖特殊转伤
+ok 599 - 血参提供固定回血、更漏直接减间隔、桃木剑增伤覆盖特殊转伤
   ---
-  duration_ms: 162.773
+  duration_ms: 234.5889
   type: 'test'
   ...
 # [EquipmentData] 已清理配置中不存在的存档装备 [ 649, 650 ]
 # 武器启动测试 ===== initOnce =====
 # Subtest: 默认武器每个角色只发一次，重登及主动卸装不会自动补装
-ok 598 - 默认武器每个角色只发一次，重登及主动卸装不会自动补装
+ok 600 - 默认武器每个角色只发一次，重登及主动卸装不会自动补装
   ---
-  duration_ms: 4.6257
+  duration_ms: 4.8431
   type: 'test'
   ...
 # Subtest: 老账号清理旧武器后获得一次默认武器，已有新武器时保留穿戴
-ok 599 - 老账号清理旧武器后获得一次默认武器，已有新武器时保留穿戴
+ok 601 - 老账号清理旧武器后获得一次默认武器，已有新武器时保留穿戴
   ---
-  duration_ms: 3.7875
+  duration_ms: 7.2165
   type: 'test'
   ...
 # Subtest: 启动初始化及后续解锁都发放默认武器，锁定角色不提前领取
-ok 600 - 启动初始化及后续解锁都发放默认武器，锁定角色不提前领取
+ok 602 - 启动初始化及后续解锁都发放默认武器，锁定角色不提前领取
   ---
-  duration_ms: 321.974
+  duration_ms: 280.4618
   type: 'test'
   ...
 # Subtest: 启动云存档覆盖本地装备后，再按最终存档发放默认武器
-ok 601 - 启动云存档覆盖本地装备后，再按最终存档发放默认武器
+ok 603 - 启动云存档覆盖本地装备后，再按最终存档发放默认武器
   ---
-  duration_ms: 11.3032
+  duration_ms: 15.4075
   type: 'test'
   ...
 # Subtest: 十把武器准确绑定开局词条，灰色无增伤，绿色只作用于关联武器
-ok 602 - 十把武器准确绑定开局词条，灰色无增伤，绿色只作用于关联武器
+ok 604 - 十把武器准确绑定开局词条，灰色无增伤，绿色只作用于关联武器
   ---
-  duration_ms: 43.0683
+  duration_ms: 51.438
   type: 'test'
   ...
 # Subtest: 绿色武器升级进化后仍属于初始武器，相关增伤继续生效
-ok 603 - 绿色武器升级进化后仍属于初始武器，相关增伤继续生效
+ok 605 - 绿色武器升级进化后仍属于初始武器，相关增伤继续生效
   ---
-  duration_ms: 31.5786
+  duration_ms: 50.8806
   type: 'test'
   ...
 # Subtest: 配置缺失和未知武器效果直接报错，不把错误当成未装备
-ok 604 - 配置缺失和未知武器效果直接报错，不把错误当成未装备
+ok 606 - 配置缺失和未知武器效果直接报错，不把错误当成未装备
   ---
-  duration_ms: 1.0379
+  duration_ms: 0.9439
   type: 'test'
   ...
 # Subtest: 未装备进入普通模式先确认，取消不扣体力，确认后仅进入一次
-ok 605 - 未装备进入普通模式先确认，取消不扣体力，确认后仅进入一次
+ok 607 - 未装备进入普通模式先确认，取消不扣体力，确认后仅进入一次
   ---
-  duration_ms: 15.611
+  duration_ms: 21.9872
   type: 'test'
   ...
 # Subtest: 无尽新局同样确认未装备，取消保留状态，确认不重复进场
-ok 606 - 无尽新局同样确认未装备，取消保留状态，确认不重复进场
+ok 608 - 无尽新局同样确认未装备，取消保留状态，确认不重复进场
   ---
-  duration_ms: 18.7907
+  duration_ms: 11.1632
   type: 'test'
   ...
 # Subtest: 续局保留原武器绑定并完全恢复保存列表，不额外加入一级武器
-ok 607 - 续局保留原武器绑定并完全恢复保存列表，不额外加入一级武器
+ok 609 - 续局保留原武器绑定并完全恢复保存列表，不额外加入一级武器
   ---
-  duration_ms: 56.2382
+  duration_ms: 56.1378
   type: 'test'
   ...
-1..607
-# tests 607
+1..609
+# tests 609
 # suites 0
-# pass 552
+# pass 554
 # fail 55
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 33301.5077
+# duration_ms 34945.3415
