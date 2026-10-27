@@ -224,6 +224,8 @@ export class MapInitSystems extends BaseWindow {
         registerTaskList.push(app.objectPoolManager.registerConfigByPath('enemyHpBar','prefab/common/enemyHpBar',10,100,'battleCommon','EnemyHpBar'));
         // 狂暴特效按需取用，沿用对象池分帧创建，容量覆盖场上敌人。
         registerTaskList.push(app.objectPoolManager.registerConfigByPath('rampage','common/prefab/rampage',10,1000,'enemy','EnemyRampageEffect'));
+        // 玩家和敌方召唤共用单次动画，在 summonStart 事件帧生成单位。
+        registerTaskList.push(app.objectPoolManager.registerConfigByPath('summonEffect','common/prefab/rampage_2',2,100,'enemy','SummonEffect'));
         // Boss 挂点常驻标识，复用血条跟随与回收脚本
         registerTaskList.push(app.objectPoolManager.registerConfigByPath('marking','prefab/common/marking',2,100,'battleCommon','EnemyHpBar'));
         //动态预加载 Boss 顶部血条

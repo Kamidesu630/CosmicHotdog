@@ -244,7 +244,7 @@ test('巫婆满员后仍直接召唤，召唤狼计入总人数并阻止后续�
     /** 正式召唤入口，替换对象池边界。 */
     const Spawn=extractClass('assets/script/game/battle/systems/spawn/enemySpawnSystems.ts',[
         'spawnSummonedUnits','getFieldEnemyCount','hasReachedEnemyMaxCount',
-    ],{app,BattleUnitType:{ENEMY:'enemy'}});
+    ],{app,BattleUnitType:{ENEMY:'enemy'}, SummonEffect: { play: async (position, onSummon) => onSummon() }});
     /** 生成器测试实例。 */
     const spawn=new Spawn();
     Object.assign(spawn,{_enemyMaxCount:8,

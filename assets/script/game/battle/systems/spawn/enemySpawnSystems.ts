@@ -11,6 +11,7 @@ import type { BattleFrameScheduler } from '../battleFrameScheduler';
 import { BattleMode } from '../../../../model/combatData';
 import { BASE_ENEMY_SPAWN_SCALING, EnemySpawnScaling } from './enemyStageBalance';
 import { ELITE_INDICATOR_ICON_PATH } from '../../ui/battleCommon/enemyWaveIndicator';
+import { SummonEffect } from '../../ui/summonEffect';
 const { ccclass } = _decorator;
 
 /** GM 默认 Boss 配置编号 */
@@ -1253,18 +1254,21 @@ export class EnemySpawnSystems extends BaseWindow {
                 const angle = Math.PI + index * Math.PI * 2 / total;
                 position.x += Math.cos(angle) * spawnRadius;
                 position.y += Math.sin(angle) * spawnRadius;
-                /** 已有生成入口同时复用阵营、关卡和半场成长。 */
-                const node = await this.spawnEnemyByInitData(unitId, position, owner.originalBaseMultiplier, {
-                    summonerUnitId: ownerRuntime.unitId, excludeFromVictoryCondition: true, dropPoolId: 0,
+                await SummonEffect.play(position, async () => {
+                    // 动画期间施法者可能死亡或被对象池复用，旧召唤不再生效。
+                    if (registry !== app.combatData.unitRegistrySystem || registry.getUnit(ownerRuntime.unitId) !== ownerRuntime || owner.unitStats.isDead) return;
+                    /** 在动画事件帧复用原生成入口，保持阵营、关卡和半场成长。 */
+                    const node = await this.spawnEnemyByInitData(unitId, position, owner.originalBaseMultiplier, {
+                        summonerUnitId: ownerRuntime.unitId, excludeFromVictoryCondition: true, dropPoolId: 0,
+                    });
+                    if (registry !== app.combatData.unitRegistrySystem) {
+                        node.destroy();
+                        return;
+                    }
+                    if (registry.getUnit(ownerRuntime.unitId) !== ownerRuntime || owner.unitStats.isDead) {
+                        (registry.getUnitByNode(node).controller as UnitController).recycle();
+                    }
                 });
-                if (registry !== app.combatData.unitRegistrySystem) {
-                    node.destroy();
-                    return;
-                }
-                if (registry.getUnit(ownerRuntime.unitId) !== ownerRuntime) {
-                    (registry.getUnitByNode(node).controller as UnitController).recycle();
-                    return;
-                }
             }
         }
     }

@@ -176,6 +176,15 @@ export class EnemyWaveIndicator extends BaseWindow {
         app.objectPoolManager.recycle(ENEMY_WAVE_INDICATOR_POOL_KEY, this.node);
     }
 
+    /** 父界面销毁时子节点先销毁，及时移除目标记录，避免父界面再次回收已销毁组件 */
+    protected onDestroy() {
+        if (this._onRecycled !== null) {
+            this._onRecycled();
+            this._onRecycled = null;
+        }
+        super.onDestroy();
+    }
+
     /** 缓存容器与指示器尺寸对应的可用边界 */
     private cacheIndicatorBoundary() {
         /** 容器尺寸 */

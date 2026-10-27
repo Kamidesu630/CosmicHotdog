@@ -34,6 +34,8 @@ function createBattle(setIds, count = 5) {
     const hits = [];
     const ranges = [];
     const spawns = [];
+    /** 等待动画事件帧的召唤特效 */
+    const summonEffects = [];
     /** 当前递增生命周期编号 */
     let nextId = 1;
     /** 使用正式伤害入口的基础数值替身，死亡仍走 UnitStats 正式实现 */
@@ -90,6 +92,9 @@ function createBattle(setIds, count = 5) {
             if (name.endsWith('/appEventType')) return { AppEventType: {} };
             if (name.endsWith('/unitRegistrySystem')) return { BattleUnitType: { ENEMY: 'enemy' } };
             if (name.endsWith('/dropItem')) return { getDropItemPoolKey: () => 'gold' };
+            if (name.endsWith('/summonEffect')) return { SummonEffect: {
+                async play(position, onSummon) { summonEffects.push({ position, onSummon }); },
+            } };
             if (name.endsWith('/battleAttributeStats')) return { BattleAttributeStats };
             if (name.endsWith('/baseEnemySkill')) return { BaseEnemySkill: class {} };
             if (name.endsWith('/enemyHpBar')) return {};
@@ -127,7 +132,7 @@ function createBattle(setIds, count = 5) {
     }
     /** 推进真实战斗时间并执行正式计时逻辑 */
     function advance(seconds) { app.combatData.battleTimeSystem.elapsedSeconds += seconds; controller.tick(seconds); }
-    return { app, hero, controller, addTarget, advance, hits, ranges, spawns, units, Vec3 };
+    return { app, hero, controller, addTarget, advance, hits, ranges, spawns, units, Vec3, summonEffects };
 }
 
 test('同品质套装按2、4、5件累计，混品质不凑件，配置缺失直接报错', () => {
@@ -250,6 +255,11 @@ test('普通与专属阴司均按五件追加召唤数量，20秒自动死亡', 
         state.advance(1);
         await Promise.resolve();
         await Promise.resolve();
+        assert.equal(state.spawns.length, 0);
+        assert.equal(state.summonEffects.length, count === 5 ? 2 : 1);
+        // 只有动画事件帧才实际生成，存活时间从生成后开始计算。
+        state.advance(0.3);
+        for (const effect of state.summonEffects) await effect.onSummon();
         assert.equal(state.spawns.length, count === 5 ? 2 : 1);
         assert.ok(state.spawns.every(spawn => spawn.key === 'enemy_melee_901' && spawn.data.runtimeCampId === 1
             && spawn.data.brainTypeOverride === 'summon' && spawn.data.useHeroFallback === false && spawn.data.dropPoolId === 0));
@@ -259,6 +269,21 @@ test('普通与专属阴司均按五件追加召唤数量，20秒自动死亡', 
         assert.ok(first.stats.currentHp > 0);
         state.advance(1);
         assert.equal(first.stats.currentHp, 0);
+    }
+});
+
+test('召唤特效等待期间玩家死亡或换局，动画回调不再生成单位', async () => {
+    /** 两种已失效的召唤生命周期 */
+    for (const cancelledByDeath of [true, false]) {
+        /** 当前待触发召唤的战斗 */
+        const state = createBattle([14], 2);
+        state.advance(30);
+        await Promise.resolve();
+        assert.equal(state.summonEffects.length, 1);
+        if (cancelledByDeath) state.hero.isDead = true;
+        else state.app.combatData.unitRegistrySystem = {};
+        await state.summonEffects[0].onSummon();
+        assert.equal(state.spawns.length, 0);
     }
 });
 
@@ -342,6 +367,7 @@ test('回收单位立即释放印记，召唤物编号消失后不会误伤其�
     const state = createBattle([14], 2);
     state.advance(30);
     await Promise.resolve();
+    await state.summonEffects[0].onSummon();
     const first = Array.from(state.units.values())[0];
     state.units.delete(first.unitId);
     const replacement = state.addTarget();

@@ -151,6 +151,8 @@ export class PierceProjectile extends BaseManualSkillConfig {
         bulletScript.poolKey = projectilePoolKey;
         bulletScript.hitEffectKey = hitEffectKey;
         bulletScript.playHitEffectOnTarget = this.shouldPlayHitEffectOnTarget();
+        bulletScript.bounceAtVisibleBounds = this.shouldBounceAtVisibleBounds();
+        bulletScript.flipVisualOnBounce = this.shouldFlipProjectileVisualVertically();
         const animationEventEffectConfig = this.buildProjectileAnimationEventEffectConfig(skillSource);
         if (animationEventEffectConfig !== null) {
             bulletScript.animationEventEffectPoolKey = animationEventEffectConfig.poolKey;
@@ -175,6 +177,11 @@ export class PierceProjectile extends BaseManualSkillConfig {
 
     /** 是否按发射方向翻转弹丸视觉 */
     protected shouldFlipProjectileVisualVertically() {
+        return false;
+    }
+
+    /** 是否在可视区域边缘反射，并保持配置的总飞行距离 */
+    protected shouldBounceAtVisibleBounds() {
         return false;
     }
 

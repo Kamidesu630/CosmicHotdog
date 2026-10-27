@@ -89,12 +89,18 @@ test('混合目标按配置生成且满员仍召唤，异步等待期间施法�
     let alive = true;
     const registry = { getUnitByNode: () => runtime, getUnit: () => alive ? runtime : undefined };
     const app = { combatData: { unitRegistrySystem: registry } };
-    const Spawn = extractClass('assets/script/game/battle/systems/spawn/enemySpawnSystems.ts', ['spawnSummonedUnits'], { app });
+    /** 模拟动画事件帧，生成时机仍由正式召唤回调决定。 */
+    const summonEffects = [];
+    const SummonEffect = { async play(position, onSummon) { summonEffects.push({ position, onSummon }); } };
+    const Spawn = extractClass('assets/script/game/battle/systems/spawn/enemySpawnSystems.ts', ['spawnSummonedUnits'], { app, SummonEffect });
     const generated = [];
     const loaded = [];
     const spawn = Object.assign(new Spawn(), { _enemyMaxCount: 0, ensureEnemyPoolLoaded: async id => loaded.push(id),
         spawnEnemyByInitData: async (id, position, multiplier, data) => { generated.push({ id,position,multiplier,data }); return {}; } });
     await spawn.spawnSummonedUnits(owner, [101,152], [4,2], 60);
+    assert.equal(generated.length, 0);
+    assert.equal(summonEffects.length, 6);
+    for (const effect of summonEffects) await effect.onSummon();
     assert.deepEqual(generated.map(row => row.id), [101,101,101,101,152,152]);
     assert.deepEqual(loaded, [101,152]);
     for (const row of generated) {
@@ -110,5 +116,8 @@ test('混合目标按配置生成且满员仍召唤，异步等待期间施法�
     alive = false;
     finishLoad();
     await pending;
+    assert.equal(generated.length, 6);
+    // 动画事件帧到来前施法者已消失，不允许生成旧召唤。
+    await summonEffects[0].onSummon();
     assert.equal(generated.length, 6);
 });

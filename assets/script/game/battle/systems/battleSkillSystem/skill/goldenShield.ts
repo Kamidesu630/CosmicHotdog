@@ -134,16 +134,23 @@ export class GoldenShield extends BaseManualSkillConfig {
         /** 本次造成的总实际伤害 */
         let totalDamage = 0;
         for (let i = 0; i < targetRuntimeList.length; i++) {
-            totalDamage += app.combatData.battleEffectSystem.battleEffect.applyDamage(
+            /** 目标战斗属性，用于读取本次实际生命变化 */
+            const targetStats = targetRuntimeList[i].stats as BattleAttributeStats;
+            /** 本次直接命中前的剩余生命 */
+            const healthBeforeHit = targetStats.currentHp;
+            /** 受击入口返回的本次直接伤害 */
+            const damage = app.combatData.battleEffectSystem.battleEffect.applyDamage(
                 damageEffect,
                 targetRuntimeList[i].node,
                 effectContext,
             );
+            totalDamage += Math.min(damage, Math.max(0, healthBeforeHit - targetStats.currentHp));
         }
         /** 本次无敌持续秒数 */
         const invincibleDurationSeconds = this.readInvincibleDurationSeconds();
+        /** 重施放保留较高护盾，空放与低收益命中不削减旧盾 */
         heroStats.applyDamageShield(
-            totalDamage * this.readDamageToShieldRatio(),
+            Math.max(heroStats.damageShieldRemainValue, totalDamage * this.readDamageToShieldRatio()),
             this.readShieldDurationSeconds(),
         );
         heroStats.startInvincible(invincibleDurationSeconds);

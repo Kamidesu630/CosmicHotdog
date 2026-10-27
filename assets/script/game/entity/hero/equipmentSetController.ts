@@ -6,6 +6,7 @@ import { BattleUnitType } from '../../battle/systems/unitRegistrySystem';
 import type { UnitInitData } from '../unit/unitController';
 import type { UnitStats } from '../unit/unitStats';
 import type { HeroStats } from './heroStats';
+import { SummonEffect } from '../../battle/ui/summonEffect';
 
 /** 可复用的套装特效节点 */
 interface SetVisual {
@@ -316,15 +317,20 @@ export class EquipmentSetController {
             position.x += (index % 2 === 0 ? 1 : -1) * 40;
             /** 友军初始化参数 */
             const data: UnitInitData = { ...row, runtimeCampId: 1, brainTypeOverride: 'summon', useHeroFallback: false, excludeFromVictoryCondition: true, dropPoolId: 0 };
-            /** 从已预热对象池取出的骷髅兵 */
-            const node = await app.objectPoolManager.spawnAndInit(row.key, data, combat.worldRoot.entityRoot, position);
-            // 对象池生成跨帧，战斗根节点销毁后不能再访问新一局注册表。
-            if (registry !== app.combatData.unitRegistrySystem || !heroNode.isValid) {
-                node.destroy();
-                return;
-            }
-            this._summons.push({ unitId: registry.getUnitByNode(node).unitId,
-                expiresAt: this.now + set.row.effectValue_1[3] });
+            await SummonEffect.play(position, async () => {
+                // 动画跨帧后已换局或玩家死亡，本次召唤正常取消。
+                if (registry !== app.combatData.unitRegistrySystem || !heroNode.isValid || this._hero.isDead) return;
+                /** 在动画事件帧从对象池取出的骷髅兵 */
+                const node = await app.objectPoolManager.spawnAndInit(row.key, data, combat.worldRoot.entityRoot, position);
+                // 对象池生成跨帧，战斗根节点销毁后不能再访问新一局注册表。
+                if (registry !== app.combatData.unitRegistrySystem || !heroNode.isValid) {
+                    node.destroy();
+                    return;
+                }
+                this._summons.push({ unitId: registry.getUnitByNode(node).unitId,
+                    expiresAt: this.now + set.row.effectValue_1[3] });
+            });
+            if (registry !== app.combatData.unitRegistrySystem || !heroNode.isValid) return;
         }
     }
 

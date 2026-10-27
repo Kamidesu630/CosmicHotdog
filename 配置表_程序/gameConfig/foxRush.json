@@ -17,15 +17,11 @@
     "entryIdList": [
       107
     ],
-    "desc": "朝瞄准方向释放狐爷，对路径上的敌人造成伤害，并生成增益区域。",
+    "desc": "朝瞄准方向释放狐爷，贯穿路径上的敌人，触碰可视区域边缘后反射，累计飞行2000距离后消失。",
     "effectiveDamageRangeScaleBase": 1,
     "projectileFlySpeed": 250,
     "autoCastSearchRange": 800,
-    "flyDistance": 500,
-    "hitWidth": 100,
-    "zoneExpandSpeed": 750,
-    "zoneDurationSeconds": 6,
-    "zoneSkillCooldownPercent": 20,
-    "zoneSkillDamagePercent": 20
+    "flyDistance": 2000,
+    "hitWidth": 100
   }
 }

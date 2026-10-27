@@ -1,5 +1,6 @@
 ﻿import { _decorator, Animation, Node, Tween, tween, UIOpacity, Vec3 } from 'cc';
 import app from '../../../app';
+import { Camera, view } from 'cc';
 import { BattleUnitRuntime } from '../../battle/systems/unitRegistrySystem';
 import { bulletBase } from '../base/bulletBase';
 
@@ -9,6 +10,18 @@ const { ccclass } = _decorator;
 export class PiercingBullet extends bulletBase {
     /** 弹丸当前飞行方向 */
     private _direction: Vec3 = new Vec3();
+
+    /** 是否在当前可视区域四边反射 */
+    public bounceAtVisibleBounds: boolean = false;
+
+    /** 反射后是否按左右朝向翻转表现 */
+    public flipVisualOnBounce: boolean = false;
+
+    /** 反射弹使用的战斗主相机 */
+    private _bounceCamera: Camera = null;
+
+    /** 主相机世界坐标缓存 */
+    private _cameraWorldPosition: Vec3 = new Vec3();
 
     /** 弹丸视觉节点初始缩放 */
     private _imgBaseScale: Vec3 = new Vec3();
@@ -132,6 +145,9 @@ export class PiercingBullet extends bulletBase {
         this.projectileVisualScale = 1;
         this.hitEffectScale = 1;
         this.playHitEffectOnTarget = false;
+        this.bounceAtVisibleBounds = false;
+        this.flipVisualOnBounce = false;
+        this._bounceCamera = null;
         this.animationEventEffectPoolKey = '';
         this.animationEventEffectAnchorNodeName = '';
         this.animationEventEffectParentNode = null;
@@ -174,6 +190,9 @@ export class PiercingBullet extends bulletBase {
         this.node.getWorldPosition(this._worldPosition);
         this._previousWorldPosition.set(this._worldPosition);
         this._lastHitCheckWorldPosition.set(this._worldPosition);
+        if (this.bounceAtVisibleBounds) {
+            this._bounceCamera = app.combatData.heroData.node.getChildByName('mainCamera').getComponent(Camera);
+        }
         this.registerProjectileFrameTask(this);
         this.node.setScale(this.projectileVisualScale, this.projectileVisualScale, this.projectileVisualScale);
         this.views['img'].active = true;
@@ -274,6 +293,10 @@ export class PiercingBullet extends bulletBase {
         this._travelDistance += moveDistance;
 
         this.node.getWorldPosition(this._worldPosition);
+        if (this.bounceAtVisibleBounds) {
+            this.moveWithVisibleBoundsReflection(moveDistance);
+            return;
+        }
         this._movement.set(
             this._direction.x * moveDistance,
             this._direction.y * moveDistance,
@@ -281,6 +304,74 @@ export class PiercingBullet extends bulletBase {
         );
         this._worldPosition.add(this._movement);
         this.node.setWorldPosition(this._worldPosition);
+    }
+
+    /** 分段推进反射弹，转折前结算线段，避免跨过墙角形成虚假命中 */
+    private moveWithVisibleBoundsReflection(moveDistance: number) {
+        /** 当前可视尺寸，用于匹配战斗主相机的实际宽高比 */
+        const visibleSize = view.getVisibleSize();
+        /** 扣除碰撞半径后的可飞行半高 */
+        const halfHeight = this._bounceCamera.orthoHeight - this.hitRadius;
+        /** 扣除碰撞半径后的可飞行半宽 */
+        const halfWidth = this._bounceCamera.orthoHeight * visibleSize.width / visibleSize.height - this.hitRadius;
+        if (halfWidth <= 0 || halfHeight <= 0) {
+            throw new Error('[PiercingBullet] 可视区域无法容纳反射弹');
+        }
+        this._bounceCamera.node.getWorldPosition(this._cameraWorldPosition);
+        /** 当前可视区域左边界 */
+        const minX = this._cameraWorldPosition.x - halfWidth;
+        /** 当前可视区域右边界 */
+        const maxX = this._cameraWorldPosition.x + halfWidth;
+        /** 当前可视区域下边界 */
+        const minY = this._cameraWorldPosition.y - halfHeight;
+        /** 当前可视区域上边界 */
+        const maxY = this._cameraWorldPosition.y + halfHeight;
+        /** 相机移动后，将弹丸约束到新的可视区域 */
+        const boundedX = Math.min(maxX, Math.max(minX, this._worldPosition.x));
+        /** 相机移动后的纵向约束坐标 */
+        const boundedY = Math.min(maxY, Math.max(minY, this._worldPosition.y));
+        if (boundedX !== this._worldPosition.x || boundedY !== this._worldPosition.y) {
+            this.checkHitBeforeReflection();
+            this._worldPosition.set(boundedX, boundedY, this._worldPosition.z);
+            this._lastHitCheckWorldPosition.set(this._worldPosition);
+            this.node.setWorldPosition(this._worldPosition);
+        }
+        /** 本帧尚未消耗的路程，支持低帧率下连续多次反射 */
+        let remainingDistance = moveDistance;
+        while (remainingDistance > 0) {
+            /** 沿当前方向抵达竖直边界的路程 */
+            const distanceX = this._direction.x === 0 ? Infinity
+                : Math.max(0, ((this._direction.x > 0 ? maxX : minX) - this._worldPosition.x) / this._direction.x);
+            /** 沿当前方向抵达水平边界的路程 */
+            const distanceY = this._direction.y === 0 ? Infinity
+                : Math.max(0, ((this._direction.y > 0 ? maxY : minY) - this._worldPosition.y) / this._direction.y);
+            /** 最近边界距离 */
+            const boundaryDistance = Math.min(distanceX, distanceY);
+            /** 本段实际飞行路程 */
+            const segmentDistance = Math.min(remainingDistance, boundaryDistance);
+            this._worldPosition.x += this._direction.x * segmentDistance;
+            this._worldPosition.y += this._direction.y * segmentDistance;
+            this.node.setWorldPosition(this._worldPosition);
+            remainingDistance -= segmentDistance;
+            if (boundaryDistance <= segmentDistance) {
+                this.checkHitBeforeReflection();
+                if (distanceX <= distanceY) this._direction.x = -this._direction.x;
+                if (distanceY <= distanceX) this._direction.y = -this._direction.y;
+                this.node.angle = Math.atan2(this._direction.y, this._direction.x) * 180 / Math.PI;
+                if (this.flipVisualOnBounce) {
+                    this.node.setScale(this.projectileVisualScale,
+                        this._direction.x >= 0 ? this.projectileVisualScale : -this.projectileVisualScale,
+                        this.projectileVisualScale);
+                }
+            }
+        }
+    }
+
+    /** 转折点立即结算之前累计的命中检测，并重设下一段起点 */
+    private checkHitBeforeReflection() {
+        this._previousWorldPosition.set(this._lastHitCheckWorldPosition);
+        this._checkHit();
+        this._lastHitCheckWorldPosition.set(this._worldPosition);
     }
 
     /** 在抵达终点前按预设时长播放退场淡出 */

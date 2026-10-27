@@ -36,9 +36,6 @@ export class KillingSpree extends BaseHeroPassiveSkillConfig {
     /** 触发击杀数 */
     public configKillCountTrigger: number = 0;
 
-    /** 移速提升百分比 */
-    public configMoveSpeedPercent: number = 0;
-
     /** 主动技能冷却倒计时速度提升百分比 */
     public configCooldownCountdownSpeedPercent: number = 0;
 
@@ -141,18 +138,8 @@ export class KillingSpree extends BaseHeroPassiveSkillConfig {
             throw new Error(`[KillingSpree] Buff 持续时间必须大于0: duration=${buffDuration}`);
         }
 
-        const moveSpeedPercent = this.configMoveSpeedPercent;
         const cooldownCountdownSpeedPercent = this.configCooldownCountdownSpeedPercent;
         const effectList: EffectRuntime[] = [];
-        if (moveSpeedPercent !== 0) {
-            effectList.push({
-                effectId: 0,
-                name: 'killingSpreeMoveSpeed',
-                effectKey: 'addMoveSpeedPct',
-                value: moveSpeedPercent,
-                duration: buffDuration,
-            });
-        }
         if (cooldownCountdownSpeedPercent !== 0) {
             effectList.push({
                 effectId: 0,
