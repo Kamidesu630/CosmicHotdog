@@ -6,6 +6,7 @@ import { EffectApplyContext } from '../../battleEffectSystem/battleEffectSystem'
 import { MissileBullet } from '../../../../weapon/bullet/missileBullet';
 import { BattleSkillRuntimeConfig, BattleSkillSourceRuntime } from './baseSkillConfig';
 import { BaseWeaponSkillConfig } from './baseWeaponSkillConfig';
+import '../../../../common/followerDroneFollow';
 
 const { ccclass } = _decorator;
 
@@ -289,17 +290,14 @@ export class TrackingRocketStorm extends BaseWeaponSkillConfig {
                 1,
                 100,
                 TRACKING_ROCKET_STORM_BUNDLE,
+                'FollowerDroneFollow',
             );
         }
-        /** 玩家身体背层节点 */
-        const bodyBackNode = app.combatData.heroData.bodyBack;
-        if (bodyBackNode === null) {
-            throw new Error('[TrackingRocketStorm] 玩家 bodyBack 节点未初始化');
-        }
-        const droneNode = await app.objectPoolManager.spawnAndInit(TRACKING_DRONE_POOL_KEY, null, bodyBackNode);
+        /** 无人机独立放在实体层，通过组件平滑跟随技能所属角色 */
+        const droneNode = await app.objectPoolManager.spawnAndInit(TRACKING_DRONE_POOL_KEY,
+            { target: skillSource.casterNode }, app.combatData.worldRoot.entityRoot);
         droneNode.active = true;
         droneNode.angle = 0;
-        droneNode.setPosition(0, 0, 0);
         droneNode.setScale(1, 1, 1);
         const imgNode = droneNode.getChildByName('img');
         const animation = droneNode.getComponent(Animation);

@@ -202,7 +202,7 @@ export class EquipPopWindow extends CommonPopupWindow {
                 const itemRow = app.dataConfig.getTable<Record<string, { itemPath: string }>>(tableName)[itemId];
                 return app.loadResMgr.loadAsset<SpriteFrame>(`${itemRow.itemPath}/spriteFrame`, SpriteFrame, 'common');
             }),
-            ...(isWeapon ? [app.loadResMgr.loadAsset<SpriteFrame>('img2/img_equipEnhance_star/spriteFrame', SpriteFrame, 'equipWindow')] : []),
+            ...(isWeapon ? [app.loadResMgr.loadAsset<SpriteFrame>('img/img_equipEnhance_star/spriteFrame', SpriteFrame, 'equipWindow')] : []),
         ]);
         if (!isValid(this.node, true)) return;
         this._nameFrame = frames[0];

@@ -86,8 +86,8 @@
     },
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": -58.67900000000003,
-      "y": 49.23199999999997,
+      "x": -71.533,
+      "y": 95.294,
       "z": 0
     },
     "_lrot": {
@@ -99,8 +99,8 @@
     },
     "_lscale": {
       "__type__": "cc.Vec3",
-      "x": 0,
-      "y": 0,
+      "x": 1,
+      "y": 1,
       "z": 0.381
     },
     "_mobility": 0,
@@ -270,7 +270,6 @@
       "__id__": 0
     },
     "fileId": "6f8gXHxjZBfb3ZJYmSCNPi",
-    "instance": null,
     "targetOverrides": null
   }
 ]

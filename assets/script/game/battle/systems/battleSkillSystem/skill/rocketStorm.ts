@@ -13,6 +13,7 @@ import {
     BattleSkillSourceRuntime,
 } from './baseSkillConfig';
 import { BaseWeaponSkillConfig } from './baseWeaponSkillConfig';
+import '../../../../common/followerDroneFollow';
 
 const { ccclass } = _decorator;
 
@@ -145,26 +146,19 @@ export class RocketStorm extends BaseWeaponSkillConfig {
         return true;
     }
 
-    /** 技能来源注册后挂载无人机并启动自动循环 */
+    /** 技能来源注册后生成独立跟随无人机并启动自动循环 */
     public async onSkillSourceRegistered(skillSource: BattleSkillSourceRuntime) {
         this.recycleFollowerDroneImmediately(skillSource.sourceKey);
         await this.ensureFollowerDronePoolRegistered();
         await this.ensureProjectilePoolRegistered(skillSource.skillId);
 
-        /** 玩家身体背层节点 */
-        const bodyBackNode = app.combatData.heroData.bodyBack;
-        if (bodyBackNode === null) {
-            throw new Error('[RocketStorm] 玩家 bodyBack 节点未初始化');
-        }
-
         const droneNode = await app.objectPoolManager.spawnAndInit(
             FOLLOWER_DRONE_POOL_KEY,
-            null,
-            bodyBackNode,
+            { target: skillSource.casterNode },
+            app.combatData.worldRoot.entityRoot,
         );
         droneNode.active = true;
         droneNode.angle = 0;
-        droneNode.setPosition(0, 0, 0);
         droneNode.setScale(1, 1, 1);
 
         const imgNode = droneNode.getChildByName('img');
@@ -605,6 +599,7 @@ export class RocketStorm extends BaseWeaponSkillConfig {
             1,
             100,
             ROCKET_STORM_BUNDLE,
+            'FollowerDroneFollow',
         );
     }
 
