@@ -75,7 +75,10 @@ function createBattle(setIds, count = 5) {
         objectPoolManager: { async spawnAndInit(key, data, parent, position) {
             spawns.push({ key, data });
             if (key === 'gold') return new Node();
-            return addTarget('enemy', 1, position.x).node;
+            /** 召唤物实际死亡入口需要读取初始化的友军召唤标记 */
+            const unit = addTarget('enemy', 1, position.x);
+            Object.assign(unit.controller.unitData, data);
+            return unit.node;
         } } };
     /** 每个测试隔离编译模块 */
     function loadGame(file) {
@@ -120,7 +123,7 @@ function createBattle(setIds, count = 5) {
         node.getComponents = () => [];
         stats.node = node;
         stats.unitController = { unitType: type, campId, unitData: { gmLockHp: false, skipBossDeathSettlement: true },
-            activateBossHatredByPlayerAttack() {}, die() {} };
+            activateBossHatredByPlayerAttack() {}, recycleRampageEffect() {}, die() {} };
         stats.hitFlashRed = () => {};
         stats.recycleHpUi = () => {};
         stats.spawnDeathDrops = () => 0;
@@ -246,13 +249,11 @@ test('天师概率覆盖、共享冷却、额外落雷且不会递归触发套�
     }
 });
 
-test('系统赠送阴司按五件追加召唤数量，20秒自动死亡', async () => {
+test('阴司开局立即召唤且永久存活，各名额死亡后独立冷却再补召', async () => {
     for (const count of [2, 4, 5]) {
         /** 当前档位的召唤环境 */
         const state = createBattle([17], count);
-        state.advance(count >= 4 ? 19 : 29);
-        assert.equal(state.spawns.length, 0);
-        state.advance(1);
+        state.advance(0.01);
         await Promise.resolve();
         await Promise.resolve();
         assert.equal(state.spawns.length, 0);
@@ -265,11 +266,47 @@ test('系统赠送阴司按五件追加召唤数量，20秒自动死亡', async 
             && spawn.data.brainTypeOverride === 'summon' && spawn.data.useHeroFallback === false && spawn.data.dropPoolId === 0));
         /** 首次召唤物 */
         const first = Array.from(state.units.values())[0];
-        state.advance(19);
+        state.advance(200);
         assert.ok(first.stats.currentHp > 0);
-        state.advance(1);
-        assert.equal(first.stats.currentHp, 0);
+        assert.equal(state.summonEffects.length, count === 5 ? 2 : 1);
+        /** 执行正式死亡结算，冷却从死亡时刻开始而不是出生时刻 */
+        first.stats.takeDamage(1e9, state.hero.node, false, 0, true);
+        assert.ok(first.stats.currentHp <= 0);
+        assert.equal(state.units.has(first.unitId), false);
+        state.advance((count >= 4 ? 20 : 30) - 0.01);
+        assert.equal(state.summonEffects.length, count === 5 ? 2 : 1);
+        state.advance(0.02);
+        assert.equal(state.summonEffects.length, (count === 5 ? 2 : 1) + 1);
+        /** 动画等待期间再次推进也不能重复占用同一名额 */
+        state.advance(100);
+        assert.equal(state.summonEffects.length, (count === 5 ? 2 : 1) + 1);
+        await state.summonEffects.at(-1).onSummon();
+        assert.equal(state.units.size, count === 5 ? 2 : 1);
     }
+});
+
+test('五件阴司两只先后死亡，分别从死亡时刻冷却且暂停不推进', async () => {
+    /** 两个独立召唤名额 */
+    const state = createBattle([17], 5);
+    state.advance(0.01);
+    await Promise.all(state.summonEffects.map(effect => effect.onSummon()));
+    /** 两只实际生成的友军 */
+    const [first, second] = Array.from(state.units.values());
+    first.stats.takeDamage(1e9, state.hero.node, false, 0, true);
+    state.advance(5);
+    second.stats.takeDamage(1e9, state.hero.node, false, 0, true);
+    /** 暂停不推进战斗时间，不消费死亡冷却 */
+    state.controller.tick(0);
+    assert.equal(state.summonEffects.length, 2);
+    state.advance(15.01);
+    assert.equal(state.summonEffects.length, 3);
+    await state.summonEffects[2].onSummon();
+    state.advance(4.98);
+    assert.equal(state.summonEffects.length, 3);
+    state.advance(0.02);
+    assert.equal(state.summonEffects.length, 4);
+    await state.summonEffects[3].onSummon();
+    assert.equal(state.units.size, 2);
 });
 
 test('召唤特效等待期间玩家死亡或换局，动画回调不再生成单位', async () => {
@@ -277,7 +314,7 @@ test('召唤特效等待期间玩家死亡或换局，动画回调不再生成�
     for (const cancelledByDeath of [true, false]) {
         /** 当前待触发召唤的战斗 */
         const state = createBattle([17], 2);
-        state.advance(30);
+        state.advance(0.01);
         await Promise.resolve();
         assert.equal(state.summonEffects.length, 1);
         if (cancelledByDeath) state.hero.isDead = true;
@@ -339,7 +376,7 @@ test('伏魔印记超时失效；套装和召唤物击杀不能回血、加盾�
 
 test('两份配置保持一致，召唤与钟馗的各档参数符合文档', () => {
     assert.deepEqual(table, JSON.parse(fs.readFileSync(path.join(__dirname, '../配置表_程序/gameConfig/equipmentSetData.json'), 'utf8')));
-    assert.deepEqual(table[17].effectValue_1, [30, 1, 901, 20]);
+    assert.deepEqual(table[17].effectValue_1, [30, 1, 901]);
     assert.deepEqual(table[16].effectValue_1, [10, 5, 3, 200]);
     assert.deepEqual(table[16].effectValue_2, [15]);
     assert.deepEqual(table[16].effectValue_3, [30]);

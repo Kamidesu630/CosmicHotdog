@@ -300,6 +300,8 @@ export class UnitStats extends BattleAttributeStats {
         this.unitController.recycleRampageEffect();
         if (this.unitController.campId === 2 && this.unitController.unitData.summonerUnitId === undefined) {
             app.combatData.heroData.stats.equipmentSetEffects.onEnemyDeath(this, this._lastDamageAllowsEquipmentSet);
+        } else if (this.unitController.campId === 1 && this.unitController.unitData.brainTypeOverride === 'summon') {
+            app.combatData.heroData.stats.equipmentSetEffects.onSummonDeath(this);
         }
         this.recycleHpUi();
         if (this.isBossUnit()) {

@@ -1,4 +1,4 @@
-import { Color, Graphics, Node, Vec3 } from 'cc';
+﻿import { Color, Graphics, Node, Vec3 } from 'cc';
 import app from '../../../app';
 import type { ActiveEquipmentSet } from '../../../model/equipmentSetRuntime';
 import { DropItemInitData, getDropItemPoolKey } from '../../battle/common/dropItem';
@@ -44,6 +44,16 @@ interface SetMark {
     visual: SetVisual;
 }
 
+/** 单个骷髅兵的独立召唤及死亡冷却状态 */
+interface SetSummon {
+    /** 当前生命周期编号，零表示尚未生成或已经死亡 */
+    unitId: number;
+    /** 死亡后允许补召的战斗时间，开局立即可用 */
+    readyAt: number;
+    /** 动画或对象池生成是否仍在等待，防止重复召唤 */
+    pending: boolean;
+}
+
 /** 纯战斗调度，无独立组件及无效逐帧回调 */
 export class EquipmentSetController {
     /** 按效果键缓存的已激活套装 */
@@ -52,14 +62,12 @@ export class EquipmentSetController {
     private _lightningReadyAt = 0;
     /** 下一次允许施加印记的战斗时间 */
     private _markReadyAt = 0;
-    /** 下一次召唤的战斗时间 */
-    private _summonAt = 0;
     /** 游方道装临时暴伤到期时间 */
     private _critExpiresAt = 0;
     /** 当前临时暴伤增量 */
     private _critBonus = 0;
-    /** 仍在场上的骷髅兵，使用注册编号防止对象池复用误杀 */
-    private readonly _summons: { unitId: number; expiresAt: number }[] = [];
+    /** 固定召唤名额，按生命周期编号独立维护死亡冷却 */
+    private readonly _summons: SetSummon[] = [];
     /** 有效伏魔印记 */
     private readonly _marks = new Map<number, SetMark>();
     /** 正在移动的冲击波 */
@@ -92,7 +100,11 @@ export class EquipmentSetController {
         }
         /** 召唤套装 */
         const summon = this._sets.get('underworldSet');
-        if (summon !== undefined) this._summonAt = this.now + this.summonInterval(summon);
+        if (summon !== undefined) {
+            /** 五件套增加召唤名额，开局不等待冷却 */
+            const count = summon.row.effectValue_1[1] + (summon.count >= 5 ? summon.row.effectValue_3[0] : 0);
+            for (let index = 0; index < count; index++) this._summons.push({ unitId: 0, readyAt: this.now, pending: false });
+        }
     }
 
     /** 战斗时间统一跟随暂停系统 */
@@ -195,6 +207,18 @@ export class EquipmentSetController {
         }
     }
 
+    /** 在死亡结算注销单位前，按实际死亡时间开始该名额的冷却 */
+    public onSummonDeath(target: UnitStats) {
+        /** 死亡单位当前生命周期，避免对象池复用混淆 */
+        const unitId = app.combatData.unitRegistrySystem.getUnitByNode(target.node).unitId;
+        /** 仅处理本套装实际生成的骷髅兵 */
+        const summon = this._summons.find(value => value.unitId === unitId);
+        if (summon !== undefined) {
+            summon.unitId = 0;
+            summon.readyAt = this.now + this.summonInterval(this._sets.get('underworldSet'));
+        }
+    }
+
     /** 敌方攻击命中玩家时触发，护盾吸收也属于受击 */
     public onAttacked(casterNode: Node) {
         /** 玄甲套装配置 */
@@ -239,21 +263,21 @@ export class EquipmentSetController {
             }
         }
         this.updateWaves(dt);
-        /** 本局注册系统 */
-        const registry = app.combatData.unitRegistrySystem;
-        for (let index = this._summons.length - 1; index >= 0; index--) {
-            /** 单个召唤物状态 */
-            const summon = this._summons[index];
-            if (!registry.hasUnit(summon.unitId) || this.now >= summon.expiresAt) {
-                if (registry.hasUnit(summon.unitId)) registry.getUnit(summon.unitId).stats.currentHp = 0;
-                this._summons.splice(index, 1);
-            }
-        }
         /** 阴司套装配置 */
         const set = this._sets.get('underworldSet');
-        if (set !== undefined && this._hero.currentHp > 0 && this.now >= this._summonAt) {
-            this._summonAt = this.now + this.summonInterval(set);
-            this.spawnSkeletons(set).catch(error => console.error('[EquipmentSet] 骷髅兵召唤失败', error));
+        if (set !== undefined && this._hero.currentHp > 0) {
+            for (let index = 0; index < this._summons.length; index++) {
+                /** 每个名额只在死亡冷却完成后生成一次 */
+                const summon = this._summons[index];
+                if (summon.unitId === 0 && !summon.pending && this.now >= summon.readyAt) {
+                    summon.pending = true;
+                    this.spawnSkeleton(set, summon, index).catch(error => {
+                        summon.pending = false;
+                        summon.readyAt = this.now + this.summonInterval(set);
+                        console.error('[EquipmentSet] 骷髅兵召唤失败', error);
+                    });
+                }
+            }
         }
     }
 
@@ -301,7 +325,7 @@ export class EquipmentSetController {
     }
 
     /** 召唤单位使用友军阵营及召唤物 AI，伤害来源保持召唤物自身 */
-    private async spawnSkeletons(set: ActiveEquipmentSet) {
+    private async spawnSkeleton(set: ActiveEquipmentSet, summon: SetSummon, index: number) {
         /** 当前战斗对象，异步返回时检查是否已换局 */
         const combat = app.combatData;
         /** 本次异步生成所属的注册表与英雄节点，换局后不得写入新注册表 */
@@ -309,31 +333,31 @@ export class EquipmentSetController {
         const heroNode = this._hero.node;
         /** 骷髅兵配置 */
         const row = app.dataConfig.getTable<Record<string, UnitInitData>>('unitData')[String(set.row.effectValue_1[2])];
-        /** 本次召唤数量 */
-        const count = set.row.effectValue_1[1] + (set.count >= 5 ? set.row.effectValue_3[0] : 0);
-        for (let index = 0; index < count; index++) {
-            /** 骷髅兵出生位置，分散在玩家左右 */
-            const position = heroNode.worldPosition.clone();
-            position.x += (index % 2 === 0 ? 1 : -1) * 40;
-            /** 友军初始化参数 */
-            const data: UnitInitData = { ...row, runtimeCampId: 1, brainTypeOverride: 'summon', useHeroFallback: false, excludeFromVictoryCondition: true, dropPoolId: 0 };
-            await SummonEffect.play(position, async () => {
+        /** 骷髅兵出生位置，分散在玩家左右 */
+        const position = heroNode.worldPosition.clone();
+        position.x += (index % 2 === 0 ? 1 : -1) * 40;
+        /** 友军初始化参数 */
+        const data: UnitInitData = { ...row, runtimeCampId: 1, brainTypeOverride: 'summon', useHeroFallback: false, excludeFromVictoryCondition: true, dropPoolId: 0 };
+        await SummonEffect.play(position, async () => {
+            try {
                 // 动画跨帧后已换局或玩家死亡，本次召唤正常取消。
                 if (registry !== app.combatData.unitRegistrySystem || !heroNode.isValid || this._hero.isDead) return;
                 /** 在动画事件帧从对象池取出的骷髅兵 */
                 const node = await app.objectPoolManager.spawnAndInit(row.key, data, combat.worldRoot.entityRoot, position);
-                // 对象池生成跨帧，战斗根节点销毁后不能再访问新一局注册表。
-                if (registry !== app.combatData.unitRegistrySystem || !heroNode.isValid) {
+                // 对象池生成跨帧，战斗根节点销毁或玩家死亡后取消生成。
+                if (registry !== app.combatData.unitRegistrySystem || !heroNode.isValid || this._hero.isDead) {
                     node.destroy();
                     return;
                 }
-                this._summons.push({ unitId: registry.getUnitByNode(node).unitId,
-                    expiresAt: this.now + set.row.effectValue_1[3] });
-            });
-            if (registry !== app.combatData.unitRegistrySystem || !heroNode.isValid) return;
-        }
+                summon.unitId = registry.getUnitByNode(node).unitId;
+            } catch (error) {
+                summon.readyAt = this.now + this.summonInterval(set);
+                throw error;
+            } finally {
+                summon.pending = false;
+            }
+        });
     }
-
     /** 精英与首领均归类为大型怪物 */
     private isLarge(target: UnitStats) {
         return target.unitController.unitType === 'elites' || target.unitController.unitType === 'boss';
@@ -390,3 +414,4 @@ export class EquipmentSetController {
         return visual;
     }
 }
+

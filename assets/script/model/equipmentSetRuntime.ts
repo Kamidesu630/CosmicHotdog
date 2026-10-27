@@ -12,7 +12,7 @@ export interface ActiveEquipmentSet {
 /** 八种效果的各档参数数量，加载时暴露配置错误 */
 const PARAM_COUNTS: Record<string, number[]> = {
     travelerSet: [1, 1, 2], taoistSet: [1, 1, 3], watchmanSet: [1, 1, 1], shamanSet: [1, 1, 2],
-    tianshiSet: [3, 1, 1], underworldSet: [4, 1, 1], demonGuardSet: [2, 1, 1], zhongkuiSet: [4, 1, 1],
+    tianshiSet: [3, 1, 1], underworldSet: [3, 1, 1], demonGuardSet: [2, 1, 1], zhongkuiSet: [4, 1, 1],
 };
 
 /** 不同品质的 setKey 独立计数，不能只按效果键混穿激活 */
