@@ -260,28 +260,6 @@
       "5件：每次触发时额外对1名随机敌人释放雷击"
     ]
   },
-  "14": {
-    "setKey": "underworldSet",
-    "setName": "阴司拘魂",
-    "effectKey": "underworldSet",
-    "effectValue_1": [
-      30,
-      1,
-      901,
-      20
-    ],
-    "effectValue_2": [
-      20
-    ],
-    "effectValue_3": [
-      1
-    ],
-    "effectDesc": [
-      "2件：每隔30秒召唤1名901号骷髅兵，持续20秒后自动死亡",
-      "4件：召唤间隔缩短至20秒",
-      "5件：每次召唤数量+1"
-    ]
-  },
   "15": {
     "setKey": "demonGuardSet",
     "setName": "玄甲镇魔",

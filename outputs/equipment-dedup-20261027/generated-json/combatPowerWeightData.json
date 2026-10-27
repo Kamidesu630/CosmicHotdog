@@ -1,0 +1,80 @@
+{
+  "1001": {
+    "name": "攻击力",
+    "key": "attack",
+    "weight": 5,
+    "unit": "flat"
+  },
+  "1002": {
+    "name": "护甲",
+    "key": "armor",
+    "weight": 4,
+    "unit": "flat"
+  },
+  "1003": {
+    "name": "暴击率",
+    "key": "critRate",
+    "weight": 15,
+    "unit": "percentPoint"
+  },
+  "1004": {
+    "name": "额外暴击伤害增量",
+    "key": "critDamage",
+    "weight": 8,
+    "unit": "percentPoint"
+  },
+  "1005": {
+    "name": "最大生命值",
+    "key": "maxHp",
+    "weight": 0.2,
+    "unit": "flat"
+  },
+  "1006": {
+    "name": "移动速度",
+    "key": "moveSpeed",
+    "weight": 2,
+    "unit": "flat"
+  },
+  "1007": {
+    "name": "技能范围增益",
+    "key": "skillRange",
+    "weight": 8,
+    "unit": "percentPoint"
+  },
+  "1008": {
+    "name": "持续时间增益",
+    "key": "duration",
+    "weight": 6,
+    "unit": "percentPoint"
+  },
+  "1009": {
+    "name": "实际冷却缩短",
+    "key": "cooldownReduce",
+    "weight": 20,
+    "unit": "percentPoint"
+  },
+  "1010": {
+    "name": "额外弹道数量",
+    "key": "projectileCount",
+    "weight": 100,
+    "unit": "flat"
+  },
+  "1011": {
+    "name": "经验获取增益",
+    "key": "expGain",
+    "weight": 5,
+    "unit": "percentPoint"
+  },
+  "1012": {
+    "name": "拾取范围",
+    "key": "pickupRange",
+    "weight": 1,
+    "unit": "flat"
+  },
+  "1013": {
+    "name": "主动冷却额外缩短",
+    "key": "skillCooldown",
+    "weight": 15,
+    "unit": "percentPoint"
+  }
+}

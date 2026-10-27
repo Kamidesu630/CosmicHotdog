@@ -1,0 +1,3710 @@
+[
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "D115",
+    "value": "item/icon_item_head_14"
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "D116",
+    "value": "item/icon_item_clothing_14"
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "D117",
+    "value": "item/icon_item_legs_14"
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "D118",
+    "value": "item/icon_item_necklace_14"
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "D119",
+    "value": "item/icon_item_amulet_14"
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "A17",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "B17",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "C17",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "D17",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "E17",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "F17",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "G17",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "H17",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "I17",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "J17",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "K17",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "L17",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "M17",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "A33",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "B33",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "C33",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "D33",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "E33",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "F33",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "G33",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "H33",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "I33",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "J33",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "K33",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "L33",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "M33",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "A49",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "B49",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "C49",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "D49",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "E49",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "F49",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "G49",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "H49",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "I49",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "J49",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "K49",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "L49",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "M49",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "A81",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "B81",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "C81",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "D81",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "E81",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "F81",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "G81",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "H81",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "I81",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "J81",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "K81",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "L81",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "M81",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "A97",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "B97",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "C97",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "D97",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "E97",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "F97",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "G97",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "H97",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "I97",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "J97",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "K97",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "L97",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "M97",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "A100",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "B100",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "C100",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "D100",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "E100",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "F100",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "G100",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "H100",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "I100",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "K100",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "L100",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "M100",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "N100",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "O100",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "P100",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "Q100",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "A101",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "B101",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "C101",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "D101",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "E101",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "F101",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "G101",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "H101",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "I101",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "K101",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "L101",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "M101",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "N101",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "O101",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "P101",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "Q101",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "A102",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "B102",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "C102",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "D102",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "E102",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "F102",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "G102",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "H102",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "I102",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "K102",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "L102",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "M102",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "N102",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "O102",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "P102",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "Q102",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "A103",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "B103",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "C103",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "D103",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "E103",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "F103",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "G103",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "H103",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "I103",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "K103",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "L103",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "M103",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "N103",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "O103",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "P103",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "Q103",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "A104",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "B104",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "C104",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "D104",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "E104",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "F104",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "G104",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "H104",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "I104",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "K104",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "L104",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "M104",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "N104",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "O104",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "P104",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "Q104",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "A105",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "B105",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "C105",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "D105",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "E105",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "F105",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "G105",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "H105",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "I105",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "K105",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "L105",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "M105",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "N105",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "O105",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "P105",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "Q105",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "A106",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "B106",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "C106",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "D106",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "E106",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "F106",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "G106",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "H106",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "I106",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "K106",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "L106",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "M106",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "N106",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "O106",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "P106",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "Q106",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "A107",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "B107",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "C107",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "D107",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "E107",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "F107",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "G107",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "H107",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "I107",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "K107",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "L107",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "M107",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "N107",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "O107",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "P107",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "Q107",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "A108",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "B108",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "C108",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "D108",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "E108",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "F108",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "G108",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "H108",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "I108",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "K108",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "L108",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "M108",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "N108",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "O108",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "P108",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "Q108",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "A109",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "B109",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "C109",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "D109",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "E109",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "F109",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "G109",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "H109",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "I109",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "K109",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "L109",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "M109",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "N109",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "O109",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "P109",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "Q109",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "A110",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "B110",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "C110",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "D110",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "E110",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "F110",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "G110",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "H110",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "I110",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "K110",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "L110",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "M110",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "N110",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "O110",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "P110",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "Q110",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "A111",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "B111",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "C111",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "D111",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "E111",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "F111",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "G111",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "H111",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "I111",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "K111",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "L111",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "M111",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "N111",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "O111",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "P111",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "Q111",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "A112",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "B112",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "C112",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "D112",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "E112",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "F112",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "G112",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "H112",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "I112",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "K112",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "L112",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "M112",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "N112",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "O112",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "P112",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "Q112",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "A113",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "B113",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "C113",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "D113",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "E113",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "F113",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "G113",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "H113",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "I113",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "K113",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "L113",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "M113",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "N113",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "O113",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "P113",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "Q113",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "A114",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "B114",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "C114",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "D114",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "E114",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "F114",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "G114",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "H114",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "I114",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "K114",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "L114",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "M114",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "N114",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "O114",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "P114",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentData",
+    "address": "Q114",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentSetData",
+    "address": "A17",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentSetData",
+    "address": "B17",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentSetData",
+    "address": "C17",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentSetData",
+    "address": "D17",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentSetData",
+    "address": "E17",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentSetData",
+    "address": "F17",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentSetData",
+    "address": "G17",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "equipmentSetData",
+    "address": "H17",
+    "value": null
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "套装配置说明",
+    "address": "B2",
+    "value": "普通防具保留15个主题共75件；武器仅保留灰色、绿色共10把；另有5件系统赠送专属紫装。"
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "套装配置说明",
+    "address": "B3",
+    "value": "普通套装按各自setKey独立计数；阴司仅保留underworldGrowth五件系统赠送版，普通版已移除。"
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "套装配置说明",
+    "address": "B10",
+    "value": "阴司仅保留系统赠送五件套，按2/4/5件生效；每30秒1名/20秒1名/20秒2名，寿命20秒。"
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "武器配置说明",
+    "address": "B2",
+    "value": "5类武器×灰色、绿色2品质=10把，武器独立，不属于套装。"
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "武器配置说明",
+    "address": "B4",
+    "value": "当前保留灰30001～30005、绿30011～30015；蓝30021～30025、紫30031～30035、橙30041～30045暂时移除，编号预留。"
+  },
+  {
+    "file": "物品表.xlsx",
+    "sheet": "武器配置说明",
+    "address": "B6",
+    "value": "蓝、紫、橙品质武器暂时移除，对应商店随机池条目同步清理；其他部位的品质成长配置保留。"
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "A15",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "B15",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "C15",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "D15",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "E15",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "F15",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "G15",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "A41",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "B41",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "C41",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "D41",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "E41",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "F41",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "G41",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "A131",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "B131",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "C131",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "D131",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "E131",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "F131",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "G131",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "A132",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "B132",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "C132",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "D132",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "E132",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "F132",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "G132",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "A133",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "B133",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "C133",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "D133",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "E133",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "F133",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "G133",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "A134",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "B134",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "C134",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "D134",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "E134",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "F134",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "G134",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "A135",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "B135",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "C135",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "D135",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "E135",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "F135",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "G135",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "A137",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "B137",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "C137",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "D137",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "E137",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "F137",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "G137",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "A141",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "B141",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "C141",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "D141",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "E141",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "F141",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "G141",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "A144",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "B144",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "C144",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "D144",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "E144",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "F144",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "G144",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "A147",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "B147",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "C147",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "D147",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "E147",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "F147",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "G147",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "A149",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "B149",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "C149",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "D149",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "E149",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "F149",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "G149",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "A150",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "B150",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "C150",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "D150",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "E150",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "F150",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "G150",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "A151",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "B151",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "C151",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "D151",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "E151",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "F151",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "G151",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "A152",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "B152",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "C152",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "D152",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "E152",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "F152",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "G152",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "A153",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "B153",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "C153",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "D153",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "E153",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "F153",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "G153",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "A154",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "B154",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "C154",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "D154",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "E154",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "F154",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "G154",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "A161",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "B161",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "C161",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "D161",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "E161",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "F161",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "G161",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "A162",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "B162",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "C162",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "D162",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "E162",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "F162",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "G162",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "A163",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "B163",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "C163",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "D163",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "E163",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "F163",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "G163",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "A164",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "B164",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "C164",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "D164",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "E164",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "F164",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "G164",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "A165",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "B165",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "C165",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "D165",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "E165",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "F165",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "G165",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "A252",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "B252",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "C252",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "D252",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "E252",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "F252",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "G252",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "A253",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "B253",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "C253",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "D253",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "E253",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "F253",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "G253",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "A254",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "B254",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "C254",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "D254",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "E254",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "F254",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "G254",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "A255",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "B255",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "C255",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "D255",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "E255",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "F255",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "G255",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "A256",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "B256",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "C256",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "D256",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "E256",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "F256",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "G256",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "A258",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "B258",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "C258",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "D258",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "E258",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "F258",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "G258",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "A262",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "B262",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "C262",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "D262",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "E262",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "F262",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "G262",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "A265",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "B265",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "C265",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "D265",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "E265",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "F265",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "G265",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "A268",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "B268",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "C268",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "D268",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "E268",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "F268",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "G268",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "A270",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "B270",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "C270",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "D270",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "E270",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "F270",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "G270",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "A271",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "B271",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "C271",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "D271",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "E271",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "F271",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "G271",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "A272",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "B272",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "C272",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "D272",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "E272",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "F272",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "G272",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "A273",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "B273",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "C273",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "D273",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "E273",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "F273",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "G273",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "A274",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "B274",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "C274",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "D274",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "E274",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "F274",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "G274",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "A275",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "B275",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "C275",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "D275",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "E275",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "F275",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "G275",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "A282",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "B282",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "C282",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "D282",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "E282",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "F282",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "G282",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "A283",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "B283",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "C283",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "D283",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "E283",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "F283",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "G283",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "A284",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "B284",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "C284",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "D284",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "E284",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "F284",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "G284",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "A285",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "B285",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "C285",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "D285",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "E285",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "F285",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "G285",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "A286",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "B286",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "C286",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "D286",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "E286",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "F286",
+    "value": null
+  },
+  {
+    "file": "商店表.xlsx",
+    "sheet": "shopGoodsPoolData",
+    "address": "G286",
+    "value": null
+  }
+]

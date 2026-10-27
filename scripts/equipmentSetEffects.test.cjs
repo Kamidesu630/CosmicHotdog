@@ -246,10 +246,10 @@ test('天师概率覆盖、共享冷却、额外落雷且不会递归触发套�
     }
 });
 
-test('普通与专属阴司均按五件追加召唤数量，20秒自动死亡', async () => {
-    for (const setId of [14, 17]) for (const count of [2, 4, 5]) {
+test('系统赠送阴司按五件追加召唤数量，20秒自动死亡', async () => {
+    for (const count of [2, 4, 5]) {
         /** 当前档位的召唤环境 */
-        const state = createBattle([setId], count);
+        const state = createBattle([17], count);
         state.advance(count >= 4 ? 19 : 29);
         assert.equal(state.spawns.length, 0);
         state.advance(1);
@@ -276,7 +276,7 @@ test('召唤特效等待期间玩家死亡或换局，动画回调不再生成�
     /** 两种已失效的召唤生命周期 */
     for (const cancelledByDeath of [true, false]) {
         /** 当前待触发召唤的战斗 */
-        const state = createBattle([14], 2);
+        const state = createBattle([17], 2);
         state.advance(30);
         await Promise.resolve();
         assert.equal(state.summonEffects.length, 1);
@@ -339,7 +339,7 @@ test('伏魔印记超时失效；套装和召唤物击杀不能回血、加盾�
 
 test('两份配置保持一致，召唤与钟馗的各档参数符合文档', () => {
     assert.deepEqual(table, JSON.parse(fs.readFileSync(path.join(__dirname, '../配置表_程序/gameConfig/equipmentSetData.json'), 'utf8')));
-    assert.deepEqual(table[14].effectValue_1, [30, 1, 901, 20]);
+    assert.deepEqual(table[17].effectValue_1, [30, 1, 901, 20]);
     assert.deepEqual(table[16].effectValue_1, [10, 5, 3, 200]);
     assert.deepEqual(table[16].effectValue_2, [15]);
     assert.deepEqual(table[16].effectValue_3, [30]);
@@ -364,7 +364,7 @@ test('回收单位立即释放印记，召唤物编号消失后不会误伤其�
     marks.advance(0.1);
     assert.equal(marks.controller._marks.size, 0);
     /** 阴司召唤物回收边界 */
-    const state = createBattle([14], 2);
+    const state = createBattle([17], 2);
     state.advance(30);
     await Promise.resolve();
     await state.summonEffects[0].onSummon();

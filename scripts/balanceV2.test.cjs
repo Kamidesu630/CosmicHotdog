@@ -82,7 +82,7 @@ test('v2紫装五件成套、武器独立，普通紫装不受影响', () => {
     const sets = resolveEquipmentSets(gear, 1, readConfig('equipmentSetData'));
     assert.equal(sets.length, 1);
     assert.equal(sets[0].count, 5);
-    gear.addItem(30031);
+    gear.addItem(30011);
     gear.equip(1, gear.getWarehouseInstances().at(-1).uid);
     assert.equal(resolveEquipmentSets(gear, 1, readConfig('equipmentSetData'))[0].count, 5);
     assert.equal(readConfig('equipmentData')[40006], undefined);
