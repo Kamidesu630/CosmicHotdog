@@ -1,0 +1,38 @@
+[
+  {
+    "file": "物品表.xlsx",
+    "changedCells": 121,
+    "nativePartsPreserved": true,
+    "formulaCachesPreserved": true
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "changedCells": 241,
+    "nativePartsPreserved": true,
+    "formulaCachesPreserved": true
+  },
+  {
+    "file": "游戏基础参数.xlsx",
+    "changedCells": 5,
+    "nativePartsPreserved": true,
+    "formulaCachesPreserved": true
+  },
+  {
+    "file": "每日签到表.xlsx",
+    "changedCells": 1,
+    "nativePartsPreserved": true,
+    "formulaCachesPreserved": true
+  },
+  {
+    "file": "任务表.xlsx",
+    "changedCells": 24,
+    "nativePartsPreserved": true,
+    "formulaCachesPreserved": true
+  },
+  {
+    "file": "商店表.xlsx",
+    "changedCells": 162,
+    "nativePartsPreserved": true,
+    "formulaCachesPreserved": true
+  }
+]

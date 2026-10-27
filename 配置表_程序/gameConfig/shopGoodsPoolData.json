@@ -1299,7 +1299,7 @@
     "poolId": 100,
     "itemId": 20004,
     "quantity": 1,
-    "weight": 22,
+    "weight": 88,
     "enabled": 1,
     "isRepeat": true
   },
@@ -1307,7 +1307,7 @@
     "poolId": 200,
     "itemId": 20004,
     "quantity": 1,
-    "weight": 22,
+    "weight": 88,
     "enabled": 1,
     "isRepeat": true
   },

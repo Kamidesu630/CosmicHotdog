@@ -677,8 +677,8 @@ export class GameView extends BaseView {
         });
     }
 
-    /** 发放当前关卡的额外物品奖励 */
-    private grantMapReward() {
+    /** 发放通关奖励；基础结算计入招财猫，广告补发只计基础金币。 */
+    private grantMapReward(includeLuckyCat: boolean = true) {
         /** 地图配置表 */
         const mapDataTable = app.dataConfig.getTable<Record<string, MapDataRow>>('mapData');
         /** 当前地图配置 */
@@ -707,7 +707,7 @@ export class GameView extends BaseView {
                 if (rewardEffect.effectKey !== 'addGold') {
                     throw new Error(`[GameView] 金币奖励效果配置错误: itemId=${itemId}, effectKey=${rewardEffect.effectKey}`);
                 }
-                app.userModel.addGold(rewardEffect.value * rewardCount * (app.combatData.battleBuffs.includes(20008) ? 2 : 1), '基础通关奖励');
+                app.userModel.addGold(rewardEffect.value * rewardCount * (includeLuckyCat && app.combatData.battleBuffs.includes(20008) ? 2 : 1), '基础通关奖励');
                 continue;
             }
             throw new Error(`[GameView] 当前关卡额外奖励类型未支持: itemId=${itemId}, itemType=${itemRuntime.itemType}`);
@@ -722,7 +722,7 @@ export class GameView extends BaseView {
         if (!app.combatData.tryDoubleMapReward()) {
             return;
         }
-        this.grantMapReward();
+        this.grantMapReward(false);
     }
 
     /** 解锁当前地图的下一关卡 */

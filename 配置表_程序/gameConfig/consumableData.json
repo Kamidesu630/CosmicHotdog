@@ -6,7 +6,7 @@
     "itemPath": "item/icon_fragment_1",
     "itemType": "fragment",
     "currencyType": "gold",
-    "price": 250
+    "price": 3000
   },
   "20002": {
     "key": "fragment_2",
@@ -15,7 +15,7 @@
     "itemPath": "item/icon_fragment_2",
     "itemType": "fragment",
     "currencyType": "gold",
-    "price": 250
+    "price": 3000
   },
   "20003": {
     "key": "test",
@@ -43,7 +43,7 @@
     "itemPath": "item/icon_item_enhance_1",
     "itemType": "enhanceMat",
     "currencyType": "gold",
-    "price": 30
+    "price": 160
   },
   "20005": {
     "key": "reviveCoin",
@@ -53,7 +53,7 @@
     "itemType": "reviveCoin",
     "useCount": 1,
     "currencyType": "gold",
-    "price": 300
+    "price": 1500
   },
   "20006": {
     "key": "treasureMap",
@@ -63,7 +63,7 @@
     "itemType": "treasureMap",
     "useCount": 1,
     "currencyType": "gold",
-    "price": 120,
+    "price": 900,
     "initialDelay": 3,
     "cooldown": 10,
     "nearDistance": 1000,
@@ -82,7 +82,7 @@
     "itemPath": "item/icon_fragment_3",
     "itemType": "randomFragment",
     "currencyType": "gold",
-    "price": 250
+    "price": 2800
   },
   "20008": {
     "key": "luckyCat",
@@ -92,7 +92,7 @@
     "itemType": "battleBuff",
     "useCount": 1,
     "currencyType": "gold",
-    "price": 150
+    "price": 27000
   },
   "20009": {
     "key": "bossDamage",
@@ -102,7 +102,7 @@
     "itemType": "battleBuff",
     "useCount": 1,
     "currencyType": "gold",
-    "price": 100
+    "price": 800
   },
   "20010": {
     "key": "monsterDamage",
@@ -112,7 +112,7 @@
     "itemType": "battleBuff",
     "useCount": 1,
     "currencyType": "gold",
-    "price": 100
+    "price": 600
   },
   "20011": {
     "key": "damageReduction",
@@ -122,7 +122,7 @@
     "itemType": "battleBuff",
     "useCount": 1,
     "currencyType": "gold",
-    "price": 150
+    "price": 1000
   },
   "20012": {
     "key": "teleport",
@@ -132,6 +132,6 @@
     "itemType": "teleport",
     "useCount": 1,
     "currencyType": "gold",
-    "price": 150
+    "price": 800
   }
 }

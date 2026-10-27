@@ -34,6 +34,8 @@ interface TargetIndicatorData {
     targetNode: Node;
     /** 对应目标类型的图标路径 */
     iconPath: string;
+    /** 入镜后是否在目标血条锚点上方保留指示 */
+    showAboveTarget?: boolean;
     /** 资源加载后确认目标仍属于本次生命周期 */
     isCurrent: () => boolean;
 }
@@ -459,7 +461,7 @@ export class BattleCommon extends BaseWindow {
         });
     }
 
-    /** 每个目标独立创建指示器，沿用屏内隐藏、屏外显示的规则 */
+    /** 每个目标独立创建指示器，按目标类型决定入镜后是否悬浮头顶 */
     public async showTargetIndicator(data: TargetIndicatorData) {
         /** 本次指示目标 */
         const targetNode = data.targetNode;
@@ -486,6 +488,7 @@ export class BattleCommon extends BaseWindow {
                 {
                     targetNode: targetNode,
                     iconSpriteFrame: iconSpriteFrame,
+                    showAboveTarget: data.showAboveTarget,
                     onRecycled: () => this._targetIndicatorMap.delete(targetNode),
                 },
             );

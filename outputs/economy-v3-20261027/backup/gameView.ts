@@ -1,0 +1,783 @@
+import { _decorator, instantiate, Prefab, SpriteFrame, Widget } from 'cc';
+import app from '../app';
+import { AppEventType } from '../appEventType';
+import { BaseView } from '../framework/base/baseView';
+import { MapInitSystems } from './battle/systems/mapInitSystems';
+import { BattlePauseReason } from './battle/systems/battlePauseSystem';
+import { HomeWindowWarmupSystem } from './globalSystem/homeWindowWarmupSystem';
+import { BattleWindowWarmupSystem } from './globalSystem/battleWindowWarmupSystem';
+import { BattleMode, GameOverReason } from '../model/combatData';
+import { SettingWindow } from './window/settingWindow';
+const { ccclass } = _decorator;
+
+interface MapDataRow {
+    /** 地图稳定键 */
+    mapKey: string;
+    /** 进入关卡消耗的体力 */
+    physical: number;
+    /** 通关额外奖励物品编号列表 */
+    reward?: number[];
+    /** 通关额外奖励物品数量列表 */
+    rewardNum?: number[];
+}
+
+@ccclass('GameView')
+export class GameView extends BaseView {
+    /** 蓄力期间复用组件定时器，不新增逐帧组件。 */
+    private _evacuationCheck: (() => void) | null = null;
+
+    /** 传送按战斗时钟计时，暂停不推进，死亡取消。 */
+    private startEvacuation() {
+        if (this._evacuationCheck !== null || this.isBattleSettlementStarting() || app.combatData.battleMode !== BattleMode.NORMAL) return;
+        if (!app.combatData.consumeBattleTeleport() && !app.userModel.consumeTeleport()) return;
+        /** 本次对局与结束时刻，跨局后不能继续结算。 */
+        const clock = app.combatData.battleTimeSystem;
+        /** 暂停不推进的传送完成时刻。 */
+        const readyAt = clock.elapsedSeconds + 3;
+        app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW, '正在蓄力传送，3秒后撤离');
+        this._evacuationCheck = () => {
+            if (clock !== app.combatData.battleTimeSystem || this.isBattleSettlementStarting()) {
+                this.cancelEvacuation();
+                return;
+            }
+            if (clock.elapsedSeconds < readyAt) return;
+            this.cancelEvacuation();
+            /** 撤离只带已记账战利品，不调用通关奖励和关卡解锁。 */
+            const jade = app.combatData.settleBattleGoldGain(1);
+            if (jade > 0) app.userModel.addGold(jade, '撤离战利品');
+            app.combatData.settleBattleBackpack();
+            app.battleSaveSystem.clearSave();
+            app.sdkMgr.trackLevelExit(app.combatData.mapId, clock.elapsedSeconds);
+            app.notification.emit(AppEventType.GAME_INIT_GAME);
+        };
+        this.schedule(this._evacuationCheck, .1);
+    }
+
+    /** 已完成、死亡或切换对局时取消蓄力回调。 */
+    private cancelEvacuation() {
+        if (this._evacuationCheck !== null) {
+            this.unschedule(this._evacuationCheck);
+            this._evacuationCheck = null;
+        }
+    }
+    /** 战斗切换流程锁 */
+    private _isBattleTransitionRunning: boolean = false;
+    /** 每帧最多销毁的战斗根节点数量 */
+    private readonly _destroyRootNodeCountPerFrame: number = 1;
+    /** 当前战斗初始化与生命周期管理器 */
+    private _currentMapInitSystems: MapInitSystems = null;
+    /** 主页窗口后台预热系统 */
+    private _homeWindowWarmupSystem: HomeWindowWarmupSystem = null;
+    /** 局内窗口与词条图标预加载系统 */
+    private _battleWindowWarmupSystem: BattleWindowWarmupSystem = null;
+    /** 当前局内设置窗口 */
+    private _battleSettingWindow: SettingWindow = null;
+    /** 局内设置异步创建请求版本 */
+    private _battleSettingRequestVersion: number = 0;
+    /** 正在创建的局内设置请求版本 */
+    private _battleSettingOpeningRequestVersion: number = -1;
+    /** 首局启动页资源后台预加载是否已启动 */
+    private _hasStartedFirstGameHomeResourceWarmup: boolean = false;
+    /** 每次启动只在首次进入主页时检查签到自动弹出 */
+    private _hasCheckedDailySign: boolean = false;
+
+    public async initUI(data?: any) {
+        this.addListener();
+        if (app.directPlayMgr.isActive) {
+            await this.startDirectPlayBattle();
+            return;
+        }
+        this.reportSavedRankData();
+        if (app.userModel.isFirstGameEntry) {
+            await this.startFirstGameBattle();
+            return;
+        }
+        /** 启动流程已显示加载界面，首次进入主页不重复重置进度 */
+        await this.initHome(true);
+    }
+
+    /**添加监听事件 */
+    private addListener() {
+        app.notification.on(AppEventType.GAME_BATTLE_WINDOW, this.startNormalGame, this);
+        app.notification.on(AppEventType.GAME_INIT_GAME, this.initHome, this);
+        app.notification.on(AppEventType.GAME_OPEN_BATTLE_PREP_EVENT, this.openBattlePrep, this);
+        app.notification.on(AppEventType.GAME_RESTART_EVENT, this.restartGame, this);
+        app.notification.on(AppEventType.GAME_OPEN_SETTING_EVENT, this.openSettingWindow, this);
+        app.notification.on(AppEventType.GAME_OVER_EVENT, this.onGameOver, this);
+        app.notification.on(AppEventType.GAME_CONFIRM_FAILURE_EVENT, this.onGameFailureConfirmed, this);
+        app.notification.on(AppEventType.GAME_VICTORY_EVENT, this.onGameVictory, this);
+        app.notification.on(AppEventType.BATTLE_EVACUATE_REQUEST, this.startEvacuation, this);
+        app.notification.on(AppEventType.GAME_DOUBLE_MAP_REWARD_EVENT, this.doubleMapReward, this);
+        app.notification.on(AppEventType.DIRECT_PLAY_FIRST_JOYSTICK_TOUCH_EVENT, this.startDirectPlayRuntime, this);
+        app.globalObjectPoolManager.registerConfigByPath('tipsConst','prefab/tipsConst',10,100,'common','TipsConst')
+    }
+
+    /** 跳过局外界面并直接进入启动参数指定的直玩关卡 */
+    private async startDirectPlayBattle() {
+        app.combatData.battleMode = BattleMode.NORMAL;
+        app.combatData.mapId = app.directPlayMgr.levelId;
+        app.battleSaveSystem.clearSave();
+        await this.startNormalGame();
+    }
+
+    /** 玩家首次触摸战斗画面后正式启动直玩战斗 */
+    private startDirectPlayRuntime() {
+        app.directPlayMgr.markPlayerEntered();
+        /** 当前战斗暂停系统 */
+        const battlePauseSystem = app.combatData.battlePauseSystem;
+        /** 当前战斗公共界面 */
+        const battleCommon = app.combatData.commonBattleHUD;
+        battleCommon.openAdvanceWeaponThreeWindow('直玩进化武器奖励', true);
+        for (let i = 0; i < 1; i++) {
+            battleCommon.openWeaponThreeWindow(true);
+        }
+
+        battlePauseSystem.resume(BattlePauseReason.DIRECT_AD);
+        app.audioMgr.playBattleAudio();
+    }
+
+    /** 为已通关第一关的历史存档补报一次排行榜数据 */
+    private reportSavedRankData() {
+        if (!app.userModel.hasCompletedTutorial) {
+            return;
+        }
+        app.iaaMgr.reportSavedRankData(
+            app.userModel.displayHeroId,
+            app.userModel.level,
+        ).catch((error) => {
+            console.warn('[GameView] 历史存档排行榜数据补报失败', error);
+        });
+        if (typeof tt !== 'undefined') {
+            /** 兼容旧存档关卡记录后的历史最高成绩 */
+            const highestClearedLevel = Math.max(app.userModel.level, app.userModel.highestClearedMapId);
+            app.douyinRankMgr.reportTotalRank(highestClearedLevel).catch((error) => {
+                console.warn('[GameView] 抖音历史排行榜数据补报失败', error);
+            });
+        }
+    }
+
+    /**初始化游戏*/
+    private async initHome(isStartupFlow: boolean = false) {
+        if (!isStartupFlow) {
+            app.uiMgr.showLoadingGameWindow();
+        }
+        this.closeBattleSettingWindow();
+        this.invalidateBattleSettingRequest();
+        await this.exitCurrentBattleAndClearObjectPools();
+        app.combatData.battleMode = BattleMode.NORMAL;
+        await this.preloadStartWindowHeroResources();
+        if (!isStartupFlow) {
+            app.uiMgr.completeLoadingGameWindow();
+        }
+        await app.uiMgr.showResidenWindow(AppEventType.GAME_STARTGAME_WINDOW);
+        this.startHomeWindowWarmup();
+        if (!this._hasCheckedDailySign) {
+            this._hasCheckedDailySign = true;
+            if (app.userModel.dailySign.rewards.some(reward => app.userModel.dailySign.getStatus(reward.day) === 'claimable')) {
+                await app.uiMgr.showUniqueWindow(AppEventType.GAME_DAILY_CHECK_IN_WINDOW);
+            }
+        }
+    }
+
+    /** 新用户首次启动时直接进入地图 1 战斗 */
+    private async startFirstGameBattle() {
+        app.combatData.battleMode = BattleMode.NORMAL;
+        app.combatData.mapId = 1;
+        app.battleSaveSystem.clearSave();
+        await this.startNormalGame();
+    }
+
+    /** 尝试扣除当前关卡的入场体力 */
+    private tryConsumeCurrentMapPhysical() {
+        if (app.combatData.battleMode === BattleMode.ENDLESS) {
+            return true;
+        }
+        if (app.userModel.isFirstMapClearFree(app.combatData.mapId)) {
+            return true;
+        }
+        /** 地图配置表 */
+        const mapDataTable = app.dataConfig.getTable<Record<string, MapDataRow>>('mapData');
+        /** 当前地图配置 */
+        const mapData = mapDataTable[String(app.combatData.mapId)];
+        if (!app.userModel.tryConsumePhysical(mapData.physical)) {
+            app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW, '体力不足');
+            return false;
+        }
+        return true;
+    }
+
+    /** 清理当前战斗后进入战斗准备界面 */
+    private async openBattlePrep() {
+        await this.initHome();
+        await app.uiMgr.showUniqueWindow(AppEventType.GAME_BATTLE_PREP_WINDOW);
+    }
+
+    /** 启动主页窗口后台预热 */
+    private startHomeWindowWarmup() {
+        if (this._homeWindowWarmupSystem === null) {
+            this._homeWindowWarmupSystem = this.node.addComponent(HomeWindowWarmupSystem);
+        }
+        this._homeWindowWarmupSystem.startWarmup();
+    }
+
+    /** 预加载启动页当前展示英雄的头像与大立绘资源 */
+    private async preloadStartWindowHeroResources() {
+        app.uiMgr.setLoadingGameWindowDescription('正在预加载启动页角色资源...');
+        await app.heroRuntimeData.ensureInitialized();
+        /** 当前展示英雄运行时数据 */
+        const heroRuntime = app.heroRuntimeData.getHeroRuntime(app.userModel.displayHeroId);
+        await Promise.all([
+            app.loadResMgr.loadAsset<Prefab>(
+                heroRuntime.bigSpinePath,
+                Prefab,
+                heroRuntime.bundle,
+            ),
+            app.loadResMgr.loadAsset<SpriteFrame>(
+                `${heroRuntime.headPath}/spriteFrame`,
+                SpriteFrame,
+                heroRuntime.bundle,
+            ),
+        ]);
+    }
+
+    /** 战斗画面显示后静默预加载常用窗口与词条图标 */
+    private startBattleWindowResourceWarmupInBackground() {
+        if (this._battleWindowWarmupSystem === null) {
+            this._battleWindowWarmupSystem = this.node.addComponent(BattleWindowWarmupSystem);
+        }
+        this._battleWindowWarmupSystem.preloadBeforeBattle().catch((error) => {
+            console.error('[GameView] 局内窗口与词条图标后台预热失败', error);
+        });
+    }
+
+    /** 分帧清理战斗根节点，保留各组件自身的节点销毁生命周期 */
+    public async clearChild() {
+        /** 当前战斗根节点列表快照 */
+        const battleRootNodeList = this.node.children.slice();
+        for (let i = 0; i < battleRootNodeList.length; i++) {
+            battleRootNodeList[i].active = false;
+        }
+
+        for (let i = 0; i < battleRootNodeList.length; i++) {
+            battleRootNodeList[i].destroy();
+            if ((i + 1) % this._destroyRootNodeCountPerFrame === 0) {
+                await this.waitForNodeDestroyFlush();
+            }
+        }
+    }
+
+    /** 创建并进入当前战斗 */
+    private async enterCurrentBattle() {
+        /** 本次是否恢复已有局内存档 */
+        const isResumingBattle = app.battleSaveSystem.hasPendingResume;
+        app.combatData.battleBuffs = isResumingBattle ? app.battleSaveSystem.pendingBattleBuffs : app.userModel.pendingBattleBuffs;
+        app.combatData.initializeAffixRerollRemainCount(app.gameRulesConfig.defaultAffixRerollCount);
+        app.combatData.initializeEntrySelectAdRemainCount(
+            app.gameRulesConfig.refreshCount,
+            app.gameRulesConfig.rerollCount,
+        );
+        /** 战斗加载阶段确保技能预制体资源已加载 */
+        app.uiMgr.setLoadingGameWindowDescription('正在加载技能资源...');
+        await app.skillRuntimeData.ensureInitialized((completedCount, totalCount) => {
+            app.uiMgr.setLoadingGameWindowDescription(`正在加载技能资源 (${completedCount}/${totalCount})...`);
+        });
+        app.uiMgr.setLoadingGameWindowDescription('正在初始化战斗场景...');
+        const worldNode = await app.loadResMgr.loadAsset<Prefab>(
+            'prefab/battle/world/world',
+            Prefab
+        );
+        const world = instantiate(worldNode);
+        this.node.addChild(world);
+        world.setPosition(0, 0, 0);
+
+        /** 战斗根节点适配组件 */
+        const worldWidget = world.getComponent(Widget);
+        worldWidget.updateAlignment();
+        /** 战斗世界坐标根节点 */
+        const worldRoot = world.getChildByName('worldRoot');
+        worldRoot.setWorldPosition(0, 0, 0);
+
+        const mapInitScript = world.addComponent(MapInitSystems);
+        this._currentMapInitSystems = mapInitScript;
+        mapInitScript.initUI();
+
+        app.uiMgr.setLoadingGameWindowDescription('正在加载地图与战斗资源...');
+        await app.uiMgr.showView(AppEventType.GAME_TOUCH_WINDOW, this.node);
+        await app.uiMgr.showView(AppEventType.GAME_BATTLE_COMMON_UI_WINDOW, this.node);
+        await mapInitScript.waitUntilReady();
+        if (!isResumingBattle) app.userModel.consumePendingBattleBuffs(app.combatData.battleBuffs);
+        /** 本次恢复战斗需要继承的完整观看广告次数 */
+        const resumedRewardedAdCount = app.battleSaveSystem.consumeResumedRewardedAdCount();
+        if (isResumingBattle) {
+            app.sdkMgr.restoreCurrentLevelRewardedAdCount(resumedRewardedAdCount);
+        } else if (app.combatData.battleMode === BattleMode.NORMAL) {
+            app.sdkMgr.trackLevelEnter(app.combatData.mapId);
+        }
+    }
+
+    /** 启动正常游戏模式 */
+    public async startNormalGame() {
+        app.uiMgr.invalidateWindowRequests(AppEventType.GAME_BATTLE_PREP_WINDOW);
+        if (this._isBattleTransitionRunning) {
+            return;
+        }
+
+        /** 本次是否需要展示新用户首局教程 */
+        const shouldShowFirstGameHelp = app.userModel.isFirstGameEntry && app.combatData.mapId === 1;
+        this._isBattleTransitionRunning = true;
+        app.audioMgr.stopBgAudio();
+        app.combatData.isBattleFlowActive = true;
+        app.uiMgr.showLoadingGameWindow();
+        app.uiMgr.setLoadingGameWindowDescription('正在准备战斗资源...');
+        try {
+            await this.enterCurrentBattle();
+            if (shouldShowFirstGameHelp) {
+                app.userModel.completeFirstGameEntry();
+            }
+            if (!app.directPlayMgr.isActive || app.directPlayMgr.hasPlayerEntered) {
+                app.audioMgr.playBattleAudio();
+            }
+            if (shouldShowFirstGameHelp) {
+                await this.preloadFirstGameOnboardingWindow();
+            }
+            app.uiMgr.completeLoadingGameWindow();
+            this.startBattleWindowResourceWarmupInBackground();
+            if (app.directPlayMgr.isActive) {
+                app.directPlayMgr.markBattleReady();
+            }
+            if (shouldShowFirstGameHelp) {
+                await this.openFirstGameControlModeWindow();
+            }
+            if (shouldShowFirstGameHelp) {
+                this.startFirstGameHomeResourceWarmup();
+            }
+        }
+        catch (error) {
+            app.combatData.isBattleFlowActive = false;
+            await this.exitCurrentBattleAndClearObjectPools();
+            app.uiMgr.hideLoadingGameWindow();
+            throw error;
+        }
+        finally {
+            this._isBattleTransitionRunning = false;
+        }
+    }
+
+    /** 首局引导展示前预加载两个弹窗及通用背景，避免背景延迟出现 */
+    private async preloadFirstGameOnboardingWindow() {
+        await Promise.all([
+            app.uiMgr.preloadWindowPrefab(AppEventType.GAME_OPERATION_MODE_TIP_WINDOW),
+            app.uiMgr.preloadWindowPrefab(AppEventType.GAME_HELP_WINDOW),
+            app.loadResMgr.loadAsset<Prefab>('prefab/windowMinBg', Prefab, 'commonWindow'),
+        ]);
+    }
+
+    /** 打开首局操作模式窗口，并保持战斗暂停至教程关闭 */
+    private async openFirstGameControlModeWindow() {
+        app.combatData.battlePauseSystem.pause(BattlePauseReason.HELP);
+        const controlModeWindow = await app.uiMgr.showUniqueWindow(AppEventType.GAME_OPERATION_MODE_TIP_WINDOW, {
+            onModeSelected: this.openFirstGameBattleHelp.bind(this),
+        });
+        if (controlModeWindow !== null) {
+            return;
+        }
+        app.combatData.battlePauseSystem.resume(BattlePauseReason.HELP);
+        throw new Error('[GameView] 首局操作模式窗口打开失败');
+    }
+
+    /** 玩家确认操作模式后打开首局教程窗口 */
+    private async openFirstGameBattleHelp() {
+        const hasOpenedBattleHelp = await app.combatData.commonBattleHUD.openBattleHelp({
+            onTutorialClosed: this.onFirstGameBattleHelpClosed.bind(this),
+        });
+        if (!hasOpenedBattleHelp) {
+            throw new Error('[GameView] 首局教程窗口打开失败');
+        }
+    }
+
+    /** 首局教程弹窗关闭后开放教程完成操作判定 */
+    private onFirstGameBattleHelpClosed() {
+        app.userModel.markTutorialHelpClosed();
+    }
+
+    /** 首局进入战斗后静默预加载启动页及当前英雄展示资源 */
+    private startFirstGameHomeResourceWarmup() {
+        if (this._hasStartedFirstGameHomeResourceWarmup) {
+            return;
+        }
+        this._hasStartedFirstGameHomeResourceWarmup = true;
+        this.scheduleOnce(() => {
+            this.preloadFirstGameHomeResources();
+        }, 0);
+    }
+
+    /** 执行首局启动页资源预加载，不阻塞当前战斗 */
+    private async preloadFirstGameHomeResources() {
+        try {
+            await app.uiMgr.preloadWindowPrefab(AppEventType.GAME_STARTGAME_WINDOW);
+            await app.heroRuntimeData.ensureInitialized();
+            /** 当前英雄展示配置 */
+            const heroRuntime = app.heroRuntimeData.getHeroRuntime(app.userModel.displayHeroId);
+            await app.loadResMgr.loadAsset<Prefab>(
+                heroRuntime.bigSpinePath,
+                Prefab,
+                heroRuntime.bundle,
+            );
+            await app.loadResMgr.loadAsset<SpriteFrame>(
+                `${heroRuntime.headPath}/spriteFrame`,
+                SpriteFrame,
+                heroRuntime.bundle,
+            );
+        }
+        catch (error) {
+            console.error('[GameView] 首局启动页资源预加载失败', error);
+        }
+    }
+
+    /** 重开当前战斗 */
+    private async restartGame() {
+        if (this._isBattleTransitionRunning) {
+            return;
+        }
+        if (!this.tryConsumeCurrentMapPhysical()) {
+            return;
+        }
+
+        this._isBattleTransitionRunning = true;
+        app.combatData.isBattleFlowActive = true;
+        app.uiMgr.showLoadingGameWindow();
+        app.uiMgr.setLoadingGameWindowDescription('正在准备战斗资源...');
+        try {
+            await this.exitCurrentBattleAndClearObjectPools();
+            app.combatData.isBattleFlowActive = true;
+            await this.enterCurrentBattle();
+            app.audioMgr.playBattleAudio();
+            app.uiMgr.completeLoadingGameWindow();
+        } catch (error) {
+            app.combatData.isBattleFlowActive = false;
+            await this.exitCurrentBattleAndClearObjectPools();
+            app.uiMgr.hideLoadingGameWindow();
+            this._isBattleTransitionRunning = false;
+            throw error;
+        }
+        this._isBattleTransitionRunning = false;
+    }
+
+    /** 打开全局共享设置界面 */
+    private async openSettingWindow(data?: any) {
+        const initData = data || Object.create(null);
+        if (initData.pauseGame !== true) {
+            app.uiMgr.showWindow(AppEventType.GAME_SETTING_WINDOW, initData);
+            return;
+        }
+
+        if (this.isBattleSettlementStarting()) {
+            return;
+        }
+        if (this._battleSettingWindow !== null) {
+            if (this._battleSettingWindow.node.isValid) {
+                return;
+            }
+            this._battleSettingWindow = null;
+        }
+
+        /** 当前局内设置异步创建请求版本 */
+        const requestVersion = this._battleSettingRequestVersion;
+        if (this._battleSettingOpeningRequestVersion === requestVersion) {
+            return;
+        }
+        this._battleSettingOpeningRequestVersion = requestVersion;
+        initData.onClosed = this.onBattleSettingWindowClosed.bind(this);
+        const window = await app.uiMgr.showWindow(AppEventType.GAME_SETTING_WINDOW, initData);
+        if (this._battleSettingOpeningRequestVersion === requestVersion) {
+            this._battleSettingOpeningRequestVersion = -1;
+        }
+        if (window === null) {
+            return;
+        }
+
+        /** 本次创建完成时可能已进入死亡或失败结算流程 */
+        const settingWindow = window as SettingWindow;
+        if (requestVersion !== this._battleSettingRequestVersion) {
+            settingWindow.closeSelf();
+            return;
+        }
+        if (this.isBattleSettlementStarting()) {
+            settingWindow.closeSelf();
+            return;
+        }
+
+        this._battleSettingWindow = settingWindow;
+        app.combatData.battlePauseSystem.pause(BattlePauseReason.SETTING);
+        app.audioMgr.pauseBgAudio();
+        if (app.combatData.commonBattleHUD !== null) {
+            app.combatData.commonBattleHUD.cancelSkillAimSessionByExternalPause();
+        }
+    }
+
+    /** 统一处理失败结算界面 */
+    private onGameOver() {
+        app.audioMgr.stopBgAudio();
+        app.audioMgr.stopLowHealthClip();
+        app.audioMgr.playDefeatClip();
+        app.battleSaveSystem.clearSave();
+        app.combatData.battlePauseSystem.pause(BattlePauseReason.GAME_OVER);
+        this.invalidateBattleSettingRequest();
+        this.closeBattleSettingWindow();
+        app.uiMgr.showUniqueWindow(AppEventType.GAME_OVER_WINDOW);
+    }
+
+    /** 玩家放弃复活并返回主页时确认本次挑战失败 */
+    private onGameFailureConfirmed() {
+        if (app.combatData.battleMode === BattleMode.ENDLESS) {
+            this.reportCloudSaveAfterSettlement('无尽模式失败');
+            return;
+        }
+        app.sdkMgr.trackLevelLose(app.combatData.mapId, app.commonModel.battleElapsedSecond);
+        this.reportLevelLog(false);
+        this.reportLevelFinishLog(false);
+        this.reportCloudSaveAfterSettlement('失败');
+    }
+
+    /** 使未完成的局内设置创建请求失效 */
+    private invalidateBattleSettingRequest() {
+        this._battleSettingRequestVersion = this._battleSettingRequestVersion + 1;
+        app.uiMgr.invalidateWindowRequests(AppEventType.GAME_SETTING_WINDOW);
+    }
+
+    /** 当前是否已经进入不可打开局内设置的失败结算流程 */
+    private isBattleSettlementStarting() {
+        return app.combatData.gameOverReason !== GameOverReason.NONE
+            || app.combatData.battlePauseSystem.hasReason(BattlePauseReason.GAME_OVER);
+    }
+
+    /** 关闭当前局内设置窗口并释放其暂停来源 */
+    private closeBattleSettingWindow() {
+        if (this._battleSettingWindow === null) {
+            return;
+        }
+        if (!this._battleSettingWindow.node.isValid) {
+            this._battleSettingWindow = null;
+            return;
+        }
+        this._battleSettingWindow.closeWindow();
+    }
+
+    /** 局内设置窗口完成关闭后的引用清理 */
+    private onBattleSettingWindowClosed() {
+        this._battleSettingWindow = null;
+        if (!this.isBattleSettlementStarting()) {
+            app.audioMgr.resumeBgAudio();
+        }
+    }
+
+    /** 统一处理胜利结算界面 */
+    private onGameVictory() {
+        if (!app.commonModel.gameStatus) {
+            return;
+        }
+        if (app.combatData.battleMode === BattleMode.ENDLESS) {
+            this.settleEndlessVictory();
+            return;
+        }
+        app.sdkMgr.trackLevelPass(app.combatData.mapId, app.commonModel.battleElapsedSecond);
+        this.reportLevelLog(true);
+        this.reportLevelFinishLog(true);
+        app.audioMgr.stopBgAudio();
+        app.audioMgr.stopLowHealthClip();
+        app.audioMgr.playVictoryClip();
+        app.combatData.battlePauseSystem.pause(BattlePauseReason.VICTORY);
+        app.battleSaveSystem.clearSave();
+        /** 直玩模式不结算局内金币 */
+        let battleGoldRewardRate = 0;
+        if (!app.directPlayMgr.isActive) {
+            /** 首次解锁的系统赠品独立于基础通关奖励与招财猫倍率。 */
+            const firstClear = app.userModel.recordMapClear(app.combatData.mapId);
+            if (firstClear && app.combatData.mapId === 3) app.heroDataSystem.unlockHero(2);
+            if (firstClear && app.combatData.mapId === 5) app.userModel.equipment.addItem(601, 1);
+            /** 每次通关均全额发放本局金币 */
+            battleGoldRewardRate = 1;
+            if (typeof tt !== 'undefined') {
+                /** 当前存档历史最高通关关卡 */
+                const highestClearedLevel = Math.max(app.userModel.level, app.userModel.highestClearedMapId);
+                app.douyinRankMgr.reportTotalRank(highestClearedLevel).catch((error) => {
+                    console.warn('[GameView] 抖音排行榜数据上报失败', error);
+                });
+            }
+        }
+        /** 本局胜利后才将暂存金币正式写入局外存档 */
+        const settledBattleGold = app.combatData.settleBattleGoldGain(battleGoldRewardRate);
+        if (settledBattleGold > 0) {
+            app.userModel.addGold(settledBattleGold, '关卡获得');
+        }
+        if (app.combatData.trySettleMapReward()) {
+            this.grantMapReward();
+        }
+        if (!app.directPlayMgr.isActive) app.combatData.settleBattleBackpack();
+        this.unlockNextMapLevel();
+        app.taskSystem.recordClearStageByCurrentMap();
+        this.reportCloudSaveAfterSettlement('胜利');
+        app.uiMgr.showUniqueWindow(AppEventType.GAME_VICTORY_TRANSITION_WINDOW);
+    }
+
+    /** 执行无尽模式配置末波胜利结算 */
+    private settleEndlessVictory() {
+        app.audioMgr.stopBgAudio();
+        app.audioMgr.stopLowHealthClip();
+        app.audioMgr.playVictoryClip();
+        app.combatData.battlePauseSystem.pause(BattlePauseReason.VICTORY);
+        app.battleSaveSystem.clearSave(BattleMode.ENDLESS);
+        /** 无尽模式全额结算本局获得的金币 */
+        const settledBattleGold = app.combatData.settleBattleGoldGain(1);
+        if (settledBattleGold > 0) {
+            app.userModel.addGold(settledBattleGold, '无尽模式获得');
+        }
+        app.combatData.settleBattleBackpack();
+        this.reportCloudSaveAfterSettlement('无尽模式胜利');
+        app.uiMgr.showUniqueWindow(AppEventType.GAME_VICTORY_TRANSITION_WINDOW);
+    }
+
+    /** 结算完成后上报完整云存档，不阻塞结算界面 */
+    private reportCloudSaveAfterSettlement(resultName: string) {
+        app.iaaMgr.reportCloudSave().catch((error) => {
+            console.warn(`[GameView] ${resultName}结算云存档上报失败`, error);
+        });
+    }
+
+    /** 上报当前关卡结算日志，不阻塞本地结算流程 */
+    private reportLevelLog(isPass: boolean) {
+        /** 当前关卡编号 */
+        const level = app.combatData.mapId;
+        app.iaaMgr.reportLevelLog({
+            levelId: String(level),
+            level: level,
+            levelProgress: isPass ? 100 : 0,
+            levelRank: level,
+            isPass: isPass,
+            timeUsed: Math.floor(app.commonModel.battleElapsedSecond),
+        }).catch((error) => {
+            console.warn(`[GameView] 关卡日志上报失败: level=${level}, isPass=${isPass}`, error);
+        });
+    }
+
+    /** 上报当前挑战完成日志，不阻塞本地结算流程 */
+    private reportLevelFinishLog(isPass: boolean) {
+        /** 当前关卡编号 */
+        const levelId = app.combatData.mapId;
+        /** 当前出战角色名称 */
+        const heroName = app.heroRuntimeData.getHeroRuntime(app.userModel.useHeroId).name;
+        app.iaaMgr.reportLevelFinishLog(
+            levelId,
+            app.sdkMgr.getCurrentLevelProgressPercent(levelId),
+            isPass,
+            app.sdkMgr.currentLevelRewardedAdCount,
+            heroName,
+        ).catch((error) => {
+            console.warn(`[GameView] 挑战完成日志上报失败: level=${levelId}, isPass=${isPass}`, error);
+        });
+    }
+
+    /** 发放当前关卡的额外物品奖励 */
+    private grantMapReward() {
+        /** 地图配置表 */
+        const mapDataTable = app.dataConfig.getTable<Record<string, MapDataRow>>('mapData');
+        /** 当前地图配置 */
+        const mapData = mapDataTable[String(app.combatData.mapId)];
+        /** 当前关卡额外奖励物品编号列表 */
+        const rewardItemIdList = mapData.reward;
+        /** 当前关卡额外奖励物品数量列表 */
+        const rewardCountList = mapData.rewardNum;
+        if (rewardItemIdList.length !== rewardCountList.length) {
+            throw new Error(`[GameView] 关卡奖励配置长度不一致: mapId=${app.combatData.mapId}, reward=${rewardItemIdList.length}, rewardNum=${rewardCountList.length}`);
+        }
+        for (let i = 0; i < rewardItemIdList.length; i++) {
+            /** 当前奖励物品编号 */
+            const itemId = rewardItemIdList[i];
+            if (itemId !== 501) throw new Error(`[GameView] 通关基础奖励只允许勾玉: mapId=${app.combatData.mapId}, itemId=${itemId}`);
+            /** 当前奖励物品数量 */
+            const rewardCount = rewardCountList[i];
+            if (!Number.isInteger(rewardCount) || rewardCount <= 0) {
+                throw new Error(`[GameView] 关卡奖励数量非法: mapId=${app.combatData.mapId}, itemId=${itemId}, rewardNum=${rewardCount}`);
+            }
+            /** 当前奖励物品运行时数据 */
+            const itemRuntime = app.itemRuntimeData.getItemRuntime(itemId);
+            /** 当前奖励物品效果 */
+            const rewardEffect = itemRuntime.effectList[0];
+            if (itemRuntime.itemType === 'currency') {
+                if (rewardEffect.effectKey !== 'addGold') {
+                    throw new Error(`[GameView] 金币奖励效果配置错误: itemId=${itemId}, effectKey=${rewardEffect.effectKey}`);
+                }
+                app.userModel.addGold(rewardEffect.value * rewardCount * (app.combatData.battleBuffs.includes(20008) ? 2 : 1), '基础通关奖励');
+                continue;
+            }
+            throw new Error(`[GameView] 当前关卡额外奖励类型未支持: itemId=${itemId}, itemType=${itemRuntime.itemType}`);
+        }
+    }
+
+    /** 发放当前关卡额外奖励的双倍部分 */
+    private doubleMapReward() {
+        if (app.combatData.battleMode === BattleMode.ENDLESS) {
+            return;
+        }
+        if (!app.combatData.tryDoubleMapReward()) {
+            return;
+        }
+        this.grantMapReward();
+    }
+
+    /** 解锁当前地图的下一关卡 */
+    private unlockNextMapLevel() {
+        /** 地图配置表 */
+        const mapDataTable = app.dataConfig.getTable<Record<string, MapDataRow>>('mapData');
+        /** 当前地图编号 */
+        const mapId = app.combatData.mapId;
+        /** 当前地图配置 */
+        const mapData = mapDataTable[String(mapId)];
+        /** 地图编号列表 */
+        const mapIdList = Object.keys(mapDataTable)
+            .map((mapIdKey) => Number(mapIdKey))
+            .sort((leftMapId, rightMapId) => leftMapId - rightMapId);
+        /** 将要解锁的关卡编号 */
+        let unlockedMapId = mapId;
+
+        for (let i = 0; i < mapIdList.length; i++) {
+            /** 当前候选地图编号 */
+            const candidateMapId = mapIdList[i];
+            /** 当前候选地图配置 */
+            const candidateMapData = mapDataTable[String(candidateMapId)];
+            if (candidateMapId > mapId && candidateMapData.mapKey === mapData.mapKey) {
+                unlockedMapId = candidateMapId;
+                break;
+            }
+        }
+
+        app.userModel.unlockMapLevel(mapData.mapKey, unlockedMapId);
+    }
+
+    /** 退出当前战斗并清空对象池，保证下一局从全新运行时开始 */
+    private async exitCurrentBattleAndClearObjectPools() {
+        this.cancelEvacuation();
+        app.audioMgr.stopLowHealthClip();
+        const battlePauseSystem = app.combatData.battlePauseSystem;
+        if (battlePauseSystem !== null) {
+            battlePauseSystem.pause(BattlePauseReason.FLOW);
+        }
+        if (this._currentMapInitSystems !== null) {
+            this._currentMapInitSystems.shutdownBattleSystems();
+            this._currentMapInitSystems = null;
+        }
+        await this.clearChild();
+        await this.waitForNodeDestroyFlush();
+        app.objectPoolManager.clearAllPools(true);
+        app.combatData.resetBattleRuntimeState();
+    }
+
+    /** 等待节点销毁在当前帧内完成 */
+    private waitForNodeDestroyFlush() {
+        return new Promise<void>((resolve) => {
+            this.scheduleOnce(() => {
+                resolve();
+            }, 0);
+        });
+    }
+}

@@ -13,7 +13,7 @@
     "setKey": "travelerWhite",
     "initEnhanceLevel": 1,
     "currencyType": "gold",
-    "price": 300
+    "price": 1100
   },
   "602": {
     "key": "equipment_head_2",
@@ -29,7 +29,7 @@
     "setKey": "taoistWhite",
     "initEnhanceLevel": 1,
     "currencyType": "gold",
-    "price": 300
+    "price": 1100
   },
   "603": {
     "key": "equipment_head_3",
@@ -45,7 +45,7 @@
     "setKey": "watchmanWhite",
     "initEnhanceLevel": 1,
     "currencyType": "gold",
-    "price": 300
+    "price": 1100
   },
   "604": {
     "key": "equipment_head_4",
@@ -61,7 +61,7 @@
     "setKey": "shamanWhite",
     "initEnhanceLevel": 1,
     "currencyType": "gold",
-    "price": 300
+    "price": 1100
   },
   "605": {
     "key": "equipment_head_5",
@@ -77,7 +77,7 @@
     "setKey": "travelerGreen",
     "initEnhanceLevel": 1,
     "currencyType": "gold",
-    "price": 650
+    "price": 3700
   },
   "606": {
     "key": "equipment_head_6",
@@ -93,7 +93,7 @@
     "setKey": "taoistGreen",
     "initEnhanceLevel": 1,
     "currencyType": "gold",
-    "price": 650
+    "price": 3700
   },
   "607": {
     "key": "equipment_head_7",
@@ -109,7 +109,7 @@
     "setKey": "watchmanGreen",
     "initEnhanceLevel": 1,
     "currencyType": "gold",
-    "price": 650
+    "price": 3700
   },
   "608": {
     "key": "equipment_head_8",
@@ -125,7 +125,7 @@
     "setKey": "shamanGreen",
     "initEnhanceLevel": 1,
     "currencyType": "gold",
-    "price": 650
+    "price": 3700
   },
   "609": {
     "key": "equipment_head_9",
@@ -141,7 +141,7 @@
     "setKey": "travelerBlue",
     "initEnhanceLevel": 1,
     "currencyType": "gold",
-    "price": 1400
+    "price": 18000
   },
   "610": {
     "key": "equipment_head_10",
@@ -157,7 +157,7 @@
     "setKey": "taoistBlue",
     "initEnhanceLevel": 1,
     "currencyType": "gold",
-    "price": 1400
+    "price": 18000
   },
   "611": {
     "key": "equipment_head_11",
@@ -173,7 +173,7 @@
     "setKey": "watchmanBlue",
     "initEnhanceLevel": 1,
     "currencyType": "gold",
-    "price": 1400
+    "price": 18000
   },
   "612": {
     "key": "equipment_head_12",
@@ -189,7 +189,7 @@
     "setKey": "shamanBlue",
     "initEnhanceLevel": 1,
     "currencyType": "gold",
-    "price": 1400
+    "price": 18000
   },
   "613": {
     "key": "equipment_head_13",
@@ -205,7 +205,7 @@
     "setKey": "tianshiSet",
     "initEnhanceLevel": 1,
     "currencyType": "gold",
-    "price": 3000
+    "price": 100000
   },
   "614": {
     "key": "equipment_head_14",
@@ -221,7 +221,7 @@
     "setKey": "underworldSet",
     "initEnhanceLevel": 1,
     "currencyType": "gold",
-    "price": 3000
+    "price": 100000
   },
   "615": {
     "key": "equipment_head_15",
@@ -237,7 +237,7 @@
     "setKey": "demonGuardSet",
     "initEnhanceLevel": 1,
     "currencyType": "gold",
-    "price": 3000
+    "price": 100000
   },
   "616": {
     "key": "equipment_head_16",
@@ -253,7 +253,7 @@
     "setKey": "zhongkuiSet",
     "initEnhanceLevel": 1,
     "currencyType": "gold",
-    "price": 6500
+    "price": 550000
   },
   "617": {
     "key": "equipment_clothing_1",
@@ -269,7 +269,7 @@
     "setKey": "travelerWhite",
     "initEnhanceLevel": 1,
     "currencyType": "gold",
-    "price": 300
+    "price": 1100
   },
   "618": {
     "key": "equipment_clothing_2",
@@ -285,7 +285,7 @@
     "setKey": "taoistWhite",
     "initEnhanceLevel": 1,
     "currencyType": "gold",
-    "price": 300
+    "price": 1100
   },
   "619": {
     "key": "equipment_clothing_3",
@@ -301,7 +301,7 @@
     "setKey": "watchmanWhite",
     "initEnhanceLevel": 1,
     "currencyType": "gold",
-    "price": 300
+    "price": 1100
   },
   "620": {
     "key": "equipment_clothing_4",
@@ -317,7 +317,7 @@
     "setKey": "shamanWhite",
     "initEnhanceLevel": 1,
     "currencyType": "gold",
-    "price": 300
+    "price": 1100
   },
   "621": {
     "key": "equipment_clothing_5",
@@ -333,7 +333,7 @@
     "setKey": "travelerGreen",
     "initEnhanceLevel": 1,
     "currencyType": "gold",
-    "price": 650
+    "price": 3700
   },
   "622": {
     "key": "equipment_clothing_6",
@@ -349,7 +349,7 @@
     "setKey": "taoistGreen",
     "initEnhanceLevel": 1,
     "currencyType": "gold",
-    "price": 650
+    "price": 3700
   },
   "623": {
     "key": "equipment_clothing_7",
@@ -365,7 +365,7 @@
     "setKey": "watchmanGreen",
     "initEnhanceLevel": 1,
     "currencyType": "gold",
-    "price": 650
+    "price": 3700
   },
   "624": {
     "key": "equipment_clothing_8",
@@ -381,7 +381,7 @@
     "setKey": "shamanGreen",
     "initEnhanceLevel": 1,
     "currencyType": "gold",
-    "price": 650
+    "price": 3700
   },
   "625": {
     "key": "equipment_clothing_9",
@@ -397,7 +397,7 @@
     "setKey": "travelerBlue",
     "initEnhanceLevel": 1,
     "currencyType": "gold",
-    "price": 1400
+    "price": 18000
   },
   "626": {
     "key": "equipment_clothing_10",
@@ -413,7 +413,7 @@
     "setKey": "taoistBlue",
     "initEnhanceLevel": 1,
     "currencyType": "gold",
-    "price": 1400
+    "price": 18000
   },
   "627": {
     "key": "equipment_clothing_11",
@@ -429,7 +429,7 @@
     "setKey": "watchmanBlue",
     "initEnhanceLevel": 1,
     "currencyType": "gold",
-    "price": 1400
+    "price": 18000
   },
   "628": {
     "key": "equipment_clothing_12",
@@ -445,7 +445,7 @@
     "setKey": "shamanBlue",
     "initEnhanceLevel": 1,
     "currencyType": "gold",
-    "price": 1400
+    "price": 18000
   },
   "631": {
     "key": "equipment_clothing_15",
@@ -461,7 +461,7 @@
     "setKey": "demonGuardSet",
     "initEnhanceLevel": 1,
     "currencyType": "gold",
-    "price": 3000
+    "price": 100000
   },
   "632": {
     "key": "equipment_clothing_16",
@@ -477,7 +477,7 @@
     "setKey": "zhongkuiSet",
     "initEnhanceLevel": 1,
     "currencyType": "gold",
-    "price": 6500
+    "price": 550000
   },
   "633": {
     "key": "equipment_legs_1",
@@ -493,7 +493,7 @@
     "setKey": "travelerWhite",
     "initEnhanceLevel": 1,
     "currencyType": "gold",
-    "price": 300
+    "price": 1100
   },
   "634": {
     "key": "equipment_legs_2",
@@ -509,7 +509,7 @@
     "setKey": "taoistWhite",
     "initEnhanceLevel": 1,
     "currencyType": "gold",
-    "price": 300
+    "price": 1100
   },
   "635": {
     "key": "equipment_legs_3",
@@ -525,7 +525,7 @@
     "setKey": "watchmanWhite",
     "initEnhanceLevel": 1,
     "currencyType": "gold",
-    "price": 300
+    "price": 1100
   },
   "636": {
     "key": "equipment_legs_4",
@@ -541,7 +541,7 @@
     "setKey": "shamanWhite",
     "initEnhanceLevel": 1,
     "currencyType": "gold",
-    "price": 300
+    "price": 1100
   },
   "637": {
     "key": "equipment_legs_5",
@@ -557,7 +557,7 @@
     "setKey": "travelerGreen",
     "initEnhanceLevel": 1,
     "currencyType": "gold",
-    "price": 650
+    "price": 3700
   },
   "638": {
     "key": "equipment_legs_6",
@@ -573,7 +573,7 @@
     "setKey": "taoistGreen",
     "initEnhanceLevel": 1,
     "currencyType": "gold",
-    "price": 650
+    "price": 3700
   },
   "639": {
     "key": "equipment_legs_7",
@@ -589,7 +589,7 @@
     "setKey": "watchmanGreen",
     "initEnhanceLevel": 1,
     "currencyType": "gold",
-    "price": 650
+    "price": 3700
   },
   "640": {
     "key": "equipment_legs_8",
@@ -605,7 +605,7 @@
     "setKey": "shamanGreen",
     "initEnhanceLevel": 1,
     "currencyType": "gold",
-    "price": 650
+    "price": 3700
   },
   "641": {
     "key": "equipment_legs_9",
@@ -621,7 +621,7 @@
     "setKey": "travelerBlue",
     "initEnhanceLevel": 1,
     "currencyType": "gold",
-    "price": 1400
+    "price": 18000
   },
   "642": {
     "key": "equipment_legs_10",
@@ -637,7 +637,7 @@
     "setKey": "taoistBlue",
     "initEnhanceLevel": 1,
     "currencyType": "gold",
-    "price": 1400
+    "price": 18000
   },
   "643": {
     "key": "equipment_legs_11",
@@ -653,7 +653,7 @@
     "setKey": "watchmanBlue",
     "initEnhanceLevel": 1,
     "currencyType": "gold",
-    "price": 1400
+    "price": 18000
   },
   "644": {
     "key": "equipment_legs_12",
@@ -669,7 +669,7 @@
     "setKey": "shamanBlue",
     "initEnhanceLevel": 1,
     "currencyType": "gold",
-    "price": 1400
+    "price": 18000
   },
   "645": {
     "key": "equipment_legs_13",
@@ -685,7 +685,7 @@
     "setKey": "tianshiSet",
     "initEnhanceLevel": 1,
     "currencyType": "gold",
-    "price": 3000
+    "price": 100000
   },
   "646": {
     "key": "equipment_legs_14",
@@ -701,7 +701,7 @@
     "setKey": "underworldSet",
     "initEnhanceLevel": 1,
     "currencyType": "gold",
-    "price": 3000
+    "price": 100000
   },
   "647": {
     "key": "equipment_legs_15",
@@ -717,7 +717,7 @@
     "setKey": "demonGuardSet",
     "initEnhanceLevel": 1,
     "currencyType": "gold",
-    "price": 3000
+    "price": 100000
   },
   "648": {
     "key": "equipment_legs_16",
@@ -733,7 +733,7 @@
     "setKey": "zhongkuiSet",
     "initEnhanceLevel": 1,
     "currencyType": "gold",
-    "price": 6500
+    "price": 550000
   },
   "665": {
     "key": "equipment_necklace_1",
@@ -749,7 +749,7 @@
     "setKey": "travelerWhite",
     "initEnhanceLevel": 1,
     "currencyType": "gold",
-    "price": 300
+    "price": 1100
   },
   "666": {
     "key": "equipment_necklace_2",
@@ -765,7 +765,7 @@
     "setKey": "taoistWhite",
     "initEnhanceLevel": 1,
     "currencyType": "gold",
-    "price": 300
+    "price": 1100
   },
   "667": {
     "key": "equipment_necklace_3",
@@ -781,7 +781,7 @@
     "setKey": "watchmanWhite",
     "initEnhanceLevel": 1,
     "currencyType": "gold",
-    "price": 300
+    "price": 1100
   },
   "668": {
     "key": "equipment_necklace_4",
@@ -797,7 +797,7 @@
     "setKey": "shamanWhite",
     "initEnhanceLevel": 1,
     "currencyType": "gold",
-    "price": 300
+    "price": 1100
   },
   "669": {
     "key": "equipment_necklace_5",
@@ -813,7 +813,7 @@
     "setKey": "travelerGreen",
     "initEnhanceLevel": 1,
     "currencyType": "gold",
-    "price": 650
+    "price": 3700
   },
   "670": {
     "key": "equipment_necklace_6",
@@ -829,7 +829,7 @@
     "setKey": "taoistGreen",
     "initEnhanceLevel": 1,
     "currencyType": "gold",
-    "price": 650
+    "price": 3700
   },
   "671": {
     "key": "equipment_necklace_7",
@@ -845,7 +845,7 @@
     "setKey": "watchmanGreen",
     "initEnhanceLevel": 1,
     "currencyType": "gold",
-    "price": 650
+    "price": 3700
   },
   "672": {
     "key": "equipment_necklace_8",
@@ -861,7 +861,7 @@
     "setKey": "shamanGreen",
     "initEnhanceLevel": 1,
     "currencyType": "gold",
-    "price": 650
+    "price": 3700
   },
   "673": {
     "key": "equipment_necklace_9",
@@ -877,7 +877,7 @@
     "setKey": "travelerBlue",
     "initEnhanceLevel": 1,
     "currencyType": "gold",
-    "price": 1400
+    "price": 18000
   },
   "674": {
     "key": "equipment_necklace_10",
@@ -893,7 +893,7 @@
     "setKey": "taoistBlue",
     "initEnhanceLevel": 1,
     "currencyType": "gold",
-    "price": 1400
+    "price": 18000
   },
   "675": {
     "key": "equipment_necklace_11",
@@ -909,7 +909,7 @@
     "setKey": "watchmanBlue",
     "initEnhanceLevel": 1,
     "currencyType": "gold",
-    "price": 1400
+    "price": 18000
   },
   "676": {
     "key": "equipment_necklace_12",
@@ -925,7 +925,7 @@
     "setKey": "shamanBlue",
     "initEnhanceLevel": 1,
     "currencyType": "gold",
-    "price": 1400
+    "price": 18000
   },
   "677": {
     "key": "equipment_necklace_13",
@@ -941,7 +941,7 @@
     "setKey": "tianshiSet",
     "initEnhanceLevel": 1,
     "currencyType": "gold",
-    "price": 3000
+    "price": 100000
   },
   "678": {
     "key": "equipment_necklace_14",
@@ -957,7 +957,7 @@
     "setKey": "underworldSet",
     "initEnhanceLevel": 1,
     "currencyType": "gold",
-    "price": 3000
+    "price": 100000
   },
   "679": {
     "key": "equipment_necklace_15",
@@ -973,7 +973,7 @@
     "setKey": "demonGuardSet",
     "initEnhanceLevel": 1,
     "currencyType": "gold",
-    "price": 3000
+    "price": 100000
   },
   "680": {
     "key": "equipment_necklace_16",
@@ -989,7 +989,7 @@
     "setKey": "zhongkuiSet",
     "initEnhanceLevel": 1,
     "currencyType": "gold",
-    "price": 6500
+    "price": 550000
   },
   "681": {
     "key": "equipment_amulet_1",
@@ -1005,7 +1005,7 @@
     "setKey": "travelerWhite",
     "initEnhanceLevel": 1,
     "currencyType": "gold",
-    "price": 300
+    "price": 1100
   },
   "682": {
     "key": "equipment_amulet_2",
@@ -1021,7 +1021,7 @@
     "setKey": "taoistWhite",
     "initEnhanceLevel": 1,
     "currencyType": "gold",
-    "price": 300
+    "price": 1100
   },
   "683": {
     "key": "equipment_amulet_3",
@@ -1037,7 +1037,7 @@
     "setKey": "watchmanWhite",
     "initEnhanceLevel": 1,
     "currencyType": "gold",
-    "price": 300
+    "price": 1100
   },
   "684": {
     "key": "equipment_amulet_4",
@@ -1053,7 +1053,7 @@
     "setKey": "shamanWhite",
     "initEnhanceLevel": 1,
     "currencyType": "gold",
-    "price": 300
+    "price": 1100
   },
   "685": {
     "key": "equipment_amulet_5",
@@ -1069,7 +1069,7 @@
     "setKey": "travelerGreen",
     "initEnhanceLevel": 1,
     "currencyType": "gold",
-    "price": 650
+    "price": 3700
   },
   "686": {
     "key": "equipment_amulet_6",
@@ -1085,7 +1085,7 @@
     "setKey": "taoistGreen",
     "initEnhanceLevel": 1,
     "currencyType": "gold",
-    "price": 650
+    "price": 3700
   },
   "687": {
     "key": "equipment_amulet_7",
@@ -1101,7 +1101,7 @@
     "setKey": "watchmanGreen",
     "initEnhanceLevel": 1,
     "currencyType": "gold",
-    "price": 650
+    "price": 3700
   },
   "688": {
     "key": "equipment_amulet_8",
@@ -1117,7 +1117,7 @@
     "setKey": "shamanGreen",
     "initEnhanceLevel": 1,
     "currencyType": "gold",
-    "price": 650
+    "price": 3700
   },
   "689": {
     "key": "equipment_amulet_9",
@@ -1133,7 +1133,7 @@
     "setKey": "travelerBlue",
     "initEnhanceLevel": 1,
     "currencyType": "gold",
-    "price": 1400
+    "price": 18000
   },
   "690": {
     "key": "equipment_amulet_10",
@@ -1149,7 +1149,7 @@
     "setKey": "taoistBlue",
     "initEnhanceLevel": 1,
     "currencyType": "gold",
-    "price": 1400
+    "price": 18000
   },
   "691": {
     "key": "equipment_amulet_11",
@@ -1165,7 +1165,7 @@
     "setKey": "watchmanBlue",
     "initEnhanceLevel": 1,
     "currencyType": "gold",
-    "price": 1400
+    "price": 18000
   },
   "692": {
     "key": "equipment_amulet_12",
@@ -1181,7 +1181,7 @@
     "setKey": "shamanBlue",
     "initEnhanceLevel": 1,
     "currencyType": "gold",
-    "price": 1400
+    "price": 18000
   },
   "693": {
     "key": "equipment_amulet_13",
@@ -1197,7 +1197,7 @@
     "setKey": "tianshiSet",
     "initEnhanceLevel": 1,
     "currencyType": "gold",
-    "price": 3000
+    "price": 100000
   },
   "694": {
     "key": "equipment_amulet_14",
@@ -1213,7 +1213,7 @@
     "setKey": "underworldSet",
     "initEnhanceLevel": 1,
     "currencyType": "gold",
-    "price": 3000
+    "price": 100000
   },
   "695": {
     "key": "equipment_amulet_15",
@@ -1229,7 +1229,7 @@
     "setKey": "demonGuardSet",
     "initEnhanceLevel": 1,
     "currencyType": "gold",
-    "price": 3000
+    "price": 100000
   },
   "696": {
     "key": "equipment_amulet_16",
@@ -1245,7 +1245,7 @@
     "setKey": "zhongkuiSet",
     "initEnhanceLevel": 1,
     "currencyType": "gold",
-    "price": 6500
+    "price": 550000
   },
   "30001": {
     "key": "equipment_weapon_1006_1",
@@ -1260,7 +1260,7 @@
     ],
     "initEnhanceLevel": 1,
     "currencyType": "gold",
-    "price": 375,
+    "price": 1375,
     "weaponOptionId": 1006,
     "weaponEffectKeys": [],
     "weaponEffectValues": [],
@@ -1281,7 +1281,7 @@
     ],
     "initEnhanceLevel": 1,
     "currencyType": "gold",
-    "price": 375,
+    "price": 1375,
     "weaponOptionId": 1001,
     "weaponEffectKeys": [],
     "weaponEffectValues": [],
@@ -1302,7 +1302,7 @@
     ],
     "initEnhanceLevel": 1,
     "currencyType": "gold",
-    "price": 375,
+    "price": 1375,
     "weaponOptionId": 1002,
     "weaponEffectKeys": [],
     "weaponEffectValues": [],
@@ -1323,7 +1323,7 @@
     ],
     "initEnhanceLevel": 1,
     "currencyType": "gold",
-    "price": 375,
+    "price": 1375,
     "weaponOptionId": 1005,
     "weaponEffectKeys": [],
     "weaponEffectValues": [],
@@ -1344,7 +1344,7 @@
     ],
     "initEnhanceLevel": 1,
     "currencyType": "gold",
-    "price": 375,
+    "price": 1375,
     "weaponOptionId": 1009,
     "weaponEffectKeys": [],
     "weaponEffectValues": [],
@@ -1365,7 +1365,7 @@
     ],
     "initEnhanceLevel": 1,
     "currencyType": "gold",
-    "price": 813,
+    "price": 4625,
     "weaponOptionId": 1006,
     "weaponEffectKeys": [
       "skillDamageBonusPct"
@@ -1391,7 +1391,7 @@
     ],
     "initEnhanceLevel": 1,
     "currencyType": "gold",
-    "price": 813,
+    "price": 4625,
     "weaponOptionId": 1001,
     "weaponEffectKeys": [
       "skillDamageBonusPct"
@@ -1417,7 +1417,7 @@
     ],
     "initEnhanceLevel": 1,
     "currencyType": "gold",
-    "price": 813,
+    "price": 4625,
     "weaponOptionId": 1002,
     "weaponEffectKeys": [
       "skillDamageBonusPct"
@@ -1443,7 +1443,7 @@
     ],
     "initEnhanceLevel": 1,
     "currencyType": "gold",
-    "price": 813,
+    "price": 4625,
     "weaponOptionId": 1005,
     "weaponEffectKeys": [
       "skillDamageBonusPct"
@@ -1469,7 +1469,7 @@
     ],
     "initEnhanceLevel": 1,
     "currencyType": "gold",
-    "price": 813,
+    "price": 4625,
     "weaponOptionId": 1009,
     "weaponEffectKeys": [
       "skillDamageBonusPct"
@@ -1495,7 +1495,7 @@
     ],
     "initEnhanceLevel": 1,
     "currencyType": "gold",
-    "price": 1750,
+    "price": 22500,
     "weaponOptionId": 1006,
     "weaponEffectKeys": [
       "skillDamageBonusPct"
@@ -1521,7 +1521,7 @@
     ],
     "initEnhanceLevel": 1,
     "currencyType": "gold",
-    "price": 1750,
+    "price": 22500,
     "weaponOptionId": 1001,
     "weaponEffectKeys": [
       "skillDamageBonusPct"
@@ -1547,7 +1547,7 @@
     ],
     "initEnhanceLevel": 1,
     "currencyType": "gold",
-    "price": 1750,
+    "price": 22500,
     "weaponOptionId": 1002,
     "weaponEffectKeys": [
       "skillDamageBonusPct"
@@ -1573,7 +1573,7 @@
     ],
     "initEnhanceLevel": 1,
     "currencyType": "gold",
-    "price": 1750,
+    "price": 22500,
     "weaponOptionId": 1005,
     "weaponEffectKeys": [
       "skillDamageBonusPct"
@@ -1599,7 +1599,7 @@
     ],
     "initEnhanceLevel": 1,
     "currencyType": "gold",
-    "price": 1750,
+    "price": 22500,
     "weaponOptionId": 1009,
     "weaponEffectKeys": [
       "skillDamageBonusPct"
@@ -1625,7 +1625,7 @@
     ],
     "initEnhanceLevel": 1,
     "currencyType": "gold",
-    "price": 3750,
+    "price": 125000,
     "weaponOptionId": 1006,
     "weaponEffectKeys": [
       "skillDamageBonusPct"
@@ -1651,7 +1651,7 @@
     ],
     "initEnhanceLevel": 1,
     "currencyType": "gold",
-    "price": 3750,
+    "price": 125000,
     "weaponOptionId": 1001,
     "weaponEffectKeys": [
       "skillDamageBonusPct"
@@ -1677,7 +1677,7 @@
     ],
     "initEnhanceLevel": 1,
     "currencyType": "gold",
-    "price": 3750,
+    "price": 125000,
     "weaponOptionId": 1002,
     "weaponEffectKeys": [
       "skillDamageBonusPct"
@@ -1703,7 +1703,7 @@
     ],
     "initEnhanceLevel": 1,
     "currencyType": "gold",
-    "price": 3750,
+    "price": 125000,
     "weaponOptionId": 1005,
     "weaponEffectKeys": [
       "skillDamageBonusPct"
@@ -1729,7 +1729,7 @@
     ],
     "initEnhanceLevel": 1,
     "currencyType": "gold",
-    "price": 3750,
+    "price": 125000,
     "weaponOptionId": 1009,
     "weaponEffectKeys": [
       "skillDamageBonusPct"
@@ -1755,7 +1755,7 @@
     ],
     "initEnhanceLevel": 1,
     "currencyType": "gold",
-    "price": 8125,
+    "price": 687500,
     "weaponOptionId": 1006,
     "weaponEffectKeys": [
       "skillDamageBonusPct"
@@ -1781,7 +1781,7 @@
     ],
     "initEnhanceLevel": 1,
     "currencyType": "gold",
-    "price": 8125,
+    "price": 687500,
     "weaponOptionId": 1001,
     "weaponEffectKeys": [
       "skillDamageBonusPct"
@@ -1807,7 +1807,7 @@
     ],
     "initEnhanceLevel": 1,
     "currencyType": "gold",
-    "price": 8125,
+    "price": 687500,
     "weaponOptionId": 1002,
     "weaponEffectKeys": [
       "skillDamageBonusPct"
@@ -1833,7 +1833,7 @@
     ],
     "initEnhanceLevel": 1,
     "currencyType": "gold",
-    "price": 8125,
+    "price": 687500,
     "weaponOptionId": 1005,
     "weaponEffectKeys": [
       "skillDamageBonusPct"
@@ -1859,7 +1859,7 @@
     ],
     "initEnhanceLevel": 1,
     "currencyType": "gold",
-    "price": 8125,
+    "price": 687500,
     "weaponOptionId": 1009,
     "weaponEffectKeys": [
       "skillDamageBonusPct"
@@ -1886,7 +1886,7 @@
     "setKey": "underworldSet",
     "initEnhanceLevel": 1,
     "currencyType": "gold",
-    "price": 3000
+    "price": 100000
   },
   "35002": {
     "key": "equipment_clothing_tianshiSet",
@@ -1902,7 +1902,7 @@
     "setKey": "tianshiSet",
     "initEnhanceLevel": 1,
     "currencyType": "gold",
-    "price": 3000
+    "price": 100000
   },
   "40001": {
     "key": "underworldGrowth_head",

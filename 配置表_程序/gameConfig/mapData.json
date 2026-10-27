@@ -14,7 +14,7 @@
       501
     ],
     "rewardNum": [
-      375
+      120
     ],
     "globalMultiplier": 1,
     "daytime": false,
@@ -56,7 +56,7 @@
       501
     ],
     "rewardNum": [
-      400
+      165
     ],
     "globalMultiplier": 1.12,
     "daytime": false,
@@ -98,7 +98,7 @@
       501
     ],
     "rewardNum": [
-      425
+      215
     ],
     "globalMultiplier": 1.28,
     "daytime": false,
@@ -140,7 +140,7 @@
       501
     ],
     "rewardNum": [
-      450
+      270
     ],
     "globalMultiplier": 1.48,
     "daytime": false,
@@ -182,7 +182,7 @@
       501
     ],
     "rewardNum": [
-      475
+      330
     ],
     "globalMultiplier": 1.7,
     "daytime": true,
@@ -224,7 +224,7 @@
       501
     ],
     "rewardNum": [
-      500
+      395
     ],
     "globalMultiplier": 1.95,
     "daytime": false,
@@ -266,7 +266,7 @@
       501
     ],
     "rewardNum": [
-      525
+      465
     ],
     "globalMultiplier": 2.25,
     "daytime": false,
@@ -308,7 +308,7 @@
       501
     ],
     "rewardNum": [
-      550
+      495
     ],
     "globalMultiplier": 2.6,
     "daytime": false,
@@ -350,7 +350,7 @@
       501
     ],
     "rewardNum": [
-      575
+      520
     ],
     "globalMultiplier": 3,
     "daytime": false,
@@ -392,7 +392,7 @@
       501
     ],
     "rewardNum": [
-      600
+      550
     ],
     "globalMultiplier": 3.5,
     "daytime": true,
@@ -435,7 +435,7 @@
       501
     ],
     "rewardNum": [
-      625
+      580
     ],
     "globalMultiplier": 3.54,
     "daytime": false,
@@ -490,7 +490,7 @@
       501
     ],
     "rewardNum": [
-      650
+      615
     ],
     "globalMultiplier": 3.58,
     "daytime": false,
@@ -545,7 +545,7 @@
       501
     ],
     "rewardNum": [
-      665
+      645
     ],
     "globalMultiplier": 3.62,
     "daytime": false,
@@ -600,7 +600,7 @@
       501
     ],
     "rewardNum": [
-      700
+      675
     ],
     "globalMultiplier": 3.66,
     "daytime": false,
@@ -655,7 +655,7 @@
       501
     ],
     "rewardNum": [
-      725
+      710
     ],
     "globalMultiplier": 3.7,
     "daytime": true,
@@ -710,7 +710,7 @@
       501
     ],
     "rewardNum": [
-      750
+      740
     ],
     "globalMultiplier": 3.74,
     "daytime": false,
@@ -820,7 +820,7 @@
       501
     ],
     "rewardNum": [
-      790
+      805
     ],
     "globalMultiplier": 3.82,
     "daytime": false,
@@ -875,7 +875,7 @@
       501
     ],
     "rewardNum": [
-      815
+      840
     ],
     "globalMultiplier": 3.86,
     "daytime": false,
@@ -930,7 +930,7 @@
       501
     ],
     "rewardNum": [
-      840
+      870
     ],
     "globalMultiplier": 3.9,
     "daytime": true,
@@ -985,7 +985,7 @@
       501
     ],
     "rewardNum": [
-      860
+      910
     ],
     "globalMultiplier": 3.9433,
     "daytime": false,
@@ -1040,7 +1040,7 @@
       501
     ],
     "rewardNum": [
-      885
+      955
     ],
     "globalMultiplier": 3.9867,
     "daytime": false,
@@ -1095,7 +1095,7 @@
       501
     ],
     "rewardNum": [
-      895
+      995
     ],
     "globalMultiplier": 4.03,
     "daytime": false,
@@ -1150,7 +1150,7 @@
       501
     ],
     "rewardNum": [
-      935
+      1035
     ],
     "globalMultiplier": 4.0733,
     "daytime": false,
@@ -1205,7 +1205,7 @@
       501
     ],
     "rewardNum": [
-      960
+      1080
     ],
     "globalMultiplier": 4.1167,
     "daytime": true,
@@ -1260,7 +1260,7 @@
       501
     ],
     "rewardNum": [
-      985
+      1120
     ],
     "globalMultiplier": 4.16,
     "daytime": false,
@@ -1315,7 +1315,7 @@
       501
     ],
     "rewardNum": [
-      1010
+      1160
     ],
     "globalMultiplier": 4.2033,
     "daytime": false,
@@ -1370,7 +1370,7 @@
       501
     ],
     "rewardNum": [
-      1020
+      1200
     ],
     "globalMultiplier": 4.2467,
     "daytime": false,
@@ -1425,7 +1425,7 @@
       501
     ],
     "rewardNum": [
-      1045
+      1245
     ],
     "globalMultiplier": 4.29,
     "daytime": false,
@@ -1481,7 +1481,7 @@
       501
     ],
     "rewardNum": [
-      1070
+      1285
     ],
     "globalMultiplier": 4.3333,
     "daytime": true,
@@ -1537,7 +1537,7 @@
       501
     ],
     "rewardNum": [
-      1105
+      1325
     ],
     "globalMultiplier": 4.3767,
     "daytime": false,
@@ -1593,7 +1593,7 @@
       501
     ],
     "rewardNum": [
-      1130
+      1375
     ],
     "globalMultiplier": 4.42,
     "daytime": false,
@@ -1649,7 +1649,7 @@
       501
     ],
     "rewardNum": [
-      1135
+      1415
     ],
     "globalMultiplier": 4.4633,
     "daytime": false,
@@ -1705,7 +1705,7 @@
       501
     ],
     "rewardNum": [
-      1180
+      1455
     ],
     "globalMultiplier": 4.5067,
     "daytime": false,
@@ -1761,7 +1761,7 @@
       501
     ],
     "rewardNum": [
-      1205
+      1505
     ],
     "globalMultiplier": 4.55,
     "daytime": true,
@@ -1817,7 +1817,7 @@
       501
     ],
     "rewardNum": [
-      1230
+      1545
     ],
     "globalMultiplier": 4.5933,
     "daytime": false,
@@ -1873,7 +1873,7 @@
       501
     ],
     "rewardNum": [
-      1255
+      1585
     ],
     "globalMultiplier": 4.6367,
     "daytime": false,
@@ -1929,7 +1929,7 @@
       501
     ],
     "rewardNum": [
-      1260
+      1625
     ],
     "globalMultiplier": 4.68,
     "daytime": false,
@@ -1985,7 +1985,7 @@
       501
     ],
     "rewardNum": [
-      1285
+      1680
     ],
     "globalMultiplier": 4.7233,
     "daytime": false,
@@ -2041,7 +2041,7 @@
       501
     ],
     "rewardNum": [
-      1310
+      1720
     ],
     "globalMultiplier": 4.7667,
     "daytime": true,
@@ -2097,7 +2097,7 @@
       501
     ],
     "rewardNum": [
-      1350
+      1810
     ],
     "globalMultiplier": 4.81,
     "daytime": false,
@@ -2153,7 +2153,7 @@
       501
     ],
     "rewardNum": [
-      1375
+      1920
     ],
     "globalMultiplier": 4.8533,
     "daytime": false,
@@ -2209,7 +2209,7 @@
       501
     ],
     "rewardNum": [
-      1375
+      2010
     ],
     "globalMultiplier": 4.8967,
     "daytime": false,
@@ -2265,7 +2265,7 @@
       501
     ],
     "rewardNum": [
-      1425
+      2100
     ],
     "globalMultiplier": 4.94,
     "daytime": false,
@@ -2321,7 +2321,7 @@
       501
     ],
     "rewardNum": [
-      1450
+      2210
     ],
     "globalMultiplier": 4.9833,
     "daytime": true,
@@ -2377,7 +2377,7 @@
       501
     ],
     "rewardNum": [
-      1475
+      2305
     ],
     "globalMultiplier": 5.0267,
     "daytime": false,
@@ -2433,7 +2433,7 @@
       501
     ],
     "rewardNum": [
-      1500
+      2395
     ],
     "globalMultiplier": 5.07,
     "daytime": false,
@@ -2489,7 +2489,7 @@
       501
     ],
     "rewardNum": [
-      1500
+      2490
     ],
     "globalMultiplier": 5.1133,
     "daytime": false,
@@ -2545,7 +2545,7 @@
       501
     ],
     "rewardNum": [
-      1525
+      2600
     ],
     "globalMultiplier": 5.1567,
     "daytime": false,
@@ -2601,7 +2601,7 @@
       501
     ],
     "rewardNum": [
-      1550
+      2695
     ],
     "globalMultiplier": 5.2,
     "daytime": true,
@@ -2657,7 +2657,7 @@
       501
     ],
     "rewardNum": [
-      1565
+      2790
     ],
     "globalMultiplier": 5.2433,
     "daytime": false,
@@ -2713,7 +2713,7 @@
       501
     ],
     "rewardNum": [
-      1590
+      2905
     ],
     "globalMultiplier": 5.2867,
     "daytime": false,
@@ -2769,7 +2769,7 @@
       501
     ],
     "rewardNum": [
-      1585
+      3000
     ],
     "globalMultiplier": 5.33,
     "daytime": false,
@@ -2825,7 +2825,7 @@
       501
     ],
     "rewardNum": [
-      1640
+      3115
     ],
     "globalMultiplier": 5.3733,
     "daytime": false,
@@ -2881,7 +2881,7 @@
       501
     ],
     "rewardNum": [
-      1665
+      3210
     ],
     "globalMultiplier": 5.4167,
     "daytime": true,
@@ -2937,7 +2937,7 @@
       501
     ],
     "rewardNum": [
-      1690
+      3305
     ],
     "globalMultiplier": 5.46,
     "daytime": false,
@@ -2993,7 +2993,7 @@
       501
     ],
     "rewardNum": [
-      1715
+      3425
     ],
     "globalMultiplier": 5.5033,
     "daytime": false,
@@ -3049,7 +3049,7 @@
       501
     ],
     "rewardNum": [
-      1710
+      3520
     ],
     "globalMultiplier": 5.5467,
     "daytime": false,
@@ -3105,7 +3105,7 @@
       501
     ],
     "rewardNum": [
-      1735
+      3645
     ],
     "globalMultiplier": 5.59,
     "daytime": false,
@@ -3161,7 +3161,7 @@
       501
     ],
     "rewardNum": [
-      1760
+      3740
     ],
     "globalMultiplier": 5.6333,
     "daytime": true,
@@ -3217,7 +3217,7 @@
       501
     ],
     "rewardNum": [
-      1805
+      3835
     ],
     "globalMultiplier": 5.6767,
     "daytime": false,
@@ -3273,7 +3273,7 @@
       501
     ],
     "rewardNum": [
-      1830
+      3960
     ],
     "globalMultiplier": 5.72,
     "daytime": false,
@@ -3329,7 +3329,7 @@
       501
     ],
     "rewardNum": [
-      1820
+      4060
     ],
     "globalMultiplier": 5.7633,
     "daytime": false,
@@ -3385,7 +3385,7 @@
       501
     ],
     "rewardNum": [
-      1880
+      4185
     ],
     "globalMultiplier": 5.8067,
     "daytime": false,
@@ -3441,7 +3441,7 @@
       501
     ],
     "rewardNum": [
-      1905
+      4285
     ],
     "globalMultiplier": 5.85,
     "daytime": true,
@@ -3497,7 +3497,7 @@
       501
     ],
     "rewardNum": [
-      1930
+      4380
     ],
     "globalMultiplier": 5.8933,
     "daytime": false,
@@ -3553,7 +3553,7 @@
       501
     ],
     "rewardNum": [
-      1955
+      4510
     ],
     "globalMultiplier": 5.9367,
     "daytime": false,
@@ -3609,7 +3609,7 @@
       501
     ],
     "rewardNum": [
-      1945
+      4610
     ],
     "globalMultiplier": 5.98,
     "daytime": false,
@@ -3665,7 +3665,7 @@
       501
     ],
     "rewardNum": [
-      1970
+      4745
     ],
     "globalMultiplier": 6.0233,
     "daytime": false,
@@ -3721,7 +3721,7 @@
       501
     ],
     "rewardNum": [
-      1995
+      4840
     ],
     "globalMultiplier": 6.0667,
     "daytime": true,
@@ -3777,7 +3777,7 @@
       501
     ],
     "rewardNum": [
-      2045
+      4940
     ],
     "globalMultiplier": 6.11,
     "daytime": false,
@@ -3833,7 +3833,7 @@
       501
     ],
     "rewardNum": [
-      2070
+      5075
     ],
     "globalMultiplier": 6.1533,
     "daytime": false,
@@ -3889,7 +3889,7 @@
       501
     ],
     "rewardNum": [
-      2055
+      5175
     ],
     "globalMultiplier": 6.1967,
     "daytime": false,
@@ -3945,7 +3945,7 @@
       501
     ],
     "rewardNum": [
-      2120
+      5315
     ],
     "globalMultiplier": 6.24,
     "daytime": false,
@@ -4001,7 +4001,7 @@
       501
     ],
     "rewardNum": [
-      2145
+      5415
     ],
     "globalMultiplier": 6.2833,
     "daytime": true,
@@ -4057,7 +4057,7 @@
       501
     ],
     "rewardNum": [
-      2170
+      5515
     ],
     "globalMultiplier": 6.3267,
     "daytime": false,
@@ -4113,7 +4113,7 @@
       501
     ],
     "rewardNum": [
-      2195
+      5655
     ],
     "globalMultiplier": 6.37,
     "daytime": false,
@@ -4169,7 +4169,7 @@
       501
     ],
     "rewardNum": [
-      2180
+      5755
     ],
     "globalMultiplier": 6.4133,
     "daytime": false,
@@ -4225,7 +4225,7 @@
       501
     ],
     "rewardNum": [
-      2205
+      5900
     ],
     "globalMultiplier": 6.4567,
     "daytime": false,
@@ -4281,7 +4281,7 @@
       501
     ],
     "rewardNum": [
-      2230
+      6000
     ],
     "globalMultiplier": 6.5,
     "daytime": true,
@@ -4337,7 +4337,7 @@
       501
     ],
     "rewardNum": [
-      2240
+      6155
     ],
     "globalMultiplier": 6.55,
     "daytime": false,
@@ -4393,7 +4393,7 @@
       501
     ],
     "rewardNum": [
-      2265
+      6350
     ],
     "globalMultiplier": 6.6,
     "daytime": false,
@@ -4449,7 +4449,7 @@
       501
     ],
     "rewardNum": [
-      2245
+      6510
     ],
     "globalMultiplier": 6.65,
     "daytime": false,
@@ -4505,7 +4505,7 @@
       501
     ],
     "rewardNum": [
-      2315
+      6665
     ],
     "globalMultiplier": 6.7,
     "daytime": false,
@@ -4561,7 +4561,7 @@
       501
     ],
     "rewardNum": [
-      2340
+      6865
     ],
     "globalMultiplier": 6.75,
     "daytime": true,
@@ -4617,7 +4617,7 @@
       501
     ],
     "rewardNum": [
-      2365
+      7020
     ],
     "globalMultiplier": 6.8,
     "daytime": false,
@@ -4673,7 +4673,7 @@
       501
     ],
     "rewardNum": [
-      2390
+      7180
     ],
     "globalMultiplier": 6.85,
     "daytime": false,
@@ -4729,7 +4729,7 @@
       501
     ],
     "rewardNum": [
-      2370
+      7335
     ],
     "globalMultiplier": 6.9,
     "daytime": false,
@@ -4785,7 +4785,7 @@
       501
     ],
     "rewardNum": [
-      2395
+      7540
     ],
     "globalMultiplier": 6.95,
     "daytime": false,
@@ -4841,7 +4841,7 @@
       501
     ],
     "rewardNum": [
-      2420
+      7700
     ],
     "globalMultiplier": 7,
     "daytime": true,
@@ -4897,7 +4897,7 @@
       501
     ],
     "rewardNum": [
-      2475
+      7860
     ],
     "globalMultiplier": 7.05,
     "daytime": false,
@@ -4953,7 +4953,7 @@
       501
     ],
     "rewardNum": [
-      2500
+      8070
     ],
     "globalMultiplier": 7.1,
     "daytime": false,
@@ -5009,7 +5009,7 @@
       501
     ],
     "rewardNum": [
-      2475
+      8230
     ],
     "globalMultiplier": 7.15,
     "daytime": false,
@@ -5065,7 +5065,7 @@
       501
     ],
     "rewardNum": [
-      2550
+      8385
     ],
     "globalMultiplier": 7.2,
     "daytime": false,
@@ -5121,7 +5121,7 @@
       501
     ],
     "rewardNum": [
-      2575
+      8605
     ],
     "globalMultiplier": 7.25,
     "daytime": true,
@@ -5177,7 +5177,7 @@
       501
     ],
     "rewardNum": [
-      2600
+      8765
     ],
     "globalMultiplier": 7.3,
     "daytime": false,
@@ -5233,7 +5233,7 @@
       501
     ],
     "rewardNum": [
-      2625
+      8920
     ],
     "globalMultiplier": 7.35,
     "daytime": false,
@@ -5289,7 +5289,7 @@
       501
     ],
     "rewardNum": [
-      2600
+      9080
     ],
     "globalMultiplier": 7.4,
     "daytime": false,
@@ -5345,7 +5345,7 @@
       501
     ],
     "rewardNum": [
-      2625
+      9305
     ],
     "globalMultiplier": 7.45,
     "daytime": false,
@@ -5401,7 +5401,7 @@
       501
     ],
     "rewardNum": [
-      2650
+      9465
     ],
     "globalMultiplier": 7.5,
     "daytime": true,
@@ -5457,7 +5457,7 @@
       501
     ],
     "rewardNum": [
-      2710
+      9625
     ],
     "globalMultiplier": 7.53,
     "daytime": false,
@@ -5513,7 +5513,7 @@
       501
     ],
     "rewardNum": [
-      2735
+      9850
     ],
     "globalMultiplier": 7.56,
     "daytime": false,
@@ -5569,7 +5569,7 @@
       501
     ],
     "rewardNum": [
-      2705
+      10015
     ],
     "globalMultiplier": 7.59,
     "daytime": false,
@@ -5625,7 +5625,7 @@
       501
     ],
     "rewardNum": [
-      2785
+      10240
     ],
     "globalMultiplier": 7.62,
     "daytime": false,
@@ -5681,7 +5681,7 @@
       501
     ],
     "rewardNum": [
-      2810
+      10405
     ],
     "globalMultiplier": 7.65,
     "daytime": true,
@@ -5737,7 +5737,7 @@
       501
     ],
     "rewardNum": [
-      2835
+      10570
     ],
     "globalMultiplier": 7.68,
     "daytime": false,
@@ -5793,7 +5793,7 @@
       501
     ],
     "rewardNum": [
-      2860
+      10800
     ],
     "globalMultiplier": 7.71,
     "daytime": false,
@@ -5849,7 +5849,7 @@
       501
     ],
     "rewardNum": [
-      2830
+      10965
     ],
     "globalMultiplier": 7.74,
     "daytime": false,
@@ -5905,7 +5905,7 @@
       501
     ],
     "rewardNum": [
-      2855
+      11200
     ],
     "globalMultiplier": 7.77,
     "daytime": false,
@@ -5961,7 +5961,7 @@
       501
     ],
     "rewardNum": [
-      2880
+      11365
     ],
     "globalMultiplier": 7.8,
     "daytime": true,
@@ -6017,7 +6017,7 @@
       501
     ],
     "rewardNum": [
-      2945
+      11530
     ],
     "globalMultiplier": 7.83,
     "daytime": false,
@@ -6073,7 +6073,7 @@
       501
     ],
     "rewardNum": [
-      2970
+      11775
     ],
     "globalMultiplier": 7.86,
     "daytime": false,
@@ -6129,7 +6129,7 @@
       501
     ],
     "rewardNum": [
-      2935
+      11940
     ],
     "globalMultiplier": 7.89,
     "daytime": false,
@@ -6185,7 +6185,7 @@
       501
     ],
     "rewardNum": [
-      3020
+      12185
     ],
     "globalMultiplier": 7.92,
     "daytime": false,
@@ -6241,7 +6241,7 @@
       501
     ],
     "rewardNum": [
-      3045
+      12350
     ],
     "globalMultiplier": 7.95,
     "daytime": true,
@@ -6297,7 +6297,7 @@
       501
     ],
     "rewardNum": [
-      3070
+      12515
     ],
     "globalMultiplier": 7.98,
     "daytime": false,
@@ -6353,7 +6353,7 @@
       501
     ],
     "rewardNum": [
-      3095
+      12765
     ],
     "globalMultiplier": 8.01,
     "daytime": false,
@@ -6409,7 +6409,7 @@
       501
     ],
     "rewardNum": [
-      3060
+      12935
     ],
     "globalMultiplier": 8.04,
     "daytime": false,
@@ -6465,7 +6465,7 @@
       501
     ],
     "rewardNum": [
-      3085
+      13185
     ],
     "globalMultiplier": 8.07,
     "daytime": false,
@@ -6521,7 +6521,7 @@
       501
     ],
     "rewardNum": [
-      3110
+      13355
     ],
     "globalMultiplier": 8.1,
     "daytime": true,
@@ -6577,7 +6577,7 @@
       501
     ],
     "rewardNum": [
-      3115
+      13525
     ],
     "globalMultiplier": 8.13,
     "daytime": false,
@@ -6633,7 +6633,7 @@
       501
     ],
     "rewardNum": [
-      3140
+      13780
     ],
     "globalMultiplier": 8.16,
     "daytime": false,
@@ -6689,7 +6689,7 @@
       501
     ],
     "rewardNum": [
-      3165
+      13950
     ],
     "globalMultiplier": 8.19,
     "daytime": false,
@@ -6745,7 +6745,7 @@
       501
     ],
     "rewardNum": [
-      3190
+      14210
     ],
     "globalMultiplier": 8.22,
     "daytime": false,
@@ -6801,7 +6801,7 @@
       501
     ],
     "rewardNum": [
-      3215
+      14380
     ],
     "globalMultiplier": 8.25,
     "daytime": true,
@@ -6857,7 +6857,7 @@
       501
     ],
     "rewardNum": [
-      3240
+      14550
     ],
     "globalMultiplier": 8.28,
     "daytime": false,
@@ -6913,7 +6913,7 @@
       501
     ],
     "rewardNum": [
-      3265
+      14815
     ],
     "globalMultiplier": 8.31,
     "daytime": false,
@@ -6969,7 +6969,7 @@
       501
     ],
     "rewardNum": [
-      3290
+      14990
     ],
     "globalMultiplier": 8.34,
     "daytime": false,
@@ -7025,7 +7025,7 @@
       501
     ],
     "rewardNum": [
-      3315
+      15255
     ],
     "globalMultiplier": 8.37,
     "daytime": false,
@@ -7081,7 +7081,7 @@
       501
     ],
     "rewardNum": [
-      3340
+      15430
     ],
     "globalMultiplier": 8.4,
     "daytime": true,
@@ -7137,7 +7137,7 @@
       501
     ],
     "rewardNum": [
-      3345
+      15600
     ],
     "globalMultiplier": 8.43,
     "daytime": false,
@@ -7193,7 +7193,7 @@
       501
     ],
     "rewardNum": [
-      3370
+      15875
     ],
     "globalMultiplier": 8.46,
     "daytime": false,
@@ -7249,7 +7249,7 @@
       501
     ],
     "rewardNum": [
-      3395
+      16050
     ],
     "globalMultiplier": 8.49,
     "daytime": false,
@@ -7305,7 +7305,7 @@
       501
     ],
     "rewardNum": [
-      3420
+      16320
     ],
     "globalMultiplier": 8.52,
     "daytime": false,
@@ -7361,7 +7361,7 @@
       501
     ],
     "rewardNum": [
-      3445
+      16500
     ],
     "globalMultiplier": 8.55,
     "daytime": true,
@@ -7417,7 +7417,7 @@
       501
     ],
     "rewardNum": [
-      3470
+      16675
     ],
     "globalMultiplier": 8.58,
     "daytime": false,
@@ -7473,7 +7473,7 @@
       501
     ],
     "rewardNum": [
-      3495
+      16950
     ],
     "globalMultiplier": 8.61,
     "daytime": false,
@@ -7529,7 +7529,7 @@
       501
     ],
     "rewardNum": [
-      3520
+      17130
     ],
     "globalMultiplier": 8.64,
     "daytime": false,
@@ -7585,7 +7585,7 @@
       501
     ],
     "rewardNum": [
-      3545
+      17410
     ],
     "globalMultiplier": 8.67,
     "daytime": false,
@@ -7641,7 +7641,7 @@
       501
     ],
     "rewardNum": [
-      3570
+      17590
     ],
     "globalMultiplier": 8.7,
     "daytime": true,
@@ -7697,7 +7697,7 @@
       501
     ],
     "rewardNum": [
-      3575
+      17765
     ],
     "globalMultiplier": 8.73,
     "daytime": false,
@@ -7753,7 +7753,7 @@
       501
     ],
     "rewardNum": [
-      3600
+      18050
     ],
     "globalMultiplier": 8.76,
     "daytime": false,
@@ -7809,7 +7809,7 @@
       501
     ],
     "rewardNum": [
-      3625
+      18230
     ],
     "globalMultiplier": 8.79,
     "daytime": false,
@@ -7865,7 +7865,7 @@
       501
     ],
     "rewardNum": [
-      3650
+      18520
     ],
     "globalMultiplier": 8.82,
     "daytime": false,
@@ -7921,7 +7921,7 @@
       501
     ],
     "rewardNum": [
-      3675
+      18700
     ],
     "globalMultiplier": 8.85,
     "daytime": true,
@@ -7977,7 +7977,7 @@
       501
     ],
     "rewardNum": [
-      3700
+      18880
     ],
     "globalMultiplier": 8.88,
     "daytime": false,
@@ -8033,7 +8033,7 @@
       501
     ],
     "rewardNum": [
-      3725
+      19175
     ],
     "globalMultiplier": 8.91,
     "daytime": false,
@@ -8089,7 +8089,7 @@
       501
     ],
     "rewardNum": [
-      3750
+      19355
     ],
     "globalMultiplier": 8.94,
     "daytime": false,
@@ -8145,7 +8145,7 @@
       501
     ],
     "rewardNum": [
-      3775
+      19650
     ],
     "globalMultiplier": 8.97,
     "daytime": false,
@@ -8201,7 +8201,7 @@
       501
     ],
     "rewardNum": [
-      3800
+      19835
     ],
     "globalMultiplier": 9,
     "daytime": true,
@@ -8257,7 +8257,7 @@
       501
     ],
     "rewardNum": [
-      3720
+      20030
     ],
     "globalMultiplier": 9.04,
     "daytime": false,
@@ -8313,7 +8313,7 @@
       501
     ],
     "rewardNum": [
-      3745
+      20350
     ],
     "globalMultiplier": 9.08,
     "daytime": false,
@@ -8369,7 +8369,7 @@
       501
     ],
     "rewardNum": [
-      3770
+      20550
     ],
     "globalMultiplier": 9.12,
     "daytime": false,
@@ -8425,7 +8425,7 @@
       501
     ],
     "rewardNum": [
-      3795
+      20870
     ],
     "globalMultiplier": 9.16,
     "daytime": false,
@@ -8481,7 +8481,7 @@
       501
     ],
     "rewardNum": [
-      3905
+      21070
     ],
     "globalMultiplier": 9.2,
     "daytime": true,
@@ -8537,7 +8537,7 @@
       501
     ],
     "rewardNum": [
-      3845
+      21270
     ],
     "globalMultiplier": 9.24,
     "daytime": false,
@@ -8593,7 +8593,7 @@
       501
     ],
     "rewardNum": [
-      3870
+      21595
     ],
     "globalMultiplier": 9.28,
     "daytime": false,
@@ -8649,7 +8649,7 @@
       501
     ],
     "rewardNum": [
-      3895
+      21800
     ],
     "globalMultiplier": 9.32,
     "daytime": false,
@@ -8705,7 +8705,7 @@
       501
     ],
     "rewardNum": [
-      3920
+      22125
     ],
     "globalMultiplier": 9.36,
     "daytime": false,
@@ -8761,7 +8761,7 @@
       501
     ],
     "rewardNum": [
-      4030
+      22330
     ],
     "globalMultiplier": 9.4,
     "daytime": true,
@@ -8817,7 +8817,7 @@
       501
     ],
     "rewardNum": [
-      3945
+      22535
     ],
     "globalMultiplier": 9.44,
     "daytime": false,
@@ -8873,7 +8873,7 @@
       501
     ],
     "rewardNum": [
-      3970
+      22865
     ],
     "globalMultiplier": 9.48,
     "daytime": false,
@@ -8929,7 +8929,7 @@
       501
     ],
     "rewardNum": [
-      3995
+      23070
     ],
     "globalMultiplier": 9.52,
     "daytime": false,
@@ -8985,7 +8985,7 @@
       501
     ],
     "rewardNum": [
-      4020
+      23275
     ],
     "globalMultiplier": 9.56,
     "daytime": false,
@@ -9041,7 +9041,7 @@
       501
     ],
     "rewardNum": [
-      4135
+      23615
     ],
     "globalMultiplier": 9.6,
     "daytime": true,
@@ -9097,7 +9097,7 @@
       501
     ],
     "rewardNum": [
-      4070
+      23820
     ],
     "globalMultiplier": 9.64,
     "daytime": false,
@@ -9153,7 +9153,7 @@
       501
     ],
     "rewardNum": [
-      4095
+      24025
     ],
     "globalMultiplier": 9.68,
     "daytime": false,
@@ -9209,7 +9209,7 @@
       501
     ],
     "rewardNum": [
-      4120
+      24230
     ],
     "globalMultiplier": 9.72,
     "daytime": false,
@@ -9265,7 +9265,7 @@
       501
     ],
     "rewardNum": [
-      4145
+      24575
     ],
     "globalMultiplier": 9.76,
     "daytime": false,
@@ -9321,7 +9321,7 @@
       501
     ],
     "rewardNum": [
-      4260
+      24780
     ],
     "globalMultiplier": 9.8,
     "daytime": true,
@@ -9377,7 +9377,7 @@
       501
     ],
     "rewardNum": [
-      4080
+      24985
     ],
     "globalMultiplier": 9.84,
     "daytime": false,
@@ -9433,7 +9433,7 @@
       501
     ],
     "rewardNum": [
-      4105
+      25335
     ],
     "globalMultiplier": 9.88,
     "daytime": false,
@@ -9489,7 +9489,7 @@
       501
     ],
     "rewardNum": [
-      4130
+      25545
     ],
     "globalMultiplier": 9.92,
     "daytime": false,
@@ -9545,7 +9545,7 @@
       501
     ],
     "rewardNum": [
-      4155
+      25750
     ],
     "globalMultiplier": 9.96,
     "daytime": false,
@@ -9601,7 +9601,7 @@
       501
     ],
     "rewardNum": [
-      4275
+      26105
     ],
     "globalMultiplier": 10,
     "daytime": true,
@@ -9657,7 +9657,7 @@
       501
     ],
     "rewardNum": [
-      4205
+      26315
     ],
     "globalMultiplier": 10.04,
     "daytime": false,
@@ -9713,7 +9713,7 @@
       501
     ],
     "rewardNum": [
-      4230
+      26520
     ],
     "globalMultiplier": 10.08,
     "daytime": false,
@@ -9769,7 +9769,7 @@
       501
     ],
     "rewardNum": [
-      4255
+      26730
     ],
     "globalMultiplier": 10.12,
     "daytime": false,
@@ -9825,7 +9825,7 @@
       501
     ],
     "rewardNum": [
-      4280
+      27090
     ],
     "globalMultiplier": 10.16,
     "daytime": false,
@@ -9881,7 +9881,7 @@
       501
     ],
     "rewardNum": [
-      4400
+      27300
     ],
     "globalMultiplier": 10.2,
     "daytime": true,
@@ -9937,7 +9937,7 @@
       501
     ],
     "rewardNum": [
-      4300
+      27510
     ],
     "globalMultiplier": 10.24,
     "daytime": false,
@@ -9993,7 +9993,7 @@
       501
     ],
     "rewardNum": [
-      4325
+      27720
     ],
     "globalMultiplier": 10.28,
     "daytime": false,
@@ -10049,7 +10049,7 @@
       501
     ],
     "rewardNum": [
-      4350
+      27930
     ],
     "globalMultiplier": 10.32,
     "daytime": false,
@@ -10105,7 +10105,7 @@
       501
     ],
     "rewardNum": [
-      4375
+      28140
     ],
     "globalMultiplier": 10.36,
     "daytime": false,
@@ -10161,7 +10161,7 @@
       501
     ],
     "rewardNum": [
-      4500
+      28350
     ],
     "globalMultiplier": 10.4,
     "daytime": true,
@@ -10217,7 +10217,7 @@
       501
     ],
     "rewardNum": [
-      4425
+      28560
     ],
     "globalMultiplier": 10.44,
     "daytime": false,
@@ -10273,7 +10273,7 @@
       501
     ],
     "rewardNum": [
-      4450
+      28770
     ],
     "globalMultiplier": 10.48,
     "daytime": false,
@@ -10329,7 +10329,7 @@
       501
     ],
     "rewardNum": [
-      4475
+      28980
     ],
     "globalMultiplier": 10.52,
     "daytime": false,
@@ -10385,7 +10385,7 @@
       501
     ],
     "rewardNum": [
-      4500
+      29190
     ],
     "globalMultiplier": 10.56,
     "daytime": false,
@@ -10441,7 +10441,7 @@
       501
     ],
     "rewardNum": [
-      4625
+      29400
     ],
     "globalMultiplier": 10.6,
     "daytime": true,
@@ -10497,7 +10497,7 @@
       501
     ],
     "rewardNum": [
-      4520
+      29610
     ],
     "globalMultiplier": 10.64,
     "daytime": false,
@@ -10553,7 +10553,7 @@
       501
     ],
     "rewardNum": [
-      4545
+      29820
     ],
     "globalMultiplier": 10.68,
     "daytime": false,
@@ -10609,7 +10609,7 @@
       501
     ],
     "rewardNum": [
-      4570
+      30030
     ],
     "globalMultiplier": 10.72,
     "daytime": false,
@@ -10665,7 +10665,7 @@
       501
     ],
     "rewardNum": [
-      4595
+      30240
     ],
     "globalMultiplier": 10.76,
     "daytime": false,
@@ -10721,7 +10721,7 @@
       501
     ],
     "rewardNum": [
-      4725
+      30450
     ],
     "globalMultiplier": 10.8,
     "daytime": true,
@@ -10777,7 +10777,7 @@
       501
     ],
     "rewardNum": [
-      4645
+      30660
     ],
     "globalMultiplier": 10.84,
     "daytime": false,
@@ -10833,7 +10833,7 @@
       501
     ],
     "rewardNum": [
-      4670
+      30870
     ],
     "globalMultiplier": 10.88,
     "daytime": false,
@@ -10889,7 +10889,7 @@
       501
     ],
     "rewardNum": [
-      4695
+      31080
     ],
     "globalMultiplier": 10.92,
     "daytime": false,
@@ -10945,7 +10945,7 @@
       501
     ],
     "rewardNum": [
-      4720
+      31290
     ],
     "globalMultiplier": 10.96,
     "daytime": false,
@@ -11001,7 +11001,7 @@
       501
     ],
     "rewardNum": [
-      4850
+      31500
     ],
     "globalMultiplier": 11,
     "daytime": true,

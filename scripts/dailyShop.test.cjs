@@ -175,15 +175,15 @@ test('朱砂与复活币使用正式价格、扣费和消耗品入库入口，�
     /** 消耗品库存记录。 */
     const inventory = new Map();
     /** 使用正式扣费函数的用户。 */
-    const user = Object.assign(new User(), { _gold: 1000, saveToLocalCache() {}, reportIaaItemChange() {},
+    const user = Object.assign(new User(), { _gold: 2000, saveToLocalCache() {}, reportIaaItemChange() {},
         addConsumableItem: (id, count) => inventory.set(id, count), equipment: { addItem() { assert.fail('消耗品不能按装备发奖'); } } });
     /** 两个独立限购槽位。 */
     const shop = new DailyShopData(name => tables[name], () => {}, () => user._gold, (...args) => user.purchaseDailyShopGoods(...args));
     shop.ensureToday();
-    assert.deepEqual(shop.getOffers().map(offer => offer.price), [30, 300]);
+    assert.deepEqual(shop.getOffers().map(offer => offer.price), [160, 1500]);
     assert.equal(shop.buy(1, shop.revision), 'success');
     assert.equal(shop.buy(2, shop.revision), 'success');
-    assert.equal(user._gold, 670);
+    assert.equal(user._gold, 340);
     assert.deepEqual([...inventory], [[20004, 1], [20005, 1]]);
     tables.shopGoodsPoolData[55].itemId = 20003;
     assert.throws(() => new DailyShopData(name => tables[name], () => {}, () => 1000, () => {}).ensureToday(), /类型或价格非法/);

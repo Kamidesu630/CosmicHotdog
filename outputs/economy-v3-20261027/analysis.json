@@ -1,0 +1,428 @@
+{
+  "efficiency": [
+    {
+      "stage": 1,
+      "minutes": 4,
+      "base": 120,
+      "fixed": 0,
+      "chest": 35.582,
+      "winIncome": 155.582,
+      "expectedAttemptGold": 127.57723999999999,
+      "expectedMinuteGold": 34.36886853448276,
+      "expectedStaminaGold": 10.631436666666666
+    },
+    {
+      "stage": 10,
+      "minutes": 10,
+      "base": 550,
+      "fixed": 19,
+      "chest": 74.331297,
+      "winIncome": 643.331297,
+      "expectedAttemptGold": 527.53166354,
+      "expectedMinuteGold": 56.84608443318965,
+      "expectedStaminaGold": 43.960971961666665
+    },
+    {
+      "stage": 20,
+      "minutes": 10.25,
+      "base": 870,
+      "fixed": 42,
+      "chest": 115.40952000000001,
+      "winIncome": 1027.40952,
+      "expectedAttemptGold": 842.4758063999999,
+      "expectedMinuteGold": 88.56978620689655,
+      "expectedStaminaGold": 70.20631719999999
+    },
+    {
+      "stage": 40,
+      "minutes": 10.75,
+      "base": 1720,
+      "fixed": 97,
+      "chest": 225.251208,
+      "winIncome": 2042.251208,
+      "expectedAttemptGold": 1674.6459905599997,
+      "expectedMinuteGold": 167.867481010425,
+      "expectedStaminaGold": 139.55383254666665
+    },
+    {
+      "stage": 80,
+      "minutes": 12,
+      "base": 6000,
+      "fixed": 225,
+      "chest": 719.5038200000001,
+      "winIncome": 6944.50382,
+      "expectedAttemptGold": 5694.4931324,
+      "expectedMinuteGold": 511.358937895115,
+      "expectedStaminaGold": 474.54109436666664
+    },
+    {
+      "stage": 150,
+      "minutes": 14.166666666666666,
+      "base": 19835,
+      "fixed": 485,
+      "chest": 2133.8210700000004,
+      "winIncome": 22453.82107,
+      "expectedAttemptGold": 18412.1332774,
+      "expectedMinuteGold": 1400.5172371247468,
+      "expectedStaminaGold": 1534.3444397833334
+    },
+    {
+      "stage": 200,
+      "minutes": 15,
+      "base": 31500,
+      "fixed": 735.0000000000001,
+      "chest": 3658.1006060000004,
+      "winIncome": 35893.100606,
+      "expectedAttemptGold": 29432.34249692,
+      "expectedMinuteGold": 2114.3924207557475,
+      "expectedStaminaGold": 2452.6952080766664
+    }
+  ],
+  "sets": [
+    {
+      "grade": 1,
+      "body": 1100,
+      "weapon": 1375,
+      "sixParts": 6875,
+      "maxEnhanceGold": 2802,
+      "costBase": 100,
+      "previousCostBase": 80
+    },
+    {
+      "grade": 2,
+      "body": 3700,
+      "weapon": 4625,
+      "sixParts": 23125,
+      "maxEnhanceGold": 19578,
+      "costBase": 240,
+      "previousCostBase": 120
+    },
+    {
+      "grade": 3,
+      "body": 18000,
+      "weapon": 22500,
+      "sixParts": 112500,
+      "maxEnhanceGold": 109134,
+      "costBase": 650,
+      "previousCostBase": 180
+    },
+    {
+      "grade": 4,
+      "body": 100000,
+      "weapon": 125000,
+      "sixParts": 625000,
+      "maxEnhanceGold": 767436,
+      "costBase": 2500,
+      "previousCostBase": 260
+    },
+    {
+      "grade": 5,
+      "body": 550000,
+      "weapon": 687500,
+      "sixParts": 3437500,
+      "maxEnhanceGold": 4778934,
+      "costBase": 9000,
+      "previousCostBase": 380
+    }
+  ],
+  "reference": [
+    {
+      "stage": 20,
+      "tier": {
+        "name": "正常散件参照",
+        "star": 0,
+        "talent": 10,
+        "upgrade": 1,
+        "grade": 1,
+        "enhance": 5,
+        "fullGear": true
+      },
+      "attack": 38,
+      "maxHp": 598,
+      "armor": 18
+    },
+    {
+      "stage": 40,
+      "tier": {
+        "name": "正常散件参照",
+        "star": 0,
+        "talent": 20,
+        "upgrade": 2,
+        "grade": 2,
+        "enhance": 4,
+        "fullGear": true
+      },
+      "attack": 45,
+      "maxHp": 644,
+      "armor": 24
+    },
+    {
+      "stage": 50,
+      "tier": {
+        "name": "正常散件参照",
+        "star": 0,
+        "talent": 25,
+        "upgrade": 2,
+        "grade": 2,
+        "enhance": 10,
+        "fullGear": true
+      },
+      "attack": 48,
+      "maxHp": 761,
+      "armor": 31
+    },
+    {
+      "stage": 80,
+      "tier": {
+        "name": "正常散件参照",
+        "star": 1,
+        "talent": 40,
+        "upgrade": 4,
+        "grade": 3,
+        "enhance": 6,
+        "fullGear": true
+      },
+      "attack": 58,
+      "maxHp": 922,
+      "armor": 42
+    },
+    {
+      "stage": 100,
+      "tier": {
+        "name": "正常散件参照",
+        "star": 1,
+        "talent": 50,
+        "upgrade": 5,
+        "grade": 3,
+        "enhance": 15,
+        "fullGear": true
+      },
+      "attack": 72,
+      "maxHp": 1093,
+      "armor": 59
+    },
+    {
+      "stage": 150,
+      "tier": {
+        "name": "正常散件参照",
+        "star": 2,
+        "talent": 75,
+        "upgrade": 5,
+        "grade": 4,
+        "enhance": 8,
+        "fullGear": true
+      },
+      "attack": 91,
+      "maxHp": 1263,
+      "armor": 79
+    },
+    {
+      "stage": 170,
+      "tier": {
+        "name": "正常散件参照",
+        "star": 2,
+        "talent": 75,
+        "upgrade": 5,
+        "grade": 4,
+        "enhance": 12,
+        "fullGear": true
+      },
+      "attack": 94,
+      "maxHp": 1304,
+      "armor": 85
+    },
+    {
+      "stage": 200,
+      "tier": {
+        "name": "正常散件参照",
+        "star": 2,
+        "talent": 75,
+        "upgrade": 5,
+        "grade": 4,
+        "enhance": 18,
+        "fullGear": true
+      },
+      "attack": 98,
+      "maxHp": 1366,
+      "armor": 94
+    }
+  ],
+  "shop": {
+    "id": 1,
+    "samples": 20000,
+    "counts": {
+      "purple": 1663,
+      "orange": 434,
+      "equipment": 86386
+    },
+    "qualities": [
+      36598,
+      28215,
+      19419,
+      1716,
+      438
+    ],
+    "purpleRefreshRate": 0.08315,
+    "orangeRefreshRate": 0.0217,
+    "purpleMeanRefreshes": 12.026458208057727,
+    "orangeMeanRefreshes": 46.08294930875576
+  },
+  "stamina": [
+    {
+      "requestedGames": 10,
+      "adsPerDay": 0,
+      "days": [
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10
+      ],
+      "meanAfterFirstWeek": 10,
+      "adsUsed": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "theoreticalNaturalPerDay": 144,
+      "naturalGamesPerDay": 12,
+      "costPerGame": 12,
+      "maximumStoredGames": 10,
+      "overflow": 696,
+      "assumptions": [
+        "8/12/19点分次登录，正式恢复和扣费方法；每次补给15体力，允许余额超过120。",
+        "首日库存与首次教程免体力不作为长期日均局数来源。"
+      ]
+    },
+    {
+      "requestedGames": 13,
+      "adsPerDay": 3,
+      "days": [
+        13,
+        13,
+        13,
+        13,
+        13,
+        13,
+        13,
+        13,
+        13,
+        13,
+        13,
+        13,
+        13,
+        13,
+        13,
+        13,
+        13,
+        13,
+        13,
+        13,
+        13,
+        13,
+        13,
+        13,
+        13,
+        13,
+        13,
+        13,
+        13,
+        13
+      ],
+      "meanAfterFirstWeek": 13,
+      "adsUsed": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "theoreticalNaturalPerDay": 144,
+      "naturalGamesPerDay": 12,
+      "costPerGame": 12,
+      "maximumStoredGames": 10,
+      "overflow": 957,
+      "assumptions": [
+        "8/12/19点分次登录，正式恢复和扣费方法；每次补给15体力，允许余额超过120。",
+        "首日库存与首次教程免体力不作为长期日均局数来源。"
+      ]
+    }
+  ]
+}

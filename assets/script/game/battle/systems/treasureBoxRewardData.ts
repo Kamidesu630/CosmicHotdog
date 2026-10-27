@@ -51,6 +51,8 @@ export class TreasureBoxRewardData {
     private readonly _group: TreasureBoxRewardGroup;
     /** 起始宝箱的奖励权重，仅保留金币和词条 */
     private readonly _startingRewardWeights: number[];
+    /** Boss 掉落宝箱的奖励权重，排除词条后保留其他奖励的相对权重 */
+    private readonly _bossRewardWeights: number[];
     /** 按品质缓存可抽取装备编号 */
     private readonly _equipmentIdsByGrade: number[][] = [[], [], [], [], []];
 
@@ -108,6 +110,8 @@ export class TreasureBoxRewardData {
         if (this._group.rewardIds.some((id, index) => id === 4 && this._group.rewardWeights[index] > 0)) validateItem(20007);
         this._startingRewardWeights = this._group.rewardIds.map((id, index) =>
             id === 501 || id === 1 ? this._group.rewardWeights[index] : 0);
+        this._bossRewardWeights = this._group.rewardIds.map((id, index) =>
+            id === 1 ? 0 : this._group.rewardWeights[index]);
         if (this._group.rewardIds.some((id, index) => id === 2 && this._group.rewardWeights[index] > 0)) {
             this.validateWeights(this._group.equipmentQualityWeights, 'equipmentQualityWeights');
             if (this._group.equipmentQualityWeights.length !== 5) {
@@ -148,10 +152,13 @@ export class TreasureBoxRewardData {
         return random() * 100 < this.boxWeights;
     }
 
-    /** 起始宝箱只抽金币或词条，普通宝箱抽到装备后再抽品质和装备 */
-    public rollReward(random: () => number = Math.random, isStartingBox = false): TreasureBoxReward[] {
+    /** 起始宝箱只抽金币或词条，Boss 宝箱排除词条，装备另抽品质和装备 */
+    public rollReward(random: () => number = Math.random, isStartingBox = false, isBossBox = false): TreasureBoxReward[] {
+        if (isBossBox) this.validateWeights(this._bossRewardWeights, 'bossRewardWeights');
+        /** 本次宝箱类型对应的奖励权重 */
+        const weights = isBossBox ? this._bossRewardWeights : isStartingBox ? this._startingRewardWeights : this._group.rewardWeights;
         /** 本次抽中的奖励配置下标 */
-        const index = rollTreasureWeight(isStartingBox ? this._startingRewardWeights : this._group.rewardWeights, random);
+        const index = rollTreasureWeight(weights, random);
         /** 当前奖励编号 */
         const rewardId = this._group.rewardIds[index];
         /** 当前奖励数量 */

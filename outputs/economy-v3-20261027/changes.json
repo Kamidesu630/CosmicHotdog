@@ -1,0 +1,4220 @@
+[
+  {
+    "table": "mapData",
+    "id": "1",
+    "field": "rewardNum",
+    "before": [
+      375
+    ],
+    "after": [
+      120
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "2",
+    "field": "rewardNum",
+    "before": [
+      400
+    ],
+    "after": [
+      165
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "3",
+    "field": "rewardNum",
+    "before": [
+      425
+    ],
+    "after": [
+      215
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "4",
+    "field": "rewardNum",
+    "before": [
+      450
+    ],
+    "after": [
+      270
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "5",
+    "field": "rewardNum",
+    "before": [
+      475
+    ],
+    "after": [
+      330
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "6",
+    "field": "rewardNum",
+    "before": [
+      500
+    ],
+    "after": [
+      395
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "7",
+    "field": "rewardNum",
+    "before": [
+      525
+    ],
+    "after": [
+      465
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "8",
+    "field": "rewardNum",
+    "before": [
+      550
+    ],
+    "after": [
+      495
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "9",
+    "field": "rewardNum",
+    "before": [
+      575
+    ],
+    "after": [
+      520
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "10",
+    "field": "rewardNum",
+    "before": [
+      600
+    ],
+    "after": [
+      550
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "11",
+    "field": "rewardNum",
+    "before": [
+      625
+    ],
+    "after": [
+      580
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "12",
+    "field": "rewardNum",
+    "before": [
+      650
+    ],
+    "after": [
+      615
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "13",
+    "field": "rewardNum",
+    "before": [
+      665
+    ],
+    "after": [
+      645
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "14",
+    "field": "rewardNum",
+    "before": [
+      700
+    ],
+    "after": [
+      675
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "15",
+    "field": "rewardNum",
+    "before": [
+      725
+    ],
+    "after": [
+      710
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "16",
+    "field": "rewardNum",
+    "before": [
+      750
+    ],
+    "after": [
+      740
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "18",
+    "field": "rewardNum",
+    "before": [
+      790
+    ],
+    "after": [
+      805
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "19",
+    "field": "rewardNum",
+    "before": [
+      815
+    ],
+    "after": [
+      840
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "20",
+    "field": "rewardNum",
+    "before": [
+      840
+    ],
+    "after": [
+      870
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "21",
+    "field": "rewardNum",
+    "before": [
+      860
+    ],
+    "after": [
+      910
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "22",
+    "field": "rewardNum",
+    "before": [
+      885
+    ],
+    "after": [
+      955
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "23",
+    "field": "rewardNum",
+    "before": [
+      895
+    ],
+    "after": [
+      995
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "24",
+    "field": "rewardNum",
+    "before": [
+      935
+    ],
+    "after": [
+      1035
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "25",
+    "field": "rewardNum",
+    "before": [
+      960
+    ],
+    "after": [
+      1080
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "26",
+    "field": "rewardNum",
+    "before": [
+      985
+    ],
+    "after": [
+      1120
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "27",
+    "field": "rewardNum",
+    "before": [
+      1010
+    ],
+    "after": [
+      1160
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "28",
+    "field": "rewardNum",
+    "before": [
+      1020
+    ],
+    "after": [
+      1200
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "29",
+    "field": "rewardNum",
+    "before": [
+      1045
+    ],
+    "after": [
+      1245
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "30",
+    "field": "rewardNum",
+    "before": [
+      1070
+    ],
+    "after": [
+      1285
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "31",
+    "field": "rewardNum",
+    "before": [
+      1105
+    ],
+    "after": [
+      1325
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "32",
+    "field": "rewardNum",
+    "before": [
+      1130
+    ],
+    "after": [
+      1375
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "33",
+    "field": "rewardNum",
+    "before": [
+      1135
+    ],
+    "after": [
+      1415
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "34",
+    "field": "rewardNum",
+    "before": [
+      1180
+    ],
+    "after": [
+      1455
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "35",
+    "field": "rewardNum",
+    "before": [
+      1205
+    ],
+    "after": [
+      1505
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "36",
+    "field": "rewardNum",
+    "before": [
+      1230
+    ],
+    "after": [
+      1545
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "37",
+    "field": "rewardNum",
+    "before": [
+      1255
+    ],
+    "after": [
+      1585
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "38",
+    "field": "rewardNum",
+    "before": [
+      1260
+    ],
+    "after": [
+      1625
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "39",
+    "field": "rewardNum",
+    "before": [
+      1285
+    ],
+    "after": [
+      1680
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "40",
+    "field": "rewardNum",
+    "before": [
+      1310
+    ],
+    "after": [
+      1720
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "41",
+    "field": "rewardNum",
+    "before": [
+      1350
+    ],
+    "after": [
+      1810
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "42",
+    "field": "rewardNum",
+    "before": [
+      1375
+    ],
+    "after": [
+      1920
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "43",
+    "field": "rewardNum",
+    "before": [
+      1375
+    ],
+    "after": [
+      2010
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "44",
+    "field": "rewardNum",
+    "before": [
+      1425
+    ],
+    "after": [
+      2100
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "45",
+    "field": "rewardNum",
+    "before": [
+      1450
+    ],
+    "after": [
+      2210
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "46",
+    "field": "rewardNum",
+    "before": [
+      1475
+    ],
+    "after": [
+      2305
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "47",
+    "field": "rewardNum",
+    "before": [
+      1500
+    ],
+    "after": [
+      2395
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "48",
+    "field": "rewardNum",
+    "before": [
+      1500
+    ],
+    "after": [
+      2490
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "49",
+    "field": "rewardNum",
+    "before": [
+      1525
+    ],
+    "after": [
+      2600
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "50",
+    "field": "rewardNum",
+    "before": [
+      1550
+    ],
+    "after": [
+      2695
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "51",
+    "field": "rewardNum",
+    "before": [
+      1565
+    ],
+    "after": [
+      2790
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "52",
+    "field": "rewardNum",
+    "before": [
+      1590
+    ],
+    "after": [
+      2905
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "53",
+    "field": "rewardNum",
+    "before": [
+      1585
+    ],
+    "after": [
+      3000
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "54",
+    "field": "rewardNum",
+    "before": [
+      1640
+    ],
+    "after": [
+      3115
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "55",
+    "field": "rewardNum",
+    "before": [
+      1665
+    ],
+    "after": [
+      3210
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "56",
+    "field": "rewardNum",
+    "before": [
+      1690
+    ],
+    "after": [
+      3305
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "57",
+    "field": "rewardNum",
+    "before": [
+      1715
+    ],
+    "after": [
+      3425
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "58",
+    "field": "rewardNum",
+    "before": [
+      1710
+    ],
+    "after": [
+      3520
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "59",
+    "field": "rewardNum",
+    "before": [
+      1735
+    ],
+    "after": [
+      3645
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "60",
+    "field": "rewardNum",
+    "before": [
+      1760
+    ],
+    "after": [
+      3740
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "61",
+    "field": "rewardNum",
+    "before": [
+      1805
+    ],
+    "after": [
+      3835
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "62",
+    "field": "rewardNum",
+    "before": [
+      1830
+    ],
+    "after": [
+      3960
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "63",
+    "field": "rewardNum",
+    "before": [
+      1820
+    ],
+    "after": [
+      4060
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "64",
+    "field": "rewardNum",
+    "before": [
+      1880
+    ],
+    "after": [
+      4185
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "65",
+    "field": "rewardNum",
+    "before": [
+      1905
+    ],
+    "after": [
+      4285
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "66",
+    "field": "rewardNum",
+    "before": [
+      1930
+    ],
+    "after": [
+      4380
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "67",
+    "field": "rewardNum",
+    "before": [
+      1955
+    ],
+    "after": [
+      4510
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "68",
+    "field": "rewardNum",
+    "before": [
+      1945
+    ],
+    "after": [
+      4610
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "69",
+    "field": "rewardNum",
+    "before": [
+      1970
+    ],
+    "after": [
+      4745
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "70",
+    "field": "rewardNum",
+    "before": [
+      1995
+    ],
+    "after": [
+      4840
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "71",
+    "field": "rewardNum",
+    "before": [
+      2045
+    ],
+    "after": [
+      4940
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "72",
+    "field": "rewardNum",
+    "before": [
+      2070
+    ],
+    "after": [
+      5075
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "73",
+    "field": "rewardNum",
+    "before": [
+      2055
+    ],
+    "after": [
+      5175
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "74",
+    "field": "rewardNum",
+    "before": [
+      2120
+    ],
+    "after": [
+      5315
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "75",
+    "field": "rewardNum",
+    "before": [
+      2145
+    ],
+    "after": [
+      5415
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "76",
+    "field": "rewardNum",
+    "before": [
+      2170
+    ],
+    "after": [
+      5515
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "77",
+    "field": "rewardNum",
+    "before": [
+      2195
+    ],
+    "after": [
+      5655
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "78",
+    "field": "rewardNum",
+    "before": [
+      2180
+    ],
+    "after": [
+      5755
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "79",
+    "field": "rewardNum",
+    "before": [
+      2205
+    ],
+    "after": [
+      5900
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "80",
+    "field": "rewardNum",
+    "before": [
+      2230
+    ],
+    "after": [
+      6000
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "81",
+    "field": "rewardNum",
+    "before": [
+      2240
+    ],
+    "after": [
+      6155
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "82",
+    "field": "rewardNum",
+    "before": [
+      2265
+    ],
+    "after": [
+      6350
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "83",
+    "field": "rewardNum",
+    "before": [
+      2245
+    ],
+    "after": [
+      6510
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "84",
+    "field": "rewardNum",
+    "before": [
+      2315
+    ],
+    "after": [
+      6665
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "85",
+    "field": "rewardNum",
+    "before": [
+      2340
+    ],
+    "after": [
+      6865
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "86",
+    "field": "rewardNum",
+    "before": [
+      2365
+    ],
+    "after": [
+      7020
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "87",
+    "field": "rewardNum",
+    "before": [
+      2390
+    ],
+    "after": [
+      7180
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "88",
+    "field": "rewardNum",
+    "before": [
+      2370
+    ],
+    "after": [
+      7335
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "89",
+    "field": "rewardNum",
+    "before": [
+      2395
+    ],
+    "after": [
+      7540
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "90",
+    "field": "rewardNum",
+    "before": [
+      2420
+    ],
+    "after": [
+      7700
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "91",
+    "field": "rewardNum",
+    "before": [
+      2475
+    ],
+    "after": [
+      7860
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "92",
+    "field": "rewardNum",
+    "before": [
+      2500
+    ],
+    "after": [
+      8070
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "93",
+    "field": "rewardNum",
+    "before": [
+      2475
+    ],
+    "after": [
+      8230
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "94",
+    "field": "rewardNum",
+    "before": [
+      2550
+    ],
+    "after": [
+      8385
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "95",
+    "field": "rewardNum",
+    "before": [
+      2575
+    ],
+    "after": [
+      8605
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "96",
+    "field": "rewardNum",
+    "before": [
+      2600
+    ],
+    "after": [
+      8765
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "97",
+    "field": "rewardNum",
+    "before": [
+      2625
+    ],
+    "after": [
+      8920
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "98",
+    "field": "rewardNum",
+    "before": [
+      2600
+    ],
+    "after": [
+      9080
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "99",
+    "field": "rewardNum",
+    "before": [
+      2625
+    ],
+    "after": [
+      9305
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "100",
+    "field": "rewardNum",
+    "before": [
+      2650
+    ],
+    "after": [
+      9465
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "101",
+    "field": "rewardNum",
+    "before": [
+      2710
+    ],
+    "after": [
+      9625
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "102",
+    "field": "rewardNum",
+    "before": [
+      2735
+    ],
+    "after": [
+      9850
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "103",
+    "field": "rewardNum",
+    "before": [
+      2705
+    ],
+    "after": [
+      10015
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "104",
+    "field": "rewardNum",
+    "before": [
+      2785
+    ],
+    "after": [
+      10240
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "105",
+    "field": "rewardNum",
+    "before": [
+      2810
+    ],
+    "after": [
+      10405
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "106",
+    "field": "rewardNum",
+    "before": [
+      2835
+    ],
+    "after": [
+      10570
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "107",
+    "field": "rewardNum",
+    "before": [
+      2860
+    ],
+    "after": [
+      10800
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "108",
+    "field": "rewardNum",
+    "before": [
+      2830
+    ],
+    "after": [
+      10965
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "109",
+    "field": "rewardNum",
+    "before": [
+      2855
+    ],
+    "after": [
+      11200
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "110",
+    "field": "rewardNum",
+    "before": [
+      2880
+    ],
+    "after": [
+      11365
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "111",
+    "field": "rewardNum",
+    "before": [
+      2945
+    ],
+    "after": [
+      11530
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "112",
+    "field": "rewardNum",
+    "before": [
+      2970
+    ],
+    "after": [
+      11775
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "113",
+    "field": "rewardNum",
+    "before": [
+      2935
+    ],
+    "after": [
+      11940
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "114",
+    "field": "rewardNum",
+    "before": [
+      3020
+    ],
+    "after": [
+      12185
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "115",
+    "field": "rewardNum",
+    "before": [
+      3045
+    ],
+    "after": [
+      12350
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "116",
+    "field": "rewardNum",
+    "before": [
+      3070
+    ],
+    "after": [
+      12515
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "117",
+    "field": "rewardNum",
+    "before": [
+      3095
+    ],
+    "after": [
+      12765
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "118",
+    "field": "rewardNum",
+    "before": [
+      3060
+    ],
+    "after": [
+      12935
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "119",
+    "field": "rewardNum",
+    "before": [
+      3085
+    ],
+    "after": [
+      13185
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "120",
+    "field": "rewardNum",
+    "before": [
+      3110
+    ],
+    "after": [
+      13355
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "121",
+    "field": "rewardNum",
+    "before": [
+      3115
+    ],
+    "after": [
+      13525
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "122",
+    "field": "rewardNum",
+    "before": [
+      3140
+    ],
+    "after": [
+      13780
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "123",
+    "field": "rewardNum",
+    "before": [
+      3165
+    ],
+    "after": [
+      13950
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "124",
+    "field": "rewardNum",
+    "before": [
+      3190
+    ],
+    "after": [
+      14210
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "125",
+    "field": "rewardNum",
+    "before": [
+      3215
+    ],
+    "after": [
+      14380
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "126",
+    "field": "rewardNum",
+    "before": [
+      3240
+    ],
+    "after": [
+      14550
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "127",
+    "field": "rewardNum",
+    "before": [
+      3265
+    ],
+    "after": [
+      14815
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "128",
+    "field": "rewardNum",
+    "before": [
+      3290
+    ],
+    "after": [
+      14990
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "129",
+    "field": "rewardNum",
+    "before": [
+      3315
+    ],
+    "after": [
+      15255
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "130",
+    "field": "rewardNum",
+    "before": [
+      3340
+    ],
+    "after": [
+      15430
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "131",
+    "field": "rewardNum",
+    "before": [
+      3345
+    ],
+    "after": [
+      15600
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "132",
+    "field": "rewardNum",
+    "before": [
+      3370
+    ],
+    "after": [
+      15875
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "133",
+    "field": "rewardNum",
+    "before": [
+      3395
+    ],
+    "after": [
+      16050
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "134",
+    "field": "rewardNum",
+    "before": [
+      3420
+    ],
+    "after": [
+      16320
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "135",
+    "field": "rewardNum",
+    "before": [
+      3445
+    ],
+    "after": [
+      16500
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "136",
+    "field": "rewardNum",
+    "before": [
+      3470
+    ],
+    "after": [
+      16675
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "137",
+    "field": "rewardNum",
+    "before": [
+      3495
+    ],
+    "after": [
+      16950
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "138",
+    "field": "rewardNum",
+    "before": [
+      3520
+    ],
+    "after": [
+      17130
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "139",
+    "field": "rewardNum",
+    "before": [
+      3545
+    ],
+    "after": [
+      17410
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "140",
+    "field": "rewardNum",
+    "before": [
+      3570
+    ],
+    "after": [
+      17590
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "141",
+    "field": "rewardNum",
+    "before": [
+      3575
+    ],
+    "after": [
+      17765
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "142",
+    "field": "rewardNum",
+    "before": [
+      3600
+    ],
+    "after": [
+      18050
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "143",
+    "field": "rewardNum",
+    "before": [
+      3625
+    ],
+    "after": [
+      18230
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "144",
+    "field": "rewardNum",
+    "before": [
+      3650
+    ],
+    "after": [
+      18520
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "145",
+    "field": "rewardNum",
+    "before": [
+      3675
+    ],
+    "after": [
+      18700
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "146",
+    "field": "rewardNum",
+    "before": [
+      3700
+    ],
+    "after": [
+      18880
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "147",
+    "field": "rewardNum",
+    "before": [
+      3725
+    ],
+    "after": [
+      19175
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "148",
+    "field": "rewardNum",
+    "before": [
+      3750
+    ],
+    "after": [
+      19355
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "149",
+    "field": "rewardNum",
+    "before": [
+      3775
+    ],
+    "after": [
+      19650
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "150",
+    "field": "rewardNum",
+    "before": [
+      3800
+    ],
+    "after": [
+      19835
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "151",
+    "field": "rewardNum",
+    "before": [
+      3720
+    ],
+    "after": [
+      20030
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "152",
+    "field": "rewardNum",
+    "before": [
+      3745
+    ],
+    "after": [
+      20350
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "153",
+    "field": "rewardNum",
+    "before": [
+      3770
+    ],
+    "after": [
+      20550
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "154",
+    "field": "rewardNum",
+    "before": [
+      3795
+    ],
+    "after": [
+      20870
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "155",
+    "field": "rewardNum",
+    "before": [
+      3905
+    ],
+    "after": [
+      21070
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "156",
+    "field": "rewardNum",
+    "before": [
+      3845
+    ],
+    "after": [
+      21270
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "157",
+    "field": "rewardNum",
+    "before": [
+      3870
+    ],
+    "after": [
+      21595
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "158",
+    "field": "rewardNum",
+    "before": [
+      3895
+    ],
+    "after": [
+      21800
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "159",
+    "field": "rewardNum",
+    "before": [
+      3920
+    ],
+    "after": [
+      22125
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "160",
+    "field": "rewardNum",
+    "before": [
+      4030
+    ],
+    "after": [
+      22330
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "161",
+    "field": "rewardNum",
+    "before": [
+      3945
+    ],
+    "after": [
+      22535
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "162",
+    "field": "rewardNum",
+    "before": [
+      3970
+    ],
+    "after": [
+      22865
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "163",
+    "field": "rewardNum",
+    "before": [
+      3995
+    ],
+    "after": [
+      23070
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "164",
+    "field": "rewardNum",
+    "before": [
+      4020
+    ],
+    "after": [
+      23275
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "165",
+    "field": "rewardNum",
+    "before": [
+      4135
+    ],
+    "after": [
+      23615
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "166",
+    "field": "rewardNum",
+    "before": [
+      4070
+    ],
+    "after": [
+      23820
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "167",
+    "field": "rewardNum",
+    "before": [
+      4095
+    ],
+    "after": [
+      24025
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "168",
+    "field": "rewardNum",
+    "before": [
+      4120
+    ],
+    "after": [
+      24230
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "169",
+    "field": "rewardNum",
+    "before": [
+      4145
+    ],
+    "after": [
+      24575
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "170",
+    "field": "rewardNum",
+    "before": [
+      4260
+    ],
+    "after": [
+      24780
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "171",
+    "field": "rewardNum",
+    "before": [
+      4080
+    ],
+    "after": [
+      24985
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "172",
+    "field": "rewardNum",
+    "before": [
+      4105
+    ],
+    "after": [
+      25335
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "173",
+    "field": "rewardNum",
+    "before": [
+      4130
+    ],
+    "after": [
+      25545
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "174",
+    "field": "rewardNum",
+    "before": [
+      4155
+    ],
+    "after": [
+      25750
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "175",
+    "field": "rewardNum",
+    "before": [
+      4275
+    ],
+    "after": [
+      26105
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "176",
+    "field": "rewardNum",
+    "before": [
+      4205
+    ],
+    "after": [
+      26315
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "177",
+    "field": "rewardNum",
+    "before": [
+      4230
+    ],
+    "after": [
+      26520
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "178",
+    "field": "rewardNum",
+    "before": [
+      4255
+    ],
+    "after": [
+      26730
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "179",
+    "field": "rewardNum",
+    "before": [
+      4280
+    ],
+    "after": [
+      27090
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "180",
+    "field": "rewardNum",
+    "before": [
+      4400
+    ],
+    "after": [
+      27300
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "181",
+    "field": "rewardNum",
+    "before": [
+      4300
+    ],
+    "after": [
+      27510
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "182",
+    "field": "rewardNum",
+    "before": [
+      4325
+    ],
+    "after": [
+      27720
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "183",
+    "field": "rewardNum",
+    "before": [
+      4350
+    ],
+    "after": [
+      27930
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "184",
+    "field": "rewardNum",
+    "before": [
+      4375
+    ],
+    "after": [
+      28140
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "185",
+    "field": "rewardNum",
+    "before": [
+      4500
+    ],
+    "after": [
+      28350
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "186",
+    "field": "rewardNum",
+    "before": [
+      4425
+    ],
+    "after": [
+      28560
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "187",
+    "field": "rewardNum",
+    "before": [
+      4450
+    ],
+    "after": [
+      28770
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "188",
+    "field": "rewardNum",
+    "before": [
+      4475
+    ],
+    "after": [
+      28980
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "189",
+    "field": "rewardNum",
+    "before": [
+      4500
+    ],
+    "after": [
+      29190
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "190",
+    "field": "rewardNum",
+    "before": [
+      4625
+    ],
+    "after": [
+      29400
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "191",
+    "field": "rewardNum",
+    "before": [
+      4520
+    ],
+    "after": [
+      29610
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "192",
+    "field": "rewardNum",
+    "before": [
+      4545
+    ],
+    "after": [
+      29820
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "193",
+    "field": "rewardNum",
+    "before": [
+      4570
+    ],
+    "after": [
+      30030
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "194",
+    "field": "rewardNum",
+    "before": [
+      4595
+    ],
+    "after": [
+      30240
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "195",
+    "field": "rewardNum",
+    "before": [
+      4725
+    ],
+    "after": [
+      30450
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "196",
+    "field": "rewardNum",
+    "before": [
+      4645
+    ],
+    "after": [
+      30660
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "197",
+    "field": "rewardNum",
+    "before": [
+      4670
+    ],
+    "after": [
+      30870
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "198",
+    "field": "rewardNum",
+    "before": [
+      4695
+    ],
+    "after": [
+      31080
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "199",
+    "field": "rewardNum",
+    "before": [
+      4720
+    ],
+    "after": [
+      31290
+    ]
+  },
+  {
+    "table": "mapData",
+    "id": "200",
+    "field": "rewardNum",
+    "before": [
+      4850
+    ],
+    "after": [
+      31500
+    ]
+  },
+  {
+    "table": "globalDropData",
+    "id": "1",
+    "field": "rewardNum",
+    "before": [
+      80,
+      1,
+      1
+    ],
+    "after": [
+      40,
+      1,
+      1
+    ]
+  },
+  {
+    "table": "globalDropData",
+    "id": "1",
+    "field": "consumableWeights",
+    "before": [
+      35,
+      5,
+      15,
+      10,
+      10,
+      15,
+      10,
+      10
+    ],
+    "after": [
+      75,
+      5,
+      4,
+      2,
+      4,
+      3,
+      4,
+      3
+    ]
+  },
+  {
+    "table": "globalDropData",
+    "id": "2",
+    "field": "rewardNum",
+    "before": [
+      80,
+      1,
+      1,
+      1,
+      1
+    ],
+    "after": [
+      45,
+      1,
+      1,
+      1,
+      1
+    ]
+  },
+  {
+    "table": "globalDropData",
+    "id": "2",
+    "field": "consumableWeights",
+    "before": [
+      35,
+      5,
+      15,
+      10,
+      10,
+      15,
+      10,
+      10
+    ],
+    "after": [
+      75,
+      5,
+      4,
+      2,
+      4,
+      3,
+      4,
+      3
+    ]
+  },
+  {
+    "table": "globalDropData",
+    "id": "3",
+    "field": "rewardNum",
+    "before": [
+      95,
+      1,
+      1,
+      1,
+      1
+    ],
+    "after": [
+      60,
+      1,
+      1,
+      1,
+      1
+    ]
+  },
+  {
+    "table": "globalDropData",
+    "id": "3",
+    "field": "consumableWeights",
+    "before": [
+      35,
+      5,
+      15,
+      10,
+      10,
+      15,
+      10,
+      10
+    ],
+    "after": [
+      75,
+      5,
+      4,
+      2,
+      4,
+      3,
+      4,
+      3
+    ]
+  },
+  {
+    "table": "globalDropData",
+    "id": "4",
+    "field": "rewardNum",
+    "before": [
+      110,
+      1,
+      1,
+      1,
+      1
+    ],
+    "after": [
+      80,
+      1,
+      1,
+      1,
+      1
+    ]
+  },
+  {
+    "table": "globalDropData",
+    "id": "4",
+    "field": "consumableWeights",
+    "before": [
+      35,
+      5,
+      15,
+      10,
+      10,
+      15,
+      10,
+      10
+    ],
+    "after": [
+      75,
+      5,
+      4,
+      2,
+      4,
+      3,
+      4,
+      3
+    ]
+  },
+  {
+    "table": "globalDropData",
+    "id": "5",
+    "field": "rewardNum",
+    "before": [
+      125,
+      1,
+      1,
+      1,
+      1
+    ],
+    "after": [
+      105,
+      1,
+      1,
+      1,
+      1
+    ]
+  },
+  {
+    "table": "globalDropData",
+    "id": "5",
+    "field": "consumableWeights",
+    "before": [
+      35,
+      5,
+      15,
+      10,
+      10,
+      15,
+      10,
+      10
+    ],
+    "after": [
+      75,
+      5,
+      4,
+      2,
+      4,
+      3,
+      4,
+      3
+    ]
+  },
+  {
+    "table": "globalDropData",
+    "id": "6",
+    "field": "rewardNum",
+    "before": [
+      140,
+      1,
+      1,
+      1,
+      1
+    ],
+    "after": [
+      145,
+      1,
+      1,
+      1,
+      1
+    ]
+  },
+  {
+    "table": "globalDropData",
+    "id": "6",
+    "field": "consumableWeights",
+    "before": [
+      35,
+      5,
+      15,
+      10,
+      10,
+      15,
+      10,
+      10
+    ],
+    "after": [
+      75,
+      5,
+      4,
+      2,
+      4,
+      3,
+      4,
+      3
+    ]
+  },
+  {
+    "table": "globalDropData",
+    "id": "7",
+    "field": "rewardNum",
+    "before": [
+      155,
+      1,
+      1,
+      1,
+      1
+    ],
+    "after": [
+      195,
+      1,
+      2,
+      1,
+      1
+    ]
+  },
+  {
+    "table": "globalDropData",
+    "id": "7",
+    "field": "consumableWeights",
+    "before": [
+      35,
+      5,
+      15,
+      10,
+      10,
+      15,
+      10,
+      10
+    ],
+    "after": [
+      75,
+      5,
+      4,
+      2,
+      4,
+      3,
+      4,
+      3
+    ]
+  },
+  {
+    "table": "globalDropData",
+    "id": "8",
+    "field": "rewardNum",
+    "before": [
+      170,
+      1,
+      1,
+      1,
+      1
+    ],
+    "after": [
+      245,
+      1,
+      2,
+      1,
+      1
+    ]
+  },
+  {
+    "table": "globalDropData",
+    "id": "8",
+    "field": "consumableWeights",
+    "before": [
+      35,
+      5,
+      15,
+      10,
+      10,
+      15,
+      10,
+      10
+    ],
+    "after": [
+      75,
+      5,
+      4,
+      2,
+      4,
+      3,
+      4,
+      3
+    ]
+  },
+  {
+    "table": "globalDropData",
+    "id": "9",
+    "field": "rewardNum",
+    "before": [
+      185,
+      1,
+      1,
+      1,
+      1
+    ],
+    "after": [
+      295,
+      1,
+      2,
+      1,
+      1
+    ]
+  },
+  {
+    "table": "globalDropData",
+    "id": "9",
+    "field": "consumableWeights",
+    "before": [
+      35,
+      5,
+      15,
+      10,
+      10,
+      15,
+      10,
+      10
+    ],
+    "after": [
+      75,
+      5,
+      4,
+      2,
+      4,
+      3,
+      4,
+      3
+    ]
+  },
+  {
+    "table": "globalDropData",
+    "id": "10",
+    "field": "rewardNum",
+    "before": [
+      200,
+      1,
+      1,
+      1,
+      1
+    ],
+    "after": [
+      360,
+      1,
+      2,
+      1,
+      1
+    ]
+  },
+  {
+    "table": "globalDropData",
+    "id": "10",
+    "field": "consumableWeights",
+    "before": [
+      35,
+      5,
+      15,
+      10,
+      10,
+      15,
+      10,
+      10
+    ],
+    "after": [
+      75,
+      5,
+      4,
+      2,
+      4,
+      3,
+      4,
+      3
+    ]
+  },
+  {
+    "table": "globalDropData",
+    "id": "11",
+    "field": "rewardNum",
+    "before": [
+      215,
+      1,
+      1,
+      1,
+      1
+    ],
+    "after": [
+      435,
+      1,
+      2,
+      1,
+      1
+    ]
+  },
+  {
+    "table": "globalDropData",
+    "id": "11",
+    "field": "consumableWeights",
+    "before": [
+      35,
+      5,
+      15,
+      10,
+      10,
+      15,
+      10,
+      10
+    ],
+    "after": [
+      75,
+      5,
+      4,
+      2,
+      4,
+      3,
+      4,
+      3
+    ]
+  },
+  {
+    "table": "globalDropData",
+    "id": "12",
+    "field": "rewardNum",
+    "before": [
+      230,
+      1,
+      1,
+      1,
+      1
+    ],
+    "after": [
+      510,
+      1,
+      2,
+      1,
+      1
+    ]
+  },
+  {
+    "table": "globalDropData",
+    "id": "12",
+    "field": "consumableWeights",
+    "before": [
+      35,
+      5,
+      15,
+      10,
+      10,
+      15,
+      10,
+      10
+    ],
+    "after": [
+      75,
+      5,
+      4,
+      2,
+      4,
+      3,
+      4,
+      3
+    ]
+  },
+  {
+    "table": "globalDropData",
+    "id": "13",
+    "field": "rewardNum",
+    "before": [
+      245,
+      1,
+      1,
+      1,
+      1
+    ],
+    "after": [
+      585,
+      1,
+      3,
+      1,
+      1
+    ]
+  },
+  {
+    "table": "globalDropData",
+    "id": "13",
+    "field": "consumableWeights",
+    "before": [
+      35,
+      5,
+      15,
+      10,
+      10,
+      15,
+      10,
+      10
+    ],
+    "after": [
+      75,
+      5,
+      4,
+      2,
+      4,
+      3,
+      4,
+      3
+    ]
+  },
+  {
+    "table": "globalDropData",
+    "id": "14",
+    "field": "rewardNum",
+    "before": [
+      260,
+      1,
+      1,
+      1,
+      1
+    ],
+    "after": [
+      660,
+      1,
+      3,
+      1,
+      1
+    ]
+  },
+  {
+    "table": "globalDropData",
+    "id": "14",
+    "field": "consumableWeights",
+    "before": [
+      35,
+      5,
+      15,
+      10,
+      10,
+      15,
+      10,
+      10
+    ],
+    "after": [
+      75,
+      5,
+      4,
+      2,
+      4,
+      3,
+      4,
+      3
+    ]
+  },
+  {
+    "table": "globalDropData",
+    "id": "15",
+    "field": "rewardNum",
+    "before": [
+      275,
+      1,
+      1,
+      1,
+      1
+    ],
+    "after": [
+      735,
+      1,
+      3,
+      1,
+      1
+    ]
+  },
+  {
+    "table": "globalDropData",
+    "id": "15",
+    "field": "consumableWeights",
+    "before": [
+      35,
+      5,
+      15,
+      10,
+      10,
+      15,
+      10,
+      10
+    ],
+    "after": [
+      75,
+      5,
+      4,
+      2,
+      4,
+      3,
+      4,
+      3
+    ]
+  },
+  {
+    "table": "globalDropData",
+    "id": "16",
+    "field": "rewardNum",
+    "before": [
+      290,
+      1,
+      1,
+      1,
+      1
+    ],
+    "after": [
+      810,
+      1,
+      3,
+      1,
+      1
+    ]
+  },
+  {
+    "table": "globalDropData",
+    "id": "16",
+    "field": "consumableWeights",
+    "before": [
+      35,
+      5,
+      15,
+      10,
+      10,
+      15,
+      10,
+      10
+    ],
+    "after": [
+      75,
+      5,
+      4,
+      2,
+      4,
+      3,
+      4,
+      3
+    ]
+  },
+  {
+    "table": "globalDropData",
+    "id": "17",
+    "field": "rewardNum",
+    "before": [
+      305,
+      1,
+      1,
+      1,
+      1
+    ],
+    "after": [
+      895,
+      1,
+      3,
+      1,
+      1
+    ]
+  },
+  {
+    "table": "globalDropData",
+    "id": "17",
+    "field": "consumableWeights",
+    "before": [
+      35,
+      5,
+      15,
+      10,
+      10,
+      15,
+      10,
+      10
+    ],
+    "after": [
+      75,
+      5,
+      4,
+      2,
+      4,
+      3,
+      4,
+      3
+    ]
+  },
+  {
+    "table": "globalDropData",
+    "id": "18",
+    "field": "rewardNum",
+    "before": [
+      320,
+      1,
+      1,
+      1,
+      1
+    ],
+    "after": [
+      985,
+      1,
+      3,
+      1,
+      1
+    ]
+  },
+  {
+    "table": "globalDropData",
+    "id": "18",
+    "field": "consumableWeights",
+    "before": [
+      35,
+      5,
+      15,
+      10,
+      10,
+      15,
+      10,
+      10
+    ],
+    "after": [
+      75,
+      5,
+      4,
+      2,
+      4,
+      3,
+      4,
+      3
+    ]
+  },
+  {
+    "table": "globalDropData",
+    "id": "19",
+    "field": "rewardNum",
+    "before": [
+      335,
+      1,
+      1,
+      1,
+      1
+    ],
+    "after": [
+      1075,
+      1,
+      3,
+      1,
+      1
+    ]
+  },
+  {
+    "table": "globalDropData",
+    "id": "19",
+    "field": "consumableWeights",
+    "before": [
+      35,
+      5,
+      15,
+      10,
+      10,
+      15,
+      10,
+      10
+    ],
+    "after": [
+      75,
+      5,
+      4,
+      2,
+      4,
+      3,
+      4,
+      3
+    ]
+  },
+  {
+    "table": "globalDropData",
+    "id": "20",
+    "field": "rewardNum",
+    "before": [
+      350,
+      1,
+      1,
+      1,
+      1
+    ],
+    "after": [
+      1165,
+      1,
+      3,
+      1,
+      1
+    ]
+  },
+  {
+    "table": "globalDropData",
+    "id": "20",
+    "field": "consumableWeights",
+    "before": [
+      35,
+      5,
+      15,
+      10,
+      10,
+      15,
+      10,
+      10
+    ],
+    "after": [
+      75,
+      5,
+      4,
+      2,
+      4,
+      3,
+      4,
+      3
+    ]
+  },
+  {
+    "table": "globalDropData",
+    "id": "21",
+    "field": "rewardNum",
+    "before": [
+      365,
+      1,
+      1,
+      1,
+      1
+    ],
+    "after": [
+      1255,
+      1,
+      3,
+      1,
+      1
+    ]
+  },
+  {
+    "table": "globalDropData",
+    "id": "21",
+    "field": "consumableWeights",
+    "before": [
+      35,
+      5,
+      15,
+      10,
+      10,
+      15,
+      10,
+      10
+    ],
+    "after": [
+      75,
+      5,
+      4,
+      2,
+      4,
+      3,
+      4,
+      3
+    ]
+  },
+  {
+    "table": "equipmentData",
+    "id": "601",
+    "field": "price",
+    "before": 300,
+    "after": 1100
+  },
+  {
+    "table": "equipmentData",
+    "id": "602",
+    "field": "price",
+    "before": 300,
+    "after": 1100
+  },
+  {
+    "table": "equipmentData",
+    "id": "603",
+    "field": "price",
+    "before": 300,
+    "after": 1100
+  },
+  {
+    "table": "equipmentData",
+    "id": "604",
+    "field": "price",
+    "before": 300,
+    "after": 1100
+  },
+  {
+    "table": "equipmentData",
+    "id": "605",
+    "field": "price",
+    "before": 650,
+    "after": 3700
+  },
+  {
+    "table": "equipmentData",
+    "id": "606",
+    "field": "price",
+    "before": 650,
+    "after": 3700
+  },
+  {
+    "table": "equipmentData",
+    "id": "607",
+    "field": "price",
+    "before": 650,
+    "after": 3700
+  },
+  {
+    "table": "equipmentData",
+    "id": "608",
+    "field": "price",
+    "before": 650,
+    "after": 3700
+  },
+  {
+    "table": "equipmentData",
+    "id": "609",
+    "field": "price",
+    "before": 1400,
+    "after": 18000
+  },
+  {
+    "table": "equipmentData",
+    "id": "610",
+    "field": "price",
+    "before": 1400,
+    "after": 18000
+  },
+  {
+    "table": "equipmentData",
+    "id": "611",
+    "field": "price",
+    "before": 1400,
+    "after": 18000
+  },
+  {
+    "table": "equipmentData",
+    "id": "612",
+    "field": "price",
+    "before": 1400,
+    "after": 18000
+  },
+  {
+    "table": "equipmentData",
+    "id": "613",
+    "field": "price",
+    "before": 3000,
+    "after": 100000
+  },
+  {
+    "table": "equipmentData",
+    "id": "614",
+    "field": "price",
+    "before": 3000,
+    "after": 100000
+  },
+  {
+    "table": "equipmentData",
+    "id": "615",
+    "field": "price",
+    "before": 3000,
+    "after": 100000
+  },
+  {
+    "table": "equipmentData",
+    "id": "616",
+    "field": "price",
+    "before": 6500,
+    "after": 550000
+  },
+  {
+    "table": "equipmentData",
+    "id": "617",
+    "field": "price",
+    "before": 300,
+    "after": 1100
+  },
+  {
+    "table": "equipmentData",
+    "id": "618",
+    "field": "price",
+    "before": 300,
+    "after": 1100
+  },
+  {
+    "table": "equipmentData",
+    "id": "619",
+    "field": "price",
+    "before": 300,
+    "after": 1100
+  },
+  {
+    "table": "equipmentData",
+    "id": "620",
+    "field": "price",
+    "before": 300,
+    "after": 1100
+  },
+  {
+    "table": "equipmentData",
+    "id": "621",
+    "field": "price",
+    "before": 650,
+    "after": 3700
+  },
+  {
+    "table": "equipmentData",
+    "id": "622",
+    "field": "price",
+    "before": 650,
+    "after": 3700
+  },
+  {
+    "table": "equipmentData",
+    "id": "623",
+    "field": "price",
+    "before": 650,
+    "after": 3700
+  },
+  {
+    "table": "equipmentData",
+    "id": "624",
+    "field": "price",
+    "before": 650,
+    "after": 3700
+  },
+  {
+    "table": "equipmentData",
+    "id": "625",
+    "field": "price",
+    "before": 1400,
+    "after": 18000
+  },
+  {
+    "table": "equipmentData",
+    "id": "626",
+    "field": "price",
+    "before": 1400,
+    "after": 18000
+  },
+  {
+    "table": "equipmentData",
+    "id": "627",
+    "field": "price",
+    "before": 1400,
+    "after": 18000
+  },
+  {
+    "table": "equipmentData",
+    "id": "628",
+    "field": "price",
+    "before": 1400,
+    "after": 18000
+  },
+  {
+    "table": "equipmentData",
+    "id": "631",
+    "field": "price",
+    "before": 3000,
+    "after": 100000
+  },
+  {
+    "table": "equipmentData",
+    "id": "632",
+    "field": "price",
+    "before": 6500,
+    "after": 550000
+  },
+  {
+    "table": "equipmentData",
+    "id": "633",
+    "field": "price",
+    "before": 300,
+    "after": 1100
+  },
+  {
+    "table": "equipmentData",
+    "id": "634",
+    "field": "price",
+    "before": 300,
+    "after": 1100
+  },
+  {
+    "table": "equipmentData",
+    "id": "635",
+    "field": "price",
+    "before": 300,
+    "after": 1100
+  },
+  {
+    "table": "equipmentData",
+    "id": "636",
+    "field": "price",
+    "before": 300,
+    "after": 1100
+  },
+  {
+    "table": "equipmentData",
+    "id": "637",
+    "field": "price",
+    "before": 650,
+    "after": 3700
+  },
+  {
+    "table": "equipmentData",
+    "id": "638",
+    "field": "price",
+    "before": 650,
+    "after": 3700
+  },
+  {
+    "table": "equipmentData",
+    "id": "639",
+    "field": "price",
+    "before": 650,
+    "after": 3700
+  },
+  {
+    "table": "equipmentData",
+    "id": "640",
+    "field": "price",
+    "before": 650,
+    "after": 3700
+  },
+  {
+    "table": "equipmentData",
+    "id": "641",
+    "field": "price",
+    "before": 1400,
+    "after": 18000
+  },
+  {
+    "table": "equipmentData",
+    "id": "642",
+    "field": "price",
+    "before": 1400,
+    "after": 18000
+  },
+  {
+    "table": "equipmentData",
+    "id": "643",
+    "field": "price",
+    "before": 1400,
+    "after": 18000
+  },
+  {
+    "table": "equipmentData",
+    "id": "644",
+    "field": "price",
+    "before": 1400,
+    "after": 18000
+  },
+  {
+    "table": "equipmentData",
+    "id": "645",
+    "field": "price",
+    "before": 3000,
+    "after": 100000
+  },
+  {
+    "table": "equipmentData",
+    "id": "646",
+    "field": "price",
+    "before": 3000,
+    "after": 100000
+  },
+  {
+    "table": "equipmentData",
+    "id": "647",
+    "field": "price",
+    "before": 3000,
+    "after": 100000
+  },
+  {
+    "table": "equipmentData",
+    "id": "648",
+    "field": "price",
+    "before": 6500,
+    "after": 550000
+  },
+  {
+    "table": "equipmentData",
+    "id": "665",
+    "field": "price",
+    "before": 300,
+    "after": 1100
+  },
+  {
+    "table": "equipmentData",
+    "id": "666",
+    "field": "price",
+    "before": 300,
+    "after": 1100
+  },
+  {
+    "table": "equipmentData",
+    "id": "667",
+    "field": "price",
+    "before": 300,
+    "after": 1100
+  },
+  {
+    "table": "equipmentData",
+    "id": "668",
+    "field": "price",
+    "before": 300,
+    "after": 1100
+  },
+  {
+    "table": "equipmentData",
+    "id": "669",
+    "field": "price",
+    "before": 650,
+    "after": 3700
+  },
+  {
+    "table": "equipmentData",
+    "id": "670",
+    "field": "price",
+    "before": 650,
+    "after": 3700
+  },
+  {
+    "table": "equipmentData",
+    "id": "671",
+    "field": "price",
+    "before": 650,
+    "after": 3700
+  },
+  {
+    "table": "equipmentData",
+    "id": "672",
+    "field": "price",
+    "before": 650,
+    "after": 3700
+  },
+  {
+    "table": "equipmentData",
+    "id": "673",
+    "field": "price",
+    "before": 1400,
+    "after": 18000
+  },
+  {
+    "table": "equipmentData",
+    "id": "674",
+    "field": "price",
+    "before": 1400,
+    "after": 18000
+  },
+  {
+    "table": "equipmentData",
+    "id": "675",
+    "field": "price",
+    "before": 1400,
+    "after": 18000
+  },
+  {
+    "table": "equipmentData",
+    "id": "676",
+    "field": "price",
+    "before": 1400,
+    "after": 18000
+  },
+  {
+    "table": "equipmentData",
+    "id": "677",
+    "field": "price",
+    "before": 3000,
+    "after": 100000
+  },
+  {
+    "table": "equipmentData",
+    "id": "678",
+    "field": "price",
+    "before": 3000,
+    "after": 100000
+  },
+  {
+    "table": "equipmentData",
+    "id": "679",
+    "field": "price",
+    "before": 3000,
+    "after": 100000
+  },
+  {
+    "table": "equipmentData",
+    "id": "680",
+    "field": "price",
+    "before": 6500,
+    "after": 550000
+  },
+  {
+    "table": "equipmentData",
+    "id": "681",
+    "field": "price",
+    "before": 300,
+    "after": 1100
+  },
+  {
+    "table": "equipmentData",
+    "id": "682",
+    "field": "price",
+    "before": 300,
+    "after": 1100
+  },
+  {
+    "table": "equipmentData",
+    "id": "683",
+    "field": "price",
+    "before": 300,
+    "after": 1100
+  },
+  {
+    "table": "equipmentData",
+    "id": "684",
+    "field": "price",
+    "before": 300,
+    "after": 1100
+  },
+  {
+    "table": "equipmentData",
+    "id": "685",
+    "field": "price",
+    "before": 650,
+    "after": 3700
+  },
+  {
+    "table": "equipmentData",
+    "id": "686",
+    "field": "price",
+    "before": 650,
+    "after": 3700
+  },
+  {
+    "table": "equipmentData",
+    "id": "687",
+    "field": "price",
+    "before": 650,
+    "after": 3700
+  },
+  {
+    "table": "equipmentData",
+    "id": "688",
+    "field": "price",
+    "before": 650,
+    "after": 3700
+  },
+  {
+    "table": "equipmentData",
+    "id": "689",
+    "field": "price",
+    "before": 1400,
+    "after": 18000
+  },
+  {
+    "table": "equipmentData",
+    "id": "690",
+    "field": "price",
+    "before": 1400,
+    "after": 18000
+  },
+  {
+    "table": "equipmentData",
+    "id": "691",
+    "field": "price",
+    "before": 1400,
+    "after": 18000
+  },
+  {
+    "table": "equipmentData",
+    "id": "692",
+    "field": "price",
+    "before": 1400,
+    "after": 18000
+  },
+  {
+    "table": "equipmentData",
+    "id": "693",
+    "field": "price",
+    "before": 3000,
+    "after": 100000
+  },
+  {
+    "table": "equipmentData",
+    "id": "694",
+    "field": "price",
+    "before": 3000,
+    "after": 100000
+  },
+  {
+    "table": "equipmentData",
+    "id": "695",
+    "field": "price",
+    "before": 3000,
+    "after": 100000
+  },
+  {
+    "table": "equipmentData",
+    "id": "696",
+    "field": "price",
+    "before": 6500,
+    "after": 550000
+  },
+  {
+    "table": "equipmentData",
+    "id": "30001",
+    "field": "price",
+    "before": 375,
+    "after": 1375
+  },
+  {
+    "table": "equipmentData",
+    "id": "30002",
+    "field": "price",
+    "before": 375,
+    "after": 1375
+  },
+  {
+    "table": "equipmentData",
+    "id": "30003",
+    "field": "price",
+    "before": 375,
+    "after": 1375
+  },
+  {
+    "table": "equipmentData",
+    "id": "30004",
+    "field": "price",
+    "before": 375,
+    "after": 1375
+  },
+  {
+    "table": "equipmentData",
+    "id": "30005",
+    "field": "price",
+    "before": 375,
+    "after": 1375
+  },
+  {
+    "table": "equipmentData",
+    "id": "30011",
+    "field": "price",
+    "before": 813,
+    "after": 4625
+  },
+  {
+    "table": "equipmentData",
+    "id": "30012",
+    "field": "price",
+    "before": 813,
+    "after": 4625
+  },
+  {
+    "table": "equipmentData",
+    "id": "30013",
+    "field": "price",
+    "before": 813,
+    "after": 4625
+  },
+  {
+    "table": "equipmentData",
+    "id": "30014",
+    "field": "price",
+    "before": 813,
+    "after": 4625
+  },
+  {
+    "table": "equipmentData",
+    "id": "30015",
+    "field": "price",
+    "before": 813,
+    "after": 4625
+  },
+  {
+    "table": "equipmentData",
+    "id": "30021",
+    "field": "price",
+    "before": 1750,
+    "after": 22500
+  },
+  {
+    "table": "equipmentData",
+    "id": "30022",
+    "field": "price",
+    "before": 1750,
+    "after": 22500
+  },
+  {
+    "table": "equipmentData",
+    "id": "30023",
+    "field": "price",
+    "before": 1750,
+    "after": 22500
+  },
+  {
+    "table": "equipmentData",
+    "id": "30024",
+    "field": "price",
+    "before": 1750,
+    "after": 22500
+  },
+  {
+    "table": "equipmentData",
+    "id": "30025",
+    "field": "price",
+    "before": 1750,
+    "after": 22500
+  },
+  {
+    "table": "equipmentData",
+    "id": "30031",
+    "field": "price",
+    "before": 3750,
+    "after": 125000
+  },
+  {
+    "table": "equipmentData",
+    "id": "30032",
+    "field": "price",
+    "before": 3750,
+    "after": 125000
+  },
+  {
+    "table": "equipmentData",
+    "id": "30033",
+    "field": "price",
+    "before": 3750,
+    "after": 125000
+  },
+  {
+    "table": "equipmentData",
+    "id": "30034",
+    "field": "price",
+    "before": 3750,
+    "after": 125000
+  },
+  {
+    "table": "equipmentData",
+    "id": "30035",
+    "field": "price",
+    "before": 3750,
+    "after": 125000
+  },
+  {
+    "table": "equipmentData",
+    "id": "30041",
+    "field": "price",
+    "before": 8125,
+    "after": 687500
+  },
+  {
+    "table": "equipmentData",
+    "id": "30042",
+    "field": "price",
+    "before": 8125,
+    "after": 687500
+  },
+  {
+    "table": "equipmentData",
+    "id": "30043",
+    "field": "price",
+    "before": 8125,
+    "after": 687500
+  },
+  {
+    "table": "equipmentData",
+    "id": "30044",
+    "field": "price",
+    "before": 8125,
+    "after": 687500
+  },
+  {
+    "table": "equipmentData",
+    "id": "30045",
+    "field": "price",
+    "before": 8125,
+    "after": 687500
+  },
+  {
+    "table": "equipmentData",
+    "id": "35001",
+    "field": "price",
+    "before": 3000,
+    "after": 100000
+  },
+  {
+    "table": "equipmentData",
+    "id": "35002",
+    "field": "price",
+    "before": 3000,
+    "after": 100000
+  },
+  {
+    "table": "equipmentGrowthData",
+    "id": "1",
+    "field": "costBase",
+    "before": 80,
+    "after": 100
+  },
+  {
+    "table": "equipmentGrowthData",
+    "id": "2",
+    "field": "costBase",
+    "before": 120,
+    "after": 240
+  },
+  {
+    "table": "equipmentGrowthData",
+    "id": "3",
+    "field": "costBase",
+    "before": 180,
+    "after": 650
+  },
+  {
+    "table": "equipmentGrowthData",
+    "id": "4",
+    "field": "costBase",
+    "before": 260,
+    "after": 2500
+  },
+  {
+    "table": "equipmentGrowthData",
+    "id": "5",
+    "field": "costBase",
+    "before": 380,
+    "after": 9000
+  },
+  {
+    "table": "consumableData",
+    "id": "20001",
+    "field": "price",
+    "before": 250,
+    "after": 3000
+  },
+  {
+    "table": "consumableData",
+    "id": "20002",
+    "field": "price",
+    "before": 250,
+    "after": 3000
+  },
+  {
+    "table": "consumableData",
+    "id": "20004",
+    "field": "price",
+    "before": 30,
+    "after": 160
+  },
+  {
+    "table": "consumableData",
+    "id": "20005",
+    "field": "price",
+    "before": 300,
+    "after": 1500
+  },
+  {
+    "table": "consumableData",
+    "id": "20006",
+    "field": "price",
+    "before": 120,
+    "after": 900
+  },
+  {
+    "table": "consumableData",
+    "id": "20007",
+    "field": "price",
+    "before": 250,
+    "after": 2800
+  },
+  {
+    "table": "consumableData",
+    "id": "20008",
+    "field": "price",
+    "before": 150,
+    "after": 27000
+  },
+  {
+    "table": "consumableData",
+    "id": "20009",
+    "field": "price",
+    "before": 100,
+    "after": 800
+  },
+  {
+    "table": "consumableData",
+    "id": "20010",
+    "field": "price",
+    "before": 100,
+    "after": 600
+  },
+  {
+    "table": "consumableData",
+    "id": "20011",
+    "field": "price",
+    "before": 150,
+    "after": 1000
+  },
+  {
+    "table": "consumableData",
+    "id": "20012",
+    "field": "price",
+    "before": 150,
+    "after": 800
+  },
+  {
+    "table": "gameRules",
+    "id": "1",
+    "field": "defaultGold",
+    "before": 300,
+    "after": 200
+  },
+  {
+    "table": "gameRules",
+    "id": "1",
+    "field": "goldAdReward",
+    "before": 250,
+    "after": 40
+  },
+  {
+    "table": "gameRules",
+    "id": "1",
+    "field": "sidebarGoldReward",
+    "before": 200,
+    "after": 30
+  },
+  {
+    "table": "gameRules",
+    "id": "1",
+    "field": "salvageMultiplier",
+    "before": 50,
+    "after": 2
+  },
+  {
+    "table": "gameRules",
+    "id": "1",
+    "field": "shopRefreshLimit",
+    "before": 5,
+    "after": 3
+  },
+  {
+    "table": "dailySignData",
+    "id": "1",
+    "field": "rewardCounts",
+    "before": 400,
+    "after": 100
+  },
+  {
+    "table": "taskData",
+    "id": "2",
+    "field": "goldReward",
+    "before": 100,
+    "after": 20
+  },
+  {
+    "table": "taskData",
+    "id": "4",
+    "field": "goldReward",
+    "before": 150,
+    "after": 30
+  },
+  {
+    "table": "taskData",
+    "id": "6",
+    "field": "goldReward",
+    "before": 100,
+    "after": 20
+  },
+  {
+    "table": "taskData",
+    "id": "8",
+    "field": "goldReward",
+    "before": 100,
+    "after": 20
+  },
+  {
+    "table": "taskData",
+    "id": "9",
+    "field": "goldReward",
+    "before": 100,
+    "after": 20
+  },
+  {
+    "table": "taskData",
+    "id": "10",
+    "field": "goldReward",
+    "before": 100,
+    "after": 20
+  },
+  {
+    "table": "taskData",
+    "id": "11",
+    "field": "goldReward",
+    "before": 100,
+    "after": 20
+  },
+  {
+    "table": "taskData",
+    "id": "12",
+    "field": "goldReward",
+    "before": 100,
+    "after": 20
+  },
+  {
+    "table": "taskData",
+    "id": "13",
+    "field": "goldReward",
+    "before": 100,
+    "after": 20
+  },
+  {
+    "table": "taskData",
+    "id": "14",
+    "field": "goldReward",
+    "before": 325,
+    "after": 65
+  },
+  {
+    "table": "taskData",
+    "id": "15",
+    "field": "goldReward",
+    "before": 100,
+    "after": 20
+  },
+  {
+    "table": "taskData",
+    "id": "16",
+    "field": "goldReward",
+    "before": 700,
+    "after": 140
+  },
+  {
+    "table": "taskData",
+    "id": "17",
+    "field": "goldReward",
+    "before": 1000,
+    "after": 200
+  },
+  {
+    "table": "taskData",
+    "id": "18",
+    "field": "goldReward",
+    "before": 2000,
+    "after": 400
+  },
+  {
+    "table": "taskData",
+    "id": "19",
+    "field": "goldReward",
+    "before": 150,
+    "after": 30
+  },
+  {
+    "table": "taskData",
+    "id": "20",
+    "field": "goldReward",
+    "before": 250,
+    "after": 50
+  },
+  {
+    "table": "taskData",
+    "id": "23",
+    "field": "goldReward",
+    "before": 100,
+    "after": 20
+  },
+  {
+    "table": "taskActivityRewardData",
+    "id": "1",
+    "field": "rewardCounts",
+    "before": [
+      100
+    ],
+    "after": [
+      20
+    ]
+  },
+  {
+    "table": "taskActivityRewardData",
+    "id": "3",
+    "field": "rewardCounts",
+    "before": [
+      200,
+      1
+    ],
+    "after": [
+      40,
+      1
+    ]
+  },
+  {
+    "table": "taskActivityRewardData",
+    "id": "4",
+    "field": "rewardCounts",
+    "before": [
+      300,
+      1
+    ],
+    "after": [
+      60,
+      1
+    ]
+  },
+  {
+    "table": "taskActivityRewardData",
+    "id": "6",
+    "field": "rewardCounts",
+    "before": [
+      300
+    ],
+    "after": [
+      60
+    ]
+  },
+  {
+    "table": "taskActivityRewardData",
+    "id": "7",
+    "field": "rewardCounts",
+    "before": [
+      600,
+      1
+    ],
+    "after": [
+      120,
+      1
+    ]
+  },
+  {
+    "table": "taskActivityRewardData",
+    "id": "8",
+    "field": "rewardCounts",
+    "before": [
+      900,
+      1
+    ],
+    "after": [
+      180,
+      1
+    ]
+  },
+  {
+    "table": "taskActivityRewardData",
+    "id": "10",
+    "field": "rewardCounts",
+    "before": [
+      1200,
+      3
+    ],
+    "after": [
+      240,
+      3
+    ]
+  },
+  {
+    "table": "shopGoodsPoolData",
+    "id": "10106",
+    "field": "weight",
+    "before": 22,
+    "after": 88
+  },
+  {
+    "table": "shopGoodsPoolData",
+    "id": "10107",
+    "field": "weight",
+    "before": 22,
+    "after": 88
+  }
+]

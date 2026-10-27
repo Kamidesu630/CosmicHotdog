@@ -1,0 +1,26 @@
+{
+  "1": {
+    "level": 1,
+    "skillId": 108,
+    "name": "寻龙诀",
+    "iconPath": "icon_common_test",
+    "defaultCooldown": false,
+    "cooldown": [
+      10
+    ],
+    "attrId": [
+      0
+    ],
+    "entryIdList": [],
+    "desc": "开局3秒后就绪，探测5000范围内最近的1个未开启宝箱；成功提示后冷却10秒，无目标保持就绪，目标进入范围立即提示。",
+    "initialDelay": 3,
+    "nearDistance": 1000,
+    "maxDistance": 5000,
+    "maxTargets": 1,
+    "minBgScaleX": 1,
+    "maxBgScaleX": 1.5,
+    "maxErrorDeg": 20,
+    "errorScalePower": 3,
+    "priority": 0
+  }
+}

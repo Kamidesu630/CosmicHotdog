@@ -417,8 +417,9 @@ export class TreasureBoxSystem {
         }
         this.removeChunkBox(runtime);
         app.combatData.battleSpatialHashSystem.unregister(BattleSpatialHashChannel.TREASURE_BOX, runtime.id);
-        /** 起始地块固定宝箱仅抽金币或词条，追加宝箱沿用普通奖励池 */
-        const rewards = this._rewardData.rollReward(Math.random, runtime.extraBoxId === undefined && runtime.chunkKey === this._startingChunkKey);
+        /** 起始宝箱限定金币或词条，Boss 掉落宝箱排除词条，其余沿用普通奖励池 */
+        const rewards = this._rewardData.rollReward(Math.random,
+            runtime.extraBoxId === undefined && runtime.chunkKey === this._startingChunkKey, runtime.isBossDrop);
         app.taskSystem.recordTaskProgressByAdd('openChest', 'inGame', 1);
         /** 本次开箱异步生成的奖励，Boss 收取需要等待这些节点 */
         const rewardTasks: Promise<void>[] = [];

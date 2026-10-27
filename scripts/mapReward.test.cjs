@@ -67,6 +67,18 @@ test('无尽模式不发放普通关卡双倍奖励', () => {
     assert.deepEqual(settlement.rewards, []);
 });
 
+test('招财猫仅翻倍基础通关奖励，与广告叠加为三份且不能重复领取', () => {
+    /** 末关结算对象及真实基础奖励。 */
+    const settlement = createSettlement(200);
+    const gold = settlement.map.rewardNum[0];
+    settlement.app.combatData.battleBuffs.push(20008);
+    settlement.view.grantMapReward();
+    assert.deepEqual(settlement.rewards, [{ id: 501, count: gold * 2 }]);
+    settlement.view.doubleMapReward();
+    settlement.view.doubleMapReward();
+    assert.deepEqual(settlement.rewards, [{ id: 501, count: gold * 2 }, { id: 501, count: gold }]);
+});
+
 test('未支持的关卡奖励类型仍明确报错', () => {
     /** 使用不受支持物品类型的结算对象 */
     const settlement = createSettlement(1);

@@ -1,0 +1,67 @@
+[
+  [
+    "物品表.xlsx",
+    {
+      "equipmentData": [
+        "price"
+      ],
+      "equipmentGrowthData": [
+        "costBase"
+      ],
+      "consumableData": [
+        "price"
+      ]
+    }
+  ],
+  [
+    "地图关卡表2.xlsx",
+    {
+      "mapData": [
+        "rewardNum"
+      ],
+      "globalDropData": [
+        "rewardNum",
+        "consumableWeights"
+      ]
+    }
+  ],
+  [
+    "游戏基础参数.xlsx",
+    {
+      "gameRules": [
+        "defaultGold",
+        "goldAdReward",
+        "sidebarGoldReward",
+        "salvageMultiplier",
+        "shopRefreshLimit"
+      ]
+    }
+  ],
+  [
+    "每日签到表.xlsx",
+    {
+      "dailySignData": [
+        "rewardCounts"
+      ]
+    }
+  ],
+  [
+    "任务表.xlsx",
+    {
+      "taskData": [
+        "goldReward"
+      ],
+      "taskActivityRewardData": [
+        "rewardCounts"
+      ]
+    }
+  ],
+  [
+    "商店表.xlsx",
+    {
+      "shopGoodsPoolData": [
+        "weight"
+      ]
+    }
+  ]
+]

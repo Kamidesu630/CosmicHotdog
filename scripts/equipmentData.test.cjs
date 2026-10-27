@@ -136,13 +136,13 @@ let gold = 10000;
 let charges = 0;
 /** 本次单件强化扣费入口 */
 const charge = cost => { gold -= cost; charges++; };
-assert.equal(enhanced.enhance(first.uid, 79, charge), 'INSUFFICIENT_GOLD');
+assert.equal(enhanced.enhance(first.uid, 99, charge), 'INSUFFICIENT_GOLD');
 assert.equal(charges, 0);
 assert.equal(enhanced.getInstance(first.uid).enhanceLevel, 1);
 assert.equal(enhanced.getAttributes(first.uid)[0].value, 4);
 assert.equal(enhanced.enhance(first.uid, gold, charge), 'SUCCESS');
-assert.equal(gold, 9920);
-assert.equal(enhanced.getEnhanceCost(first.uid), 88);
+assert.equal(gold, 9900);
+assert.equal(enhanced.getEnhanceCost(first.uid), Math.ceil(100 * 1.1));
 assert.equal(enhanced.getInstance(second.uid).enhanceLevel, 1);
 assert.equal(enhanced.getAttributes(first.uid)[0].value, 4);
 enhanced.equip(1, first.uid);

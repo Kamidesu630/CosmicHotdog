@@ -46,6 +46,21 @@ test('装备数量为2时，每件重新抽品质和装备，金币数量直接�
     assert.equal(rolls.length, 0);
 });
 
+test('Boss 宝箱排除词条后按剩余相对权重抽取，普通宝箱仍可抽词条', () => {
+    /** 金币、词条和装备的原始权重为60、30和10 */
+    const data = createRewardData();
+    assert.deepEqual(data.rollReward(() => 0.6), [{ kind: 'entry', count: 1 }]);
+    assert.deepEqual(data.rollReward(() => 0.6, false, true), [{ kind: 'item', itemId: 501, count: 30 }]);
+    assert.deepEqual(data.rollReward(() => 6 / 7 - 0.00001, false, true), [{ kind: 'item', itemId: 501, count: 30 }]);
+    /** 剩余70权重中装备占10，抽中后仍独立抽品质和装备 */
+    const rolls = [6 / 7, 0, 0];
+    assert.deepEqual(data.rollReward(() => rolls.shift(), false, true), [{ kind: 'equipment', equipmentId: 101 }]);
+    assert.equal(rolls.length, 0);
+    /** 仅含词条的错误 Boss 奖励池应显式报错 */
+    const entryOnly = createRewardData({ rewardIds: [1], rewardWeights: [100], rewardNum: [1], equipmentQualityWeights: [] });
+    assert.throws(() => entryOnly.rollReward(() => 0, false, true), /bossRewardWeights/);
+});
+
 test('起始宝箱仅在金币和词条之间按原权重随机，数量沿用配置', () => {
     /** 同时包含装备、经验和宝箱奖励的配置 */
     const data = new TreasureBoxRewardData({ boxWeights: 0, dropGroupId: 1 }, { '1': {
@@ -84,6 +99,13 @@ test('正式关卡配置均可构建宝箱奖励，引用物品和装备有效',
         const data = new TreasureBoxRewardData(map, groups, equipment, id => assert.ok(items[String(id)]));
         assert.equal(data.boxWeights, 5);
         assert.equal(data.getEquipmentIds().length > 0, map.dropGroupId !== 1);
+        /** 均匀覆盖正式奖励池的随机区间，Boss 宝箱不产生词条或空奖励 */
+        for (let sample = 0; sample < 100; sample++) {
+            /** 本次抽样的 Boss 宝箱奖励 */
+            const rewards = data.rollReward(() => (sample + 0.5) / 100, false, true);
+            assert.ok(rewards.length > 0);
+            assert.ok(rewards.every(reward => reward.kind !== 'entry'));
+        }
     }
 });
 
@@ -182,6 +204,23 @@ test('词条数量为2时，开箱完成后向现有选择队列通知两次', (
     assert.equal(calls.entries, 0);
     finished();
     assert.equal(calls.entries, 2);
+});
+
+test('只有 Boss 死亡掉落的宝箱启用排除词条，精英掉落仍用普通池', () => {
+    /** 含两种怪物掉落宝箱的系统 */
+    const { system } = createBoxSystem();
+    /** 记录实际传给奖励算法的宝箱类型 */
+    const modes = [];
+    system._pendingBossBoxRewards = 0;
+    system._rewardData.rollReward = (random, isStartingBox, isBossBox) => {
+        modes.push([isStartingBox, isBossBox]);
+        return [];
+    };
+    system.addExtraBoxRecord({ boxId: 1, chunkKey: '0,0', position: { x: 0, y: 0, z: 0 }, opened: false, isBossDrop: true });
+    system.addExtraBoxRecord({ boxId: 2, chunkKey: '0,0', position: { x: 0, y: 0, z: 0 }, opened: false, isBossDrop: false });
+    system.pickupBox(system.spawnBox('0,0', 1, new Vec3(), 1));
+    system.pickupBox(system.spawnBox('0,0', 1, new Vec3(), 2));
+    assert.deepEqual(modes, [[false, true], [false, false]]);
 });
 
 test('非原点出生地块必出限定奖励宝箱，原点恢复普通概率', () => {

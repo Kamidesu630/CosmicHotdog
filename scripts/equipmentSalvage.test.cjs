@@ -27,7 +27,7 @@ function createUser() {
     let failSave = false;
     /** 当前测试依赖 */
     const app = {
-        gameRulesConfig: { salvageMultiplier: 50 },
+        gameRulesConfig: { salvageMultiplier: readConfig('gameRules')[1].salvageMultiplier },
         notification: {
             on(type, handler, target) { listeners.set(target, { type, handler }); },
             off(type, handler, target) { listeners.delete(target); },
@@ -109,17 +109,17 @@ test('报价不改数据，分解仓库实例与金币一起保存，同配置�
     const [item, other] = user.equipment.getWarehouseInstances();
     /** 确认前完整存档 */
     const before = user.equipment.snapshot();
-    assert.equal(user.getEquipmentSalvageGold(item.uid), 150);
+    assert.equal(user.getEquipmentSalvageGold(item.uid), 22);
     assert.deepEqual(user.equipment.snapshot(), before);
     /** 分解前保存次数 */
     const saveCount = saves.length;
-    assert.equal(user.decomposeEquipment(item.uid), 150);
-    assert.equal(user._gold, 10150);
+    assert.equal(user.decomposeEquipment(item.uid), 22);
+    assert.equal(user._gold, 10022);
     assert.equal(saves.length, saveCount + 1);
-    assert.equal(saves.at(-1).gold, 10150);
+    assert.equal(saves.at(-1).gold, 10022);
     assert.deepEqual(saves.at(-1).equipment.warehouse, [other]);
     assert.throws(() => user.decomposeEquipment(item.uid), /装备实例不存在/);
-    assert.equal(user._gold, 10150);
+    assert.equal(user._gold, 10022);
     /** 重新读取存档后的装备数据 */
     const reloaded = createUser().user.equipment;
     reloaded.restore(saves.at(-1).equipment);
@@ -194,7 +194,7 @@ async function openConfirmation() {
     await Promise.all([detail.onDecompose(), detail.onDecompose()]);
     assert.equal(openCount, 1);
     assert.equal(confirmData.title, '确认分解');
-    assert.equal(confirmData.salvageGold, 150);
+    assert.equal(confirmData.salvageGold, 22);
     /** 使用正式确认与取消方法的弹窗类 */
     const Tips = extractClass('assets/script/game/window/tipsPopUpWindow.ts', ['initWindow', 'onClickConfirm', 'onClickCancel', 'onClickClose'], { Label: 'Label', TipsPopUpConfirmType });
     /** 当前确认弹窗 */
@@ -207,7 +207,7 @@ async function openConfirmation() {
     tips.initWindow(confirmData);
     assert.equal(tips.views.content.active, false);
     assert.equal(tips.views.content_2.active, true);
-    assert.equal(tips.views.txt_2.string, 'x150');
+    assert.equal(tips.views.txt_2.string, 'x22');
     return { ...context, tips, detail, uid };
 }
 
@@ -228,7 +228,7 @@ test('确认只分解一次，删除前解除详情刷新监听，原有普通�
     /** 当前确认流程 */
     const { user, tips, detail, uid } = await openConfirmation();
     await Promise.all([tips.onClickConfirm(), tips.onClickConfirm()]);
-    assert.equal(user._gold, 10150);
+    assert.equal(user._gold, 10022);
     assert.throws(() => user.equipment.getInstance(uid), /装备实例不存在/);
     assert.equal(detail.closed, true);
     tips.initWindow({ title: '提示', content: '原有内容', confirmType: 0 });

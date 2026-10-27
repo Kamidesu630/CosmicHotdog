@@ -1,0 +1,15 @@
+{
+  "1": {
+    "level": 1,
+    "skillId": 106,
+    "name": "地火",
+    "damage": 25,
+    "cooldown": 10,
+    "reaction": 3,
+    "searchRange": 400,
+    "triggeredAnimationDuration": 0.5,
+    "durationSeconds": 6,
+    "spawnIntervalSeconds": 0.4,
+    "radius": 100
+  }
+}

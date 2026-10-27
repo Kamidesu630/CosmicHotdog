@@ -1,0 +1,24 @@
+{
+  "tablesSynced": 10,
+  "changedFields": 394,
+  "allMetadataPreserved": true,
+  "all200WaveTablesPreserved": true,
+  "changedSinceBackup": [
+    "assets/script/game/gameView.ts",
+    "assets/script/game/battle/systems/treasureBoxRewardData.ts",
+    "assets/script/game/battle/systems/treasureBoxSystem.ts",
+    "assets/script/game/battle/systems/spawn/enemySpawnSystems.ts",
+    "assets/script/game/battle/ui/battleCommon/battleCommon.ts",
+    "assets/script/game/battle/ui/battleCommon/enemyWaveIndicator.ts",
+    "assets/res/gameConfig/consumableData.json",
+    "assets/res/gameConfig/dailySignData.json",
+    "assets/res/gameConfig/equipmentData.json",
+    "assets/res/gameConfig/equipmentGrowthData.json",
+    "assets/res/gameConfig/gameRules.json",
+    "assets/res/gameConfig/globalDropData.json",
+    "assets/res/gameConfig/mapData.json",
+    "assets/res/gameConfig/shopGoodsPoolData.json",
+    "assets/res/gameConfig/taskActivityRewardData.json",
+    "assets/res/gameConfig/taskData.json"
+  ]
+}

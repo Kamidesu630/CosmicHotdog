@@ -3,35 +3,35 @@
     "maxLevel": 5,
     "attributeRate": 1,
     "enhanceRate": 0.06,
-    "costBase": 80,
+    "costBase": 100,
     "costRate": 1.1
   },
   "2": {
     "maxLevel": 10,
     "attributeRate": 1.3,
     "enhanceRate": 0.06,
-    "costBase": 120,
+    "costBase": 240,
     "costRate": 1.1
   },
   "3": {
     "maxLevel": 15,
     "attributeRate": 1.7,
     "enhanceRate": 0.06,
-    "costBase": 180,
+    "costBase": 650,
     "costRate": 1.1
   },
   "4": {
     "maxLevel": 20,
     "attributeRate": 2.3,
     "enhanceRate": 0.06,
-    "costBase": 260,
+    "costBase": 2500,
     "costRate": 1.1
   },
   "5": {
     "maxLevel": 25,
     "attributeRate": 3,
     "enhanceRate": 0.06,
-    "costBase": 380,
+    "costBase": 9000,
     "costRate": 1.1
   }
 }

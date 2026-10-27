@@ -1,0 +1,37 @@
+{
+  "1": {
+    "day": 1,
+    "rewardIds": 501,
+    "rewardCounts": 400
+  },
+  "2": {
+    "day": 2,
+    "rewardIds": 20005,
+    "rewardCounts": 1
+  },
+  "3": {
+    "day": 3,
+    "rewardIds": 20005,
+    "rewardCounts": 2
+  },
+  "4": {
+    "day": 4,
+    "rewardIds": 40001,
+    "rewardCounts": 1
+  },
+  "5": {
+    "day": 5,
+    "rewardIds": 40002,
+    "rewardCounts": 1
+  },
+  "6": {
+    "day": 6,
+    "rewardIds": 40003,
+    "rewardCounts": 1
+  },
+  "7": {
+    "day": 7,
+    "rewardIds": 20001,
+    "rewardCounts": 10
+  }
+}

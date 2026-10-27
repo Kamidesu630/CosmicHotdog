@@ -1,0 +1,238 @@
+﻿✔ v2前10关正式加载器、时长、生态预算及通关奖励一致 (101.2758ms)
+✔ v2宝箱只抽一种奖励，前4关无装备，正常池类型概率与子池有效 (55.7908ms)
+✔ v2商店12槽，初期即可刷新所有普通品质，4个道具专槽不出现装备 (2337.6358ms)
+✔ v2初期商店橙装可攒钱购买，余额不足不扣款不消耗购买次数 (2.5318ms)
+✔ v2紫装五件成套、武器独立，普通紫装不受影响 (51.7705ms)
+✔ v2签到与日周活跃采用新结构，第7天恰好满足首次进阶 (0.6786ms)
+✔ v2精英与Boss磁吸按类型/来源分流，拾取实例防重入 (19.2622ms)
+✔ v2Boss仍有未拾奖励时第9秒启动，第10秒补收 (19.4789ms)
+✔ v2满体力10局、多次登录约12局、补给额外约4局，允许浮动 (63.9074ms)
+✔ 体力广告每次15点且可超过120，每日三次，取消不扣次数 (24.6882ms)
+✔ 广告超出自然上限时不截断余额，消耗到120以下才重新计时恢复 (22.2959ms)
+✔ v2下场增益重复使用扣件但不叠加，持久化失败回滚 (23.9055ms)
+✔ v2旧8槽存档迁移为12槽，保留购买与广告额度且只迁移一次 (506.1949ms)
+✔ v2旧签到补发专属紫装只执行一次，保留旧签到天数 (18.8629ms)
+✔ v2怪物技能伤害复用出生攻击半场倍率，旧入口倍率保持1 (5.9155ms)
+✔ v2全200关生态、独立普通波倍率和阶段预算合法 (491.3456ms)
+✔ v2对象池无可用视觉节点时，3000份排队经验和金币仍能幂等结算与续局恢复 (19.1648ms)
+✔ v2聚合经验先逐件取整再累加，只触发一次经验刷新 (14.581ms)
+✔ v2满池强制结束拾取后，旧动画完成回调不会重发或影响下一次复用 (8.4422ms)
+✔ v2传送按局内时钟蓄力3秒，只保存已获战利品且不走胜利流程 (12.029ms)
+✔ v2招财猫只增加基础通关勾玉，不接触局内战利品 (8.5985ms)
+✔ 五件套装备名称与背景不混入成长及功能说明，取消武器成就 (1.5816ms)
+✔ 已领取套装武器迁移为普通紫色符卷，保留强化、编号、位置且重复恢复不重复发放 (0.7709ms)
+✔ Boss掉落拾完即可提前结束，排队奖励和未手拾宝箱未完成时继续等待 (15.9609ms)
+✔ Boss无掉落下一帧即可结束，旧的结束回调不能结束新一轮 (13.7153ms)
+✔ 第9秒磁吸完成允许提前结束，旧磁吸回调不能结束新一轮 (15.6653ms)
+✔ Boss提前结束检查包含待生成、待落地和回收奖励，野生资源不会阻塞 (7.8755ms)
+✔ 四类套装常驻属性进入真实英雄与技能快照，重入及卸装不残留 (1536.7202ms)
+✔ 套装护盾独立累计与吸收，技能护盾到期不清空套装护盾 (164.3352ms)
+✔ 完整英雄入局使用真实商店配置，装备与养成只应用一次，重新初始化不累计 (170.606ms)
+✔ 换装、卸装及局外养成重新加载后，重新入局只读取当前来源 (162.5854ms)
+✔ 实际复活入口恢复满血并保留本局词条，Buff到期后不会累计或复活旧贡献 (159.2241ms)
+✔ 两层属性经实际效果入口聚合，最终向下取整为304 (173.1291ms)
+✔ 普通词条升级只发布最终来源，撤销旧等级时最大生命不中断，GM降级及移除保持比例 (159.7971ms)
+✔ 独立Buff实例分别到期、来源撤销可恢复属性，未到期推进不重算 (164.5476ms)
+✔ 生命Buff到期按比例回落，永久养成和临时百分比属于独立层 (174.87ms)
+✔ 同一技能效果列表先加生命Buff再治疗，按既有顺序结算且治疗量不随生命比例放大 (147.7484ms)
+✔ 自然回血按战斗整秒结算，局外局内回血百分比乘算并钳制至满血 (181.9944ms)
+✔ 经验与金币以拾取量为基础，双层分别修正，最后只取整一次 (160.2929ms)
+✔ 主要getter统一读取结果，负减益受最终边界保护，不启用暴击或移速软阈值 (167.5966ms)
+✔ 临时效果持续百分比跨层加算；无变更重复getter只读缓存 (156.2575ms)
+✔ 未初始化英雄属性显式报错；怪物原公式及非属性目标效果入口保留 (144.6191ms)
+✔ 进阶属性进入局外层，与装备及商店加算，重新入局不重复累计 (161.0737ms)
+✔ 账号天赋进入局外层，重复入局不累计，回血与暴击使用一致单位 (153.3392ms)
+✔ 怪物与首领天赋减伤分别生效，环境伤害正常结算且不会被减为负数 (156.4973ms)
+✔ 绿色武器定向增伤进入真实施法与命中链路，同池加算且不影响其他技能 (204.1163ms)
+✖ 护心镜六档为独立免伤，升级替换、降级、移除与重新入局不残留 (135.0936ms)
+✔ 免伤跨来源加算后限制八成，超限临时效果到期恢复真实剩余值 (150.9719ms)
+✔ 怪物近战、弹丸共用受击入口，护甲与免伤相乘，锁血模式使用相同结果 (142.012ms)
+✔ 技能、彩词条、套装与眩晕增伤同池加算，不重复放大或重复暴击 (143.7852ms)
+✔ 进攻快照保持施法值，目标免伤在每次命中实时读取，暴击只应用一次 (153.4648ms)
+✔ 天赋固定减伤先于防御，护盾消耗实际伤害，阻挡后不再次减免 (134.411ms)
+✔ 无敌和死亡不消耗护盾；普通小额伤害保留小数，不强制最低一点 (144.6096ms)
+✔ 程序配置源与游戏资源中的效果及词条数据一致 (1.4218ms)
+✖ 普通怪通过统一技能工厂加载四个独立技能，单位表不持有技能参数 (249.8783ms)
+✔ 召唤参数由独立表应用，非法目标、数组或半径明确报错 (758.4911ms)
+✔ 编号和等级共同缓存，缺失、重复、非法激活方式及未映射字段明确报错 (245.8912ms)
+✔ 独立减伤被动按来源合并、撤销和复用，不进入精英主动列表 (76.2311ms)
+✖ 混合目标按配置生成且满员仍召唤，异步等待期间施法者消失则停止 (23.0736ms)
+✔ 正式关卡加载器与计时面板对十关时长和倍率的解释一致 (62.2217ms)
+✔ 旧关卡兼容倍率一，缺项、零值、负值和非法数字明确报错 (1.1275ms)
+✖ 十关精确50%强化新怪，暂停、加时不改变既定边界，无尽模式保持原规则 (31.3728ms)
+✔ 排队跨中场按实际初始化时刻强化，已存活、配置缓存和友军召唤物不变 (1.4768ms)
+✔ 存档中的出生倍率非法时拒绝恢复，旧存档保持兼容 (0.7823ms)
+✔ 旧经验单位按比例换算，保留等级并限制旧曲线余量，不重复换算新存档 (21.2064ms)
+✔ 四类套装常驻属性进入真实英雄与技能快照，重入及卸装不残留 (1387.4845ms)
+✔ 套装护盾独立累计与吸收，技能护盾到期不清空套装护盾 (164.0666ms)
+✔ 完整英雄入局使用真实商店配置，装备与养成只应用一次，重新初始化不累计 (162.0687ms)
+✔ 换装、卸装及局外养成重新加载后，重新入局只读取当前来源 (163.616ms)
+✔ 实际复活入口恢复满血并保留本局词条，Buff到期后不会累计或复活旧贡献 (170.3888ms)
+✔ 两层属性经实际效果入口聚合，最终向下取整为304 (172.7448ms)
+✔ 普通词条升级只发布最终来源，撤销旧等级时最大生命不中断，GM降级及移除保持比例 (152.9682ms)
+✔ 独立Buff实例分别到期、来源撤销可恢复属性，未到期推进不重算 (157.5895ms)
+✔ 生命Buff到期按比例回落，永久养成和临时百分比属于独立层 (160.3974ms)
+✔ 同一技能效果列表先加生命Buff再治疗，按既有顺序结算且治疗量不随生命比例放大 (195.6599ms)
+✔ 自然回血按战斗整秒结算，局外局内回血百分比乘算并钳制至满血 (177.36ms)
+✔ 经验与金币以拾取量为基础，双层分别修正，最后只取整一次 (161.4788ms)
+✔ 主要getter统一读取结果，负减益受最终边界保护，不启用暴击或移速软阈值 (174.1492ms)
+✔ 临时效果持续百分比跨层加算；无变更重复getter只读缓存 (166.7434ms)
+✔ 未初始化英雄属性显式报错；怪物原公式及非属性目标效果入口保留 (142.8585ms)
+✔ 进阶属性进入局外层，与装备及商店加算，重新入局不重复累计 (164.8881ms)
+✔ 账号天赋进入局外层，重复入局不累计，回血与暴击使用一致单位 (161.9917ms)
+✔ 怪物与首领天赋减伤分别生效，环境伤害正常结算且不会被减为负数 (180.0905ms)
+✔ 功能百分比跨层加算；范围阈值只处理一次，系数作用于基础值 (154.3039ms)
+✔ 范围60%边界、负加成、无上限持续及缓存失效 (141.7925ms)
+✔ 冷却百分比加算、固定减秒、最低值与零冷却豁免 (150.3757ms)
+✔ 攻击仍分层，技能增伤加算，施法快照不受后续属性和等级变化影响 (145.078ms)
+✔ 目标条件与普通增伤加算，特殊转伤同池放大，暴击独立 (142.6692ms)
+✔ 数量固定追加保留，现代词条109生效；旧固定范围和持续值明确报错 (147.4948ms)
+✔ 已计算的Buff持续时间只应用一次，表现与到期使用同一秒数 (135.2203ms)
+✔ 当前正式技能 101：各等级系数与施法快照覆盖 (174.1112ms)
+✔ 当前正式技能 102：各等级系数与施法快照覆盖 (139.8637ms)
+✔ 当前正式技能 103：各等级系数与施法快照覆盖 (127.8105ms)
+✔ 当前正式技能 104：各等级系数与施法快照覆盖 (124.9003ms)
+✔ 当前正式技能 105：各等级系数与施法快照覆盖 (127.5441ms)
+✔ 当前正式技能 106：各等级系数与施法快照覆盖 (125.821ms)
+✔ 当前正式技能 107：各等级系数与施法快照覆盖 (135.2486ms)
+✖ 当前正式技能 108：各等级系数与施法快照覆盖 (139.2257ms)
+✔ 当前正式技能 1001：各等级系数与施法快照覆盖 (127.9074ms)
+✔ 当前正式技能 1002：各等级系数与施法快照覆盖 (135.9001ms)
+✔ 当前正式技能 1003：各等级系数与施法快照覆盖 (133.2196ms)
+✔ 当前正式技能 1004：各等级系数与施法快照覆盖 (156.3215ms)
+✔ 当前正式技能 1005：各等级系数与施法快照覆盖 (176.039ms)
+✔ 当前正式技能 1006：各等级系数与施法快照覆盖 (127.2217ms)
+✔ 当前正式技能 1007：各等级系数与施法快照覆盖 (133.8791ms)
+✔ 当前正式技能 1008：各等级系数与施法快照覆盖 (163.0654ms)
+✔ 当前正式技能 1009：各等级系数与施法快照覆盖 (141.4361ms)
+✔ 当前正式技能 1010：各等级系数与施法快照覆盖 (128.7396ms)
+✔ 当前正式技能 1011：各等级系数与施法快照覆盖 (130.6615ms)
+✔ 当前正式技能 10001：各等级系数与施法快照覆盖 (134.0443ms)
+✔ 当前正式技能 10002：各等级系数与施法快照覆盖 (131.3976ms)
+✔ 当前正式技能 10004：各等级系数与施法快照覆盖 (137.6364ms)
+✔ 当前正式技能 10005：各等级系数与施法快照覆盖 (138.1548ms)
+✔ 当前正式技能 10006：各等级系数与施法快照覆盖 (125.4458ms)
+✔ 当前正式技能 10008：各等级系数与施法快照覆盖 (132.5359ms)
+✔ 当前正式技能 10009：各等级系数与施法快照覆盖 (135.7821ms)
+✔ 当前正式技能 10010：各等级系数与施法快照覆盖 (132.7048ms)
+✔ 持续攻击和冰甲在施法采样，连锁复制保留快照，命中入口不读取施法者或技能等级 (7.5998ms)
+✔ 实际命中读取目标当前护甲，伤害和目标生命各结算一次 (129.2833ms)
+✔ 冰甲、移速及经验转伤执行当前正式特殊方法，火弓各等级DOT保持百分比系数 (152.9797ms)
+✔ 真实配置构建为26技能提供功能系数，自建配置保持属性键及现代词条编号 (18.3428ms)
+ℹ tests 121
+ℹ suites 0
+ℹ pass 116
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 10136.6061
+
+✖ failing tests:
+
+test at scripts\battleDamage.test.cjs:86:1
+✖ 护心镜六档为独立免伤，升级替换、降级、移除与重新入局不残留 (135.0936ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   3,
+  +   6,
+  +   9,
+  +   12,
+  +   15,
+  +   18
+  -   4.8,
+  -   5.76,
+  -   6.72,
+  -   7.68,
+  -   8.64,
+  -   9.6
+    ]
+  
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\battleDamage.test.cjs:91:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 3, 6, 9, 12, 15, 18 ],
+    expected: [ 4.8, 5.76, 6.72, 7.68, 8.64, 9.6 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts\enemySkillConfig.test.cjs:8:1
+✖ 普通怪通过统一技能工厂加载四个独立技能，单位表不持有技能参数 (249.8783ms)
+  TypeError: cc_1.Color is not a constructor
+      at new SelfDestruct (eval at load (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\enemySkillTestHelpers.cjs:71:9), <anonymous>:26:31)
+      at Node.addComponent (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\enemySkillTestHelpers.cjs:41:48)
+      at EnemySkillFactory.createEnemySkillRuntimeComponent (eval at load (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\enemySkillTestHelpers.cjs:71:9), <anonymous>:90:37)
+      at Object.createSkill (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\enemySkillTestHelpers.cjs:102:31)
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\enemySkillConfig.test.cjs:14:28)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.start (node:internal/test_runner/test:1015:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17)
+
+test at scripts\enemySkillConfig.test.cjs:86:1
+✖ 混合目标按配置生成且满员仍召唤，异步等待期间施法者消失则停止 (23.0736ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  undefined !== 2
+  
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\enemySkillConfig.test.cjs:102:16)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts\enemyStageBalance.test.cjs:49:1
+✖ 十关精确50%强化新怪，暂停、加时不改变既定边界，无尽模式保持原规则 (31.3728ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1.26 !== 1.25
+  
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\enemyStageBalance.test.cjs:62:16)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1.26,
+    expected: 1.25,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts\phase2SkillAttribute.test.cjs:192:5
+✖ 当前正式技能 108：各等级系数与施法快照覆盖 (139.2257ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(Number(id) === 103 || Number(id) === 106)
+  
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase2SkillAttribute.test.cjs:202:20)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

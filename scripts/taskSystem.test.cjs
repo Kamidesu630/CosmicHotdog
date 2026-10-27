@@ -187,7 +187,7 @@ test('完成任务不增加活跃值，领取只增加一次，奖励仅在达�
     assert.equal(world.user.taskCycleData.daily.point, 30);
     assert.equal(world.system.claimTaskActivityReward('daily', 1), true);
     assert.equal(world.system.claimTaskActivityReward('daily', 1), false);
-    assert.deepEqual(world.grants, [{ itemId: 501, count: 100 }]);
+    assert.deepEqual(world.grants, [{ itemId: 501, count: 20 }]);
     assert.deepEqual(world.user.taskCycleData.daily.claimedTierList, [1]);
     assert.equal(world.system.getTaskDisplayDataList('daily').at(-1).isFinished, true);
 });
@@ -293,7 +293,7 @@ test('周登录按不同自然日去重，跳过日期不补记，回到已记�
     assert.equal(world.user.taskProgressMap[210].isFinished, false);
 });
 
-test('每日190每周220全部可领取，五档门槛准确且奖励不变，超过120不截断', async context => {
+test('每日190每周220全部可领取，五档门槛及经济奖励准确，超过120不截断', async context => {
     /** 完成并领取所有本周期任务。 */
     const world = await taskWorld(context);
     await world.system.completeAllTasksByGm();
@@ -301,10 +301,10 @@ test('每日190每周220全部可领取，五档门槛准确且奖励不变，�
     for (let id = 201; id <= 210; id++) world.system.claimTaskReward(id);
     assert.equal(world.user.taskCycleData.daily.point, 190);
     assert.equal(world.user.taskCycleData.weekly.point, 220);
-    /** 原有五档奖励的物品和数量必须完整保留。 */
+    /** 活跃门槛和道具保留，金币与本轮经济配置一致。 */
     const expected = {
-        daily: [[[501], [100]], [[20005], [1]], [[501, 20004], [200, 1]], [[501, 20005], [300, 1]], [[20007], [1]]],
-        weekly: [[[501], [300]], [[501, 20005], [600, 1]], [[501, 20007], [900, 1]], [[20004, 20007], [1, 1]], [[501, 20007], [1200, 3]]],
+        daily: [[[501], [20]], [[20005], [1]], [[501, 20004], [40, 1]], [[501, 20005], [60, 1]], [[20007], [1]]],
+        weekly: [[[501], [60]], [[501, 20005], [120, 1]], [[501, 20007], [180, 1]], [[20004, 20007], [1, 1]], [[501, 20007], [240, 3]]],
     };
     for (const type of ['daily', 'weekly']) {
         const rewards = world.system.getTaskActivityData(type).rewards;
