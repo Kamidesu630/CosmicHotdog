@@ -90,8 +90,8 @@ export class RadialBarrage extends BaseEnemySkill {
         const registry = app.combatData.unitRegistrySystem;
         /** 本轮发射中心快照 */
         const center = this.node.worldPosition.clone();
-        /** 既有直线弹丸资源 */
-        const row = app.dataConfig.getTable<Record<string, { key: string; hitKey: string; flyDistance: number; hitRadius: number }>>('bulletData')['1'];
+        /** Boss 专用直线弹丸资源，资源和命中参数由子弹表第二行提供 */
+        const row = app.dataConfig.getTable<Record<string, { key: string; hitKey: string; flyDistance: number; hitRadius: number }>>('bulletData')['2'];
         /** 锁定本轮伤害，避免异步期间读取回收后的施法者 */
         const damage = this.buildScaledSkillDamage(this.configDamage);
         /** 锁定本轮阵营 */

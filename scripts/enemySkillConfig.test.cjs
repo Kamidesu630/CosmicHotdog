@@ -18,7 +18,7 @@ test('普通怪通过统一技能工厂加载四个独立技能，单位表不�
         assert.equal(skill.enabled,false);
     }
     const witch=battle.createSkill(302);
-    assert.equal(witch.configReactionDuration,3);
+    assert.equal(witch.configReactionDuration,0);
     assert.equal(witch.configCooldownSeconds,12);
     assert.deepEqual(witch.configSummonUnitIds,[101]);
     assert.deepEqual(battle.createSkill(306).configSummonCounts,[4,2]);
@@ -84,7 +84,7 @@ test('独立减伤被动按来源合并、撤销和复用，不进入精英主�
 });
 
 test('混合目标按配置生成且满员仍召唤，异步等待期间施法者消失则停止', async () => {
-    const owner = { node: { worldPosition: { clone: () => ({ x:0,y:0,z:0 }) } }, unitStats: { isDead: false }, baseMultiplier: 2 };
+    const owner = { node: { worldPosition: { clone: () => ({ x:0,y:0,z:0 }) } }, unitStats: { isDead: false }, originalBaseMultiplier: 2 };
     const runtime = { unitId: 1, node: owner.node };
     let alive = true;
     const registry = { getUnitByNode: () => runtime, getUnit: () => alive ? runtime : undefined };

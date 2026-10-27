@@ -16,7 +16,10 @@ const table = name => {
 /** 直接复用完整角色及效果系统的测试环境定义，不注册或跳过任何既有测试。 */
 const battleFile = path.join(root, 'scripts/phase1CharacterAttribute.test.cjs');
 const battleSource = fs.readFileSync(battleFile, 'utf8');
-const prefix = battleSource.slice(0, battleSource.indexOf("test('"));
+/** 补齐控制路径使用的组件类型标识；这些类只代表引擎身份，不替代控制计时。 */
+const prefix = battleSource.slice(0, battleSource.indexOf("test('"))
+    .replace("'assets/script/game/entity/unit/unitController.ts': {}", "'assets/script/game/entity/unit/unitController.ts': { UnitController: class UnitController {} }")
+    .replace("'assets/script/game/entity/hero/heroController.ts': {}", "'assets/script/game/entity/hero/heroController.ts': { HeroController: class HeroController {} }");
 const { createBattle } = new Function('require', '__dirname', prefix + '\nreturn {createBattle};')
     (createRequire(battleFile), path.dirname(battleFile));
 /** 只提供几何计算的引擎向量替身，不替代伤害、属性或技能方法。 */
@@ -86,13 +89,14 @@ function skillClass(file, battle, classes) {
             { compilerOptions: { target: ts.ScriptTarget.ES2020, module: ts.ModuleKind.None } }).outputText;
         factories.set(file, new Function('Parent', 'app', 'Vec3', 'BattleSkillCastMode', 'BattleManualSkillIndicatorShape',
             'BattleSkillTargetRelation', 'BattleAttributeStats', 'resolveLevelNumberValue', 'hasSkillRuntimeAffectedEntryId',
-            'ImportedExtraAmmo', compiled));
+            'ImportedExtraAmmo', 'HeroStats', 'HeroController', 'BattleUnitType', 'AppEventType', 'exports', compiled));
     }
     /** 只有霰弹需要读取双生火焰的真实静态累计器。 */
     const ExtraAmmo = file === 'shotgunPierce' ? skillClass('extraAmmo', battle, classes) : undefined;
     const Type = factories.get(file)(Parent, battle.app, Vec3, modes, shapes,
         { SELF: 'self', ENEMY: 'enemy' }, battle.BattleAttributeStats, resolveLevelNumberValue,
-        (config, id) => config.affectedEntryIdList.includes(id), ExtraAmmo);
+        (config, id) => config.affectedEntryIdList.includes(id), ExtraAmmo, battle.hero.constructor,
+        class HeroController {}, { ENEMY: 'enemy' }, helpers.load('assets/script/appEventType.ts').AppEventType, {});
     classes.set(file, Type);
     usedFiles.add(relative);
     return Type;
@@ -113,6 +117,17 @@ function scenario(heroId = 1, upgrades = []) {
     battle.hero.heroData = { ...row };
     battle.hero.initHeroAttribute();
     battle.hero.node.uuid = 'audit-hero-' + heroId;
+    battle.hero.node.worldPosition = new Vec3();
+    battle.hero.node.getWorldPosition = out => out === undefined ? battle.hero.node.worldPosition.clone() : out.set(battle.hero.node.worldPosition);
+    battle.units.get(battle.hero.node).body = null;
+    battle.app.combatData.unitRegistrySystem.getUnitWorldPositionByNode = (node, out) => out === undefined
+        ? node.worldPosition.clone() : out.set(node.worldPosition);
+    battle.app.audioMgr = { playOrbitSwordHitClip() {}, playHero2Skill1Clip() {}, playHero1Skill3Clip() {},
+        playHero2AttackCastClip() {}, playChainLightningClip() {}, playRocketStormCastClip() {} };
+    battle.app.combatData.heroData = { node: battle.hero.node, stats: battle.hero, bodyBack: {} };
+    battle.app.combatData.commonBattleHUD = null;
+    battle.app.combatData.battleStatusVfxSystem = { applyControlStatusVfx() {}, removeControlStatusVfxByUnitId() {},
+        clearControlStatusVfxByUnitId() {}, removeControlStatusVfx() {} };
     for (const [id, level] of upgrades) {
         /** 实际词条效果，依赖正式效果系统应用。 */
         const entry = Object.values(table('optionData')).find(value => value.optionId === id && value.level === level);

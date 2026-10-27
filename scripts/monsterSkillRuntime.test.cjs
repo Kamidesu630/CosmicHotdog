@@ -5,6 +5,61 @@ const assert = require('node:assert/strict');
 const { extractClass } = require('./phase0TestHelpers.cjs');
 const { createSkillContext } = require('./enemySkillTestHelpers.cjs');
 
+test('钟怪与两种巫婆无前摇，当次施法立即生效且不加载蓄力预警', async () => {
+    for (const id of [303, 302, 306]) {
+        /** 各怪物独立执行正式配置与技能流程 */
+        const battle = createSkillContext();
+        const skill = battle.createSkill(id);
+        const completed = skill.triggerByTargetNode(battle.app.combatData.heroData.node);
+        assert.equal(skill.configReactionDuration, 0);
+        assert.equal(battle.events.some(event => event[0] === 'spawn' && event[1] === 'redCircle_1'), false);
+        if (id === 303) assert.equal(skill._triggeredLockRemaining, 0.5);
+        else assert.equal(battle.events.filter(event => event[0] === 'summon').length, 1);
+        skill.update(0.5);
+        assert.equal(await completed, true);
+        if (id !== 303) assert.equal(battle.events.filter(event => event[0] === 'summon').length, 1);
+    }
+});
+
+test('自爆默认一秒，预警和伤害共用半径，爆炸特效同步直径', async () => {
+    /** 真实预警、读条、伤害和独立特效流程 */
+    const battle = createSkillContext();
+    const skill = battle.createSkill(301);
+    const damageRadii = [];
+    battle.app.combatData.unitRegistrySystem.findTargetsInRangeByWorldPosition = (position, camp, radius) => {
+        damageRadii.push(radius);
+        return [];
+    };
+    const completed = skill.triggerByTargetNode(battle.app.combatData.heroData.node);
+    await Promise.resolve();
+    assert.equal(skill.configReactionDuration, 1);
+    assert.deepEqual(battle.events.filter(event => event[0] === 'radius'), [['radius', skill.configRadius]]);
+    skill.update(0.99);
+    assert.equal(skill.caster.unitStats.isDead, false);
+    skill.update(0.02);
+    assert.equal(await completed, true);
+    await Promise.resolve();
+    assert.deepEqual(damageRadii, [skill.configRadius]);
+    assert.deepEqual(battle.events.find(event => event[0] === 'effectScale'), ['effectScale', 200 / 128, 200 / 128, 1]);
+});
+
+test('爆炸异步加载使用本次半径，同一特效复用时重新设置缩放', async () => {
+    /** 暂缓取池完成，复现怪物回收后配置发生变化的时序 */
+    const battle = createSkillContext({}, true);
+    const skill = battle.createSkill(301);
+    const scales = [];
+    const effectNode = { getChildByName: () => ({ getComponent: () => ({ width: 128 }) }),
+        setScale: (...scale) => scales.push(scale) };
+    const first = skill.playSelfDestructEffect(new battle.cc.Vec3(), 200);
+    skill.configRadius = 500;
+    battle.pending.shift()(effectNode);
+    await first;
+    const second = skill.playSelfDestructEffect(new battle.cc.Vec3(), 50);
+    battle.pending.shift()(effectNode);
+    await second;
+    assert.deepEqual(scales, [[400 / 128, 400 / 128, 1], [100 / 128, 100 / 128, 1]]);
+});
+
 test('单位统一装配被动，回收统一取消主动和被动，不依赖特殊怪大脑', async () => {
     /** 实际技能组件与单位装配方法 */
     const battle = createSkillContext();

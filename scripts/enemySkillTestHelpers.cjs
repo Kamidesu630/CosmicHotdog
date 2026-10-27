@@ -30,6 +30,19 @@ function createSkillContext(overrides = {}, deferred = false) {
         static squaredDistance(a, b) { return (a.x - b.x) ** 2 + (a.y - b.y) ** 2 + (a.z - b.z) ** 2; }
     }
     Vec3.UP = new Vec3(0, 1, 0);
+    /** 颜色接口边界，保留实际技能的颜色缓动计算 */
+    class Color {
+        constructor(r = 255, g = 255, b = 255, a = 255) { this.set(r, g, b, a); }
+        set(r, g, b, a) {
+            if (typeof r === 'object') return this.set(r.r, r.g, r.b, r.a);
+            Object.assign(this, { r, g, b, a });
+            return this;
+        }
+    }
+    /** 精灵颜色的引擎边界 */
+    class Sprite { constructor() { this.color = new Color(); } }
+    /** 尺寸组件的引擎边界 */
+    class UITransform {}
     /** 只隔离视图基础设施，技能初始化保持真实 */
     class BaseWindow { initUI() {} }
     /** 引擎节点和组件装配边界 */
@@ -51,13 +64,16 @@ function createSkillContext(overrides = {}, deferred = false) {
     }, objectPoolManager: {
         spawnAndInit: (key, data, parent, position) => {
             events.push(['spawn', key, data, parent, position]);
-            return deferred ? new Promise(resolve => pending.push(resolve)) : Promise.resolve({ active: false });
+            return deferred ? new Promise(resolve => pending.push(resolve)) : Promise.resolve({ active: false,
+                getChildByName: () => ({ getComponent: () => ({ width: 128 }) }),
+                setScale: (...scale) => events.push(['effectScale', ...scale]),
+            });
         }, recycle: (key, node) => events.push(['recycle', key, node]),
-        getCachedScript: () => ({ setRadius() {}, setProgress: value => progress.push(value),
+        getCachedScript: () => ({ setRadius: radius => events.push(['radius', radius]), setProgress: value => progress.push(value),
             setAnchorWorldPosition: position => positions.push({ ...position }), refreshIndicator() {}, playAnimation: () => events.push(['effectPlay']) }),
     } };
     /** 最小引擎接口与装饰器注册 */
-    const cc = { Node, Vec3, js: { getClassByName: name => classes.get(name) },
+    const cc = { Node, Vec3, Color, Sprite, UITransform, js: { getClassByName: name => classes.get(name) },
         _decorator: { ccclass: name => Type => { classes.set(name, Type); return Type; }, property: () => () => {} } };
     /** 递归加载真实技能模块，旧技能只在此上下文中隔离资源依赖 */
     function load(relative) {
@@ -87,6 +103,9 @@ function createSkillContext(overrides = {}, deferred = false) {
     function createSkill(id, node = new Node()) {
         if (node.getComponent(UnitController) === null) {
             const caster = node.addComponent(UnitController);
+            /** 当前出生实例的美术精灵 */
+            const sprite = new Sprite();
+            caster.views = { enemyAnim: { getComponent: () => sprite } };
             const Stats = extractClass('assets/script/game/entity/unit/unitStats.ts', [
                 'setDamageTypeMultiplier', 'removeDamageTypeMultiplier', 'refreshDamageTypeMultipliers',
             ]);

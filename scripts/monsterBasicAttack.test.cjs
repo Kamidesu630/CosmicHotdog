@@ -41,14 +41,22 @@ function createMonster(id,distance,cooldown=0){
     return {app,brain,controller,events,skill};
 }
 
-test('技能型怪物全部保留正数普攻范围，巫婆系列远程距离比召唤小100',()=>{
+test('远程怪物射程接近且低于符箓，怪物类型保留差异且追击范围覆盖攻击距离',()=>{
     /** 全部单位与召唤分表。 */
     const units=readConfig('unitData');
+    /** 玩家一级符箓的索敌距离作为怪物远程射程基准 */
+    const playerRange=readConfig('runeStrike')[10061].searchRange;
     for(const unit of Object.values(units))assert.ok(unit.attackRange>0,unit.name+'必须有普攻范围');
+    for(const id of [104,106,203]){
+        assert.ok(units[id].attackRange>=playerRange*0.8&&units[id].attackRange<playerRange);
+        assert.ok(units[id].chaseRange>=units[id].attackRange);
+    }
+    assert.equal(new Set([104,106,203].map(id=>units[id].attackRange)).size,3);
     for(const id of [104,203]){
         const unit=units[id];
         const skill=Object.values(readConfig('summonUnits')).find(row=>row.skillId===unit.useSkill[0]);
-        assert.equal(unit.attackRange,skill.searchRange-100);
+        assert.equal(skill.searchRange,playerRange);
+        assert.ok(unit.attackRange<skill.searchRange);
         assert.equal(unit.useBulletId,1);
         assert.equal(unit.bulletNum,1);
         assert.equal(unit.angle,0);
@@ -85,7 +93,7 @@ test('技能就绪时优先施法，冷却时普攻；已有普攻完成后再�
 test('超出技能范围时追击传入有效普攻范围，连续追击不再触发零范围异常',()=>{
     for(const id of [103,104,152,203]){
         /** 两次连续决策分别覆盖首次CHASE及保持CHASE的状态分支。 */
-        const monster=createMonster(id,450);
+        const monster=createMonster(id,700);
         monster.brain.processFrameTask(0.1);
         monster.brain.processFrameTask(0.1);
         assert.deepEqual(monster.events,[['move',monster.brain.unitStats.attackRange],['move',monster.brain.unitStats.attackRange]]);

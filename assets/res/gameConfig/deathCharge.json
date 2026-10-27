@@ -18,7 +18,7 @@
     "name": "鬼卷轴冲撞",
     "damage": 48,
     "cooldown": 7,
-    "reaction": 1.5,
+    "reaction": 0.5,
     "searchRange": 350,
     "triggeredAnimationDuration": 0.5,
     "chargeDistance": 450,

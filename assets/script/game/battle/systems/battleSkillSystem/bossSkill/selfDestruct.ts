@@ -1,4 +1,4 @@
-import { _decorator, Color, Sprite, Vec3 } from 'cc';
+import { _decorator, Color, Sprite, UITransform, Vec3 } from 'cc';
 import app from '../../../../../app';
 import { EffectPlayAnim } from '../../../../common/effectPlayAnim';
 import { CircularEnemySkill } from './circularEnemySkill';
@@ -77,14 +77,14 @@ export class SelfDestruct extends CircularEnemySkill {
         for (const target of targets) {
             target.stats.takeDamage(this.caster.unitStats.attack * this.configDamageMultiplier, this.node);
         }
-        this.playSelfDestructEffect(this.node.worldPosition.clone())
+        this.playSelfDestructEffect(this.node.worldPosition.clone(), this.configRadius)
             .catch(error => console.error('[SelfDestruct] 自爆特效播放失败', error));
         this.finishSkill(true);
         this.caster.unitStats.dieBySelfDestruct();
     }
 
     /** 爆炸特效独立于已回收的怪物，动画结束后由通用特效脚本自行回池。 */
-    private async playSelfDestructEffect(position: Vec3) {
+    private async playSelfDestructEffect(position: Vec3, radius: number) {
         /** 特效所属战斗，跨帧切换后不再显示旧战斗的爆炸。 */
         const registry = app.combatData.unitRegistrySystem;
         /** 特效挂在世界层，不能成为即将回收的怪物的子节点。 */
@@ -98,6 +98,9 @@ export class SelfDestruct extends CircularEnemySkill {
             app.objectPoolManager.recycle('selfDestruct', effectNode);
             return;
         }
+        /** 原始特效宽度与爆炸直径对应，半径随本次爆炸捕获，避免异步复用串值 */
+        const effectScale = radius * 2 / effectNode.getChildByName('img').getComponent(UITransform).width;
+        effectNode.setScale(effectScale, effectScale, 1);
         effectNode.active = true;
         /** 复用通用动画播放及暂停、自动回收流程。 */
         const effectPlayAnim = app.objectPoolManager.getCachedScript<EffectPlayAnim>(effectNode);

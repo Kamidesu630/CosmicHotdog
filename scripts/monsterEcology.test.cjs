@@ -201,7 +201,7 @@ test('环形弹幕实际生成均匀直线弹丸，第二轮错位，取消跨�
     /** 施法者类型边界。 */
     class UnitController {}
     app.combatData={unitRegistrySystem:{},worldRoot:{bulletRoot:{}}};
-    app.objectPoolManager={spawnAndInit:async()=>({}),getCachedScript:()=>({initBullet:direction=>directions.push(direction)}),
+    app.objectPoolManager={spawnAndInit:async key=>{assert.equal(key,'bullet_2');return {};},getCachedScript:()=>({initBullet:direction=>directions.push(direction)}),
         recycle:(key,node)=>recycled.push(node)};
     /** 实际发射与取消方法。 */
     const Skill=extractClass('assets/script/game/battle/systems/battleSkillSystem/bossSkill/radialBarrage.ts',[

@@ -564,6 +564,10 @@ export class MapInitSystems extends BaseWindow {
         for (const unitId of Object.keys(unitTable)) {
             /** 当前可生成单位的配置，不预加载单位自身预制体。 */
             const unitData = unitTable[unitId];
+            // 环形弹幕由技能发射，不占用单位普攻弹丸字段，需独立预热 Boss 弹丸。
+            if (unitData.useSkill !== undefined && unitData.useSkill.includes(108)) {
+                this._pushBulletDataById(battleBulletDataList, bulletTable, 2, `环形弹幕 unitId=${unitId}`, 24);
+            }
             this._pushBulletDataById(
                 battleBulletDataList,
                 bulletTable,
