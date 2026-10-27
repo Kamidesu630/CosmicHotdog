@@ -644,7 +644,7 @@
   },
   {
     "__type__": "cc.Node",
-    "_name": "title",
+    "_name": "txt",
     "_objFlags": 0,
     "__editorExtras__": {},
     "_parent": {
@@ -666,7 +666,7 @@
     "_lpos": {
       "__type__": "cc.Vec3",
       "x": 0,
-      "y": -1.371,
+      "y": 0,
       "z": 0
     },
     "_lrot": {
@@ -706,8 +706,8 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 181,
-      "height": 36
+      "width": 124,
+      "height": 41.8
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
@@ -718,10 +718,10 @@
   },
   {
     "__type__": "cc.CompPrefabInfo",
-    "fileId": "01yC6/8b5POpER1ltIhC+G"
+    "fileId": "dbwfhLRY5OJ7WTegAofnfi"
   },
   {
-    "__type__": "cc.Sprite",
+    "__type__": "cc.Label",
     "_name": "",
     "_objFlags": 0,
     "__editorExtras__": {},
@@ -742,28 +742,51 @@
       "b": 255,
       "a": 255
     },
-    "_spriteFrame": {
-      "__uuid__": "87fe8cc9-863c-48c6-86a2-3a06dabf59a9@f9941",
-      "__expectedType__": "cc.SpriteFrame"
+    "_string": "诡异森林",
+    "_horizontalAlign": 1,
+    "_verticalAlign": 1,
+    "_actualFontSize": 30,
+    "_fontSize": 30,
+    "_fontFamily": "Arial",
+    "_lineHeight": 30,
+    "_overflow": 0,
+    "_enableWrapText": true,
+    "_font": null,
+    "_isSystemFontUsed": true,
+    "_spacingX": 0,
+    "_isItalic": false,
+    "_isBold": true,
+    "_isUnderline": false,
+    "_underlineHeight": 2,
+    "_cacheMode": 0,
+    "_enableOutline": true,
+    "_outlineColor": {
+      "__type__": "cc.Color",
+      "r": 0,
+      "g": 0,
+      "b": 0,
+      "a": 255
     },
-    "_type": 0,
-    "_fillType": 0,
-    "_sizeMode": 2,
-    "_fillCenter": {
+    "_outlineWidth": 2,
+    "_enableShadow": false,
+    "_shadowColor": {
+      "__type__": "cc.Color",
+      "r": 0,
+      "g": 0,
+      "b": 0,
+      "a": 255
+    },
+    "_shadowOffset": {
       "__type__": "cc.Vec2",
-      "x": 0,
-      "y": 0
+      "x": 2,
+      "y": 2
     },
-    "_fillStart": 0,
-    "_fillRange": 0,
-    "_isTrimmedMode": true,
-    "_useGrayscale": false,
-    "_atlas": null,
+    "_shadowBlur": 2,
     "_id": ""
   },
   {
     "__type__": "cc.CompPrefabInfo",
-    "fileId": "17blXmud5ErKRczzL9NJEX"
+    "fileId": "8aBMwDKEBEwLa/zmZrFO2e"
   },
   {
     "__type__": "cc.PrefabInfo",
@@ -773,7 +796,7 @@
     "asset": {
       "__id__": 0
     },
-    "fileId": "b5LrnBX+xPvK+EquPiSIpw",
+    "fileId": "26DlDPZE5GVKLNcVo/W+bA",
     "instance": null,
     "targetOverrides": null,
     "nestedPrefabInstanceRoots": null

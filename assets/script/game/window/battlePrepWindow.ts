@@ -9,8 +9,10 @@ import { TipsPopUpConfirmType, TipsPopUpWindowData } from './tipsPopUpWindow';
 const { ccclass } = _decorator;
 
 interface MapDataRow {
-    /** 大关与小关组成的显示编号 */
-    levelName: string;
+    /** 所属大关编号 */
+    bigLevel: number;
+    /** 大关内的小关编号 */
+    smallLevel: number;
     /** 地图显示名称 */
     name: string;
     /** 地图稳定键 */
@@ -46,6 +48,7 @@ export class BattlePrepWindow extends BaseWindow {
         this.views['change'] = null;
         this.views['role'] = null;
         this.views['physicalCost'] = null;
+        this.views['titleBg'] = null;
 
     }
 
@@ -79,8 +82,8 @@ export class BattlePrepWindow extends BaseWindow {
         /** 地图编号列表 */
         const mapIdList = Object.keys(mapDataTable)
             .map((mapIdKey) => Number(mapIdKey))
-            .filter((mapId) => mapDataTable[String(mapId)].mapKey === currentMapData.mapKey)
-            .sort((leftMapId, rightMapId) => leftMapId - rightMapId);
+            .filter((mapId) => mapDataTable[String(mapId)].bigLevel === currentMapData.bigLevel)
+            .sort((leftMapId, rightMapId) => mapDataTable[String(leftMapId)].smallLevel - mapDataTable[String(rightMapId)].smallLevel);
 
         /** 已解锁地图编号列表 */
         const unlockedMapIdList = mapIdList.filter((mapId) => {
@@ -113,7 +116,7 @@ export class BattlePrepWindow extends BaseWindow {
             const isLocked = mapId > app.userModel.getMapHighestUnlockedLevel(mapData.mapKey);
 
             levelNode.active = true;
-            levelLabel.string = mapData.levelName;
+            levelLabel.string = String(mapData.smallLevel);
             levelNode.getChildByName('lock').active = isLocked;
             levelGridSprite.color = NORMAL_LEVEL_GRID_COLOR;
             contentNode.addChild(levelNode);
@@ -172,6 +175,9 @@ export class BattlePrepWindow extends BaseWindow {
         this._selectedMapId = mapId;
         this._selectedLevelNode = levelNode;
         levelNode.getChildByName('scele').active = true;
+        /** 当前选中关卡的地图配置 */
+        const mapData = app.dataConfig.getTable<Record<string, MapDataRow>>('mapData')[String(mapId)];
+        this.views['titleBg'].getChildByName('txt').getComponent(Label).string = mapData.name;
         this.updatePhysicalCost();
     }
 

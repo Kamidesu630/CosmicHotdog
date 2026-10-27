@@ -483,8 +483,8 @@ export class StartWindow extends BaseWindow {
     /** 未解锁功能点击后显示配置中的具体关卡编号 */
     private showFeatureUnlockTip(mapId: number) {
         /** 解锁要求对应的地图配置 */
-        const mapData = app.dataConfig.getTable<Record<string, { levelName: string }>>('mapData')[String(mapId)];
-        app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW, `需要通关${mapData.levelName}解锁`);
+        const mapData = app.dataConfig.getTable<Record<string, { bigLevel: number; smallLevel: number }>>('mapData')[String(mapId)];
+        app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW, `需要通关${mapData.bigLevel}-${mapData.smallLevel}解锁`);
     }
 
     /** 有待领取奖励才显示，关闭签到弹窗不会清除红点 */

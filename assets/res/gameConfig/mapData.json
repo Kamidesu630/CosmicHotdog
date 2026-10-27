@@ -1,5 +1,6 @@
 {
   "1": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -37,9 +38,11 @@
     ],
     "monsterEcologyId": 1,
     "bossLevel": 1,
-    "normalWaveMultiplier": 1
+    "normalWaveMultiplier": 1,
+    "smallLevel": 1
   },
   "2": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_2",
     "name": "诡异森林",
@@ -77,9 +80,11 @@
     ],
     "monsterEcologyId": 2,
     "bossLevel": 1,
-    "normalWaveMultiplier": 1
+    "normalWaveMultiplier": 1,
+    "smallLevel": 2
   },
   "3": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -117,9 +122,11 @@
     ],
     "monsterEcologyId": 3,
     "bossLevel": 1,
-    "normalWaveMultiplier": 0.9333
+    "normalWaveMultiplier": 0.9333,
+    "smallLevel": 3
   },
   "4": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -157,9 +164,11 @@
     ],
     "monsterEcologyId": 4,
     "bossLevel": 1,
-    "normalWaveMultiplier": 0.8667
+    "normalWaveMultiplier": 0.8667,
+    "smallLevel": 4
   },
   "5": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_2",
     "name": "诡异森林",
@@ -197,9 +206,11 @@
     ],
     "monsterEcologyId": 5,
     "bossLevel": 2,
-    "normalWaveMultiplier": 0.8
+    "normalWaveMultiplier": 0.8,
+    "smallLevel": 5
   },
   "6": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -237,9 +248,11 @@
     ],
     "monsterEcologyId": 6,
     "bossLevel": 3,
-    "normalWaveMultiplier": 0.76
+    "normalWaveMultiplier": 0.76,
+    "smallLevel": 6
   },
   "7": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -277,9 +290,11 @@
     ],
     "monsterEcologyId": 7,
     "bossLevel": 4,
-    "normalWaveMultiplier": 0.72
+    "normalWaveMultiplier": 0.72,
+    "smallLevel": 7
   },
   "8": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -317,9 +332,11 @@
     ],
     "monsterEcologyId": 8,
     "bossLevel": 5,
-    "normalWaveMultiplier": 0.68
+    "normalWaveMultiplier": 0.68,
+    "smallLevel": 8
   },
   "9": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -357,9 +374,11 @@
     ],
     "monsterEcologyId": 9,
     "bossLevel": 6,
-    "normalWaveMultiplier": 0.64
+    "normalWaveMultiplier": 0.64,
+    "smallLevel": 9
   },
   "10": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_2",
     "name": "诡异森林",
@@ -397,9 +416,11 @@
     ],
     "monsterEcologyId": 10,
     "bossLevel": 7,
-    "normalWaveMultiplier": 0.6
+    "normalWaveMultiplier": 0.6,
+    "smallLevel": 10
   },
   "11": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -449,9 +470,11 @@
       0.875,
       1.125,
       1.05
-    ]
+    ],
+    "smallLevel": 11
   },
   "12": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -501,9 +524,11 @@
       0.9,
       1.15,
       1.075
-    ]
+    ],
+    "smallLevel": 12
   },
   "13": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -553,9 +578,11 @@
       0.925,
       1.175,
       1.1
-    ]
+    ],
+    "smallLevel": 13
   },
   "14": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -605,9 +632,11 @@
       0.775,
       1.2,
       1.125
-    ]
+    ],
+    "smallLevel": 14
   },
   "15": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_2",
     "name": "诡异森林",
@@ -657,9 +686,11 @@
       0.8,
       1.225,
       0.975
-    ]
+    ],
+    "smallLevel": 15
   },
   "16": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -709,9 +740,11 @@
       0.825,
       1.25,
       1
-    ]
+    ],
+    "smallLevel": 16
   },
   "17": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -761,9 +794,11 @@
       0.85,
       1.275,
       1.025
-    ]
+    ],
+    "smallLevel": 17
   },
   "18": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -813,9 +848,11 @@
       0.875,
       1.125,
       1.05
-    ]
+    ],
+    "smallLevel": 18
   },
   "19": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -865,9 +902,11 @@
       0.9,
       1.15,
       1.075
-    ]
+    ],
+    "smallLevel": 19
   },
   "20": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_2",
     "name": "诡异森林",
@@ -917,9 +956,11 @@
       0.925,
       1.175,
       1.1
-    ]
+    ],
+    "smallLevel": 20
   },
   "21": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -969,9 +1010,11 @@
       0.775,
       1.2,
       1.125
-    ]
+    ],
+    "smallLevel": 21
   },
   "22": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -1021,9 +1064,11 @@
       0.8,
       1.225,
       0.975
-    ]
+    ],
+    "smallLevel": 22
   },
   "23": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -1073,9 +1118,11 @@
       0.825,
       1.25,
       1
-    ]
+    ],
+    "smallLevel": 23
   },
   "24": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -1125,9 +1172,11 @@
       0.85,
       1.275,
       1.025
-    ]
+    ],
+    "smallLevel": 24
   },
   "25": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_2",
     "name": "诡异森林",
@@ -1177,9 +1226,11 @@
       0.875,
       1.125,
       1.05
-    ]
+    ],
+    "smallLevel": 25
   },
   "26": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -1229,9 +1280,11 @@
       0.9,
       1.15,
       1.075
-    ]
+    ],
+    "smallLevel": 26
   },
   "27": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -1281,9 +1334,11 @@
       0.925,
       1.175,
       1.1
-    ]
+    ],
+    "smallLevel": 27
   },
   "28": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -1333,9 +1388,11 @@
       0.775,
       1.2,
       1.125
-    ]
+    ],
+    "smallLevel": 28
   },
   "29": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -1385,9 +1442,11 @@
       0.8,
       1.225,
       0.975
-    ]
+    ],
+    "smallLevel": 29
   },
   "30": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_2",
     "name": "诡异森林",
@@ -1437,9 +1496,11 @@
       0.825,
       1.25,
       1
-    ]
+    ],
+    "smallLevel": 30
   },
   "31": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -1489,9 +1550,11 @@
       0.85,
       1.275,
       1.025
-    ]
+    ],
+    "smallLevel": 31
   },
   "32": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -1541,9 +1604,11 @@
       0.875,
       1.125,
       1.05
-    ]
+    ],
+    "smallLevel": 32
   },
   "33": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -1593,9 +1658,11 @@
       0.9,
       1.15,
       1.075
-    ]
+    ],
+    "smallLevel": 33
   },
   "34": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -1645,9 +1712,11 @@
       0.925,
       1.175,
       1.1
-    ]
+    ],
+    "smallLevel": 34
   },
   "35": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_2",
     "name": "诡异森林",
@@ -1697,9 +1766,11 @@
       0.775,
       1.2,
       1.125
-    ]
+    ],
+    "smallLevel": 35
   },
   "36": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -1749,9 +1820,11 @@
       0.8,
       1.225,
       0.975
-    ]
+    ],
+    "smallLevel": 36
   },
   "37": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -1801,9 +1874,11 @@
       0.825,
       1.25,
       1
-    ]
+    ],
+    "smallLevel": 37
   },
   "38": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -1853,9 +1928,11 @@
       0.85,
       1.275,
       1.025
-    ]
+    ],
+    "smallLevel": 38
   },
   "39": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -1905,9 +1982,11 @@
       0.875,
       1.125,
       1.05
-    ]
+    ],
+    "smallLevel": 39
   },
   "40": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_2",
     "name": "诡异森林",
@@ -1957,9 +2036,11 @@
       0.9,
       1.15,
       1.075
-    ]
+    ],
+    "smallLevel": 40
   },
   "41": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -2009,9 +2090,11 @@
       0.925,
       1.175,
       1.1
-    ]
+    ],
+    "smallLevel": 41
   },
   "42": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -2061,9 +2144,11 @@
       0.775,
       1.2,
       1.125
-    ]
+    ],
+    "smallLevel": 42
   },
   "43": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -2113,9 +2198,11 @@
       0.8,
       1.225,
       0.975
-    ]
+    ],
+    "smallLevel": 43
   },
   "44": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -2165,9 +2252,11 @@
       0.825,
       1.25,
       1
-    ]
+    ],
+    "smallLevel": 44
   },
   "45": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_2",
     "name": "诡异森林",
@@ -2217,9 +2306,11 @@
       0.85,
       1.275,
       1.025
-    ]
+    ],
+    "smallLevel": 45
   },
   "46": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -2269,9 +2360,11 @@
       0.875,
       1.125,
       1.05
-    ]
+    ],
+    "smallLevel": 46
   },
   "47": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -2321,9 +2414,11 @@
       0.9,
       1.15,
       1.075
-    ]
+    ],
+    "smallLevel": 47
   },
   "48": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -2373,9 +2468,11 @@
       0.925,
       1.175,
       1.1
-    ]
+    ],
+    "smallLevel": 48
   },
   "49": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -2425,9 +2522,11 @@
       0.775,
       1.2,
       1.125
-    ]
+    ],
+    "smallLevel": 49
   },
   "50": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_2",
     "name": "诡异森林",
@@ -2477,9 +2576,11 @@
       0.8,
       1.225,
       0.975
-    ]
+    ],
+    "smallLevel": 50
   },
   "51": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -2529,9 +2630,11 @@
       0.84,
       1.265,
       1.015
-    ]
+    ],
+    "smallLevel": 51
   },
   "52": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -2581,9 +2684,11 @@
       0.865,
       1.29,
       1.04
-    ]
+    ],
+    "smallLevel": 52
   },
   "53": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -2633,9 +2738,11 @@
       0.89,
       1.14,
       1.065
-    ]
+    ],
+    "smallLevel": 53
   },
   "54": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -2685,9 +2792,11 @@
       0.915,
       1.165,
       1.09
-    ]
+    ],
+    "smallLevel": 54
   },
   "55": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_2",
     "name": "诡异森林",
@@ -2737,9 +2846,11 @@
       0.94,
       1.19,
       1.115
-    ]
+    ],
+    "smallLevel": 55
   },
   "56": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -2789,9 +2900,11 @@
       0.79,
       1.215,
       1.14
-    ]
+    ],
+    "smallLevel": 56
   },
   "57": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -2841,9 +2954,11 @@
       0.815,
       1.24,
       0.99
-    ]
+    ],
+    "smallLevel": 57
   },
   "58": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -2893,9 +3008,11 @@
       0.84,
       1.265,
       1.015
-    ]
+    ],
+    "smallLevel": 58
   },
   "59": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -2945,9 +3062,11 @@
       0.865,
       1.29,
       1.04
-    ]
+    ],
+    "smallLevel": 59
   },
   "60": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_2",
     "name": "诡异森林",
@@ -2997,9 +3116,11 @@
       0.89,
       1.14,
       1.065
-    ]
+    ],
+    "smallLevel": 60
   },
   "61": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -3049,9 +3170,11 @@
       0.915,
       1.165,
       1.09
-    ]
+    ],
+    "smallLevel": 61
   },
   "62": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -3101,9 +3224,11 @@
       0.94,
       1.19,
       1.115
-    ]
+    ],
+    "smallLevel": 62
   },
   "63": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -3153,9 +3278,11 @@
       0.79,
       1.215,
       1.14
-    ]
+    ],
+    "smallLevel": 63
   },
   "64": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -3205,9 +3332,11 @@
       0.815,
       1.24,
       0.99
-    ]
+    ],
+    "smallLevel": 64
   },
   "65": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_2",
     "name": "诡异森林",
@@ -3257,9 +3386,11 @@
       0.84,
       1.265,
       1.015
-    ]
+    ],
+    "smallLevel": 65
   },
   "66": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -3309,9 +3440,11 @@
       0.865,
       1.29,
       1.04
-    ]
+    ],
+    "smallLevel": 66
   },
   "67": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -3361,9 +3494,11 @@
       0.89,
       1.14,
       1.065
-    ]
+    ],
+    "smallLevel": 67
   },
   "68": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -3413,9 +3548,11 @@
       0.915,
       1.165,
       1.09
-    ]
+    ],
+    "smallLevel": 68
   },
   "69": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -3465,9 +3602,11 @@
       0.94,
       1.19,
       1.115
-    ]
+    ],
+    "smallLevel": 69
   },
   "70": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_2",
     "name": "诡异森林",
@@ -3517,9 +3656,11 @@
       0.79,
       1.215,
       1.14
-    ]
+    ],
+    "smallLevel": 70
   },
   "71": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -3569,9 +3710,11 @@
       0.815,
       1.24,
       0.99
-    ]
+    ],
+    "smallLevel": 71
   },
   "72": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -3621,9 +3764,11 @@
       0.84,
       1.265,
       1.015
-    ]
+    ],
+    "smallLevel": 72
   },
   "73": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -3673,9 +3818,11 @@
       0.865,
       1.29,
       1.04
-    ]
+    ],
+    "smallLevel": 73
   },
   "74": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -3725,9 +3872,11 @@
       0.89,
       1.14,
       1.065
-    ]
+    ],
+    "smallLevel": 74
   },
   "75": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_2",
     "name": "诡异森林",
@@ -3777,9 +3926,11 @@
       0.915,
       1.165,
       1.09
-    ]
+    ],
+    "smallLevel": 75
   },
   "76": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -3829,9 +3980,11 @@
       0.94,
       1.19,
       1.115
-    ]
+    ],
+    "smallLevel": 76
   },
   "77": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -3881,9 +4034,11 @@
       0.79,
       1.215,
       1.14
-    ]
+    ],
+    "smallLevel": 77
   },
   "78": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -3933,9 +4088,11 @@
       0.815,
       1.24,
       0.99
-    ]
+    ],
+    "smallLevel": 78
   },
   "79": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -3985,9 +4142,11 @@
       0.84,
       1.265,
       1.015
-    ]
+    ],
+    "smallLevel": 79
   },
   "80": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_2",
     "name": "诡异森林",
@@ -4037,9 +4196,11 @@
       0.865,
       1.29,
       1.04
-    ]
+    ],
+    "smallLevel": 80
   },
   "81": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -4089,9 +4250,11 @@
       0.89,
       1.14,
       1.065
-    ]
+    ],
+    "smallLevel": 81
   },
   "82": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -4141,9 +4304,11 @@
       0.915,
       1.165,
       1.09
-    ]
+    ],
+    "smallLevel": 82
   },
   "83": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -4193,9 +4358,11 @@
       0.94,
       1.19,
       1.115
-    ]
+    ],
+    "smallLevel": 83
   },
   "84": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -4245,9 +4412,11 @@
       0.79,
       1.215,
       1.14
-    ]
+    ],
+    "smallLevel": 84
   },
   "85": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_2",
     "name": "诡异森林",
@@ -4297,9 +4466,11 @@
       0.815,
       1.24,
       0.99
-    ]
+    ],
+    "smallLevel": 85
   },
   "86": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -4349,9 +4520,11 @@
       0.84,
       1.265,
       1.015
-    ]
+    ],
+    "smallLevel": 86
   },
   "87": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -4401,9 +4574,11 @@
       0.865,
       1.29,
       1.04
-    ]
+    ],
+    "smallLevel": 87
   },
   "88": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -4453,9 +4628,11 @@
       0.89,
       1.14,
       1.065
-    ]
+    ],
+    "smallLevel": 88
   },
   "89": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -4505,9 +4682,11 @@
       0.915,
       1.165,
       1.09
-    ]
+    ],
+    "smallLevel": 89
   },
   "90": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_2",
     "name": "诡异森林",
@@ -4557,9 +4736,11 @@
       0.94,
       1.19,
       1.115
-    ]
+    ],
+    "smallLevel": 90
   },
   "91": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -4609,9 +4790,11 @@
       0.805,
       1.23,
       1.155
-    ]
+    ],
+    "smallLevel": 91
   },
   "92": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -4661,9 +4844,11 @@
       0.83,
       1.255,
       1.005
-    ]
+    ],
+    "smallLevel": 92
   },
   "93": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -4713,9 +4898,11 @@
       0.855,
       1.28,
       1.03
-    ]
+    ],
+    "smallLevel": 93
   },
   "94": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -4765,9 +4952,11 @@
       0.88,
       1.305,
       1.055
-    ]
+    ],
+    "smallLevel": 94
   },
   "95": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_2",
     "name": "诡异森林",
@@ -4817,9 +5006,11 @@
       0.905,
       1.155,
       1.08
-    ]
+    ],
+    "smallLevel": 95
   },
   "96": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -4869,9 +5060,11 @@
       0.93,
       1.18,
       1.105
-    ]
+    ],
+    "smallLevel": 96
   },
   "97": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -4921,9 +5114,11 @@
       0.955,
       1.205,
       1.13
-    ]
+    ],
+    "smallLevel": 97
   },
   "98": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -4973,9 +5168,11 @@
       0.805,
       1.23,
       1.155
-    ]
+    ],
+    "smallLevel": 98
   },
   "99": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -5025,9 +5222,11 @@
       0.83,
       1.255,
       1.005
-    ]
+    ],
+    "smallLevel": 99
   },
   "100": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_2",
     "name": "诡异森林",
@@ -5077,9 +5276,11 @@
       0.855,
       1.28,
       1.03
-    ]
+    ],
+    "smallLevel": 100
   },
   "101": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -5129,9 +5330,11 @@
       0.88,
       1.305,
       1.055
-    ]
+    ],
+    "smallLevel": 101
   },
   "102": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -5181,9 +5384,11 @@
       0.905,
       1.155,
       1.08
-    ]
+    ],
+    "smallLevel": 102
   },
   "103": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -5233,9 +5438,11 @@
       0.93,
       1.18,
       1.105
-    ]
+    ],
+    "smallLevel": 103
   },
   "104": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -5285,9 +5492,11 @@
       0.955,
       1.205,
       1.13
-    ]
+    ],
+    "smallLevel": 104
   },
   "105": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_2",
     "name": "诡异森林",
@@ -5337,9 +5546,11 @@
       0.805,
       1.23,
       1.155
-    ]
+    ],
+    "smallLevel": 105
   },
   "106": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -5389,9 +5600,11 @@
       0.83,
       1.255,
       1.005
-    ]
+    ],
+    "smallLevel": 106
   },
   "107": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -5441,9 +5654,11 @@
       0.855,
       1.28,
       1.03
-    ]
+    ],
+    "smallLevel": 107
   },
   "108": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -5493,9 +5708,11 @@
       0.88,
       1.305,
       1.055
-    ]
+    ],
+    "smallLevel": 108
   },
   "109": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -5545,9 +5762,11 @@
       0.905,
       1.155,
       1.08
-    ]
+    ],
+    "smallLevel": 109
   },
   "110": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_2",
     "name": "诡异森林",
@@ -5597,9 +5816,11 @@
       0.93,
       1.18,
       1.105
-    ]
+    ],
+    "smallLevel": 110
   },
   "111": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -5649,9 +5870,11 @@
       0.955,
       1.205,
       1.13
-    ]
+    ],
+    "smallLevel": 111
   },
   "112": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -5701,9 +5924,11 @@
       0.805,
       1.23,
       1.155
-    ]
+    ],
+    "smallLevel": 112
   },
   "113": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -5753,9 +5978,11 @@
       0.83,
       1.255,
       1.005
-    ]
+    ],
+    "smallLevel": 113
   },
   "114": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -5805,9 +6032,11 @@
       0.855,
       1.28,
       1.03
-    ]
+    ],
+    "smallLevel": 114
   },
   "115": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_2",
     "name": "诡异森林",
@@ -5857,9 +6086,11 @@
       0.88,
       1.305,
       1.055
-    ]
+    ],
+    "smallLevel": 115
   },
   "116": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -5909,9 +6140,11 @@
       0.905,
       1.155,
       1.08
-    ]
+    ],
+    "smallLevel": 116
   },
   "117": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -5961,9 +6194,11 @@
       0.93,
       1.18,
       1.105
-    ]
+    ],
+    "smallLevel": 117
   },
   "118": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -6013,9 +6248,11 @@
       0.955,
       1.205,
       1.13
-    ]
+    ],
+    "smallLevel": 118
   },
   "119": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -6065,9 +6302,11 @@
       0.805,
       1.23,
       1.155
-    ]
+    ],
+    "smallLevel": 119
   },
   "120": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_2",
     "name": "诡异森林",
@@ -6117,9 +6356,11 @@
       0.83,
       1.255,
       1.005
-    ]
+    ],
+    "smallLevel": 120
   },
   "121": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -6169,9 +6410,11 @@
       0.855,
       1.28,
       1.03
-    ]
+    ],
+    "smallLevel": 121
   },
   "122": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -6221,9 +6464,11 @@
       0.88,
       1.305,
       1.055
-    ]
+    ],
+    "smallLevel": 122
   },
   "123": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -6273,9 +6518,11 @@
       0.905,
       1.155,
       1.08
-    ]
+    ],
+    "smallLevel": 123
   },
   "124": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -6325,9 +6572,11 @@
       0.93,
       1.18,
       1.105
-    ]
+    ],
+    "smallLevel": 124
   },
   "125": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_2",
     "name": "诡异森林",
@@ -6377,9 +6626,11 @@
       0.955,
       1.205,
       1.13
-    ]
+    ],
+    "smallLevel": 125
   },
   "126": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -6429,9 +6680,11 @@
       0.805,
       1.23,
       1.155
-    ]
+    ],
+    "smallLevel": 126
   },
   "127": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -6481,9 +6734,11 @@
       0.83,
       1.255,
       1.005
-    ]
+    ],
+    "smallLevel": 127
   },
   "128": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -6533,9 +6788,11 @@
       0.855,
       1.28,
       1.03
-    ]
+    ],
+    "smallLevel": 128
   },
   "129": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -6585,9 +6842,11 @@
       0.88,
       1.305,
       1.055
-    ]
+    ],
+    "smallLevel": 129
   },
   "130": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_2",
     "name": "诡异森林",
@@ -6637,9 +6896,11 @@
       0.905,
       1.155,
       1.08
-    ]
+    ],
+    "smallLevel": 130
   },
   "131": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -6689,9 +6950,11 @@
       0.945,
       1.195,
       1.12
-    ]
+    ],
+    "smallLevel": 131
   },
   "132": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -6741,9 +7004,11 @@
       0.97,
       1.22,
       1.145
-    ]
+    ],
+    "smallLevel": 132
   },
   "133": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -6793,9 +7058,11 @@
       0.82,
       1.245,
       1.17
-    ]
+    ],
+    "smallLevel": 133
   },
   "134": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -6845,9 +7112,11 @@
       0.845,
       1.27,
       1.02
-    ]
+    ],
+    "smallLevel": 134
   },
   "135": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_2",
     "name": "诡异森林",
@@ -6897,9 +7166,11 @@
       0.87,
       1.295,
       1.045
-    ]
+    ],
+    "smallLevel": 135
   },
   "136": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -6949,9 +7220,11 @@
       0.895,
       1.32,
       1.07
-    ]
+    ],
+    "smallLevel": 136
   },
   "137": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -7001,9 +7274,11 @@
       0.92,
       1.17,
       1.095
-    ]
+    ],
+    "smallLevel": 137
   },
   "138": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -7053,9 +7328,11 @@
       0.945,
       1.195,
       1.12
-    ]
+    ],
+    "smallLevel": 138
   },
   "139": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -7105,9 +7382,11 @@
       0.97,
       1.22,
       1.145
-    ]
+    ],
+    "smallLevel": 139
   },
   "140": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_2",
     "name": "诡异森林",
@@ -7157,9 +7436,11 @@
       0.82,
       1.245,
       1.17
-    ]
+    ],
+    "smallLevel": 140
   },
   "141": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -7209,9 +7490,11 @@
       0.845,
       1.27,
       1.02
-    ]
+    ],
+    "smallLevel": 141
   },
   "142": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -7261,9 +7544,11 @@
       0.87,
       1.295,
       1.045
-    ]
+    ],
+    "smallLevel": 142
   },
   "143": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -7313,9 +7598,11 @@
       0.895,
       1.32,
       1.07
-    ]
+    ],
+    "smallLevel": 143
   },
   "144": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -7365,9 +7652,11 @@
       0.92,
       1.17,
       1.095
-    ]
+    ],
+    "smallLevel": 144
   },
   "145": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_2",
     "name": "诡异森林",
@@ -7417,9 +7706,11 @@
       0.945,
       1.195,
       1.12
-    ]
+    ],
+    "smallLevel": 145
   },
   "146": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -7469,9 +7760,11 @@
       0.97,
       1.22,
       1.145
-    ]
+    ],
+    "smallLevel": 146
   },
   "147": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -7521,9 +7814,11 @@
       0.82,
       1.245,
       1.17
-    ]
+    ],
+    "smallLevel": 147
   },
   "148": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -7573,9 +7868,11 @@
       0.845,
       1.27,
       1.02
-    ]
+    ],
+    "smallLevel": 148
   },
   "149": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -7625,9 +7922,11 @@
       0.87,
       1.295,
       1.045
-    ]
+    ],
+    "smallLevel": 149
   },
   "150": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_2",
     "name": "诡异森林",
@@ -7677,9 +7976,11 @@
       0.895,
       1.32,
       1.07
-    ]
+    ],
+    "smallLevel": 150
   },
   "151": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -7729,9 +8030,11 @@
       0.92,
       1.17,
       1.095
-    ]
+    ],
+    "smallLevel": 151
   },
   "152": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -7781,9 +8084,11 @@
       0.945,
       1.195,
       1.12
-    ]
+    ],
+    "smallLevel": 152
   },
   "153": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -7833,9 +8138,11 @@
       0.97,
       1.22,
       1.145
-    ]
+    ],
+    "smallLevel": 153
   },
   "154": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -7885,9 +8192,11 @@
       0.82,
       1.245,
       1.17
-    ]
+    ],
+    "smallLevel": 154
   },
   "155": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_2",
     "name": "诡异森林",
@@ -7937,9 +8246,11 @@
       0.845,
       1.27,
       1.02
-    ]
+    ],
+    "smallLevel": 155
   },
   "156": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -7989,9 +8300,11 @@
       0.87,
       1.295,
       1.045
-    ]
+    ],
+    "smallLevel": 156
   },
   "157": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -8041,9 +8354,11 @@
       0.895,
       1.32,
       1.07
-    ]
+    ],
+    "smallLevel": 157
   },
   "158": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -8093,9 +8408,11 @@
       0.92,
       1.17,
       1.095
-    ]
+    ],
+    "smallLevel": 158
   },
   "159": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -8145,9 +8462,11 @@
       0.945,
       1.195,
       1.12
-    ]
+    ],
+    "smallLevel": 159
   },
   "160": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_2",
     "name": "诡异森林",
@@ -8197,9 +8516,11 @@
       0.97,
       1.22,
       1.145
-    ]
+    ],
+    "smallLevel": 160
   },
   "161": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -8249,9 +8570,11 @@
       0.82,
       1.245,
       1.17
-    ]
+    ],
+    "smallLevel": 161
   },
   "162": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -8301,9 +8624,11 @@
       0.845,
       1.27,
       1.02
-    ]
+    ],
+    "smallLevel": 162
   },
   "163": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -8353,9 +8678,11 @@
       0.87,
       1.295,
       1.045
-    ]
+    ],
+    "smallLevel": 163
   },
   "164": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -8405,9 +8732,11 @@
       0.895,
       1.32,
       1.07
-    ]
+    ],
+    "smallLevel": 164
   },
   "165": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_2",
     "name": "诡异森林",
@@ -8457,9 +8786,11 @@
       0.92,
       1.17,
       1.095
-    ]
+    ],
+    "smallLevel": 165
   },
   "166": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -8509,9 +8840,11 @@
       0.945,
       1.195,
       1.12
-    ]
+    ],
+    "smallLevel": 166
   },
   "167": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -8561,9 +8894,11 @@
       0.97,
       1.22,
       1.145
-    ]
+    ],
+    "smallLevel": 167
   },
   "168": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -8613,9 +8948,11 @@
       0.82,
       1.245,
       1.17
-    ]
+    ],
+    "smallLevel": 168
   },
   "169": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -8665,9 +9002,11 @@
       0.845,
       1.27,
       1.02
-    ]
+    ],
+    "smallLevel": 169
   },
   "170": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_2",
     "name": "诡异森林",
@@ -8717,9 +9056,11 @@
       0.87,
       1.295,
       1.045
-    ]
+    ],
+    "smallLevel": 170
   },
   "171": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -8769,9 +9110,11 @@
       0.91,
       1.335,
       1.085
-    ]
+    ],
+    "smallLevel": 171
   },
   "172": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -8821,9 +9164,11 @@
       0.935,
       1.185,
       1.11
-    ]
+    ],
+    "smallLevel": 172
   },
   "173": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -8873,9 +9218,11 @@
       0.96,
       1.21,
       1.135
-    ]
+    ],
+    "smallLevel": 173
   },
   "174": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -8925,9 +9272,11 @@
       0.985,
       1.235,
       1.16
-    ]
+    ],
+    "smallLevel": 174
   },
   "175": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_2",
     "name": "诡异森林",
@@ -8977,9 +9326,11 @@
       0.835,
       1.26,
       1.185
-    ]
+    ],
+    "smallLevel": 175
   },
   "176": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -9029,9 +9380,11 @@
       0.86,
       1.285,
       1.035
-    ]
+    ],
+    "smallLevel": 176
   },
   "177": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -9081,9 +9434,11 @@
       0.885,
       1.31,
       1.06
-    ]
+    ],
+    "smallLevel": 177
   },
   "178": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -9133,9 +9488,11 @@
       0.91,
       1.335,
       1.085
-    ]
+    ],
+    "smallLevel": 178
   },
   "179": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -9185,9 +9542,11 @@
       0.935,
       1.185,
       1.11
-    ]
+    ],
+    "smallLevel": 179
   },
   "180": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_2",
     "name": "诡异森林",
@@ -9237,9 +9596,11 @@
       0.96,
       1.21,
       1.135
-    ]
+    ],
+    "smallLevel": 180
   },
   "181": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -9289,9 +9650,11 @@
       0.985,
       1.235,
       1.16
-    ]
+    ],
+    "smallLevel": 181
   },
   "182": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -9341,9 +9704,11 @@
       0.835,
       1.26,
       1.185
-    ]
+    ],
+    "smallLevel": 182
   },
   "183": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -9393,9 +9758,11 @@
       0.86,
       1.285,
       1.035
-    ]
+    ],
+    "smallLevel": 183
   },
   "184": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -9445,9 +9812,11 @@
       0.885,
       1.31,
       1.06
-    ]
+    ],
+    "smallLevel": 184
   },
   "185": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_2",
     "name": "诡异森林",
@@ -9497,9 +9866,11 @@
       0.91,
       1.335,
       1.085
-    ]
+    ],
+    "smallLevel": 185
   },
   "186": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -9549,9 +9920,11 @@
       0.935,
       1.185,
       1.11
-    ]
+    ],
+    "smallLevel": 186
   },
   "187": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -9601,9 +9974,11 @@
       0.96,
       1.21,
       1.135
-    ]
+    ],
+    "smallLevel": 187
   },
   "188": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -9653,9 +10028,11 @@
       0.985,
       1.235,
       1.16
-    ]
+    ],
+    "smallLevel": 188
   },
   "189": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -9705,9 +10082,11 @@
       0.835,
       1.26,
       1.185
-    ]
+    ],
+    "smallLevel": 189
   },
   "190": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_2",
     "name": "诡异森林",
@@ -9757,9 +10136,11 @@
       0.86,
       1.285,
       1.035
-    ]
+    ],
+    "smallLevel": 190
   },
   "191": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -9809,9 +10190,11 @@
       0.885,
       1.31,
       1.06
-    ]
+    ],
+    "smallLevel": 191
   },
   "192": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -9861,9 +10244,11 @@
       0.91,
       1.335,
       1.085
-    ]
+    ],
+    "smallLevel": 192
   },
   "193": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -9913,9 +10298,11 @@
       0.935,
       1.185,
       1.11
-    ]
+    ],
+    "smallLevel": 193
   },
   "194": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -9965,9 +10352,11 @@
       0.96,
       1.21,
       1.135
-    ]
+    ],
+    "smallLevel": 194
   },
   "195": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_2",
     "name": "诡异森林",
@@ -10017,9 +10406,11 @@
       0.985,
       1.235,
       1.16
-    ]
+    ],
+    "smallLevel": 195
   },
   "196": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -10069,9 +10460,11 @@
       0.835,
       1.26,
       1.185
-    ]
+    ],
+    "smallLevel": 196
   },
   "197": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -10121,9 +10514,11 @@
       0.86,
       1.285,
       1.035
-    ]
+    ],
+    "smallLevel": 197
   },
   "198": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -10173,9 +10568,11 @@
       0.885,
       1.31,
       1.06
-    ]
+    ],
+    "smallLevel": 198
   },
   "199": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_1",
     "name": "诡异森林",
@@ -10225,9 +10622,11 @@
       0.91,
       1.335,
       1.085
-    ]
+    ],
+    "smallLevel": 199
   },
   "200": {
+    "bigLevel": 1,
     "mapKey": "forest",
     "bundle": "map_2",
     "name": "诡异森林",
@@ -10277,6 +10676,7 @@
       0.935,
       1.185,
       1.11
-    ]
+    ],
+    "smallLevel": 200
   }
 }
