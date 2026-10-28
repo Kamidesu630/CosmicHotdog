@@ -43,12 +43,20 @@ export class GameView extends BaseView {
             if (clock.elapsedSeconds < readyAt) return;
             this.cancelEvacuation();
             /** 撤离只带已记账战利品，不调用通关奖励和关卡解锁。 */
-            const jade = app.combatData.settleBattleGoldGain(1);
-            if (jade > 0) app.userModel.addGold(jade, '撤离战利品');
+            const gold = app.combatData.settleBattleGoldGain(1);
+            if (gold > 0) app.userModel.addGold(gold, '撤离战利品');
             app.combatData.settleBattleBackpack();
+            app.combatData.isEvacuated = true;
+            app.combatData.battlePauseSystem.pause(BattlePauseReason.VICTORY);
+            this.invalidateBattleSettingRequest();
+            this.closeBattleSettingWindow();
+            app.audioMgr.stopBgAudio();
+            app.audioMgr.stopLowHealthClip();
+            app.audioMgr.playVictoryClip();
             app.battleSaveSystem.clearSave();
             app.sdkMgr.trackLevelExit(app.combatData.mapId, clock.elapsedSeconds);
-            app.notification.emit(AppEventType.GAME_INIT_GAME);
+            this.reportCloudSaveAfterSettlement('撤离');
+            app.uiMgr.showUniqueWindow(AppEventType.GAME_VICTORY_TRANSITION_WINDOW);
         };
         this.schedule(this._evacuationCheck, .1);
     }
@@ -545,10 +553,11 @@ export class GameView extends BaseView {
         app.uiMgr.invalidateWindowRequests(AppEventType.GAME_SETTING_WINDOW);
     }
 
-    /** 当前是否已经进入不可打开局内设置的失败结算流程 */
+    /** 当前是否已经进入不可打开局内设置的结算流程 */
     private isBattleSettlementStarting() {
         return app.combatData.gameOverReason !== GameOverReason.NONE
-            || app.combatData.battlePauseSystem.hasReason(BattlePauseReason.GAME_OVER);
+            || app.combatData.battlePauseSystem.hasReason(BattlePauseReason.GAME_OVER)
+            || app.combatData.battlePauseSystem.hasReason(BattlePauseReason.VICTORY);
     }
 
     /** 关闭当前局内设置窗口并释放其暂停来源 */
@@ -693,7 +702,7 @@ export class GameView extends BaseView {
         for (let i = 0; i < rewardItemIdList.length; i++) {
             /** 当前奖励物品编号 */
             const itemId = rewardItemIdList[i];
-            if (itemId !== 501) throw new Error(`[GameView] 通关基础奖励只允许勾玉: mapId=${app.combatData.mapId}, itemId=${itemId}`);
+            if (itemId !== 501) throw new Error(`[GameView] 通关基础奖励只允许金币: mapId=${app.combatData.mapId}, itemId=${itemId}`);
             /** 当前奖励物品数量 */
             const rewardCount = rewardCountList[i];
             if (!Number.isInteger(rewardCount) || rewardCount <= 0) {
@@ -707,7 +716,10 @@ export class GameView extends BaseView {
                 if (rewardEffect.effectKey !== 'addGold') {
                     throw new Error(`[GameView] 金币奖励效果配置错误: itemId=${itemId}, effectKey=${rewardEffect.effectKey}`);
                 }
-                app.userModel.addGold(rewardEffect.value * rewardCount * (includeLuckyCat && app.combatData.battleBuffs.includes(20008) ? 2 : 1), '基础通关奖励');
+                /** 本次实际入账金币，展示与发放使用相同数量 */
+                const gold = rewardEffect.value * rewardCount * (includeLuckyCat && app.combatData.battleBuffs.includes(20008) ? 2 : 1);
+                app.userModel.addGold(gold, '基础通关奖励');
+                app.combatData.settledMapGoldReward += gold;
                 continue;
             }
             throw new Error(`[GameView] 当前关卡额外奖励类型未支持: itemId=${itemId}, itemType=${itemRuntime.itemType}`);

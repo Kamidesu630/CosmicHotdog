@@ -226,8 +226,14 @@ export class CombatData{
     /** 本局金币是否已完成胜利结算 */
     private _hasBattleGoldSettled: boolean = false;
 
-    /** 本局胜利结算实际发放的基础金币 */
+    /** 本局胜利结算实际发放的拾取金币 */
     private _settledBattleGoldReward: number = 0;
+
+    /** 本局已实际发放的通关金币，包含招财猫和广告补发 */
+    public settledMapGoldReward = 0;
+
+    /** 本局是否使用传送符成功撤离 */
+    public isEvacuated = false;
 
     /** 本局关卡额外奖励是否已完成胜利结算 */
     private _hasMapRewardSettled: boolean = false;
@@ -327,7 +333,7 @@ export class CombatData{
         return this._battleGoldGain;
     }
 
-    /** 获取本局胜利结算实际发放的基础金币 */
+    /** 获取本局胜利结算实际发放的拾取金币 */
     public get settledBattleGoldReward() {
         return this._settledBattleGoldReward;
     }
@@ -847,6 +853,8 @@ export class CombatData{
         this._battleGoldGain = 0;
         this._hasBattleGoldSettled = false;
         this._settledBattleGoldReward = 0;
+        this.settledMapGoldReward = 0;
+        this.isEvacuated = false;
         this._hasMapRewardSettled = false;
         this._hasMapRewardDoubled = false;
         this._colorAffixId = 0;

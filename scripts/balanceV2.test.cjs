@@ -330,24 +330,30 @@ test('v2满池强制结束拾取后，旧动画完成回调不会重发或影响
     assert.equal(granted, 2); assert.equal(completed, 2);
 });
 
-test('v2传送按局内时钟蓄力3秒，只保存已获战利品且不走胜利流程', () => {
-    /** 记录撤离结算及调度，未提供胜利接口，误调用即报错。 */
+test('v2传送按局内时钟蓄力3秒，带出战利品并展示胜利结算，不发通关奖励', () => {
+    /** 记录撤离结算及调度，未提供通关发奖和解锁接口。 */
     const calls = [];
     const clock = { elapsedSeconds: 10 };
     const app = { combatData: { battleMode: 'normal', mapId: 5, battleTimeSystem: clock,
         consumeBattleTeleport: () => true, settleBattleGoldGain: multiple => { assert.equal(multiple, 1); return 123; },
-        settleBattleBackpack: () => calls.push('backpack') },
+        settleBattleBackpack: () => calls.push('backpack'), battlePauseSystem: { pause: () => calls.push('pause') } },
         userModel: { addGold: amount => calls.push(amount) },
-        uiMgr: { showTopWindow() {} }, battleSaveSystem: { clearSave: () => calls.push('clear') },
+        uiMgr: { showTopWindow() {}, showUniqueWindow: () => calls.push('settlement') },
+        audioMgr: { stopBgAudio() {}, stopLowHealthClip() {}, playVictoryClip() {} },
+        battleSaveSystem: { clearSave: () => calls.push('clear') },
         sdkMgr: { trackLevelExit: () => calls.push('exit') }, notification: { emit: () => calls.push('home') } };
-    const View = extractClass('assets/script/game/gameView.ts', ['startEvacuation', 'cancelEvacuation'], { app, AppEventType: {}, BattleMode: { NORMAL: 'normal' } });
+    const View = extractClass('assets/script/game/gameView.ts', ['startEvacuation', 'cancelEvacuation'], {
+        app, AppEventType: {}, BattleMode: { NORMAL: 'normal' }, BattlePauseReason: { VICTORY: 'victory' },
+    });
     const view = Object.assign(new View(), { _evacuationCheck: null, isBattleSettlementStarting: () => false,
-        schedule() {}, unschedule() {} });
+        schedule() {}, unschedule() {}, invalidateBattleSettingRequest() {}, closeBattleSettingWindow() {},
+        reportCloudSaveAfterSettlement: () => calls.push('cloud') });
     view.startEvacuation();
     clock.elapsedSeconds = 12.9; view._evacuationCheck();
     assert.deepEqual(calls, []);
     clock.elapsedSeconds = 13; view._evacuationCheck();
-    assert.deepEqual(calls, [123, 'backpack', 'clear', 'exit', 'home']);
+    assert.deepEqual(calls, [123, 'backpack', 'pause', 'clear', 'exit', 'cloud', 'settlement']);
+    assert.equal(app.combatData.isEvacuated, true);
     assert.equal(view._evacuationCheck, null);
 });
 
@@ -355,7 +361,7 @@ test('v2招财猫只增加基础通关勾玉，不接触局内战利品', () => 
     /** 基础100勾玉独立结算，其他资源入口故意不提供。 */
     const grants = [];
     const app = { dataConfig: { getTable: () => ({ 1: { reward: [501], rewardNum: [100] } }) },
-        combatData: { mapId: 1, battleBuffs: [20008] }, userModel: { addGold: amount => grants.push(amount) },
+        combatData: { mapId: 1, battleBuffs: [20008], settledMapGoldReward: 0 }, userModel: { addGold: amount => grants.push(amount) },
         itemRuntimeData: { getItemRuntime: () => ({ itemType: 'currency', effectList: [{ effectKey: 'addGold', value: 1 }] }) } };
     const View = extractClass('assets/script/game/gameView.ts', ['grantMapReward'], { app });
     new View().grantMapReward();

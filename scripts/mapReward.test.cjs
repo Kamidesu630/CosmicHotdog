@@ -16,7 +16,7 @@ function createSettlement(mapId) {
     /** 真实方法所需应用依赖 */
     const app = {
         dataConfig: { getTable: name => tables[name] },
-        combatData: { mapId, battleBuffs: [], battleMode: 'normal', tryDoubleMapReward() {
+        combatData: { mapId, battleBuffs: [], settledMapGoldReward: 0, battleMode: 'normal', tryDoubleMapReward() {
             if (doubled) return false;
             doubled = true;
             return true;
@@ -45,6 +45,7 @@ test('全部当前关卡通关奖励按配置数量入账，碎片无效果列�
         const settlement = createSettlement(Number(mapId));
         settlement.view.grantMapReward();
         assert.deepEqual(settlement.rewards, settlement.map.reward.map((id, index) => ({ id, count: settlement.map.rewardNum[index] })));
+        assert.equal(settlement.app.combatData.settledMapGoldReward, settlement.rewards.reduce((sum, item) => sum + item.count, 0));
     }
 });
 
@@ -77,6 +78,7 @@ test('招财猫仅翻倍基础通关奖励，与广告叠加为三份且不能�
     settlement.view.doubleMapReward();
     settlement.view.doubleMapReward();
     assert.deepEqual(settlement.rewards, [{ id: 501, count: gold * 2 }, { id: 501, count: gold }]);
+    assert.equal(settlement.app.combatData.settledMapGoldReward, gold * 3);
 });
 
 test('未支持的关卡奖励类型仍明确报错', () => {

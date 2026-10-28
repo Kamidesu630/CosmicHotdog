@@ -1,9 +1,10 @@
-import { _decorator, Button, instantiate, isValid, Label, RichText, Sprite } from 'cc';
+﻿import { _decorator, Button, instantiate, Label, Layout, Node, RichText } from 'cc';
 import { BaseWindow } from '../../framework/base/baseWindow';
 import app from '../../app';
 import { AppEventType } from '../../appEventType';
 import { RewardedVideoAdPlacement } from '../../framework/manager/sdkMgr';
 import { BattleMode } from '../../model/combatData';
+import { ItemIcon, ItemIconData } from '../common/itemIcon';
 const { ccclass } = _decorator;
 
 /** 金币物品编号 */
@@ -12,22 +13,16 @@ const GOLD_ITEM_ID = 501;
 interface MapDataRow {
     /** 地图稳定键 */
     mapKey: string;
-    /** 通关额外奖励物品编号列表 */
-    reward?: number[];
-    /** 通关额外奖励物品数量列表 */
-    rewardNum?: number[];
 }
 
 @ccclass('victoryWindow')
 export class VictoryWindow extends BaseWindow {
     /**缓存金币文本组件*/
     private _goldText: Label = null;
-    /** 本局金币奖励数量文本组件 */
-    private _battleGoldRewardCountText: Label = null;
-    /** 关卡额外奖励数量文本列表 */
-    private _mapRewardCountTextList: Label[] = [];
-    /** 关卡额外奖励基础数量列表 */
-    private _mapRewardCountList: number[] = [];
+    /** 本局拾取金币图标，仅有拾取收益时创建 */
+    private _battleGoldRewardIcon: ItemIcon = null;
+    /** 通关金币图标，撤离及无尽结算不创建 */
+    private _mapGoldRewardIcon: ItemIcon = null;
     /** 是否正在处理结算按钮操作 */
     private _isActionProcessing: boolean = false;
     constructor() {
@@ -37,7 +32,7 @@ export class VictoryWindow extends BaseWindow {
         this.views['home'] = null;
         this.views['gold'] = null;
         this.views['timeText'] = null;
-        this.views['rewardList'] = null;
+        this.views['reward'] = null;
     }
 
     public initUI() {
@@ -48,11 +43,11 @@ export class VictoryWindow extends BaseWindow {
     private addListener() {
         this.bindClickEvent(this.views['btn_2'].getChildByName('btn'), this.doubleReward);
         this.bindClickEvent(this.views['btn_1'].getChildByName('btn'), this.onClickHome);
-        this.views['btn_2'].getChildByName('btn').getComponent(Button).interactable = false;
-        this.views['btn_2'].active = !app.directPlayMgr.isActive;
+        this.views['btn_2'].active = !app.directPlayMgr.isActive
+            && (app.combatData.settledMapGoldReward > 0 || app.combatData.settledBattleGoldReward > 0);
         this.updateTime(app.commonModel.battleElapsedSecond);
         this.refreshMapReward();
-        if (!app.directPlayMgr.isActive) {
+        if (this.views['btn_2'].active) {
             app.sdkMgr.trackRewardedVideoAdPlacementShow(RewardedVideoAdPlacement.GOLD);
         }
         // app.notification.on(AppEventType.GAME_UPDATE_GOLD, this.updateGold, this);
@@ -123,14 +118,18 @@ export class VictoryWindow extends BaseWindow {
             if (!isRewarded) {
                 return;
             }
-            /** 本局已结算的基础金币奖励 */
+            /** 本局已结算的拾取金币奖励 */
             const battleGoldReward = app.combatData.settledBattleGoldReward;
             /** 先关闭按钮，阻止连续点击重复发奖 */
             this.views['btn_2'].active = false;
-            app.userModel.addGold(battleGoldReward, '结算界面双倍奖励');
-            this._battleGoldRewardCountText.string = (battleGoldReward * 2).toString();
+            if (battleGoldReward > 0) {
+                app.userModel.addGold(battleGoldReward, '结算界面双倍奖励');
+                this._battleGoldRewardIcon.setData({ itemId: GOLD_ITEM_ID, count: battleGoldReward * 2 });
+            }
             app.notification.emit(AppEventType.GAME_DOUBLE_MAP_REWARD_EVENT);
-            this.refreshDoubleMapRewardCount();
+            if (app.combatData.settledMapGoldReward > 0) {
+                this._mapGoldRewardIcon.setData({ itemId: GOLD_ITEM_ID, count: app.combatData.settledMapGoldReward });
+            }
             hasCompletedDoubleReward = true;
         }
         finally {
@@ -179,77 +178,48 @@ export class VictoryWindow extends BaseWindow {
         this._goldText.string = app.userModel.gold.toString();
     }
 
-    /** 刷新当前关卡额外奖励展示 */
-    private async refreshMapReward() {
-        await app.itemRuntimeData.ensureInitialized();
-        if (!isValid(this.node, true)) {
-            return;
+    /** 分开展示通关金币与实际带出的局内物品，零拾取金币不创建图标 */
+    private refreshMapReward() {
+        /** 奖励横向滚动内容节点 */
+        const rewardList = this.views['reward'].getChildByName('list').getChildByName('view').getChildByName('rewardList');
+        /** 通用物品图标模板 */
+        const template = rewardList.getChildByName('item');
+        template.active = false;
+        if (app.combatData.settledMapGoldReward > 0) {
+            this._mapGoldRewardIcon = this.addRewardItem(rewardList, template, {
+                itemId: GOLD_ITEM_ID,
+                count: app.combatData.settledMapGoldReward,
+            });
         }
-        /** 奖励模板节点 */
-        const rewardItemNode = this.views['rewardList'].getChildByName('item');
-        rewardItemNode.active = false;
-        /** 金币物品运行时数据 */
-        const goldItemRuntime = app.itemRuntimeData.getItemRuntime(GOLD_ITEM_ID);
-        /** 本局金币奖励展示节点 */
-        const goldRewardItem = instantiate(rewardItemNode);
-        /** 本局金币奖励图标 */
-        const goldRewardIcon = goldRewardItem.getChildByName('icon').getComponent(Sprite);
-        this._battleGoldRewardCountText = goldRewardItem.getChildByName('count').getComponent(Label);
-        goldRewardItem.active = true;
-        this._battleGoldRewardCountText.string = app.combatData.settledBattleGoldReward.toString();
-        goldRewardIcon.spriteFrame = goldItemRuntime.spriteFrame;
-        this.views['rewardList'].addChild(goldRewardItem);
-        if (app.combatData.battleMode === BattleMode.ENDLESS) {
-            this.views['btn_2'].getChildByName('btn').getComponent(Button).interactable = true;
-            return;
-        }
-        /** 地图配置表 */
-        const mapDataTable = app.dataConfig.getTable<Record<string, MapDataRow>>('mapData');
-        /** 当前地图配置 */
-        const mapData = mapDataTable[String(app.combatData.mapId)];
-        /** 当前关卡额外奖励物品编号列表 */
-        const rewardItemIdList = mapData.reward;
-        /** 当前关卡额外奖励物品数量列表 */
-        const rewardCountList = mapData.rewardNum;
-        if (rewardItemIdList === undefined || rewardCountList === undefined) {
-            /** 无额外奖励时也需解除下一关按钮的加载锁定 */
-            this.views['btn_2'].getChildByName('btn').getComponent(Button).interactable = true;
-            return;
-        }
-        if (rewardItemIdList.length !== rewardCountList.length) {
-            throw new Error(`[VictoryWindow] 关卡奖励配置长度不一致: mapId=${app.combatData.mapId}, reward=${rewardItemIdList.length}, rewardNum=${rewardCountList.length}`);
-        }
-        this._mapRewardCountTextList.length = 0;
-        this._mapRewardCountList.length = 0;
-        for (let i = 0; i < rewardItemIdList.length; i++) {
-            /** 当前奖励物品运行时数据 */
-            const itemRuntime = app.itemRuntimeData.getItemRuntime(rewardItemIdList[i]);
-            /** 当前奖励物品数量 */
-            const rewardCount = rewardCountList[i];
-            if (!Number.isInteger(rewardCount) || rewardCount <= 0) {
-                throw new Error(`[VictoryWindow] 关卡奖励数量非法: mapId=${app.combatData.mapId}, itemId=${itemRuntime.itemId}, rewardNum=${rewardCount}`);
+        if (!app.directPlayMgr.isActive) {
+            /** 背包快照仅含本局拾取，金币使用实际结算数量 */
+            const items = app.combatData.getBattleBackpackItems();
+            for (const item of items) {
+                if (item.itemId === GOLD_ITEM_ID) {
+                    if (app.combatData.settledBattleGoldReward > 0) {
+                        this._battleGoldRewardIcon = this.addRewardItem(rewardList, template, {
+                            itemId: GOLD_ITEM_ID,
+                            count: app.combatData.settledBattleGoldReward,
+                        });
+                    }
+                } else {
+                    this.addRewardItem(rewardList, template, item);
+                }
             }
-            /** 当前奖励展示节点 */
-            const rewardItem = instantiate(rewardItemNode);
-            /** 当前奖励数量文本 */
-            const rewardCountText = rewardItem.getChildByName('count').getComponent(Label);
-            /** 当前奖励图标 */
-            const rewardIcon = rewardItem.getChildByName('icon').getComponent(Sprite);
-            rewardItem.active = true;
-            rewardCountText.string = rewardCount.toString();
-            rewardIcon.spriteFrame = itemRuntime.spriteFrame;
-            this._mapRewardCountTextList.push(rewardCountText);
-            this._mapRewardCountList.push(rewardCount);
-            this.views['rewardList'].addChild(rewardItem);
         }
-        this.views['btn_2'].getChildByName('btn').getComponent(Button).interactable = true;
+        rewardList.getComponent(Layout).updateLayout();
     }
 
-    /** 刷新关卡额外奖励的双倍数量展示 */
-    private refreshDoubleMapRewardCount() {
-        for (let i = 0; i < this._mapRewardCountTextList.length; i++) {
-            this._mapRewardCountTextList[i].string = (this._mapRewardCountList[i] * 2).toString();
-        }
+    /** 克隆现有通用图标，保留数量、品质与装备强化等级展示 */
+    private addRewardItem(rewardList: Node, template: Node, data: ItemIconData) {
+        /** 当前奖励节点 */
+        const item = instantiate(template);
+        rewardList.addChild(item);
+        item.active = true;
+        /** 当前奖励通用展示组件 */
+        const icon = item.getComponent(ItemIcon);
+        icon.initUI(data);
+        return icon;
     }
 
     /**更新通关时间*/
@@ -257,6 +227,6 @@ export class VictoryWindow extends BaseWindow {
         /** 通关耗时整秒数 */
         const clearSecond = Math.max(0, time | 0);
         const timeText = this.views['timeText'].getComponent(RichText);
-        timeText.string = `<b><color=#ffffff>通关时间：</color><color=#ff0000>${clearSecond}秒</color></b>`;
+        timeText.string = `<b><color=#ffffff>${app.combatData.isEvacuated ? '撤离时间' : '通关时间'}：</color><color=#ff0000>${clearSecond}秒</color></b>`;
     }
 }
