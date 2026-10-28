@@ -65,7 +65,7 @@ interface SkillTipsView {
     /** 技能说明节点 */
     tipsNode: Node;
     /** 技能说明文本 */
-    tipsLabel: Label;
+    tipsLabel: RichText;
     /** 技能说明动画组件 */
     tipsAnimation: Animation;
     /** 技能名称文本 */
@@ -460,8 +460,8 @@ export class HeroWindow extends BaseWindow {
         const passiveSkillData = this.getSkillData(passiveSkillId, skillLevels.get(passiveSkillId));
         this._passiveSkillNode.active = true;
         this._passiveSkillNode.getChildByName('txt').getComponent(Label).string = passiveSkillData.name;
-        this._skillTipsViewList[0].tipsLabel.string = app.skillRuntimeData.getSkillRuntimeConfig(passiveSkillId, skillLevels.get(passiveSkillId)).desc;
-        this._skillTipsViewList[0].titleLabel.string = passiveSkillData.name;
+        this._skillTipsViewList[0].tipsLabel.string = `<color=#1D0D27><b>${app.skillRuntimeData.getSkillRuntimeConfig(passiveSkillId, skillLevels.get(passiveSkillId)).desc.replace(/\d+(?:\.\d+)?%?/g, '<color=#CA5100>$&</color>')}</b></color>`;
+        this._skillTipsViewList[0].titleLabel.string = `${passiveSkillData.name}·Lv.${passiveSkillData.level}`;
         loadTaskList.push(this.loadSkillIcon(this._passiveSkillNode, passiveSkillData, refreshVersion));
 
         for (let i = 0; i < this._normalSkillNodeList.length; i++) {
@@ -477,8 +477,8 @@ export class HeroWindow extends BaseWindow {
             const skillData = this.getSkillData(skillId, skillLevels.get(skillId));
             skillNode.active = true;
             skillNode.getChildByName('txt').getComponent(Label).string = skillData.name;
-            this._skillTipsViewList[i + 1].tipsLabel.string = app.skillRuntimeData.getSkillRuntimeConfig(skillId, skillLevels.get(skillId)).desc;
-            this._skillTipsViewList[i + 1].titleLabel.string = skillData.name;
+            this._skillTipsViewList[i + 1].tipsLabel.string = `<color=#1D0D27><b>${app.skillRuntimeData.getSkillRuntimeConfig(skillId, skillLevels.get(skillId)).desc.replace(/\d+(?:\.\d+)?%?/g, '<color=#CA5100>$&</color>')}</b></color>`;
+            this._skillTipsViewList[i + 1].titleLabel.string = `${skillData.name}·Lv.${skillData.level}`;
             loadTaskList.push(this.loadSkillIcon(skillNode, skillData, refreshVersion));
         }
         await Promise.all(loadTaskList);
@@ -522,7 +522,7 @@ export class HeroWindow extends BaseWindow {
         /** 技能说明背景节点 */
         const tipsBackgroundNode = tipsNode.getChildByName('bg');
         /** 技能描述文本 */
-        const tipsLabel = tipsBackgroundNode.getChildByName('txt').getComponent(Label);
+        const tipsLabel = tipsBackgroundNode.getChildByName('txt').getComponent(RichText);
         /** 技能说明标题节点 */
         const titleNode = tipsBackgroundNode.getChildByName('title');
         /** 技能说明背景尺寸 */
@@ -569,7 +569,6 @@ export class HeroWindow extends BaseWindow {
         this.hideAllSkillTipsImmediately();
         if (wasOpened) return;
         skillTipsView.tipsNode.active = true;
-        skillTipsView.tipsLabel.updateRenderData(true);
         skillTipsView.background.height = skillTipsView.baseHeight + Math.max(0, skillTipsView.contentTransform.height - skillTipsView.baseContentHeight);
         skillTipsView.titleWidget.updateAlignment();
         skillTipsView.tipsAnimation.play(SKILL_TIPS_IN_ANIMATION_NAME);

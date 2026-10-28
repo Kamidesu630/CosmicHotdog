@@ -251,25 +251,32 @@ test('描述渲染器按实际换行增高，重复使用不累计高度', () =>
     const name = { string: '' };
     /** 本次描述实际渲染后的高度 */
     let contentHeight = 28.98;
-    /** 描述文本按本次实际换行高度更新尺寸 */
-    const content = { string: '', lineHeight: 23, updateRenderData() { contentSize.height = contentHeight; } };
+    /** 富文本由节点激活时的引擎生命周期同步排版 */
+    const content = { string: '', lineHeight: 23 };
     /** 通过组件类型区分内容文本和尺寸 */
     class Label {}
+    /** 富文本组件类型 */
+    class RichText {}
     class UITransform {}
     /** 正式描述初始化与显示方法 */
     const Tips = extractClass('assets/script/game/common/itemDesc.ts', ['addListener', 'show', 'hide'], {
-        Label, UITransform, Widget: class {}, Node: { EventType: { TOUCH_END: 'touch-end' } },
+        Label, RichText, UITransform, Widget: class {}, Node: { EventType: { TOUCH_END: 'touch-end' } },
     });
     /** 当前描述实例 */
     const tips = new Tips();
-    tips.node = { active: true, getComponent: () => background };
+    tips.node = {
+        /** 模拟节点激活时同步更新富文本尺寸 */
+        set active(value) { this._active = value; if (value) contentSize.height = contentHeight; },
+        get active() { return this._active; },
+        getComponent: () => background,
+    };
     tips.views = {
         itemDescName: { getComponent: type => type === Label ? name : { updateAlignment() {} } },
-        itemDescContent: { getComponent: type => type === Label ? content : contentSize },
+        itemDescContent: { getComponent: type => type === RichText ? content : contentSize },
     };
     tips.addListener({ name: '角色碎片', desc: '三行物品描述' });
     assert.equal(name.string, '角色碎片');
-    assert.equal(content.string, '三行物品描述');
+    assert.equal(content.string, '<color=#1D0D27><b>三行物品描述</b></color>');
     assert.equal(tips.node.active, false);
     tips.show();
     assert.equal(tips.node.active, true);
@@ -283,11 +290,14 @@ test('描述渲染器按实际换行增高，重复使用不累计高度', () =>
     tips.show();
     assert.equal(background.height, 167);
     tips.addListener({ name: '勾玉', desc: '单行描述' });
+    assert.equal(content.string, '<color=#1D0D27><b>单行描述</b></color>');
     contentHeight = 28.98;
     tips.show();
     assert.equal(background.height, 121);
     tips.hide();
     assert.equal(tips.node.active, false);
+    tips.addListener({ name: '增益药剂', desc: '攻击提升12.5%，持续30秒，可使用2次。' });
+    assert.equal(content.string, '<color=#1D0D27><b>攻击提升<color=#CA5100>12.5%</color>，持续<color=#CA5100>30</color>秒，可使用<color=#CA5100>2</color>次。</b></color>');
 });
 
 test('启动页签到红点随领取立即隐藏、次日恢复，七天领完隐藏且不干扰任务红点', () => {

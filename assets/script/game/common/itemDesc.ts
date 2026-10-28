@@ -1,4 +1,4 @@
-import { _decorator, Label, UITransform, Widget } from 'cc';
+import { _decorator, Label, RichText, UITransform, Widget } from 'cc';
 import { BaseWindow } from '../../framework/base/baseWindow';
 
 /** 组件注册装饰器 */
@@ -22,7 +22,7 @@ export class ItemDesc extends BaseWindow {
     /** 物品名称文本 */
     private _nameLabel: Label;
     /** 描述内容文本 */
-    private _content: Label;
+    private _content: RichText;
     /** 描述内容尺寸 */
     private _contentTransform: UITransform;
     /** 名称顶部对齐组件 */
@@ -48,7 +48,7 @@ export class ItemDesc extends BaseWindow {
         if (!this._initialized) {
             this._background = this.node.getComponent(UITransform);
             this._nameLabel = this.views['itemDescName'].getComponent(Label);
-            this._content = this.views['itemDescContent'].getComponent(Label);
+            this._content = this.views['itemDescContent'].getComponent(RichText);
             this._contentTransform = this.views['itemDescContent'].getComponent(UITransform);
             this._nameWidget = this.views['itemDescName'].getComponent(Widget);
             this._baseHeight = this._background.height;
@@ -56,14 +56,13 @@ export class ItemDesc extends BaseWindow {
             this._initialized = true;
         }
         this._nameLabel.string = data.name;
-        this._content.string = data.desc;
+        this._content.string = `<color=#1D0D27><b>${data.desc.replace(/\d+(?:\.\d+)?%?/g, '<color=#CA5100>$&</color>')}</b></color>`;
         this.hide();
     }
 
     /** 只负责文本布局及显示，位置和交互由 UI 管理器统一处理 */
     public show() {
         this.node.active = true;
-        this._content.updateRenderData(true);
         this._background.height = this._baseHeight + Math.max(0, this._contentTransform.height - this._baseContentHeight);
         this._nameWidget.updateAlignment();
     }

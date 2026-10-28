@@ -6459,10 +6459,10 @@
   },
   {
     "__type__": "cc.CompPrefabInfo",
-    "fileId": "52YPTLuWRPT7Jod4dFiGg9"
+    "fileId": "ffSxGzMytFrIiXz4e3grcq"
   },
   {
-    "__type__": "cc.Label",
+    "__type__": "cc.RichText",
     "_name": "",
     "_objFlags": 0,
     "__editorExtras__": {},
@@ -6473,61 +6473,31 @@
     "__prefab": {
       "__id__": 267
     },
-    "_customMaterial": null,
-    "_srcBlendFactor": 2,
-    "_dstBlendFactor": 4,
-    "_color": {
+    "_lineHeight": 23,
+    "_string": "<color=#1D0D27><b>技能描述</b></color>",
+    "_horizontalAlign": 0,
+    "_verticalAlign": 0,
+    "_fontSize": 20,
+    "_fontColor": {
       "__type__": "cc.Color",
       "r": 29,
       "g": 13,
       "b": 39,
       "a": 255
     },
-    "_string": "技能描述",
-    "_horizontalAlign": 0,
-    "_verticalAlign": 0,
-    "_actualFontSize": 20,
-    "_fontSize": 20,
+    "_maxWidth": 266,
     "_fontFamily": "Arial",
-    "_lineHeight": 23,
-    "_overflow": 3,
-    "_enableWrapText": true,
     "_font": null,
     "_isSystemFontUsed": true,
-    "_spacingX": 0,
-    "_isItalic": false,
-    "_isBold": true,
-    "_isUnderline": false,
-    "_underlineHeight": 2,
+    "_userDefinedFont": null,
     "_cacheMode": 0,
-    "_enableOutline": false,
-    "_outlineColor": {
-      "__type__": "cc.Color",
-      "r": 0,
-      "g": 0,
-      "b": 0,
-      "a": 255
-    },
-    "_outlineWidth": 2,
-    "_enableShadow": false,
-    "_shadowColor": {
-      "__type__": "cc.Color",
-      "r": 0,
-      "g": 0,
-      "b": 0,
-      "a": 255
-    },
-    "_shadowOffset": {
-      "__type__": "cc.Vec2",
-      "x": 2,
-      "y": 2
-    },
-    "_shadowBlur": 2,
+    "_imageAtlas": null,
+    "_handleTouchEvent": false,
     "_id": ""
   },
   {
     "__type__": "cc.CompPrefabInfo",
-    "fileId": "28gqT+WcVHhYzncukO+PRn"
+    "fileId": "1b8Zc9TcBGxo4ySKHhAFmx"
   },
   {
     "__type__": "cc.PrefabInfo",
@@ -6537,7 +6507,7 @@
     "asset": {
       "__id__": 0
     },
-    "fileId": "b8ZWy+EOtBnKdKVFR/mdSY",
+    "fileId": "4fk3qA3J9KmJfecB8cYOS0",
     "instance": null,
     "targetOverrides": null,
     "nestedPrefabInstanceRoots": null
@@ -7675,10 +7645,10 @@
   },
   {
     "__type__": "cc.CompPrefabInfo",
-    "fileId": "78NuiIsCBLlaPjH74px+cx"
+    "fileId": "0cR/lWXuNH3rULtRw7jmSG"
   },
   {
-    "__type__": "cc.Label",
+    "__type__": "cc.RichText",
     "_name": "",
     "_objFlags": 0,
     "__editorExtras__": {},
@@ -7689,61 +7659,31 @@
     "__prefab": {
       "__id__": 317
     },
-    "_customMaterial": null,
-    "_srcBlendFactor": 2,
-    "_dstBlendFactor": 4,
-    "_color": {
+    "_lineHeight": 23,
+    "_string": "<color=#1D0D27><b>技能描述</b></color>",
+    "_horizontalAlign": 0,
+    "_verticalAlign": 0,
+    "_fontSize": 20,
+    "_fontColor": {
       "__type__": "cc.Color",
       "r": 29,
       "g": 13,
       "b": 39,
       "a": 255
     },
-    "_string": "技能描述",
-    "_horizontalAlign": 0,
-    "_verticalAlign": 0,
-    "_actualFontSize": 20,
-    "_fontSize": 20,
+    "_maxWidth": 266,
     "_fontFamily": "Arial",
-    "_lineHeight": 23,
-    "_overflow": 3,
-    "_enableWrapText": true,
     "_font": null,
     "_isSystemFontUsed": true,
-    "_spacingX": 0,
-    "_isItalic": false,
-    "_isBold": true,
-    "_isUnderline": false,
-    "_underlineHeight": 2,
+    "_userDefinedFont": null,
     "_cacheMode": 0,
-    "_enableOutline": false,
-    "_outlineColor": {
-      "__type__": "cc.Color",
-      "r": 0,
-      "g": 0,
-      "b": 0,
-      "a": 255
-    },
-    "_outlineWidth": 2,
-    "_enableShadow": false,
-    "_shadowColor": {
-      "__type__": "cc.Color",
-      "r": 0,
-      "g": 0,
-      "b": 0,
-      "a": 255
-    },
-    "_shadowOffset": {
-      "__type__": "cc.Vec2",
-      "x": 2,
-      "y": 2
-    },
-    "_shadowBlur": 2,
+    "_imageAtlas": null,
+    "_handleTouchEvent": false,
     "_id": ""
   },
   {
     "__type__": "cc.CompPrefabInfo",
-    "fileId": "eaUV6WMbBLT6qAW1BmN7kA"
+    "fileId": "c56iOyje9P1oNIdgH7D4gO"
   },
   {
     "__type__": "cc.PrefabInfo",
@@ -7753,7 +7693,7 @@
     "asset": {
       "__id__": 0
     },
-    "fileId": "a29R3+QgBGo4hIi+V9Oyai",
+    "fileId": "c2uxpqVqREwKmSUk3ZEFEH",
     "instance": null,
     "targetOverrides": null,
     "nestedPrefabInstanceRoots": null
@@ -8891,10 +8831,10 @@
   },
   {
     "__type__": "cc.CompPrefabInfo",
-    "fileId": "fbSpjMpi1BRq+CnU4F0VUF"
+    "fileId": "d6i1LBBVBLMItynOFw3asK"
   },
   {
-    "__type__": "cc.Label",
+    "__type__": "cc.RichText",
     "_name": "",
     "_objFlags": 0,
     "__editorExtras__": {},
@@ -8905,61 +8845,31 @@
     "__prefab": {
       "__id__": 367
     },
-    "_customMaterial": null,
-    "_srcBlendFactor": 2,
-    "_dstBlendFactor": 4,
-    "_color": {
+    "_lineHeight": 23,
+    "_string": "<color=#1D0D27><b>技能描述</b></color>",
+    "_horizontalAlign": 0,
+    "_verticalAlign": 0,
+    "_fontSize": 20,
+    "_fontColor": {
       "__type__": "cc.Color",
       "r": 29,
       "g": 13,
       "b": 39,
       "a": 255
     },
-    "_string": "技能描述",
-    "_horizontalAlign": 0,
-    "_verticalAlign": 0,
-    "_actualFontSize": 20,
-    "_fontSize": 20,
+    "_maxWidth": 266,
     "_fontFamily": "Arial",
-    "_lineHeight": 23,
-    "_overflow": 3,
-    "_enableWrapText": true,
     "_font": null,
     "_isSystemFontUsed": true,
-    "_spacingX": 0,
-    "_isItalic": false,
-    "_isBold": true,
-    "_isUnderline": false,
-    "_underlineHeight": 2,
+    "_userDefinedFont": null,
     "_cacheMode": 0,
-    "_enableOutline": false,
-    "_outlineColor": {
-      "__type__": "cc.Color",
-      "r": 0,
-      "g": 0,
-      "b": 0,
-      "a": 255
-    },
-    "_outlineWidth": 2,
-    "_enableShadow": false,
-    "_shadowColor": {
-      "__type__": "cc.Color",
-      "r": 0,
-      "g": 0,
-      "b": 0,
-      "a": 255
-    },
-    "_shadowOffset": {
-      "__type__": "cc.Vec2",
-      "x": 2,
-      "y": 2
-    },
-    "_shadowBlur": 2,
+    "_imageAtlas": null,
+    "_handleTouchEvent": false,
     "_id": ""
   },
   {
     "__type__": "cc.CompPrefabInfo",
-    "fileId": "90GJHUWeBJrYTapxkSKHMr"
+    "fileId": "bbX88oaGZEKYMSUYXloBgV"
   },
   {
     "__type__": "cc.PrefabInfo",
@@ -8969,7 +8879,7 @@
     "asset": {
       "__id__": 0
     },
-    "fileId": "abdfteJoRI36YOhUzX6i2S",
+    "fileId": "07RJTrO9FKN49Jjlq2fzAQ",
     "instance": null,
     "targetOverrides": null,
     "nestedPrefabInstanceRoots": null

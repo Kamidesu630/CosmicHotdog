@@ -144,11 +144,14 @@ test('角色窗口使用当前等级的动态描述，忽略拆分表中的过�
     const hero = Object.assign(new Hero(), { _passiveSkillNode: makeNode(), _normalSkillNodeList: [makeNode(), makeNode()],
         _skillTipsViewList: Array.from({ length: 3 }, () => ({ tipsLabel: { string: '' }, titleLabel: { string: '' } })),
         hideAllSkillTipsImmediately() {}, isHeroPassiveSkill: id => id === 103,
-        getSkillData: id => ({ name: String(id), desc: '过时静态说明' }), loadSkillIcon: async () => {} });
+        getSkillData: (id, level) => ({ name: String(id), level, desc: '过时静态说明' }), loadSkillIcon: async () => {} });
     await hero.refreshSkillList({ heroId: 1, useSkillList: [104, 103, 102] }, 1);
-    assert.equal(hero._skillTipsViewList[1].tipsLabel.string, runtime.getSkillRuntimeConfig(104, 2).desc);
-    assert.equal(hero._skillTipsViewList[2].tipsLabel.string, runtime.getSkillRuntimeConfig(102, 2).desc);
-    assert.ok(hero._skillTipsViewList[1].tipsLabel.string.includes('97.75%'));
+    assert.equal(hero._skillTipsViewList[1].tipsLabel.string.replace(/<[^>]+>/g, ''), runtime.getSkillRuntimeConfig(104, 2).desc);
+    assert.equal(hero._skillTipsViewList[2].tipsLabel.string.replace(/<[^>]+>/g, ''), runtime.getSkillRuntimeConfig(102, 2).desc);
+    assert.deepEqual(hero._skillTipsViewList.map(view => view.titleLabel.string), ['103·Lv.1', '104·Lv.2', '102·Lv.2']);
+    assert.ok(hero._skillTipsViewList[1].tipsLabel.string.includes('<color=#CA5100>97.75%</color>'));
+    assert.ok(hero._skillTipsViewList[1].tipsLabel.string.startsWith('<color=#1D0D27><b>冷却'));
+    assert.match(hero._skillTipsViewList[1].tipsLabel.string, /<color=#CA5100>\d+<\/color>秒/);
 });
 
 test('六个技能完整六级，每级只提升一个方面且相邻等级不重复，描述与源配置一致', async () => {
