@@ -14,6 +14,8 @@ const ts = require('typescript');
 const { readConfig, load, extractClass, root } = require('./phase0TestHelpers.cjs');
 /** 实际任务配置整理器 */
 const { TaskRuntimeData } = load('assets/script/cfg/taskRuntimeData.ts');
+/** 正式进化功能开关 */
+const weaponEntryRuntime = load('assets/script/cfg/weaponEntryRuntimeData.ts');
 
 /** 转译实际模块，仅替换应用及引擎表现依赖 */
 function sourceModule(file, dependencies) {
@@ -101,6 +103,7 @@ async function taskWorld(context, time = '2026-10-19T23:59:59') {
     /** 实际任务系统类 */
     const { TaskSystem } = sourceModule('assets/script/game/globalSystem/taskSystem.ts', {
         '../../app': { default: app }, '../../appEventType': { AppEventType: { UPDATE_TASK_PROGRESS_EVENT: 'task' } },
+        '../../cfg/weaponEntryRuntimeData': weaponEntryRuntime,
     });
     /** 当前任务系统 */
     const system = new TaskSystem(runtime, user);
@@ -162,7 +165,7 @@ test('新版配置按三类分组，修正重复任务、英雄名称和 Boss �
     assert.equal(world.system.getTaskDisplayDataList('weekly').length, 8);
     assert.ok(Object.values(readConfig('taskData')).every(row => !['unlockWeaponEntry', 'addWeaponSlot', 'addAttributeSlot'].includes(row.rewardKey)));
     /** 当前配置中按显示顺序排列的成就任务 */
-    const achievements = Object.values(readConfig('taskData')).filter(row => row.taskType === 'achievement').sort((left, right) => left.sortOrder - right.sortOrder);
+    const achievements = Object.values(readConfig('taskData')).filter(row => row.taskType === 'achievement' && row.eventKey !== 'weaponAdvance').sort((left, right) => left.sortOrder - right.sortOrder);
     assert.deepEqual(world.system.getTaskDisplayDataList('achievement').map(row => row.taskId), achievements.map(row => row.taskId));
     assert.equal(world.runtime.getTaskLineRuntime(readConfig('taskData')[6].taskId).stageList[0].target, 'hero_1');
     assert.equal(world.runtime.getTaskLineRuntime(readConfig('taskData')[11].taskId).stageList[0].target, 'hero_2');
@@ -350,8 +353,8 @@ test('统一调度器在本地零点清空未领任务、活跃值及领取记�
     world.system.claimTaskActivityReward('daily', 1);
     world.system.recordTaskProgressByAdd('equipEnhance', 'all', 1);
     world.system.recordKillEnemy('enemy_boss', 3);
-    world.system.recordTaskProgressByMax('weaponAdvance', 'all', 1);
-    world.system.claimTaskReward(2);
+    world.system.recordTaskProgressByMax('surviveTime', 'all', 240);
+    world.system.claimTaskReward(4);
     /** 跨周期前已实际发放的奖励 */
     const rewardCount = world.grants.length;
     world.setTime('2026-10-20T00:00:00');
@@ -363,10 +366,52 @@ test('统一调度器在本地零点清空未领任务、活跃值及领取记�
     assert.deepEqual(world.user.taskProgressMap[101].claimedStageIdList, []);
     assert.equal(world.user.taskProgressMap[101].isClaimable, true);
     assert.equal(world.user.taskProgressMap[203].progressValue, 3);
-    assert.equal(world.user.taskProgressMap[2].isFinished, true);
+    assert.equal(world.user.taskProgressMap[4].isFinished, true);
     assert.equal(world.grants.length, rewardCount);
     assert.equal(world.user.slots, 0);
-    assert.deepEqual(world.user.unlockedEntries, [109]);
+    assert.deepEqual(world.user.unlockedEntries, [113]);
+});
+
+test('进化暂停期间隐藏相关成就，已有达标进度也不能领取废弃词条', async context => {
+    /** 保留任务配置与进度的实际环境 */
+    const world = await taskWorld(context);
+    world.system.recordTaskProgressByMax('weaponAdvance', 'all', 1);
+    /** 领取前的奖励数量 */
+    const rewardCount = world.grants.length;
+    world.system.claimTaskReward(2);
+    assert.equal(world.system.getTaskDisplayDataList('achievement').some(row => row.taskId === 2), false);
+    assert.equal(world.user.taskProgressMap[2].isFinished, false);
+    assert.equal(world.grants.length, rewardCount);
+    assert.deepEqual(world.user.unlockedEntries, []);
+});
+
+test('旧存档已领取进化成就时清除109授权，保留有效奖励和领取记录且重登不补发', async context => {
+    /** 同时包含历史进化成就与当前有效成就的账号 */
+    const world = await taskWorld(context);
+    world.system.recordTaskProgressByMax('surviveTime', 'all', 240);
+    world.system.claimTaskReward(4);
+    Object.assign(world.user.taskProgressMap[2], {
+        progressValue: 1, isClaimable: false, isFinished: true, claimedStageIdList: [1],
+    });
+    world.user.unlockedEntries = [109, 113];
+    /** 旧账号的成就领取快照与已发放奖励数量 */
+    const claimedProgress = structuredClone(world.user.taskProgressMap[2]);
+    const rewardCount = world.grants.length;
+    /** 按正式账号接口覆盖永久授权，验证清除已落入存档的废弃编号 */
+    context.mock.method(world.user, 'syncClaimedTaskRewardAuthorization', (slots, weaponSlots, entryIds) => {
+        world.user.slots = slots;
+        world.user.unlockedEntries = entryIds.slice();
+    });
+    world.system.refreshAfterCloudSaveLoaded();
+    assert.deepEqual(world.user.unlockedEntries, [113]);
+    assert.deepEqual(world.user.taskProgressMap[2], claimedProgress);
+    assert.equal(world.grants.length, rewardCount);
+    /** 重登初始化沿用同一授权迁移，重复执行不会补发历史奖励 */
+    world.system._isReady = false;
+    await world.system.ensureInitialized();
+    assert.deepEqual(world.user.unlockedEntries, [113]);
+    assert.deepEqual(world.user.taskProgressMap[2], claimedProgress);
+    assert.equal(world.grants.length, rewardCount);
 });
 
 test('本地周一零点同时重置，领取前检查周期，周活跃值允许累积到一百二十', async context => {
@@ -722,7 +767,7 @@ test('真实窗口初始化三页互斥，五档图标按条目复用，溢出�
     window.views.btnLayout.getChildByName('achievement').getChildByName('btn').click();
     assert.deepEqual(window._tabs.map(tab => tab.pressed.active), [false, false, true]);
     assert.ok(window.views.btnLayout.children.every(tab => tab.getChildByName('btn').active));
-    assert.equal(window._achievementVirtualList.data.length, Object.values(readConfig('taskData')).filter(row => row.taskType === 'achievement').length);
+    assert.equal(window._achievementVirtualList.data.length, Object.values(readConfig('taskData')).filter(row => row.taskType === 'achievement' && row.eventKey !== 'weaponAdvance').length);
     assert.equal(window.views.dailyAndWeekly.active, false);
     assert.equal(window._achievementPanel.active, true);
 });

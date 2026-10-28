@@ -108,7 +108,7 @@ export class EntrySelectCard extends BaseWindow {
                 SpriteFrame,
                 entryLevelRuntime.bundle,
             ),
-            this.loadEntryLight(statsEntryCandidate.nextLevel),
+            this.loadEntryLight(),
         ]);
         if (displayVersion !== this._displayVersion) {
             return;
@@ -160,7 +160,7 @@ export class EntrySelectCard extends BaseWindow {
             ),
             weaponEntryRuntime.isAdvance
                 ? Promise.resolve(null)
-                : this.loadEntryLight(weaponEntryCandidate.nextLevel),
+                : this.loadEntryLight(),
         ]);
         if (displayVersion !== this._displayVersion) {
             return;
@@ -265,14 +265,10 @@ export class EntrySelectCard extends BaseWindow {
         }
     }
 
-    /** 加载词条等级光效 */
-    private loadEntryLight(level: number) {
-        /** 六级属性词条使用彩色光效 */
-        const lightName = level === 6
-            ? 'img_battleCommon_weapon_light'
-            : 'img_battleCommon_stats_light';
+    /** 各等级词条统一使用现有光效 */
+    private loadEntryLight() {
         return app.loadResMgr.loadAsset<SpriteFrame>(
-            `img/${lightName}/spriteFrame`,
+            'img/img_battleCommon_stats_light/spriteFrame',
             SpriteFrame,
             'battleCommon',
         );

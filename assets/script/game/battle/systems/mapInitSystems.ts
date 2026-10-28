@@ -248,6 +248,9 @@ export class MapInitSystems extends BaseWindow {
         registerTaskList.push(app.objectPoolManager.registerConfigByPath('overDead','prefab/effect/overDead',1,100,'battleCommon','EffectPlayAnim'));
         // 预加载 Boss 掉落金色光柱特效
         registerTaskList.push(app.objectPoolManager.registerConfigByPath('bossDropGoldLine','prefab/effect/goldLine',10,100,'battleCommon'));
+        // 传送所需特效在入场时完成注册，使用时直接从对象池取出。
+        registerTaskList.push(app.objectPoolManager.registerConfigByPath('transmitting','prefab/effect/transmitting',1,1,'battleCommon'));
+        registerTaskList.push(app.objectPoolManager.registerConfigByPath('levelUpgrade','prefab/effect/levelUpgrade',1,100,'battleCommon','EffectPlayAnim'));
         //预加载单位死亡灰烬特效
         registerTaskList.push(app.objectPoolManager.registerConfigByPath('ashes','common/prefab/ashes',15,100,'enemy','EffectPlayAnim'));
         // 自爆死亡特效在入场时注册，播放时本体已回收，特效独立完成动画后回池。

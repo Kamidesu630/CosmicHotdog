@@ -1,4 +1,4 @@
-import { _decorator, instantiate, Prefab, SpriteFrame, Widget } from 'cc';
+import { _decorator, instantiate, Node, ParticleSystem2D, Prefab, SpriteFrame, Widget } from 'cc';
 import app from '../app';
 import { AppEventType } from '../appEventType';
 import { BaseView } from '../framework/base/baseView';
@@ -8,6 +8,7 @@ import { HomeWindowWarmupSystem } from './globalSystem/homeWindowWarmupSystem';
 import { BattleWindowWarmupSystem } from './globalSystem/battleWindowWarmupSystem';
 import { BattleMode, GameOverReason } from '../model/combatData';
 import { SettingWindow } from './window/settingWindow';
+import { EffectPlayAnim } from './common/effectPlayAnim';
 const { ccclass } = _decorator;
 
 interface MapDataRow {
@@ -25,6 +26,14 @@ interface MapDataRow {
 export class GameView extends BaseView {
     /** 蓄力期间复用组件定时器，不新增逐帧组件。 */
     private _evacuationCheck: (() => void) | null = null;
+    /** 传送符箓蓄力秒数，提示与蓄力特效共用此时长 */
+    private readonly _evacuationChargeSeconds = 3;
+    /** 本次传送流程编号，阻止取消后的旧动画回调打开结算 */
+    private _evacuationVersion = 0;
+    /** 跟随玩家脚底的蓄力粒子节点 */
+    private _evacuationEffect: Node = null;
+    /** 独立于英雄显示的传送离场动画节点 */
+    private _evacuationFinishEffect: Node = null;
 
     /** 传送按战斗时钟计时，暂停不推进，死亡取消。 */
     private startEvacuation() {
@@ -33,14 +42,18 @@ export class GameView extends BaseView {
         /** 本次对局与结束时刻，跨局后不能继续结算。 */
         const clock = app.combatData.battleTimeSystem;
         /** 暂停不推进的传送完成时刻。 */
-        const readyAt = clock.elapsedSeconds + 3;
-        app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW, '正在蓄力传送，3秒后撤离');
+        const readyAt = clock.elapsedSeconds + this._evacuationChargeSeconds;
+        this._evacuationEffect = app.objectPoolManager.spawnImmediately('transmitting', app.combatData.heroData.bodyBack);
+        this._evacuationEffect.setPosition(0, 0, 0);
+        this._evacuationEffect.active = true;
+        this._evacuationEffect.getChildByName('particle').getComponent(ParticleSystem2D).resetSystem();
+        app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW, `正在蓄力传送，${this._evacuationChargeSeconds}秒后撤离`);
         this._evacuationCheck = () => {
             if (clock !== app.combatData.battleTimeSystem || this.isBattleSettlementStarting()) {
                 this.cancelEvacuation();
                 return;
             }
-            if (clock.elapsedSeconds < readyAt) return;
+            if (!app.commonModel.gameStatus || clock.elapsedSeconds < readyAt) return;
             this.cancelEvacuation();
             /** 撤离只带已记账战利品，不调用通关奖励和关卡解锁。 */
             const gold = app.combatData.settleBattleGoldGain(1);
@@ -56,17 +69,51 @@ export class GameView extends BaseView {
             app.battleSaveSystem.clearSave();
             app.sdkMgr.trackLevelExit(app.combatData.mapId, clock.elapsedSeconds);
             this.reportCloudSaveAfterSettlement('撤离');
-            app.uiMgr.showUniqueWindow(AppEventType.GAME_VICTORY_TRANSITION_WINDOW);
+            this.playEvacuationFinishEffect();
         };
         this.schedule(this._evacuationCheck, .1);
     }
 
     /** 已完成、死亡或切换对局时取消蓄力回调。 */
     private cancelEvacuation() {
+        this._evacuationVersion++;
         if (this._evacuationCheck !== null) {
             this.unschedule(this._evacuationCheck);
             this._evacuationCheck = null;
         }
+        if (this._evacuationEffect !== null) {
+            this._evacuationEffect.getChildByName('particle').getComponent(ParticleSystem2D).stopSystem();
+            app.objectPoolManager.recycle('transmitting', this._evacuationEffect);
+            this._evacuationEffect = null;
+        }
+        if (this._evacuationFinishEffect !== null) {
+            app.objectPoolManager.getCachedScript<EffectPlayAnim>(this._evacuationFinishEffect).recycleSelf();
+            this._evacuationFinishEffect = null;
+        }
+    }
+
+    /** 蓄力完成后隐藏英雄，离场动画实际结束后再展示结算 */
+    private playEvacuationFinishEffect() {
+        /** 本次离场动画所属流程 */
+        const version = this._evacuationVersion;
+        /** 在隐藏英雄前记录脚底世界坐标 */
+        const position = app.combatData.heroData.bodyBack.worldPosition.clone();
+        /** 离场动画独立挂在战斗实体层，结算暂停期间继续播放 */
+        const effect = app.objectPoolManager.spawnImmediately('levelUpgrade', app.combatData.worldRoot.entityRoot, {
+            poolKey: 'levelUpgrade',
+            autoRecycleOnFinished: true,
+            ignoreGamePause: true,
+            onFinishedCallback: () => {
+                if (version !== this._evacuationVersion) return;
+                this._evacuationFinishEffect = null;
+                app.uiMgr.showUniqueWindow(AppEventType.GAME_VICTORY_WINDOW);
+            },
+        });
+        this._evacuationFinishEffect = effect;
+        effect.setWorldPosition(position);
+        effect.active = true;
+        app.combatData.heroData.node.active = false;
+        app.objectPoolManager.getCachedScript<EffectPlayAnim>(effect).playAnimation();
     }
     /** 战斗切换流程锁 */
     private _isBattleTransitionRunning: boolean = false;
@@ -135,7 +182,6 @@ export class GameView extends BaseView {
         const battlePauseSystem = app.combatData.battlePauseSystem;
         /** 当前战斗公共界面 */
         const battleCommon = app.combatData.commonBattleHUD;
-        battleCommon.openAdvanceWeaponThreeWindow('直玩进化武器奖励', true);
         for (let i = 0; i < 1; i++) {
             battleCommon.openWeaponThreeWindow(true);
         }
@@ -525,6 +571,7 @@ export class GameView extends BaseView {
 
     /** 统一处理失败结算界面 */
     private onGameOver() {
+        this.cancelEvacuation();
         app.audioMgr.stopBgAudio();
         app.audioMgr.stopLowHealthClip();
         app.audioMgr.playDefeatClip();
@@ -585,6 +632,7 @@ export class GameView extends BaseView {
         if (!app.commonModel.gameStatus) {
             return;
         }
+        this.cancelEvacuation();
         if (app.combatData.battleMode === BattleMode.ENDLESS) {
             this.settleEndlessVictory();
             return;

@@ -1,6 +1,6 @@
 import app from '../../../../app';
 import { ColorAffixRuntime } from '../../../../cfg/colorAffixRuntimeData';
-import { WeaponEntryRuntime } from '../../../../cfg/weaponEntryRuntimeData';
+import { WeaponEntryRuntime, WEAPON_ADVANCE_ENABLED } from '../../../../cfg/weaponEntryRuntimeData';
 import { HeroStats } from '../../../entity/hero/heroStats';
 import {
     entryWindowModel,
@@ -208,6 +208,9 @@ export class EntrySelectCandidateService {
         for (let i = 0; i < candidateWeaponEntryIdList.length; i++) {
             /** 当前武器词条运行时数据 */
             const weaponEntryRuntime = app.weaponEntryRuntimeData.getWeaponEntryRuntime(candidateWeaponEntryIdList[i]);
+            if (!WEAPON_ADVANCE_ENABLED && weaponEntryRuntime.isAdvance) {
+                continue;
+            }
             if (this.shouldBlockBaseWeaponCandidate(heroStats, weaponEntryRuntime)) {
                 continue;
             }
@@ -228,6 +231,9 @@ export class EntrySelectCandidateService {
 
     /** 判断当前是否存在未拥有的进化武器 */
     private static hasAnyUnconditionalAdvanceWeaponCandidate(heroStats: HeroStats) {
+        if (!WEAPON_ADVANCE_ENABLED) {
+            return false;
+        }
         /** 全量武器词条配置 */
         const weaponEntryRuntimeList = app.weaponEntryRuntimeData.weaponEntryRuntimeList;
         for (let i = 0; i < weaponEntryRuntimeList.length; i++) {
@@ -325,6 +331,9 @@ export class EntrySelectCandidateService {
         for (let i = 0; i < candidateWeaponEntryIdList.length; i++) {
             /** 当前武器词条运行时数据 */
             const weaponEntryRuntime = app.weaponEntryRuntimeData.getWeaponEntryRuntime(candidateWeaponEntryIdList[i]);
+            if (!WEAPON_ADVANCE_ENABLED && weaponEntryRuntime.isAdvance) {
+                continue;
+            }
             if (this.shouldBlockBaseWeaponCandidate(heroStats, weaponEntryRuntime)) {
                 continue;
             }
@@ -362,6 +371,9 @@ export class EntrySelectCandidateService {
     private static buildUnconditionalAdvanceWeaponRemainCandidateList(heroStats: HeroStats) {
         /** 待抽取候选池 */
         const remainCandidateList: WeaponEntryCandidate[] = [];
+        if (!WEAPON_ADVANCE_ENABLED) {
+            return remainCandidateList;
+        }
         /** 全量武器词条配置 */
         const weaponEntryRuntimeList = app.weaponEntryRuntimeData.weaponEntryRuntimeList;
         for (let i = 0; i < weaponEntryRuntimeList.length; i++) {
@@ -584,6 +596,9 @@ export class EntrySelectCandidateService {
 
     /** 判断进化武器词条是否满足出现条件 */
     private static canAdvanceWeaponEntryAppear(heroStats: HeroStats, weaponEntryRuntime: WeaponEntryRuntime) {
+        if (!WEAPON_ADVANCE_ENABLED) {
+            return false;
+        }
         if (!weaponEntryRuntime.isAdvance) {
             return false;
         }

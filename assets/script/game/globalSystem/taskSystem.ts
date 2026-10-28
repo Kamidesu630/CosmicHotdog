@@ -2,6 +2,7 @@ import app from '../../app';
 import { AppEventType } from '../../appEventType';
 import { TaskCycleType, TaskLineRuntime, TaskRuntimeData, TaskType } from '../../cfg/taskRuntimeData';
 import { PlayerTaskProgressData, UserModel } from '../../model/userModel';
+import { WEAPON_ADVANCE_ENABLED } from '../../cfg/weaponEntryRuntimeData';
 
 interface MapRow {
     /**地图稳定键*/
@@ -489,6 +490,9 @@ export class TaskSystem {
 
     /** 进阶任务继承周期累计进度，仅显示和领取受前置奖励状态限制 */
     private isTaskUnlocked(line: TaskLineRuntime) {
+        if (!WEAPON_ADVANCE_ENABLED && line.stageList[0].eventKey === 'weaponAdvance') {
+            return false;
+        }
         return line.preTaskId === 0 || this.getTaskProgressData(line.preTaskId).isFinished;
     }
 
@@ -766,7 +770,10 @@ export class TaskSystem {
                         unlockedWeaponSlotCount += claimedStageRuntime.rewardValue;
                         break;
                     case 'unlockEntry':
-                        unlockedEntryIdSet.add(claimedStageRuntime.rewardValue);
+                        /** 迁移旧存档中的废弃词条109，仅清除授权，保留任务领取记录 */
+                        if (claimedStageRuntime.rewardValue !== 109) {
+                            unlockedEntryIdSet.add(claimedStageRuntime.rewardValue);
+                        }
                         break;
                     case 'unlockWeaponEntry':
                         unlockedWeaponEntryIdSet.add(claimedStageRuntime.rewardValue);

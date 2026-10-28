@@ -1,5 +1,8 @@
 import { DataConfig } from './dataConfig';
 
+/** 暂停开放进化词条，保留配置与旧存档兼容能力 */
+export const WEAPON_ADVANCE_ENABLED: boolean = false;
+
 /** 武器词条原始配置 */
 interface WeaponOptionRow {
     /** 武器词条编号 */

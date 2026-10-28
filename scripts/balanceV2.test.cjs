@@ -330,29 +330,32 @@ test('v2满池强制结束拾取后，旧动画完成回调不会重发或影响
     assert.equal(granted, 2); assert.equal(completed, 2);
 });
 
-test('v2传送按局内时钟蓄力3秒，带出战利品并展示胜利结算，不发通关奖励', () => {
+test('v2传送按局内时钟蓄力3秒，带出战利品并播放离场特效，不发通关奖励', () => {
     /** 记录撤离结算及调度，未提供通关发奖和解锁接口。 */
     const calls = [];
     const clock = { elapsedSeconds: 10 };
-    const app = { combatData: { battleMode: 'normal', mapId: 5, battleTimeSystem: clock,
+    const app = { commonModel: { gameStatus: true }, combatData: { battleMode: 'normal', mapId: 5, battleTimeSystem: clock, heroData: { bodyBack: {} },
         consumeBattleTeleport: () => true, settleBattleGoldGain: multiple => { assert.equal(multiple, 1); return 123; },
         settleBattleBackpack: () => calls.push('backpack'), battlePauseSystem: { pause: () => calls.push('pause') } },
         userModel: { addGold: amount => calls.push(amount) },
         uiMgr: { showTopWindow() {}, showUniqueWindow: () => calls.push('settlement') },
         audioMgr: { stopBgAudio() {}, stopLowHealthClip() {}, playVictoryClip() {} },
         battleSaveSystem: { clearSave: () => calls.push('clear') },
-        sdkMgr: { trackLevelExit: () => calls.push('exit') }, notification: { emit: () => calls.push('home') } };
+        sdkMgr: { trackLevelExit: () => calls.push('exit') }, notification: { emit: () => calls.push('home') },
+        objectPoolManager: { spawnImmediately: () => ({ active: false, setPosition() {},
+            getChildByName: () => ({ getComponent: () => ({ resetSystem() {}, stopSystem() {} }) }) }), recycle() {} } };
     const View = extractClass('assets/script/game/gameView.ts', ['startEvacuation', 'cancelEvacuation'], {
-        app, AppEventType: {}, BattleMode: { NORMAL: 'normal' }, BattlePauseReason: { VICTORY: 'victory' },
+        app, AppEventType: {}, BattleMode: { NORMAL: 'normal' }, BattlePauseReason: { VICTORY: 'victory' }, ParticleSystem2D: class {},
     });
-    const view = Object.assign(new View(), { _evacuationCheck: null, isBattleSettlementStarting: () => false,
+    const view = Object.assign(new View(), { _evacuationCheck: null, _evacuationChargeSeconds: 3,
+        _evacuationVersion: 0, _evacuationEffect: null, _evacuationFinishEffect: null, isBattleSettlementStarting: () => false,
         schedule() {}, unschedule() {}, invalidateBattleSettingRequest() {}, closeBattleSettingWindow() {},
-        reportCloudSaveAfterSettlement: () => calls.push('cloud') });
+        reportCloudSaveAfterSettlement: () => calls.push('cloud'), playEvacuationFinishEffect: () => calls.push('departure') });
     view.startEvacuation();
     clock.elapsedSeconds = 12.9; view._evacuationCheck();
     assert.deepEqual(calls, []);
     clock.elapsedSeconds = 13; view._evacuationCheck();
-    assert.deepEqual(calls, [123, 'backpack', 'pause', 'clear', 'exit', 'cloud', 'settlement']);
+    assert.deepEqual(calls, [123, 'backpack', 'pause', 'clear', 'exit', 'cloud', 'departure']);
     assert.equal(app.combatData.isEvacuated, true);
     assert.equal(view._evacuationCheck, null);
 });

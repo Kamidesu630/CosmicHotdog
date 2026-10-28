@@ -2,7 +2,7 @@
   "1": {
     "level": 1,
     "skillId": 105,
-    "name": "金钟罩",
+    "name": "金光咒",
     "iconPath": "icon_common_skill_4",
     "defaultCooldown": false,
     "damage": [
@@ -21,7 +21,7 @@
   "2": {
     "level": 2,
     "skillId": 105,
-    "name": "金钟罩",
+    "name": "金光咒",
     "iconPath": "icon_common_skill_4",
     "defaultCooldown": false,
     "damage": [
@@ -40,7 +40,7 @@
   "3": {
     "level": 3,
     "skillId": 105,
-    "name": "金钟罩",
+    "name": "金光咒",
     "iconPath": "icon_common_skill_4",
     "defaultCooldown": false,
     "damage": [
@@ -59,7 +59,7 @@
   "4": {
     "level": 4,
     "skillId": 105,
-    "name": "金钟罩",
+    "name": "金光咒",
     "iconPath": "icon_common_skill_4",
     "defaultCooldown": false,
     "damage": [
@@ -78,7 +78,7 @@
   "5": {
     "level": 5,
     "skillId": 105,
-    "name": "金钟罩",
+    "name": "金光咒",
     "iconPath": "icon_common_skill_4",
     "defaultCooldown": false,
     "damage": [
@@ -97,7 +97,7 @@
   "6": {
     "level": 6,
     "skillId": 105,
-    "name": "金钟罩",
+    "name": "金光咒",
     "iconPath": "icon_common_skill_4",
     "defaultCooldown": false,
     "damage": [

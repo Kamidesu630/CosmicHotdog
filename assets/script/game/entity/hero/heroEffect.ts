@@ -84,8 +84,6 @@ export class HeroEffect extends BaseWindow {
     }
     /** 初始化玩家通用特效 */
     private initHeroCommonEffect(){
-        //预加载通用升级特效
-        app.objectPoolManager.registerConfigByPath(LEVEL_UPGRADE_EFFECT_POOL_KEY,'prefab/effect/levelUpgrade',1,100,'battleCommon','EffectPlayAnim');
         //预加载通用无敌特效
         app.objectPoolManager.registerConfigByPath(INVINCIBLE_EFFECT_POOL_KEY,'prefab/effect/invincible',1,100,'battleCommon','EffectPlayAnim');
         //预加载通用回复特效
