@@ -47,7 +47,7 @@
     "useBulletId": 0,
     "angle": 0,
     "ring": 500,
-    "captureDuration": 5,
+    "captureDuration": 30,
     "invulnerable": true
   }
 }

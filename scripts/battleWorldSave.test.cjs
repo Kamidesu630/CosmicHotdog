@@ -16,7 +16,7 @@ const Spawn = extractClass('assets/script/game/battle/systems/spawn/enemySpawnSy
     'resumeFromSaveWave', 'validateSaveWave', 'resetWaveState', 'resetBossDeathSettlementState',
     'buildActiveWaveState', 'buildNextSpawnTime', 'getBossSaveData', 'getEnemySaveState', 'restoreSavedEnemy',
     'spawnQuestElite',
-], { app, Vec3, BASE_ENEMY_SPAWN_SCALING, BattleUnitType: { ENEMY: 'enemy' } });
+], { app, Vec3, BASE_ENEMY_SPAWN_SCALING, BattleUnitType: { ENEMY: 'enemy' }, ELITE_INDICATOR_ICON_PATH: 'elite' });
 /** 正式宝箱读写和地块加载方法 */
 const Boxes = extractClass('assets/script/game/battle/systems/treasureBoxSystem.ts', [
     'getSaveData', 'restoreSaveData', 'onChunkGenerated',
@@ -173,6 +173,7 @@ test('支线精英读档恢复原位置血量，仍绑定原任务实例', async
         spawnEnemyByInitData: async (id, position, multiplier, data) => { created = { id, position, multiplier, data }; return {}; } });
     app.combatData.unitRegistrySystem.getUnitByNode = () => ({ controller });
     app.combatData.mapId = 1;
+    app.combatData.commonBattleHUD.showTargetIndicator = async () => {};
     app.dataConfig = { getTable: () => ({ '1': { globalMultiplier: 1 } }) };
     await system.spawnQuestElite(201, 9, () => true, saved);
     assert.deepEqual({ ...created.position }, saved.position);

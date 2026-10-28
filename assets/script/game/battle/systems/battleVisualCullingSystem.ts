@@ -1,7 +1,6 @@
 import { _decorator, Camera, Node, Sprite, Vec3, view } from 'cc';
 import app from '../../../app';
 import { BaseWindow } from '../../../framework/base/baseWindow';
-import { CapturePointBuilding } from '../../entity/building/capturePointBuilding';
 import { UnitController } from '../../entity/unit/unitController';
 import { UnitStatus } from '../../entity/unit/unitStatus';
 
@@ -159,12 +158,6 @@ export class BattleVisualCullingSystem extends BaseWindow {
                 continue;
             }
 
-            const capturePointBuilding = unitRuntime.node.getComponent(CapturePointBuilding);
-            if (capturePointBuilding === null) {
-                continue;
-            }
-            app.combatData.unitRegistrySystem.getUnitWorldPositionByNode(unitRuntime.node, this._unitWorldPosition);
-            capturePointBuilding.setVisualCulled(this.isOutsideCamera(this._unitWorldPosition, halfCameraWidth, halfCameraHeight));
         }
 
         const dropRuntimeList = app.combatData.dropRegistrySystem.getAllDrops();

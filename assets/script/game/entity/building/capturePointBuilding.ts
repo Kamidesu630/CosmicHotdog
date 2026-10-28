@@ -36,6 +36,8 @@ export class CapturePointBuilding extends BaseWindow {
 
     /** 当前占点累计时间 */
     private _captureElapsedTime: number = 0;
+    /** 本座方尖碑已触发的敌群阶段，零到二分别对应未触发、十点和二十点 */
+    private _repairWaveStage: number = 0;
 
     /** 是否已开始占点 */
     private _isCapturing: boolean = false;
@@ -59,9 +61,6 @@ export class CapturePointBuilding extends BaseWindow {
 
     /** 方尖碑 Spine 恢复播放倍率 */
     private _steleResumeTimeScale: number = 1;
-
-    /** 当前占点视觉是否因离屏裁剪而隐藏 */
-    private _isVisualCulled: boolean = false;
 
     constructor() {
         super();
@@ -94,6 +93,7 @@ export class CapturePointBuilding extends BaseWindow {
         }
 
         this._captureElapsedTime = this.buildingController.captureSeconds;
+        this._repairWaveStage = this.buildingController.repairWaveStage;
         this._ringImageNode = this.views['captureRingImage'];
         this._ringImageTransform = this._ringImageNode.getComponent(UITransform);
         /** 占点圈显示直径 */
@@ -125,19 +125,25 @@ export class CapturePointBuilding extends BaseWindow {
 
         if (this._isCapturing) {
             this._isCapturing = false;
-            app.notification.emit(AppEventType.HIDE_CAPTURE_PROGRESS_EVENT, this.node);
+            if (this._captureElapsedTime === 0) {
+                app.notification.emit(AppEventType.HIDE_CAPTURE_PROGRESS_EVENT, this.node);
+            }
         }
-        // 离开范围后每秒回退 0.25 秒，五秒完整进度需要二十秒归零。
+        // 离开范围后每秒回退0.5点，返回范围后从剩余进度继续修复。
         if (this._captureElapsedTime > 0) {
-            this._captureElapsedTime = Math.max(0, this._captureElapsedTime - app.combatData.battleTimeSystem.deltaSeconds * 0.25);
+            this._captureElapsedTime = Math.max(0, this._captureElapsedTime - app.combatData.battleTimeSystem.deltaSeconds * 0.5);
             this.syncRepairAnimation();
+            if (this._captureElapsedTime > 0) {
+                app.notification.emit(AppEventType.UPDATE_CAPTURE_PROGRESS_EVENT, this._captureElapsedTime / this._captureDuration, this.node);
+            } else {
+                app.notification.emit(AppEventType.HIDE_CAPTURE_PROGRESS_EVENT, this.node);
+            }
         }
     }
 
     /** 更新占点进度 */
     private updateCaptureProgress(dt: number) {
         if (!this._isCapturing) {
-            this.setVisualCulled(false);
             this._isCapturing = true;
             if (this.buildingController.mapDropLifeController !== null) {
                 this.buildingController.mapDropLifeController.pauseRecycleTimer();
@@ -147,6 +153,7 @@ export class CapturePointBuilding extends BaseWindow {
         }
 
         this._captureElapsedTime = Math.min(this._captureDuration, this._captureElapsedTime + dt);
+        this.triggerRepairWaves();
         this.syncRepairAnimation();
         app.notification.emit(
             AppEventType.UPDATE_CAPTURE_PROGRESS_EVENT,
@@ -171,11 +178,13 @@ export class CapturePointBuilding extends BaseWindow {
             app.taskSystem.recordTaskProgressByAdd('capturePoint', 'all', 1);
             this.playSteleCompleteAnimation();
             app.notification.emit(AppEventType.BATTLE_OBELISK_REPAIRED, this.buildingController.battleQuestInstanceId);
-            app.notification.emit(AppEventType.TRIGGER_REWARD_THREE_EVENT, '占领奖励');
             return;
         }
 
-        this.recycleStele();
+        // 任务可能在方尖碑异步生成完成前超时。
+        if (this._steleNode !== null) {
+            this.recycleStele();
+        }
         this.finishCaptureBuildingLife();
     }
 
@@ -189,7 +198,7 @@ export class CapturePointBuilding extends BaseWindow {
             this._captureCenterWorldPosition,
         );
         /** 异步取出期间占领圈已销毁 */
-        if (!isValid(this.node, true)) {
+        if (this._isFinished || !isValid(this.node, true)) {
             app.objectPoolManager.recycle(STELE_POOL_KEY, steleNode);
             return;
         }
@@ -200,23 +209,18 @@ export class CapturePointBuilding extends BaseWindow {
         this.initSteleAnimation();
         this.playSteleRepairAnimation();
         this.syncRepairAnimation();
-        this._steleSkeleton.node.active = !this._isVisualCulled;
+        this._steleSkeleton.node.active = true;
         app.combatData.sorting2DSystem.markSiblingOrderDirty(this.node);
     }
 
-    /** 设置占点圈与方尖碑视觉节点的离屏裁剪状态 */
-    public setVisualCulled(isVisualCulled: boolean) {
-        if (this._isCapturing) {
-            isVisualCulled = false;
-        }
-        if (this._isVisualCulled === isVisualCulled) {
-            return;
-        }
-        this._isVisualCulled = isVisualCulled;
-        this._ringImageNode.active = !isVisualCulled;
-        if (this._steleNode !== null) {
-            this._steleSkeleton.node.active = !isVisualCulled;
-        }
+    /** 支线超时后结束修复并移除方尖碑 */
+    public expireCapture() {
+        this.finishCapture(false);
+    }
+
+    /** 直接按当前位置判断修复范围，避免倒计时依赖组件更新顺序 */
+    public get isPlayerInRange() {
+        return Vec3.squaredDistance(this.node.worldPosition, app.combatData.heroData.node.worldPosition) <= this._ringRadius * this._ringRadius;
     }
 
     /** 初始化对象池取出的方尖碑动画 */
@@ -246,6 +250,21 @@ export class CapturePointBuilding extends BaseWindow {
         const skeleton = this._steleSkeleton;
         skeleton.getCurrent(0).trackTime = STELE_REPAIR_ANIMATION_DURATION * this._captureElapsedTime / this._captureDuration;
     }
+
+    /** 每座方尖碑的两个进度节点分别只追加一次普通狼群 */
+    private triggerRepairWaves() {
+        if (this._repairWaveStage < 1 && this._captureElapsedTime >= 10) {
+            this._repairWaveStage = 1;
+            app.combatData.enemySpawnSystems.spawnObeliskWolfClusters(1);
+        }
+        if (this._repairWaveStage < 2 && this._captureElapsedTime >= 20) {
+            this._repairWaveStage = 2;
+            app.combatData.enemySpawnSystems.spawnObeliskWolfClusters(3);
+        }
+    }
+
+    /** 已触发敌群阶段，进度回退时仍保留并参与存档 */
+    public get repairWaveStage() { return this._repairWaveStage; }
 
     /** 当前累计修复秒数 */
     public get captureSeconds() { return this._captureElapsedTime; }

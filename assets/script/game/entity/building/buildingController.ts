@@ -97,6 +97,8 @@ export interface BuildingInitParams {
     battleQuestInstanceId?: number;
     /** 存档恢复的修复秒数 */
     captureSeconds?: number;
+    /** 存档恢复的方尖碑敌群触发阶段 */
+    repairWaveStage?: number;
     /** 建筑ID */
     buildingId: number;
     /** 地图掉落实例生命周期控制器 */
@@ -109,6 +111,8 @@ export class BuildingController extends BaseWindow {
     public battleQuestInstanceId: number;
     /** 初始化时恢复的修复秒数 */
     public captureSeconds = 0;
+    /** 初始化时恢复的方尖碑敌群触发阶段 */
+    public repairWaveStage = 0;
     /** 建筑占点控制器 */
     public capturePoint: CapturePointBuilding = null;
     /**建筑使用id*/
@@ -152,6 +156,10 @@ export class BuildingController extends BaseWindow {
         this.buildingId = buildingId;
         this.battleQuestInstanceId = data.battleQuestInstanceId;
         this.captureSeconds = data.captureSeconds === undefined ? 0 : data.captureSeconds;
+        // 旧存档没有阶段记录，已达到的节点视为已触发，避免读档补刷敌群。
+        this.repairWaveStage = data.repairWaveStage === undefined
+            ? (this.captureSeconds >= 20 ? 2 : this.captureSeconds >= 10 ? 1 : 0)
+            : data.repairWaveStage;
         this.mapDropLifeController = data.mapDropLifeController || null;
         this.buildingData = {
             ...buildingData,

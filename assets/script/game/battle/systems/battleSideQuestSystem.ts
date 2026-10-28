@@ -34,7 +34,7 @@ export interface SideQuestSaveEntry {
 
 /** 奖励任务系统存档 */
 export interface SideQuestSaveData {
-    /** 包含已超时但仍可修复的方尖碑；旧存档没有此字段 */
+    /** 有效修复任务的方尖碑状态；旧存档没有此字段 */
     obelisks?: ObeliskSaveEntry[];
     /** 下一次任务概率判定时间 */
     nextCheckSecond: number;
@@ -52,6 +52,8 @@ export interface ObeliskSaveEntry {
     position: { x: number; y: number; z: number };
     /** 已累计的修复秒数 */
     captureSeconds: number;
+    /** 已触发的敌群阶段，旧存档没有此字段 */
+    repairWaveStage?: number;
 }
 
 /** 奖励任务运行时 */
@@ -62,6 +64,8 @@ interface SideQuestRuntime {
     row: SideQuestRow;
     /** 任务到期时间，负一表示不限时 */
     expiresAt: number;
+    /** 本任务上次同步倒计时的战斗时间 */
+    lastUpdateSecond: number;
 }
 
 /** 奖励任务对场景和界面的调用边界 */
@@ -72,6 +76,10 @@ export interface SideQuestCallbacks {
     addItem: (data: SideQuestSaveEntry, row: SideQuestRow, isNewTask: boolean) => void;
     /** 按需刷新剩余时间 */
     refreshItem: (instanceId: number, remainSeconds: number) => void;
+    /** 玩家在方尖碑范围内时暂停该任务倒计时 */
+    isCountdownPaused: (data: SideQuestSaveEntry) => boolean;
+    /** 超时销毁方尖碑，精英保留普通击杀掉落 */
+    expireTarget: (data: SideQuestSaveEntry) => void;
     /** 移除任务列表项 */
     removeItem: (instanceId: number) => void;
     /** 通过已有奖励队列发放词条奖励 */
@@ -138,10 +146,11 @@ export class BattleSideQuestSystem {
         }
         this._elapsedSeconds = elapsedSeconds;
         for (const task of this._tasks.values()) {
+            this.updateTaskTimer(task, elapsedSeconds);
             /** 当前任务剩余秒数 */
             const remainSeconds = task.expiresAt === -1 ? -1 : Math.max(0, task.expiresAt - elapsedSeconds);
             if (remainSeconds === 0) {
-                this.removeTask(task.data.instanceId);
+                this.expireTask(task);
             } else {
                 this._callbacks.refreshItem(task.data.instanceId, remainSeconds);
             }
@@ -222,14 +231,18 @@ export class BattleSideQuestSystem {
         const task = this._tasks.get(instanceId);
         // 目标可能属于已过期任务，或由对象池复用后的旧事件触发。
         if (task === undefined) {
-            return;
+            return false;
         }
+        this.updateTaskTimer(task, elapsedSeconds);
         /** 击杀发生时任务是否已经超时 */
         const isExpired = task.expiresAt !== -1 && elapsedSeconds >= task.expiresAt;
-        this.removeTask(instanceId);
-        if (!isExpired) {
-            this._callbacks.grantReward();
+        if (isExpired) {
+            this.expireTask(task);
+            return false;
         }
+        this.removeTask(instanceId);
+        this._callbacks.grantReward();
+        return true;
     }
 
     /** 目标非击杀回收时按失败移除任务 */
@@ -244,10 +257,13 @@ export class BattleSideQuestSystem {
         /** 当前仍有效的任务存档条目 */
         const entries: SideQuestSaveEntry[] = [];
         for (const task of this._tasks.values()) {
+            this.updateTaskTimer(task, elapsedSeconds);
             /** 当前任务剩余时间 */
             const remainSeconds = task.expiresAt === -1 ? -1 : task.expiresAt - elapsedSeconds;
             if (task.expiresAt === -1 || remainSeconds > 0) {
                 entries.push({ ...task.data, remainSeconds });
+            } else {
+                this.expireTask(task);
             }
         }
         // 存档可能在主线完成或开发靶场期间保存，不补抽已经过去的事件。
@@ -299,6 +315,7 @@ export class BattleSideQuestSystem {
         /** 当前任务运行时 */
         const task: SideQuestRuntime = {
             data, row, expiresAt: data.remainSeconds === -1 ? -1 : this._elapsedSeconds + data.remainSeconds,
+            lastUpdateSecond: this._elapsedSeconds,
         };
         this._tasks.set(data.instanceId, task);
         this._callbacks.addItem(data, row, isNewTask);
@@ -310,6 +327,20 @@ export class BattleSideQuestSystem {
             }
             throw error;
         }
+    }
+
+    /** 只延长正在范围内修复的方尖碑期限，精英计时保持不变 */
+    private updateTaskTimer(task: SideQuestRuntime, elapsedSeconds: number) {
+        if (task.expiresAt !== -1 && task.row.objectiveType === 'repairObelisk' && this._callbacks.isCountdownPaused(task.data)) {
+            task.expiresAt += elapsedSeconds - task.lastUpdateSecond;
+        }
+        task.lastUpdateSecond = elapsedSeconds;
+    }
+
+    /** 超时先释放任务，再清理需要消失的地图目标 */
+    private expireTask(task: SideQuestRuntime) {
+        this.removeTask(task.data.instanceId);
+        this._callbacks.expireTarget(task.data);
     }
 
     /** 完成或失败统一移除任务，立即释放名额 */

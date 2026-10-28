@@ -1,4 +1,4 @@
-﻿import { _decorator, Button, isValid, Label, RichText, Sprite, SpriteFrame, Vec3 } from 'cc';
+﻿import { _decorator, Button, Label, RichText, Vec3 } from 'cc';
 import { BaseWindow } from '../../framework/base/baseWindow';
 import app from '../../app';
 import { AppEventType } from '../../appEventType';
@@ -8,7 +8,6 @@ import { HeroController } from '../entity/hero/heroController';
 import { UnitController } from '../entity/unit/unitController';
 import { BattlePauseReason } from '../battle/systems/battlePauseSystem';
 import { RewardedVideoAdPlacement } from '../../framework/manager/sdkMgr';
-import { REVIVE_COIN_ITEM_ID } from '../../model/userModel';
 
 const { ccclass } = _decorator;
 
@@ -25,9 +24,6 @@ export class OverWindow extends BaseWindow {
 
     /** 销毁时是否通知复活弹窗已关闭 */
     private _shouldNotifyReviveWindowClosed: boolean = false;
-
-    /** 复活入口原始广告图标 */
-    private _reviveAdIcon: SpriteFrame = null;
 
     constructor() {
         super();
@@ -53,7 +49,6 @@ export class OverWindow extends BaseWindow {
     }
 
     private addListener() {
-        this._reviveAdIcon = this.views['revivePlayAd'].getComponent(Sprite).spriteFrame;
         this.refreshReviveButtonState();
         this.updateTime(app.commonModel.battleElapsedSecond);
         // this.bindClickEvent(this.views['btn_1'].getChildByName('btn'), this.retryGame);
@@ -218,10 +213,9 @@ export class OverWindow extends BaseWindow {
         const isGmNoAdMode = app.sdkMgr.isGmNoAdMode;
         this.views['reviveText'].active = hasReviveCoin || !isGmNoAdMode;
         this.views['reviveFreeText'].active = !hasReviveCoin && isGmNoAdMode;
-        this.views['revivePlayAd'].active = hasReviveCoin || !isGmNoAdMode;
-        this.refreshReviveIcon(hasReviveCoin).catch(error => {
-            console.error('[OverWindow] 复活币图标加载失败', error);
-        });
+        // 复活币图标与广告图标使用预制体固定节点，只切换显隐。
+        this.views['reviveText'].getChildByName('icon').active = hasReviveCoin;
+        this.views['revivePlayAd'].active = !hasReviveCoin && !isGmNoAdMode;
         this.views['addTimeText'].active = !isGmNoAdMode;
         this.views['addTimeFreeText'].active = isGmNoAdMode;
         this.views['reviveText'].getComponent(Label).string = '复活';
@@ -240,20 +234,6 @@ export class OverWindow extends BaseWindow {
         // if (canRevive && isTimeOut) {
         //     app.sdkMgr.trackRewardedVideoAdPlacementShow(RewardedVideoAdPlacement.ADD_TIME);
         // }
-    }
-
-    /** 按实际库存替换复活图标，异步结束时确认窗口仍有效 */
-    private async refreshReviveIcon(hasReviveCoin: boolean) {
-        /** 复活入口图像组件 */
-        const sprite = this.views['revivePlayAd'].getComponent(Sprite);
-        sprite.spriteFrame = this._reviveAdIcon;
-        if (hasReviveCoin) {
-            /** 复活币配置的通用物品图标路径 */
-            const row = app.dataConfig.getTable<Record<string, { itemPath: string }>>('consumableData')[String(REVIVE_COIN_ITEM_ID)];
-            /** 加载中的复活币图片 */
-            const frame = await app.loadResMgr.loadAsset<SpriteFrame>(`${row.itemPath}/spriteFrame`, SpriteFrame, 'common');
-            if (isValid(this.node, true) && app.userModel.reviveCoinCount > 0) sprite.spriteFrame = frame;
-        }
     }
 
     /**更新持有金币*/

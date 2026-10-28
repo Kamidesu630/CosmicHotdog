@@ -111,6 +111,8 @@ export interface EnemySpawnSystemsInitData {
 
 @ccclass('EnemySpawnSystems')
 export class EnemySpawnSystems extends BaseWindow {
+    /** 方尖碑触发的每组普通狼数量 */
+    private readonly _obeliskWolfCountPerCluster: number = 15;
     /** 本局是否已经追加月升狼群，避免同一倒计时重复入队 */
     private _hasQueuedMoonriseWolves = false;
     /** 敌人生成数据 */
@@ -667,6 +669,31 @@ export class EnemySpawnSystems extends BaseWindow {
         const wolfState: ActiveWaveState = this.buildActiveWaveState(wolfWave);
         wolfState.isMoonriseWolfCluster = true;
         this.activeWaveStateList.push(wolfState);
+        this.isFinished = false;
+    }
+
+    /** 方尖碑进度追加普通狼集群，复用人口限制及常规集群生成流程 */
+    public spawnObeliskWolfClusters(clusterCount: number) {
+        /** 沿用当前阶段最近的普通波强度，独立于月升特殊狼群 */
+        let normalWave = this.currentStageRuntime.waveList.find(wave => !wave.bossWave);
+        for (const wave of this.currentStageRuntime.waveList) {
+            if (wave.startTime > this.elapsedBattleTime) {
+                break;
+            }
+            if (!wave.bossWave) {
+                normalWave = wave;
+            }
+        }
+        /** 本次追加狼群的总数量 */
+        const count = this._obeliskWolfCountPerCluster * clusterCount;
+        /** 独立追加集群，不消耗后续波次数量或推进波次时间 */
+        const wolfWave: SpawnWaveRuntime = {
+            wave: -2, startTime: this.elapsedBattleTime, duration: 0,
+            baseMultiplier: normalWave.baseMultiplier,
+            enemySpawnList: [{ enemyId: 101, count, spawnInterval: 0 }], totalCount: count,
+            bossWave: false, hatred: true, clearPrevEnemy: false, isClusterWave: true, clusterCount,
+        };
+        this.activeWaveStateList.push(this.buildActiveWaveState(wolfWave));
         this.isFinished = false;
     }
 

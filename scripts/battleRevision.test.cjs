@@ -70,8 +70,10 @@ function reviveWindow(coins, count, rewarded = true) {
     window.setActionButtonInteractable = () => {};
     window.executeReviveCleanup = () => {};
     window.closeSelf = () => {calls.closed++;};
-    window.refreshReviveIcon = async () => {};
     for (const name of Object.keys(window.views)) window.views[name] = {active: true, getComponent: () => ({})};
+    /** 预制体新增的固定复活币图标节点 */
+    const reviveCoinIcon = {active: false};
+    window.views.reviveText.getChildByName = name => {assert.equal(name, 'icon'); return reviveCoinIcon;};
     return {window, app, calls, user};
 }
 
@@ -98,6 +100,8 @@ test('广告次数用尽时仍能用复活币，快速连点只扣一枚', async
     const battle = reviveWindow(2, 1);
     battle.window.refreshReviveButtonState();
     assert.equal(battle.window.views.btn_2.active, true);
+    assert.equal(battle.window.views.reviveText.getChildByName('icon').active, true);
+    assert.equal(battle.window.views.revivePlayAd.active, false);
     assert.equal(battle.calls.exposed, 0);
     await Promise.all([battle.window.reviveHero(), battle.window.reviveHero()]);
     assert.equal(battle.calls.ads, 0);
@@ -109,6 +113,9 @@ test('广告次数用尽时仍能用复活币，快速连点只扣一枚', async
 test('没有复活币时完整观看广告才增加复活次数', async () => {
     /** 广告复活尚未使用 */
     const battle = reviveWindow(0, 0);
+    battle.window.refreshReviveButtonState();
+    assert.equal(battle.window.views.reviveText.getChildByName('icon').active, false);
+    assert.equal(battle.window.views.revivePlayAd.active, true);
     await battle.window.reviveHero();
     assert.equal(battle.calls.ads, 1);
     assert.equal(battle.calls.revived, 1);

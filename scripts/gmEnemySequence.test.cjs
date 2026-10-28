@@ -27,7 +27,7 @@ function createSequence() {
         _unitAllData: { '301': { unitType: 'boss' }, '103': { unitType: 'enemy' }, '101': { unitType: 'enemy' },
             '201': { unitType: 'elites' }, '99': { unitType: 'enemy' }, '501': { unitType: 'ally' } },
         currentStageRuntime: { waveList: [1, 2] }, activeWaveStateList: [1],
-        resetBossDeathSettlementState() {}, updateBossDeathSettlementDelay() {}, updateEnemyCountLog() {},
+        resetBossDeathSettlementState() {}, updateBossDeathSettlementDelay() {}, updateEnemyCountLog() {}, recycleDistantEnemies() {},
         ensureEnemyPoolLoaded: async () => {}, waitUntilGameResumed: async () => {},
         findSpawnWorldPosition(id) { selected.push(id); return { x: 1000, y: 2000, z: 0 }; },
         async spawnEnemyByInitData(id, position, multiplier, overrides) {

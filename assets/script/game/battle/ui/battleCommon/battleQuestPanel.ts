@@ -36,7 +36,7 @@ export class BattleQuestPanel extends BaseWindow {
     private _sideItemMap = new Map<number, BattleQuestItem>();
     /** 任务显示项递增序号 */
     private _nextItemIndex = 1;
-    /** 本局未修复的方尖碑，包括支线超时后保留的目标 */
+    /** 本局有效修复任务对应的方尖碑 */
     private _obelisks = new Map<number, BuildingController>();
     /** 恢复时任务目标的位置及修复进度 */
     private _restoreObelisks = new Map<number, ObeliskSaveEntry>();
@@ -100,11 +100,18 @@ export class BattleQuestPanel extends BaseWindow {
                 }
             },
             refreshItem: (instanceId, remainSeconds) => this._sideItemMap.get(instanceId).refreshProgress(0, remainSeconds),
+            isCountdownPaused: data => data.enemyId === 1099 && this._obelisks.has(data.instanceId)
+                && this._obelisks.get(data.instanceId).capturePoint.isPlayerInRange,
+            expireTarget: data => {
+                if (data.enemyId === 1099) {
+                    this.expireObelisk(data.instanceId);
+                }
+            },
             removeItem: instanceId => {
                 this._sideItemMap.get(instanceId).node.destroy();
                 this._sideItemMap.delete(instanceId);
             },
-            grantReward: () => app.notification.emit(AppEventType.TRIGGER_REWARD_THREE_EVENT, '支线任务奖励'),
+            grantReward: () => app.notification.emit(AppEventType.TRIGGER_REWARD_THREE_EVENT, '支线奖励'),
             reportError: error => console.error('[BattleQuestPanel] 支线任务生成失败', error),
         });
         app.notification.on(AppEventType.ENEMY_DEAD_EVENT, this.onEnemyDead, this);
@@ -150,7 +157,8 @@ export class BattleQuestPanel extends BaseWindow {
         node.setWorldPosition(position);
         /** 方尖碑控制器 */
         const controller = node.addComponent(BuildingController);
-        controller.initUI({ buildingId: 1099, battleQuestInstanceId: data.instanceId, captureSeconds: saved === undefined ? 0 : saved.captureSeconds });
+        controller.initUI({ buildingId: 1099, battleQuestInstanceId: data.instanceId, captureSeconds: saved === undefined ? 0 : saved.captureSeconds,
+            repairWaveStage: saved === undefined ? 0 : saved.repairWaveStage });
         this._obelisks.set(data.instanceId, controller);
         await app.combatData.commonBattleHUD.showTargetIndicator({
             targetNode: node,
@@ -159,16 +167,33 @@ export class BattleQuestPanel extends BaseWindow {
         });
     }
 
-    /** 修复后移除地图存档目标，尝试发放未超时任务的额外奖励 */
+    /** 超时取消修复并销毁目标，异步生成尚未结束时无需清理节点 */
+    private expireObelisk(instanceId: number) {
+        /** 已经生成的方尖碑控制器 */
+        const controller = this._obelisks.get(instanceId);
+        if (controller === undefined) {
+            return;
+        }
+        app.combatData.commonBattleHUD.removeTargetIndicator(controller.node);
+        this._obelisks.delete(instanceId);
+        controller.capturePoint.expireCapture();
+    }
+
+    /** 限时内修复只发一次词条奖励，并在方尖碑中心掉落常规宝箱 */
     private onObeliskRepaired(instanceId: number | undefined) {
         if (instanceId === undefined) {
             return;
         }
-        app.combatData.commonBattleHUD.removeTargetIndicator(this._obelisks.get(instanceId).node);
-        this._obelisks.delete(instanceId);
+        /** 完成本次修复的建筑及独立掉落位置 */
+        const controller = this._obelisks.get(instanceId);
+        const position = controller.node.worldPosition.clone();
         if (!app.combatData.isTargetRangeActive && app.combatData.gameOverReason === GameOverReason.NONE) {
-            this._sideQuestSystem.completeTarget(instanceId, app.combatData.battleTimeSystem.elapsedSeconds);
+            if (this._sideQuestSystem.completeTarget(instanceId, app.combatData.battleTimeSystem.elapsedSeconds)) {
+                app.combatData.dropRegistrySystem.spawnDroppedTreasureBox(position, false, position);
+            }
         }
+        app.combatData.commonBattleHUD.removeTargetIndicator(controller.node);
+        this._obelisks.delete(instanceId);
     }
 
     /** 克隆任务模板，初始化描述、进度和独立倒计时 */
@@ -231,7 +256,8 @@ export class BattleQuestPanel extends BaseWindow {
             if (controller.node.isValid && !controller.capturePoint.isFinished) {
                 /** 建筑当前世界坐标 */
                 const position = controller.node.worldPosition;
-                data.obelisks.push({ instanceId, position: { x: position.x, y: position.y, z: position.z }, captureSeconds: controller.capturePoint.captureSeconds });
+                data.obelisks.push({ instanceId, position: { x: position.x, y: position.y, z: position.z }, captureSeconds: controller.capturePoint.captureSeconds,
+                    repairWaveStage: controller.capturePoint.repairWaveStage });
             }
         }
         return data;
@@ -240,13 +266,14 @@ export class BattleQuestPanel extends BaseWindow {
     /** 继续战斗时恢复任务目标及剩余时间 */
     public async restoreSideQuests(data: SideQuestSaveData | undefined, elapsedSeconds: number) {
         if (app.combatData.battleMode === BattleMode.NORMAL) {
-            // v2 存档没有方尖碑字段；新版同时恢复有效任务和已超时的地图目标。
+            // 旧存档可能保留超时目标，本次只恢复仍有有效任务的方尖碑。
             if (data !== undefined && data.obelisks !== undefined) {
                 /** 验证每座方尖碑的位置与累计修复秒数 */
                 for (const entry of data.obelisks) {
                     if (!Number.isInteger(entry.instanceId) || entry.instanceId <= 0 || entry.instanceId >= data.nextInstanceId
                         || this._restoreObelisks.has(entry.instanceId) || !Number.isFinite(entry.captureSeconds) || entry.captureSeconds < 0
                         || entry.captureSeconds >= app.dataConfig.getTable<Record<string, BuildingData>>('buildingData')['1099'].captureDuration
+                        || (entry.repairWaveStage !== undefined && (!Number.isInteger(entry.repairWaveStage) || entry.repairWaveStage < 0 || entry.repairWaveStage > 2))
                         || !Number.isFinite(entry.position.x) || !Number.isFinite(entry.position.y) || !Number.isFinite(entry.position.z)) {
                         throw new Error(`[BattleQuestPanel] 方尖碑存档非法: instanceId=${entry.instanceId}`);
                     }
@@ -261,12 +288,6 @@ export class BattleQuestPanel extends BaseWindow {
             }
             try {
                 await this._sideQuestSystem.restore(data, elapsedSeconds);
-                /** 有效任务之外仍需恢复的超时方尖碑 */
-                for (const entry of this._restoreObelisks.values()) {
-                    if (!this._obelisks.has(entry.instanceId)) {
-                        await this.spawnObelisk({ instanceId: entry.instanceId, questId: '3001', enemyId: 1099, remainSeconds: -1 }, () => !this._disposed);
-                    }
-                }
             } finally {
                 this._restoreObelisks.clear();
             }
