@@ -53,7 +53,7 @@
     "itemType": "reviveCoin",
     "useCount": 1,
     "currencyType": "gold",
-    "price": 1500
+    "price": 3000
   },
   "20006": {
     "key": "treasureMap",
@@ -132,6 +132,6 @@
     "itemType": "teleport",
     "useCount": 1,
     "currencyType": "gold",
-    "price": 800
+    "price": 4000
   }
 }
