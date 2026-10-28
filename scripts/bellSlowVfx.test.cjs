@@ -10,12 +10,14 @@ function createBattle(deferSpawn=false){
     const spawned=[];
     const recycled=[];
     const played=[];
+    /** 钟声范围特效调用记录，与玩家减速特效分别核对。 */
+    const bellEffects=[];
     let finishSpawn;
     /** 玩家无怪物锚点，减速必须使用身体后层。 */
     const heroNode={name:'player',getChildByName:()=>null};
     const bodyBack={name:'bodyBack'};
     const runtime={unitId:1,node:heroNode,stats:{isDead:false,takeDamage(){}}};
-    const app={commonModel:{gameStatus:true},combatData:{heroData:{node:heroNode,bodyBack},battleTimeSystem:{deltaSeconds:0,elapsedSeconds:0},
+    const app={commonModel:{gameStatus:true},combatData:{worldRoot:{effectRoot:{}},heroData:{node:heroNode,bodyBack},battleTimeSystem:{deltaSeconds:0,elapsedSeconds:0},
         unitRegistrySystem:{getUnitByNode:()=>runtime,getUnit:()=>runtime,findTargetsInRangeByWorldPosition:()=>[runtime]}},objectPoolManager:{
         spawnAndInit:(key,data,parent)=>{
             const node={active:false};
@@ -29,6 +31,10 @@ function createBattle(deferSpawn=false){
     ],{app});
     const vfx=Object.assign(new Vfx(),{_statusVfxInstanceMap:new Map()});
     app.combatData.battleStatusVfxSystem=vfx;
+    app.objectPoolManager.spawnEffectAndRecycle=(key,parent,position,scale)=>{
+        bellEffects.push({key,parent,position,scale});
+        return Promise.resolve();
+    };
     /** 控制效果保留真实刷新、计时、来源去重与清理逻辑。 */
     const Control=extractClass('assets/script/game/battle/systems/battleEffectSystem/battleEffectSystem.ts',[
         'applyControlEffect','findControlEffectIndex','removeControlEffectAt','update','clearEffectsByUnitNode','clearControlEffectsByUnitId','clearTimedEffectsByUnitId',
@@ -40,12 +46,29 @@ function createBattle(deferSpawn=false){
     /** 钟声实际结算方法，不在测试中重写减速调用。 */
     const Bell=extractClass('assets/script/game/battle/systems/battleSkillSystem/bossSkill/bell.ts',['applySkillEffect'],{app});
     const bell=Object.assign(new Bell(),{configRadius:100,configDamageMultiplier:1,
-        configSlowPercent:30,configSlowDuration:5,configSkillId:303,node:{worldPosition:{}},caster:{campId:2,unitStats:{attack:12}}});
+        configSlowPercent:30,configSlowDuration:5,configSkillId:303,node:{worldPosition:{x:12,y:34,z:0,clone(){return {x:this.x,y:this.y,z:this.z};}}},caster:{campId:2,unitStats:{attack:12}}});
     /** 死亡入口执行真实控制效果清理。 */
     const Hero=extractClass('assets/script/game/entity/hero/heroController.ts',['enterDeadState'],{app,HeroStatus:{DEAD:'dead'}});
     const hero=Object.assign(new Hero(),{node:heroNode,setStatus(){}});
-    return {app,bell,control,vfx,hero,bodyBack,spawned,recycled,played,finishSpawn:()=>finishSpawn()};
+    return {app,bell,control,vfx,hero,bodyBack,spawned,recycled,played,bellEffects,finishSpawn:()=>finishSpawn()};
 }
+
+test('钟声释放位置使用独立快照，根节点缩放按技能直径除以100',()=>{
+    /** 空范围也应生成释放特效，钟怪移动不改变已提交的位置。 */
+    const battle=createBattle();
+    battle.app.combatData.unitRegistrySystem.findTargetsInRangeByWorldPosition=()=>[];
+    for(const radius of [50,100,175]){
+        battle.bell.configRadius=radius;
+        battle.bell.applySkillEffect();
+    }
+    battle.bell.node.worldPosition.x=999;
+    assert.deepEqual(battle.bellEffects.map(effect=>effect.scale),[1,2,3.5]);
+    for(const effect of battle.bellEffects){
+        assert.equal(effect.key,'bellEffect');
+        assert.equal(effect.parent,battle.app.combatData.worldRoot.effectRoot);
+        assert.deepEqual(effect.position,{x:12,y:34,z:0});
+    }
+});
 
 test('钟声减速命中玩家后复用slow特效并挂bodyBack，重复命中刷新且不重复生成',async()=>{
     /** 两次命中共用同一个状态与特效。 */

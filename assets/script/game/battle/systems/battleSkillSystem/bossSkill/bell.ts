@@ -25,6 +25,11 @@ export class Bell extends CircularEnemySkill {
     }
 
     protected applySkillEffect() {
+        // 保存释放位置，异步出池时不再跟随钟怪移动；原始特效直径为100。
+        app.objectPoolManager.spawnEffectAndRecycle('bellEffect', app.combatData.worldRoot.effectRoot,
+            this.node.worldPosition.clone(), this.configRadius * 2 / 100).catch(error => {
+            console.error('[Bell] 播放钟声特效失败', error);
+        });
         /** 钟声生效帧内的敌对目标 */
         const targets = app.combatData.unitRegistrySystem.findTargetsInRangeByWorldPosition(
             this.node.worldPosition, this.caster.campId, this.configRadius);

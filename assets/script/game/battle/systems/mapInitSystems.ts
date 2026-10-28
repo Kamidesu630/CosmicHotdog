@@ -257,6 +257,10 @@ export class MapInitSystems extends BaseWindow {
         registerTaskList.push(app.objectPoolManager.registerConfigByPath(
             'selfDestruct', 'enemySkill/selfDestruct/prefab/selfDestruct', 2, 100, 'skill', 'EffectPlayAnim',
         ));
+        // 钟声特效复用对象池，播放默认动画后自动回收。
+        registerTaskList.push(app.objectPoolManager.registerConfigByPath(
+            'bellEffect', 'enemySkill/bell/prefab/bellEffect', 2, 100, 'skill',
+        ));
         //预加载方尖碑
         registerTaskList.push(app.objectPoolManager.registerConfigByPath('stele','prefab/common/stele',1,100,'battleCommon'));
         //预加载属性词条卡牌
