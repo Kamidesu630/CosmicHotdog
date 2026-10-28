@@ -27,6 +27,12 @@ const { ccclass } = _decorator;
 
 /** 单位初始化数据 */
 export interface UnitInitData {
+    /** 减速基础抗性百分比，未配置为零 */
+    slowResistancePct?: number;
+    /** 眩晕基础抗性百分比，未配置为零 */
+    stunResistancePct?: number;
+    /** 冻结基础抗性百分比，未配置为零 */
+    freezeResistancePct?: number;
     /** 是否为月升后额外生成的狼，出生移速固定读取玩家当前移速的倍率 */
     isMoonriseWolf?: boolean;
     /** 出生时锁定的半场倍率，用于保存与恢复，属性已在生成入口应用。 */
@@ -101,6 +107,12 @@ const UNIT_DEFAULT_CAMP_MAP: Record<string, number> = {
  */
 @ccclass('UnitController')
 export class UnitController extends BaseWindow {
+    /** 关卡全局难度倍率每增加一时增加的抗性百分点 */
+    private static readonly DEBUFF_RESISTANCE_PER_DIFFICULTY = 10;
+    /** 本次出生的控制抗性缓存，命中时直接读取 */
+    private _debuffResistance = { slow: 0, stun: 0, freeze: 0 };
+    /** 临时完全免疫控制的技能来源，独立撤销且不覆盖基础抗性 */
+    private _debuffImmunitySources = new Set<object>();
     /** 单位死亡灰烬特效对象池键 */
     private readonly _deathGrayEffectPoolKey: string = 'ashes';
 
@@ -195,6 +207,7 @@ export class UnitController extends BaseWindow {
         data = this.unitData;
         this.baseMultiplier = this.readBaseMultiplier(data);
         this._campId = this.readCampId(data);
+        this.initializeDebuffResistance();
         this._registeredUnitType = this.resolveRegisteredUnitType();
         this.cacheBodyAnchorNode();
 
@@ -581,6 +594,50 @@ export class UnitController extends BaseWindow {
             const definition = enemySkillFactory.getEnemySkillDefinition(id, 'UnitController');
             if (definition.activationType !== 'PASSIVE') continue;
             enemySkillFactory.createEnemySkillRuntimeComponent(this.node, definition).initUI();
+        }
+    }
+
+    /** 按出生时的关卡难度计算抗性，对象池复用时重新计算 */
+    private initializeDebuffResistance() {
+        this._debuffImmunitySources.clear();
+        /** 仅敌对阵营叠加关卡难度抗性 */
+        const difficulty = this._campId === 2
+            ? app.dataConfig.getTable<Record<string, { globalMultiplier: number }>>('mapData')[String(app.combatData.mapId)].globalMultiplier
+            : 1;
+        if (!Number.isFinite(difficulty) || difficulty <= 0) {
+            throw new Error(`[UnitController] 控制抗性难度倍率非法: difficulty=${difficulty}`);
+        }
+        /** 关卡难度带来的抗性百分点 */
+        const difficultyResistance = Math.max(0, difficulty - 1) * UnitController.DEBUFF_RESISTANCE_PER_DIFFICULTY;
+        for (const effectKey of ['slow', 'stun', 'freeze'] as const) {
+            /** 单位可选配置的对应基础抗性，省略表示零抗性 */
+            const configured = this.unitData[`${effectKey}ResistancePct`];
+            /** 本次出生使用的基础抗性 */
+            const baseResistance = configured === undefined ? 0 : configured;
+            if (typeof baseResistance !== 'number' || !Number.isFinite(baseResistance) || baseResistance < 0 || baseResistance > 100) {
+                throw new Error(`[UnitController] 控制抗性必须在0到100之间: effectKey=${effectKey}, value=${baseResistance}`);
+            }
+            this._debuffResistance[effectKey] = Math.min(100, baseResistance + difficultyResistance);
+        }
+    }
+
+    /** 读取对应控制效果的最终抗性百分比 */
+    public getDebuffResistance(effectKey: 'slow' | 'stun' | 'freeze') {
+        return this._debuffImmunitySources.size > 0 ? 100 : this._debuffResistance[effectKey];
+    }
+
+    /** 按技能来源启用或撤销临时百分之百控制抗性 */
+    public setDebuffImmunity(source: object, isEnabled: boolean) {
+        if (isEnabled) this._debuffImmunitySources.add(source);
+        else this._debuffImmunitySources.delete(source);
+    }
+
+    /** 硬控生效时只打断正在施放的主动技能，保留被动效果 */
+    public interruptEnemySkills() {
+        /** 当前节点持有的敌方技能组件 */
+        const skills = this.node.getComponents(BaseEnemySkill);
+        for (const skill of skills) {
+            if (skill.isCasting) skill.cancelSkill();
         }
     }
 

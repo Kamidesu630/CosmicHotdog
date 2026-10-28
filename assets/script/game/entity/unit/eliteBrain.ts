@@ -62,10 +62,10 @@ export class EliteBrain extends EnemyBrain {
         return true;
     }
 
-    /** 成功或取消后均保留原3至6秒随机施法间隔。 */
-    protected onSkillFinished() {
+    /** 完成后保留随机间隔，被打断时立即恢复选技资格。 */
+    protected onSkillFinished(completed: boolean) {
         this._isSkillCastPending = false;
-        this._skillCastIntervalRemaining = 3 + Math.random() * 3;
+        this._skillCastIntervalRemaining = completed ? 3 + Math.random() * 3 : 0;
     }
 
     /** 精英与首领只注册战斗分帧任务，不重复注册普通AI任务。 */

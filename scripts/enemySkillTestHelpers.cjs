@@ -56,12 +56,13 @@ function createSkillContext(overrides = {}, deferred = false) {
     /** 配置入口及对象池、战斗系统边界 */
     const app = { commonModel: { gameStatus: true }, dataConfig: {
         getTable: name => Object.hasOwn(overrides, name) ? overrides[name] : readConfig(name),
-    }, combatData: { battleTimeSystem: { elapsedSeconds: 0 }, worldRoot: { mapRoot: {}, effectRoot: {} },
+    }, combatData: { mapId: 1, battleTimeSystem: { elapsedSeconds: 0 }, worldRoot: { mapRoot: {}, effectRoot: {} },
         heroData: { node: new Node(), stats: { isDead: false } },
         unitRegistrySystem: { findTargetsInRangeByWorldPosition: () => [] },
         battleEffectSystem: { isUnitHardControlled: () => false, applyControlEffect: (...args) => events.push(['slow', ...args]) },
         enemySpawnSystems: { spawnSummonedUnits: async (...args) => events.push(['summon', ...args]) },
     }, objectPoolManager: {
+        spawnEffectAndRecycle: (...args) => { events.push(['effect', ...args]); return Promise.resolve(); },
         spawnAndInit: (key, data, parent, position) => {
             events.push(['spawn', key, data, parent, position]);
             return deferred ? new Promise(resolve => pending.push(resolve)) : Promise.resolve({ active: false,

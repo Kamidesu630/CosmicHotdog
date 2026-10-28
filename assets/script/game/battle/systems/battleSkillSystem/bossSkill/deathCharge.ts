@@ -1,4 +1,4 @@
-import { _decorator, Node, Vec3 } from 'cc';
+﻿import { _decorator, Node, Vec3 } from 'cc';
 import app from '../../../../../app';
 import { EffectRuntime } from '../../../../../cfg/effectRuntimeData';
 import { EffectApplyContext } from '../../battleEffectSystem/battleEffectSystem';
@@ -165,7 +165,6 @@ export class DeathCharge extends BaseEnemySkill {
         this._chargeElapsed = 0;
         this._chargeMovedDistance = 0;
         this._isCasting = true;
-        this.clearCasterHardControlEffects();
         this._isCharging = false;
         this._isCompleted = false;
         this.resetTriggeredFinishState();
@@ -231,7 +230,7 @@ export class DeathCharge extends BaseEnemySkill {
         this.startTriggeredStateLock();
         this.hideIndicator();
         this.stopUnitMove();
-        this.setChargeSuperArmor(true);
+        this.caster.setDebuffImmunity(this, true);
         this._isCharging = true;
         app.audioMgr.playBossDeathChargeCastClip();
     }
@@ -380,11 +379,11 @@ export class DeathCharge extends BaseEnemySkill {
 
     /** 请求结束技能流程 */
     private requestFinishSkill(isCompleted: boolean) {
+        this.caster.setDebuffImmunity(this, false);
         if (!isCompleted) {
             this.finalizeSkill(false);
             return;
         }
-        this.setChargeSuperArmor(false);
         if (this.requestTriggeredStateLockedFinish(isCompleted)) {
             this._isCharging = false;
             return;
@@ -394,8 +393,8 @@ export class DeathCharge extends BaseEnemySkill {
 
     /** 最终结束技能流程 */
     private finalizeSkill(isCompleted: boolean) {
+        this.caster.setDebuffImmunity(this, false);
         this.hideIndicator();
-        this.setChargeSuperArmor(false);
         this.unlockSkillState();
         this.consumeCooldownOnCompleted(isCompleted);
         this._isCompleted = isCompleted;
@@ -412,11 +411,6 @@ export class DeathCharge extends BaseEnemySkill {
         if (finishResolver !== null) {
             finishResolver(this._isCompleted);
         }
-    }
-
-    /** 设置冲锋阶段的霸体状态 */
-    private setChargeSuperArmor(isEnabled: boolean) {
-        app.combatData.battleEffectSystem.setUnitSuperArmor(isEnabled, this._effectContext, this.node);
     }
 
     /** 刷新反应阶段读条进度 */

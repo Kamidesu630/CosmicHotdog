@@ -149,6 +149,9 @@ export abstract class BaseEnemySkill extends BaseWindow {
 
     /** 判断当前是否允许开始技能 */
     protected canStartSkill(ignoreCooldown: boolean) {
+        if (app.combatData.battleEffectSystem.isUnitHardControlled(this.node)) {
+            return false;
+        }
         if (ignoreCooldown) {
             return true;
         }
@@ -206,11 +209,6 @@ export abstract class BaseEnemySkill extends BaseWindow {
         this._unitController.lockEnemySkillBehavior();
         this._isSkillStateLocked = true;
         this.stopUnitMove();
-    }
-
-    /** 敌方技能开始时解除自身硬控，避免带着控制特效进入攻击表现 */
-    protected clearCasterHardControlEffects() {
-        app.combatData.battleEffectSystem.clearHardControlEffects(this.node);
     }
 
     /** 解锁单位技能状态 */

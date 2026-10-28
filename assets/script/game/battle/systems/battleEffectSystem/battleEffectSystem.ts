@@ -311,6 +311,12 @@ export class BattleEffectSystem extends BaseWindow {
             return;
         }
 
+        /** 对应抗性只缩短持续时间，完全免疫时不创建控制或特效 */
+        const resistance = targetRuntime.controller instanceof UnitController
+            ? targetRuntime.controller.getDebuffResistance(effectKey) : 0;
+        if (resistance >= 100) return;
+        duration *= 1 - resistance / 100;
+
         /** 同来源控制效果实例下标 */
         const controlEffectIndex = this.findControlEffectIndex(
             targetRuntime.unitId,
@@ -347,6 +353,7 @@ export class BattleEffectSystem extends BaseWindow {
             this.refreshTimedEffectModifiers(dirtyUnitIdSet);
         } else if (targetRuntime.controller instanceof UnitController) {
             /** 硬控施加时立即停止怪物行为，不等待下一次 AI 调度 */
+            targetRuntime.controller.interruptEnemySkills();
             targetRuntime.controller.forceStunIdleState();
         }
         app.combatData.battleStatusVfxSystem.applyControlStatusVfx(

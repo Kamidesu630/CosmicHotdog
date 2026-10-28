@@ -111,8 +111,8 @@ test('普通怪按顺序对玩家施法，精英随机对当前目标施法并�
     assert.deepEqual(elite.events.at(-1), ['status', elite.UnitStatus.CHASE]);
 });
 
-test('硬控起手和忙碌期间普攻计时保持普通与精英原有差异', async () => {
-    for (const name of ['EnemyBrain', 'EliteBrain']) {
+test('硬控统一禁止普通怪、精英和首领起手，忙碌期间普攻计时保留差异', async () => {
+    for (const name of ['EnemyBrain', 'EliteBrain', 'BossBrain']) {
         /** 忙碌状态下普通计时不推进，精英仍推进 */
         const context = createBrain(name);
         context.setBusy(true);
@@ -122,7 +122,29 @@ test('硬控起手和忙碌期间普攻计时保持普通与精英原有差异',
         context.setControlled(true);
         context.brain._skills = [context.skill(303)];
         context.brain.processFrameTask(0.1);
-        assert.equal(context.events.filter(row => row[0] === 'skill').length, name === 'EnemyBrain' ? 0 : 1);
+        assert.equal(context.events.filter(row => row[0] === 'skill').length, 0);
+        await Promise.resolve();
+    }
+});
+
+test('精英和首领施法被打断后不增加随机间隔，控制解除即可重新选技', async () => {
+    for (const name of ['EliteBrain', 'BossBrain']) {
+        /** 保留真实选技和异步收尾，只隔离技能结果。 */
+        const context = createBrain(name);
+        const skill = context.skill(303);
+        skill.triggerByTargetNode = async () => false;
+        context.brain._skills = [skill];
+        context.brain.processFrameTask(0.1);
+        assert.equal(context.brain._isSkillCastPending, true);
+        await Promise.resolve();
+        assert.equal(context.brain._isSkillCastPending, false);
+        assert.equal(context.brain._skillCastIntervalRemaining, 0);
+        context.setControlled(true);
+        context.brain.processFrameTask(0.1);
+        assert.equal(context.brain._isSkillCastPending, false);
+        context.setControlled(false);
+        context.brain.processFrameTask(0.1);
+        assert.equal(context.brain._isSkillCastPending, true);
         await Promise.resolve();
     }
 });
@@ -167,7 +189,7 @@ test('普通脑选择不误取精英或首领派生类，未注册的脑配置�
     const { EnemyBrain } = context.battle.load('assets/script/game/entity/unit/enemyBrain.ts');
     const { EliteBrain } = context.battle.load('assets/script/game/entity/unit/eliteBrain.ts');
     const { BossBrain } = context.battle.load('assets/script/game/entity/unit/bossBrain.ts');
-    const mapping = new Function('EnemyBrain', 'EliteBrain', 'BossBrain', 'NeutralBrain', 'return ' + initializer)(EnemyBrain, EliteBrain, BossBrain, class {});
+    const mapping = new Function('EnemyBrain', 'EliteBrain', 'BossBrain', 'NeutralBrain', 'SummonBrain', 'return ' + initializer)(EnemyBrain, EliteBrain, BossBrain, class {}, class {});
     /** 执行控制器正式组件解析，普通配置复用同一个普通脑 */
     const Controller = extractClass('assets/script/game/entity/unit/unitController.ts', ['_resolveUnitBrainComponent'], { UNIT_BRAIN_MAP: mapping });
     const node = new context.battle.Node();

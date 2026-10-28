@@ -1,4 +1,4 @@
-import { _decorator, Animation, Node, Prefab, UITransform, Vec3 } from 'cc';
+﻿import { _decorator, Animation, Node, Prefab, UITransform, Vec3 } from 'cc';
 import app from '../../../../../app';
 import { EffectRuntime } from '../../../../../cfg/effectRuntimeData';
 import { EffectApplyContext } from '../../battleEffectSystem/battleEffectSystem';
@@ -177,7 +177,6 @@ export class HalfSlash extends BaseEnemySkill {
         this._reactionRemaining = this.readCurrentReactionDuration(reactionSeconds);
         this._reactionTotalDuration = this._reactionRemaining;
         this._isCasting = true;
-        this.clearCasterHardControlEffects();
         this._hasTriggeredEffect = false;
         this._isCompleted = false;
         this.resetTriggeredFinishState();

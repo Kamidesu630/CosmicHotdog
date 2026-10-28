@@ -51,7 +51,8 @@ export abstract class CircularEnemySkill extends BaseEnemySkill {
     }
 
     protected canStartSkill(ignoreCooldown: boolean) {
-        return ignoreCooldown || app.combatData.battleTimeSystem.elapsedSeconds >= this._cooldownUntil;
+        return !app.combatData.battleEffectSystem.isUnitHardControlled(this.node)
+            && (ignoreCooldown || app.combatData.battleTimeSystem.elapsedSeconds >= this._cooldownUntil);
     }
 
     protected resetCooldownState() {
@@ -167,6 +168,8 @@ export abstract class CircularEnemySkill extends BaseEnemySkill {
     }
 
     protected finishSkill(completed: boolean) {
+        // 触发动作结束前仍属于施法流程，打断时撤销已结算的冷却。
+        if (this._isCasting && !completed) this.resetCooldownState();
         this.enabled = false;
         this._isCasting = false;
         this._castRemaining = 0;

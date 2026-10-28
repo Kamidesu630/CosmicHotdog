@@ -1,4 +1,4 @@
-import { _decorator, Animation, Node, Prefab, Vec3 } from 'cc';
+﻿import { _decorator, Animation, Node, Prefab, Vec3 } from 'cc';
 import app from '../../../../../app';
 import { EffectRuntime } from '../../../../../cfg/effectRuntimeData';
 import { EffectApplyContext } from '../../battleEffectSystem/battleEffectSystem';
@@ -151,7 +151,6 @@ export class GroundFire extends BaseEnemySkill {
         }
         this._lockedTargetNode = targetNode;
         this._isCasting = true;
-        this.clearCasterHardControlEffects();
         this._isCompleted = false;
         this._isSpawnStopped = false;
         this._hasPlayedTriggeredAnimation = false;

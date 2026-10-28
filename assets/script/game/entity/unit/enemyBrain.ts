@@ -35,7 +35,7 @@ export class EnemyBrain extends UnitBrainBase {
     /** 单位出生版本，隔离对象池复用和异步完成 */
     protected _runtimeVersion = 0;
 
-    /** 精英保留硬控起手、忙碌期间普攻计时及独立调度规则 */
+    /** 精英保留忙碌期间普攻计时及独立调度规则 */
     protected get usesEliteCombatRules() {
         return false;
     }
@@ -116,11 +116,11 @@ export class EnemyBrain extends UnitBrainBase {
         if (!this.node.activeInHierarchy || this.unitStats.isDead || !app.commonModel.gameStatus
             || this.unitController.getCurrentStatus() === UnitStatus.DIE) return;
         this.updateDecisionTimers(deltaTime);
-        /** 硬控对普通单位与精英起手策略的影响沿用原规则 */
+        /** 普通怪、精英和首领受硬控时统一停止施法与攻击 */
         const hardControlled = app.combatData.battleEffectSystem.isUnitHardControlled(this.node);
         if (hardControlled) {
             this.unitController.forceStunIdleState();
-            if (!this.usesEliteCombatRules) return;
+            return;
         }
         for (const skill of this._skills) {
             if (skill.isCasting && skill.shouldBlockOtherSkillsDuringCasting) return;
@@ -132,7 +132,6 @@ export class EnemyBrain extends UnitBrainBase {
             this.unitController.unitMove.setPlayerFlowTargetActive(this._attackTarget === this._heroNode);
         }
         if (this._skillsReady && this.tryCastReadySkill()) return;
-        if (hardControlled) return;
         if (!this.usesEliteCombatRules) this._attackTimer += deltaTime;
         if (this._attackTarget === null) {
             this.unitController.setStatus(UnitStatus.IDLE);
@@ -173,16 +172,16 @@ export class EnemyBrain extends UnitBrainBase {
     protected castSkill(skill: BaseEnemySkill, target: Node) {
         /** 本次施法所属出生版本 */
         const version = this._runtimeVersion;
-        skill.triggerByTargetNode(target).then(() => {
-            if (version === this._runtimeVersion && !this.unitStats.isDead) this.onSkillFinished();
+        skill.triggerByTargetNode(target).then(completed => {
+            if (version === this._runtimeVersion && !this.unitStats.isDead) this.onSkillFinished(completed);
         }).catch(error => {
-            if (version === this._runtimeVersion && !this.unitStats.isDead) this.onSkillFinished();
+            if (version === this._runtimeVersion && !this.unitStats.isDead) this.onSkillFinished(false);
             console.error('[EnemyBrain] 释放怪物技能失败: skillId=' + skill.configSkillId, error);
         });
     }
 
     /** 普通技能依赖自身冷却；精英在此增加既有施法间隔。 */
-    protected onSkillFinished() {
+    protected onSkillFinished(completed: boolean) {
     }
 
     /** 获取当前锁定目标 */

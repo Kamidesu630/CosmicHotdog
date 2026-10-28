@@ -3,6 +3,8 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
 const {extractClass}=require('./phase0TestHelpers.cjs');
+/** 玩家控制测试中用于区分普通单位的组件类型边界。 */
+class UnitController {}
 
 /** 串联钟怪命中、控制状态和对象池特效，仅替换引擎及资源边界。 */
 function createBattle(deferSpawn=false){
@@ -28,7 +30,7 @@ function createBattle(deferSpawn=false){
     const Vfx=extractClass('assets/script/game/battle/systems/battleStatusVfxSystem.ts',[
         'applyControlStatusVfx','resolveEffectAnchorNode','buildInstanceKey','buildSourceKey','readPoolKey','spawnControlStatusVfx',
         'removeControlStatusVfx','recycleStatusVfx','clearStatusVfxImmediatelyByUnitId','clearStatusVfxByUnitIdInternal','recycleStatusVfxImmediately',
-    ],{app});
+    ],{app,UnitController});
     const vfx=Object.assign(new Vfx(),{_statusVfxInstanceMap:new Map()});
     app.combatData.battleStatusVfxSystem=vfx;
     app.objectPoolManager.spawnEffectAndRecycle=(key,parent,position,scale)=>{
@@ -38,7 +40,7 @@ function createBattle(deferSpawn=false){
     /** 控制效果保留真实刷新、计时、来源去重与清理逻辑。 */
     const Control=extractClass('assets/script/game/battle/systems/battleEffectSystem/battleEffectSystem.ts',[
         'applyControlEffect','findControlEffectIndex','removeControlEffectAt','update','clearEffectsByUnitNode','clearControlEffectsByUnitId','clearTimedEffectsByUnitId',
-    ],{app});
+    ],{app,UnitController});
     const control=Object.assign(new Control(),{_isPaused:false,_controlEffectList:[],_timedEffectList:[],_knockbackEffectList:[],_damageOverTimeList:[],
         _superArmorSourceSetMap:new Map(),ensureTargetNode:()=>runtime,isUnitIdSuperArmored:()=>false,
         refreshTimedEffectModifiers(){},updateDamageOverTime(){},updateKnockbackEffects(){},clearKnockbackEffectsByUnitId(){}});
