@@ -1,0 +1,268 @@
+[
+  {
+    "name": "关卡11-20.xlsx",
+    "table": "spawnWaveData15",
+    "key": "10",
+    "address": "B13",
+    "previous": 230
+  },
+  {
+    "name": "关卡11-20.xlsx",
+    "table": "spawnWaveData20",
+    "key": "14",
+    "address": "B17",
+    "previous": 270
+  },
+  {
+    "name": "关卡21-30.xlsx",
+    "table": "spawnWaveData25",
+    "key": "10",
+    "address": "B13",
+    "previous": 240
+  },
+  {
+    "name": "关卡21-30.xlsx",
+    "table": "spawnWaveData30",
+    "key": "14",
+    "address": "B17",
+    "previous": 275
+  },
+  {
+    "name": "关卡31-40.xlsx",
+    "table": "spawnWaveData35",
+    "key": "11",
+    "address": "B14",
+    "previous": 245
+  },
+  {
+    "name": "关卡31-40.xlsx",
+    "table": "spawnWaveData40",
+    "key": "15",
+    "address": "B18",
+    "previous": 285
+  },
+  {
+    "name": "关卡41-50.xlsx",
+    "table": "spawnWaveData45",
+    "key": "11",
+    "address": "B14",
+    "previous": 250
+  },
+  {
+    "name": "关卡41-50.xlsx",
+    "table": "spawnWaveData50",
+    "key": "15",
+    "address": "B18",
+    "previous": 290
+  },
+  {
+    "name": "关卡51-60.xlsx",
+    "table": "spawnWaveData55",
+    "key": "12",
+    "address": "B15",
+    "previous": 255
+  },
+  {
+    "name": "关卡51-60.xlsx",
+    "table": "spawnWaveData60",
+    "key": "15",
+    "address": "B18",
+    "previous": 300
+  },
+  {
+    "name": "关卡61-70.xlsx",
+    "table": "spawnWaveData65",
+    "key": "12",
+    "address": "B15",
+    "previous": 260
+  },
+  {
+    "name": "关卡61-70.xlsx",
+    "table": "spawnWaveData70",
+    "key": "15",
+    "address": "B18",
+    "previous": 310
+  },
+  {
+    "name": "关卡71-80.xlsx",
+    "table": "spawnWaveData75",
+    "key": "12",
+    "address": "B15",
+    "previous": 270
+  },
+  {
+    "name": "关卡71-80.xlsx",
+    "table": "spawnWaveData80",
+    "key": "15",
+    "address": "B18",
+    "previous": 315
+  },
+  {
+    "name": "关卡81-90.xlsx",
+    "table": "spawnWaveData85",
+    "key": "11",
+    "address": "B14",
+    "previous": 275
+  },
+  {
+    "name": "关卡81-90.xlsx",
+    "table": "spawnWaveData90",
+    "key": "16",
+    "address": "B19",
+    "previous": 325
+  },
+  {
+    "name": "关卡91-100.xlsx",
+    "table": "spawnWaveData95",
+    "key": "14",
+    "address": "B17",
+    "previous": 285
+  },
+  {
+    "name": "关卡91-100.xlsx",
+    "table": "spawnWaveData100",
+    "key": "16",
+    "address": "B19",
+    "previous": 330
+  },
+  {
+    "name": "关卡101-110.xlsx",
+    "table": "spawnWaveData105",
+    "key": "14",
+    "address": "B17",
+    "previous": 290
+  },
+  {
+    "name": "关卡101-110.xlsx",
+    "table": "spawnWaveData110",
+    "key": "16",
+    "address": "B19",
+    "previous": 340
+  },
+  {
+    "name": "关卡111-120.xlsx",
+    "table": "spawnWaveData115",
+    "key": "14",
+    "address": "B17",
+    "previous": 295
+  },
+  {
+    "name": "关卡111-120.xlsx",
+    "table": "spawnWaveData120",
+    "key": "16",
+    "address": "B19",
+    "previous": 350
+  },
+  {
+    "name": "关卡121-130.xlsx",
+    "table": "spawnWaveData125",
+    "key": "15",
+    "address": "B18",
+    "previous": 305
+  },
+  {
+    "name": "关卡121-130.xlsx",
+    "table": "spawnWaveData130",
+    "key": "17",
+    "address": "B20",
+    "previous": 355
+  },
+  {
+    "name": "关卡131-140.xlsx",
+    "table": "spawnWaveData135",
+    "key": "15",
+    "address": "B18",
+    "previous": 310
+  },
+  {
+    "name": "关卡131-140.xlsx",
+    "table": "spawnWaveData140",
+    "key": "17",
+    "address": "B20",
+    "previous": 365
+  },
+  {
+    "name": "关卡141-150.xlsx",
+    "table": "spawnWaveData145",
+    "key": "15",
+    "address": "B18",
+    "previous": 320
+  },
+  {
+    "name": "关卡141-150.xlsx",
+    "table": "spawnWaveData150",
+    "key": "17",
+    "address": "B20",
+    "previous": 375
+  },
+  {
+    "name": "关卡151-160.xlsx",
+    "table": "spawnWaveData155",
+    "key": "16",
+    "address": "B19",
+    "previous": 325
+  },
+  {
+    "name": "关卡151-160.xlsx",
+    "table": "spawnWaveData160",
+    "key": "17",
+    "address": "B20",
+    "previous": 385
+  },
+  {
+    "name": "关卡161-170.xlsx",
+    "table": "spawnWaveData165",
+    "key": "16",
+    "address": "B19",
+    "previous": 335
+  },
+  {
+    "name": "关卡161-170.xlsx",
+    "table": "spawnWaveData170",
+    "key": "18",
+    "address": "B21",
+    "previous": 390
+  },
+  {
+    "name": "关卡171-180.xlsx",
+    "table": "spawnWaveData175",
+    "key": "16",
+    "address": "B19",
+    "previous": 340
+  },
+  {
+    "name": "关卡171-180.xlsx",
+    "table": "spawnWaveData180",
+    "key": "18",
+    "address": "B21",
+    "previous": 395
+  },
+  {
+    "name": "关卡181-190.xlsx",
+    "table": "spawnWaveData185",
+    "key": "15",
+    "address": "B18",
+    "previous": 340
+  },
+  {
+    "name": "关卡181-190.xlsx",
+    "table": "spawnWaveData190",
+    "key": "16",
+    "address": "B19",
+    "previous": 395
+  },
+  {
+    "name": "关卡191-200.xlsx",
+    "table": "spawnWaveData195",
+    "key": "14",
+    "address": "B17",
+    "previous": 340
+  },
+  {
+    "name": "关卡191-200.xlsx",
+    "table": "spawnWaveData200",
+    "key": "15",
+    "address": "B18",
+    "previous": 395
+  }
+]

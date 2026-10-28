@@ -160,7 +160,7 @@
     "baseMultiplier": 0.95
   },
   "11": {
-    "startTime": 245,
+    "startTime": 0,
     "enemyId": [
       301
     ],

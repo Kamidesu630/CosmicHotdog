@@ -41,7 +41,20 @@ test('正式配置缓存启动时完整加载200张独立波次，运行关卡�
         /** 真实加载后的波次、源JSON及关卡时长。 */
         const name = `spawnWaveData${id}`;
         assert.deepEqual(config.getTable(name), JSON.parse(fs.readFileSync(path.join(root, '配置表_程序/gameConfig', `${name}.json`), 'utf8')));
-        assert.ok(stage(id).plannedDuration <= 900);
+        /** 正式加载后的关卡，白天首领必须开局入队并参与资源预热。 */
+        const runtime = stage(id);
+        assert.ok(runtime.plannedDuration <= 900);
+        if (config.getTable('mapData')[id].daytime) {
+            /** 本关配置的首领波次。 */
+            const bossWaves = runtime.waveList.filter(wave => wave.bossWave);
+            assert.ok(bossWaves.length > 0, `白天关卡缺少首领：${id}`);
+            for (const wave of bossWaves) {
+                assert.equal(wave.startTime, 0, `白天首领未在开局生成：${id}`);
+                for (const entry of wave.enemySpawnList) {
+                    assert.ok(runtime.warmupSummary.enemyIdList.includes(entry.enemyId));
+                }
+            }
+        }
     }
     assert.equal(stage(180).plannedDuration, 900);
     assert.equal(stage(200).plannedDuration, 900);
