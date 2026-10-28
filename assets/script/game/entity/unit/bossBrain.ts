@@ -109,8 +109,8 @@ export class BossBrain extends EliteBrain {
                 this._wanderWorldPosition.y + Math.sin(angle) * distance,
                 this._wanderWorldPosition.z,
             );
-            if (!collisionSystem.isWorldPositionWalkable(this._wanderTargetPosition, this.unitStats.size)
-                || !collisionSystem.isDirectPathClear(this._wanderWorldPosition, this._wanderTargetPosition, this.unitStats.size)) continue;
+            // 与 Boss 出生点保持零半径选点，移动沿用现有直线规则，避免传送后被障碍包围盒困住。
+            if (!collisionSystem.isWorldPositionWalkable(this._wanderTargetPosition, 0)) continue;
             this._wanderRemaining = 4 + Math.random() * 4;
             this.unitController.moveToPosition(this._wanderTargetPosition, 10);
             return;

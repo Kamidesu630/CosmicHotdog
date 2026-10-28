@@ -3196,6 +3196,14 @@
       "__uuid__": "a7762942-d4d1-4282-a164-0e2f62f13ab0",
       "__expectedType__": "cc.AudioClip"
     },
+    "enemyRampageClip": {
+      "__uuid__": "34c10ea6-3c9f-43a3-b5f5-14d6fce13fb0",
+      "__expectedType__": "cc.AudioClip"
+    },
+    "bossLaughClip": {
+      "__uuid__": "cd7a5931-56f3-468a-af6c-17946711a996",
+      "__expectedType__": "cc.AudioClip"
+    },
     "orbitalCannonCastClip": {
       "__uuid__": "f326e917-0422-44d9-a2cf-c4c3db939edc",
       "__expectedType__": "cc.AudioClip"

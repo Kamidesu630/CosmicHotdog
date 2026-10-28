@@ -129,10 +129,12 @@ export class AudioMgr extends Component {
     private victoryClip: AudioClip = null!;
     /** 日出胜利音效，入场时预加载 */
     private sunriseVictoryClip: AudioClip = null;
-    /** 黑夜降临时怪物狂暴音效，入场时预加载 */
-    private enemyRampageClip: AudioClip = null;
-    /** Boss 游荡传送笑声音效，入场时预加载 */
-    private bossLaughClip: AudioClip = null;
+    /** 黑夜降临时怪物狂暴音效 */
+    @property(AudioClip)
+    private enemyRampageClip: AudioClip = null!;
+    /** Boss 游荡传送笑声音效 */
+    @property(AudioClip)
+    private bossLaughClip: AudioClip = null!;
     /** 轨道炮释放音效。 */
     @property(AudioClip)
     private orbitalCannonCastClip: AudioClip = null!;
@@ -385,19 +387,9 @@ export class AudioMgr extends Component {
         this.playEffect(this.sunriseVictoryClip);
     }
 
-    /** 入场加载黑夜降临音效，避免强化时等待资源 */
-    public async preloadEnemyRampageClip() {
-        this.enemyRampageClip = await app.loadResMgr.loadAsset<AudioClip>('audio/sfx_defeat_3', AudioClip, 'common');
-    }
-
     /** 怪物统一进入狂暴时播放一次音效 */
     public playEnemyRampageClip() {
         this.playEffect(this.enemyRampageClip);
-    }
-
-    /** 入场加载 Boss 传送笑声，保证传送时立即播放 */
-    public async preloadBossLaughClip() {
-        this.bossLaughClip = await app.loadResMgr.loadAsset<AudioClip>('audio/sfx_boss_laugh', AudioClip, 'common');
     }
 
     /** Boss 无仇恨游荡传送时播放笑声 */

@@ -481,10 +481,6 @@ export class EnemySpawnSystems extends BaseWindow {
         const enemyIdList = this.enemySpawnData.getCurrentStageEnemyIdList();
         const enemyWarmupCountMap = this.enemySpawnData.getCurrentStageWarmupCountByEnemyId();
         const loadTaskList: Promise<void>[] = [];
-        // 白天 Boss 游荡传送需要立即播放笑声，与对象池并行预加载。
-        if (app.dataConfig.getTable('mapData')[String(app.combatData.mapId)].daytime === true) {
-            loadTaskList.push(app.audioMgr.preloadBossLaughClip());
-        }
         // 白天地图即使常规波次没有狼，也在入场阶段准备月升狼群资源。
         if (app.combatData.battleMode === BattleMode.NORMAL
             && app.dataConfig.getTable('mapData')[String(app.combatData.mapId)].daytime

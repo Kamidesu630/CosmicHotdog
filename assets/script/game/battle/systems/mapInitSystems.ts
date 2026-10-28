@@ -207,7 +207,6 @@ export class MapInitSystems extends BaseWindow {
         /** 对象池注册任务列表 */
         const registerTaskList: Promise<void>[] = [];
         if (!this._mapData.daytime) registerTaskList.push(app.audioMgr.preloadSunriseVictoryClip());
-        else registerTaskList.push(app.audioMgr.preloadEnemyRampageClip());
         /** 本局已激活套装，仅为实际需要的召唤物预热资源 */
         const sets = resolveEquipmentSets(app.userModel.equipment, app.userModel.useHeroId,
             app.dataConfig.getTable<Record<string, EquipmentSetRow>>('equipmentSetData'));
