@@ -665,8 +665,8 @@ export class HeroStats extends BattleAttributeStats {
         /** 固定减伤后依次结算护甲、独立免伤，护盾吸收的是实际伤害 */
         /** 金刚符箓只进入一次减伤，护盾在最低伤害之后吸收。 */
         const takenDamage = this.calculateTakenDamage(damage) * (app.combatData.battleBuffs.includes(20011) ? 0.8 : 1);
-        /** 最低有效伤害规则处理后的护盾吸收量。 */
-        const shieldDamage = this.consumeDamageShield(hasEffectiveHit ? Math.max(1, takenDamage) : takenDamage);
+        /** 最低有效伤害由一换算为十，护盾吸收的是同一次结算后的实际伤害。 */
+        const shieldDamage = this.consumeDamageShield(hasEffectiveHit ? Math.max(10, takenDamage) : takenDamage);
         if (shieldDamage <= 0) {
             return 0;
         }

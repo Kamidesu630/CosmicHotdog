@@ -114,7 +114,7 @@ export class HeroDataSystem {
         }
         return { ...snapshot, displayAttributes: { ...snapshot.powerAttributes,
             critDamage: snapshot.powerAttributes.critDamage + Math.floor(hero.baseCritDamage),
-            hpRegen: Math.floor((hero.hpRegen + regenFlat) * (100 + regenPercent) / 100) } };
+            hpRegen: Math.floor((hero.hpRegen + regenFlat) * (100 + regenPercent) / 100 / 10) * 10 } };
     }
 
     /** 查询角色累计星级效果 */

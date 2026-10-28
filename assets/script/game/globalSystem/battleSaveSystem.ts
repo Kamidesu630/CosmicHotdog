@@ -37,6 +37,8 @@ interface BattleSaveWeaponData {
 
 /** 局内战斗存档数据 */
 export interface BattleSaveSnapshot {
+    /** 保存时的战斗固定数值尺度，旧存档缺失时按原始尺度换算 */
+    combatValueScale?: number;
     /** 未领取的怪物经验/勾玉账本，旧版本没有。 */
     logicalDrops?: LogicalDropSave[];
     /** 本场已经锁定的增益，旧存档缺失时不补吃下场道具。 */
@@ -179,6 +181,7 @@ export class BattleSaveSystem {
         /** 保存时英雄所在的世界坐标 */
         const heroWorldPosition = app.combatData.heroData.node.worldPosition;
         const snapshot: BattleSaveSnapshot = {
+            combatValueScale: 10,
             logicalDrops: app.combatData.dropRegistrySystem.getLogicalRewardSaveData(),
             battleBuffs: app.combatData.battleBuffs.slice(),
             experienceUnit: app.dataConfig.getTable('dropItemData')['502'].effectValue[0],
@@ -419,6 +422,9 @@ export class BattleSaveSystem {
 
     /** 校验局内存档与当前配置是否匹配 */
     private async validateSnapshot(snapshot: BattleSaveSnapshot, expectedBattleMode: BattleMode) {
+        if (snapshot.combatValueScale !== undefined && snapshot.combatValueScale !== 10) {
+            throw new Error(`[BattleSaveSystem] 战斗数值尺度不兼容: scale=${snapshot.combatValueScale}`);
+        }
         /** 校验前的局内背包条目数，用于持久化已删除装备的清理结果 */
         const backpackCount = snapshot.battleBackpack === undefined ? 0 : snapshot.battleBackpack.length;
         if (snapshot.battleBackpack !== undefined) app.combatData.validateBattleBackpack(snapshot.battleBackpack);
@@ -589,9 +595,27 @@ export class BattleSaveSystem {
         if (snapshot.colorAffixId !== 0) {
             app.colorAffixRuntimeData.getRuntime(snapshot.colorAffixId);
         }
-        if (snapshot.battleBackpack !== undefined && snapshot.battleBackpack.length !== backpackCount) {
+        /** 完整校验后才换算旧战斗的剩余生命，并与背包清理共用一次保存 */
+        const combatValuesMigrated = this.migrateCombatValues(snapshot);
+        if (combatValuesMigrated || snapshot.battleBackpack !== undefined && snapshot.battleBackpack.length !== backpackCount) {
             this._localCacheMgr.setObject(LocalCacheModule.BATTLE, this.getCacheKey(snapshot.battleMode), snapshot);
         }
+    }
+
+    /** 只换算存档中的绝对生命，角色养成与敌方基础属性会从新配置重建 */
+    private migrateCombatValues(snapshot: BattleSaveSnapshot) {
+        if (snapshot.combatValueScale === 10) return false;
+        snapshot.heroHp *= 10;
+        if (snapshot.bosses !== undefined) {
+            for (const enemy of snapshot.bosses.entries) enemy.hp *= 10;
+        }
+        if (snapshot.sideQuests !== undefined) {
+            for (const quest of snapshot.sideQuests.entries) {
+                if (quest.targetState !== undefined) quest.targetState.hp *= 10;
+            }
+        }
+        snapshot.combatValueScale = 10;
+        return true;
     }
 
     /** 校验需要恢复的 Boss 与支线精英必要状态 */

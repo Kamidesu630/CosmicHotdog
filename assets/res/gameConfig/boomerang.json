@@ -32,7 +32,7 @@
       5
     ],
     "projectileHitRadius": 50,
-    "moveSpeedToDamageRatio": 0.08,
+    "moveSpeedToDamageRatio": 0.8,
     "scatterProjectileFlySpeed": 1000
   },
   "10091": {
@@ -68,7 +68,7 @@
       1
     ],
     "projectileHitRadius": 50,
-    "moveSpeedToDamageRatio": 0.08,
+    "moveSpeedToDamageRatio": 0.8,
     "projectileHitRadiusByLevel": [
       50
     ],
@@ -109,7 +109,7 @@
       2
     ],
     "projectileHitRadius": 50,
-    "moveSpeedToDamageRatio": 0.08,
+    "moveSpeedToDamageRatio": 0.8,
     "projectileHitRadiusByLevel": [
       50
     ],
@@ -150,7 +150,7 @@
       2
     ],
     "projectileHitRadius": 50,
-    "moveSpeedToDamageRatio": 0.08,
+    "moveSpeedToDamageRatio": 0.8,
     "projectileHitRadiusByLevel": [
       65
     ],
@@ -191,7 +191,7 @@
       3
     ],
     "projectileHitRadius": 50,
-    "moveSpeedToDamageRatio": 0.08,
+    "moveSpeedToDamageRatio": 0.8,
     "projectileHitRadiusByLevel": [
       65
     ],
@@ -232,7 +232,7 @@
       3
     ],
     "projectileHitRadius": 50,
-    "moveSpeedToDamageRatio": 0.08,
+    "moveSpeedToDamageRatio": 0.8,
     "projectileHitRadiusByLevel": [
       65
     ],

@@ -61,7 +61,7 @@ function summarizeStage(id) {
             const half = at >= runtime.plannedDuration / 2 ? (unit.unitType === 'boss' ? runtime.secondHalfBossScaling : runtime.secondHalfScaling) : { health: 1, armor: 1, experience: 1 };
             phases[phase]++;
             if (unit.unitType === 'enemy') {
-                demand[phase] += unit.health * wave.baseMultiplier * half.health * (1 + unit.armor * wave.baseMultiplier * half.armor / 100);
+                demand[phase] += unit.health * wave.baseMultiplier * half.health * (1 + unit.armor * wave.baseMultiplier * half.armor / 1000);
                 experience += table('dropItemData')[502].effectValue[0] * unit.experienceDropMultiplier * half.experience * .7;
             }
         }
@@ -399,16 +399,16 @@ function run(samples = 100000) {
         const boss = table('unitData')[301];
         const damage = output(data, builds[1], boss.armor * map.globalMultiplier, true);
         /** 半场后单次接触伤害压力；不把所有攻击必中当作真实胜率。 */
-        const incoming = Object.assign(new IncomingDamage(), { armor: data.state.get('armor'), armorConstant: 100, damageReductionPercent: data.state.get('damageReduction') });
+        const incoming = Object.assign(new IncomingDamage(), { armor: data.state.get('armor'), armorConstant: 1000, damageReductionPercent: data.state.get('damageReduction') });
         combat.push({ id, tier: tier.name, attack: data.state.get('attack'), hp: data.state.get('maxHp'), armor: data.state.get('armor'),
             singleDps: damage.single, bossSeconds: boss.health * map.globalMultiplier / damage.single,
             lateCrowdDps: output(data, builds[1], 0, false).crowd, expectedLevel: stages[id - 1].expectedLevel,
             buildBudget: builds[1].weapons.length * builds[1].level + builds[1].attack + builds[1].crit + builds[1].cooldown,
-            lateContactDamage: Math.max(1, incoming.calculateTakenDamage(table('unitData')[101].attack * map.globalMultiplier * 1.5)),
+            lateContactDamage: Math.max(10, incoming.calculateTakenDamage(table('unitData')[101].attack * map.globalMultiplier * 1.5)),
             enemySkillStress: Object.values(table('enemySkillData')).flatMap(skill => Object.values(table(skill.table)))
                 .filter(skill => typeof skill.damage === 'number').map(skill => ({ skillId: skill.skillId,
                     reaction: skill.reaction, cooldown: skill.cooldown,
-                    oneHitDamage: Math.max(1, incoming.calculateTakenDamage(skill.damage * map.globalMultiplier * 1.5)),
+                    oneHitDamage: Math.max(10, incoming.calculateTakenDamage(skill.damage * map.globalMultiplier * 1.5)),
                     assumption: '单次命中护甲减伤，不含多弹重叠、狂暴及走位；各施法参数保留在敌技完整清单。' })),
             assumption: '常规四武器4级，命中率70%，短局未必有足够等级，仅为成型输出对照' });
     }

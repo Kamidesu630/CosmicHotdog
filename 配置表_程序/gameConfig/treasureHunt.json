@@ -12,7 +12,7 @@
       0
     ],
     "entryIdList": [],
-    "desc": "每隔7秒定位一次6000范围内距离角色最近的1个未开启宝箱，距离越近指示越精确。",
+    "desc": "每隔7秒定位一次6000范围内距离角色最近的1个未开启宝箱，最远弧线横向缩放0.7，距离越近指示越精确。",
     "initialDelay": 7,
     "nearDistance": 1000,
     "maxDistance": 6000,
@@ -36,13 +36,13 @@
       0
     ],
     "entryIdList": [],
-    "desc": "每隔7秒定位一次6000范围内距离角色最近的2个未开启宝箱，距离越近指示越精确。",
+    "desc": "每隔7秒定位一次6000范围内距离角色最近的2个未开启宝箱，最远弧线横向缩放0.7，距离越近指示越精确。",
     "initialDelay": 7,
     "nearDistance": 1000,
     "maxDistance": 6000,
     "maxTargets": 2,
     "minBgScaleX": 0.3,
-    "maxBgScaleX": 0.6,
+    "maxBgScaleX": 0.7,
     "maxErrorDeg": 20,
     "errorScalePower": 3,
     "priority": 0
@@ -60,13 +60,13 @@
       0
     ],
     "entryIdList": [],
-    "desc": "每隔7秒定位一次8000范围内距离角色最近的2个未开启宝箱，距离越近指示越精确。",
+    "desc": "每隔7秒定位一次8000范围内距离角色最近的2个未开启宝箱，最远弧线横向缩放0.7，距离越近指示越精确。",
     "initialDelay": 7,
     "nearDistance": 1000,
     "maxDistance": 8000,
     "maxTargets": 2,
     "minBgScaleX": 0.3,
-    "maxBgScaleX": 0.5,
+    "maxBgScaleX": 0.7,
     "maxErrorDeg": 20,
     "errorScalePower": 3,
     "priority": 0
@@ -84,7 +84,7 @@
       0
     ],
     "entryIdList": [],
-    "desc": "每隔7秒定位一次8000范围内距离角色最近的2个未开启宝箱，距离越近指示越精确。",
+    "desc": "每隔7秒定位一次8000范围内距离角色最近的2个未开启宝箱，最远弧线横向缩放0.4，距离越近指示越精确。",
     "initialDelay": 7,
     "nearDistance": 1000,
     "maxDistance": 8000,

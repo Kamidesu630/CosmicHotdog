@@ -3,9 +3,9 @@
     "level": 1,
     "skillId": 302,
     "name": "巫婆召唤",
-    "reaction": 3,
+    "reaction": 0,
     "cooldown": 12,
-    "searchRange": 300,
+    "searchRange": 600,
     "radius": 80,
     "summonUnitIds": [
       101
@@ -20,9 +20,9 @@
     "level": 1,
     "skillId": 306,
     "name": "多眼巫婆召唤",
-    "reaction": 3,
+    "reaction": 0,
     "cooldown": 12,
-    "searchRange": 300,
+    "searchRange": 600,
     "radius": 80,
     "summonUnitIds": [
       101,

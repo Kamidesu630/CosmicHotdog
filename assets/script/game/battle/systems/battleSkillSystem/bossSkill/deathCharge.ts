@@ -111,7 +111,7 @@ export class DeathCharge extends BaseEnemySkill {
         }
         this.configSkillId = DEATH_CHARGE_SKILL_ID;
         this.configReactionDuration = 1.5;
-        this.configDamage = 100;
+        this.configDamage = 1000;
         this.configCooldownSeconds = 5;
         this.configSearchRange = 500;
         this.enableCastAnimationName = true;

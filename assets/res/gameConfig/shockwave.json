@@ -3,7 +3,7 @@
     "level": 1,
     "skillId": 103,
     "name": "钢铁冲击",
-    "damage": 100,
+    "damage": 1000,
     "cooldown": 5,
     "reaction": 3,
     "searchRange": 400,

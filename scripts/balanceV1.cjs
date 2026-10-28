@@ -56,9 +56,9 @@ function apply(state, key, value) {
 }
 
 /** 按实际装备实例、天赋增量与星级效果构建角色，品质倍率仅由装备系统计算。 */
-function player(tier, build) {
+function player(tier, build, heroId = 1) {
     /** 首个角色的实际基础属性。 */
-    const hero = table('heroData')['1'];
+    const hero = table('heroData')[heroId];
     /** 正式角色属性计算器。 */
     const state = new CharacterAttributeState({ attack: hero.baseAttack, armor: hero.armor, maxHp: hero.health,
         moveSpeed: hero.speed, critRate: hero.baseCritRate, critDamage: hero.baseCritDamage,
@@ -155,7 +155,7 @@ function output(playerData, build, armor, boss) {
         let damage = 0;
         for (let hit = 0; hit < 4096; hit++) damage += (calculateSkillSnapshotDamage(snapshot, first(row, 'damage'), 0)
             * (random() < Math.min(100, snapshot.critRate) / 100 ? 1 + snapshot.critDamage / 100 : 1)
-            + (boss ? playerData.talent.bossDamageBonus : playerData.talent.monsterDamageBonus)) * 100 / (100 + armor);
+            + (boss ? playerData.talent.bossDamageBonus : playerData.talent.monsterDamageBonus)) * 1000 / (1000 + armor);
         damage /= 4096;
         /** 技能机制对应的命中率与覆盖数假设。 */
         const rate = skillRate(name, row, cooldown);
@@ -242,7 +242,7 @@ function simulate() {
                     /** 当前出生阶段的生命倍率。 */
                     const healthMultiplier = at >= duration / 2 ? map.secondHalfMultiplier[0] : 1;
                     normalHealthLoad[Math.min(9, Math.floor(at / duration * 10))] += unit.health * map.globalMultiplier * healthMultiplier
-                        * (1 + unit.armor * map.globalMultiplier / 100);
+                        * (1 + unit.armor * map.globalMultiplier / 1000);
                 }
                 total++;
                 /** 模型的普通怪完成率，不把 Boss 或额外支线当作稳定经济来源。 */
@@ -274,7 +274,7 @@ function simulate() {
             const hpPerSecond = stage.normalHealthLoad[9] / (stage.seconds / 10);
             const map = table('mapData')[stage.map];
             const hitDamage = Math.max(0, table('unitData')['101'].attack * map.globalMultiplier * map.secondHalfMultiplier[1] - data.talent.monsterDamageReduction)
-                * 100 / (100 + data.state.get('armor'));
+                * 1000 / (1000 + data.state.get('armor'));
             nightPressure.push({ tier: tier.name, build: build.name, map: stage.map,
                 fullBuildReachable: build.weapons.length * build.level + build.attack + build.crit + build.cooldown <= stage.estimatedLevel,
                 estimatedCrowdDps: Math.round(dps), lastPhaseHealthPerSecond: Math.round(hpPerSecond),
@@ -288,7 +288,7 @@ function simulate() {
             const half = bossWave.startTime >= duration / 2 ? map.secondHalfBossMultiplier : [1, 1, 1, 1, 1];
             const boss = table('unitData')['301'];
             const damage = output(data, build, boss.armor * map.globalMultiplier * half[2], true);
-            const incoming = Math.max(0, boss.attack * map.globalMultiplier * half[1] - data.talent.bossDamageReduction) * 100 / (100 + data.state.get('armor'));
+            const incoming = Math.max(0, boss.attack * map.globalMultiplier * half[1] - data.talent.bossDamageReduction) * 1000 / (1000 + data.state.get('armor'));
             combat.push({ tier: tier.name, build: build.name, map: id, attack: data.state.get('attack'), hp: data.state.get('maxHp'), armor: data.state.get('armor'),
                 estimatedBossDps: Math.round(damage.single), estimatedBossSeconds: Math.round(boss.health * map.globalMultiplier * half[0] / damage.single),
                 bossHitDamage: Math.round(incoming), consecutiveHitsToDeath: Math.ceil(data.state.get('maxHp') / incoming) });

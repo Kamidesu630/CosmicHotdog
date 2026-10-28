@@ -3,7 +3,7 @@
     "level": 1,
     "skillId": 105,
     "name": "波纹齐射",
-    "damage": 100,
+    "damage": 1000,
     "cooldown": 5,
     "reaction": 3,
     "searchRange": 600,

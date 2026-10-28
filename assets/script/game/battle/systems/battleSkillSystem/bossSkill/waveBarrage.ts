@@ -109,7 +109,7 @@ export class WaveBarrage extends BaseEnemySkill {
         }
         this.configSkillId = WAVE_BARRAGE_SKILL_ID;
         this.configReactionDuration = 3;
-        this.configDamage = 100;
+        this.configDamage = 1000;
         this.configCooldownSeconds = 5;
         this.configSearchRange = 600;
         this.enableCastAnimationName = true;

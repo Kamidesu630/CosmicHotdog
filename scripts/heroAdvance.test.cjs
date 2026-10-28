@@ -33,7 +33,7 @@ function createHeroes() {
     const user = { talent: { effects: [] }, useHeroId: 1, unlockedExtraShopUpgradeEntryKeyList: [], equipment: {
         ensureStarterWeapon() {},
         getSlotInstances: () => [],
-        getHeroAttributes: () => ({ attack: 10, armor: 5, maxHp: 100, moveSpeed: 0, critRate: 0, critDamage: 0 }),
+        getHeroAttributes: () => ({ attack: 100, armor: 50, maxHp: 1000, moveSpeed: 0, critRate: 0, critDamage: 0 }),
     }, get heroList() { return list; }, set heroList(value) { list = value; writes++; } };
     app.userModel = user;
     /** 实际进阶服务 */
@@ -54,7 +54,7 @@ test('套装常驻属性同步进入局外角色预览，卸装恢复原值', ()
         const after = state.heroes.getHeroPreviewAttributes(1);
         if (id === 1) {
             assert.equal(after.powerAttributes.armor, Math.floor(before.powerAttributes.armor * 1.1));
-            assert.equal(after.displayAttributes.hpRegen, Math.floor(before.displayAttributes.hpRegen * 1.2));
+            assert.equal(after.displayAttributes.hpRegen, Math.floor(before.displayAttributes.hpRegen / 10 * 1.2) * 10);
         }
         if (id === 2) {
             assert.equal(after.attack, Math.floor(before.attack * 1.08));
@@ -107,9 +107,9 @@ test('碎片不足不扣费，恰好够用升一星，连续点击不能重复�
     /** 首次进阶结果 */
     const result = state.heroes.advanceHero(1);
     assert.equal(result.star, 1);
-    assert.equal(result.before.attack, 40);
-    assert.equal(result.after.attack, 41);
-    assert.equal(result.after.health, 618);
+    assert.equal(result.before.attack, 400);
+    assert.equal(result.after.attack, 412);
+    assert.equal(result.after.health, 6180);
     assert.equal(state.user.heroList[0].fragmentCount, 0);
     assert.equal(state.heroes.advanceHero(1), null);
     assert.equal(state.writes(), 2);
@@ -125,12 +125,12 @@ test('五星总计消耗385碎片，属性逐星累计，满星不再扣费', ()
     assert.equal(state.heroes.advanceHero(1), null);
     /** 满星实际预览 */
     const preview = state.heroes.getHeroPreviewAttributes(1);
-    assert.equal(preview.attack, 48);
-    assert.equal(preview.health, 720);
-    assert.equal(preview.displayAttributes.armor, 11);
+    assert.equal(preview.attack, 480);
+    assert.equal(preview.health, 7200);
+    assert.equal(preview.displayAttributes.armor, 112);
     assert.equal(preview.displayAttributes.critRate, 23);
     assert.equal(preview.displayAttributes.critDamage, 58);
-    assert.equal(preview.displayAttributes.hpRegen, 1);
+    assert.equal(preview.displayAttributes.hpRegen, 10);
     assert.ok(state.heroes.getHeroPower(1).totalPower > calculatePower(state.heroes.getHeroPreviewAttributes(1, 0).powerAttributes).totalPower);
 });
 

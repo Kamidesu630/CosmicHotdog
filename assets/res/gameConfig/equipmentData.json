@@ -8,7 +8,7 @@
     "grade": 1,
     "effectKey": "maxHp",
     "effectValue": [
-      55
+      550
     ],
     "setKey": "travelerWhite",
     "initEnhanceLevel": 1,
@@ -24,7 +24,7 @@
     "grade": 1,
     "effectKey": "maxHp",
     "effectValue": [
-      55
+      550
     ],
     "setKey": "taoistWhite",
     "initEnhanceLevel": 1,
@@ -40,7 +40,7 @@
     "grade": 1,
     "effectKey": "maxHp",
     "effectValue": [
-      55
+      550
     ],
     "setKey": "watchmanWhite",
     "initEnhanceLevel": 1,
@@ -56,7 +56,7 @@
     "grade": 1,
     "effectKey": "maxHp",
     "effectValue": [
-      55
+      550
     ],
     "setKey": "shamanWhite",
     "initEnhanceLevel": 1,
@@ -72,7 +72,7 @@
     "grade": 2,
     "effectKey": "maxHp",
     "effectValue": [
-      55
+      550
     ],
     "setKey": "travelerGreen",
     "initEnhanceLevel": 1,
@@ -88,7 +88,7 @@
     "grade": 2,
     "effectKey": "maxHp",
     "effectValue": [
-      55
+      550
     ],
     "setKey": "taoistGreen",
     "initEnhanceLevel": 1,
@@ -104,7 +104,7 @@
     "grade": 2,
     "effectKey": "maxHp",
     "effectValue": [
-      55
+      550
     ],
     "setKey": "watchmanGreen",
     "initEnhanceLevel": 1,
@@ -120,7 +120,7 @@
     "grade": 2,
     "effectKey": "maxHp",
     "effectValue": [
-      55
+      550
     ],
     "setKey": "shamanGreen",
     "initEnhanceLevel": 1,
@@ -136,7 +136,7 @@
     "grade": 3,
     "effectKey": "maxHp",
     "effectValue": [
-      55
+      550
     ],
     "setKey": "travelerBlue",
     "initEnhanceLevel": 1,
@@ -152,7 +152,7 @@
     "grade": 3,
     "effectKey": "maxHp",
     "effectValue": [
-      55
+      550
     ],
     "setKey": "taoistBlue",
     "initEnhanceLevel": 1,
@@ -168,7 +168,7 @@
     "grade": 3,
     "effectKey": "maxHp",
     "effectValue": [
-      55
+      550
     ],
     "setKey": "watchmanBlue",
     "initEnhanceLevel": 1,
@@ -184,7 +184,7 @@
     "grade": 3,
     "effectKey": "maxHp",
     "effectValue": [
-      55
+      550
     ],
     "setKey": "shamanBlue",
     "initEnhanceLevel": 1,
@@ -200,7 +200,7 @@
     "grade": 4,
     "effectKey": "maxHp",
     "effectValue": [
-      55
+      550
     ],
     "setKey": "tianshiSet",
     "initEnhanceLevel": 1,
@@ -216,7 +216,7 @@
     "grade": 4,
     "effectKey": "maxHp",
     "effectValue": [
-      55
+      550
     ],
     "setKey": "demonGuardSet",
     "initEnhanceLevel": 1,
@@ -232,7 +232,7 @@
     "grade": 5,
     "effectKey": "maxHp",
     "effectValue": [
-      55
+      550
     ],
     "setKey": "zhongkuiSet",
     "initEnhanceLevel": 1,
@@ -248,7 +248,7 @@
     "grade": 1,
     "effectKey": "armor",
     "effectValue": [
-      8
+      80
     ],
     "setKey": "travelerWhite",
     "initEnhanceLevel": 1,
@@ -264,7 +264,7 @@
     "grade": 1,
     "effectKey": "armor",
     "effectValue": [
-      8
+      80
     ],
     "setKey": "taoistWhite",
     "initEnhanceLevel": 1,
@@ -280,7 +280,7 @@
     "grade": 1,
     "effectKey": "armor",
     "effectValue": [
-      8
+      80
     ],
     "setKey": "watchmanWhite",
     "initEnhanceLevel": 1,
@@ -296,7 +296,7 @@
     "grade": 1,
     "effectKey": "armor",
     "effectValue": [
-      8
+      80
     ],
     "setKey": "shamanWhite",
     "initEnhanceLevel": 1,
@@ -312,7 +312,7 @@
     "grade": 2,
     "effectKey": "armor",
     "effectValue": [
-      8
+      80
     ],
     "setKey": "travelerGreen",
     "initEnhanceLevel": 1,
@@ -328,7 +328,7 @@
     "grade": 2,
     "effectKey": "armor",
     "effectValue": [
-      8
+      80
     ],
     "setKey": "taoistGreen",
     "initEnhanceLevel": 1,
@@ -344,7 +344,7 @@
     "grade": 2,
     "effectKey": "armor",
     "effectValue": [
-      8
+      80
     ],
     "setKey": "watchmanGreen",
     "initEnhanceLevel": 1,
@@ -360,7 +360,7 @@
     "grade": 2,
     "effectKey": "armor",
     "effectValue": [
-      8
+      80
     ],
     "setKey": "shamanGreen",
     "initEnhanceLevel": 1,
@@ -376,7 +376,7 @@
     "grade": 3,
     "effectKey": "armor",
     "effectValue": [
-      8
+      80
     ],
     "setKey": "travelerBlue",
     "initEnhanceLevel": 1,
@@ -392,7 +392,7 @@
     "grade": 3,
     "effectKey": "armor",
     "effectValue": [
-      8
+      80
     ],
     "setKey": "taoistBlue",
     "initEnhanceLevel": 1,
@@ -408,7 +408,7 @@
     "grade": 3,
     "effectKey": "armor",
     "effectValue": [
-      8
+      80
     ],
     "setKey": "watchmanBlue",
     "initEnhanceLevel": 1,
@@ -424,7 +424,7 @@
     "grade": 3,
     "effectKey": "armor",
     "effectValue": [
-      8
+      80
     ],
     "setKey": "shamanBlue",
     "initEnhanceLevel": 1,
@@ -440,7 +440,7 @@
     "grade": 4,
     "effectKey": "armor",
     "effectValue": [
-      8
+      80
     ],
     "setKey": "demonGuardSet",
     "initEnhanceLevel": 1,
@@ -456,7 +456,7 @@
     "grade": 5,
     "effectKey": "armor",
     "effectValue": [
-      8
+      80
     ],
     "setKey": "zhongkuiSet",
     "initEnhanceLevel": 1,
@@ -1192,7 +1192,7 @@
     "grade": 1,
     "effectKey": "attack",
     "effectValue": [
-      4
+      40
     ],
     "initEnhanceLevel": 1,
     "currencyType": "gold",
@@ -1213,7 +1213,7 @@
     "grade": 1,
     "effectKey": "attack",
     "effectValue": [
-      4
+      40
     ],
     "initEnhanceLevel": 1,
     "currencyType": "gold",
@@ -1234,7 +1234,7 @@
     "grade": 1,
     "effectKey": "attack",
     "effectValue": [
-      4
+      40
     ],
     "initEnhanceLevel": 1,
     "currencyType": "gold",
@@ -1255,7 +1255,7 @@
     "grade": 1,
     "effectKey": "attack",
     "effectValue": [
-      4
+      40
     ],
     "initEnhanceLevel": 1,
     "currencyType": "gold",
@@ -1276,7 +1276,7 @@
     "grade": 1,
     "effectKey": "attack",
     "effectValue": [
-      4
+      40
     ],
     "initEnhanceLevel": 1,
     "currencyType": "gold",
@@ -1297,7 +1297,7 @@
     "grade": 2,
     "effectKey": "attack",
     "effectValue": [
-      4
+      40
     ],
     "initEnhanceLevel": 1,
     "currencyType": "gold",
@@ -1323,7 +1323,7 @@
     "grade": 2,
     "effectKey": "attack",
     "effectValue": [
-      4
+      40
     ],
     "initEnhanceLevel": 1,
     "currencyType": "gold",
@@ -1349,7 +1349,7 @@
     "grade": 2,
     "effectKey": "attack",
     "effectValue": [
-      4
+      40
     ],
     "initEnhanceLevel": 1,
     "currencyType": "gold",
@@ -1375,7 +1375,7 @@
     "grade": 2,
     "effectKey": "attack",
     "effectValue": [
-      4
+      40
     ],
     "initEnhanceLevel": 1,
     "currencyType": "gold",
@@ -1401,7 +1401,7 @@
     "grade": 2,
     "effectKey": "attack",
     "effectValue": [
-      4
+      40
     ],
     "initEnhanceLevel": 1,
     "currencyType": "gold",
@@ -1427,7 +1427,7 @@
     "grade": 4,
     "effectKey": "armor",
     "effectValue": [
-      8
+      80
     ],
     "setKey": "tianshiSet",
     "initEnhanceLevel": 1,
@@ -1443,7 +1443,7 @@
     "grade": 4,
     "effectKey": "maxHp",
     "effectValue": [
-      55
+      550
     ],
     "setKey": "underworldGrowth",
     "initEnhanceLevel": 1,
@@ -1464,7 +1464,7 @@
     "grade": 4,
     "effectKey": "armor",
     "effectValue": [
-      8
+      80
     ],
     "setKey": "underworldGrowth",
     "initEnhanceLevel": 1,

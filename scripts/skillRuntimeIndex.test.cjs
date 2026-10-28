@@ -225,7 +225,7 @@ test('怪物技能按编号和等级缓存，应用组件时排除新增元数�
     const first = brain.getEnemySkillDefinition(101, '测试怪物');
     /** 二级定义。 */
     const second = brain.getEnemySkillDefinition(101, '测试怪物', 2);
-    assert.equal(first.skillRow.damage, 100);
+    assert.equal(first.skillRow.damage, 1000);
     assert.equal(second.skillRow.damage, 200);
     assert.equal(brain.getEnemySkillDefinition(101, '测试怪物', 2), second);
     assert.throws(() => brain.getEnemySkillDefinition(101, '测试怪物', 3), /缺少技能等级配置/);

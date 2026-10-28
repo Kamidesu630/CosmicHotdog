@@ -277,7 +277,7 @@
     "icon": "icon_common_task_6",
     "eventKey": "heroMaxHealth",
     "target": "all",
-    "value": 650,
+    "value": 6500,
     "rewardKey": "unlockShopUpgrade",
     "rewardValue": 4,
     "taskType": "achievement",

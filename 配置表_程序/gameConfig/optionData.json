@@ -711,7 +711,7 @@
     "desc": "每秒额外恢复{value}生命值",
     "weight": 100,
     "effectId": 46,
-    "value": 2,
+    "value": 20,
     "defaultUnlocked": false
   },
   "74": {
@@ -724,7 +724,7 @@
     "desc": "每秒额外恢复{value}生命值",
     "weight": 100,
     "effectId": 46,
-    "value": 4,
+    "value": 40,
     "defaultUnlocked": false
   },
   "75": {
@@ -737,7 +737,7 @@
     "desc": "每秒额外恢复{value}生命值",
     "weight": 100,
     "effectId": 46,
-    "value": 6,
+    "value": 60,
     "defaultUnlocked": false
   },
   "76": {
@@ -750,7 +750,7 @@
     "desc": "每秒额外恢复{value}生命值",
     "weight": 100,
     "effectId": 46,
-    "value": 8,
+    "value": 80,
     "defaultUnlocked": false
   },
   "77": {
@@ -763,7 +763,7 @@
     "desc": "每秒额外恢复{value}生命值",
     "weight": 100,
     "effectId": 46,
-    "value": 10,
+    "value": 100,
     "defaultUnlocked": false
   },
   "78": {
@@ -776,7 +776,7 @@
     "desc": "每秒额外恢复{value}生命值",
     "weight": 100,
     "effectId": 46,
-    "value": 12,
+    "value": 120,
     "defaultUnlocked": false
   },
   "79": {

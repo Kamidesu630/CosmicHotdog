@@ -139,7 +139,7 @@ export class HalfSlash extends BaseEnemySkill {
         }
         this.configSkillId = HALF_SLASH_SKILL_ID;
         this.configReactionDuration = 3;
-        this.configDamage = 100;
+        this.configDamage = 1000;
         this.configCooldownSeconds = 10;
         this.configSearchRange = 9999;
         this.enableCastAnimationName = true;

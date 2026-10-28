@@ -1,0 +1,15 @@
+/backup/
+/edited/
+/expected-json/
+/python-libs/
+/node_modules/
+/outputs/
+*.log
+*.py
+*.mjs
+*.cjs
+workbook-inventory*
+workbooks-verified.json
+preview-*
+focus-*
+qa-contact.png

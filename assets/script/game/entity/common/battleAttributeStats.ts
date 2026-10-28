@@ -184,8 +184,8 @@ export abstract class BattleAttributeStats extends BaseWindow {
     /** 护甲百分比加成 */
     protected _armorPercent: number = 0;
 
-    /** 护甲常数 */
-    protected armorConstant: number = 100;
+    /** 护甲与战斗固定属性同步扩大十倍，保持原有减伤比例 */
+    protected armorConstant = 1000;
 
     /** 永久效果累计的独立免伤百分点 */
     private _damageReductionAddValue = 0;

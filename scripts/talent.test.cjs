@@ -83,21 +83,21 @@ test('累计使用每级新增量，暴击单位转换一致，恢复后缓存�
     /** 三级账号 */
     const state = account();
     state.talent.restore(3);
-    assert.equal(state.talent.totals.attack, 1);
-    assert.equal(state.talent.totals.maxHp, 10);
-    assert.equal(state.talent.totals.armor, 1);
+    assert.equal(state.talent.totals.attack, 10);
+    assert.equal(state.talent.totals.maxHp, 100);
+    assert.equal(state.talent.totals.armor, 10);
     assert.equal(state.talent.totals, state.talent.totals);
     state.talent.restore(33);
     assert.equal(state.talent.totals.critRate, 0.5);
     assert.equal(state.talent.totals.critDamage, 10);
     assert.equal(state.talent.totals.moveSpeed, 5);
-    assert.equal(state.talent.totals.monsterDamageReduction, 1);
-    assert.equal(state.talent.totals.bossDamageReduction, 2);
-    assert.equal(state.talent.totals.monsterDamageBonus, 2);
-    assert.equal(state.talent.totals.bossDamageBonus, 4);
+    assert.equal(state.talent.totals.monsterDamageReduction, 10);
+    assert.equal(state.talent.totals.bossDamageReduction, 20);
+    assert.equal(state.talent.totals.monsterDamageBonus, 20);
+    assert.equal(state.talent.totals.bossDamageBonus, 40);
     assert.equal(getTalentDescription(state.talent.rows[30]), '暴击率+0.5%');
     assert.equal(getTalentDescription(state.talent.rows[31]), '暴击伤害+10%');
-    assert.equal(getTalentDescription(state.talent.rows[14]), '生命恢复+0.2');
+    assert.equal(getTalentDescription(state.talent.rows[14]), '生命恢复+2');
     assert.equal(state.talent.effects.find(effect => effect.key === 'addCritRate').value, 0.5);
 });
 

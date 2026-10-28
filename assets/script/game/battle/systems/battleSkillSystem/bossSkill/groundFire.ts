@@ -114,7 +114,7 @@ export class GroundFire extends BaseEnemySkill {
         }
         this.configSkillId = GROUND_FIRE_SKILL_ID;
         this.configReactionDuration = 3;
-        this.configDamage = 25;
+        this.configDamage = 250;
         this.configCooldownSeconds = 10;
         this.configSearchRange = 400;
         this.enableCastAnimationName = true;

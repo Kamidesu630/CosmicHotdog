@@ -20,7 +20,7 @@ export abstract class BaseEnemySkill extends BaseWindow {
 
     /** 技能基础伤害 */
 
-    public configDamage: number = 100;
+    public configDamage: number = 1000;
 
     /** 技能冷却时长 */
 

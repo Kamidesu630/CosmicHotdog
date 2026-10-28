@@ -1,0 +1,1720 @@
+{
+  "protectedConfigSha256": "eeea60adbaa6eab889bee081089e225be3ea7667c736617807f6ebba89cbcd1b",
+  "changes": [
+    {
+      "table": "heroData",
+      "id": "1",
+      "field": "baseAttack",
+      "before": 30,
+      "after": 300
+    },
+    {
+      "table": "heroData",
+      "id": "1",
+      "field": "health",
+      "before": 500,
+      "after": 5000
+    },
+    {
+      "table": "heroData",
+      "id": "1",
+      "field": "armor",
+      "before": 5,
+      "after": 50
+    },
+    {
+      "table": "heroData",
+      "id": "1",
+      "field": "hpRegen",
+      "before": 1,
+      "after": 10
+    },
+    {
+      "table": "heroData",
+      "id": "2",
+      "field": "baseAttack",
+      "before": 36,
+      "after": 360
+    },
+    {
+      "table": "heroData",
+      "id": "2",
+      "field": "health",
+      "before": 400,
+      "after": 4000
+    },
+    {
+      "table": "heroData",
+      "id": "2",
+      "field": "armor",
+      "before": 5,
+      "after": 50
+    },
+    {
+      "table": "heroData",
+      "id": "2",
+      "field": "hpRegen",
+      "before": 2,
+      "after": 20
+    },
+    {
+      "table": "unitData",
+      "id": "101",
+      "field": "attack",
+      "before": 18,
+      "after": 180
+    },
+    {
+      "table": "unitData",
+      "id": "101",
+      "field": "health",
+      "before": 45,
+      "after": 450
+    },
+    {
+      "table": "unitData",
+      "id": "103",
+      "field": "attack",
+      "before": 12,
+      "after": 120
+    },
+    {
+      "table": "unitData",
+      "id": "103",
+      "field": "armor",
+      "before": 7,
+      "after": 70
+    },
+    {
+      "table": "unitData",
+      "id": "103",
+      "field": "health",
+      "before": 110,
+      "after": 1100
+    },
+    {
+      "table": "unitData",
+      "id": "104",
+      "field": "attack",
+      "before": 28,
+      "after": 280
+    },
+    {
+      "table": "unitData",
+      "id": "104",
+      "field": "armor",
+      "before": 9,
+      "after": 90
+    },
+    {
+      "table": "unitData",
+      "id": "104",
+      "field": "health",
+      "before": 140,
+      "after": 1400
+    },
+    {
+      "table": "unitData",
+      "id": "105",
+      "field": "attack",
+      "before": 30,
+      "after": 300
+    },
+    {
+      "table": "unitData",
+      "id": "105",
+      "field": "armor",
+      "before": 10,
+      "after": 100
+    },
+    {
+      "table": "unitData",
+      "id": "105",
+      "field": "health",
+      "before": 160,
+      "after": 1600
+    },
+    {
+      "table": "unitData",
+      "id": "106",
+      "field": "attack",
+      "before": 32,
+      "after": 320
+    },
+    {
+      "table": "unitData",
+      "id": "106",
+      "field": "armor",
+      "before": 12,
+      "after": 120
+    },
+    {
+      "table": "unitData",
+      "id": "106",
+      "field": "health",
+      "before": 180,
+      "after": 1800
+    },
+    {
+      "table": "unitData",
+      "id": "107",
+      "field": "attack",
+      "before": 34,
+      "after": 340
+    },
+    {
+      "table": "unitData",
+      "id": "107",
+      "field": "armor",
+      "before": 14,
+      "after": 140
+    },
+    {
+      "table": "unitData",
+      "id": "107",
+      "field": "health",
+      "before": 200,
+      "after": 2000
+    },
+    {
+      "table": "unitData",
+      "id": "108",
+      "field": "attack",
+      "before": 10,
+      "after": 100
+    },
+    {
+      "table": "unitData",
+      "id": "108",
+      "field": "health",
+      "before": 60,
+      "after": 600
+    },
+    {
+      "table": "unitData",
+      "id": "110",
+      "field": "attack",
+      "before": 14,
+      "after": 140
+    },
+    {
+      "table": "unitData",
+      "id": "110",
+      "field": "health",
+      "before": 55,
+      "after": 550
+    },
+    {
+      "table": "unitData",
+      "id": "152",
+      "field": "attack",
+      "before": 22,
+      "after": 220
+    },
+    {
+      "table": "unitData",
+      "id": "152",
+      "field": "armor",
+      "before": 3,
+      "after": 30
+    },
+    {
+      "table": "unitData",
+      "id": "152",
+      "field": "health",
+      "before": 75,
+      "after": 750
+    },
+    {
+      "table": "unitData",
+      "id": "201",
+      "field": "attack",
+      "before": 38,
+      "after": 380
+    },
+    {
+      "table": "unitData",
+      "id": "201",
+      "field": "armor",
+      "before": 10,
+      "after": 100
+    },
+    {
+      "table": "unitData",
+      "id": "201",
+      "field": "health",
+      "before": 1000,
+      "after": 10000
+    },
+    {
+      "table": "unitData",
+      "id": "202",
+      "field": "attack",
+      "before": 34,
+      "after": 340
+    },
+    {
+      "table": "unitData",
+      "id": "202",
+      "field": "armor",
+      "before": 12,
+      "after": 120
+    },
+    {
+      "table": "unitData",
+      "id": "202",
+      "field": "health",
+      "before": 1200,
+      "after": 12000
+    },
+    {
+      "table": "unitData",
+      "id": "203",
+      "field": "attack",
+      "before": 36,
+      "after": 360
+    },
+    {
+      "table": "unitData",
+      "id": "203",
+      "field": "armor",
+      "before": 14,
+      "after": 140
+    },
+    {
+      "table": "unitData",
+      "id": "203",
+      "field": "health",
+      "before": 1400,
+      "after": 14000
+    },
+    {
+      "table": "unitData",
+      "id": "301",
+      "field": "attack",
+      "before": 65,
+      "after": 650
+    },
+    {
+      "table": "unitData",
+      "id": "301",
+      "field": "armor",
+      "before": 20,
+      "after": 200
+    },
+    {
+      "table": "unitData",
+      "id": "301",
+      "field": "health",
+      "before": 18000,
+      "after": 180000
+    },
+    {
+      "table": "unitData",
+      "id": "901",
+      "field": "attack",
+      "before": 25,
+      "after": 250
+    },
+    {
+      "table": "unitData",
+      "id": "901",
+      "field": "armor",
+      "before": 20,
+      "after": 200
+    },
+    {
+      "table": "unitData",
+      "id": "901",
+      "field": "health",
+      "before": 500,
+      "after": 5000
+    },
+    {
+      "table": "buildingData",
+      "id": "1001",
+      "field": "maxHp",
+      "before": 500,
+      "after": 5000
+    },
+    {
+      "table": "buildingData",
+      "id": "1002",
+      "field": "attack",
+      "before": 10,
+      "after": 100
+    },
+    {
+      "table": "buildingData",
+      "id": "1002",
+      "field": "maxHp",
+      "before": 1000,
+      "after": 10000
+    },
+    {
+      "table": "buildingData",
+      "id": "1099",
+      "field": "maxHp",
+      "before": 9999,
+      "after": 99990
+    },
+    {
+      "table": "equipmentData",
+      "id": "601",
+      "field": "effectValue",
+      "before": [
+        55
+      ],
+      "after": [
+        550
+      ]
+    },
+    {
+      "table": "equipmentData",
+      "id": "602",
+      "field": "effectValue",
+      "before": [
+        55
+      ],
+      "after": [
+        550
+      ]
+    },
+    {
+      "table": "equipmentData",
+      "id": "603",
+      "field": "effectValue",
+      "before": [
+        55
+      ],
+      "after": [
+        550
+      ]
+    },
+    {
+      "table": "equipmentData",
+      "id": "604",
+      "field": "effectValue",
+      "before": [
+        55
+      ],
+      "after": [
+        550
+      ]
+    },
+    {
+      "table": "equipmentData",
+      "id": "605",
+      "field": "effectValue",
+      "before": [
+        55
+      ],
+      "after": [
+        550
+      ]
+    },
+    {
+      "table": "equipmentData",
+      "id": "606",
+      "field": "effectValue",
+      "before": [
+        55
+      ],
+      "after": [
+        550
+      ]
+    },
+    {
+      "table": "equipmentData",
+      "id": "607",
+      "field": "effectValue",
+      "before": [
+        55
+      ],
+      "after": [
+        550
+      ]
+    },
+    {
+      "table": "equipmentData",
+      "id": "608",
+      "field": "effectValue",
+      "before": [
+        55
+      ],
+      "after": [
+        550
+      ]
+    },
+    {
+      "table": "equipmentData",
+      "id": "609",
+      "field": "effectValue",
+      "before": [
+        55
+      ],
+      "after": [
+        550
+      ]
+    },
+    {
+      "table": "equipmentData",
+      "id": "610",
+      "field": "effectValue",
+      "before": [
+        55
+      ],
+      "after": [
+        550
+      ]
+    },
+    {
+      "table": "equipmentData",
+      "id": "611",
+      "field": "effectValue",
+      "before": [
+        55
+      ],
+      "after": [
+        550
+      ]
+    },
+    {
+      "table": "equipmentData",
+      "id": "612",
+      "field": "effectValue",
+      "before": [
+        55
+      ],
+      "after": [
+        550
+      ]
+    },
+    {
+      "table": "equipmentData",
+      "id": "613",
+      "field": "effectValue",
+      "before": [
+        55
+      ],
+      "after": [
+        550
+      ]
+    },
+    {
+      "table": "equipmentData",
+      "id": "615",
+      "field": "effectValue",
+      "before": [
+        55
+      ],
+      "after": [
+        550
+      ]
+    },
+    {
+      "table": "equipmentData",
+      "id": "616",
+      "field": "effectValue",
+      "before": [
+        55
+      ],
+      "after": [
+        550
+      ]
+    },
+    {
+      "table": "equipmentData",
+      "id": "617",
+      "field": "effectValue",
+      "before": [
+        8
+      ],
+      "after": [
+        80
+      ]
+    },
+    {
+      "table": "equipmentData",
+      "id": "618",
+      "field": "effectValue",
+      "before": [
+        8
+      ],
+      "after": [
+        80
+      ]
+    },
+    {
+      "table": "equipmentData",
+      "id": "619",
+      "field": "effectValue",
+      "before": [
+        8
+      ],
+      "after": [
+        80
+      ]
+    },
+    {
+      "table": "equipmentData",
+      "id": "620",
+      "field": "effectValue",
+      "before": [
+        8
+      ],
+      "after": [
+        80
+      ]
+    },
+    {
+      "table": "equipmentData",
+      "id": "621",
+      "field": "effectValue",
+      "before": [
+        8
+      ],
+      "after": [
+        80
+      ]
+    },
+    {
+      "table": "equipmentData",
+      "id": "622",
+      "field": "effectValue",
+      "before": [
+        8
+      ],
+      "after": [
+        80
+      ]
+    },
+    {
+      "table": "equipmentData",
+      "id": "623",
+      "field": "effectValue",
+      "before": [
+        8
+      ],
+      "after": [
+        80
+      ]
+    },
+    {
+      "table": "equipmentData",
+      "id": "624",
+      "field": "effectValue",
+      "before": [
+        8
+      ],
+      "after": [
+        80
+      ]
+    },
+    {
+      "table": "equipmentData",
+      "id": "625",
+      "field": "effectValue",
+      "before": [
+        8
+      ],
+      "after": [
+        80
+      ]
+    },
+    {
+      "table": "equipmentData",
+      "id": "626",
+      "field": "effectValue",
+      "before": [
+        8
+      ],
+      "after": [
+        80
+      ]
+    },
+    {
+      "table": "equipmentData",
+      "id": "627",
+      "field": "effectValue",
+      "before": [
+        8
+      ],
+      "after": [
+        80
+      ]
+    },
+    {
+      "table": "equipmentData",
+      "id": "628",
+      "field": "effectValue",
+      "before": [
+        8
+      ],
+      "after": [
+        80
+      ]
+    },
+    {
+      "table": "equipmentData",
+      "id": "631",
+      "field": "effectValue",
+      "before": [
+        8
+      ],
+      "after": [
+        80
+      ]
+    },
+    {
+      "table": "equipmentData",
+      "id": "632",
+      "field": "effectValue",
+      "before": [
+        8
+      ],
+      "after": [
+        80
+      ]
+    },
+    {
+      "table": "equipmentData",
+      "id": "30001",
+      "field": "effectValue",
+      "before": [
+        4
+      ],
+      "after": [
+        40
+      ]
+    },
+    {
+      "table": "equipmentData",
+      "id": "30002",
+      "field": "effectValue",
+      "before": [
+        4
+      ],
+      "after": [
+        40
+      ]
+    },
+    {
+      "table": "equipmentData",
+      "id": "30003",
+      "field": "effectValue",
+      "before": [
+        4
+      ],
+      "after": [
+        40
+      ]
+    },
+    {
+      "table": "equipmentData",
+      "id": "30004",
+      "field": "effectValue",
+      "before": [
+        4
+      ],
+      "after": [
+        40
+      ]
+    },
+    {
+      "table": "equipmentData",
+      "id": "30005",
+      "field": "effectValue",
+      "before": [
+        4
+      ],
+      "after": [
+        40
+      ]
+    },
+    {
+      "table": "equipmentData",
+      "id": "30011",
+      "field": "effectValue",
+      "before": [
+        4
+      ],
+      "after": [
+        40
+      ]
+    },
+    {
+      "table": "equipmentData",
+      "id": "30012",
+      "field": "effectValue",
+      "before": [
+        4
+      ],
+      "after": [
+        40
+      ]
+    },
+    {
+      "table": "equipmentData",
+      "id": "30013",
+      "field": "effectValue",
+      "before": [
+        4
+      ],
+      "after": [
+        40
+      ]
+    },
+    {
+      "table": "equipmentData",
+      "id": "30014",
+      "field": "effectValue",
+      "before": [
+        4
+      ],
+      "after": [
+        40
+      ]
+    },
+    {
+      "table": "equipmentData",
+      "id": "30015",
+      "field": "effectValue",
+      "before": [
+        4
+      ],
+      "after": [
+        40
+      ]
+    },
+    {
+      "table": "equipmentData",
+      "id": "35002",
+      "field": "effectValue",
+      "before": [
+        8
+      ],
+      "after": [
+        80
+      ]
+    },
+    {
+      "table": "equipmentData",
+      "id": "40001",
+      "field": "effectValue",
+      "before": [
+        55
+      ],
+      "after": [
+        550
+      ]
+    },
+    {
+      "table": "equipmentData",
+      "id": "40002",
+      "field": "effectValue",
+      "before": [
+        8
+      ],
+      "after": [
+        80
+      ]
+    },
+    {
+      "table": "talentData",
+      "id": "1",
+      "field": "value",
+      "before": 1,
+      "after": 10
+    },
+    {
+      "table": "talentData",
+      "id": "2",
+      "field": "value",
+      "before": 10,
+      "after": 100
+    },
+    {
+      "table": "talentData",
+      "id": "3",
+      "field": "value",
+      "before": 1,
+      "after": 10
+    },
+    {
+      "table": "talentData",
+      "id": "4",
+      "field": "value",
+      "before": 1,
+      "after": 10
+    },
+    {
+      "table": "talentData",
+      "id": "5",
+      "field": "value",
+      "before": 10,
+      "after": 100
+    },
+    {
+      "table": "talentData",
+      "id": "6",
+      "field": "value",
+      "before": 1,
+      "after": 10
+    },
+    {
+      "table": "talentData",
+      "id": "7",
+      "field": "value",
+      "before": 1,
+      "after": 10
+    },
+    {
+      "table": "talentData",
+      "id": "8",
+      "field": "value",
+      "before": 1,
+      "after": 10
+    },
+    {
+      "table": "talentData",
+      "id": "9",
+      "field": "value",
+      "before": 10,
+      "after": 100
+    },
+    {
+      "table": "talentData",
+      "id": "10",
+      "field": "value",
+      "before": 1,
+      "after": 10
+    },
+    {
+      "table": "talentData",
+      "id": "11",
+      "field": "value",
+      "before": 1,
+      "after": 10
+    },
+    {
+      "table": "talentData",
+      "id": "12",
+      "field": "value",
+      "before": 10,
+      "after": 100
+    },
+    {
+      "table": "talentData",
+      "id": "13",
+      "field": "value",
+      "before": 1,
+      "after": 10
+    },
+    {
+      "table": "talentData",
+      "id": "14",
+      "field": "value",
+      "before": 2,
+      "after": 20
+    },
+    {
+      "table": "talentData",
+      "id": "15",
+      "field": "value",
+      "before": 0.2,
+      "after": 2
+    },
+    {
+      "table": "talentData",
+      "id": "16",
+      "field": "value",
+      "before": 1,
+      "after": 10
+    },
+    {
+      "table": "talentData",
+      "id": "17",
+      "field": "value",
+      "before": 10,
+      "after": 100
+    },
+    {
+      "table": "talentData",
+      "id": "18",
+      "field": "value",
+      "before": 1,
+      "after": 10
+    },
+    {
+      "table": "talentData",
+      "id": "19",
+      "field": "value",
+      "before": 1,
+      "after": 10
+    },
+    {
+      "table": "talentData",
+      "id": "20",
+      "field": "value",
+      "before": 10,
+      "after": 100
+    },
+    {
+      "table": "talentData",
+      "id": "21",
+      "field": "value",
+      "before": 1,
+      "after": 10
+    },
+    {
+      "table": "talentData",
+      "id": "22",
+      "field": "value",
+      "before": 2,
+      "after": 20
+    },
+    {
+      "table": "talentData",
+      "id": "23",
+      "field": "value",
+      "before": 1,
+      "after": 10
+    },
+    {
+      "table": "talentData",
+      "id": "24",
+      "field": "value",
+      "before": 10,
+      "after": 100
+    },
+    {
+      "table": "talentData",
+      "id": "25",
+      "field": "value",
+      "before": 1,
+      "after": 10
+    },
+    {
+      "table": "talentData",
+      "id": "26",
+      "field": "value",
+      "before": 1,
+      "after": 10
+    },
+    {
+      "table": "talentData",
+      "id": "27",
+      "field": "value",
+      "before": 10,
+      "after": 100
+    },
+    {
+      "table": "talentData",
+      "id": "28",
+      "field": "value",
+      "before": 1,
+      "after": 10
+    },
+    {
+      "table": "talentData",
+      "id": "29",
+      "field": "value",
+      "before": 4,
+      "after": 40
+    },
+    {
+      "table": "talentData",
+      "id": "30",
+      "field": "value",
+      "before": 0.2,
+      "after": 2
+    },
+    {
+      "table": "talentData",
+      "id": "34",
+      "field": "value",
+      "before": 1,
+      "after": 10
+    },
+    {
+      "table": "talentData",
+      "id": "35",
+      "field": "value",
+      "before": 10,
+      "after": 100
+    },
+    {
+      "table": "talentData",
+      "id": "36",
+      "field": "value",
+      "before": 2,
+      "after": 20
+    },
+    {
+      "table": "talentData",
+      "id": "37",
+      "field": "value",
+      "before": 2,
+      "after": 20
+    },
+    {
+      "table": "talentData",
+      "id": "38",
+      "field": "value",
+      "before": 15,
+      "after": 150
+    },
+    {
+      "table": "talentData",
+      "id": "39",
+      "field": "value",
+      "before": 2,
+      "after": 20
+    },
+    {
+      "table": "talentData",
+      "id": "40",
+      "field": "value",
+      "before": 2,
+      "after": 20
+    },
+    {
+      "table": "talentData",
+      "id": "41",
+      "field": "value",
+      "before": 2,
+      "after": 20
+    },
+    {
+      "table": "talentData",
+      "id": "42",
+      "field": "value",
+      "before": 15,
+      "after": 150
+    },
+    {
+      "table": "talentData",
+      "id": "43",
+      "field": "value",
+      "before": 2,
+      "after": 20
+    },
+    {
+      "table": "talentData",
+      "id": "44",
+      "field": "value",
+      "before": 2,
+      "after": 20
+    },
+    {
+      "table": "talentData",
+      "id": "45",
+      "field": "value",
+      "before": 15,
+      "after": 150
+    },
+    {
+      "table": "talentData",
+      "id": "46",
+      "field": "value",
+      "before": 2,
+      "after": 20
+    },
+    {
+      "table": "talentData",
+      "id": "47",
+      "field": "value",
+      "before": 3,
+      "after": 30
+    },
+    {
+      "table": "talentData",
+      "id": "48",
+      "field": "value",
+      "before": 0.3,
+      "after": 3
+    },
+    {
+      "table": "talentData",
+      "id": "49",
+      "field": "value",
+      "before": 2,
+      "after": 20
+    },
+    {
+      "table": "talentData",
+      "id": "50",
+      "field": "value",
+      "before": 15,
+      "after": 150
+    },
+    {
+      "table": "talentData",
+      "id": "51",
+      "field": "value",
+      "before": 2,
+      "after": 20
+    },
+    {
+      "table": "talentData",
+      "id": "52",
+      "field": "value",
+      "before": 2,
+      "after": 20
+    },
+    {
+      "table": "talentData",
+      "id": "53",
+      "field": "value",
+      "before": 15,
+      "after": 150
+    },
+    {
+      "table": "talentData",
+      "id": "54",
+      "field": "value",
+      "before": 2,
+      "after": 20
+    },
+    {
+      "table": "talentData",
+      "id": "55",
+      "field": "value",
+      "before": 4,
+      "after": 40
+    },
+    {
+      "table": "talentData",
+      "id": "56",
+      "field": "value",
+      "before": 2,
+      "after": 20
+    },
+    {
+      "table": "talentData",
+      "id": "57",
+      "field": "value",
+      "before": 15,
+      "after": 150
+    },
+    {
+      "table": "talentData",
+      "id": "58",
+      "field": "value",
+      "before": 2,
+      "after": 20
+    },
+    {
+      "table": "talentData",
+      "id": "59",
+      "field": "value",
+      "before": 2,
+      "after": 20
+    },
+    {
+      "table": "talentData",
+      "id": "60",
+      "field": "value",
+      "before": 15,
+      "after": 150
+    },
+    {
+      "table": "talentData",
+      "id": "61",
+      "field": "value",
+      "before": 2,
+      "after": 20
+    },
+    {
+      "table": "talentData",
+      "id": "62",
+      "field": "value",
+      "before": 7,
+      "after": 70
+    },
+    {
+      "table": "talentData",
+      "id": "63",
+      "field": "value",
+      "before": 0.3,
+      "after": 3
+    },
+    {
+      "table": "talentData",
+      "id": "67",
+      "field": "value",
+      "before": 2,
+      "after": 20
+    },
+    {
+      "table": "talentData",
+      "id": "68",
+      "field": "value",
+      "before": 15,
+      "after": 150
+    },
+    {
+      "table": "talentData",
+      "id": "69",
+      "field": "value",
+      "before": 2,
+      "after": 20
+    },
+    {
+      "table": "talentData",
+      "id": "70",
+      "field": "value",
+      "before": 2,
+      "after": 20
+    },
+    {
+      "table": "talentData",
+      "id": "71",
+      "field": "value",
+      "before": 20,
+      "after": 200
+    },
+    {
+      "table": "talentData",
+      "id": "72",
+      "field": "value",
+      "before": 3,
+      "after": 30
+    },
+    {
+      "table": "talentData",
+      "id": "73",
+      "field": "value",
+      "before": 3,
+      "after": 30
+    },
+    {
+      "table": "talentData",
+      "id": "74",
+      "field": "value",
+      "before": 3,
+      "after": 30
+    },
+    {
+      "table": "talentData",
+      "id": "75",
+      "field": "value",
+      "before": 20,
+      "after": 200
+    },
+    {
+      "table": "talentData",
+      "id": "76",
+      "field": "value",
+      "before": 3,
+      "after": 30
+    },
+    {
+      "table": "talentData",
+      "id": "77",
+      "field": "value",
+      "before": 3,
+      "after": 30
+    },
+    {
+      "table": "talentData",
+      "id": "78",
+      "field": "value",
+      "before": 20,
+      "after": 200
+    },
+    {
+      "table": "talentData",
+      "id": "79",
+      "field": "value",
+      "before": 3,
+      "after": 30
+    },
+    {
+      "table": "talentData",
+      "id": "80",
+      "field": "value",
+      "before": 4,
+      "after": 40
+    },
+    {
+      "table": "talentData",
+      "id": "81",
+      "field": "value",
+      "before": 0.4,
+      "after": 4
+    },
+    {
+      "table": "talentData",
+      "id": "82",
+      "field": "value",
+      "before": 3,
+      "after": 30
+    },
+    {
+      "table": "talentData",
+      "id": "83",
+      "field": "value",
+      "before": 20,
+      "after": 200
+    },
+    {
+      "table": "talentData",
+      "id": "84",
+      "field": "value",
+      "before": 3,
+      "after": 30
+    },
+    {
+      "table": "talentData",
+      "id": "85",
+      "field": "value",
+      "before": 3,
+      "after": 30
+    },
+    {
+      "table": "talentData",
+      "id": "86",
+      "field": "value",
+      "before": 20,
+      "after": 200
+    },
+    {
+      "table": "talentData",
+      "id": "87",
+      "field": "value",
+      "before": 3,
+      "after": 30
+    },
+    {
+      "table": "talentData",
+      "id": "88",
+      "field": "value",
+      "before": 6,
+      "after": 60
+    },
+    {
+      "table": "talentData",
+      "id": "89",
+      "field": "value",
+      "before": 3,
+      "after": 30
+    },
+    {
+      "table": "talentData",
+      "id": "90",
+      "field": "value",
+      "before": 20,
+      "after": 200
+    },
+    {
+      "table": "talentData",
+      "id": "91",
+      "field": "value",
+      "before": 3,
+      "after": 30
+    },
+    {
+      "table": "talentData",
+      "id": "92",
+      "field": "value",
+      "before": 3,
+      "after": 30
+    },
+    {
+      "table": "talentData",
+      "id": "93",
+      "field": "value",
+      "before": 20,
+      "after": 200
+    },
+    {
+      "table": "talentData",
+      "id": "94",
+      "field": "value",
+      "before": 3,
+      "after": 30
+    },
+    {
+      "table": "talentData",
+      "id": "95",
+      "field": "value",
+      "before": 10,
+      "after": 100
+    },
+    {
+      "table": "talentData",
+      "id": "96",
+      "field": "value",
+      "before": 0.4,
+      "after": 4
+    },
+    {
+      "table": "talentData",
+      "id": "100",
+      "field": "value",
+      "before": 0.4,
+      "after": 4
+    },
+    {
+      "table": "optionData",
+      "id": "73",
+      "field": "value",
+      "before": 2,
+      "after": 20
+    },
+    {
+      "table": "optionData",
+      "id": "74",
+      "field": "value",
+      "before": 4,
+      "after": 40
+    },
+    {
+      "table": "optionData",
+      "id": "75",
+      "field": "value",
+      "before": 6,
+      "after": 60
+    },
+    {
+      "table": "optionData",
+      "id": "76",
+      "field": "value",
+      "before": 8,
+      "after": 80
+    },
+    {
+      "table": "optionData",
+      "id": "77",
+      "field": "value",
+      "before": 10,
+      "after": 100
+    },
+    {
+      "table": "optionData",
+      "id": "78",
+      "field": "value",
+      "before": 12,
+      "after": 120
+    },
+    {
+      "table": "deathCharge",
+      "id": "1",
+      "field": "damage",
+      "before": 100,
+      "after": 1000
+    },
+    {
+      "table": "deathCharge",
+      "id": "2",
+      "field": "damage",
+      "before": 48,
+      "after": 480
+    },
+    {
+      "table": "shockwave",
+      "id": "1",
+      "field": "damage",
+      "before": 100,
+      "after": 1000
+    },
+    {
+      "table": "donutBlast",
+      "id": "1",
+      "field": "damage",
+      "before": 100,
+      "after": 1000
+    },
+    {
+      "table": "waveBarrage",
+      "id": "1",
+      "field": "damage",
+      "before": 100,
+      "after": 1000
+    },
+    {
+      "table": "groundFire",
+      "id": "1",
+      "field": "damage",
+      "before": 25,
+      "after": 250
+    },
+    {
+      "table": "halfSlash",
+      "id": "1",
+      "field": "damage",
+      "before": 100,
+      "after": 1000
+    },
+    {
+      "table": "radialBarrage",
+      "id": "1",
+      "field": "damage",
+      "before": 78,
+      "after": 780
+    },
+    {
+      "table": "radialBarrage",
+      "id": "2",
+      "field": "damage",
+      "before": 78,
+      "after": 780
+    },
+    {
+      "table": "radialBarrage",
+      "id": "3",
+      "field": "damage",
+      "before": 78,
+      "after": 780
+    },
+    {
+      "table": "radialBarrage",
+      "id": "4",
+      "field": "damage",
+      "before": 78,
+      "after": 780
+    },
+    {
+      "table": "radialBarrage",
+      "id": "5",
+      "field": "damage",
+      "before": 78,
+      "after": 780
+    },
+    {
+      "table": "radialBarrage",
+      "id": "6",
+      "field": "damage",
+      "before": 78,
+      "after": 780
+    },
+    {
+      "table": "radialBarrage",
+      "id": "7",
+      "field": "damage",
+      "before": 78,
+      "after": 780
+    },
+    {
+      "table": "radialBarrage",
+      "id": "8",
+      "field": "damage",
+      "before": 78,
+      "after": 780
+    },
+    {
+      "table": "boomerang",
+      "id": "2",
+      "field": "moveSpeedToDamageRatio",
+      "before": 0.08,
+      "after": 0.8
+    },
+    {
+      "table": "boomerang",
+      "id": "10091",
+      "field": "moveSpeedToDamageRatio",
+      "before": 0.08,
+      "after": 0.8
+    },
+    {
+      "table": "boomerang",
+      "id": "10092",
+      "field": "moveSpeedToDamageRatio",
+      "before": 0.08,
+      "after": 0.8
+    },
+    {
+      "table": "boomerang",
+      "id": "10093",
+      "field": "moveSpeedToDamageRatio",
+      "before": 0.08,
+      "after": 0.8
+    },
+    {
+      "table": "boomerang",
+      "id": "10094",
+      "field": "moveSpeedToDamageRatio",
+      "before": 0.08,
+      "after": 0.8
+    },
+    {
+      "table": "boomerang",
+      "id": "10095",
+      "field": "moveSpeedToDamageRatio",
+      "before": 0.08,
+      "after": 0.8
+    },
+    {
+      "table": "orbitalCannon",
+      "id": "2",
+      "field": "experienceBonusDamageRatio",
+      "before": 0.005,
+      "after": 0.05
+    },
+    {
+      "table": "orbitalCannon",
+      "id": "10101",
+      "field": "experienceBonusDamageRatio",
+      "before": 0.005,
+      "after": 0.05
+    },
+    {
+      "table": "orbitalCannon",
+      "id": "10102",
+      "field": "experienceBonusDamageRatio",
+      "before": 0.005,
+      "after": 0.05
+    },
+    {
+      "table": "orbitalCannon",
+      "id": "10103",
+      "field": "experienceBonusDamageRatio",
+      "before": 0.005,
+      "after": 0.05
+    },
+    {
+      "table": "orbitalCannon",
+      "id": "10104",
+      "field": "experienceBonusDamageRatio",
+      "before": 0.005,
+      "after": 0.05
+    },
+    {
+      "table": "orbitalCannon",
+      "id": "10105",
+      "field": "experienceBonusDamageRatio",
+      "before": 0.005,
+      "after": 0.05
+    },
+    {
+      "table": "taskData",
+      "id": "20",
+      "field": "value",
+      "before": 650,
+      "after": 6500
+    },
+    {
+      "table": "combatPowerWeightData",
+      "id": "1001",
+      "field": "weight",
+      "before": 5,
+      "after": 0.5
+    },
+    {
+      "table": "combatPowerWeightData",
+      "id": "1002",
+      "field": "weight",
+      "before": 4,
+      "after": 0.4
+    },
+    {
+      "table": "combatPowerWeightData",
+      "id": "1005",
+      "field": "weight",
+      "before": 0.2,
+      "after": 0.02
+    }
+  ]
+}

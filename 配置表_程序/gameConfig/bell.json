@@ -3,7 +3,7 @@
     "level": 1,
     "skillId": 303,
     "name": "钟声减速",
-    "reaction": 1,
+    "reaction": 0,
     "cooldown": 8,
     "searchRange": 100,
     "radius": 100,

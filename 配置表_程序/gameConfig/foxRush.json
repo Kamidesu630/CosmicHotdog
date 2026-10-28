@@ -21,7 +21,7 @@
     "effectiveDamageRangeScaleBase": 1,
     "projectileFlySpeed": 750,
     "autoCastSearchRange": 800,
-    "bounceCount": 3,
+    "bounceCount": 1,
     "hitWidth": 100
   }
 }

@@ -3,7 +3,7 @@
     "level": 1,
     "skillId": 301,
     "name": "灯笼自爆",
-    "reaction": 3,
+    "reaction": 1,
     "cooldown": 0,
     "searchRange": 100,
     "radius": 100,
