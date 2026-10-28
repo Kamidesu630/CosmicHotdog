@@ -1,7 +1,8 @@
-import { _decorator, Node } from 'cc';
+import { _decorator, Node, Vec3 } from 'cc';
 import app from '../../../app';
 import { BattleFrameTaskCategory } from '../../battle/systems/battleFrameScheduler';
 import { EliteBrain } from './eliteBrain';
+import { UnitStatus } from './unitStatus';
 
 const { ccclass } = _decorator;
 
@@ -10,6 +11,18 @@ const { ccclass } = _decorator;
 export class BossBrain extends EliteBrain {
     /** 是否已激活仇恨，激活后持续执行 Boss 决策 */
     private _hasHatred: boolean = true;
+    /** 当前地图是否允许无仇恨游荡 */
+    private _isDaytime = false;
+    /** 游荡决策倒计时，避免每帧查询地图通道 */
+    private _wanderDecisionRemaining = 0;
+    /** 本段游荡剩余时间，防止被阻挡后持续朝同一点移动 */
+    private _wanderRemaining = 0;
+    /** 触发传送的玩家距离平方 */
+    private readonly _teleportDistanceSq = 6000 * 6000;
+    /** 游荡时复用的自身世界坐标 */
+    private readonly _wanderWorldPosition = new Vec3();
+    /** 游荡时复用的目标世界坐标 */
+    private readonly _wanderTargetPosition = new Vec3();
 
     /** Boss 使用独立的 AI 分帧调度分类 */
     protected get frameTaskCategory() {
@@ -19,6 +32,9 @@ export class BossBrain extends EliteBrain {
     /** 初始化仇恨状态与精英怪共用的技能运行时 */
     public addListener() {
         this._hasHatred = this.unitController.unitData.hatred !== false;
+        this._isDaytime = app.dataConfig.getTable('mapData')[String(app.combatData.mapId)].daytime === true;
+        this._wanderDecisionRemaining = 0;
+        this._wanderRemaining = 0;
         super.addListener();
     }
 
@@ -33,6 +49,7 @@ export class BossBrain extends EliteBrain {
             return;
         }
         this._hasHatred = true;
+        this.unitController.setStatus(UnitStatus.IDLE);
         this.registerToCurrentAiScheduler();
         app.combatData.commonBattleHUD.startBossBattleByHatred(this.unitStats);
     }
@@ -42,12 +59,67 @@ export class BossBrain extends EliteBrain {
         if (app.combatData.isBattleTransitionPlaying) {
             return;
         }
+        if (!this._hasHatred) {
+            this.processDaytimeWander(deltaTime);
+            return;
+        }
         super.processFrameTask(deltaTime);
     }
 
-    /** 被动 Boss 在玩家首次攻击后才注册 AI 任务 */
+    /** 白天无仇恨时仅游荡，激活仇恨后沿用原有战斗决策 */
+    private processDaytimeWander(deltaTime: number) {
+        if (!this._isDaytime || !app.commonModel.gameStatus || !this.node.activeInHierarchy
+            || this.unitStats.isDead || this.unitController.getCurrentStatus() === UnitStatus.DIE
+            || app.combatData.isSunriseVictoryPending) return;
+        if (app.combatData.battleEffectSystem.isUnitHardControlled(this.node)) {
+            this.unitController.forceStunIdleState();
+            return;
+        }
+        if (this.unitController.isBusy() || app.combatData.battleEffectSystem.isUnitKnockedBack(this.node)) return;
+        this._wanderRemaining -= deltaTime;
+        this._wanderDecisionRemaining -= deltaTime;
+        if (this._wanderDecisionRemaining > 0) return;
+        this._wanderDecisionRemaining = 0.5;
+        this.node.getWorldPosition(this._wanderWorldPosition);
+        if (Vec3.squaredDistance(this._wanderWorldPosition, this._heroNode.worldPosition) > this._teleportDistanceSq) {
+            /** 复用 Boss 生成时以玩家为中心的屏外随机可行走点 */
+            const spawnSystem = app.combatData.enemySpawnSystems;
+            /** 本次传送落点，采样失败时保留当前位置并在下次决策重试 */
+            const teleportPosition = spawnSystem.findOuterCircleWalkableWorldPosition(spawnSystem.getOuterCircleRadius(true));
+            if (teleportPosition === null) {
+                console.warn('[BossBrain] 白天游荡传送未找到可行走落点');
+                return;
+            }
+            this.unitController.unitMove.teleportToWorldPosition(teleportPosition);
+            app.audioMgr.playBossLaughClip();
+            this._wanderWorldPosition.set(teleportPosition);
+            this._wanderRemaining = 0;
+        }
+        if (this.unitController.unitMove.isMoving && this._wanderRemaining > 0) return;
+        this.unitController.setStatus(UnitStatus.IDLE);
+        /** 当前地图碰撞查询系统 */
+        const collisionSystem = app.combatData.playerCollisionSystem;
+        for (let i = 0; i < 8; i++) {
+            /** 本段游荡的随机方向 */
+            const angle = Math.random() * Math.PI * 2;
+            /** 本段游荡的随机距离 */
+            const distance = 300 + Math.random() * 600;
+            this._wanderTargetPosition.set(
+                this._wanderWorldPosition.x + Math.cos(angle) * distance,
+                this._wanderWorldPosition.y + Math.sin(angle) * distance,
+                this._wanderWorldPosition.z,
+            );
+            if (!collisionSystem.isWorldPositionWalkable(this._wanderTargetPosition, this.unitStats.size)
+                || !collisionSystem.isDirectPathClear(this._wanderWorldPosition, this._wanderTargetPosition, this.unitStats.size)) continue;
+            this._wanderRemaining = 4 + Math.random() * 4;
+            this.unitController.moveToPosition(this._wanderTargetPosition, 10);
+            return;
+        }
+    }
+
+    /** 白天被动 Boss 同样注册分帧任务，夜间仍等待仇恨激活 */
     protected registerToCurrentAiScheduler() {
-        if (this._hasHatred) {
+        if (this._hasHatred || this._isDaytime) {
             super.registerToCurrentAiScheduler();
         }
     }
