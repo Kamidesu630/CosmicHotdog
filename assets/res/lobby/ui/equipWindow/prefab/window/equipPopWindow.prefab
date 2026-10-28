@@ -7839,7 +7839,7 @@
         "__id__": 326
       }
     ],
-    "_active": true,
+    "_active": false,
     "_components": [
       {
         "__id__": 376
@@ -7851,7 +7851,7 @@
     "_lpos": {
       "__type__": "cc.Vec3",
       "x": 0,
-      "y": -388.013,
+      "y": -178,
       "z": 0
     },
     "_lrot": {
@@ -7958,7 +7958,7 @@
     },
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": -92,
+      "x": -124.5,
       "y": 0,
       "z": 0
     },
@@ -8480,7 +8480,7 @@
   },
   {
     "__type__": "cc.Node",
-    "_name": "intensify",
+    "_name": "buy",
     "_objFlags": 0,
     "__editorExtras__": {},
     "_parent": {
@@ -8502,7 +8502,7 @@
     },
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": 92,
+      "x": 124.5,
       "y": 0,
       "z": 0
     },
@@ -8737,7 +8737,7 @@
       "b": 255,
       "a": 255
     },
-    "_string": "购买",
+    "_string": "确认",
     "_horizontalAlign": 1,
     "_verticalAlign": 1,
     "_actualFontSize": 26,
@@ -9036,7 +9036,7 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 284,
+      "width": 349,
       "height": 100
     },
     "_anchorPoint": {
@@ -9074,7 +9074,7 @@
     "_paddingRight": 0,
     "_paddingTop": 0,
     "_paddingBottom": 0,
-    "_spacingX": 84,
+    "_spacingX": 149,
     "_spacingY": 0,
     "_verticalDirection": 1,
     "_horizontalDirection": 0,

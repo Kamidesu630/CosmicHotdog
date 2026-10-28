@@ -25,8 +25,14 @@ interface BattleEquipPopWindowData {
     item: Pick<EquipmentInstance, 'itemId' | 'enhanceLevel'>;
 }
 
-/** 局外操作详情或局内只读详情 */
-export type EquipPopWindowData = OwnedEquipPopWindowData | BattleEquipPopWindowData;
+/** 商店装备详情，确认前仅展示配置，不创建装备实例 */
+export interface ShopEquipPopWindowData extends BattleEquipPopWindowData {
+    /** 确认后沿用商店购买流程 */
+    onConfirm: () => void;
+}
+
+/** 局外操作详情、局内只读详情或商店购买详情 */
+export type EquipPopWindowData = OwnedEquipPopWindowData | BattleEquipPopWindowData | ShopEquipPopWindowData;
 
 /** 普通属性展示映射，图标编号对应通用图标加载顺序 */
 const ATTRIBUTE_VIEWS = {
@@ -56,6 +62,8 @@ export class EquipPopWindow extends CommonPopupWindow {
     private _data: EquipPopWindowData;
     /** 是否完成资源加载 */
     private _ready = false;
+    /** 关闭动画期间阻止重复购买或取消后购买 */
+    private _closing = false;
     /** 避免连续点击重复打开分解确认弹窗 */
     private _openingDecompose = false;
     /** 成功弹窗加载期间阻止重复强化 */
@@ -101,6 +109,8 @@ export class EquipPopWindow extends CommonPopupWindow {
         this.views['main_1'] = null;
         this.views['main_2'] = null;
         this.views['main_3'] = null;
+        this.views['main_4'] = null;
+        this.views['titleTxt'] = null;
         this.views['equip'] = null;
         this.views['item'] = null;
         this.views['decomposeButton'] = null;
@@ -113,7 +123,7 @@ export class EquipPopWindow extends CommonPopupWindow {
 
     /** 缓存结构、绑定交互并并行加载一次所需资源 */
     private async addListener(data: EquipPopWindowData) {
-        this.spawnWindowBg(null, 'prefab/windowEquipBg').catch(error => console.error('[EquipPopWindow] 背景加载失败', error));
+        this.spawnWindowBg(null, 'onConfirm' in data ? 'prefab/windowEquipBg_2' : 'prefab/windowEquipBg').catch(error => console.error('[EquipPopWindow] 背景加载失败', error));
         this._data = data;
         /** 当前装备实例 */
         const item = 'item' in data ? data.item : app.userModel.equipment.getInstance(data.uid);
@@ -183,6 +193,14 @@ export class EquipPopWindow extends CommonPopupWindow {
             }
         }
         this.views['main_3'].active = 'uid' in data;
+        this.views['main_4'].active = 'onConfirm' in data;
+        if ('onConfirm' in data) {
+            this.views['titleTxt'].getComponent(Label).string = '确认购买';
+            /** 商店购买与放弃按钮容器 */
+            const buttons = this.views['main_4'].getChildByName('btnRoot');
+            this.bindClickEvent(buttons.getChildByName('waive').getChildByName('btn_1'), this.closeWindow, true, 'close');
+            this.bindClickEvent(buttons.getChildByName('buy').getChildByName('btn_1'), this.onBuy);
+        }
         this._consumeContainer = this.views['main_3'].getChildByName('layout');
         this._consumeTemplate = this._consumeContainer.getChildByName('consume_1');
         this._consumeTemplate.active = false;
@@ -222,6 +240,22 @@ export class EquipPopWindow extends CommonPopupWindow {
             app.notification.on(AppEventType.GAME_UPDATE_GOLD, this.refreshEnhanceCosts, this);
         }
         this.refresh();
+    }
+
+    /** 关闭时立即锁定交互，防止关闭动画期间再次确认购买 */
+    public closeWindow() {
+        if (!this._closing) {
+            this._closing = true;
+            super.closeWindow();
+        }
+    }
+
+    /** 确认一次后关闭详情，扣费与发奖由商店统一处理 */
+    private onBuy() {
+        if (!this._closing && 'onConfirm' in this._data) {
+            this.closeWindow();
+            this._data.onConfirm();
+        }
     }
 
     /** 根据实际换行数同步特性行与背景高度，保留单行原始留白 */

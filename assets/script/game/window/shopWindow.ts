@@ -6,6 +6,7 @@ import { RewardedVideoAdPlacement } from '../../framework/manager/sdkMgr';
 import { ShopProductView } from '../common/shopProductView';
 import { RewardAdType } from './rewardAdPopUpWindow';
 import { ItemPopWindowData } from './itemPopWindow';
+import type { ShopEquipPopWindowData } from './equipPopWindow';
 /** 组件注册装饰器 */
 const { ccclass } = _decorator;
 
@@ -170,7 +171,15 @@ export class ShopWindow extends BaseWindow {
         /** 弹窗打开时的商品轮次，确认时不得替换为刷新后的轮次 */
         const revision = this._revision;
         /** 购买确认数据，不持有会被刷新复用的商品视图 */
-        const data: ItemPopWindowData = {
+        const data: ItemPopWindowData | ShopEquipPopWindowData = offer.isEquipment ? {
+            item: {
+                itemId: offer.itemId,
+                enhanceLevel: app.userModel.equipment.getRow(offer.itemId).initEnhanceLevel,
+            },
+            onConfirm: () => {
+                if (isValid(this.node, true)) this.purchaseProduct(offer.slotId, revision);
+            },
+        } : {
             itemId: offer.itemId,
             name: offer.name,
             quantity: offer.quantity,
@@ -178,7 +187,7 @@ export class ShopWindow extends BaseWindow {
                 if (isValid(this.node, true)) this.purchaseProduct(offer.slotId, revision);
             },
         };
-        app.uiMgr.showUniqueWindow(AppEventType.GAME_ITEM_POP_WINDOW, data).catch(error => {
+        app.uiMgr.showUniqueWindow(offer.isEquipment ? AppEventType.GAME_EQUIP_POP_WINDOW : AppEventType.GAME_ITEM_POP_WINDOW, data).catch(error => {
             console.error('[ShopWindow] 购买确认弹窗打开失败', error);
         });
     }
