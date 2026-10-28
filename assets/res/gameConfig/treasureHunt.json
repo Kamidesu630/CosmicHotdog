@@ -3,7 +3,7 @@
     "level": 1,
     "skillId": 108,
     "name": "寻龙诀",
-    "iconPath": "icon_common_test",
+    "iconPath": "icon_common_skill_8",
     "defaultCooldown": false,
     "cooldown": [
       7
@@ -12,7 +12,7 @@
       0
     ],
     "entryIdList": [],
-    "desc": "每隔7秒定位一次6000范围内距离角色最近的1个未开启宝箱，最远弧线横向缩放0.7，距离越近指示越精确。",
+    "desc": "每隔7秒定位一次6000范围内距离角色最近的1个未开启宝箱，距离越近指示越精确。",
     "initialDelay": 7,
     "nearDistance": 1000,
     "maxDistance": 6000,
@@ -27,7 +27,7 @@
     "level": 2,
     "skillId": 108,
     "name": "寻龙诀",
-    "iconPath": "icon_common_test",
+    "iconPath": "icon_common_skill_8",
     "defaultCooldown": false,
     "cooldown": [
       7
@@ -36,7 +36,7 @@
       0
     ],
     "entryIdList": [],
-    "desc": "每隔7秒定位一次6000范围内距离角色最近的2个未开启宝箱，最远弧线横向缩放0.7，距离越近指示越精确。",
+    "desc": "每隔7秒定位一次6000范围内距离角色最近的2个未开启宝箱，距离越近指示越精确。",
     "initialDelay": 7,
     "nearDistance": 1000,
     "maxDistance": 6000,
@@ -51,7 +51,7 @@
     "level": 3,
     "skillId": 108,
     "name": "寻龙诀",
-    "iconPath": "icon_common_test",
+    "iconPath": "icon_common_skill_8",
     "defaultCooldown": false,
     "cooldown": [
       7
@@ -60,7 +60,7 @@
       0
     ],
     "entryIdList": [],
-    "desc": "每隔7秒定位一次8000范围内距离角色最近的2个未开启宝箱，最远弧线横向缩放0.7，距离越近指示越精确。",
+    "desc": "每隔7秒定位一次8000范围内距离角色最近的2个未开启宝箱，距离越近指示越精确。",
     "initialDelay": 7,
     "nearDistance": 1000,
     "maxDistance": 8000,
@@ -75,7 +75,7 @@
     "level": 4,
     "skillId": 108,
     "name": "寻龙诀",
-    "iconPath": "icon_common_test",
+    "iconPath": "icon_common_skill_8",
     "defaultCooldown": false,
     "cooldown": [
       7
@@ -84,7 +84,7 @@
       0
     ],
     "entryIdList": [],
-    "desc": "每隔7秒定位一次8000范围内距离角色最近的2个未开启宝箱，最远弧线横向缩放0.4，距离越近指示越精确。",
+    "desc": "每隔7秒定位一次8000范围内距离角色最近的2个未开启宝箱，距离越近指示越精确。",
     "initialDelay": 7,
     "nearDistance": 1000,
     "maxDistance": 8000,

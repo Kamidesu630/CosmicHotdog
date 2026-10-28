@@ -3,7 +3,7 @@
     "level": 1,
     "skillId": 108,
     "name": "寻龙诀",
-    "iconPath": "icon_common_test",
+    "iconPath": "icon_common_skill_8",
     "defaultCooldown": false,
     "cooldown": [
       7
@@ -27,7 +27,7 @@
     "level": 2,
     "skillId": 108,
     "name": "寻龙诀",
-    "iconPath": "icon_common_test",
+    "iconPath": "icon_common_skill_8",
     "defaultCooldown": false,
     "cooldown": [
       7
@@ -51,7 +51,7 @@
     "level": 3,
     "skillId": 108,
     "name": "寻龙诀",
-    "iconPath": "icon_common_test",
+    "iconPath": "icon_common_skill_8",
     "defaultCooldown": false,
     "cooldown": [
       7
@@ -75,7 +75,7 @@
     "level": 4,
     "skillId": 108,
     "name": "寻龙诀",
-    "iconPath": "icon_common_test",
+    "iconPath": "icon_common_skill_8",
     "defaultCooldown": false,
     "cooldown": [
       7
