@@ -50,6 +50,7 @@ test('正式配置缓存启动时完整加载200张独立波次，运行关卡�
             assert.ok(bossWaves.length > 0, `白天关卡缺少首领：${id}`);
             for (const wave of bossWaves) {
                 assert.equal(wave.startTime, 0, `白天首领未在开局生成：${id}`);
+                assert.equal(wave.hatred, false, `白天首领应由玩家攻击后激活：${id}`);
                 for (const entry of wave.enemySpawnList) {
                     assert.ok(runtime.warmupSummary.enemyIdList.includes(entry.enemyId));
                 }

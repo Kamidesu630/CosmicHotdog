@@ -65,7 +65,7 @@ const UnitStats = extractClass('assets/script/game/entity/unit/unitStats.ts', ['
 /** 正式控制器桥接，避免数值脚本新增 Boss 模块循环依赖。 */
 const UnitController = extractClass('assets/script/game/entity/unit/unitController.ts', [
     'activateBossHatredByPlayerAttack',
-], { BossBrain });
+], { app, BossBrain });
 
 /** 创建使用正式初始化方法的 Boss，替换资源加载和引擎组件。 */
 function createBoss(hatred) {

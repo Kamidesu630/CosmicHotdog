@@ -267,7 +267,7 @@
     "isClusterWave": false,
     "clusterWave": 0,
     "bossWave": true,
-    "hatred": true,
+    "hatred": false,
     "clearPrevEnemy": false,
     "baseMultiplier": 0.53
   },
