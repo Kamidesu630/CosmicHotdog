@@ -1,0 +1,8 @@
+/backup/
+/staged/
+/node_modules/
+*.log
+*.mjs
+*.py
+preview-*
+/expected-tables.json

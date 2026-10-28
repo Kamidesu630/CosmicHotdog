@@ -83,7 +83,7 @@ test('普通武器精确读取五级行，主动与进化技能保留既有配�
     shotgun['2'].projectileFlySpeed = 900;
     /** 真实运行时。 */
     const runtime = await createRuntime({ shotgunBurst: shotgun });
-    assert.equal(runtime.getSkillRuntimeConfig(104).damageByLevel[0], 70);
+    assert.equal(runtime.getSkillRuntimeConfig(104).damageByLevel[0], 85);
     assert.equal(runtime.getSkillRuntimeConfig(104, 2).damageByLevel[0], 123);
     assert.equal(runtime.getSkillRuntimeConfig(104, 2).projectileFlySpeed, 900);
     assert.throws(() => runtime.getSkillRuntimeConfig(104, 999), /技能等级配置不存在/);

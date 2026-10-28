@@ -10,7 +10,7 @@ const baseline = require('./fixtures/combatScaleBaseline.json');
 const { EquipmentData } = loadSource('assets/script/model/equipmentData.ts');
 const { CharacterAttributeState } = loadSource('assets/script/game/battle/attribute/characterAttributeState.ts');
 
-test('全部运行表只有明确列出的固定值换算，经济、经验、概率、时间、空间和倍率保持基线', () => {
+test('全部运行表符合十倍换算与主动技能调整清单，其他配置保持基线', () => {
     /** 按固定文件顺序重建完整配置，避免只抽查几个经济字段。 */
     const configs = {};
     for (const file of fs.readdirSync('assets/res/gameConfig').filter(file => file.endsWith('.json')).sort()) configs[file.slice(0, -5)] = readConfig(file.slice(0, -5));

@@ -1,5 +1,5 @@
 {
-  "protectedConfigSha256": "eeea60adbaa6eab889bee081089e225be3ea7667c736617807f6ebba89cbcd1b",
+  "protectedConfigSha256": "d96d2b525cb69d0cfa78609bded3b495b74e550cf1ce8da5a8197ac6d1677ecb",
   "changes": [
     {
       "table": "heroData",
@@ -1715,6 +1715,250 @@
       "field": "weight",
       "before": 0.2,
       "after": 0.02
+    },
+    {
+      "table": "shotgunBurst",
+      "id": "1",
+      "field": "damage",
+      "before": [
+        70
+      ],
+      "after": [
+        85
+      ]
+    },
+    {
+      "table": "shotgunBurst",
+      "id": "1",
+      "field": "attrId",
+      "before": [
+        1001
+      ],
+      "after": [
+        1001,
+        1003,
+        1004
+      ]
+    },
+    {
+      "table": "shotgunBurst",
+      "id": "1",
+      "field": "entryIdList",
+      "before": [
+        101
+      ],
+      "after": [
+        101,
+        103
+      ]
+    },
+    {
+      "table": "shotgunBurst",
+      "id": "1",
+      "field": "desc",
+      "before": "点击释放后，朝瞄准方向释放大量符箓，对前方扇形范围内敌人造成伤害。",
+      "after": "朝瞄准方向连续释放3波、每波5枚符箓，每枚造成85%攻击力伤害，可暴击。"
+    },
+    {
+      "table": "shotgunBurst",
+      "id": "2",
+      "field": "damage",
+      "before": [
+        70
+      ],
+      "after": [
+        97.75
+      ]
+    },
+    {
+      "table": "shotgunBurst",
+      "id": "2",
+      "field": "attrId",
+      "before": [
+        1001
+      ],
+      "after": [
+        1001,
+        1003,
+        1004
+      ]
+    },
+    {
+      "table": "shotgunBurst",
+      "id": "2",
+      "field": "entryIdList",
+      "before": [
+        101
+      ],
+      "after": [
+        101,
+        103
+      ]
+    },
+    {
+      "table": "shotgunBurst",
+      "id": "2",
+      "field": "desc",
+      "before": "点击释放后，朝瞄准方向释放大量符箓，对前方扇形范围内敌人造成伤害。",
+      "after": "朝瞄准方向连续释放3波、每波5枚符箓，每枚造成97.75%攻击力伤害，可暴击。"
+    },
+    {
+      "table": "shotgunBurst",
+      "id": "3",
+      "field": "damage",
+      "before": [
+        70
+      ],
+      "after": [
+        110.5
+      ]
+    },
+    {
+      "table": "shotgunBurst",
+      "id": "3",
+      "field": "attrId",
+      "before": [
+        1001
+      ],
+      "after": [
+        1001,
+        1003,
+        1004
+      ]
+    },
+    {
+      "table": "shotgunBurst",
+      "id": "3",
+      "field": "entryIdList",
+      "before": [
+        101
+      ],
+      "after": [
+        101,
+        103
+      ]
+    },
+    {
+      "table": "shotgunBurst",
+      "id": "3",
+      "field": "desc",
+      "before": "点击释放后，朝瞄准方向释放大量符箓，对前方扇形范围内敌人造成伤害。",
+      "after": "朝瞄准方向连续释放3波、每波5枚符箓，每枚造成110.5%攻击力伤害，可暴击。"
+    },
+    {
+      "table": "explodeProjectile",
+      "id": "1",
+      "field": "damage",
+      "before": [
+        1000
+      ],
+      "after": [
+        250
+      ]
+    },
+    {
+      "table": "explodeProjectile",
+      "id": "1",
+      "field": "explosionRadius",
+      "before": 250,
+      "after": 350
+    },
+    {
+      "table": "explodeProjectile",
+      "id": "1",
+      "field": "desc",
+      "before": "冷却20秒，对瞄准方向发射1枚咒灵爆弹，命中后在小范围内爆炸，对敌人造成1000点伤害。",
+      "after": "冷却20秒，朝瞄准方向发射咒灵爆弹，命中后在350范围内爆炸，造成250%攻击力伤害。"
+    },
+    {
+      "table": "explodeProjectile",
+      "id": "2",
+      "field": "damage",
+      "before": [
+        1000
+      ],
+      "after": [
+        325
+      ]
+    },
+    {
+      "table": "explodeProjectile",
+      "id": "2",
+      "field": "explosionRadius",
+      "before": 250,
+      "after": 350
+    },
+    {
+      "table": "explodeProjectile",
+      "id": "2",
+      "field": "desc",
+      "before": "冷却20秒，对瞄准方向发射1枚咒灵爆弹，命中后在小范围内爆炸，对敌人造成1000点伤害。",
+      "after": "冷却20秒，朝瞄准方向发射咒灵爆弹，命中后在350范围内爆炸，造成325%攻击力伤害。"
+    },
+    {
+      "table": "explodeProjectile",
+      "id": "3",
+      "field": "damage",
+      "before": [
+        1000
+      ],
+      "after": [
+        400
+      ]
+    },
+    {
+      "table": "explodeProjectile",
+      "id": "3",
+      "field": "explosionRadius",
+      "before": 250,
+      "after": 350
+    },
+    {
+      "table": "explodeProjectile",
+      "id": "3",
+      "field": "desc",
+      "before": "冷却20秒，对瞄准方向发射1枚咒灵爆弹，命中后在小范围内爆炸，对敌人造成1000点伤害。",
+      "after": "冷却20秒，朝瞄准方向发射咒灵爆弹，命中后在350范围内爆炸，造成400%攻击力伤害。"
+    },
+    {
+      "table": "goldenShield",
+      "id": "1",
+      "field": "damage",
+      "before": [
+        100
+      ],
+      "after": [
+        175
+      ]
+    },
+    {
+      "table": "goldenShield",
+      "id": "1",
+      "field": "desc",
+      "before": "立即对自身周围150范围内敌人造成100点伤害，自身获得1.5秒无敌，并将造成总实际伤害的50%转化为永久护盾。",
+      "after": "冷却10秒，对自身周围150范围内敌人造成175%攻击力伤害，获得1.5秒无敌，将本次造成总实际伤害的50%转化为永久护盾；重复释放保留较高护盾。"
+    },
+    {
+      "table": "foxRush",
+      "id": "1",
+      "field": "damage",
+      "before": [
+        100
+      ],
+      "after": [
+        90
+      ]
+    },
+    {
+      "table": "foxRush",
+      "id": "1",
+      "field": "desc",
+      "before": "朝瞄准方向高速释放狐爷，贯穿路径上的敌人；可视区域边缘最多反弹3次，次数用尽后在下一次碰边时消失。",
+      "after": "冷却8秒，朝瞄准方向释放狐爷，单次命中造成90%攻击力伤害，贯穿路径敌人并削弱血线；在可视区域边缘最多反弹1次。"
     }
+  ],
+  "approvedBalanceRevisions": [
+    "2026-10-27：战斗绝对值十倍换算",
+    "2026-10-28：四个主动技能首关定位校准"
   ]
 }

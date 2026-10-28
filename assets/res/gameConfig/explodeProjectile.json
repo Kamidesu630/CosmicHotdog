@@ -6,7 +6,7 @@
     "iconPath": "icon_common_skill_2",
     "defaultCooldown": true,
     "damage": [
-      1000
+      250
     ],
     "cooldown": [
       20
@@ -18,14 +18,14 @@
     "entryIdList": [
       101
     ],
-    "desc": "冷却20秒，对瞄准方向发射1枚咒灵爆弹，命中后在小范围内爆炸，对敌人造成1000点伤害。",
+    "desc": "冷却20秒，朝瞄准方向发射咒灵爆弹，命中后在350范围内爆炸，造成250%攻击力伤害。",
     "effectiveDamageRangeScaleBase": 1,
     "projectileFlySpeed": 900,
     "autoCastSearchRange": 800,
     "needManualAim": true,
     "indicatorShape": "rect",
     "flyDistance": 900,
-    "explosionRadius": 250,
+    "explosionRadius": 350,
     "touchHitRadius": 100
   },
   "2": {
@@ -35,7 +35,7 @@
     "iconPath": "icon_common_skill_2",
     "defaultCooldown": true,
     "damage": [
-      1000
+      325
     ],
     "cooldown": [
       20
@@ -47,14 +47,14 @@
     "entryIdList": [
       101
     ],
-    "desc": "冷却20秒，对瞄准方向发射1枚咒灵爆弹，命中后在小范围内爆炸，对敌人造成1000点伤害。",
+    "desc": "冷却20秒，朝瞄准方向发射咒灵爆弹，命中后在350范围内爆炸，造成325%攻击力伤害。",
     "effectiveDamageRangeScaleBase": 1,
     "projectileFlySpeed": 900,
     "autoCastSearchRange": 800,
     "needManualAim": true,
     "indicatorShape": "rect",
     "flyDistance": 900,
-    "explosionRadius": 250,
+    "explosionRadius": 350,
     "touchHitRadius": 100
   },
   "3": {
@@ -64,7 +64,7 @@
     "iconPath": "icon_common_skill_2",
     "defaultCooldown": true,
     "damage": [
-      1000
+      400
     ],
     "cooldown": [
       20
@@ -76,14 +76,14 @@
     "entryIdList": [
       101
     ],
-    "desc": "冷却20秒，对瞄准方向发射1枚咒灵爆弹，命中后在小范围内爆炸，对敌人造成1000点伤害。",
+    "desc": "冷却20秒，朝瞄准方向发射咒灵爆弹，命中后在350范围内爆炸，造成400%攻击力伤害。",
     "effectiveDamageRangeScaleBase": 1,
     "projectileFlySpeed": 900,
     "autoCastSearchRange": 800,
     "needManualAim": true,
     "indicatorShape": "rect",
     "flyDistance": 900,
-    "explosionRadius": 250,
+    "explosionRadius": 350,
     "touchHitRadius": 100
   }
 }

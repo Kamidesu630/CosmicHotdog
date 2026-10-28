@@ -6,18 +6,21 @@
     "iconPath": "icon_common_skill_1",
     "defaultCooldown": false,
     "damage": [
-      70
+      85
     ],
     "cooldown": [
       8
     ],
     "attrId": [
-      1001
+      1001,
+      1003,
+      1004
     ],
     "entryIdList": [
-      101
+      101,
+      103
     ],
-    "desc": "点击释放后，朝瞄准方向释放大量符箓，对前方扇形范围内敌人造成伤害。",
+    "desc": "朝瞄准方向连续释放3波、每波5枚符箓，每枚造成85%攻击力伤害，可暴击。",
     "effectiveDamageRangeScaleBase": 1,
     "projectileFlySpeed": 500,
     "autoCastSearchRange": 800,
@@ -44,18 +47,21 @@
     "iconPath": "icon_common_skill_1",
     "defaultCooldown": false,
     "damage": [
-      70
+      97.75
     ],
     "cooldown": [
       8
     ],
     "attrId": [
-      1001
+      1001,
+      1003,
+      1004
     ],
     "entryIdList": [
-      101
+      101,
+      103
     ],
-    "desc": "点击释放后，朝瞄准方向释放大量符箓，对前方扇形范围内敌人造成伤害。",
+    "desc": "朝瞄准方向连续释放3波、每波5枚符箓，每枚造成97.75%攻击力伤害，可暴击。",
     "effectiveDamageRangeScaleBase": 1,
     "projectileFlySpeed": 500,
     "autoCastSearchRange": 800,
@@ -82,18 +88,21 @@
     "iconPath": "icon_common_skill_1",
     "defaultCooldown": false,
     "damage": [
-      70
+      110.5
     ],
     "cooldown": [
       8
     ],
     "attrId": [
-      1001
+      1001,
+      1003,
+      1004
     ],
     "entryIdList": [
-      101
+      101,
+      103
     ],
-    "desc": "点击释放后，朝瞄准方向释放大量符箓，对前方扇形范围内敌人造成伤害。",
+    "desc": "朝瞄准方向连续释放3波、每波5枚符箓，每枚造成110.5%攻击力伤害，可暴击。",
     "effectiveDamageRangeScaleBase": 1,
     "projectileFlySpeed": 500,
     "autoCastSearchRange": 800,

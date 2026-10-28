@@ -8,7 +8,7 @@
     "attrId": [
       0
     ],
-    "desc": "每击杀20个敌人，自身获得持续2秒的增益效果，主动冷却倒计时速度提升300%。",
+    "desc": "每击杀20个敌人，自身获得持续2秒的增益效果，主动冷却速度提升300%。",
     "killCountTrigger": 20,
     "cooldownCountdownSpeedPercent": 300,
     "buffDuration": 2

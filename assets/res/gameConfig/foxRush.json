@@ -6,7 +6,7 @@
     "iconPath": "icon_common_skill_7",
     "defaultCooldown": true,
     "damage": [
-      100
+      90
     ],
     "cooldown": [
       8
@@ -17,7 +17,7 @@
     "entryIdList": [
       107
     ],
-    "desc": "朝瞄准方向高速释放狐爷，贯穿路径上的敌人；可视区域边缘最多反弹3次，次数用尽后在下一次碰边时消失。",
+    "desc": "冷却8秒，朝瞄准方向释放狐爷，单次命中造成90%攻击力伤害，贯穿路径敌人并削弱血线；在可视区域边缘最多反弹1次。",
     "effectiveDamageRangeScaleBase": 1,
     "projectileFlySpeed": 750,
     "autoCastSearchRange": 800,
