@@ -189,27 +189,28 @@ test('碎片使用真实物品拾取入口暂存，胜利或撤离后才入库',
     assert.deepEqual(pending, [{ itemId: 20001, count: 1 }]);
 });
 
-test('进阶获得本次技能强化，后续无强化星级保留等级，重新加载星级恢复技能等级', () => {
+test('两个角色每一星均提升三个技能，五星六级并在重新加载后恢复', () => {
     /** 当前角色服务及存档 */
     const state = createHeroes();
     assert.deepEqual([...state.heroes.getHeroSkillLevels(1)], [[103, 1], [104, 1], [102, 1]]);
-    state.heroes.addHeroFragments(20001, 385);
-    /** 第一次升阶结果 */
-    const first = state.heroes.advanceHero(1);
-    assert.deepEqual(first.skillUpgrades.map(upgrade => [upgrade.skillId, upgrade.skillLevel]), [[104, 2], [102, 2]]);
-    assert.deepEqual([...state.heroes.getHeroSkillLevels(1)], [[103, 1], [104, 2], [102, 2]]);
-    for (let star = 2; star <= 5; star++) {
-        assert.deepEqual(state.heroes.advanceHero(1).skillUpgrades, []);
-        assert.equal(state.heroes.getHeroSkillLevels(1).get(104), 2);
+    state.heroes.getHeroData(2).unlocked = true;
+    for (const heroId of [1, 2]) {
+        state.heroes.addHeroFragments(readConfig('heroData')[heroId].fragmentItemId, 385);
+        for (let star = 1; star <= 5; star++) {
+            /** 正式扣费、升级及返回弹窗强化列表。 */
+            const result = state.heroes.advanceHero(heroId);
+            assert.equal(result.skillUpgrades.length, 3);
+            assert.deepEqual(result.skillUpgrades.map(upgrade => upgrade.skillLevel), [star + 1, star + 1, star + 1]);
+            assert.deepEqual([...state.heroes.getHeroSkillLevels(heroId).values()], [star + 1, star + 1, star + 1]);
+        }
+        assert.equal(state.heroes.getHeroData(heroId).fragmentCount, 0);
     }
     /** 实际存档克隆入口 */
     const User = extractClass('assets/script/model/userModel.ts', ['cloneHeroList', 'cloneAttributeUpgradeList']);
     /** 重新加载后的角色服务 */
     const reloaded = createHeroes();
     reloaded.user.heroList = new User().cloneHeroList(state.user.heroList);
-    assert.equal(reloaded.heroes.getHeroSkillLevels(1).get(104), 2);
-    assert.equal(reloaded.heroes.getHeroSkillLevels(1).get(102), 2);
-    assert.equal(reloaded.heroes.getHeroSkillLevels(2).get(105), 1);
+    for (const heroId of [1, 2]) assert.deepEqual([...reloaded.heroes.getHeroSkillLevels(heroId).values()], [6, 6, 6]);
 });
 
 test('强化数组缺项、长度不一致、重复技能或非法等级直接报错', () => {
@@ -217,18 +218,18 @@ test('强化数组缺项、长度不一致、重复技能或非法等级直接�
     const row = readConfig('heroStarGrowthData')['100101'];
     assert.throws(() => growthModule.readHeroStarSkillUpgrades({ ...row, skillLevel: undefined }), /数组不完整/);
     assert.throws(() => growthModule.readHeroStarSkillUpgrades({ ...row, skillUpgradeDesc: ['描述'] }), /长度不一致/);
-    assert.throws(() => growthModule.readHeroStarSkillUpgrades({ ...row, skillId: [104, 104] }), /配置非法/);
-    assert.throws(() => growthModule.readHeroStarSkillUpgrades({ ...row, skillLevel: [0, 2] }), /配置非法/);
-    assert.throws(() => growthModule.readHeroStarSkillUpgrades({ ...row, skillUpgradeName: ['', '名称'] }), /配置非法/);
+    assert.throws(() => growthModule.readHeroStarSkillUpgrades({ ...row, skillId: [104, 104, 103] }), /配置非法/);
+    assert.throws(() => growthModule.readHeroStarSkillUpgrades({ ...row, skillLevel: [0, 2, 2] }), /配置非法/);
+    assert.throws(() => growthModule.readHeroStarSkillUpgrades({ ...row, skillUpgradeName: ['', '名称', '名称'] }), /配置非法/);
     /** 成长配置副本 */
     const table = readConfig('heroStarGrowthData');
-    table['100101'].skillId = [999, 102];
+    table['100101'].skillId = [999, 102, 103];
     assert.throws(() => growthModule.getHeroStarSkillLevels(table, 1001, 1, [103, 104, 102]), /技能不属于/);
     table['100101'] = row;
     table['100102'] = { ...table['100102'], skillId: [104], skillLevel: [2], skillUpgradeName: ['强化'], skillUpgradeDesc: ['描述'] };
     assert.throws(() => growthModule.getHeroStarSkillLevels(table, 1001, 2, [103, 104, 102]), /目标等级未提升/);
     table['100102'].skillLevel = [3];
-    assert.equal(growthModule.getHeroStarSkillLevels(table, 1001, 5, [103, 104, 102]).get(104), 3);
+    assert.equal(growthModule.getHeroStarSkillLevels(table, 1001, 2, [103, 104, 102]).get(104), 3);
 });
 
 test('技能等级配置不存在时进阶失败，不扣碎片也不改变星级', () => {

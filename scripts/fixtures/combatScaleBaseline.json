@@ -1,5 +1,5 @@
 {
-  "protectedConfigSha256": "d96d2b525cb69d0cfa78609bded3b495b74e550cf1ce8da5a8197ac6d1677ecb",
+  "protectedConfigSha256": "1121da48984808fdabad32d5b8daf6a9c5c050f5179ea4ac13d4204a9df4bdc3",
   "changes": [
     {
       "table": "heroData",
@@ -1737,7 +1737,8 @@
       "after": [
         1001,
         1003,
-        1004
+        1004,
+        1013
       ]
     },
     {
@@ -1757,7 +1758,7 @@
       "id": "1",
       "field": "desc",
       "before": "点击释放后，朝瞄准方向释放大量符箓，对前方扇形范围内敌人造成伤害。",
-      "after": "朝瞄准方向连续释放3波、每波5枚符箓，每枚造成85%攻击力伤害，可暴击。"
+      "after": "冷却8秒，朝瞄准方向连续释放3波、每波5枚符箓，每枚造成85%攻击力伤害，可暴击。"
     },
     {
       "table": "shotgunBurst",
@@ -1780,7 +1781,8 @@
       "after": [
         1001,
         1003,
-        1004
+        1004,
+        1013
       ]
     },
     {
@@ -1800,7 +1802,7 @@
       "id": "2",
       "field": "desc",
       "before": "点击释放后，朝瞄准方向释放大量符箓，对前方扇形范围内敌人造成伤害。",
-      "after": "朝瞄准方向连续释放3波、每波5枚符箓，每枚造成97.75%攻击力伤害，可暴击。"
+      "after": "冷却8秒，朝瞄准方向连续释放3波、每波5枚符箓，每枚造成97.75%攻击力伤害，可暴击。"
     },
     {
       "table": "shotgunBurst",
@@ -1810,7 +1812,7 @@
         70
       ],
       "after": [
-        110.5
+        97.75
       ]
     },
     {
@@ -1823,7 +1825,8 @@
       "after": [
         1001,
         1003,
-        1004
+        1004,
+        1013
       ]
     },
     {
@@ -1843,7 +1846,7 @@
       "id": "3",
       "field": "desc",
       "before": "点击释放后，朝瞄准方向释放大量符箓，对前方扇形范围内敌人造成伤害。",
-      "after": "朝瞄准方向连续释放3波、每波5枚符箓，每枚造成110.5%攻击力伤害，可暴击。"
+      "after": "冷却8秒，朝瞄准方向连续释放3波、每波6枚符箓，每枚造成97.75%攻击力伤害，可暴击。"
     },
     {
       "table": "explodeProjectile",
@@ -1868,7 +1871,7 @@
       "id": "1",
       "field": "desc",
       "before": "冷却20秒，对瞄准方向发射1枚咒灵爆弹，命中后在小范围内爆炸，对敌人造成1000点伤害。",
-      "after": "冷却20秒，朝瞄准方向发射咒灵爆弹，命中后在350范围内爆炸，造成250%攻击力伤害。"
+      "after": "冷却20秒，朝瞄准方向发射水灵弹，命中后在350范围内爆炸，造成250%攻击力伤害。"
     },
     {
       "table": "explodeProjectile",
@@ -1893,7 +1896,7 @@
       "id": "2",
       "field": "desc",
       "before": "冷却20秒，对瞄准方向发射1枚咒灵爆弹，命中后在小范围内爆炸，对敌人造成1000点伤害。",
-      "after": "冷却20秒，朝瞄准方向发射咒灵爆弹，命中后在350范围内爆炸，造成325%攻击力伤害。"
+      "after": "冷却20秒，朝瞄准方向发射水灵弹，命中后在350范围内爆炸，造成325%攻击力伤害。"
     },
     {
       "table": "explodeProjectile",
@@ -1903,7 +1906,7 @@
         1000
       ],
       "after": [
-        400
+        325
       ]
     },
     {
@@ -1911,14 +1914,14 @@
       "id": "3",
       "field": "explosionRadius",
       "before": 250,
-      "after": 350
+      "after": 450
     },
     {
       "table": "explodeProjectile",
       "id": "3",
       "field": "desc",
       "before": "冷却20秒，对瞄准方向发射1枚咒灵爆弹，命中后在小范围内爆炸，对敌人造成1000点伤害。",
-      "after": "冷却20秒，朝瞄准方向发射咒灵爆弹，命中后在350范围内爆炸，造成400%攻击力伤害。"
+      "after": "冷却20秒，朝瞄准方向发射水灵弹，命中后在450范围内爆炸，造成325%攻击力伤害。"
     },
     {
       "table": "goldenShield",
@@ -1954,11 +1957,1353 @@
       "id": "1",
       "field": "desc",
       "before": "朝瞄准方向高速释放狐爷，贯穿路径上的敌人；可视区域边缘最多反弹3次，次数用尽后在下一次碰边时消失。",
-      "after": "冷却8秒，朝瞄准方向释放狐爷，单次命中造成90%攻击力伤害，贯穿路径敌人并削弱血线；在可视区域边缘最多反弹1次。"
+      "after": "冷却16秒，朝瞄准方向释放狐爷，单次命中造成90%攻击力伤害，贯穿路径敌人并削弱血线；在可视区域边缘最多反弹1次。"
+    },
+    {
+      "table": "consumableData",
+      "id": "20004",
+      "field": "desc",
+      "before": "传统符箓绘制和镇邪仪式中的常见材料，用于装备强化，从+5升+6开始消耗。",
+      "after": "传统符箓绘制和镇邪仪式中的常见材料，用于装备强化。"
+    },
+    {
+      "table": "consumableData",
+      "id": "20005",
+      "field": "itemPath",
+      "before": "item/icon_item_revive",
+      "after": "item/icon_item_consumable_4"
+    },
+    {
+      "table": "consumableData",
+      "id": "20006",
+      "field": "desc",
+      "before": "使用后仅下一场新开对局获得寻宝提示。每次成功提示后冷却10秒，无目标保持就绪；重复使用仍消耗道具，效果不叠加、不延长、不顺延。",
+      "after": "使用后下一局游戏获得角色附近宝箱提示。同效果不叠加。"
+    },
+    {
+      "table": "consumableData",
+      "id": "20006",
+      "field": "itemPath",
+      "before": "item/icon_fragment_2",
+      "after": "item/icon_item_consumable_5"
+    },
+    {
+      "table": "consumableData",
+      "id": "20008",
+      "field": "desc",
+      "before": "下一场新开对局获胜后基础通关勾玉翻倍。重复使用仍消耗1件，同种效果不叠加、不顺延。",
+      "after": "使用后下局游戏获胜后基础通关勾玉翻倍。同种效果不叠加。"
+    },
+    {
+      "table": "consumableData",
+      "id": "20008",
+      "field": "itemPath",
+      "before": "item/icon_item_revive",
+      "after": "item/icon_item_consumable_6"
+    },
+    {
+      "table": "consumableData",
+      "id": "20009",
+      "field": "desc",
+      "before": "下一场新开对局对Boss伤害增加20%。重复使用仍消耗1件，同种效果不叠加、不顺延。",
+      "after": "使用后下局游戏对Boss伤害增加20%。同种效果不叠加。"
+    },
+    {
+      "table": "consumableData",
+      "id": "20009",
+      "field": "itemPath",
+      "before": "item/icon_item_revive",
+      "after": "item/icon_item_consumable_3"
+    },
+    {
+      "table": "consumableData",
+      "id": "20010",
+      "field": "desc",
+      "before": "下一场新开对局对普通敌人伤害增加10%。重复使用仍消耗1件，同种效果不叠加、不顺延。",
+      "after": "使用后下局游戏对普通敌人伤害增加10%。同种效果不叠加。"
+    },
+    {
+      "table": "consumableData",
+      "id": "20010",
+      "field": "itemPath",
+      "before": "item/icon_item_revive",
+      "after": "item/icon_item_consumable_2"
+    },
+    {
+      "table": "consumableData",
+      "id": "20011",
+      "field": "desc",
+      "before": "下一场新开对局有效受伤减少20%，保留最低1点伤害及护盾免疫规则。重复使用仍消耗1件，同种效果不叠加、不顺延。",
+      "after": "使用后下局游戏全伤害减少20%。同种效果不叠加。"
+    },
+    {
+      "table": "consumableData",
+      "id": "20011",
+      "field": "itemPath",
+      "before": "item/icon_item_revive",
+      "after": "item/icon_item_consumable_1"
+    },
+    {
+      "table": "consumableData",
+      "id": "20012",
+      "field": "desc",
+      "before": "局内使用后蓄力3秒撤离并携带已拾取战利品；没有通关勾玉、不解锁下一关，蓄力中死亡会失败。",
+      "after": "使用后蓄力3秒撤离并携带已拾取战利品，蓄力中死亡会失败。"
+    },
+    {
+      "table": "consumableData",
+      "id": "20012",
+      "field": "itemPath",
+      "before": "item/icon_item_weapon_talisman_1",
+      "after": "item/icon_item_consumable_7"
+    },
+    {
+      "table": "treasureHunt",
+      "id": "1",
+      "field": "iconPath",
+      "before": "icon_common_test",
+      "after": "icon_common_skill_8"
+    },
+    {
+      "table": "treasureHunt",
+      "id": "1",
+      "field": "desc",
+      "before": "每隔7秒定位一次6000范围内距离角色最近的1个未开启宝箱，最远弧线横向缩放0.7，距离越近指示越精确。",
+      "after": "每隔7秒定位一次6000范围内距离角色最近的1个未开启宝箱，距离越近指示越精确。"
+    },
+    {
+      "table": "treasureHunt",
+      "id": "2",
+      "field": "iconPath",
+      "before": "icon_common_test",
+      "after": "icon_common_skill_8"
+    },
+    {
+      "table": "treasureHunt",
+      "id": "2",
+      "field": "desc",
+      "before": "每隔7秒定位一次6000范围内距离角色最近的2个未开启宝箱，最远弧线横向缩放0.7，距离越近指示越精确。",
+      "after": "每隔7秒定位一次6000范围内距离角色最近的2个未开启宝箱，距离越近指示越精确。"
+    },
+    {
+      "table": "treasureHunt",
+      "id": "3",
+      "field": "iconPath",
+      "before": "icon_common_test",
+      "after": "icon_common_skill_8"
+    },
+    {
+      "table": "treasureHunt",
+      "id": "3",
+      "field": "desc",
+      "before": "每隔7秒定位一次8000范围内距离角色最近的2个未开启宝箱，最远弧线横向缩放0.7，距离越近指示越精确。",
+      "after": "每隔7秒定位一次10000范围内距离角色最近的2个未开启宝箱，距离越近指示越精确。"
+    },
+    {
+      "table": "treasureHunt",
+      "id": "4",
+      "field": "iconPath",
+      "before": "icon_common_test",
+      "after": "icon_common_skill_8"
+    },
+    {
+      "table": "treasureHunt",
+      "id": "4",
+      "field": "desc",
+      "before": "每隔7秒定位一次8000范围内距离角色最近的2个未开启宝箱，最远弧线横向缩放0.4，距离越近指示越精确。",
+      "after": "每隔5秒定位一次10000范围内距离角色最近的2个未开启宝箱，距离越近指示越精确。"
+    },
+    {
+      "table": "explodeProjectile",
+      "id": "4",
+      "field": null,
+      "before": null,
+      "after": {
+        "level": 4,
+        "skillId": 102,
+        "name": "惊涛骇浪",
+        "iconPath": "icon_common_skill_2",
+        "defaultCooldown": true,
+        "damage": [
+          400
+        ],
+        "cooldown": [
+          20
+        ],
+        "attrId": [
+          1001,
+          1013
+        ],
+        "entryIdList": [
+          101
+        ],
+        "desc": "冷却20秒，朝瞄准方向发射水灵弹，命中后在450范围内爆炸，造成400%攻击力伤害。",
+        "effectiveDamageRangeScaleBase": 1,
+        "projectileFlySpeed": 900,
+        "autoCastSearchRange": 800,
+        "needManualAim": true,
+        "indicatorShape": "rect",
+        "flyDistance": 900,
+        "explosionRadius": 450,
+        "touchHitRadius": 100
+      }
+    },
+    {
+      "table": "explodeProjectile",
+      "id": "5",
+      "field": null,
+      "before": null,
+      "after": {
+        "level": 5,
+        "skillId": 102,
+        "name": "惊涛骇浪",
+        "iconPath": "icon_common_skill_2",
+        "defaultCooldown": true,
+        "damage": [
+          400
+        ],
+        "cooldown": [
+          20
+        ],
+        "attrId": [
+          1001,
+          1013
+        ],
+        "entryIdList": [
+          101
+        ],
+        "desc": "冷却20秒，朝瞄准方向发射水灵弹，命中后在600范围内爆炸，造成400%攻击力伤害。",
+        "effectiveDamageRangeScaleBase": 1,
+        "projectileFlySpeed": 900,
+        "autoCastSearchRange": 800,
+        "needManualAim": true,
+        "indicatorShape": "rect",
+        "flyDistance": 900,
+        "explosionRadius": 600,
+        "touchHitRadius": 100
+      }
+    },
+    {
+      "table": "explodeProjectile",
+      "id": "6",
+      "field": null,
+      "before": null,
+      "after": {
+        "level": 6,
+        "skillId": 102,
+        "name": "惊涛骇浪",
+        "iconPath": "icon_common_skill_2",
+        "defaultCooldown": true,
+        "damage": [
+          475
+        ],
+        "cooldown": [
+          20
+        ],
+        "attrId": [
+          1001,
+          1013
+        ],
+        "entryIdList": [
+          101
+        ],
+        "desc": "冷却20秒，朝瞄准方向发射水灵弹，命中后在600范围内爆炸，造成475%攻击力伤害。",
+        "effectiveDamageRangeScaleBase": 1,
+        "projectileFlySpeed": 900,
+        "autoCastSearchRange": 800,
+        "needManualAim": true,
+        "indicatorShape": "rect",
+        "flyDistance": 900,
+        "explosionRadius": 600,
+        "touchHitRadius": 100
+      }
+    },
+    {
+      "table": "foxRush",
+      "id": "1",
+      "field": "cooldown",
+      "before": [
+        8
+      ],
+      "after": [
+        16
+      ]
+    },
+    {
+      "table": "foxRush",
+      "id": "2",
+      "field": null,
+      "before": null,
+      "after": {
+        "level": 2,
+        "skillId": 107,
+        "name": "狐爷冲击",
+        "iconPath": "icon_common_skill_7",
+        "defaultCooldown": true,
+        "damage": [
+          90
+        ],
+        "cooldown": [
+          16
+        ],
+        "attrId": [
+          1001
+        ],
+        "entryIdList": [
+          107
+        ],
+        "desc": "冷却16秒，朝瞄准方向释放狐爷，单次命中造成90%攻击力伤害，贯穿路径敌人并削弱血线；在可视区域边缘最多反弹3次。",
+        "effectiveDamageRangeScaleBase": 1,
+        "projectileFlySpeed": 750,
+        "autoCastSearchRange": 800,
+        "bounceCount": 3,
+        "hitWidth": 100
+      }
+    },
+    {
+      "table": "foxRush",
+      "id": "3",
+      "field": null,
+      "before": null,
+      "after": {
+        "level": 3,
+        "skillId": 107,
+        "name": "狐爷冲击",
+        "iconPath": "icon_common_skill_7",
+        "defaultCooldown": true,
+        "damage": [
+          120
+        ],
+        "cooldown": [
+          16
+        ],
+        "attrId": [
+          1001
+        ],
+        "entryIdList": [
+          107
+        ],
+        "desc": "冷却16秒，朝瞄准方向释放狐爷，单次命中造成120%攻击力伤害，贯穿路径敌人并削弱血线；在可视区域边缘最多反弹3次。",
+        "effectiveDamageRangeScaleBase": 1,
+        "projectileFlySpeed": 750,
+        "autoCastSearchRange": 800,
+        "bounceCount": 3,
+        "hitWidth": 100
+      }
+    },
+    {
+      "table": "foxRush",
+      "id": "4",
+      "field": null,
+      "before": null,
+      "after": {
+        "level": 4,
+        "skillId": 107,
+        "name": "狐爷冲击",
+        "iconPath": "icon_common_skill_7",
+        "defaultCooldown": true,
+        "damage": [
+          120
+        ],
+        "cooldown": [
+          16
+        ],
+        "attrId": [
+          1001
+        ],
+        "entryIdList": [
+          107
+        ],
+        "desc": "冷却16秒，朝瞄准方向释放狐爷，单次命中造成120%攻击力伤害，贯穿路径敌人并削弱血线；在可视区域边缘最多反弹5次。",
+        "effectiveDamageRangeScaleBase": 1,
+        "projectileFlySpeed": 750,
+        "autoCastSearchRange": 800,
+        "bounceCount": 5,
+        "hitWidth": 100
+      }
+    },
+    {
+      "table": "foxRush",
+      "id": "5",
+      "field": null,
+      "before": null,
+      "after": {
+        "level": 5,
+        "skillId": 107,
+        "name": "狐爷冲击",
+        "iconPath": "icon_common_skill_7",
+        "defaultCooldown": true,
+        "damage": [
+          120
+        ],
+        "cooldown": [
+          12
+        ],
+        "attrId": [
+          1001
+        ],
+        "entryIdList": [
+          107
+        ],
+        "desc": "冷却12秒，朝瞄准方向释放狐爷，单次命中造成120%攻击力伤害，贯穿路径敌人并削弱血线；在可视区域边缘最多反弹5次。",
+        "effectiveDamageRangeScaleBase": 1,
+        "projectileFlySpeed": 750,
+        "autoCastSearchRange": 800,
+        "bounceCount": 5,
+        "hitWidth": 100
+      }
+    },
+    {
+      "table": "foxRush",
+      "id": "6",
+      "field": null,
+      "before": null,
+      "after": {
+        "level": 6,
+        "skillId": 107,
+        "name": "狐爷冲击",
+        "iconPath": "icon_common_skill_7",
+        "defaultCooldown": true,
+        "damage": [
+          150
+        ],
+        "cooldown": [
+          12
+        ],
+        "attrId": [
+          1001
+        ],
+        "entryIdList": [
+          107
+        ],
+        "desc": "冷却12秒，朝瞄准方向释放狐爷，单次命中造成150%攻击力伤害，贯穿路径敌人并削弱血线；在可视区域边缘最多反弹5次。",
+        "effectiveDamageRangeScaleBase": 1,
+        "projectileFlySpeed": 750,
+        "autoCastSearchRange": 800,
+        "bounceCount": 5,
+        "hitWidth": 100
+      }
+    },
+    {
+      "table": "goldenShield",
+      "id": "2",
+      "field": null,
+      "before": null,
+      "after": {
+        "level": 2,
+        "skillId": 105,
+        "name": "金钟罩",
+        "iconPath": "icon_common_skill_4",
+        "defaultCooldown": false,
+        "damage": [
+          175
+        ],
+        "cooldown": [
+          8
+        ],
+        "desc": "冷却8秒，对自身周围150范围内敌人造成175%攻击力伤害，获得1.5秒无敌，将本次造成总实际伤害的50%转化为永久护盾；重复释放保留较高护盾。",
+        "effectiveDamageRangeScaleBase": 1,
+        "damageRadius": 150,
+        "invincibleDurationSeconds": 1.5,
+        "damageToShieldRatio": 0.5,
+        "shieldDurationSeconds": -1
+      }
+    },
+    {
+      "table": "goldenShield",
+      "id": "3",
+      "field": null,
+      "before": null,
+      "after": {
+        "level": 3,
+        "skillId": 105,
+        "name": "金钟罩",
+        "iconPath": "icon_common_skill_4",
+        "defaultCooldown": false,
+        "damage": [
+          225
+        ],
+        "cooldown": [
+          8
+        ],
+        "desc": "冷却8秒，对自身周围150范围内敌人造成225%攻击力伤害，获得1.5秒无敌，将本次造成总实际伤害的50%转化为永久护盾；重复释放保留较高护盾。",
+        "effectiveDamageRangeScaleBase": 1,
+        "damageRadius": 150,
+        "invincibleDurationSeconds": 1.5,
+        "damageToShieldRatio": 0.5,
+        "shieldDurationSeconds": -1
+      }
+    },
+    {
+      "table": "goldenShield",
+      "id": "4",
+      "field": null,
+      "before": null,
+      "after": {
+        "level": 4,
+        "skillId": 105,
+        "name": "金钟罩",
+        "iconPath": "icon_common_skill_4",
+        "defaultCooldown": false,
+        "damage": [
+          225
+        ],
+        "cooldown": [
+          8
+        ],
+        "desc": "冷却8秒，对自身周围150范围内敌人造成225%攻击力伤害，获得1.5秒无敌，将本次造成总实际伤害的65%转化为永久护盾；重复释放保留较高护盾。",
+        "effectiveDamageRangeScaleBase": 1,
+        "damageRadius": 150,
+        "invincibleDurationSeconds": 1.5,
+        "damageToShieldRatio": 0.65,
+        "shieldDurationSeconds": -1
+      }
+    },
+    {
+      "table": "goldenShield",
+      "id": "5",
+      "field": null,
+      "before": null,
+      "after": {
+        "level": 5,
+        "skillId": 105,
+        "name": "金钟罩",
+        "iconPath": "icon_common_skill_4",
+        "defaultCooldown": false,
+        "damage": [
+          275
+        ],
+        "cooldown": [
+          8
+        ],
+        "desc": "冷却8秒，对自身周围150范围内敌人造成275%攻击力伤害，获得1.5秒无敌，将本次造成总实际伤害的65%转化为永久护盾；重复释放保留较高护盾。",
+        "effectiveDamageRangeScaleBase": 1,
+        "damageRadius": 150,
+        "invincibleDurationSeconds": 1.5,
+        "damageToShieldRatio": 0.65,
+        "shieldDurationSeconds": -1
+      }
+    },
+    {
+      "table": "goldenShield",
+      "id": "6",
+      "field": null,
+      "before": null,
+      "after": {
+        "level": 6,
+        "skillId": 105,
+        "name": "金钟罩",
+        "iconPath": "icon_common_skill_4",
+        "defaultCooldown": false,
+        "damage": [
+          275
+        ],
+        "cooldown": [
+          8
+        ],
+        "desc": "冷却8秒，对自身周围150范围内敌人造成275%攻击力伤害，获得1.5秒无敌，将本次造成总实际伤害的75%转化为永久护盾；重复释放保留较高护盾。",
+        "effectiveDamageRangeScaleBase": 1,
+        "damageRadius": 150,
+        "invincibleDurationSeconds": 1.5,
+        "damageToShieldRatio": 0.75,
+        "shieldDurationSeconds": -1
+      }
+    },
+    {
+      "table": "heroStarGrowthData",
+      "id": "100101",
+      "field": "skillId",
+      "before": [
+        104,
+        102
+      ],
+      "after": [
+        104,
+        102,
+        103
+      ]
+    },
+    {
+      "table": "heroStarGrowthData",
+      "id": "100101",
+      "field": "skillLevel",
+      "before": [
+        2,
+        2
+      ],
+      "after": [
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "table": "heroStarGrowthData",
+      "id": "100101",
+      "field": "skillUpgradeName",
+      "before": [
+        "灵符爆发·强化 I",
+        "惊涛骇浪·强化 I"
+      ],
+      "after": [
+        "灵符爆发·2级",
+        "惊涛骇浪·2级",
+        "杀戮加速·2级"
+      ]
+    },
+    {
+      "table": "heroStarGrowthData",
+      "id": "100101",
+      "field": "skillUpgradeDesc",
+      "before": [
+        "灵符爆发伤害提升15%",
+        "惊涛骇浪伤害提升30%"
+      ],
+      "after": [
+        "单枚伤害倍率85%→97.75%",
+        "伤害倍率250%→325%",
+        "主动冷却速度提升200%→250%"
+      ]
+    },
+    {
+      "table": "heroStarGrowthData",
+      "id": "100102",
+      "field": "skillId",
+      "after": [
+        104,
+        102,
+        103
+      ]
+    },
+    {
+      "table": "heroStarGrowthData",
+      "id": "100102",
+      "field": "skillLevel",
+      "after": [
+        3,
+        3,
+        3
+      ]
+    },
+    {
+      "table": "heroStarGrowthData",
+      "id": "100102",
+      "field": "skillUpgradeName",
+      "after": [
+        "灵符爆发·3级",
+        "惊涛骇浪·3级",
+        "杀戮加速·3级"
+      ]
+    },
+    {
+      "table": "heroStarGrowthData",
+      "id": "100102",
+      "field": "skillUpgradeDesc",
+      "after": [
+        "每波符箓5枚→6枚",
+        "爆炸半径350→450",
+        "增益持续2秒→2.5秒"
+      ]
+    },
+    {
+      "table": "heroStarGrowthData",
+      "id": "100103",
+      "field": "skillId",
+      "after": [
+        104,
+        102,
+        103
+      ]
+    },
+    {
+      "table": "heroStarGrowthData",
+      "id": "100103",
+      "field": "skillLevel",
+      "after": [
+        4,
+        4,
+        4
+      ]
+    },
+    {
+      "table": "heroStarGrowthData",
+      "id": "100103",
+      "field": "skillUpgradeName",
+      "after": [
+        "灵符爆发·4级",
+        "惊涛骇浪·4级",
+        "杀戮加速·4级"
+      ]
+    },
+    {
+      "table": "heroStarGrowthData",
+      "id": "100103",
+      "field": "skillUpgradeDesc",
+      "after": [
+        "单枚伤害倍率97.75%→110.5%",
+        "伤害倍率325%→400%",
+        "主动冷却速度提升250%→300%"
+      ]
+    },
+    {
+      "table": "heroStarGrowthData",
+      "id": "100104",
+      "field": "skillId",
+      "after": [
+        104,
+        102,
+        103
+      ]
+    },
+    {
+      "table": "heroStarGrowthData",
+      "id": "100104",
+      "field": "skillLevel",
+      "after": [
+        5,
+        5,
+        5
+      ]
+    },
+    {
+      "table": "heroStarGrowthData",
+      "id": "100104",
+      "field": "skillUpgradeName",
+      "after": [
+        "灵符爆发·5级",
+        "惊涛骇浪·5级",
+        "杀戮加速·5级"
+      ]
+    },
+    {
+      "table": "heroStarGrowthData",
+      "id": "100104",
+      "field": "skillUpgradeDesc",
+      "after": [
+        "每波符箓6枚→7枚",
+        "爆炸半径450→600",
+        "增益持续2.5秒→3秒"
+      ]
+    },
+    {
+      "table": "heroStarGrowthData",
+      "id": "100105",
+      "field": "skillId",
+      "after": [
+        104,
+        102,
+        103
+      ]
+    },
+    {
+      "table": "heroStarGrowthData",
+      "id": "100105",
+      "field": "skillLevel",
+      "after": [
+        6,
+        6,
+        6
+      ]
+    },
+    {
+      "table": "heroStarGrowthData",
+      "id": "100105",
+      "field": "skillUpgradeName",
+      "after": [
+        "灵符爆发·6级",
+        "惊涛骇浪·6级",
+        "杀戮加速·6级"
+      ]
+    },
+    {
+      "table": "heroStarGrowthData",
+      "id": "100105",
+      "field": "skillUpgradeDesc",
+      "after": [
+        "单枚伤害倍率110.5%→127.5%",
+        "伤害倍率400%→475%",
+        "主动冷却速度提升300%→350%"
+      ]
+    },
+    {
+      "table": "heroStarGrowthData",
+      "id": "100201",
+      "field": "skillId",
+      "after": [
+        105,
+        107,
+        108
+      ]
+    },
+    {
+      "table": "heroStarGrowthData",
+      "id": "100201",
+      "field": "skillLevel",
+      "after": [
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "table": "heroStarGrowthData",
+      "id": "100201",
+      "field": "skillUpgradeName",
+      "after": [
+        "金钟罩·2级",
+        "狐爷冲击·2级",
+        "寻龙诀·2级"
+      ]
+    },
+    {
+      "table": "heroStarGrowthData",
+      "id": "100201",
+      "field": "skillUpgradeDesc",
+      "after": [
+        "冷却10秒→8秒",
+        "边缘反弹1次→3次",
+        "每批定位宝箱1个→2个"
+      ]
+    },
+    {
+      "table": "heroStarGrowthData",
+      "id": "100202",
+      "field": "skillId",
+      "after": [
+        105,
+        107,
+        108
+      ]
+    },
+    {
+      "table": "heroStarGrowthData",
+      "id": "100202",
+      "field": "skillLevel",
+      "after": [
+        3,
+        3,
+        3
+      ]
+    },
+    {
+      "table": "heroStarGrowthData",
+      "id": "100202",
+      "field": "skillUpgradeName",
+      "after": [
+        "金钟罩·3级",
+        "狐爷冲击·3级",
+        "寻龙诀·3级"
+      ]
+    },
+    {
+      "table": "heroStarGrowthData",
+      "id": "100202",
+      "field": "skillUpgradeDesc",
+      "after": [
+        "伤害倍率175%→225%",
+        "伤害倍率90%→120%",
+        "定位范围6000→10000"
+      ]
+    },
+    {
+      "table": "heroStarGrowthData",
+      "id": "100203",
+      "field": "skillId",
+      "after": [
+        105,
+        107,
+        108
+      ]
+    },
+    {
+      "table": "heroStarGrowthData",
+      "id": "100203",
+      "field": "skillLevel",
+      "after": [
+        4,
+        4,
+        4
+      ]
+    },
+    {
+      "table": "heroStarGrowthData",
+      "id": "100203",
+      "field": "skillUpgradeName",
+      "after": [
+        "金钟罩·4级",
+        "狐爷冲击·4级",
+        "寻龙诀·4级"
+      ]
+    },
+    {
+      "table": "heroStarGrowthData",
+      "id": "100203",
+      "field": "skillUpgradeDesc",
+      "after": [
+        "实际伤害转盾50%→65%",
+        "边缘反弹3次→5次",
+        "定位间隔7秒→5秒"
+      ]
+    },
+    {
+      "table": "heroStarGrowthData",
+      "id": "100204",
+      "field": "skillId",
+      "after": [
+        105,
+        107,
+        108
+      ]
+    },
+    {
+      "table": "heroStarGrowthData",
+      "id": "100204",
+      "field": "skillLevel",
+      "after": [
+        5,
+        5,
+        5
+      ]
+    },
+    {
+      "table": "heroStarGrowthData",
+      "id": "100204",
+      "field": "skillUpgradeName",
+      "after": [
+        "金钟罩·5级",
+        "狐爷冲击·5级",
+        "寻龙诀·5级"
+      ]
+    },
+    {
+      "table": "heroStarGrowthData",
+      "id": "100204",
+      "field": "skillUpgradeDesc",
+      "after": [
+        "伤害倍率225%→275%",
+        "冷却16秒→12秒",
+        "每批定位宝箱2个→3个"
+      ]
+    },
+    {
+      "table": "heroStarGrowthData",
+      "id": "100205",
+      "field": "skillId",
+      "after": [
+        105,
+        107,
+        108
+      ]
+    },
+    {
+      "table": "heroStarGrowthData",
+      "id": "100205",
+      "field": "skillLevel",
+      "after": [
+        6,
+        6,
+        6
+      ]
+    },
+    {
+      "table": "heroStarGrowthData",
+      "id": "100205",
+      "field": "skillUpgradeName",
+      "after": [
+        "金钟罩·6级",
+        "狐爷冲击·6级",
+        "寻龙诀·6级"
+      ]
+    },
+    {
+      "table": "heroStarGrowthData",
+      "id": "100205",
+      "field": "skillUpgradeDesc",
+      "after": [
+        "实际伤害转盾65%→75%",
+        "伤害倍率120%→150%",
+        "定位范围10000→12000"
+      ]
+    },
+    {
+      "table": "killingSpree",
+      "id": "1",
+      "field": "desc",
+      "before": "每击杀20个敌人，自身获得持续2秒的增益效果，主动冷却倒计时速度提升300%。",
+      "after": "每击杀20个敌人，自身获得持续2秒的增益效果，主动冷却速度提升200%。"
+    },
+    {
+      "table": "killingSpree",
+      "id": "1",
+      "field": "cooldownCountdownSpeedPercent",
+      "before": 300,
+      "after": 200
+    },
+    {
+      "table": "killingSpree",
+      "id": "2",
+      "field": null,
+      "before": null,
+      "after": {
+        "level": 2,
+        "skillId": 103,
+        "name": "杀戮加速",
+        "iconPath": "icon_common_skill_3",
+        "defaultCooldown": false,
+        "attrId": [
+          0
+        ],
+        "desc": "每击杀20个敌人，自身获得持续2秒的增益效果，主动冷却速度提升250%。",
+        "killCountTrigger": 20,
+        "cooldownCountdownSpeedPercent": 250,
+        "buffDuration": 2
+      }
+    },
+    {
+      "table": "killingSpree",
+      "id": "3",
+      "field": null,
+      "before": null,
+      "after": {
+        "level": 3,
+        "skillId": 103,
+        "name": "杀戮加速",
+        "iconPath": "icon_common_skill_3",
+        "defaultCooldown": false,
+        "attrId": [
+          0
+        ],
+        "desc": "每击杀20个敌人，自身获得持续2.5秒的增益效果，主动冷却速度提升250%。",
+        "killCountTrigger": 20,
+        "cooldownCountdownSpeedPercent": 250,
+        "buffDuration": 2.5
+      }
+    },
+    {
+      "table": "killingSpree",
+      "id": "4",
+      "field": null,
+      "before": null,
+      "after": {
+        "level": 4,
+        "skillId": 103,
+        "name": "杀戮加速",
+        "iconPath": "icon_common_skill_3",
+        "defaultCooldown": false,
+        "attrId": [
+          0
+        ],
+        "desc": "每击杀20个敌人，自身获得持续2.5秒的增益效果，主动冷却速度提升300%。",
+        "killCountTrigger": 20,
+        "cooldownCountdownSpeedPercent": 300,
+        "buffDuration": 2.5
+      }
+    },
+    {
+      "table": "killingSpree",
+      "id": "5",
+      "field": null,
+      "before": null,
+      "after": {
+        "level": 5,
+        "skillId": 103,
+        "name": "杀戮加速",
+        "iconPath": "icon_common_skill_3",
+        "defaultCooldown": false,
+        "attrId": [
+          0
+        ],
+        "desc": "每击杀20个敌人，自身获得持续3秒的增益效果，主动冷却速度提升300%。",
+        "killCountTrigger": 20,
+        "cooldownCountdownSpeedPercent": 300,
+        "buffDuration": 3
+      }
+    },
+    {
+      "table": "killingSpree",
+      "id": "6",
+      "field": null,
+      "before": null,
+      "after": {
+        "level": 6,
+        "skillId": 103,
+        "name": "杀戮加速",
+        "iconPath": "icon_common_skill_3",
+        "defaultCooldown": false,
+        "attrId": [
+          0
+        ],
+        "desc": "每击杀20个敌人，自身获得持续3秒的增益效果，主动冷却速度提升350%。",
+        "killCountTrigger": 20,
+        "cooldownCountdownSpeedPercent": 350,
+        "buffDuration": 3
+      }
+    },
+    {
+      "table": "shotgunBurst",
+      "id": "3",
+      "field": "projectileCountByLevel",
+      "before": [
+        5
+      ],
+      "after": [
+        6
+      ]
+    },
+    {
+      "table": "shotgunBurst",
+      "id": "4",
+      "field": null,
+      "before": null,
+      "after": {
+        "level": 4,
+        "skillId": 104,
+        "name": "灵符爆发",
+        "iconPath": "icon_common_skill_1",
+        "defaultCooldown": false,
+        "damage": [
+          110.5
+        ],
+        "cooldown": [
+          8
+        ],
+        "attrId": [
+          1001,
+          1003,
+          1004,
+          1013
+        ],
+        "entryIdList": [
+          101,
+          103
+        ],
+        "desc": "冷却8秒，朝瞄准方向连续释放3波、每波6枚符箓，每枚造成110.5%攻击力伤害，可暴击。",
+        "effectiveDamageRangeScaleBase": 1,
+        "projectileFlySpeed": 500,
+        "autoCastSearchRange": 800,
+        "waveCountByLevel": [
+          3
+        ],
+        "projectileCountByLevel": [
+          6
+        ],
+        "waveEmitDuration": 0.12,
+        "waveInterval": 0.14,
+        "projectileFlyDistance": 700,
+        "projectileHitRadius": 25,
+        "snakeAmplitude": 10,
+        "snakeWaveCount": 6,
+        "spreadAngle": 40,
+        "channelStepAngle": 5,
+        "randomOffsetAngle": 1.5
+      }
+    },
+    {
+      "table": "shotgunBurst",
+      "id": "5",
+      "field": null,
+      "before": null,
+      "after": {
+        "level": 5,
+        "skillId": 104,
+        "name": "灵符爆发",
+        "iconPath": "icon_common_skill_1",
+        "defaultCooldown": false,
+        "damage": [
+          110.5
+        ],
+        "cooldown": [
+          8
+        ],
+        "attrId": [
+          1001,
+          1003,
+          1004,
+          1013
+        ],
+        "entryIdList": [
+          101,
+          103
+        ],
+        "desc": "冷却8秒，朝瞄准方向连续释放3波、每波7枚符箓，每枚造成110.5%攻击力伤害，可暴击。",
+        "effectiveDamageRangeScaleBase": 1,
+        "projectileFlySpeed": 500,
+        "autoCastSearchRange": 800,
+        "waveCountByLevel": [
+          3
+        ],
+        "projectileCountByLevel": [
+          7
+        ],
+        "waveEmitDuration": 0.12,
+        "waveInterval": 0.14,
+        "projectileFlyDistance": 700,
+        "projectileHitRadius": 25,
+        "snakeAmplitude": 10,
+        "snakeWaveCount": 6,
+        "spreadAngle": 40,
+        "channelStepAngle": 5,
+        "randomOffsetAngle": 1.5
+      }
+    },
+    {
+      "table": "shotgunBurst",
+      "id": "6",
+      "field": null,
+      "before": null,
+      "after": {
+        "level": 6,
+        "skillId": 104,
+        "name": "灵符爆发",
+        "iconPath": "icon_common_skill_1",
+        "defaultCooldown": false,
+        "damage": [
+          127.5
+        ],
+        "cooldown": [
+          8
+        ],
+        "attrId": [
+          1001,
+          1003,
+          1004,
+          1013
+        ],
+        "entryIdList": [
+          101,
+          103
+        ],
+        "desc": "冷却8秒，朝瞄准方向连续释放3波、每波7枚符箓，每枚造成127.5%攻击力伤害，可暴击。",
+        "effectiveDamageRangeScaleBase": 1,
+        "projectileFlySpeed": 500,
+        "autoCastSearchRange": 800,
+        "waveCountByLevel": [
+          3
+        ],
+        "projectileCountByLevel": [
+          7
+        ],
+        "waveEmitDuration": 0.12,
+        "waveInterval": 0.14,
+        "projectileFlyDistance": 700,
+        "projectileHitRadius": 25,
+        "snakeAmplitude": 10,
+        "snakeWaveCount": 6,
+        "spreadAngle": 40,
+        "channelStepAngle": 5,
+        "randomOffsetAngle": 1.5
+      }
+    },
+    {
+      "table": "treasureHunt",
+      "id": "3",
+      "field": "maxDistance",
+      "before": 8000,
+      "after": 10000
+    },
+    {
+      "table": "treasureHunt",
+      "id": "4",
+      "field": "cooldown",
+      "before": [
+        7
+      ],
+      "after": [
+        5
+      ]
+    },
+    {
+      "table": "treasureHunt",
+      "id": "4",
+      "field": "initialDelay",
+      "before": 7,
+      "after": 5
+    },
+    {
+      "table": "treasureHunt",
+      "id": "4",
+      "field": "maxDistance",
+      "before": 8000,
+      "after": 10000
+    },
+    {
+      "table": "treasureHunt",
+      "id": "4",
+      "field": "maxBgScaleX",
+      "before": 0.4,
+      "after": 0.7
+    },
+    {
+      "table": "treasureHunt",
+      "id": "4",
+      "field": "maxErrorDeg",
+      "before": 10,
+      "after": 20
+    },
+    {
+      "table": "treasureHunt",
+      "id": "5",
+      "field": null,
+      "before": null,
+      "after": {
+        "level": 5,
+        "skillId": 108,
+        "name": "寻龙诀",
+        "iconPath": "icon_common_skill_8",
+        "defaultCooldown": false,
+        "cooldown": [
+          5
+        ],
+        "attrId": [
+          0
+        ],
+        "entryIdList": [],
+        "desc": "每隔5秒定位一次10000范围内距离角色最近的3个未开启宝箱，距离越近指示越精确。",
+        "initialDelay": 5,
+        "nearDistance": 1000,
+        "maxDistance": 10000,
+        "maxTargets": 3,
+        "minBgScaleX": 0.3,
+        "maxBgScaleX": 0.7,
+        "maxErrorDeg": 20,
+        "errorScalePower": 3,
+        "priority": 0
+      }
+    },
+    {
+      "table": "treasureHunt",
+      "id": "6",
+      "field": null,
+      "before": null,
+      "after": {
+        "level": 6,
+        "skillId": 108,
+        "name": "寻龙诀",
+        "iconPath": "icon_common_skill_8",
+        "defaultCooldown": false,
+        "cooldown": [
+          5
+        ],
+        "attrId": [
+          0
+        ],
+        "entryIdList": [],
+        "desc": "每隔5秒定位一次12000范围内距离角色最近的3个未开启宝箱，距离越近指示越精确。",
+        "initialDelay": 5,
+        "nearDistance": 1000,
+        "maxDistance": 12000,
+        "maxTargets": 3,
+        "minBgScaleX": 0.3,
+        "maxBgScaleX": 0.7,
+        "maxErrorDeg": 20,
+        "errorScalePower": 3,
+        "priority": 0
+      }
     }
   ],
   "approvedBalanceRevisions": [
     "2026-10-27：战斗绝对值十倍换算",
-    "2026-10-28：四个主动技能首关定位校准"
+    "2026-10-28：四个主动技能首关定位校准",
+    "2026-10-28：六个角色技能扩至六级、逐星三个技能同步提升；登记既有说明与图标调整"
   ]
 }

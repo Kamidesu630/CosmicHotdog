@@ -235,8 +235,8 @@
     },
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": -322.283,
-      "y": 571.832,
+      "x": -322,
+      "y": -580,
       "z": 0
     },
     "_lrot": {
@@ -636,12 +636,12 @@
     "__prefab": {
       "__id__": 26
     },
-    "_alignFlags": 9,
+    "_alignFlags": 12,
     "_target": null,
-    "_left": 2.7169999999999845,
+    "_left": 3,
     "_right": 0,
-    "_top": 45.168000000000006,
-    "_bottom": 0,
+    "_top": 1210,
+    "_bottom": 37,
     "_horizontalCenter": 0,
     "_verticalCenter": 0,
     "_isAbsLeft": true,

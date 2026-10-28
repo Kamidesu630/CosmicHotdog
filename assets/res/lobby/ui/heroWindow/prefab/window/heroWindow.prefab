@@ -999,7 +999,7 @@
     "_lpos": {
       "__type__": "cc.Vec3",
       "x": -322,
-      "y": -593,
+      "y": -580,
       "z": 0
     },
     "_lrot": {
@@ -1404,7 +1404,7 @@
     "_left": 3,
     "_right": 647.2829999999999,
     "_top": 1210,
-    "_bottom": 24,
+    "_bottom": 37,
     "_horizontalCenter": 0,
     "_verticalCenter": 0,
     "_isAbsLeft": true,

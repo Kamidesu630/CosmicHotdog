@@ -498,12 +498,26 @@ export class SkillRuntimeData {
         }
         const affectedAttrKeyList = this.buildAffectedAttrKeyList(skillId, preview);
         preview['affectedAttrKeyList'] = affectedAttrKeyList;
-        preview.desc = this.buildActiveSkillDescription(preview);
+        preview.desc = this.buildHeroSkillDescription(preview);
         return preview;
     }
 
-    /** 四个角色主动技能直接按当前等级的战斗配置生成描述，初始化后缓存。 */
-    private buildActiveSkillDescription(config: BattleSkillRuntimeConfig) {
+    /** 六个角色技能按当前等级的战斗配置生成描述，初始化后缓存。 */
+    private buildHeroSkillDescription(config: BattleSkillRuntimeConfig) {
+        if (config.skillId === 103) {
+            /** 击杀门槛、增益持续时间及额外冷却速度百分比。 */
+            const kills = this.readSkillDescriptionNumber(config, 'killCountTrigger');
+            const duration = this.readSkillDescriptionNumber(config, 'buffDuration');
+            const speed = this.readSkillDescriptionNumber(config, 'cooldownCountdownSpeedPercent');
+            return `每击杀${kills}个敌人，自身获得持续${duration}秒的增益效果，主动冷却速度提升${speed}%。`;
+        }
+        if (config.skillId === 108) {
+            /** 周期定位间隔、最远范围及同时提示的最近宝箱数量。 */
+            const cooldown = this.readSkillDescriptionNumber(config, 'cooldownByLevel');
+            const distance = this.readSkillDescriptionNumber(config, 'maxDistance');
+            const targets = this.readSkillDescriptionNumber(config, 'maxTargets');
+            return `每隔${cooldown}秒定位一次${distance}范围内距离角色最近的${targets}个未开启宝箱，距离越近指示越精确。`;
+        }
         if (config.skillId !== 104 && config.skillId !== 102 && config.skillId !== 105 && config.skillId !== 107) {
             return config.desc;
         }
@@ -521,7 +535,7 @@ export class SkillRuntimeData {
             case 102: {
                 /** 爆弹实际配置半径。 */
                 const radius = this.readSkillDescriptionNumber(config, 'explosionRadius');
-                return `冷却${cooldown}秒，朝瞄准方向发射咒灵爆弹，命中后在${radius}范围内爆炸，造成${damage}%攻击力伤害。`;
+                return `冷却${cooldown}秒，朝瞄准方向发射水灵弹，命中后在${radius}范围内爆炸，造成${damage}%攻击力伤害。`;
             }
             case 105: {
                 /** 近身范围、无敌时间、伤害转盾比例与护盾持续时间。 */

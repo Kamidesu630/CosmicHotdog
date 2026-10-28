@@ -108,7 +108,7 @@ test('四个主动技能描述跟随实际配置与等级，不依赖表内手�
     /** 正式配置初始化后缓存生成的描述。 */
     const runtime = await createRuntime({ shotgunBurst, explodeProjectile, goldenShield, foxRush });
     assert.equal(runtime.getSkillRuntimeConfig(104, 2).desc, '冷却9秒，朝瞄准方向连续释放4波、每波6枚符箓，每枚造成123.45%攻击力伤害，可暴击。');
-    assert.equal(runtime.getSkillRuntimeConfig(102, 2).desc, '冷却21秒，朝瞄准方向发射咒灵爆弹，命中后在360范围内爆炸，造成456%攻击力伤害。');
+    assert.equal(runtime.getSkillRuntimeConfig(102, 2).desc, '冷却21秒，朝瞄准方向发射水灵弹，命中后在360范围内爆炸，造成456%攻击力伤害。');
     assert.equal(runtime.getSkillRuntimeConfig(105).desc, '冷却11秒，对自身周围160范围内敌人造成180%攻击力伤害，获得2.5秒无敌，将本次造成总实际伤害的33.3%转化为持续6秒的护盾；重复释放保留较高护盾。');
     assert.equal(runtime.getSkillRuntimeConfig(107).desc, '冷却7秒，朝瞄准方向释放狐爷，单次命中造成95%攻击力伤害，贯穿路径敌人并削弱血线；在可视区域边缘最多反弹2次。');
     assert.ok(runtime.getSkillRuntimeConfig(105).desc.includes('持续6秒'));
@@ -151,15 +151,84 @@ test('角色窗口使用当前等级的动态描述，忽略拆分表中的过�
     assert.ok(hero._skillTipsViewList[1].tipsLabel.string.includes('97.75%'));
 });
 
-test('寻龙诀通过正式索引逐级读取，角色二使用新被动，缺少五级直接报错', async () => {
+test('六个技能完整六级，每级只提升一个方面且相邻等级不重复，描述与源配置一致', async () => {
+    /** 正式技能缓存与同一方面的字段归类。 */
+    const runtime = await createRuntime();
+    const aspectByField = { initialDelay: 'cooldown' };
+    for (const table of ['shotgunBurst', 'explodeProjectile', 'goldenShield', 'foxRush', 'killingSpree', 'treasureHunt']) {
+        /** 按业务等级排序的完整技能行。 */
+        const rows = Object.values(readConfig(table)).sort((left, right) => left.level - right.level);
+        assert.deepEqual(rows.map(row => row.level), [1, 2, 3, 4, 5, 6]);
+        /** 上一级提升方面，检查相邻升级不重复。 */
+        let previousAspect = '';
+        for (let index = 0; index < rows.length; index++) {
+            assert.equal(runtime.getSkillRuntimeConfig(rows[index].skillId, rows[index].level).desc, rows[index].desc);
+            if (index === 0) continue;
+            /** 除等级与说明外真正变化的战斗字段。 */
+            const changed = Object.keys(rows[index]).filter(field => field !== 'desc' && field !== 'level' &&
+                JSON.stringify(rows[index][field]) !== JSON.stringify(rows[index - 1][field]));
+            const aspects = new Set(changed.map(field => Object.hasOwn(aspectByField, field) ? aspectByField[field] : field));
+            assert.equal(aspects.size, 1, `${table} ${index + 1}级: ${changed}`);
+            const [aspect] = aspects;
+            assert.notEqual(aspect, previousAspect, `${table} 连续提升同一方面`);
+            previousAspect = aspect;
+        }
+    }
+});
+
+test('六级被动实际效果落地：杀戮加速两个主动，寻龙诀更新完整定位参数', async () => {
+    /** 正式缓存与冷却速度运行入口。 */
+    const runtime = await createRuntime();
+    const app = { combatData: { unitRegistrySystem: { getUnitByNode: () => ({ stats: { skillCooldownPercent: 0 } }) } } };
+    const Battle = extractClass('assets/script/game/battle/systems/battleSkillSystem/battleSkillSystem.ts', ['buildManualCooldownCountdownSpeedScale'], {
+        app, hasSkillRuntimeAffectedAttrKey: (config, key) => config.affectedAttrKeyList.includes(key),
+    });
+    const Killing = extractClass(skillRoot + 'killingSpree.ts', ['buildBuffEffectList'], {}, true);
+    for (let level = 1; level <= 6; level++) {
+        /** 从当前等级构建真正的冷却加速效果。 */
+        const config = runtime.getSkillRuntimeConfig(103, level);
+        const skill = Object.assign(new Killing(), { configBuffDuration: config.buffDuration, configCooldownCountdownSpeedPercent: config.cooldownCountdownSpeedPercent });
+        const [effect] = skill.buildBuffEffectList();
+        assert.equal(effect.effectKey, 'addSkillCooldownPct');
+        assert.equal(effect.duration, config.buffDuration);
+        app.combatData.unitRegistrySystem.getUnitByNode = () => ({ stats: { skillCooldownPercent: effect.value } });
+        for (const id of [104, 102]) {
+            assert.equal(new Battle().buildManualCooldownCountdownSpeedScale({ casterNode: {} }, { skillRuntimeConfig: runtime.getSkillRuntimeConfig(id, level) }), 1 + effect.value / 100);
+        }
+    }
+    /** 完整正式寻龙诀组件，保留基类的配置复制与类型校验。 */
+    const sources = [];
+    const { TreasureHunt } = loadSource(skillRoot + 'treasureHunt.ts', { cc,
+        '../../../../../app': { default: { combatData: { dropRegistrySystem: { treasureLocation: { setSource(key, profile) { sources.push({ key, profile }); } } } } } },
+        './baseHeroPassiveSkillConfig': { BaseHeroPassiveSkillConfig: base.BaseSkillConfig },
+    });
+    const treasure = new TreasureHunt();
+    for (let level = 1; level <= 6; level++) {
+        /** 升级会推送完整定位档，保持同一个来源键。 */
+        const config = runtime.getSkillRuntimeConfig(108, level);
+        treasure.applyRuntimeConfig(config);
+        if (level === 1) await treasure.onSkillSourceRegistered({});
+        const actual = sources.at(-1);
+        assert.equal(actual.key, 'skill:108');
+        assert.equal(actual.profile.maxTargets, config.maxTargets);
+        assert.equal(actual.profile.maxDistance, config.maxDistance);
+        assert.equal(actual.profile.cooldown, config.cooldownByLevel[0]);
+        assert.equal(actual.profile.initialDelay, config.initialDelay);
+    }
+    assert.equal(sources.length, 6);
+});
+
+test('寻龙诀通过正式索引读取完整六级，超过六级直接报错', async () => {
     /** 已初始化的正式技能索引 */
     const runtime = await createRuntime();
     assert.deepEqual(readConfig('heroData')['2'].useSkill, [105, 108, 107]);
     assert.equal(runtime.getSkillRuntimeConfig(108, 1).maxTargets, 1);
     assert.equal(runtime.getSkillRuntimeConfig(108, 2).maxTargets, 2);
-    assert.equal(runtime.getSkillRuntimeConfig(108, 3).maxDistance, 8000);
-    assert.equal(runtime.getSkillRuntimeConfig(108, 4).maxErrorDeg, 10);
-    assert.throws(() => runtime.getSkillRuntimeConfig(108, 5), /技能等级配置不存在/);
+    assert.equal(runtime.getSkillRuntimeConfig(108, 3).maxDistance, 10000);
+    assert.equal(runtime.getSkillRuntimeConfig(108, 4).cooldownByLevel[0], 5);
+    assert.equal(runtime.getSkillRuntimeConfig(108, 5).maxTargets, 3);
+    assert.equal(runtime.getSkillRuntimeConfig(108, 6).maxDistance, 12000);
+    assert.throws(() => runtime.getSkillRuntimeConfig(108, 7), /技能等级配置不存在/);
 });
 
 test('字段缺失、重复等级及一级缺失直接暴露配置错误', async () => {
@@ -299,16 +368,19 @@ test('怪物技能按编号和等级缓存，应用组件时排除新增元数�
     assert.throws(() => brain.getEnemySkillDefinition(101, '测试怪物', 2), /等级配置重复/);
 });
 
-test('英雄一星后以二级技能入局，刷新来源及重新入局保留强化并正确切换实际技能配置', async () => {
+test('两个角色每星三个技能同时升级，刷新来源及重新入局正确切换到六级', async () => {
     /** 完整技能运行时缓存 */
     const runtime = await createRuntime();
     /** 正式进阶等级计算入口 */
     const { getHeroStarSkillLevels } = require('./combatPowerTestHelpers.cjs').loadSource('assets/script/cfg/heroStarGrowthData.ts');
     /** 当前角色星级 */
     let star = 0;
+    /** 当前核对的英雄及其三个技能。 */
+    let heroId = 1;
+    let baseSkillIds = readConfig('heroData')[heroId].useSkill;
     /** 此技能控制器所需的运行时服务 */
     const app = { skillRuntimeData: runtime, heroDataSystem: {
-        getHeroSkillLevels: () => getHeroStarSkillLevels(readConfig('heroStarGrowthData'), 1001, star, [103, 104, 102]),
+        getHeroSkillLevels: () => getHeroStarSkillLevels(readConfig('heroStarGrowthData'), readConfig('heroData')[heroId].starGrowthGroupId, star, baseSkillIds),
     }, weaponEntryRuntimeData: { findWeaponEntryRuntimeBySkillId: () => null },
         notification: { emit() {} }, combatData: { heroData: { currentSkillList: [], currentSkillLevelMap: new Map() } } };
     /** 正式技能等级切换入口 */
@@ -321,7 +393,7 @@ test('英雄一星后以二级技能入局，刷新来源及重新入局保留�
             assert.equal(records.has(skillId), false);
             records.set(skillId, { skillId, skillRuntimeConfig: runtime.getSkillRuntimeConfig(skillId), skillLevel: 1,
                 isSkillLevelInitialized: false, needRefreshDefaultCooldownByInitialLevel: false,
-                skillConfig: { applyRuntimeConfig(config) { this.config = config; } } });
+                skillConfig: { config: runtime.getSkillRuntimeConfig(skillId), applyRuntimeConfig(config) { this.config = config; } } });
         } });
     app.combatData.battleSkillSystem = battle;
     /** 正式英雄技能来源同步、注册及刷新方法 */
@@ -330,28 +402,27 @@ test('英雄一星后以二级技能入局，刷新来源及重新入局保留�
     ], { app, readSkillCastMode: config => config.castMode, BattleSkillCastMode: base.BattleSkillCastMode, AppEventType: {} });
     /** 每次入局重新创建的控制器 */
     function createController() {
-        return Object.assign(new Controller(), { _heroNode: {}, _heroData: { heroId: 1, useSkillList: [103, 104, 102] },
+        return Object.assign(new Controller(), { _heroNode: {}, _heroData: { heroId, useSkillList: baseSkillIds },
             _registeredSkillIdList: [], _heroWeapon: { getOwnedWeaponSkillIdList: () => [] } });
     }
-    createController().registerHeroSkill();
-    assert.equal(records.get(104).skillLevel, 1);
-    records.clear();
-    star = 1;
-    /** 进阶后的实际控制器 */
-    const controller = createController();
-    controller.registerHeroSkill();
-    assert.equal(records.get(103).skillLevel, 1);
-    assert.equal(records.get(104).skillLevel, 2);
-    assert.equal(records.get(102).skillLevel, 2);
-    assert.equal(records.get(104).skillConfig.config, runtime.getSkillRuntimeConfig(104, 2));
-    assert.equal(records.get(102).skillConfig.config, runtime.getSkillRuntimeConfig(102, 2));
-    assert.equal(records.get(104).skillRuntimeConfig.damageByLevel[0], readConfig('shotgunBurst')['2'].damage[0]);
-    star = 5;
-    controller.refreshHeroSkillBySources();
-    assert.equal(records.get(104).skillLevel, 2);
-    assert.equal(records.get(102).skillLevel, 2);
-    records.clear();
-    createController().registerHeroSkill();
-    assert.equal(records.get(104).skillLevel, 2);
-    assert.equal(records.get(102).skillLevel, 2);
+    for (heroId of [1, 2]) {
+        baseSkillIds = readConfig('heroData')[heroId].useSkill;
+        records.clear();
+        star = 0;
+        /** 同一局中的控制器刷新与新入局注册使用相同等级来源。 */
+        const controller = createController();
+        controller.registerHeroSkill();
+        for (star = 0; star <= 5; star++) {
+            controller.refreshHeroSkillBySources();
+            for (const id of baseSkillIds) {
+                assert.equal(records.get(id).skillLevel, star + 1);
+                assert.equal(records.get(id).skillRuntimeConfig, runtime.getSkillRuntimeConfig(id, star + 1));
+                assert.equal(records.get(id).skillConfig.config, runtime.getSkillRuntimeConfig(id, star + 1));
+            }
+        }
+        star = 5;
+        records.clear();
+        createController().registerHeroSkill();
+        assert.deepEqual([...records.values()].map(record => record.skillLevel), [6, 6, 6]);
+    }
 });

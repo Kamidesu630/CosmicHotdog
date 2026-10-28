@@ -460,7 +460,7 @@ export class HeroWindow extends BaseWindow {
         const passiveSkillData = this.getSkillData(passiveSkillId, skillLevels.get(passiveSkillId));
         this._passiveSkillNode.active = true;
         this._passiveSkillNode.getChildByName('txt').getComponent(Label).string = passiveSkillData.name;
-        this._skillTipsViewList[0].tipsLabel.string = passiveSkillData.desc;
+        this._skillTipsViewList[0].tipsLabel.string = app.skillRuntimeData.getSkillRuntimeConfig(passiveSkillId, skillLevels.get(passiveSkillId)).desc;
         this._skillTipsViewList[0].titleLabel.string = passiveSkillData.name;
         loadTaskList.push(this.loadSkillIcon(this._passiveSkillNode, passiveSkillData, refreshVersion));
 

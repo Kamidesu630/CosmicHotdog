@@ -46,11 +46,11 @@
         "trimX": 0,
         "trimY": 0,
         "width": 750,
-        "height": 472,
+        "height": 431,
         "rawWidth": 750,
-        "rawHeight": 472,
+        "rawHeight": 431,
         "borderTop": 76,
-        "borderBottom": 104,
+        "borderBottom": 85,
         "borderLeft": 133,
         "borderRight": 114,
         "packable": true,
@@ -61,16 +61,16 @@
         "vertices": {
           "rawPosition": [
             -375,
-            -236,
+            -215.5,
             0,
             375,
-            -236,
+            -215.5,
             0,
             -375,
-            236,
+            215.5,
             0,
             375,
-            236,
+            215.5,
             0
           ],
           "indexes": [
@@ -83,9 +83,9 @@
           ],
           "uv": [
             0,
-            472,
+            431,
             750,
-            472,
+            431,
             0,
             0,
             750,
@@ -103,12 +103,12 @@
           ],
           "minPos": [
             -375,
-            -236,
+            -215.5,
             0
           ],
           "maxPos": [
             375,
-            236,
+            215.5,
             0
           ]
         },

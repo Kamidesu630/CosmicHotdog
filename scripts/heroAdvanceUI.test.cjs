@@ -278,7 +278,7 @@ test('连续五次进阶弹窗关闭只销毁自身遮罩，保留窗口容器�
     assert.equal(opening, lastOpening);
 });
 
-test('一星成功弹窗按本次技能提升克隆两栏，显示技能名称图标及强化名称描述', async () => {
+test('一星成功弹窗展示三个技能升级，显示技能名称图标及强化名称描述', async () => {
     /** 正式技能强化数据 */
     const { readHeroStarSkillUpgrades } = require('./combatPowerTestHelpers.cjs').loadSource('assets/script/cfg/heroStarGrowthData.ts');
     /** 正式一星成长配置 */
@@ -307,7 +307,7 @@ test('一星成功弹窗按本次技能提升克隆两栏，显示技能名称�
     await Promise.resolve();
     /** 实际克隆的技能强化区 */
     const rows = popup.views.main_2.getChildByName('layout').children.filter(row => row.name === 'stats_2' && row.active);
-    assert.equal(rows.length, 2);
+    assert.equal(rows.length, 3);
     for (let index = 0; index < rows.length; index++) {
         assert.equal(rows[index].getChildByName('title').getChildByName('txt').getComponent(Label).string,
             skillRuntimeData.getSkillRuntimeConfig(growth.skillId[index], growth.skillLevel[index]).skillName);

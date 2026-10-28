@@ -1,0 +1,7 @@
+/backup/
+/staged/
+/node_modules/
+*.py
+*.mjs
+*.log
+preview-*

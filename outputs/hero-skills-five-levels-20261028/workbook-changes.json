@@ -1,0 +1,890 @@
+[
+  {
+    "file": "配置表_程序\\技能系统\\玩家技能\\102_惊涛骇浪.xlsx",
+    "sheet": "explodeProjectile",
+    "cell": "G6",
+    "field": "damage",
+    "before": "400",
+    "after": "325"
+  },
+  {
+    "file": "配置表_程序\\技能系统\\玩家技能\\102_惊涛骇浪.xlsx",
+    "sheet": "explodeProjectile",
+    "cell": "K6",
+    "field": "desc",
+    "before": "冷却20秒，朝瞄准方向发射水灵弹，命中后在450范围内爆炸，造成400%攻击力伤害。",
+    "after": "冷却20秒，朝瞄准方向发射水灵弹，命中后在450范围内爆炸，造成325%攻击力伤害。"
+  },
+  {
+    "file": "配置表_程序\\技能系统\\玩家技能\\102_惊涛骇浪.xlsx",
+    "sheet": "explodeProjectile",
+    "cell": "R6",
+    "field": "explosionRadius",
+    "before": 350,
+    "after": 450
+  },
+  {
+    "file": "配置表_程序\\技能系统\\玩家技能\\102_惊涛骇浪.xlsx",
+    "sheet": "explodeProjectile",
+    "cell": "R7",
+    "field": "explosionRadius",
+    "before": 350,
+    "after": 450
+  },
+  {
+    "file": "配置表_程序\\技能系统\\玩家技能\\102_惊涛骇浪.xlsx",
+    "sheet": "explodeProjectile",
+    "cell": "R8",
+    "field": "explosionRadius",
+    "before": 350,
+    "after": 600
+  },
+  {
+    "file": "配置表_程序\\技能系统\\玩家技能\\103_杀戮加速.xlsx",
+    "sheet": "killingSpree",
+    "cell": "J4",
+    "field": "cooldownCountdownSpeedPercent",
+    "before": 300,
+    "after": 200
+  },
+  {
+    "file": "配置表_程序\\技能系统\\玩家技能\\103_杀戮加速.xlsx",
+    "sheet": "killingSpree",
+    "cell": "H5",
+    "field": "desc",
+    "before": "每击杀20个敌人，自身获得持续2秒的增益效果，主动冷却速度提升225%。",
+    "after": "每击杀20个敌人，自身获得持续2秒的增益效果，主动冷却速度提升250%。"
+  },
+  {
+    "file": "配置表_程序\\技能系统\\玩家技能\\103_杀戮加速.xlsx",
+    "sheet": "killingSpree",
+    "cell": "J5",
+    "field": "cooldownCountdownSpeedPercent",
+    "before": 300,
+    "after": 250
+  },
+  {
+    "file": "配置表_程序\\技能系统\\玩家技能\\103_杀戮加速.xlsx",
+    "sheet": "killingSpree",
+    "cell": "H6",
+    "field": "desc",
+    "before": "每击杀20个敌人，自身获得持续2秒的增益效果，主动冷却速度提升250%。",
+    "after": "每击杀20个敌人，自身获得持续2.5秒的增益效果，主动冷却速度提升250%。"
+  },
+  {
+    "file": "配置表_程序\\技能系统\\玩家技能\\103_杀戮加速.xlsx",
+    "sheet": "killingSpree",
+    "cell": "J6",
+    "field": "cooldownCountdownSpeedPercent",
+    "before": 300,
+    "after": 250
+  },
+  {
+    "file": "配置表_程序\\技能系统\\玩家技能\\103_杀戮加速.xlsx",
+    "sheet": "killingSpree",
+    "cell": "K6",
+    "field": "buffDuration",
+    "before": 2,
+    "after": 2.5
+  },
+  {
+    "file": "配置表_程序\\技能系统\\玩家技能\\103_杀戮加速.xlsx",
+    "sheet": "killingSpree",
+    "cell": "H7",
+    "field": "desc",
+    "before": "每击杀20个敌人，自身获得持续2秒的增益效果，主动冷却速度提升275%。",
+    "after": "每击杀20个敌人，自身获得持续2.5秒的增益效果，主动冷却速度提升300%。"
+  },
+  {
+    "file": "配置表_程序\\技能系统\\玩家技能\\103_杀戮加速.xlsx",
+    "sheet": "killingSpree",
+    "cell": "K7",
+    "field": "buffDuration",
+    "before": 2,
+    "after": 2.5
+  },
+  {
+    "file": "配置表_程序\\技能系统\\玩家技能\\103_杀戮加速.xlsx",
+    "sheet": "killingSpree",
+    "cell": "H8",
+    "field": "desc",
+    "before": "每击杀20个敌人，自身获得持续2秒的增益效果，主动冷却速度提升300%。",
+    "after": "每击杀20个敌人，自身获得持续3秒的增益效果，主动冷却速度提升300%。"
+  },
+  {
+    "file": "配置表_程序\\技能系统\\玩家技能\\103_杀戮加速.xlsx",
+    "sheet": "killingSpree",
+    "cell": "K8",
+    "field": "buffDuration",
+    "before": 2,
+    "after": 3
+  },
+  {
+    "file": "配置表_程序\\技能系统\\玩家技能\\104_灵符爆发.xlsx",
+    "sheet": "shotgunBurst",
+    "cell": "I4",
+    "field": "attrId",
+    "before": "1001,1003,1004",
+    "after": "1001,1003,1004,1013"
+  },
+  {
+    "file": "配置表_程序\\技能系统\\玩家技能\\104_灵符爆发.xlsx",
+    "sheet": "shotgunBurst",
+    "cell": "K4",
+    "field": "desc",
+    "before": "朝瞄准方向连续释放3波、每波5枚符箓，每枚造成85%攻击力伤害，可暴击。",
+    "after": "冷却8秒，朝瞄准方向连续释放3波、每波5枚符箓，每枚造成85%攻击力伤害，可暴击。"
+  },
+  {
+    "file": "配置表_程序\\技能系统\\玩家技能\\104_灵符爆发.xlsx",
+    "sheet": "shotgunBurst",
+    "cell": "I5",
+    "field": "attrId",
+    "before": "1001,1003,1004",
+    "after": "1001,1003,1004,1013"
+  },
+  {
+    "file": "配置表_程序\\技能系统\\玩家技能\\104_灵符爆发.xlsx",
+    "sheet": "shotgunBurst",
+    "cell": "K5",
+    "field": "desc",
+    "before": "朝瞄准方向连续释放3波、每波5枚符箓，每枚造成97.75%攻击力伤害，可暴击。",
+    "after": "冷却8秒，朝瞄准方向连续释放3波、每波5枚符箓，每枚造成97.75%攻击力伤害，可暴击。"
+  },
+  {
+    "file": "配置表_程序\\技能系统\\玩家技能\\104_灵符爆发.xlsx",
+    "sheet": "shotgunBurst",
+    "cell": "G6",
+    "field": "damage",
+    "before": "110.5",
+    "after": "97.75"
+  },
+  {
+    "file": "配置表_程序\\技能系统\\玩家技能\\104_灵符爆发.xlsx",
+    "sheet": "shotgunBurst",
+    "cell": "I6",
+    "field": "attrId",
+    "before": "1001,1003,1004",
+    "after": "1001,1003,1004,1013"
+  },
+  {
+    "file": "配置表_程序\\技能系统\\玩家技能\\104_灵符爆发.xlsx",
+    "sheet": "shotgunBurst",
+    "cell": "K6",
+    "field": "desc",
+    "before": "朝瞄准方向连续释放3波、每波6枚符箓，每枚造成110.5%攻击力伤害，可暴击。",
+    "after": "冷却8秒，朝瞄准方向连续释放3波、每波6枚符箓，每枚造成97.75%攻击力伤害，可暴击。"
+  },
+  {
+    "file": "配置表_程序\\技能系统\\玩家技能\\104_灵符爆发.xlsx",
+    "sheet": "shotgunBurst",
+    "cell": "P6",
+    "field": "projectileCountByLevel",
+    "before": "5,",
+    "after": "6"
+  },
+  {
+    "file": "配置表_程序\\技能系统\\玩家技能\\104_灵符爆发.xlsx",
+    "sheet": "shotgunBurst",
+    "cell": "I7",
+    "field": "attrId",
+    "before": "1001,1003,1004",
+    "after": "1001,1003,1004,1013"
+  },
+  {
+    "file": "配置表_程序\\技能系统\\玩家技能\\104_灵符爆发.xlsx",
+    "sheet": "shotgunBurst",
+    "cell": "K7",
+    "field": "desc",
+    "before": "朝瞄准方向连续释放3波、每波7枚符箓，每枚造成110.5%攻击力伤害，可暴击。",
+    "after": "冷却8秒，朝瞄准方向连续释放3波、每波6枚符箓，每枚造成110.5%攻击力伤害，可暴击。"
+  },
+  {
+    "file": "配置表_程序\\技能系统\\玩家技能\\104_灵符爆发.xlsx",
+    "sheet": "shotgunBurst",
+    "cell": "P7",
+    "field": "projectileCountByLevel",
+    "before": "5,",
+    "after": "6"
+  },
+  {
+    "file": "配置表_程序\\技能系统\\玩家技能\\104_灵符爆发.xlsx",
+    "sheet": "shotgunBurst",
+    "cell": "I8",
+    "field": "attrId",
+    "before": "1001,1003,1004",
+    "after": "1001,1003,1004,1013"
+  },
+  {
+    "file": "配置表_程序\\技能系统\\玩家技能\\104_灵符爆发.xlsx",
+    "sheet": "shotgunBurst",
+    "cell": "K8",
+    "field": "desc",
+    "before": "朝瞄准方向连续释放3波、每波7枚符箓，每枚造成110.5%攻击力伤害，可暴击。",
+    "after": "冷却8秒，朝瞄准方向连续释放3波、每波7枚符箓，每枚造成110.5%攻击力伤害，可暴击。"
+  },
+  {
+    "file": "配置表_程序\\技能系统\\玩家技能\\104_灵符爆发.xlsx",
+    "sheet": "shotgunBurst",
+    "cell": "P8",
+    "field": "projectileCountByLevel",
+    "before": "5,",
+    "after": "7"
+  },
+  {
+    "file": "配置表_程序\\技能系统\\玩家技能\\105_金钟罩.xlsx",
+    "sheet": "goldenShield",
+    "cell": "H5",
+    "field": "cooldown",
+    "before": "10,",
+    "after": "8"
+  },
+  {
+    "file": "配置表_程序\\技能系统\\玩家技能\\105_金钟罩.xlsx",
+    "sheet": "goldenShield",
+    "cell": "I5",
+    "field": "desc",
+    "before": "冷却8秒，对自身周围150范围内敌人造成200%攻击力伤害，获得1.5秒无敌，将本次造成总实际伤害的50%转化为永久护盾；重复释放保留较高护盾。",
+    "after": "冷却8秒，对自身周围150范围内敌人造成175%攻击力伤害，获得1.5秒无敌，将本次造成总实际伤害的50%转化为永久护盾；重复释放保留较高护盾。"
+  },
+  {
+    "file": "配置表_程序\\技能系统\\玩家技能\\105_金钟罩.xlsx",
+    "sheet": "goldenShield",
+    "cell": "G6",
+    "field": "damage",
+    "before": "175",
+    "after": "225"
+  },
+  {
+    "file": "配置表_程序\\技能系统\\玩家技能\\105_金钟罩.xlsx",
+    "sheet": "goldenShield",
+    "cell": "H6",
+    "field": "cooldown",
+    "before": "10,",
+    "after": "8"
+  },
+  {
+    "file": "配置表_程序\\技能系统\\玩家技能\\105_金钟罩.xlsx",
+    "sheet": "goldenShield",
+    "cell": "I6",
+    "field": "desc",
+    "before": "冷却8秒，对自身周围150范围内敌人造成225%攻击力伤害，获得1.5秒无敌，将本次造成总实际伤害的55%转化为永久护盾；重复释放保留较高护盾。",
+    "after": "冷却8秒，对自身周围150范围内敌人造成225%攻击力伤害，获得1.5秒无敌，将本次造成总实际伤害的50%转化为永久护盾；重复释放保留较高护盾。"
+  },
+  {
+    "file": "配置表_程序\\技能系统\\玩家技能\\105_金钟罩.xlsx",
+    "sheet": "goldenShield",
+    "cell": "G7",
+    "field": "damage",
+    "before": "175",
+    "after": "225"
+  },
+  {
+    "file": "配置表_程序\\技能系统\\玩家技能\\105_金钟罩.xlsx",
+    "sheet": "goldenShield",
+    "cell": "H7",
+    "field": "cooldown",
+    "before": "10,",
+    "after": "8"
+  },
+  {
+    "file": "配置表_程序\\技能系统\\玩家技能\\105_金钟罩.xlsx",
+    "sheet": "goldenShield",
+    "cell": "I7",
+    "field": "desc",
+    "before": "冷却8秒，对自身周围150范围内敌人造成250%攻击力伤害，获得1.5秒无敌，将本次造成总实际伤害的60%转化为永久护盾；重复释放保留较高护盾。",
+    "after": "冷却8秒，对自身周围150范围内敌人造成225%攻击力伤害，获得1.5秒无敌，将本次造成总实际伤害的65%转化为永久护盾；重复释放保留较高护盾。"
+  },
+  {
+    "file": "配置表_程序\\技能系统\\玩家技能\\105_金钟罩.xlsx",
+    "sheet": "goldenShield",
+    "cell": "M7",
+    "field": "damageToShieldRatio",
+    "before": 0.5,
+    "after": 0.65
+  },
+  {
+    "file": "配置表_程序\\技能系统\\玩家技能\\105_金钟罩.xlsx",
+    "sheet": "goldenShield",
+    "cell": "G8",
+    "field": "damage",
+    "before": "175",
+    "after": "275"
+  },
+  {
+    "file": "配置表_程序\\技能系统\\玩家技能\\105_金钟罩.xlsx",
+    "sheet": "goldenShield",
+    "cell": "H8",
+    "field": "cooldown",
+    "before": "10,",
+    "after": "8"
+  },
+  {
+    "file": "配置表_程序\\技能系统\\玩家技能\\105_金钟罩.xlsx",
+    "sheet": "goldenShield",
+    "cell": "M8",
+    "field": "damageToShieldRatio",
+    "before": 0.5,
+    "after": 0.65
+  },
+  {
+    "file": "配置表_程序\\技能系统\\玩家技能\\107_狐爷冲击.xlsx",
+    "sheet": "foxRush",
+    "cell": "H4",
+    "field": "cooldown",
+    "before": "8,",
+    "after": "16"
+  },
+  {
+    "file": "配置表_程序\\技能系统\\玩家技能\\107_狐爷冲击.xlsx",
+    "sheet": "foxRush",
+    "cell": "H5",
+    "field": "cooldown",
+    "before": "8,",
+    "after": "16"
+  },
+  {
+    "file": "配置表_程序\\技能系统\\玩家技能\\107_狐爷冲击.xlsx",
+    "sheet": "foxRush",
+    "cell": "K5",
+    "field": "desc",
+    "before": "冷却14秒，朝瞄准方向释放狐爷，单次命中造成90%攻击力伤害，贯穿路径敌人并削弱血线；在可视区域边缘最多反弹3次。",
+    "after": "冷却16秒，朝瞄准方向释放狐爷，单次命中造成90%攻击力伤害，贯穿路径敌人并削弱血线；在可视区域边缘最多反弹3次。"
+  },
+  {
+    "file": "配置表_程序\\技能系统\\玩家技能\\107_狐爷冲击.xlsx",
+    "sheet": "foxRush",
+    "cell": "O5",
+    "field": "bounceCount",
+    "before": 1,
+    "after": 3
+  },
+  {
+    "file": "配置表_程序\\技能系统\\玩家技能\\107_狐爷冲击.xlsx",
+    "sheet": "foxRush",
+    "cell": "G6",
+    "field": "damage",
+    "before": "90",
+    "after": "120"
+  },
+  {
+    "file": "配置表_程序\\技能系统\\玩家技能\\107_狐爷冲击.xlsx",
+    "sheet": "foxRush",
+    "cell": "H6",
+    "field": "cooldown",
+    "before": "8,",
+    "after": "16"
+  },
+  {
+    "file": "配置表_程序\\技能系统\\玩家技能\\107_狐爷冲击.xlsx",
+    "sheet": "foxRush",
+    "cell": "K6",
+    "field": "desc",
+    "before": "冷却14秒，朝瞄准方向释放狐爷，单次命中造成120%攻击力伤害，贯穿路径敌人并削弱血线；在可视区域边缘最多反弹3次。",
+    "after": "冷却16秒，朝瞄准方向释放狐爷，单次命中造成120%攻击力伤害，贯穿路径敌人并削弱血线；在可视区域边缘最多反弹3次。"
+  },
+  {
+    "file": "配置表_程序\\技能系统\\玩家技能\\107_狐爷冲击.xlsx",
+    "sheet": "foxRush",
+    "cell": "O6",
+    "field": "bounceCount",
+    "before": 1,
+    "after": 3
+  },
+  {
+    "file": "配置表_程序\\技能系统\\玩家技能\\107_狐爷冲击.xlsx",
+    "sheet": "foxRush",
+    "cell": "G7",
+    "field": "damage",
+    "before": "90",
+    "after": "120"
+  },
+  {
+    "file": "配置表_程序\\技能系统\\玩家技能\\107_狐爷冲击.xlsx",
+    "sheet": "foxRush",
+    "cell": "H7",
+    "field": "cooldown",
+    "before": "8,",
+    "after": "16"
+  },
+  {
+    "file": "配置表_程序\\技能系统\\玩家技能\\107_狐爷冲击.xlsx",
+    "sheet": "foxRush",
+    "cell": "K7",
+    "field": "desc",
+    "before": "冷却14秒，朝瞄准方向释放狐爷，单次命中造成120%攻击力伤害，贯穿路径敌人并削弱血线；在可视区域边缘最多反弹5次。",
+    "after": "冷却16秒，朝瞄准方向释放狐爷，单次命中造成120%攻击力伤害，贯穿路径敌人并削弱血线；在可视区域边缘最多反弹5次。"
+  },
+  {
+    "file": "配置表_程序\\技能系统\\玩家技能\\107_狐爷冲击.xlsx",
+    "sheet": "foxRush",
+    "cell": "O7",
+    "field": "bounceCount",
+    "before": 1,
+    "after": 5
+  },
+  {
+    "file": "配置表_程序\\技能系统\\玩家技能\\107_狐爷冲击.xlsx",
+    "sheet": "foxRush",
+    "cell": "G8",
+    "field": "damage",
+    "before": "90",
+    "after": "120"
+  },
+  {
+    "file": "配置表_程序\\技能系统\\玩家技能\\107_狐爷冲击.xlsx",
+    "sheet": "foxRush",
+    "cell": "H8",
+    "field": "cooldown",
+    "before": "8,",
+    "after": "12"
+  },
+  {
+    "file": "配置表_程序\\技能系统\\玩家技能\\107_狐爷冲击.xlsx",
+    "sheet": "foxRush",
+    "cell": "O8",
+    "field": "bounceCount",
+    "before": 1,
+    "after": 5
+  },
+  {
+    "file": "配置表_程序\\技能系统\\玩家技能\\108_寻龙诀.xlsx",
+    "sheet": "treasureHunt",
+    "cell": "J6",
+    "field": "desc",
+    "before": "每隔7秒定位一次8000范围内距离角色最近的2个未开启宝箱，距离越近指示越精确。",
+    "after": "每隔7秒定位一次10000范围内距离角色最近的2个未开启宝箱，距离越近指示越精确。"
+  },
+  {
+    "file": "配置表_程序\\技能系统\\玩家技能\\108_寻龙诀.xlsx",
+    "sheet": "treasureHunt",
+    "cell": "M6",
+    "field": "maxDistance",
+    "before": 8000,
+    "after": 10000
+  },
+  {
+    "file": "配置表_程序\\技能系统\\玩家技能\\108_寻龙诀.xlsx",
+    "sheet": "treasureHunt",
+    "cell": "G7",
+    "field": "cooldown",
+    "before": "7,",
+    "after": "5"
+  },
+  {
+    "file": "配置表_程序\\技能系统\\玩家技能\\108_寻龙诀.xlsx",
+    "sheet": "treasureHunt",
+    "cell": "J7",
+    "field": "desc",
+    "before": "每隔7秒定位一次10000范围内距离角色最近的2个未开启宝箱，距离越近指示越精确。",
+    "after": "每隔5秒定位一次10000范围内距离角色最近的2个未开启宝箱，距离越近指示越精确。"
+  },
+  {
+    "file": "配置表_程序\\技能系统\\玩家技能\\108_寻龙诀.xlsx",
+    "sheet": "treasureHunt",
+    "cell": "K7",
+    "field": "initialDelay",
+    "before": 7,
+    "after": 5
+  },
+  {
+    "file": "配置表_程序\\技能系统\\玩家技能\\108_寻龙诀.xlsx",
+    "sheet": "treasureHunt",
+    "cell": "M7",
+    "field": "maxDistance",
+    "before": 8000,
+    "after": 10000
+  },
+  {
+    "file": "配置表_程序\\技能系统\\玩家技能\\108_寻龙诀.xlsx",
+    "sheet": "treasureHunt",
+    "cell": "P7",
+    "field": "maxBgScaleX",
+    "before": 0.4,
+    "after": 0.7
+  },
+  {
+    "file": "配置表_程序\\技能系统\\玩家技能\\108_寻龙诀.xlsx",
+    "sheet": "treasureHunt",
+    "cell": "Q7",
+    "field": "maxErrorDeg",
+    "before": 10,
+    "after": 20
+  },
+  {
+    "file": "配置表_程序\\技能系统\\玩家技能\\108_寻龙诀.xlsx",
+    "sheet": "treasureHunt",
+    "cell": "G8",
+    "field": "cooldown",
+    "before": "7,",
+    "after": "5"
+  },
+  {
+    "file": "配置表_程序\\技能系统\\玩家技能\\108_寻龙诀.xlsx",
+    "sheet": "treasureHunt",
+    "cell": "K8",
+    "field": "initialDelay",
+    "before": 7,
+    "after": 5
+  },
+  {
+    "file": "配置表_程序\\技能系统\\玩家技能\\108_寻龙诀.xlsx",
+    "sheet": "treasureHunt",
+    "cell": "M8",
+    "field": "maxDistance",
+    "before": 8000,
+    "after": 10000
+  },
+  {
+    "file": "配置表_程序\\技能系统\\玩家技能\\108_寻龙诀.xlsx",
+    "sheet": "treasureHunt",
+    "cell": "N8",
+    "field": "maxTargets",
+    "before": 2,
+    "after": 3
+  },
+  {
+    "file": "配置表_程序\\技能系统\\玩家技能\\108_寻龙诀.xlsx",
+    "sheet": "treasureHunt",
+    "cell": "P8",
+    "field": "maxBgScaleX",
+    "before": 0.4,
+    "after": 0.7
+  },
+  {
+    "file": "配置表_程序\\技能系统\\玩家技能\\108_寻龙诀.xlsx",
+    "sheet": "treasureHunt",
+    "cell": "Q8",
+    "field": "maxErrorDeg",
+    "before": 10,
+    "after": 20
+  },
+  {
+    "file": "配置表_程序\\角色表.xlsx",
+    "sheet": "heroStarGrowthData",
+    "cell": "N4",
+    "field": "skillId",
+    "before": "104,102,",
+    "after": "104,102,103"
+  },
+  {
+    "file": "配置表_程序\\角色表.xlsx",
+    "sheet": "heroStarGrowthData",
+    "cell": "O4",
+    "field": "skillLevel",
+    "before": "2,2,",
+    "after": "2,2,2"
+  },
+  {
+    "file": "配置表_程序\\角色表.xlsx",
+    "sheet": "heroStarGrowthData",
+    "cell": "P4",
+    "field": "skillUpgradeName",
+    "before": "灵符爆发·强化 I,惊涛骇浪·强化 I",
+    "after": "灵符爆发·2级,惊涛骇浪·2级,杀戮加速·2级"
+  },
+  {
+    "file": "配置表_程序\\角色表.xlsx",
+    "sheet": "heroStarGrowthData",
+    "cell": "Q4",
+    "field": "skillUpgradeDesc",
+    "before": "灵符爆发伤害提升15%,惊涛骇浪伤害提升30%",
+    "after": "单枚伤害倍率85%→97.75%,伤害倍率250%→325%,主动冷却速度提升200%→250%"
+  },
+  {
+    "file": "配置表_程序\\角色表.xlsx",
+    "sheet": "heroStarGrowthData",
+    "cell": "N5",
+    "field": "skillId",
+    "before": null,
+    "after": "104,102,103"
+  },
+  {
+    "file": "配置表_程序\\角色表.xlsx",
+    "sheet": "heroStarGrowthData",
+    "cell": "O5",
+    "field": "skillLevel",
+    "before": null,
+    "after": "3,3,3"
+  },
+  {
+    "file": "配置表_程序\\角色表.xlsx",
+    "sheet": "heroStarGrowthData",
+    "cell": "P5",
+    "field": "skillUpgradeName",
+    "before": null,
+    "after": "灵符爆发·3级,惊涛骇浪·3级,杀戮加速·3级"
+  },
+  {
+    "file": "配置表_程序\\角色表.xlsx",
+    "sheet": "heroStarGrowthData",
+    "cell": "Q5",
+    "field": "skillUpgradeDesc",
+    "before": null,
+    "after": "每波符箓5枚→6枚,爆炸半径350→450,增益持续2秒→2.5秒"
+  },
+  {
+    "file": "配置表_程序\\角色表.xlsx",
+    "sheet": "heroStarGrowthData",
+    "cell": "N6",
+    "field": "skillId",
+    "before": null,
+    "after": "104,102,103"
+  },
+  {
+    "file": "配置表_程序\\角色表.xlsx",
+    "sheet": "heroStarGrowthData",
+    "cell": "O6",
+    "field": "skillLevel",
+    "before": null,
+    "after": "4,4,4"
+  },
+  {
+    "file": "配置表_程序\\角色表.xlsx",
+    "sheet": "heroStarGrowthData",
+    "cell": "P6",
+    "field": "skillUpgradeName",
+    "before": null,
+    "after": "灵符爆发·4级,惊涛骇浪·4级,杀戮加速·4级"
+  },
+  {
+    "file": "配置表_程序\\角色表.xlsx",
+    "sheet": "heroStarGrowthData",
+    "cell": "Q6",
+    "field": "skillUpgradeDesc",
+    "before": null,
+    "after": "单枚伤害倍率97.75%→110.5%,伤害倍率325%→400%,主动冷却速度提升250%→300%"
+  },
+  {
+    "file": "配置表_程序\\角色表.xlsx",
+    "sheet": "heroStarGrowthData",
+    "cell": "N7",
+    "field": "skillId",
+    "before": null,
+    "after": "104,102,103"
+  },
+  {
+    "file": "配置表_程序\\角色表.xlsx",
+    "sheet": "heroStarGrowthData",
+    "cell": "O7",
+    "field": "skillLevel",
+    "before": null,
+    "after": "5,5,5"
+  },
+  {
+    "file": "配置表_程序\\角色表.xlsx",
+    "sheet": "heroStarGrowthData",
+    "cell": "P7",
+    "field": "skillUpgradeName",
+    "before": null,
+    "after": "灵符爆发·5级,惊涛骇浪·5级,杀戮加速·5级"
+  },
+  {
+    "file": "配置表_程序\\角色表.xlsx",
+    "sheet": "heroStarGrowthData",
+    "cell": "Q7",
+    "field": "skillUpgradeDesc",
+    "before": null,
+    "after": "每波符箓6枚→7枚,爆炸半径450→600,增益持续2.5秒→3秒"
+  },
+  {
+    "file": "配置表_程序\\角色表.xlsx",
+    "sheet": "heroStarGrowthData",
+    "cell": "N8",
+    "field": "skillId",
+    "before": null,
+    "after": "104,102,103"
+  },
+  {
+    "file": "配置表_程序\\角色表.xlsx",
+    "sheet": "heroStarGrowthData",
+    "cell": "O8",
+    "field": "skillLevel",
+    "before": null,
+    "after": "6,6,6"
+  },
+  {
+    "file": "配置表_程序\\角色表.xlsx",
+    "sheet": "heroStarGrowthData",
+    "cell": "P8",
+    "field": "skillUpgradeName",
+    "before": null,
+    "after": "灵符爆发·6级,惊涛骇浪·6级,杀戮加速·6级"
+  },
+  {
+    "file": "配置表_程序\\角色表.xlsx",
+    "sheet": "heroStarGrowthData",
+    "cell": "Q8",
+    "field": "skillUpgradeDesc",
+    "before": null,
+    "after": "单枚伤害倍率110.5%→127.5%,伤害倍率400%→475%,主动冷却速度提升300%→350%"
+  },
+  {
+    "file": "配置表_程序\\角色表.xlsx",
+    "sheet": "heroStarGrowthData",
+    "cell": "N9",
+    "field": "skillId",
+    "before": null,
+    "after": "105,107,108"
+  },
+  {
+    "file": "配置表_程序\\角色表.xlsx",
+    "sheet": "heroStarGrowthData",
+    "cell": "O9",
+    "field": "skillLevel",
+    "before": null,
+    "after": "2,2,2"
+  },
+  {
+    "file": "配置表_程序\\角色表.xlsx",
+    "sheet": "heroStarGrowthData",
+    "cell": "P9",
+    "field": "skillUpgradeName",
+    "before": null,
+    "after": "金钟罩·2级,狐爷冲击·2级,寻龙诀·2级"
+  },
+  {
+    "file": "配置表_程序\\角色表.xlsx",
+    "sheet": "heroStarGrowthData",
+    "cell": "Q9",
+    "field": "skillUpgradeDesc",
+    "before": null,
+    "after": "冷却10秒→8秒,边缘反弹1次→3次,每批定位宝箱1个→2个"
+  },
+  {
+    "file": "配置表_程序\\角色表.xlsx",
+    "sheet": "heroStarGrowthData",
+    "cell": "N10",
+    "field": "skillId",
+    "before": null,
+    "after": "105,107,108"
+  },
+  {
+    "file": "配置表_程序\\角色表.xlsx",
+    "sheet": "heroStarGrowthData",
+    "cell": "O10",
+    "field": "skillLevel",
+    "before": null,
+    "after": "3,3,3"
+  },
+  {
+    "file": "配置表_程序\\角色表.xlsx",
+    "sheet": "heroStarGrowthData",
+    "cell": "P10",
+    "field": "skillUpgradeName",
+    "before": null,
+    "after": "金钟罩·3级,狐爷冲击·3级,寻龙诀·3级"
+  },
+  {
+    "file": "配置表_程序\\角色表.xlsx",
+    "sheet": "heroStarGrowthData",
+    "cell": "Q10",
+    "field": "skillUpgradeDesc",
+    "before": null,
+    "after": "伤害倍率175%→225%,伤害倍率90%→120%,定位范围6000→10000"
+  },
+  {
+    "file": "配置表_程序\\角色表.xlsx",
+    "sheet": "heroStarGrowthData",
+    "cell": "N11",
+    "field": "skillId",
+    "before": null,
+    "after": "105,107,108"
+  },
+  {
+    "file": "配置表_程序\\角色表.xlsx",
+    "sheet": "heroStarGrowthData",
+    "cell": "O11",
+    "field": "skillLevel",
+    "before": null,
+    "after": "4,4,4"
+  },
+  {
+    "file": "配置表_程序\\角色表.xlsx",
+    "sheet": "heroStarGrowthData",
+    "cell": "P11",
+    "field": "skillUpgradeName",
+    "before": null,
+    "after": "金钟罩·4级,狐爷冲击·4级,寻龙诀·4级"
+  },
+  {
+    "file": "配置表_程序\\角色表.xlsx",
+    "sheet": "heroStarGrowthData",
+    "cell": "Q11",
+    "field": "skillUpgradeDesc",
+    "before": null,
+    "after": "实际伤害转盾50%→65%,边缘反弹3次→5次,定位间隔7秒→5秒"
+  },
+  {
+    "file": "配置表_程序\\角色表.xlsx",
+    "sheet": "heroStarGrowthData",
+    "cell": "N12",
+    "field": "skillId",
+    "before": null,
+    "after": "105,107,108"
+  },
+  {
+    "file": "配置表_程序\\角色表.xlsx",
+    "sheet": "heroStarGrowthData",
+    "cell": "O12",
+    "field": "skillLevel",
+    "before": null,
+    "after": "5,5,5"
+  },
+  {
+    "file": "配置表_程序\\角色表.xlsx",
+    "sheet": "heroStarGrowthData",
+    "cell": "P12",
+    "field": "skillUpgradeName",
+    "before": null,
+    "after": "金钟罩·5级,狐爷冲击·5级,寻龙诀·5级"
+  },
+  {
+    "file": "配置表_程序\\角色表.xlsx",
+    "sheet": "heroStarGrowthData",
+    "cell": "Q12",
+    "field": "skillUpgradeDesc",
+    "before": null,
+    "after": "伤害倍率225%→275%,冷却16秒→12秒,每批定位宝箱2个→3个"
+  },
+  {
+    "file": "配置表_程序\\角色表.xlsx",
+    "sheet": "heroStarGrowthData",
+    "cell": "N13",
+    "field": "skillId",
+    "before": null,
+    "after": "105,107,108"
+  },
+  {
+    "file": "配置表_程序\\角色表.xlsx",
+    "sheet": "heroStarGrowthData",
+    "cell": "O13",
+    "field": "skillLevel",
+    "before": null,
+    "after": "6,6,6"
+  },
+  {
+    "file": "配置表_程序\\角色表.xlsx",
+    "sheet": "heroStarGrowthData",
+    "cell": "P13",
+    "field": "skillUpgradeName",
+    "before": null,
+    "after": "金钟罩·6级,狐爷冲击·6级,寻龙诀·6级"
+  },
+  {
+    "file": "配置表_程序\\角色表.xlsx",
+    "sheet": "heroStarGrowthData",
+    "cell": "Q13",
+    "field": "skillUpgradeDesc",
+    "before": null,
+    "after": "实际伤害转盾65%→75%,伤害倍率120%→150%,定位范围10000→12000"
+  },
+  {
+    "file": "配置表_程序\\角色表.xlsx",
+    "sheet": "升星配置说明",
+    "cell": "B8",
+    "field": "技能配置说明",
+    "before": "skillEffectIds 暂留空，接入现有技能系统后填入真实效果ID；不编造ID",
+    "after": "skillEffectIds保留空；使用skillId、skillLevel、skillUpgradeName、skillUpgradeDesc四个对应数组；每星同时提升三个技能，零星1级，五星6级。"
+  }
+]

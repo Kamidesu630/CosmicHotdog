@@ -10,11 +10,16 @@ const baseline = require('./fixtures/combatScaleBaseline.json');
 const { EquipmentData } = loadSource('assets/script/model/equipmentData.ts');
 const { CharacterAttributeState } = loadSource('assets/script/game/battle/attribute/characterAttributeState.ts');
 
-test('全部运行表符合十倍换算与主动技能调整清单，其他配置保持基线', () => {
+test('全部运行表符合十倍换算与技能成长调整清单，其他配置保持基线', () => {
     /** 按固定文件顺序重建完整配置，避免只抽查几个经济字段。 */
     const configs = {};
     for (const file of fs.readdirSync('assets/res/gameConfig').filter(file => file.endsWith('.json')).sort()) configs[file.slice(0, -5)] = readConfig(file.slice(0, -5));
     for (const change of baseline.changes) {
+        if (change.field === null) {
+            assert.deepEqual(configs[change.table][change.id], change.after, `${change.table}.${change.id}`);
+            configs[change.table][change.id] = '允许换算的固定数值';
+            continue;
+        }
         assert.deepEqual(configs[change.table][change.id][change.field], change.after, `${change.table}.${change.id}.${change.field}`);
         configs[change.table][change.id][change.field] = '允许换算的固定数值';
     }
