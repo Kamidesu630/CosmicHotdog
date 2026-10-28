@@ -603,7 +603,6 @@ export class GameView extends BaseView {
             /** 首次解锁的系统赠品独立于基础通关奖励与招财猫倍率。 */
             const firstClear = app.userModel.recordMapClear(app.combatData.mapId);
             if (firstClear && app.combatData.mapId === 3) app.heroDataSystem.unlockHero(2);
-            if (firstClear && app.combatData.mapId === 5) app.userModel.equipment.addItem(601, 1);
             /** 每次通关均全额发放本局金币 */
             battleGoldRewardRate = 1;
             if (typeof tt !== 'undefined') {

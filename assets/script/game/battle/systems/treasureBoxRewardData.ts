@@ -152,6 +152,13 @@ export class TreasureBoxRewardData {
         return random() * 100 < this.boxWeights;
     }
 
+    /** 按当前关卡品质权重抽取一件随机装备，沿用部位权重与系统装备排除规则 */
+    public rollEquipmentReward(random: () => number = Math.random): TreasureBoxReward {
+        /** 本件品质对应的装备候选 */
+        const ids = this._equipmentIdsByGrade[rollTreasureWeight(this._group.equipmentQualityWeights, random)];
+        return { kind: 'equipment', equipmentId: ids[Math.floor(random() * ids.length)] };
+    }
+
     /** 起始宝箱只抽金币或词条，Boss 宝箱排除词条，装备另抽品质和装备 */
     public rollReward(random: () => number = Math.random, isStartingBox = false, isBossBox = false): TreasureBoxReward[] {
         if (isBossBox) this.validateWeights(this._bossRewardWeights, 'bossRewardWeights');
@@ -176,9 +183,7 @@ export class TreasureBoxRewardData {
             /** 每件装备独立抽取后的奖励列表 */
             const rewards: TreasureBoxReward[] = [];
             for (let itemIndex = 0; itemIndex < count; itemIndex++) {
-                /** 本件品质对应的装备候选 */
-                const ids = this._equipmentIdsByGrade[rollTreasureWeight(this._group.equipmentQualityWeights, random)];
-                rewards.push({ kind: 'equipment', equipmentId: ids[Math.floor(random() * ids.length)] });
+                rewards.push(this.rollEquipmentReward(random));
             }
             return rewards;
         }

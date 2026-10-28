@@ -1,4 +1,4 @@
-import { _decorator, Animation, Node, Sprite, SpriteFrame, Tween, tween, Vec3 } from 'cc';
+import { _decorator, Animation, Color, Node, Sprite, SpriteFrame, Tween, tween, Vec3 } from 'cc';
 import app from '../../../app';
 import { AppEventType } from '../../../appEventType';
 import { ItemRuntime } from '../../../cfg/itemRuntimeData';
@@ -8,6 +8,9 @@ const { ccclass } = _decorator;
 
 /** Boss 掉落金色光柱特效对象池键名 */
 const BOSS_DROP_GOLD_LINE_POOL_KEY = 'bossDropGoldLine';
+
+/** 装备、武器与碎片的掉落光柱颜色，复用颜色对象避免重复分配 */
+const EQUIPMENT_FRAGMENT_GOLD_LINE_COLOR = new Color(255, 235, 0, 255);
 
 /** 宝箱装备奖励独立对象池键，避免普通掉落满载时回收装备 */
 export const TREASURE_EQUIPMENT_DROP_POOL_KEY = 'treasureEquipmentDrop';
@@ -464,6 +467,11 @@ export class DropItem extends BaseWindow {
             app.objectPoolManager.recycle(BOSS_DROP_GOLD_LINE_POOL_KEY, goldLineNode);
             return;
         }
+        /** 装备独立于普通物品配置，武器沿用装备类型 */
+        const itemType = this._equipmentItemId > 0 ? 'equipment' : app.itemRuntimeData.getItemRuntime(this._itemId).itemType;
+        goldLineNode.getChildByName('img').getComponent(Sprite).color =
+            itemType === 'equipment' || itemType === 'fragment' || itemType === 'randomFragment'
+                ? EQUIPMENT_FRAGMENT_GOLD_LINE_COLOR : Color.WHITE;
         goldLineNode.active = true;
         goldLineNode.setPosition(0, 0, 0);
         goldLineNode.getComponent(Animation).play();

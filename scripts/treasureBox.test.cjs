@@ -35,6 +35,27 @@ test('奖励类型按相对权重抽取，装备再次抽品质和同品质装�
     assert.equal(rollTreasureWeight([0, 10, 0, 90], () => 0.1), 3);
 });
 
+test('第五关必出装备复用正式品质配置，并随机选择同品质装备', () => {
+    /** 正式第五关地图、奖励组与装备配置 */
+    const map = readConfig('mapData')[5];
+    const equipment = readConfig('equipmentData');
+    const data = new TreasureBoxRewardData(map, readConfig('globalDropData'), equipment, () => {});
+    /** 分别覆盖灰色、绿色及同品质不同装备的随机边界 */
+    const rewards = [];
+    for (const [qualityRoll, itemRoll, grade] of [[0, 0, 1], [0.99499, 0.99999, 1], [0.99999, 0, 2]]) {
+        /** 每件装备先抽品质再抽具体装备 */
+        const rolls = [qualityRoll, itemRoll];
+        /** 正式装备抽取结果 */
+        const reward = data.rollEquipmentReward(() => rolls.shift());
+        assert.equal(reward.kind, 'equipment');
+        assert.equal(equipment[reward.equipmentId].grade, grade);
+        assert.notEqual(equipment[reward.equipmentId].systemOnly, true);
+        assert.equal(rolls.length, 0);
+        rewards.push(reward);
+    }
+    assert.notEqual(rewards[0].equipmentId, rewards[1].equipmentId);
+});
+
 test('装备数量为2时，每件重新抽品质和装备，金币数量直接保留', () => {
     /** 同一次开箱抽两件装备的正式配置 */
     const data = createRewardData({ rewardIds: [501, 1, 2], rewardWeights: [60, 30, 10], rewardNum: [30, 2, 2], equipmentQualityWeights: [65, 25, 10, 4, 1] });
@@ -122,6 +143,7 @@ class Vec3 {
 }
 /** 正式宝箱系统中负责地块与拾取的真实方法 */
 const BoxMethods = extractClass('assets/script/game/battle/systems/treasureBoxSystem.ts', ['onChunkGenerated', 'onChunkUnloading', 'pickupBox', 'unregisterBox', 'tryPickupNearby', 'spawnBox', 'removeChunkBox', 'spawnByGm', 'addExtraBoxRecord'], {
+    BattleMode: { NORMAL: 'normal' },
     app, Vec3, TREASURE_BOX_POOL_KEY: 'treasureBox', BattleSpatialHashChannel: { TREASURE_BOX: 'treasureBox' }, CLOSE_PICKUP_RADIUS: 50, AppEventType: { TRIGGER_REWARD_THREE_EVENT: 'entryReward' },
 });
 

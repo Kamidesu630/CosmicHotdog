@@ -2,6 +2,7 @@
 import app from '../../../app';
 import { AppEventType } from '../../../appEventType';
 import type { EquipmentRow } from '../../../model/equipmentData';
+import { BattleMode } from '../../../model/combatData';
 import { DropItem, DropItemInitData, getDropItemPoolKey, TREASURE_EQUIPMENT_DROP_POOL_KEY } from '../common/dropItem';
 import { CLOSE_PICKUP_RADIUS } from '../common/dropPickupRules';
 import { TreasureBox, TREASURE_BOX_POOL_KEY, TreasureBoxInitData } from '../common/treasureBox';
@@ -417,9 +418,11 @@ export class TreasureBoxSystem {
         }
         this.removeChunkBox(runtime);
         app.combatData.battleSpatialHashSystem.unregister(BattleSpatialHashChannel.TREASURE_BOX, runtime.id);
-        /** 起始宝箱限定金币或词条，Boss 掉落宝箱排除词条，其余沿用普通奖励池 */
-        const rewards = this._rewardData.rollReward(Math.random,
-            runtime.extraBoxId === undefined && runtime.chunkKey === this._startingChunkKey, runtime.isBossDrop);
+        /** 第五关 Boss 宝箱必出一件随机装备，品质沿用本关配置，其余宝箱保持原抽取规则 */
+        const rewards = runtime.isBossDrop && app.combatData.battleMode === BattleMode.NORMAL && app.combatData.mapId === 5
+            ? [this._rewardData.rollEquipmentReward()]
+            : this._rewardData.rollReward(Math.random,
+                runtime.extraBoxId === undefined && runtime.chunkKey === this._startingChunkKey, runtime.isBossDrop);
         app.taskSystem.recordTaskProgressByAdd('openChest', 'inGame', 1);
         /** 本次开箱异步生成的奖励，Boss 收取需要等待这些节点 */
         const rewardTasks: Promise<void>[] = [];

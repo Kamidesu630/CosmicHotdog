@@ -20,6 +20,7 @@ const Boxes = extractClass('assets/script/game/battle/systems/treasureBoxSystem.
     'spawnDroppedBox', 'addExtraBoxRecord', 'spawnBox', 'getSaveData', 'restoreSaveData', 'onChunkGenerated',
     'onChunkUnloading', 'pickupBox', 'unregisterBox', 'removeChunkBox', 'pickupBossDrops', 'hasPendingBossDrops',
 ], { app, Vec3, TREASURE_BOX_POOL_KEY: 'treasureBox', BattleSpatialHashChannel: { TREASURE_BOX: 1 },
+    BattleMode: { NORMAL: 'normal' },
     AppEventType: { TRIGGER_REWARD_THREE_EVENT: 'entry' } });
 
 /** 初始化测试宝箱系统，真实方法负责状态变更 */
@@ -46,6 +47,32 @@ function createBoxes(loaded = true) {
     app.objectPoolManager.getCachedScript = node => node.box;
     return boxes;
 }
+
+test('第五关Boss宝箱每局固定一件随机装备，其他关卡与普通宝箱沿用原奖励池', () => {
+    for (const [mapId, battleMode, isBoss, expectedEquipment] of [
+        [5, 'normal', true, true], [5, 'normal', true, true],
+        [5, 'normal', false, false], [4, 'normal', true, false], [6, 'normal', true, false], [5, 'endless', true, false],
+    ]) {
+        /** 本次开箱实际生成的奖励 */
+        const spawned = [];
+        /** 使用正式宝箱生成和拾取流程 */
+        const boxes = createBoxes();
+        app.combatData.mapId = mapId;
+        app.combatData.battleMode = battleMode;
+        boxes._rewardData.rollEquipmentReward = () => ({ kind: 'equipment', equipmentId: 601 });
+        boxes._rewardData.rollReward = () => [{ kind: 'item', itemId: 501, count: 45 }];
+        boxes.spawnRewardDrop = reward => { spawned.push(reward); return Promise.resolve(); };
+        boxes.spawnDroppedBox(new Vec3(100, 200), isBoss);
+        /** 本次追加宝箱实例 */
+        const runtime = Array.from(boxes._runtimeByBox.values())[0];
+        runtime.box.pickup();
+        runtime.box.pickup();
+        assert.deepEqual(spawned, expectedEquipment
+            ? [{ kind: 'equipment', equipmentId: 601 }] : [{ kind: 'item', itemId: 501, count: 45 }]);
+    }
+    delete app.combatData.mapId;
+    delete app.combatData.battleMode;
+});
 
 test('506最小配置无需图标或效果，并跳过图标预加载', async () => {
     /** 正式物品解析方法 */
