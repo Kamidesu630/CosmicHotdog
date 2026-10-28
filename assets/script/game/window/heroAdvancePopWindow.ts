@@ -43,7 +43,7 @@ export class HeroAdvancePopWindow extends CommonPopupWindow {
         }
         this.views['main_1'].getChildByName('start').getChildByName('txt').getComponent(Label).string = `角色已进阶至${data.star}星`;
         /** 属性及技能布局 */
-        const layout = this.views['main_2'].getChildByName('layout');
+        const layout = this.views['main_2'].getChildByName('list').getChildByName('view').getChildByName('layout');
         /** 技能强化展示模板 */
         const skillTemplate = layout.getChildByName('stats_2');
         skillTemplate.active = false;
@@ -64,15 +64,17 @@ export class HeroAdvancePopWindow extends CommonPopupWindow {
         tasks.push(this.loadSprite(this.views['main_1'].getChildByName('head').getChildByName('icon').getComponent(Sprite), `${hero.headPath}/spriteFrame`, hero.bundle));
         for (const attribute of HERO_STAR_ATTRIBUTES) {
             if (data.growth[attribute.field] === 0) continue;
+            /** 进阶前显示值 */
+            const oldValue = this.formatValue(data.before.displayAttributes[attribute.key], attribute.percent);
+            /** 进阶后显示值 */
+            const newValue = this.formatValue(data.after.displayAttributes[attribute.key], attribute.percent);
+            // 仅展示取整后发生变化的属性，小数成长仍由角色数据正常累计。
+            if (oldValue === newValue) continue;
             /** 本次变化属性行 */
             const row = instantiate(template);
             row.active = true;
             attributes.addChild(row);
             row.getChildByName('txt').getComponent(Label).string = attribute.name;
-            /** 进阶前显示值 */
-            const oldValue = this.formatValue(data.before.displayAttributes[attribute.key], attribute.percent);
-            /** 进阶后显示值 */
-            const newValue = this.formatValue(data.after.displayAttributes[attribute.key], attribute.percent);
             row.getChildByName('txt_1').getComponent(Label).string = oldValue;
             row.getChildByName('txt_2').getComponent(Label).string = newValue;
             tasks.push(this.loadSprite(row.getChildByName('icon').getComponent(Sprite),

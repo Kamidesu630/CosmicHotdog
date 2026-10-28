@@ -191,7 +191,7 @@ test('真实成功弹窗预制体显示五颗星、七项属性、中文提示�
     assert.ok(popup.views.starLayout.children.every(star => star.getChildByName('img_2').active));
     assert.equal(popup.views.main_1.getChildByName('start').getChildByName('txt').getComponent(Label).string, '角色已进阶至5星');
     /** 实际属性区布局 */
-    const layout = popup.views.main_2.getChildByName('layout');
+    const layout = popup.views.main_2.getChildByName('list').getChildByName('view').getChildByName('layout');
     assert.equal(layout.getChildByName('stats_2').active, false);
     /** 实际属性展示行 */
     const rows = layout.getChildByName('stats_1').children.filter(row => row.name === 'content_1' && row.active);
@@ -206,6 +206,43 @@ test('真实成功弹窗预制体显示五颗星、七项属性、中文提示�
     }
     assert.equal(layout.getChildByName('stats_1').getChildByName('title').getChildByName('icon'), undefined);
     assert.equal(icons.length, 8);
+});
+
+test('进阶属性取整未变化时不创建展示行，累计跨整数后再显示且保留小数数据', async () => {
+    /** 执行真实弹窗方法及真实预制体节点访问 */
+    const Popup = extractClass('assets/script/game/window/heroAdvancePopWindow.ts', ['addListener', 'formatValue'], {
+        HERO_MAX_STAR, HERO_STAR_ATTRIBUTES, Label, Sprite, Layout, Animation, instantiate: node => node.clone(),
+        app: { audioMgr: { playGetItemClip() {} }, heroRuntimeData: { getHeroRuntime: () => ({ headPath: 'hero', bundle: 'player' }) } },
+    });
+    for (const [beforeValue, afterValue, visible] of [[10.2, 10.6, false], [10.6, 11, true], [11, 13.4, true]]) {
+        /** 实际创建的图片加载记录 */
+        const icons = [];
+        /** 每次进阶独立创建的成功弹窗 */
+        const popup = Object.assign(new Popup(), {
+            views: views(readPrefab('heroPopWindow'), ['main_1', 'main_2', 'main_3', 'starLayout', 'goldLight']),
+            spawnWindowBg: async () => {}, closeWindow() {}, bindClickEvent() {},
+            async loadSprite(sprite, path) { icons.push(path); },
+        });
+        /** 保留真实小数的前后属性快照 */
+        const before = Object.fromEntries(HERO_STAR_ATTRIBUTES.map(attribute => [attribute.key, beforeValue]));
+        const after = Object.fromEntries(HERO_STAR_ATTRIBUTES.map(attribute => [attribute.key, afterValue]));
+        popup.addListener({ heroId: 1, star: 1, growth: readConfig('heroStarGrowthData')['100105'],
+            skillUpgrades: [], before: { displayAttributes: before }, after: { displayAttributes: after } });
+        await Promise.resolve();
+        /** 本次实际展示的属性行 */
+        const rows = popup.views.main_2.getChildByName('list').getChildByName('view').getChildByName('layout')
+            .getChildByName('stats_1').children.filter(row => row.name === 'content_1' && row.active);
+        assert.equal(rows.length, visible ? HERO_STAR_ATTRIBUTES.length : 0);
+        assert.equal(icons.length, rows.length + 1);
+        for (let index = 0; index < rows.length; index++) {
+            /** 百分比属性保持原有单位 */
+            const suffix = HERO_STAR_ATTRIBUTES[index].percent ? '%' : '';
+            assert.equal(rows[index].getChildByName('txt_1').getComponent(Label).string, `${Math.floor(beforeValue)}${suffix}`);
+            assert.equal(rows[index].getChildByName('txt_2').getComponent(Label).string, `${Math.floor(afterValue)}${suffix}`);
+        }
+        assert.ok(Object.values(before).every(value => value === beforeValue));
+        assert.ok(Object.values(after).every(value => value === afterValue));
+    }
 });
 
 test('连续五次进阶弹窗关闭只销毁自身遮罩，保留窗口容器并允许再次打开', async () => {
@@ -306,7 +343,7 @@ test('一星成功弹窗展示三个技能升级，显示技能名称图标及�
         before: { displayAttributes: attributes }, after: { displayAttributes: attributes } });
     await Promise.resolve();
     /** 实际克隆的技能强化区 */
-    const rows = popup.views.main_2.getChildByName('layout').children.filter(row => row.name === 'stats_2' && row.active);
+    const rows = popup.views.main_2.getChildByName('list').getChildByName('view').getChildByName('layout').children.filter(row => row.name === 'stats_2' && row.active);
     assert.equal(rows.length, 3);
     for (let index = 0; index < rows.length; index++) {
         assert.equal(rows[index].getChildByName('title').getChildByName('txt').getComponent(Label).string,
