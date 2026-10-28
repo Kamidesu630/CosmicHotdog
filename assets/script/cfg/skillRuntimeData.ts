@@ -497,10 +497,58 @@ export class SkillRuntimeData {
             preview['affectedEntryIdList'] = tableAffectedEntryIdList;
         }
         const affectedAttrKeyList = this.buildAffectedAttrKeyList(skillId, preview);
-        return {
-            ...preview,
-            affectedAttrKeyList: affectedAttrKeyList,
-        };
+        preview['affectedAttrKeyList'] = affectedAttrKeyList;
+        preview.desc = this.buildActiveSkillDescription(preview);
+        return preview;
+    }
+
+    /** 四个角色主动技能直接按当前等级的战斗配置生成描述，初始化后缓存。 */
+    private buildActiveSkillDescription(config: BattleSkillRuntimeConfig) {
+        if (config.skillId !== 104 && config.skillId !== 102 && config.skillId !== 105 && config.skillId !== 107) {
+            return config.desc;
+        }
+        /** 当前等级的基础伤害倍率与冷却秒数。 */
+        const damage = this.readSkillDescriptionNumber(config, 'damageByLevel');
+        const cooldown = this.readSkillDescriptionNumber(config, 'cooldownByLevel');
+        switch (config.skillId) {
+            case 104: {
+                /** 每次释放的波数、每波弹丸数量及暴击继承条件。 */
+                const waves = this.readSkillDescriptionNumber(config, 'waveCountByLevel');
+                const projectiles = this.readSkillDescriptionNumber(config, 'projectileCountByLevel');
+                const canCrit = hasSkillRuntimeAffectedAttrKey(config, 'critRate') || hasSkillRuntimeAffectedEntryId(config, 103);
+                return `冷却${cooldown}秒，朝瞄准方向连续释放${waves}波、每波${projectiles}枚符箓，每枚造成${damage}%攻击力伤害${canCrit ? '，可暴击' : ''}。`;
+            }
+            case 102: {
+                /** 爆弹实际配置半径。 */
+                const radius = this.readSkillDescriptionNumber(config, 'explosionRadius');
+                return `冷却${cooldown}秒，朝瞄准方向发射咒灵爆弹，命中后在${radius}范围内爆炸，造成${damage}%攻击力伤害。`;
+            }
+            case 105: {
+                /** 近身范围、无敌时间、伤害转盾比例与护盾持续时间。 */
+                const radius = this.readSkillDescriptionNumber(config, 'damageRadius');
+                const invincible = this.readSkillDescriptionNumber(config, 'invincibleDurationSeconds');
+                const shieldPercent = Number((this.readSkillDescriptionNumber(config, 'damageToShieldRatio') * 100).toFixed(8));
+                const shieldDuration = this.readSkillDescriptionNumber(config, 'shieldDurationSeconds');
+                const shieldText = shieldDuration < 0 ? '永久护盾' : `持续${shieldDuration}秒的护盾`;
+                return `冷却${cooldown}秒，对自身周围${radius}范围内敌人造成${damage}%攻击力伤害，获得${invincible}秒无敌，将本次造成总实际伤害的${shieldPercent}%转化为${shieldText}；重复释放保留较高护盾。`;
+            }
+            case 107: {
+                /** 狐爷在边缘允许反弹的次数。 */
+                const bounces = this.readSkillDescriptionNumber(config, 'bounceCount');
+                return `冷却${cooldown}秒，朝瞄准方向释放狐爷，单次命中造成${damage}%攻击力伤害，贯穿路径敌人并削弱血线；在可视区域边缘最多反弹${bounces}次。`;
+            }
+        }
+    }
+
+    /** 与战斗读取方式一致，单行数组按等级取值；缺少必需字段时明确报错。 */
+    private readSkillDescriptionNumber(config: BattleSkillRuntimeConfig, fieldName: string) {
+        /** 当前字段及按技能等级选中的数值。 */
+        const rawValue = config[fieldName];
+        const value = Array.isArray(rawValue) ? rawValue[Math.min(rawValue.length - 1, Number(config.level) - 1)] : rawValue;
+        if (typeof value !== 'number' || !Number.isFinite(value)) {
+            throw new Error(`[SkillRuntimeData] 技能描述数值非法: skillId=${config.skillId}, level=${config.level}, field=${fieldName}`);
+        }
+        return value;
     }
 
     /** 构建技能受影响基础属性结算键列表 */

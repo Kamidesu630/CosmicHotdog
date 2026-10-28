@@ -477,7 +477,7 @@ export class HeroWindow extends BaseWindow {
             const skillData = this.getSkillData(skillId, skillLevels.get(skillId));
             skillNode.active = true;
             skillNode.getChildByName('txt').getComponent(Label).string = skillData.name;
-            this._skillTipsViewList[i + 1].tipsLabel.string = skillData.desc;
+            this._skillTipsViewList[i + 1].tipsLabel.string = app.skillRuntimeData.getSkillRuntimeConfig(skillId, skillLevels.get(skillId)).desc;
             this._skillTipsViewList[i + 1].titleLabel.string = skillData.name;
             loadTaskList.push(this.loadSkillIcon(skillNode, skillData, refreshVersion));
         }

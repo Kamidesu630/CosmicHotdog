@@ -94,6 +94,63 @@ test('普通武器精确读取五级行，主动与进化技能保留既有配�
     assert.equal(readSkillRuntimeLevelNumberValue(runtime.getSkillRuntimeConfig(1006, 5), 'damageByLevel', 5), 120);
 });
 
+test('四个主动技能描述跟随实际配置与等级，不依赖表内手写数字', async () => {
+    /** 四张独立配置表，故意保留过时的静态说明。 */
+    const shotgunBurst = readConfig('shotgunBurst');
+    const explodeProjectile = readConfig('explodeProjectile');
+    const goldenShield = readConfig('goldenShield');
+    const foxRush = readConfig('foxRush');
+    Object.assign(shotgunBurst['2'], { damage: [123.45], cooldown: [9], waveCountByLevel: [4], projectileCountByLevel: [6], desc: '旧描述' });
+    Object.assign(explodeProjectile['2'], { damage: [456], cooldown: [21], explosionRadius: 360, desc: '旧描述' });
+    Object.assign(goldenShield['1'], { damage: [180], cooldown: [11], damageRadius: 160, invincibleDurationSeconds: 2.5,
+        damageToShieldRatio: 0.333, shieldDurationSeconds: 6, desc: '旧描述' });
+    Object.assign(foxRush['1'], { damage: [95], cooldown: [7], bounceCount: 2, desc: '旧描述' });
+    /** 正式配置初始化后缓存生成的描述。 */
+    const runtime = await createRuntime({ shotgunBurst, explodeProjectile, goldenShield, foxRush });
+    assert.equal(runtime.getSkillRuntimeConfig(104, 2).desc, '冷却9秒，朝瞄准方向连续释放4波、每波6枚符箓，每枚造成123.45%攻击力伤害，可暴击。');
+    assert.equal(runtime.getSkillRuntimeConfig(102, 2).desc, '冷却21秒，朝瞄准方向发射咒灵爆弹，命中后在360范围内爆炸，造成456%攻击力伤害。');
+    assert.equal(runtime.getSkillRuntimeConfig(105).desc, '冷却11秒，对自身周围160范围内敌人造成180%攻击力伤害，获得2.5秒无敌，将本次造成总实际伤害的33.3%转化为持续6秒的护盾；重复释放保留较高护盾。');
+    assert.equal(runtime.getSkillRuntimeConfig(107).desc, '冷却7秒，朝瞄准方向释放狐爷，单次命中造成95%攻击力伤害，贯穿路径敌人并削弱血线；在可视区域边缘最多反弹2次。');
+    assert.ok(runtime.getSkillRuntimeConfig(105).desc.includes('持续6秒'));
+    assert.ok((await createRuntime()).getSkillRuntimeConfig(105).desc.includes('永久护盾'));
+});
+
+test('动态描述缺少必需数值时暴露错误，其他技能沿用原描述', async () => {
+    /** 缺少半径的错误配置。 */
+    const explodeProjectile = readConfig('explodeProjectile');
+    delete explodeProjectile['1'].explosionRadius;
+    await assert.rejects(createRuntime({ explodeProjectile }), /技能描述数值非法.*explosionRadius/);
+    /** 移除基础和词条暴击继承的灵符配置。 */
+    const shotgunBurst = readConfig('shotgunBurst');
+    shotgunBurst['1'].attrId = [1001];
+    shotgunBurst['1'].entryIdList = [101];
+    /** 正式技能运行缓存。 */
+    const runtime = await createRuntime({ shotgunBurst });
+    assert.ok(!runtime.getSkillRuntimeConfig(104).desc.includes('可暴击'));
+    assert.equal(runtime.getSkillRuntimeConfig(1006).desc, Object.values(readConfig('runeStrike')).find(row => row.skillId === 1006 && row.level === 1).desc);
+});
+
+test('角色窗口使用当前等级的动态描述，忽略拆分表中的过时说明', async () => {
+    /** 通过真实运行缓存提供二级描述。 */
+    const runtime = await createRuntime();
+    /** 标签边界与节点替身。 */
+    const Label = class {};
+    const makeNode = () => ({ active: false, getChildByName: () => ({ getComponent: () => ({ string: '' }) }) });
+    /** 只替换引擎和角色等级查询，执行正式刷新方法。 */
+    const Hero = extractClass('assets/script/game/window/heroWindow.ts', ['refreshSkillList'], {
+        Label, app: { skillRuntimeData: runtime, heroDataSystem: { getHeroSkillLevels: () => new Map([[103, 1], [104, 2], [102, 2]]) } },
+    });
+    /** 窗口容器及故意错误的原始表说明。 */
+    const hero = Object.assign(new Hero(), { _passiveSkillNode: makeNode(), _normalSkillNodeList: [makeNode(), makeNode()],
+        _skillTipsViewList: Array.from({ length: 3 }, () => ({ tipsLabel: { string: '' }, titleLabel: { string: '' } })),
+        hideAllSkillTipsImmediately() {}, isHeroPassiveSkill: id => id === 103,
+        getSkillData: id => ({ name: String(id), desc: '过时静态说明' }), loadSkillIcon: async () => {} });
+    await hero.refreshSkillList({ heroId: 1, useSkillList: [104, 103, 102] }, 1);
+    assert.equal(hero._skillTipsViewList[1].tipsLabel.string, runtime.getSkillRuntimeConfig(104, 2).desc);
+    assert.equal(hero._skillTipsViewList[2].tipsLabel.string, runtime.getSkillRuntimeConfig(102, 2).desc);
+    assert.ok(hero._skillTipsViewList[1].tipsLabel.string.includes('97.75%'));
+});
+
 test('寻龙诀通过正式索引逐级读取，角色二使用新被动，缺少五级直接报错', async () => {
     /** 已初始化的正式技能索引 */
     const runtime = await createRuntime();
