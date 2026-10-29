@@ -127,6 +127,39 @@ test('两个攻击中完全重叠的怪物逐步分离，位移受限且不登�
     assert.equal(first._currentVelocity.lengthSqr(), 0);
 });
 
+test('统一避让收集入口跳过Boss，不写入快照且不参与普通怪与精英的邻居配对', () => {
+    /** 执行正式快照收集方法 */
+    const { extractClass } = require('./phase0TestHelpers.cjs');
+    /** 记录实际进入快照写入的单位 */
+    const written = [];
+    /** 所有怪物仍共用敌方注册桶，业务类型由控制器区分 */
+    const enemies = ['enemy', 'boss', 'elites'].map((unitType, index) => ({
+        unitId: index + 1,
+        controller: { unitType },
+        move: { writeRadialCrowdAgent(agent) {
+            if (unitType === 'boss') throw new Error('Boss不应进入避让快照写入');
+            written.push(unitType);
+            Object.assign(agent, { id:index + 1, x:index * 5, y:0, radius:15, speed:100,
+                mobility:1, preferredX:0, preferredY:0 });
+            return true;
+        } },
+    }));
+    /** 求解器所需的当前战斗入口 */
+    const app = { combatData: { unitRegistrySystem: { getUnitsByType: () => enemies },
+        heroData: { node: { getWorldPosition: out => out.set(0, 0, 0) } } } };
+    /** 正式调度器与实际圈层求解器 */
+    const Movement = extractClass('assets/script/game/battle/systems/unitMovementSystem.ts', ['beginRadialCrowd'],
+        { app, BattleUnitType: { ENEMY:'enemy' } });
+    const movement = Object.assign(new Movement(), { _crowdAgents:[], _crowdAgentPool:[],
+        _crowdHeroPosition:new Vec3(), _crowdSolver:new RadialCrowdSolver() });
+    movement.beginRadialCrowd();
+    assert.deepEqual(written, ['enemy', 'elites']);
+    assert.equal(movement._crowdAgentPool.length, 2);
+    assert.deepEqual(movement._crowdAgents.map(agent=>agent.id), [1,3]);
+    while (!movement._crowdSolver.isComplete) movement._crowdSolver.process(4096);
+    assert.equal(movement._crowdSolver.pairCount, 1);
+});
+
 test('静止分离不穿墙，也不干扰击退、追击或离开玩家目标后的单位', () => {
     /** 每种限制分别使用新的重叠场景 */
     for (const mode of ['wall', 'knockback', 'moving', 'target', 'offscreen', 'navigation']) {

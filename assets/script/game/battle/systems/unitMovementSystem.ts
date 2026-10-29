@@ -1,6 +1,7 @@
 ﻿import { _decorator, Component, Vec3 } from 'cc';
 import app from '../../../app';
 import type { UnitMove } from '../../entity/unit/unitMove';
+import type { UnitController } from '../../entity/unit/unitController';
 import { BattleUnitRuntime, BattleUnitType } from './unitRegistrySystem';
 import { RadialCrowdAgent, RadialCrowdSolver } from './radialCrowdSolver';
 
@@ -116,6 +117,8 @@ export class UnitMovementSystem extends Component {
         const enemies = app.combatData.unitRegistrySystem.getUnitsByType(BattleUnitType.ENEMY);
         app.combatData.heroData.node.getWorldPosition(this._crowdHeroPosition);
         for (const runtime of enemies) {
+            // Boss不进入避让快照，也不作为普通怪和精英怪的邻居参与计算。
+            if ((runtime.controller as UnitController).unitType === 'boss') continue;
             /** 当前有效快照在复用池中的下标 */
             const index = this._crowdAgents.length;
             if (index === this._crowdAgentPool.length) {
