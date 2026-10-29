@@ -49,6 +49,8 @@ type BattleNoticeData = {
 } | {
     /** 新支线任务提示 */
     type: 'event';
+    /** 该次支线任务显示的文本 */
+    text: string;
 };
 
 const { ccclass } = _decorator;
@@ -222,6 +224,9 @@ export class BattleCommon extends BaseWindow {
     /** 新支线任务提示动画 */
     private _eventNoticeAnimation: Animation = null;
 
+    /** 新支线任务提示文本 */
+    private _eventNoticeLabel: Label = null;
+
     /** 按触发顺序等待播放的顶部提示 */
     private _battleNoticeQueue: BattleNoticeData[] = [];
 
@@ -367,6 +372,7 @@ export class BattleCommon extends BaseWindow {
         this._enemyWaveWarningNode.active = false;
         this._eventNoticeNode = this.views['topCommonBar'].getChildByName('eventNotice');
         this._eventNoticeAnimation = this._eventNoticeNode.getComponent(Animation);
+        this._eventNoticeLabel = this._eventNoticeNode.getChildByName('img').getChildByName('txt').getComponent(Label);
         this._eventNoticeAnimation.off(Animation.EventType.FINISHED, this.onEventNoticeFinished, this);
         this._eventNoticeAnimation.on(Animation.EventType.FINISHED, this.onEventNoticeFinished, this);
         this._eventNoticeNode.active = false;
@@ -412,8 +418,8 @@ export class BattleCommon extends BaseWindow {
     }
 
     /** 新支线任务出现时排队显示提示，无音效 */
-    public showEventNotice() {
-        this._battleNoticeQueue.push({ type: 'event' });
+    public showEventNotice(text: string) {
+        this._battleNoticeQueue.push({ type: 'event', text });
         this.playNextBattleNotice();
     }
 
@@ -431,6 +437,7 @@ export class BattleCommon extends BaseWindow {
             this._enemyWaveWarningAnimation.play();
             app.audioMgr.playWaringClip();
         } else {
+            this._eventNoticeLabel.string = notice.text;
             this._eventNoticeNode.active = true;
             this._eventNoticeAnimation.stop();
             this._eventNoticeAnimation.play();

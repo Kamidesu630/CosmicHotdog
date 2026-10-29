@@ -96,7 +96,7 @@ export class BattleQuestPanel extends BaseWindow {
             addItem: (data, row, isNewTask) => {
                 this._sideItemMap.set(data.instanceId, this.createItem(row, data.remainSeconds));
                 if (isNewTask) {
-                    app.combatData.commonBattleHUD.showEventNotice();
+                    app.combatData.commonBattleHUD.showEventNotice(row.objectiveType === 'repairObelisk' ? '存在破损方尖碑' : '强 敌 出 现');
                 }
             },
             refreshItem: (instanceId, remainSeconds) => this._sideItemMap.get(instanceId).refreshProgress(0, remainSeconds),
