@@ -89,10 +89,12 @@ export interface ChunkGenerationProfile {
 
 /** 根据地块类型创建生成方案 */
 export function createChunkGenerationProfile(type: ChunkType, prefabSet: ChunkPrefabSet): ChunkGenerationProfile {
+    /** 非森林地块扩大障碍占用半径，减少障碍之间的狭窄缝隙 */
+    const obstacleRadiusScale = type === ChunkType.Forest ? 1 : 2;
     /** 树木资源配置 */
-    const treeItemList = createItemList(prefabSet.treePrefabList, prefabSet.poolKeyPrefix, 25, true, 0.25, true, false);
+    const treeItemList = createItemList(prefabSet.treePrefabList, prefabSet.poolKeyPrefix, 25 * obstacleRadiusScale, true, 0.25, true, false);
     /** 石头资源配置 */
-    const stoneItemList = createItemList(prefabSet.stonePrefabList, prefabSet.poolKeyPrefix, 40, true, 0.25, false, false);
+    const stoneItemList = createItemList(prefabSet.stonePrefabList, prefabSet.poolKeyPrefix, 40 * obstacleRadiusScale, true, 0.25, false, false);
     /** 草丛资源配置 */
     const grassItemList = createItemList(prefabSet.grassPrefabList, prefabSet.poolKeyPrefix, 0, false, 0.25, false, true);
 
