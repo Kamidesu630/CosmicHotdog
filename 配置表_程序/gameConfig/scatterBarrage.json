@@ -17,8 +17,8 @@
     "splitDistance": 200,
     "splitTime": 2,
     "splitAngle": 60,
-    "childRange": 700,
-    "childSpeedMultiplier": 1.5
+    "childSpeedMultiplier": 1.5,
+    "childRange": 700
   },
   "2": {
     "skillId": 109,
@@ -38,8 +38,8 @@
     "splitDistance": 200,
     "splitTime": 2,
     "splitAngle": 60,
-    "childRange": 700,
-    "childSpeedMultiplier": 1.5
+    "childSpeedMultiplier": 1.5,
+    "childRange": 700
   },
   "3": {
     "skillId": 109,
@@ -59,8 +59,8 @@
     "splitDistance": 200,
     "splitTime": 2,
     "splitAngle": 60,
-    "childRange": 700,
-    "childSpeedMultiplier": 1.5
+    "childSpeedMultiplier": 1.5,
+    "childRange": 700
   },
   "4": {
     "skillId": 109,
@@ -80,8 +80,8 @@
     "splitDistance": 200,
     "splitTime": 2,
     "splitAngle": 60,
-    "childRange": 700,
-    "childSpeedMultiplier": 1.5
+    "childSpeedMultiplier": 1.5,
+    "childRange": 700
   },
   "5": {
     "skillId": 109,
@@ -101,8 +101,8 @@
     "splitDistance": 200,
     "splitTime": 2,
     "splitAngle": 60,
-    "childRange": 700,
-    "childSpeedMultiplier": 1.5
+    "childSpeedMultiplier": 1.5,
+    "childRange": 700
   },
   "6": {
     "skillId": 109,
@@ -122,8 +122,8 @@
     "splitDistance": 200,
     "splitTime": 2,
     "splitAngle": 60,
-    "childRange": 700,
-    "childSpeedMultiplier": 1.5
+    "childSpeedMultiplier": 1.5,
+    "childRange": 700
   },
   "7": {
     "skillId": 109,
@@ -143,8 +143,8 @@
     "splitDistance": 200,
     "splitTime": 2,
     "splitAngle": 60,
-    "childRange": 700,
-    "childSpeedMultiplier": 1.5
+    "childSpeedMultiplier": 1.5,
+    "childRange": 700
   },
   "8": {
     "skillId": 109,
@@ -164,7 +164,7 @@
     "splitDistance": 200,
     "splitTime": 2,
     "splitAngle": 60,
-    "childRange": 700,
-    "childSpeedMultiplier": 1.5
+    "childSpeedMultiplier": 1.5,
+    "childRange": 700
   }
 }

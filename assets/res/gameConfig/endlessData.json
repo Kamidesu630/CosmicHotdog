@@ -133,8 +133,8 @@
       1
     ],
     "duration": 1,
-    "bossWave": true,
-    "baseMultiplier": 1
+    "baseMultiplier": 1,
+    "bossWave": true
   },
   "11": {
     "startTime": 200,
@@ -285,7 +285,7 @@
       1
     ],
     "duration": 1,
-    "bossWave": true,
-    "baseMultiplier": 1
+    "baseMultiplier": 1,
+    "bossWave": true
   }
 }

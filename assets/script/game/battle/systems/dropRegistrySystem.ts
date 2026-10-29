@@ -167,7 +167,7 @@ export class DropRegistrySystem extends BaseWindow {
         for (const drop of pending) {
             /** 待处理节点尚未领取的奖励。 */
             const reward = drop.rewardPayload;
-            if (experienceOnly ? this.isExpDrop(reward.itemId)
+            if (experienceOnly ? drop.equipmentItemId === 0 && this.isExpDrop(reward.itemId)
                 : reward.source === 'monster' && (reward.itemId === 501 || this.isExpDrop(reward.itemId))) drop.finishPendingSpawn();
         }
     }
@@ -407,7 +407,7 @@ export class DropRegistrySystem extends BaseWindow {
             this._autoRecycleDropSet.add(runtime);
         }
         dropItem.bindDropId(dropId);
-        if ((this._isPickingAllDrops && this.isBossMagnetEligible(runtime)) || (this._isPickingAllExperience && this.isExpDrop(itemId))) {
+        if ((this._isPickingAllDrops && this.isBossMagnetEligible(runtime)) || (this._isPickingAllExperience && dropItem.equipmentItemId === 0 && this.isExpDrop(itemId))) {
             this.pickupDrop(runtime, app.combatData.heroData.node);
         } else {
             this.recycleExcessDrops();
@@ -500,10 +500,8 @@ export class DropRegistrySystem extends BaseWindow {
             if (runtime.isPicking) {
                 continue;
             }
-            /** 当前掉落物的拾取半径，生命回复掉落物使用近身拾取范围 */
-            const pickupRadius = runtime.dropItem.isSpecialHealDrop
-                ? CLOSE_PICKUP_RADIUS
-                : heroPickupRadius;
+            /** 仅经验掉落使用角色吸收范围，其余掉落保持近身拾取 */
+            const pickupRadius = runtime.dropItem.equipmentItemId === 0 && this.isExpDrop(runtime.itemId) ? heroPickupRadius : CLOSE_PICKUP_RADIUS;
             const distance = Vec3.distance(this._heroWorldPosition, runtime.worldPosition);
             if (distance > pickupRadius) {
                 continue;
@@ -546,7 +544,7 @@ export class DropRegistrySystem extends BaseWindow {
         /** 拾取会注销节点，先隔离本次遍历集合。 */
         const drops = Array.from(this._dropMap.values());
         for (const runtime of drops) {
-            if (this.isExpDrop(runtime.itemId)) this.pickupDrop(runtime, app.combatData.heroData.node);
+            if (runtime.dropItem.equipmentItemId === 0 && this.isExpDrop(runtime.itemId)) this.pickupDrop(runtime, app.combatData.heroData.node);
         }
         this.collectLogicalRewards(true);
         this._isPickingAllExperience = false;

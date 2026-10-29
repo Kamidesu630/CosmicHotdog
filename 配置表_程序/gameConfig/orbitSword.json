@@ -243,7 +243,7 @@
     "knockbackDistance": 0,
     "knockbackDuration": 0.15,
     "durationByLevel": [
-      10
+      9
     ],
     "hitDiameter": 130,
     "rotateSpeedByLevel": [

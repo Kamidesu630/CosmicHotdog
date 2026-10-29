@@ -101,6 +101,18 @@ test('拆行后升级说明比较前后两行，调整一个等级不会改变�
     assert.equal(plain(changed.buildWeaponDescription(candidate(row))), '额外增加6枚符箓，基础攻击间隔缩短50%');
 });
 
+test('咒灵力初始发数和辟邪剑五级减速随技能配置动态变化', () => {
+    /** 使用正式模板，修改技能参数验证显示跟随变化 */
+    const rocket = options.find(row => row.optionId === 1001 && row.level === 1);
+    const sword = options.find(row => row.optionId === 1005 && row.level === 5);
+    const { builder } = createBuilder(new Map([
+        [1001, { projectileCount: 4, waveCountByLevel: [2] }],
+        [1005, { swordCountByLevel: [2, 3, 4, 5, 6], slowPercent: 18 }],
+    ]));
+    assert.equal(plain(builder.buildWeaponDescription(candidate(rocket))), '发射8发咒力飞弹进行轰炸');
+    assert.equal(plain(builder.buildWeaponDescription(candidate(sword))), '增加1把剑，对命中敌人施加18%减速');
+});
+
 test('短数组延续末项、比例转百分数与属性新值遵循配置语义', () => {
     /** 单项数组供五级共享，不复制一套显示数值。 */
     const row = { ...options.find(row => row.optionId === 1002 && row.level === 5),

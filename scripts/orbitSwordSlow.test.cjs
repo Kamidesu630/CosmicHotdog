@@ -66,3 +66,24 @@ test('辟邪剑正式施放及命中：仅五级附加10%减速2秒，各级无�
         if (level === 5) assert.match(row.desc, /10%减速.*2秒.*刷新/);
     }
 });
+
+test('五级飞剑持续时间沿用四级，二级无击退且不再描述持续时间提升', () => {
+    /** 使用正式持续时间计算，确认四五级使用相同配置及属性加成 */
+    const rows = Object.values(readConfig('orbitSword')).filter(row => row.skillId === 1005);
+    /** 保留正式持续时间构建方法 */
+    const Skill = extractClass('assets/script/game/battle/systems/battleSkillSystem/skill/orbitSword.ts',
+        ['buildDuration'], { PERMANENT_ORBIT_SWORD_DURATION: -1 }, true);
+    /** 待验证的技能实例 */
+    const skill = new Skill();
+    /** 持续时间属性加成 */
+    const attributes = { buildSkillDurationValue: (config, duration) => duration * 1.2 };
+    assert.deepEqual(rows[3].durationByLevel, [9]);
+    assert.deepEqual(rows[4].durationByLevel, rows[3].durationByLevel);
+    assert.equal(skill.buildDuration({ skillRuntimeConfig: {} }, attributes, rows[4].durationByLevel[0]),
+        skill.buildDuration({ skillRuntimeConfig: {} }, attributes, rows[3].durationByLevel[0]));
+    assert.equal(rows[1].knockbackDistance, 0);
+    /** 正式升级说明不再承诺已取消的效果 */
+    const options = Object.values(readConfig('optionData')).filter(row => row.optionId === 1005);
+    assert.doesNotMatch(options.find(row => row.level === 2).desc, /击退/);
+    assert.doesNotMatch(options.find(row => row.level === 5).desc, /持续时间/);
+});
