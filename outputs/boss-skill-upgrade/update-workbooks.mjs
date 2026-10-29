@@ -2,6 +2,49 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { FileBlob, SpreadsheetFile } from '@oai/artifact-tool';
 
+if (process.argv[2] === 'projectiles' || process.argv[2] === 'inspect-projectiles') {
+    /** 本次只调整散弹速度倍率和新增母弹资源登记 */
+    const targets = [
+        ['配置表_程序/子弹表.xlsx', 'bulletData'],
+        ['配置表_程序/技能系统/怪物技能/109_散弹弹幕.xlsx', 'scatterBarrage'],
+    ];
+    for (const [file, name] of targets) {
+        /** 保留原表中的无关参数和格式 */
+        const book = await SpreadsheetFile.importXlsx(await FileBlob.load(file));
+        const sheet = book.worksheets.getItem(name);
+        if (process.argv[2] === 'projectiles') {
+            /** 原有字段与配置行 */
+            const values = sheet.getUsedRange().values;
+            if (name === 'bulletData') {
+                /** 新登记母弹的完整配置 */
+                const row = JSON.parse(await fs.readFile('assets/res/gameConfig/bulletData.json', 'utf8'))['3'];
+                sheet.getRangeByIndexes(5, 0, 1, values[0].length).copyFrom(sheet.getRangeByIndexes(4, 0, 1, values[0].length), 'all');
+                sheet.getRangeByIndexes(5, 0, 1, values[0].length).values = [values[0].map(key => key === 'id' ? 3 : row[key])];
+            } else {
+                /** 将绝对子弹速度列改为相对母弹速度倍率 */
+                const column = values[0].indexOf('childSpeed');
+                if (column < 0) throw new Error('散弹源表缺少待替换的childSpeed列');
+                sheet.getCell(0, column).values = [['childSpeedMultiplier']];
+                sheet.getCell(1, column).values = [['子弹相对母弹速度倍率']];
+                sheet.getRangeByIndexes(3, column, values.length - 3, 1).values = [[1.5]];
+                sheet.getRangeByIndexes(0, column, values.length, 1).format.columnWidth = 30;
+            }
+            book.recalculate();
+            /** 保存到输出副本后回写源表 */
+            const output = await SpreadsheetFile.exportXlsx(book);
+            const outputFile = `outputs/boss-skill-upgrade/${path.basename(file)}`;
+            await output.save(outputFile);
+            await fs.copyFile(outputFile, file);
+        }
+        /** 重点检查新增资源行或速度倍率列 */
+        const range = name === 'bulletData' ? 'A1:L6' : 'N1:T11';
+        console.log((await book.inspect({kind:'table', range:`${name}!${range}`, tableMaxRows:11, tableMaxCols:12, maxChars:1800})).ndjson);
+        const preview = await book.render({sheetName:name, range, scale:1});
+        await fs.writeFile(`outputs/boss-skill-upgrade/${name}-${process.argv[2]}.png`, new Uint8Array(await preview.arrayBuffer()));
+    }
+    process.exit(0);
+}
+
 /** 游戏技能源表所在目录 */
 const sourceRoot = path.resolve('配置表_程序/技能系统/怪物技能');
 /** 核对与预览输出目录 */
@@ -19,7 +62,7 @@ const labels = {
     extraBarrageId: '附加弹幕编号', extraBarrageLevel: '附加弹幕固定等级', extraBarrageCountScale: '附加弹幕数量倍率',
     rounds: '发射轮数', splitCount: '每颗母弹分裂数', splitMode: '分裂模式',
     splitDistance: '分裂距离（待确认）', splitTime: '分裂时间（待确认）', splitAngle: '扇形总夹角（待确认）',
-    childSpeed: '子弹速度（待确认）', childRange: '子弹射程（待确认）',
+    childSpeedMultiplier: '子弹相对母弹速度倍率', childRange: '子弹射程（待确认）',
 };
 for (const [file, name] of files) {
     if (process.argv[3] !== undefined && process.argv[3] !== name) continue;

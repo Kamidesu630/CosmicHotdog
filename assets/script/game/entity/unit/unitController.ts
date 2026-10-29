@@ -691,6 +691,11 @@ export class UnitController extends BaseWindow {
         for (const skill of skills) skill.cancelSkill();
     }
 
+    /** 停用节点时先取消技能，确保退出战斗销毁组件前完成收尾。 */
+    protected onDisable() {
+        this.cancelEnemySkills();
+    }
+
     /** 单位死亡 */
     public die(isSelfDestruct = false) {
         if (isSelfDestruct) {

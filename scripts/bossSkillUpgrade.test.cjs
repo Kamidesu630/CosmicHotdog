@@ -29,8 +29,8 @@ function createBattle(overrides = {}) {
     battle.app.objectPoolManager.registerConfig = () => {};
     battle.app.objectPoolManager.spawnAndInit = async (key, _data, _parent, position) => {
         /** 当前对象池节点 */
-        const node = { active: false, position: position.clone(), angle: 0 };
-        if (key === 'bullet_2') {
+        const node = { active: false, position: position.clone(), angle: 0, poolKey: key };
+        if (key === 'bullet_2' || key === 'bullet_3') {
             node.script = { onFlightEnd: null, initBullet(direction, campId) { this.direction = direction; this.campId = campId; } };
             bullets.push(node);
         } else node.script = { setRadius() {}, setRingRadius() {}, setSize() {}, setProgress() {}, refreshIndicator() {}, setAnchorWorldPosition() {} };
@@ -53,6 +53,36 @@ async function flush() {
     for (let index = 0; index < 80; index++) await Promise.resolve();
 }
 
+test('单位停用时完成冲锋清理，不再通过技能onDestroy访问已销毁的控制器', async () => {
+    /** 实际冲锋与完整技能继承链 */
+    const battle = createBattle();
+    const skill = await battle.create(101, 1);
+    /** 控制器的正式停用、取消及免疫登记方法 */
+    const Controller = extractClass('assets/script/game/entity/unit/unitController.ts',
+        ['onDisable', 'cancelEnemySkills', 'setDebuffImmunity'], { BaseEnemySkill: battle.BaseEnemySkill });
+    /** 使用实际集合复现截图中被释放的控制器字段 */
+    const caster = skill.caster;
+    caster._debuffImmunitySources = new Set();
+    caster.setDebuffImmunity = Controller.prototype.setDebuffImmunity;
+    /** 停用入口通过同节点收集全部技能 */
+    const controller = Object.assign(new Controller(), { node: skill.node });
+    /** 正在等待冲锋完成的调用方 */
+    const result = skill.triggerByTargetNode(battle.hero.node);
+    await flush();
+    skill.updateReaction(skill.configReactionDuration);
+    assert.equal(caster._debuffImmunitySources.has(skill), true);
+    controller.onDisable();
+    assert.equal(await result, false);
+    assert.equal(skill.isCasting, false);
+    assert.equal(caster._debuffImmunitySources.size, 0);
+    assert.equal(caster.busy, false);
+    // 对象池回收已取消过技能时，节点停用允许再次走统一清理。
+    controller.onDisable();
+    caster._debuffImmunitySources = null;
+    assert.equal(Object.hasOwn(battle.BaseEnemySkill.prototype, 'onDestroy'), false);
+    assert.equal(Object.hasOwn(Object.getPrototypeOf(skill), 'onDestroy'), false);
+});
+
 test('散弹六颗母弹环形分布，终点分裂三颗且子弹不再分裂；时间模式换算射程', async () => {
     const battle = createBattle();
     const skill = await battle.create(109, 1);
@@ -60,6 +90,7 @@ test('散弹六颗母弹环形分布，终点分裂三颗且子弹不再分裂�
     skill.update(0.01);
     await flush();
     assert.equal(battle.bullets.length, 6);
+    assert.ok(battle.bullets.every(node => node.poolKey === 'bullet_3' && node.script.attack === 780 && node.script.damageRange === 0));
     assert.equal(battle.bullets[0].script.flyDistance, 200);
     assert.ok(Math.abs(battle.bullets[1].angle - 60) < 1e-10);
     skill.update(1);
@@ -72,6 +103,7 @@ test('散弹六颗母弹环形分布，终点分裂三颗且子弹不再分裂�
     assert.equal(battle.bullets.length, 24);
     assert.deepEqual(battle.bullets.slice(6, 9).map(node => Math.round(node.angle)), [-30, 0, 30]);
     for (const node of battle.bullets.slice(6)) assert.equal(node.script.onFlightEnd, null);
+    assert.ok(battle.bullets.slice(6).every(node => node.poolKey === 'bullet_2' && node.script.flySpeed === 150 && node.script.attack === 780));
     const time = createBattle({ scatterBarrage: { 1: { ...readConfig('scatterBarrage')[1], splitMode: 'time', splitTime: 1.25 } } });
     const timed = await time.create(109, 1);
     timed.triggerByTargetNode(time.hero.node, 0);
@@ -79,6 +111,24 @@ test('散弹六颗母弹环形分布，终点分裂三颗且子弹不再分裂�
     await flush();
     assert.equal(time.bullets[0].script.flyDistance, 125);
     timed.cancelSkill();
+});
+
+test('散弹子弹速度始终是本次母弹速度的一点五倍，伤害沿用标准技能缩放', async () => {
+    /** 修改母弹速度，验证子弹使用倍率而非旧的绝对速度 */
+    const battle = createBattle({scatterBarrage:{1:{...readConfig('scatterBarrage')[1],projectileSpeed:240}}});
+    const skill = await battle.create(109,1);
+    skill.caster.baseMultiplier = 2;
+    skill.caster.unitData.spawnScaling = {attack:1.25};
+    skill.triggerByTargetNode(battle.hero.node,0);
+    skill.update(0.01);
+    await flush();
+    const parent = battle.bullets[0].script;
+    assert.equal(parent.flySpeed,240);
+    assert.equal(parent.attack,780*2*1.25);
+    parent.onFlightEnd(new battle.Vec3(200,0,0),parent.direction);
+    await flush();
+    assert.ok(battle.bullets.slice(6).every(node=>node.script.flySpeed===360 && node.script.attack===parent.attack));
+    skill.cancelSkill();
 });
 
 test('弹丸对象池跨帧返回前取消施法，迟到节点回收且不继续生成', async () => {
@@ -93,7 +143,7 @@ test('弹丸对象池跨帧返回前取消施法，迟到节点回收且不继�
     resolveSpawn({});
     await flush();
     assert.equal(await result, false);
-    assert.equal(battle.events.filter(row=>row[0]==='recycle' && row[1]==='bullet_2').length, 1);
+    assert.equal(battle.events.filter(row=>row[0]==='recycle' && row[1]==='bullet_3').length, 1);
     assert.equal(battle.bullets.length, 0);
 });
 
@@ -122,20 +172,25 @@ test('母弹末段先检测命中；终点回调仅执行一次，命中与回�
         '_finishAtEndPoint', '_recycle', 'processFrameTask',
     ], { app: { objectPoolManager: { recycle() {} } } });
     let splits = 0;
+    /** 爆炸动效调用次数，分裂不另行结算伤害 */
+    let explosions = 0;
     const make = hit => Object.assign(new Bullet(), { _isPaused: false, _isFlying: true, _isHit: false,
         _isWaitingFinishCheck: true, _worldPosition: {}, _direction: {}, _lastHitCheckWorldPosition: { set() {} },
         onFlightEnd: () => splits++, onBeforeRecycle() {}, unregisterProjectileFrameTask() {}, views: { img: {} },
+        playHitEffectAtCurrentPosition() { explosions++; },
         _checkHit() { if (hit) this._recycle(); } });
     const arrived = make(false);
     arrived.processFrameTask(0.1);
     arrived.processFrameTask(0.1);
     assert.equal(splits, 1);
+    assert.equal(explosions, 1);
     assert.equal(arrived.onFlightEnd, null);
     make(true).processFrameTask(0.1);
     const recycled = make(false);
     recycled._recycle();
     recycled.processFrameTask(0.1);
     assert.equal(splits, 1);
+    assert.equal(explosions, 1);
 });
 
 test('施法完成后仍可分裂，取消、死亡和战斗切换后不再追加子弹', async () => {
@@ -321,7 +376,7 @@ test('本次七张技能表经正式Excel导表后与资源、发布JSON逐字�
     const convert = new Function('require','exports','console',compiled+'\nreturn processExcelData;')(
         name=>name==='xlsx'?XLSX:require(name),{}, {log(){},error:console.error});
     for (const [file,name] of [['!怪物技能索引表','enemySkillData'],['101_死亡冲撞','deathCharge'],['103_钢铁冲击','shockwave'],
-        ['104_月环冲击','donutBlast'],['105_波纹齐射','waveBarrage'],['106_地火','groundFire'],['109_散弹弹幕','scatterBarrage']]) {
+        ['104_月环冲击','donutBlast'],['105_波纹齐射','waveBarrage'],['106_地火','groundFire'],['109_散弹弹幕','scatterBarrage'],['../../子弹表','bulletData']]) {
         /** 当前技能源表 */
         const book = XLSX.readFile(`配置表_程序/技能系统/怪物技能/${file}.xlsx`);
         const sheet = book.Sheets[name];

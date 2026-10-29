@@ -27,6 +27,7 @@ test('原始波次仅蜘蛛时仍注册生态及GM远程怪的复用弹丸和命
     await Promise.all(tasks);
     assert.equal(battle.calls.filter(args=>args[0]==='bullet_1').length,1);
     assert.equal(battle.calls.filter(args=>args[0]==='bullet_2').length,1);
+    assert.equal(battle.calls.filter(args=>args[0]==='bullet_3').length,1);
     assert.equal(battle.calls.filter(args=>args[0]==='bullet_1_hit').length,1);
     /** Boss 技能独立弹丸和普通远程怪弹丸分别注册，命中特效按配置复用 */
     const bossRow=readConfig('bulletData')[2];
@@ -62,6 +63,7 @@ test('全部40关均覆盖所有单位远程弹丸，地图事件建筑弹丸仍
         battle.init._mapData=map;
         const keys=new Set(battle.init._collectBattleBulletDataList().map(entry=>entry.bulletData.key));
         assert.ok(keys.has('bullet_2'));
+        assert.ok(keys.has('bullet_3'));
         for(const key of required)assert.ok(keys.has(key));
     }
     /** 建筑使用独立弹丸，不能因单位依赖改造而漏掉。 */

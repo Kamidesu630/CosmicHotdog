@@ -577,6 +577,11 @@ export class MapInitSystems extends BaseWindow {
                 && unitData.useSkill.some((id: number) => [101, 103, 104, 106, 108, 109].includes(id)))) {
                 this._pushBulletDataById(battleBulletDataList, bulletTable, 2, `环形弹幕 unitId=${unitId}`, 24);
             }
+            // 散弹及附加散弹需同时预热母弹资源，分裂爆炸复用母弹的命中特效池。
+            if (unitData.unitType === 'boss' || (unitData.useSkill !== undefined
+                && unitData.useSkill.some((id: number) => [104, 106, 109].includes(id)))) {
+                this._pushBulletDataById(battleBulletDataList, bulletTable, 3, `散弹母弹 unitId=${unitId}`, 20);
+            }
             this._pushBulletDataById(
                 battleBulletDataList,
                 bulletTable,

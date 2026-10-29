@@ -65,7 +65,7 @@ const ENEMY_SKILL_CONFIG_FIELD_MAP: Record<string, string> = {
     splitDistance: 'configSplitDistance',
     splitTime: 'configSplitTime',
     splitAngle: 'configSplitAngle',
-    childSpeed: 'configChildSpeed',
+    childSpeedMultiplier: 'configChildSpeedMultiplier',
     childRange: 'configChildRange',
     reaction: 'configReactionDuration',
     damage: 'configDamage',

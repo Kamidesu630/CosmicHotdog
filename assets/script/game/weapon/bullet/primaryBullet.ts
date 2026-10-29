@@ -246,6 +246,8 @@ export class PrimaryBullet extends bulletBase {
             this._isHit = true;
             this._isFlying = false;
             try {
+                // 分裂只播放现有爆炸动效，不追加范围伤害或重复结算命中。
+                this.playHitEffectAtCurrentPosition();
                 onFlightEnd(this._worldPosition, this._direction);
             } finally {
                 this._recycle();

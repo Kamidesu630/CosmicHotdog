@@ -17,8 +17,8 @@ export class ScatterBarrage extends RadialBarrage {
     public configSplitTime = 0;
     /** 子弹扇形总夹角 */
     public configSplitAngle = 0;
-    /** 子弹速度 */
-    public configChildSpeed = 0;
+    /** 子弹相对母弹的速度倍率 */
+    public configChildSpeedMultiplier = 1.5;
     /** 子弹射程 */
     public configChildRange = 0;
 }

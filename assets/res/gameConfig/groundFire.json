@@ -22,7 +22,7 @@
     "searchRange": 500,
     "triggeredAnimationDuration": 0.5,
     "durationSeconds": 6,
-    "spawnIntervalSeconds": 0.6,
+    "spawnIntervalSeconds": 1,
     "radius": 150
   },
   "3": {
@@ -35,7 +35,7 @@
     "searchRange": 600,
     "triggeredAnimationDuration": 0.5,
     "durationSeconds": 8,
-    "spawnIntervalSeconds": 0.6,
+    "spawnIntervalSeconds": 1.5,
     "radius": 150,
     "extraBarrageId": 108,
     "extraBarrageLevel": 1,
@@ -50,8 +50,8 @@
     "reaction": 3,
     "searchRange": 700,
     "triggeredAnimationDuration": 0.5,
-    "durationSeconds": 8,
-    "spawnIntervalSeconds": 0.6,
+    "durationSeconds": 12,
+    "spawnIntervalSeconds": 2,
     "radius": 225,
     "extraBarrageId": 109,
     "extraBarrageLevel": 1,

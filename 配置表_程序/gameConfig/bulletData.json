@@ -24,5 +24,18 @@
     "damageRang": 0,
     "hitRadius": 15,
     "scriptName": "PrimaryBullet"
+  },
+  "3": {
+    "key": "bullet_3",
+    "hitKey": "bullet_1_hit",
+    "name": "散弹母弹",
+    "bundle": "battleCommon",
+    "prefab": "bullet/prefab/bullet_3",
+    "hitPrefab": "bullet/hitPrefab/bullet_1_hit",
+    "flyDistance": 1000,
+    "flySpeed": 450,
+    "damageRang": 0,
+    "hitRadius": 15,
+    "scriptName": "PrimaryBullet"
   }
 }

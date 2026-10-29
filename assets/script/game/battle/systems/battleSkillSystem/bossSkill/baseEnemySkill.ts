@@ -144,13 +144,6 @@ export abstract class BaseEnemySkill extends BaseWindow {
         this.cancelSkill();
     }
 
-    /** 销毁时结束等待方并取消尚未生成的附加动作。 */
-    protected onDestroy() {
-        this.invalidateBarrage();
-        this.cancelSkill();
-        super.onDestroy();
-    }
-
     /** 取消异步附加动作，普通施法结束不影响已发射母弹。 */
     protected invalidateBarrage() {
         this.barrageVersion += 1;
