@@ -15,8 +15,8 @@ const app = { combatData: { unitRegistrySystem: { getUnitsByType: () => [] } } }
 const Spawn = extractClass('assets/script/game/battle/systems/spawn/enemySpawnSystems.ts', [
     'resumeFromSaveWave', 'validateSaveWave', 'resetWaveState', 'resetBossDeathSettlementState',
     'buildActiveWaveState', 'buildNextSpawnTime', 'getBossSaveData', 'getEnemySaveState', 'restoreSavedEnemy',
-    'spawnQuestElite',
-], { app, Vec3, BASE_ENEMY_SPAWN_SCALING, BattleUnitType: { ENEMY: 'enemy' }, ELITE_INDICATOR_ICON_PATH: 'elite' });
+    'spawnQuestElite', 'getSaveWaveProgress', 'activateReadyWaveList', 'hasClearedPreviousEnemyForWave',
+], { app, Vec3, BASE_ENEMY_SPAWN_SCALING, BattleMode: { NORMAL: 'normal', ENDLESS: 'endless' }, BattleUnitType: { ENEMY: 'enemy' }, ELITE_INDICATOR_ICON_PATH: 'elite' });
 /** 正式宝箱读写和地块加载方法 */
 const Boxes = extractClass('assets/script/game/battle/systems/treasureBoxSystem.ts', [
     'getSaveData', 'restoreSaveData', 'onChunkGenerated',
@@ -81,8 +81,9 @@ test('普通波存档仍恢复前置白天 Boss，不重开前置波', async () 
     const { system, restored } = createSpawn();
     await system.resumeFromSaveWave(2, false, { entries: [bossState()], spawnCounts: [{ wave: 1, entryIndex: 0, count: 2 }] });
     assert.equal(restored.length, 1);
-    assert.equal(system.nextWaveIndex, 1);
-    assert.equal(system.activeWaveStateList.length, 0);
+    assert.equal(system.nextWaveIndex, 2);
+    assert.equal(system.activeWaveStateList.length, 1);
+    assert.equal(system.activeWaveStateList[0].waveRuntime.wave, 2);
     assert.equal(system.elapsedBattleTime, 20);
 });
 
@@ -90,9 +91,40 @@ test('普通波开始时前置 Boss 尚未全部生成，读档仅续生成缺�
     /** 前置波尚有生成任务的恢复上下文 */
     const { system } = createSpawn();
     await system.resumeFromSaveWave(2, false, { entries: [bossState()], spawnCounts: [{ wave: 1, entryIndex: 0, count: 1 }] });
-    assert.equal(system.activeWaveStateList.length, 1);
-    assert.equal(system.activeWaveStateList[0].enemyStateList[0].spawnedCount, 1);
-    assert.equal(system.activeWaveStateList[0].enemyStateList[1].spawnedCount, 5);
+    assert.equal(system.activeWaveStateList.length, 2);
+    assert.equal(system.activeWaveStateList[1].enemyStateList[0].spawnedCount, 1);
+    assert.equal(system.activeWaveStateList[1].enemyStateList[1].spawnedCount, 5);
+});
+
+test('第200关开局触发后立即存档，恢复同时开始的小怪波且不重复恢复Boss任务', async () => {
+    /** 使用正式关卡构建结果，复现第1波与第15波同时触发。 */
+    const runtime = require('./balanceV2.cjs').stage(200);
+    /** 正式怪物类型配置。 */
+    const units = require('./phase0TestHelpers.cjs').readConfig('unitData');
+    /** 开局触发与保存上下文。 */
+    const { system } = createSpawn();
+    system.currentStageRuntime = runtime;
+    system._unitAllData = units;
+    system.resetWaveState();
+    app.combatData.battleMode = 'normal';
+    app.battleSaveSystem = { saveCurrentBattle() {} };
+    system.activateReadyWaveList();
+    /** 同一时刻最后入队的Boss波存档。 */
+    const saved = system.getSaveWaveProgress();
+    assert.deepEqual(saved, { wave: 15, isBossWave: true });
+    await system.resumeFromSaveWave(saved.wave, saved.isBossWave, { entries: [], spawnCounts: [] });
+    assert.deepEqual(system.activeWaveStateList.map(state => state.waveRuntime.wave), [1, 15]);
+    assert.equal(system.activeWaveStateList[0].enemyStateList[0].spawnedCount, 0);
+    assert.equal(system.activeWaveStateList[0].enemyStateList[0].nextSpawnTime, 0);
+    assert.equal(system.activeWaveStateList[0].enemyStateList[0].enemySpawnRuntime.count, 115);
+    system.activateReadyWaveList();
+    assert.equal(system.activeWaveStateList.length, 2);
+    /** 已生成Boss续局时保留进度，小怪仍从头生成。 */
+    await system.resumeFromSaveWave(saved.wave, saved.isBossWave, {
+        entries: [bossState()], spawnCounts: [{ wave: 15, entryIndex: 0, count: 1 }],
+    });
+    assert.equal(system.activeWaveStateList[0].enemyStateList[0].spawnedCount, 0);
+    assert.equal(system.activeWaveStateList[1].enemyStateList[0].spawnedCount, 1);
 });
 
 test('旧存档沿用原波次恢复，Boss 已死亡的生成进度不会重刷', async () => {

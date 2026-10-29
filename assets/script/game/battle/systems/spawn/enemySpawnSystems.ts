@@ -358,6 +358,14 @@ export class EnemySpawnSystems extends BaseWindow {
         this.validateSaveWave(wave, isBossWave);
         const waveRuntime = this.currentStageRuntime.waveMap.get(wave) as SpawnWaveRuntime;
         const waveIndex = this.currentStageRuntime.waveList.indexOf(waveRuntime);
+        /** 普通关卡同一时刻触发的波次共同重开，避免末尾 Boss 波覆盖小怪波。 */
+        let restartWaveIndex = waveIndex;
+        if (app.combatData.battleMode === BattleMode.NORMAL) {
+            while (restartWaveIndex > 0
+                && this.currentStageRuntime.waveList[restartWaveIndex - 1].startTime === waveRuntime.startTime) {
+                restartWaveIndex -= 1;
+            }
+        }
         this.resetWaveState();
         if (bosses !== undefined) {
             for (const progress of bosses.spawnCounts) {
@@ -365,10 +373,9 @@ export class EnemySpawnSystems extends BaseWindow {
             }
         }
         this.elapsedBattleTime = waveRuntime.startTime;
-        this.nextWaveIndex = waveIndex;
-        if (waveRuntime.bossWave) {
-            this.activeWaveStateList.push(this.buildActiveWaveState(waveRuntime));
-            this.nextWaveIndex += 1;
+        this.nextWaveIndex = waveIndex + 1;
+        for (let i = restartWaveIndex; i <= waveIndex; i++) {
+            this.activeWaveStateList.push(this.buildActiveWaveState(this.currentStageRuntime.waveList[i]));
         }
         app.combatData.currentBattleWave = waveRuntime.wave;
         if (bosses !== undefined) {
@@ -383,7 +390,7 @@ export class EnemySpawnSystems extends BaseWindow {
             for (const progress of bosses.spawnCounts) {
                 /** 当前生成进度的来源波次 */
                 const sourceWave = this.currentStageRuntime.waveMap.get(progress.wave) as SpawnWaveRuntime;
-                if (this.currentStageRuntime.waveList.indexOf(sourceWave) < waveIndex
+                if (this.currentStageRuntime.waveList.indexOf(sourceWave) < restartWaveIndex
                     && progress.count < sourceWave.enemySpawnList[progress.entryIndex].count
                     && !pendingBossWaves.has(progress.wave)) {
                     /** 只续生成前置波尚未生成的 Boss，不重开前置普通怪 */
