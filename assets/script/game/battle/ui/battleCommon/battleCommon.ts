@@ -76,8 +76,8 @@ interface BattleHelpOpenData {
 
 @ccclass('BattleCommon')
 export class BattleCommon extends BaseWindow {
-    /** 本界面唯一的寻宝提示实例 */
-    private _treasureLocation: TreasureLocationIndicator = null;
+    /** 按本批目标数量按需创建并复用的寻宝提示实例 */
+    private readonly _treasureLocations: TreasureLocationIndicator[] = [];
     /** 首次动态加载任务，多个来源共享同一请求 */
     private _treasureLocationTask: Promise<TreasureLocationIndicator> = null;
     /** 本界面持有的定位预制体资源引用 */
@@ -88,9 +88,18 @@ export class BattleCommon extends BaseWindow {
         if (this._treasureLocationTask === null) this._treasureLocationTask = this.createTreasureLocation();
         /** 加载期间界面可能已经退出 */
         const indicator = await this._treasureLocationTask;
-        if (indicator === null || !this.node.isValid || !data.isCurrent() || !data.canStart() || !app.commonModel.gameStatus) return false;
-        indicator.play(data);
-        return indicator.node.active;
+        if (indicator === null || !this.node.isValid || !data.isCurrent() || !app.commonModel.gameStatus) return false;
+        this.stopTreasureLocation();
+        /** 本批是否有提示实际开始播放 */
+        let shown = false;
+        for (let index = 0; index < data.targets.length; index++) {
+            if (index === this._treasureLocations.length) this.addTreasureLocation();
+            /** 当前目标独占的提示实例 */
+            const current = this._treasureLocations[index];
+            current.play(data, data.targets[index]);
+            shown = current.node.active || shown;
+        }
+        return shown;
     }
 
     /** 动态挂载现有美术预制体，不改动预制体文件 */
@@ -100,17 +109,24 @@ export class BattleCommon extends BaseWindow {
         if (!this.node.isValid) return null;
         prefab.addRef();
         this._treasureLocationPrefab = prefab;
+        return this.addTreasureLocation();
+    }
+
+    /** 同批目标独立播放，创建后的节点留在本界面复用 */
+    private addTreasureLocation() {
         /** 当前界面的定位节点 */
-        const node = instantiate(prefab);
+        const node = instantiate(this._treasureLocationPrefab);
         this.views['waringIndicator'].addChild(node);
-        this._treasureLocation = node.addComponent(TreasureLocationIndicator);
-        this._treasureLocation.initUI();
-        return this._treasureLocation;
+        /** 当前节点的寻宝提示组件 */
+        const indicator = node.addComponent(TreasureLocationIndicator);
+        indicator.initUI();
+        this._treasureLocations.push(indicator);
+        return indicator;
     }
 
     /** 来源被移除时停止当前提示，保留实例供下次复用 */
     public stopTreasureLocation() {
-        if (this._treasureLocation !== null) this._treasureLocation.stop();
+        for (const indicator of this._treasureLocations) indicator.stop();
     }
     /** 局内装备获取提示队列组件 */
     private _equipmentPickupNotice: EquipmentPickupNotice;
@@ -619,7 +635,7 @@ export class BattleCommon extends BaseWindow {
     }
 
     protected update(dt: number) {
-        if (this._treasureLocation !== null) this._treasureLocation.checkTarget();
+        for (const indicator of this._treasureLocations) indicator.checkTarget();
         this._timerPanel.tick();
         this._questPanel.tick();
         this._goldPanel.tick(dt);

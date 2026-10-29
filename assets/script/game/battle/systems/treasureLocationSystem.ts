@@ -1,4 +1,4 @@
-import app from '../../../app';
+﻿import app from '../../../app';
 import type { TreasureBoxSystem } from './treasureBoxSystem';
 import { evaluateTreasureLocation, TreasureLocationProfile, TreasureLocationSaveData, TreasureLocationTarget, validateTreasureLocationProfile } from './treasureLocationData';
 
@@ -153,22 +153,12 @@ export class TreasureLocationSystem {
         const targets = this._targets.slice();
         /** 异步开始时的来源批次 */
         const sourceVersion = this._sourceVersion;
-        /** 查询时的玩家横坐标 */
-        const queryX = this._lastX;
-        /** 查询时的玩家纵坐标 */
-        const queryY = this._lastY;
-        /** 查询时的宝箱记录版本 */
-        const queryRevision = this._lastRevision;
         /** 加载后仍属于本局且目标有效的检查 */
         const isCurrent = () => !this._closed && sourceVersion === this._sourceVersion
             && targets.every(target => this._boxes.isLocationTargetAvailable(target));
         /** 此次提示是否成功开始 */
         const shown = await app.combatData.commonBattleHUD.showTreasureLocation({ profile, targets, isCurrent,
-            canStart: () => {
-                /** 资源加载完成后的玩家位置 */
-                const position = app.combatData.heroData.node.worldPosition;
-                return position.x === queryX && position.y === queryY && this._boxes.locationRevision === queryRevision;
-            },
+            playerX: this._lastX, playerY: this._lastY,
         });
         if (shown && !this._closed) {
             /** 提示开始时的战斗时间 */

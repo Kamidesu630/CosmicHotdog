@@ -59,6 +59,49 @@ function createContext() {
 /** 等待异步加载与冷却确认完成 */
 const flush = () => new Promise(resolve => setImmediate(resolve));
 
+test('加载期间持续移动及无关宝箱变化不取消提示，同批沿用触发坐标且不重复查询', async () => {
+    /** 正式定位系统及查询计数 */
+    const { app, boxes, system, queries } = createContext();
+    /** 正式界面的播放入口 */
+    const HUD = extractClass('assets/script/game/battle/ui/battleCommon/battleCommon.ts', ['showTreasureLocation', 'stopTreasureLocation'], { app });
+    /** 实际播放收到的位置快照与目标 */
+    const played = [];
+    /** 各目标独立的动画组件边界 */
+    const createIndicator = () => ({ node: { active: false },
+        play(request, target) { this.node.active = true; played.push({ x: request.playerX, y: request.playerY, target }); },
+        stop() { this.node.active = false; },
+    });
+    /** 等待模拟资源加载完成 */
+    let finishLoad;
+    /** 首次实例加载任务 */
+    const loading = new Promise(resolve => { finishLoad = resolve; });
+    /** 首次创建的提示实例 */
+    const first = createIndicator();
+    /** 正式界面逻辑配合受控加载边界 */
+    app.combatData.commonBattleHUD = Object.assign(new HUD(), {
+        node: { isValid: true }, _treasureLocationTask: loading, _treasureLocations: [first],
+        addTreasureLocation() { this._treasureLocations.push(createIndicator()); },
+    });
+    for (let index = 1; index <= 3; index++) boxes._chunkRollMap.set(`${index},0`, { x: index * 1000, y: 0 });
+    /** 满级技能配置 */
+    const skill = readConfig('treasureHunt')['6'];
+    system.setSource('skill:108', { ...skill, cooldown: skill.cooldown[0], periodic: true });
+    app.combatData.heroData.node.worldPosition.x = 100;
+    app.combatData.battleTimeSystem.elapsedSeconds = 5;
+    system.tick();
+    app.combatData.heroData.node.worldPosition.x = 500;
+    app.combatData.heroData.node.worldPosition.y = 200;
+    boxes._chunkRollMap.set('9,9', { x: 20000, y: 20000 });
+    boxes.locationRevision++;
+    finishLoad(first);
+    await flush();
+    assert.equal(played.length, 3);
+    assert.deepEqual(played.map(value => [value.x, value.y]), [[100, 0], [100, 0], [100, 0]]);
+    assert.deepEqual(played.map(value => value.target.distanceSquared), [900 ** 2, 1900 ** 2, 2900 ** 2]);
+    assert.equal(queries(), 2);
+    assert.equal(app.combatData.commonBattleHUD._treasureLocations.every(indicator => indicator.node.active), true);
+});
+
 test('寻龙诀每七秒定位，空目标消耗周期，移动和新增宝箱不提前触发', async () => {
     /** 正式周期定位环境 */
     const { app, boxes, system, requests, queries } = createContext();
@@ -351,15 +394,15 @@ test('背景宽度在开始前固定，只有root并行动画，透明度时间�
     const vector = () => ({ x: 0, y: 0, z: 0, set(x, y, z) { Object.assign(this, { x, y, z }); }, clone() { return { ...this }; } });
     /** 相机转换边界，保留方向但不引入画布缩放 */
     const camera = { convertToUINode(source, _node, output) { output.set(source.x, source.y, 0); } };
-    /** 玩家应用边界 */
-    const app = { combatData: { heroData: { node: { worldPosition: { x: 0, y: 0, z: 0 }, getChildByName: () => ({ getComponent: () => camera }) } } } };
+    /** 玩家已离开触发位置，动画仍应使用请求中的位置快照 */
+    const app = { combatData: { heroData: { node: { worldPosition: { x: 1000, y: 500, z: 0 }, getChildByName: () => ({ getComponent: () => camera }) } } } };
     /** 正式动画方法 */
-    const Indicator = extractClass('assets/script/game/battle/ui/battleCommon/treasureLocationIndicator.ts', ['playNext'], {
+    const Indicator = extractClass('assets/script/game/battle/ui/battleCommon/treasureLocationIndicator.ts', ['playTarget'], {
         app, Camera: class {}, UITransform: class {}, tween, evaluateTreasureLocation: data.evaluateTreasureLocation,
     });
     /** 动画与背景节点 */
     const indicator = Object.assign(new Indicator(), {
-        _data: { profile, targets: [{ x: 1000, y: 0 }], isCurrent: () => true }, _targetIndex: 0,
+        _data: { profile, targets: [{ x: 1000, y: 0 }], playerX: 0, playerY: 0, isCurrent: () => true },
         node: { active: false }, _root: { setRotationFromEuler() {}, setPosition() {}, setScale() {} },
         _bg: { position: { y: -20 }, getComponent: () => ({ width: 289, height: 139 }), setScale(x, y, z) { this.scale = { x, y, z }; } },
         _icon: { setRotationFromEuler() {} }, _opacity: { opacity: 255 },
@@ -368,11 +411,48 @@ test('背景宽度在开始前固定，只有root并行动画，透明度时间�
         _moveDuration: 0.5, _holdDuration: 0.25, _breatheDuration: 0.25, _fadeDuration: 0.5,
         calculateEdge() {},
     });
-    indicator.playNext();
+    indicator.playTarget(indicator._data.targets[0]);
+    assert.equal(indicator._playerUi.x, 0);
+    assert.equal(indicator._playerUi.y, 0);
     assert.deepEqual(indicator._bg.scale, { x: 0.3, y: 0.9, z: 1 });
     assert.equal(animations.some(animation => animation.target === indicator._bg), false);
     /** root 的并行位移和缩放 */
     const rootAnimation = animations.find(animation => animation.children !== undefined);
     assert.deepEqual(rootAnimation.children.map(child => child.duration), [0.5, 0.5]);
     assert.equal(animations.find(animation => animation.target === indicator._opacity).duration, 1.5);
+});
+
+test('同批三个宝箱立即同时播放，后续触发复用实例并停止多余提示', async () => {
+    /** 当前战斗状态 */
+    const app = { commonModel: { gameStatus: true } };
+    /** 直接执行正式界面的批量播放与停止逻辑 */
+    const HUD = extractClass('assets/script/game/battle/ui/battleCommon/battleCommon.ts', ['showTreasureLocation', 'stopTreasureLocation'], { app });
+    /** 记录各实例收到的目标 */
+    const played = [];
+    /** 模拟独立提示节点，播放时立即激活 */
+    const createIndicator = () => ({ node: { active: false },
+        play(_data, target) { this.node.active = true; played.push(target); },
+        stop() { this.node.active = false; },
+    });
+    /** 首次加载完成的实例 */
+    const first = createIndicator();
+    /** 保留正式实例复用集合 */
+    const hud = Object.assign(new HUD(), {
+        node: { isValid: true }, _treasureLocations: [first], _treasureLocationTask: Promise.resolve(first),
+        addTreasureLocation() { this._treasureLocations.push(createIndicator()); },
+    });
+    /** 同一批三个不同方位的目标 */
+    const request = { profile, targets: [{ x: 1000, y: 0 }, { x: 0, y: 2000 }, { x: -3000, y: 0 }],
+        playerX: 0, playerY: 0, isCurrent: () => true };
+    assert.equal(await hud.showTreasureLocation(request), true);
+    assert.deepEqual(played, request.targets);
+    assert.equal(hud._treasureLocations.filter(indicator => indicator.node.active).length, 3);
+    /** 保存本批实例，下一批应全部复用 */
+    const instances = hud._treasureLocations.slice();
+    await hud.showTreasureLocation(request);
+    assert.deepEqual(hud._treasureLocations, instances);
+    await hud.showTreasureLocation({ ...request, targets: request.targets.slice(0, 1) });
+    assert.deepEqual(hud._treasureLocations.map(indicator => indicator.node.active), [true, false, false]);
+    hud.stopTreasureLocation();
+    assert.equal(hud._treasureLocations.some(indicator => indicator.node.active), false);
 });

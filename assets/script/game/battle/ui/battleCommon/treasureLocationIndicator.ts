@@ -1,4 +1,4 @@
-import { _decorator, Camera, Node, Tween, tween, UIOpacity, UITransform, Vec3 } from 'cc';
+﻿import { _decorator, Camera, Node, Tween, tween, UIOpacity, UITransform, Vec3 } from 'cc';
 import app from '../../../../app';
 import { AppEventType } from '../../../../appEventType';
 import { BaseWindow } from '../../../../framework/base/baseWindow';
@@ -7,7 +7,7 @@ import { evaluateTreasureLocation, TreasureLocationProfile, TreasureLocationTarg
 /** Cocos 组件注册器 */
 const { ccclass } = _decorator;
 
-/** 一次定位播放请求，同批多个目标共用一个实例顺序提示 */
+/** 一次定位播放请求，同批多个目标由独立实例同时提示 */
 export interface TreasureLocationPlayData {
     /** 本次使用的完整来源配置 */
     profile: TreasureLocationProfile;
@@ -15,8 +15,10 @@ export interface TreasureLocationPlayData {
     targets: TreasureLocationTarget[];
     /** 异步加载或播放期间目标是否仍有效 */
     isCurrent: () => boolean;
-    /** 加载结束后确认查询位置与宝箱集合仍是最新的 */
-    canStart: () => boolean;
+    /** 触发时玩家世界横坐标，本批提示使用同一位置快照 */
+    playerX: number;
+    /** 触发时玩家世界纵坐标，后续移动不取消本批提示 */
+    playerY: number;
 }
 
 /** 宝箱声纳提示，只负责坐标换算与一次性动画 */
@@ -38,8 +40,6 @@ export class TreasureLocationIndicator extends BaseWindow {
     private _iconAngle = 0;
     /** 本次请求 */
     private _data: TreasureLocationPlayData = null;
-    /** 正在播放的目标序号 */
-    private _targetIndex = 0;
     /** 世界转界面坐标复用缓存 */
     private readonly _world = new Vec3();
     /** 玩家投影后的坐标 */
@@ -88,31 +88,28 @@ export class TreasureLocationIndicator extends BaseWindow {
     }
 
     /** 新请求停止旧动画，始终复用当前实例 */
-    public play(data: TreasureLocationPlayData) {
+    public play(data: TreasureLocationPlayData, target: TreasureLocationTarget) {
         this.stop();
         this._data = data;
-        this._targetIndex = 0;
-        this.playNext();
+        this.playTarget(target);
     }
 
-    /** 一份实例顺序展示最近的若干宝箱，默认数量为一 */
-    private playNext() {
-        if (this._targetIndex >= this._data.targets.length || !this._data.isCurrent()) {
+    /** 每份实例只展示本批分配的一个宝箱 */
+    private playTarget(target: TreasureLocationTarget) {
+        if (!this._data.isCurrent()) {
             this.stop();
             return;
         }
-        /** 当前提示宝箱 */
-        const target = this._data.targets[this._targetIndex++];
-        /** 玩家实时世界坐标 */
+        /** 玩家当前世界坐标，仅沿用所在平面的纵深 */
         const player = app.combatData.heroData.node.worldPosition;
-        /** 实时横向距离 */
-        const dx = target.x - player.x;
-        /** 实时纵向距离 */
-        const dy = target.y - player.y;
-        /** 当前真实距离 */
+        /** 相对触发位置的横向距离 */
+        const dx = target.x - this._data.playerX;
+        /** 相对触发位置的纵向距离 */
+        const dy = target.y - this._data.playerY;
+        /** 触发时的真实距离 */
         const distance = Math.sqrt(dx * dx + dy * dy);
         if (distance > this._data.profile.maxDistance || distance === 0) {
-            this.playNext();
+            this.stop();
             return;
         }
         /** 当前距离对应的宽度与偏差上限 */
@@ -120,7 +117,8 @@ export class TreasureLocationIndicator extends BaseWindow {
         this._bg.setScale(precision.bgScaleX, this._bgScale.y, this._bgScale.z);
         /** 玩家主相机，世界坐标先转成当前 UI 容器坐标 */
         const camera = app.combatData.heroData.node.getChildByName('mainCamera').getComponent(Camera);
-        camera.convertToUINode(player, this.node, this._playerUi);
+        this._world.set(this._data.playerX, this._data.playerY, player.z);
+        camera.convertToUINode(this._world, this.node, this._playerUi);
         this._world.set(target.x, target.y, player.z);
         camera.convertToUINode(this._world, this.node, this._targetUi);
         /** 弧线实际尺寸 */
@@ -151,7 +149,7 @@ export class TreasureLocationIndicator extends BaseWindow {
             .delay(this._holdDuration)
             .to(this._breatheDuration, { opacity: 210 }, { easing: 'sineInOut' })
             .to(this._fadeDuration, { opacity: 0 }, { easing: 'sineIn' })
-            .call(() => this.playNext())
+            .call(() => this.stop())
             .start();
     }
 
@@ -220,7 +218,9 @@ export class TreasureLocationIndicator extends BaseWindow {
 
     /** 目标被开启后及时停止旧提示 */
     public checkTarget() {
-        if (this._data !== null && !this._data.isCurrent()) this.stop();
+        if (this._data !== null && !this._data.isCurrent()) {
+            this.stop();
+        }
     }
 
     /** 暂停位置、缩放和透明度动画 */
