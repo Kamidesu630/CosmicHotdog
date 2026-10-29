@@ -261,6 +261,47 @@ test('波纹齐射二轮各自预警、旋转半个方向间距，四级长度�
     assert.equal(skill.isSkillReady(), false);
 });
 
+test('波纹齐射四级首轮特效延迟出池仍保持首轮方向，两轮各条位置独立', async () => {
+    /** 保留正式两轮施法和伤害入口，仅延迟特效出池 */
+    const battle = createBattle();
+    const skill = await battle.create(105, 4);
+    /** 等待出池的特效请求 */
+    const pending = [];
+    /** 非特效请求继续使用原对象池边界 */
+    const spawn = battle.app.objectPoolManager.spawnAndInit;
+    battle.app.objectPoolManager.spawnAndInit = (key, data, parent, position) => {
+        if (key !== 'waveBarrageCastEffect') return spawn(key, data, parent, position);
+        return new Promise(resolve => pending.push({ position, resolve }));
+    };
+    battle.app.audioMgr.playBossWaveBarrageCastClip = () => {};
+    skill.playCastEffectAnimation = () => {};
+    /** 当前整次齐射的完成结果 */
+    const result = skill.triggerByTargetNode(battle.hero.node);
+    await flush();
+    for (let round = 0; round < 2; round++) {
+        skill.update(skill.configReactionDuration);
+        assert.equal(pending.length, skill.configBarrageCount);
+        assert.equal(skill._barrageRound, round + 1);
+        for (let index = 0; index < pending.length; index++) {
+            /** 独立计算本条波纹本轮应有的角度 */
+            const angle = (index + round * 0.5) * Math.PI * 2 / skill.configBarrageCount;
+            assert.ok(Math.abs(pending[index].position.x - Math.cos(angle) * skill.configEdgeRadius) < 1e-10);
+            assert.ok(Math.abs(pending[index].position.y - Math.sin(angle) * skill.configEdgeRadius) < 1e-10);
+            /** 出池节点及实际显示尺寸 */
+            const dimensions = [];
+            const effect = { active:false, angle:0, setScale() {},
+                getChildByName:()=>({getComponent:()=>({setContentSize:(...size)=>dimensions.push(size)})}) };
+            pending[index].resolve(effect);
+            await flush();
+            assert.ok(Math.abs(effect.angle - (Math.atan2(Math.sin(angle), Math.cos(angle)) * 180 / Math.PI - 90)) < 1e-10);
+            assert.deepEqual(dimensions, [[skill.configBarrageWidth + 200, skill.configBarrageLength + 400]]);
+        }
+        pending.length = 0;
+    }
+    skill.update(0.5);
+    assert.equal(await result, true);
+});
+
 test('地火每次实际触发只追加一次，三级半数量一级环形、四级替换为一级散弹', async () => {
     for (const [level, count, split] of [[3, 6, false], [4, 6, true]]) {
         const battle = createBattle();

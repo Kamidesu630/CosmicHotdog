@@ -446,11 +446,15 @@ export class WaveBarrage extends BaseEnemySkill {
 
     /** 播放单条波纹的触发特效 */
     private async playCastEffect(worldPosition: Vec3, direction: Vec3) {
+        /** 锁定本条波纹的位置，避免循环及下一轮复用起点缓存 */
+        const effectWorldPosition = worldPosition.clone();
+        /** 出池前锁定朝向，第二轮会原地改写方向缓存 */
+        const effectAngle = this.buildCastEffectAngle(direction);
         const effectNode = await app.objectPoolManager.spawnAndInit(
             WAVE_BARRAGE_CAST_EFFECT_POOL_KEY,
             undefined,
             app.combatData.worldRoot.mapRoot,
-            worldPosition,
+            effectWorldPosition,
         );
         effectNode.active = true;
         effectNode.setScale(1, 1, 1);
@@ -459,7 +463,7 @@ export class WaveBarrage extends BaseEnemySkill {
             this.configBarrageWidth + 200,
             this.configBarrageLength + 400,
         );
-        effectNode.angle = this.buildCastEffectAngle(direction);
+        effectNode.angle = effectAngle;
         app.audioMgr.playBossWaveBarrageCastClip();
         this.playCastEffectAnimation(effectNode);
     }
