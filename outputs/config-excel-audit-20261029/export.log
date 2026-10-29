@@ -1,0 +1,1775 @@
+[Excel Plugin] Converting files: {"files":["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\boss机制流程表\\301bossTimeData.xlsx"],"outputPath":"F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\outputs\\config-excel-audit-20261029\\generated\\000","generateTypes":false}
+[Excel Plugin] Files: ["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\boss机制流程表\\301bossTimeData.xlsx"]
+[Excel Plugin] Output path: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\000
+[Excel Plugin] Generate types: false
+[Excel Plugin] Processing file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\配置表_程序\boss机制流程表\301bossTimeData.xlsx
+[Excel Plugin] Processing raw data: 32 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 30
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\000\301bossTimeData.json
+[Excel Plugin] Converting files: {"files":["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\任务表.xlsx"],"outputPath":"F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\outputs\\config-excel-audit-20261029\\generated\\001","generateTypes":false}
+[Excel Plugin] Files: ["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\任务表.xlsx"]
+[Excel Plugin] Output path: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\001
+[Excel Plugin] Generate types: false
+[Excel Plugin] Processing file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\配置表_程序\任务表.xlsx
+[Excel Plugin] Processing raw data: 40 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 38
+[Excel Plugin] Generated object with keys: ["2","4","6","8","9","10","11","12","13","14","15","16","17","18","19","20","23","101","102","103","104","105","106","107","108","109","201","202","203","204","205","206","207","208","209","210","9001","9002"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\001\taskData.json
+[Excel Plugin] Processing raw data: 12 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 10
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\001\taskActivityRewardData.json
+[Excel Plugin] Processing raw data: 17 rows
+[Excel Plugin] Using KEY field: 模块
+[Excel Plugin] Found data rows: 0
+[Excel Plugin] Generated object with keys: []
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\001\任务配置说明.json
+[Excel Plugin] Converting files: {"files":["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\商店表.xlsx"],"outputPath":"F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\outputs\\config-excel-audit-20261029\\generated\\002","generateTypes":false}
+[Excel Plugin] Files: ["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\商店表.xlsx"]
+[Excel Plugin] Output path: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\002
+[Excel Plugin] Generate types: false
+[Excel Plugin] Processing file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\配置表_程序\商店表.xlsx
+[Excel Plugin] Processing raw data: 14 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 12
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\002\dailyShopSlotData.json
+[Excel Plugin] Processing raw data: 243 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 241
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","39","40","41","42","43","44","45","46","47","48","49","50","51","52","53","54","55","56","57","10001","10002","10003","10004","10005","10006","10007","10008","10009","10010","10011","10012","10013","10014","10015","10016","10017","10018","10019","10020","10021","10022","10023","10024","10025","10026","10027","10028","10029","10030","10031","10032","10033","10034","10035","10036","10037","10038","10039","10040","10041","10042","10043","10044","10045","10046","10047","10048","10049","10050","10051","10052","10053","10054","10055","10056","10057","10058","10059","10060","10061","10062","10063","10064","10065","10066","10067","10068","10069","10070","10076","10078","10079","10080","10082","10083","10085","10086","10088","10095","10096","10097","10098","10099","10100","10106","10107","10108","10109","10110","10111","10112","10113","10114","10115","10116","10117","10118","10119","10120","10121","10122","10123","10124","10125","10126","10127","10128","10129","10130","10131","10132","10133","10134","10135","10136","10137","10138","10139","10140","10141","10142","10143","10144","10145","10146","10147","10148","10149","10150","10151","10152","10153","10154","10155","10156","10157","10158","10159","10160","10161","10162","10163","10164","10165","10166","10167","10168","10169","10170","10171","10172","10173","10174","10175","10176","10177","10178","10179","10180","10181","10182","10183","10184","10185","10186","10187","10188","10189","10190","10191","10197","10199","10200","10201","10203","10204","10206","10207","10209","10216","10217","10218","10219","10220","10221"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\002\shopGoodsPoolData.json
+[Excel Plugin] Processing raw data: 15 rows
+[Excel Plugin] Using KEY field: 模块
+[Excel Plugin] Found data rows: 0
+[Excel Plugin] Generated object with keys: []
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\002\配置说明.json
+[Excel Plugin] Converting files: {"files":["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\地图关卡表2.xlsx"],"outputPath":"F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\outputs\\config-excel-audit-20261029\\generated\\003","generateTypes":false}
+[Excel Plugin] Files: ["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\地图关卡表2.xlsx"]
+[Excel Plugin] Output path: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\003
+[Excel Plugin] Generate types: false
+[Excel Plugin] Processing file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\配置表_程序\地图关卡表2.xlsx
+[Excel Plugin] Processing raw data: 202 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 200
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42","43","44","45","46","47","48","49","50","51","52","53","54","55","56","57","58","59","60","61","62","63","64","65","66","67","68","69","70","71","72","73","74","75","76","77","78","79","80","81","82","83","84","85","86","87","88","89","90","91","92","93","94","95","96","97","98","99","100","101","102","103","104","105","106","107","108","109","110","111","112","113","114","115","116","117","118","119","120","121","122","123","124","125","126","127","128","129","130","131","132","133","134","135","136","137","138","139","140","141","142","143","144","145","146","147","148","149","150","151","152","153","154","155","156","157","158","159","160","161","162","163","164","165","166","167","168","169","170","171","172","173","174","175","176","177","178","179","180","181","182","183","184","185","186","187","188","189","190","191","192","193","194","195","196","197","198","199","200"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\003\mapData.json
+[Excel Plugin] Processing raw data: 23 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 21
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\003\globalDropData.json
+[Excel Plugin] Processing raw data: 11 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 9
+[Excel Plugin] Generated object with keys: ["1001","1002","1003","2001","2002","2003","3001","3002","3003"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\003\questData.json
+[Excel Plugin] Processing raw data: 16 rows
+[Excel Plugin] Using KEY field: 主题
+[Excel Plugin] Found data rows: 0
+[Excel Plugin] Generated object with keys: []
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\003\配置说明.json
+[Excel Plugin] Converting files: {"files":["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\地图波次\\1.xlsx"],"outputPath":"F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\outputs\\config-excel-audit-20261029\\generated\\004","generateTypes":false}
+[Excel Plugin] Files: ["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\地图波次\\1.xlsx"]
+[Excel Plugin] Output path: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\004
+[Excel Plugin] Generate types: false
+[Excel Plugin] Processing file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\配置表_程序\地图波次\1.xlsx
+[Excel Plugin] Processing raw data: 19 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 17
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\004\spawnWaveData1.json
+[Excel Plugin] Processing raw data: 21 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 19
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\004\spawnWaveData2.json
+[Excel Plugin] Processing raw data: 23 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 21
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\004\spawnWaveData3.json
+[Excel Plugin] Processing raw data: 28 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 26
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\004\spawnWaveData4.json
+[Excel Plugin] Processing raw data: 30 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 28
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\004\spawnWaveData5.json
+[Excel Plugin] Processing raw data: 33 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 31
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\004\spawnWaveData6.json
+[Excel Plugin] Processing raw data: 35 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 33
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\004\spawnWaveData7.json
+[Excel Plugin] Processing raw data: 36 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 34
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\004\spawnWaveData8.json
+[Excel Plugin] Processing raw data: 36 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 34
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\004\spawnWaveData9.json
+[Excel Plugin] Processing raw data: 36 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 34
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\004\spawnWaveData10.json
+[Excel Plugin] Converting files: {"files":["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\地图波次\\关卡101-110.xlsx"],"outputPath":"F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\outputs\\config-excel-audit-20261029\\generated\\005","generateTypes":false}
+[Excel Plugin] Files: ["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\地图波次\\关卡101-110.xlsx"]
+[Excel Plugin] Output path: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\005
+[Excel Plugin] Generate types: false
+[Excel Plugin] Processing file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\配置表_程序\地图波次\关卡101-110.xlsx
+[Excel Plugin] Processing raw data: 43 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 41
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\005\spawnWaveData101.json
+[Excel Plugin] Processing raw data: 51 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 49
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42","43","44","45","46","47","48","49"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\005\spawnWaveData102.json
+[Excel Plugin] Processing raw data: 41 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 39
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\005\spawnWaveData103.json
+[Excel Plugin] Processing raw data: 44 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 42
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\005\spawnWaveData104.json
+[Excel Plugin] Processing raw data: 38 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 36
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\005\spawnWaveData105.json
+[Excel Plugin] Processing raw data: 49 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 47
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42","43","44","45","46","47"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\005\spawnWaveData106.json
+[Excel Plugin] Processing raw data: 47 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 45
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42","43","44","45"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\005\spawnWaveData107.json
+[Excel Plugin] Processing raw data: 41 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 39
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\005\spawnWaveData108.json
+[Excel Plugin] Processing raw data: 53 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 51
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42","43","44","45","46","47","48","49","50","51"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\005\spawnWaveData109.json
+[Excel Plugin] Processing raw data: 42 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 40
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\005\spawnWaveData110.json
+[Excel Plugin] Converting files: {"files":["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\地图波次\\关卡11-20.xlsx"],"outputPath":"F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\outputs\\config-excel-audit-20261029\\generated\\006","generateTypes":false}
+[Excel Plugin] Files: ["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\地图波次\\关卡11-20.xlsx"]
+[Excel Plugin] Output path: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\006
+[Excel Plugin] Generate types: false
+[Excel Plugin] Processing file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\配置表_程序\地图波次\关卡11-20.xlsx
+[Excel Plugin] Processing raw data: 33 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 31
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\006\spawnWaveData11.json
+[Excel Plugin] Processing raw data: 39 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 37
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\006\spawnWaveData12.json
+[Excel Plugin] Processing raw data: 32 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 30
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\006\spawnWaveData13.json
+[Excel Plugin] Processing raw data: 34 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 32
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\006\spawnWaveData14.json
+[Excel Plugin] Processing raw data: 29 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 27
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\006\spawnWaveData15.json
+[Excel Plugin] Processing raw data: 38 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 36
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\006\spawnWaveData16.json
+[Excel Plugin] Processing raw data: 36 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 34
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\006\spawnWaveData17.json
+[Excel Plugin] Processing raw data: 32 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 30
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\006\spawnWaveData18.json
+[Excel Plugin] Processing raw data: 41 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 39
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\006\spawnWaveData19.json
+[Excel Plugin] Processing raw data: 32 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 30
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\006\spawnWaveData20.json
+[Excel Plugin] Converting files: {"files":["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\地图波次\\关卡111-120.xlsx"],"outputPath":"F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\outputs\\config-excel-audit-20261029\\generated\\007","generateTypes":false}
+[Excel Plugin] Files: ["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\地图波次\\关卡111-120.xlsx"]
+[Excel Plugin] Output path: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\007
+[Excel Plugin] Generate types: false
+[Excel Plugin] Processing file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\配置表_程序\地图波次\关卡111-120.xlsx
+[Excel Plugin] Processing raw data: 44 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 42
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\007\spawnWaveData111.json
+[Excel Plugin] Processing raw data: 52 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 50
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42","43","44","45","46","47","48","49","50"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\007\spawnWaveData112.json
+[Excel Plugin] Processing raw data: 42 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 40
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\007\spawnWaveData113.json
+[Excel Plugin] Processing raw data: 44 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 42
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\007\spawnWaveData114.json
+[Excel Plugin] Processing raw data: 38 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 36
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\007\spawnWaveData115.json
+[Excel Plugin] Processing raw data: 49 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 47
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42","43","44","45","46","47"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\007\spawnWaveData116.json
+[Excel Plugin] Processing raw data: 48 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 46
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42","43","44","45","46"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\007\spawnWaveData117.json
+[Excel Plugin] Processing raw data: 42 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 40
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\007\spawnWaveData118.json
+[Excel Plugin] Processing raw data: 54 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 52
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42","43","44","45","46","47","48","49","50","51","52"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\007\spawnWaveData119.json
+[Excel Plugin] Processing raw data: 42 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 40
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\007\spawnWaveData120.json
+[Excel Plugin] Converting files: {"files":["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\地图波次\\关卡121-130.xlsx"],"outputPath":"F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\outputs\\config-excel-audit-20261029\\generated\\008","generateTypes":false}
+[Excel Plugin] Files: ["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\地图波次\\关卡121-130.xlsx"]
+[Excel Plugin] Output path: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\008
+[Excel Plugin] Generate types: false
+[Excel Plugin] Processing file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\配置表_程序\地图波次\关卡121-130.xlsx
+[Excel Plugin] Processing raw data: 46 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 44
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42","43","44"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\008\spawnWaveData121.json
+[Excel Plugin] Processing raw data: 54 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 52
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42","43","44","45","46","47","48","49","50","51","52"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\008\spawnWaveData122.json
+[Excel Plugin] Processing raw data: 42 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 40
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\008\spawnWaveData123.json
+[Excel Plugin] Processing raw data: 46 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 44
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42","43","44"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\008\spawnWaveData124.json
+[Excel Plugin] Processing raw data: 40 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 38
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\008\spawnWaveData125.json
+[Excel Plugin] Processing raw data: 51 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 49
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42","43","44","45","46","47","48","49"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\008\spawnWaveData126.json
+[Excel Plugin] Processing raw data: 49 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 47
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42","43","44","45","46","47"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\008\spawnWaveData127.json
+[Excel Plugin] Processing raw data: 43 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 41
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\008\spawnWaveData128.json
+[Excel Plugin] Processing raw data: 55 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 53
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42","43","44","45","46","47","48","49","50","51","52","53"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\008\spawnWaveData129.json
+[Excel Plugin] Processing raw data: 43 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 41
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\008\spawnWaveData130.json
+[Excel Plugin] Converting files: {"files":["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\地图波次\\关卡131-140.xlsx"],"outputPath":"F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\outputs\\config-excel-audit-20261029\\generated\\009","generateTypes":false}
+[Excel Plugin] Files: ["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\地图波次\\关卡131-140.xlsx"]
+[Excel Plugin] Output path: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\009
+[Excel Plugin] Generate types: false
+[Excel Plugin] Processing file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\配置表_程序\地图波次\关卡131-140.xlsx
+[Excel Plugin] Processing raw data: 46 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 44
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42","43","44"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\009\spawnWaveData131.json
+[Excel Plugin] Processing raw data: 55 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 53
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42","43","44","45","46","47","48","49","50","51","52","53"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\009\spawnWaveData132.json
+[Excel Plugin] Processing raw data: 43 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 41
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\009\spawnWaveData133.json
+[Excel Plugin] Processing raw data: 47 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 45
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42","43","44","45"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\009\spawnWaveData134.json
+[Excel Plugin] Processing raw data: 40 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 38
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\009\spawnWaveData135.json
+[Excel Plugin] Processing raw data: 52 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 50
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42","43","44","45","46","47","48","49","50"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\009\spawnWaveData136.json
+[Excel Plugin] Processing raw data: 50 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 48
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42","43","44","45","46","47","48"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\009\spawnWaveData137.json
+[Excel Plugin] Processing raw data: 43 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 41
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\009\spawnWaveData138.json
+[Excel Plugin] Processing raw data: 55 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 53
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42","43","44","45","46","47","48","49","50","51","52","53"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\009\spawnWaveData139.json
+[Excel Plugin] Processing raw data: 43 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 41
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\009\spawnWaveData140.json
+[Excel Plugin] Converting files: {"files":["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\地图波次\\关卡141-150.xlsx"],"outputPath":"F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\outputs\\config-excel-audit-20261029\\generated\\010","generateTypes":false}
+[Excel Plugin] Files: ["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\地图波次\\关卡141-150.xlsx"]
+[Excel Plugin] Output path: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\010
+[Excel Plugin] Generate types: false
+[Excel Plugin] Processing file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\配置表_程序\地图波次\关卡141-150.xlsx
+[Excel Plugin] Processing raw data: 49 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 47
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42","43","44","45","46","47"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\010\spawnWaveData141.json
+[Excel Plugin] Processing raw data: 58 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 56
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42","43","44","45","46","47","48","49","50","51","52","53","54","55","56"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\010\spawnWaveData142.json
+[Excel Plugin] Processing raw data: 45 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 43
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42","43"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\010\spawnWaveData143.json
+[Excel Plugin] Processing raw data: 49 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 47
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42","43","44","45","46","47"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\010\spawnWaveData144.json
+[Excel Plugin] Processing raw data: 43 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 41
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\010\spawnWaveData145.json
+[Excel Plugin] Processing raw data: 55 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 53
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42","43","44","45","46","47","48","49","50","51","52","53"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\010\spawnWaveData146.json
+[Excel Plugin] Processing raw data: 53 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 51
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42","43","44","45","46","47","48","49","50","51"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\010\spawnWaveData147.json
+[Excel Plugin] Processing raw data: 46 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 44
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42","43","44"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\010\spawnWaveData148.json
+[Excel Plugin] Processing raw data: 58 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 56
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42","43","44","45","46","47","48","49","50","51","52","53","54","55","56"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\010\spawnWaveData149.json
+[Excel Plugin] Processing raw data: 46 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 44
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42","43","44"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\010\spawnWaveData150.json
+[Excel Plugin] Converting files: {"files":["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\地图波次\\关卡151-160.xlsx"],"outputPath":"F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\outputs\\config-excel-audit-20261029\\generated\\011","generateTypes":false}
+[Excel Plugin] Files: ["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\地图波次\\关卡151-160.xlsx"]
+[Excel Plugin] Output path: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\011
+[Excel Plugin] Generate types: false
+[Excel Plugin] Processing file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\配置表_程序\地图波次\关卡151-160.xlsx
+[Excel Plugin] Processing raw data: 51 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 49
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42","43","44","45","46","47","48","49"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\011\spawnWaveData151.json
+[Excel Plugin] Processing raw data: 59 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 57
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42","43","44","45","46","47","48","49","50","51","52","53","54","55","56","57"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\011\spawnWaveData152.json
+[Excel Plugin] Processing raw data: 47 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 45
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42","43","44","45"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\011\spawnWaveData153.json
+[Excel Plugin] Processing raw data: 51 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 49
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42","43","44","45","46","47","48","49"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\011\spawnWaveData154.json
+[Excel Plugin] Processing raw data: 43 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 41
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\011\spawnWaveData155.json
+[Excel Plugin] Processing raw data: 57 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 55
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42","43","44","45","46","47","48","49","50","51","52","53","54","55"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\011\spawnWaveData156.json
+[Excel Plugin] Processing raw data: 54 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 52
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42","43","44","45","46","47","48","49","50","51","52"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\011\spawnWaveData157.json
+[Excel Plugin] Processing raw data: 47 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 45
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42","43","44","45"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\011\spawnWaveData158.json
+[Excel Plugin] Processing raw data: 60 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 58
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42","43","44","45","46","47","48","49","50","51","52","53","54","55","56","57","58"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\011\spawnWaveData159.json
+[Excel Plugin] Processing raw data: 46 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 44
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42","43","44"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\011\spawnWaveData160.json
+[Excel Plugin] Converting files: {"files":["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\地图波次\\关卡161-170.xlsx"],"outputPath":"F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\outputs\\config-excel-audit-20261029\\generated\\012","generateTypes":false}
+[Excel Plugin] Files: ["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\地图波次\\关卡161-170.xlsx"]
+[Excel Plugin] Output path: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\012
+[Excel Plugin] Generate types: false
+[Excel Plugin] Processing file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\配置表_程序\地图波次\关卡161-170.xlsx
+[Excel Plugin] Processing raw data: 51 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 49
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42","43","44","45","46","47","48","49"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\012\spawnWaveData161.json
+[Excel Plugin] Processing raw data: 60 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 58
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42","43","44","45","46","47","48","49","50","51","52","53","54","55","56","57","58"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\012\spawnWaveData162.json
+[Excel Plugin] Processing raw data: 48 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 46
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42","43","44","45","46"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\012\spawnWaveData163.json
+[Excel Plugin] Processing raw data: 52 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 50
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42","43","44","45","46","47","48","49","50"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\012\spawnWaveData164.json
+[Excel Plugin] Processing raw data: 44 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 42
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\012\spawnWaveData165.json
+[Excel Plugin] Processing raw data: 57 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 55
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42","43","44","45","46","47","48","49","50","51","52","53","54","55"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\012\spawnWaveData166.json
+[Excel Plugin] Processing raw data: 55 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 53
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42","43","44","45","46","47","48","49","50","51","52","53"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\012\spawnWaveData167.json
+[Excel Plugin] Processing raw data: 48 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 46
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42","43","44","45","46"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\012\spawnWaveData168.json
+[Excel Plugin] Processing raw data: 61 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 59
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42","43","44","45","46","47","48","49","50","51","52","53","54","55","56","57","58","59"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\012\spawnWaveData169.json
+[Excel Plugin] Processing raw data: 47 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 45
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42","43","44","45"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\012\spawnWaveData170.json
+[Excel Plugin] Converting files: {"files":["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\地图波次\\关卡171-180.xlsx"],"outputPath":"F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\outputs\\config-excel-audit-20261029\\generated\\013","generateTypes":false}
+[Excel Plugin] Files: ["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\地图波次\\关卡171-180.xlsx"]
+[Excel Plugin] Output path: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\013
+[Excel Plugin] Generate types: false
+[Excel Plugin] Processing file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\配置表_程序\地图波次\关卡171-180.xlsx
+[Excel Plugin] Processing raw data: 53 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 51
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42","43","44","45","46","47","48","49","50","51"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\013\spawnWaveData171.json
+[Excel Plugin] Processing raw data: 62 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 60
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42","43","44","45","46","47","48","49","50","51","52","53","54","55","56","57","58","59","60"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\013\spawnWaveData172.json
+[Excel Plugin] Processing raw data: 49 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 47
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42","43","44","45","46","47"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\013\spawnWaveData173.json
+[Excel Plugin] Processing raw data: 53 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 51
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42","43","44","45","46","47","48","49","50","51"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\013\spawnWaveData174.json
+[Excel Plugin] Processing raw data: 45 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 43
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42","43"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\013\spawnWaveData175.json
+[Excel Plugin] Processing raw data: 59 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 57
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42","43","44","45","46","47","48","49","50","51","52","53","54","55","56","57"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\013\spawnWaveData176.json
+[Excel Plugin] Processing raw data: 56 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 54
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42","43","44","45","46","47","48","49","50","51","52","53","54"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\013\spawnWaveData177.json
+[Excel Plugin] Processing raw data: 49 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 47
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42","43","44","45","46","47"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\013\spawnWaveData178.json
+[Excel Plugin] Processing raw data: 62 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 60
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42","43","44","45","46","47","48","49","50","51","52","53","54","55","56","57","58","59","60"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\013\spawnWaveData179.json
+[Excel Plugin] Processing raw data: 48 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 46
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42","43","44","45","46"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\013\spawnWaveData180.json
+[Excel Plugin] Converting files: {"files":["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\地图波次\\关卡181-190.xlsx"],"outputPath":"F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\outputs\\config-excel-audit-20261029\\generated\\014","generateTypes":false}
+[Excel Plugin] Files: ["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\地图波次\\关卡181-190.xlsx"]
+[Excel Plugin] Output path: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\014
+[Excel Plugin] Generate types: false
+[Excel Plugin] Processing file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\配置表_程序\地图波次\关卡181-190.xlsx
+[Excel Plugin] Processing raw data: 49 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 47
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42","43","44","45","46","47"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\014\spawnWaveData181.json
+[Excel Plugin] Processing raw data: 56 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 54
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42","43","44","45","46","47","48","49","50","51","52","53","54"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\014\spawnWaveData182.json
+[Excel Plugin] Processing raw data: 46 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 44
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42","43","44"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\014\spawnWaveData183.json
+[Excel Plugin] Processing raw data: 49 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 47
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42","43","44","45","46","47"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\014\spawnWaveData184.json
+[Excel Plugin] Processing raw data: 43 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 41
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\014\spawnWaveData185.json
+[Excel Plugin] Processing raw data: 53 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 51
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42","43","44","45","46","47","48","49","50","51"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\014\spawnWaveData186.json
+[Excel Plugin] Processing raw data: 52 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 50
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42","43","44","45","46","47","48","49","50"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\014\spawnWaveData187.json
+[Excel Plugin] Processing raw data: 46 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 44
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42","43","44"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\014\spawnWaveData188.json
+[Excel Plugin] Processing raw data: 56 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 54
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42","43","44","45","46","47","48","49","50","51","52","53","54"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\014\spawnWaveData189.json
+[Excel Plugin] Processing raw data: 45 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 43
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42","43"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\014\spawnWaveData190.json
+[Excel Plugin] Converting files: {"files":["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\地图波次\\关卡191-200.xlsx"],"outputPath":"F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\outputs\\config-excel-audit-20261029\\generated\\015","generateTypes":false}
+[Excel Plugin] Files: ["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\地图波次\\关卡191-200.xlsx"]
+[Excel Plugin] Output path: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\015
+[Excel Plugin] Generate types: false
+[Excel Plugin] Processing file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\配置表_程序\地图波次\关卡191-200.xlsx
+[Excel Plugin] Processing raw data: 46 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 44
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42","43","44"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\015\spawnWaveData191.json
+[Excel Plugin] Processing raw data: 52 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 50
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42","43","44","45","46","47","48","49","50"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\015\spawnWaveData192.json
+[Excel Plugin] Processing raw data: 44 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 42
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\015\spawnWaveData193.json
+[Excel Plugin] Processing raw data: 46 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 44
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42","43","44"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\015\spawnWaveData194.json
+[Excel Plugin] Processing raw data: 41 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 39
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\015\spawnWaveData195.json
+[Excel Plugin] Processing raw data: 49 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 47
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42","43","44","45","46","47"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\015\spawnWaveData196.json
+[Excel Plugin] Processing raw data: 49 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 47
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42","43","44","45","46","47"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\015\spawnWaveData197.json
+[Excel Plugin] Processing raw data: 44 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 42
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\015\spawnWaveData198.json
+[Excel Plugin] Processing raw data: 52 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 50
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42","43","44","45","46","47","48","49","50"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\015\spawnWaveData199.json
+[Excel Plugin] Processing raw data: 43 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 41
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\015\spawnWaveData200.json
+[Excel Plugin] Converting files: {"files":["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\地图波次\\关卡21-30.xlsx"],"outputPath":"F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\outputs\\config-excel-audit-20261029\\generated\\016","generateTypes":false}
+[Excel Plugin] Files: ["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\地图波次\\关卡21-30.xlsx"]
+[Excel Plugin] Output path: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\016
+[Excel Plugin] Generate types: false
+[Excel Plugin] Processing file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\配置表_程序\地图波次\关卡21-30.xlsx
+[Excel Plugin] Processing raw data: 35 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 33
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\016\spawnWaveData21.json
+[Excel Plugin] Processing raw data: 41 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 39
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\016\spawnWaveData22.json
+[Excel Plugin] Processing raw data: 33 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 31
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\016\spawnWaveData23.json
+[Excel Plugin] Processing raw data: 35 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 33
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\016\spawnWaveData24.json
+[Excel Plugin] Processing raw data: 30 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 28
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\016\spawnWaveData25.json
+[Excel Plugin] Processing raw data: 39 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 37
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\016\spawnWaveData26.json
+[Excel Plugin] Processing raw data: 37 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 35
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\016\spawnWaveData27.json
+[Excel Plugin] Processing raw data: 33 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 31
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\016\spawnWaveData28.json
+[Excel Plugin] Processing raw data: 42 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 40
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\016\spawnWaveData29.json
+[Excel Plugin] Processing raw data: 34 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 32
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\016\spawnWaveData30.json
+[Excel Plugin] Converting files: {"files":["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\地图波次\\关卡31-40.xlsx"],"outputPath":"F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\outputs\\config-excel-audit-20261029\\generated\\017","generateTypes":false}
+[Excel Plugin] Files: ["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\地图波次\\关卡31-40.xlsx"]
+[Excel Plugin] Output path: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\017
+[Excel Plugin] Generate types: false
+[Excel Plugin] Processing file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\配置表_程序\地图波次\关卡31-40.xlsx
+[Excel Plugin] Processing raw data: 35 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 33
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\017\spawnWaveData31.json
+[Excel Plugin] Processing raw data: 42 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 40
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\017\spawnWaveData32.json
+[Excel Plugin] Processing raw data: 34 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 32
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\017\spawnWaveData33.json
+[Excel Plugin] Processing raw data: 36 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 34
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\017\spawnWaveData34.json
+[Excel Plugin] Processing raw data: 31 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 29
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\017\spawnWaveData35.json
+[Excel Plugin] Processing raw data: 40 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 38
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\017\spawnWaveData36.json
+[Excel Plugin] Processing raw data: 38 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 36
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\017\spawnWaveData37.json
+[Excel Plugin] Processing raw data: 34 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 32
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\017\spawnWaveData38.json
+[Excel Plugin] Processing raw data: 43 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 41
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\017\spawnWaveData39.json
+[Excel Plugin] Processing raw data: 34 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 32
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\017\spawnWaveData40.json
+[Excel Plugin] Converting files: {"files":["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\地图波次\\关卡41-50.xlsx"],"outputPath":"F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\outputs\\config-excel-audit-20261029\\generated\\018","generateTypes":false}
+[Excel Plugin] Files: ["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\地图波次\\关卡41-50.xlsx"]
+[Excel Plugin] Output path: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\018
+[Excel Plugin] Generate types: false
+[Excel Plugin] Processing file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\配置表_程序\地图波次\关卡41-50.xlsx
+[Excel Plugin] Processing raw data: 36 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 34
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\018\spawnWaveData41.json
+[Excel Plugin] Processing raw data: 42 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 40
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\018\spawnWaveData42.json
+[Excel Plugin] Processing raw data: 34 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 32
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\018\spawnWaveData43.json
+[Excel Plugin] Processing raw data: 36 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 34
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\018\spawnWaveData44.json
+[Excel Plugin] Processing raw data: 31 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 29
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\018\spawnWaveData45.json
+[Excel Plugin] Processing raw data: 40 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 38
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\018\spawnWaveData46.json
+[Excel Plugin] Processing raw data: 38 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 36
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\018\spawnWaveData47.json
+[Excel Plugin] Processing raw data: 34 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 32
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\018\spawnWaveData48.json
+[Excel Plugin] Processing raw data: 44 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 42
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\018\spawnWaveData49.json
+[Excel Plugin] Processing raw data: 34 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 32
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\018\spawnWaveData50.json
+[Excel Plugin] Converting files: {"files":["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\地图波次\\关卡51-60.xlsx"],"outputPath":"F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\outputs\\config-excel-audit-20261029\\generated\\019","generateTypes":false}
+[Excel Plugin] Files: ["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\地图波次\\关卡51-60.xlsx"]
+[Excel Plugin] Output path: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\019
+[Excel Plugin] Generate types: false
+[Excel Plugin] Processing file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\配置表_程序\地图波次\关卡51-60.xlsx
+[Excel Plugin] Processing raw data: 37 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 35
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\019\spawnWaveData51.json
+[Excel Plugin] Processing raw data: 44 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 42
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\019\spawnWaveData52.json
+[Excel Plugin] Processing raw data: 36 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 34
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\019\spawnWaveData53.json
+[Excel Plugin] Processing raw data: 38 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 36
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\019\spawnWaveData54.json
+[Excel Plugin] Processing raw data: 32 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 30
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\019\spawnWaveData55.json
+[Excel Plugin] Processing raw data: 42 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 40
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\019\spawnWaveData56.json
+[Excel Plugin] Processing raw data: 40 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 38
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\019\spawnWaveData57.json
+[Excel Plugin] Processing raw data: 36 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 34
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\019\spawnWaveData58.json
+[Excel Plugin] Processing raw data: 45 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 43
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42","43"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\019\spawnWaveData59.json
+[Excel Plugin] Processing raw data: 36 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 34
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\019\spawnWaveData60.json
+[Excel Plugin] Converting files: {"files":["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\地图波次\\关卡61-70.xlsx"],"outputPath":"F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\outputs\\config-excel-audit-20261029\\generated\\020","generateTypes":false}
+[Excel Plugin] Files: ["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\地图波次\\关卡61-70.xlsx"]
+[Excel Plugin] Output path: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\020
+[Excel Plugin] Generate types: false
+[Excel Plugin] Processing file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\配置表_程序\地图波次\关卡61-70.xlsx
+[Excel Plugin] Processing raw data: 38 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 36
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\020\spawnWaveData61.json
+[Excel Plugin] Processing raw data: 45 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 43
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42","43"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\020\spawnWaveData62.json
+[Excel Plugin] Processing raw data: 36 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 34
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\020\spawnWaveData63.json
+[Excel Plugin] Processing raw data: 38 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 36
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\020\spawnWaveData64.json
+[Excel Plugin] Processing raw data: 33 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 31
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\020\spawnWaveData65.json
+[Excel Plugin] Processing raw data: 43 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 41
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\020\spawnWaveData66.json
+[Excel Plugin] Processing raw data: 41 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 39
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\020\spawnWaveData67.json
+[Excel Plugin] Processing raw data: 36 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 34
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\020\spawnWaveData68.json
+[Excel Plugin] Processing raw data: 46 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 44
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42","43","44"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\020\spawnWaveData69.json
+[Excel Plugin] Processing raw data: 37 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 35
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\020\spawnWaveData70.json
+[Excel Plugin] Converting files: {"files":["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\地图波次\\关卡71-80.xlsx"],"outputPath":"F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\outputs\\config-excel-audit-20261029\\generated\\021","generateTypes":false}
+[Excel Plugin] Files: ["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\地图波次\\关卡71-80.xlsx"]
+[Excel Plugin] Output path: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\021
+[Excel Plugin] Generate types: false
+[Excel Plugin] Processing file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\配置表_程序\地图波次\关卡71-80.xlsx
+[Excel Plugin] Processing raw data: 39 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 37
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\021\spawnWaveData71.json
+[Excel Plugin] Processing raw data: 45 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 43
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42","43"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\021\spawnWaveData72.json
+[Excel Plugin] Processing raw data: 37 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 35
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\021\spawnWaveData73.json
+[Excel Plugin] Processing raw data: 39 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 37
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\021\spawnWaveData74.json
+[Excel Plugin] Processing raw data: 33 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 31
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\021\spawnWaveData75.json
+[Excel Plugin] Processing raw data: 44 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 42
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\021\spawnWaveData76.json
+[Excel Plugin] Processing raw data: 41 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 39
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\021\spawnWaveData77.json
+[Excel Plugin] Processing raw data: 37 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 35
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\021\spawnWaveData78.json
+[Excel Plugin] Processing raw data: 47 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 45
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42","43","44","45"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\021\spawnWaveData79.json
+[Excel Plugin] Processing raw data: 37 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 35
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\021\spawnWaveData80.json
+[Excel Plugin] Converting files: {"files":["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\地图波次\\关卡81-90.xlsx"],"outputPath":"F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\outputs\\config-excel-audit-20261029\\generated\\022","generateTypes":false}
+[Excel Plugin] Files: ["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\地图波次\\关卡81-90.xlsx"]
+[Excel Plugin] Output path: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\022
+[Excel Plugin] Generate types: false
+[Excel Plugin] Processing file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\配置表_程序\地图波次\关卡81-90.xlsx
+[Excel Plugin] Processing raw data: 42 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 40
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\022\spawnWaveData81.json
+[Excel Plugin] Processing raw data: 49 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 47
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42","43","44","45","46","47"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\022\spawnWaveData82.json
+[Excel Plugin] Processing raw data: 40 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 38
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\022\spawnWaveData83.json
+[Excel Plugin] Processing raw data: 43 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 41
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\022\spawnWaveData84.json
+[Excel Plugin] Processing raw data: 37 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 35
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\022\spawnWaveData85.json
+[Excel Plugin] Processing raw data: 47 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 45
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42","43","44","45"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\022\spawnWaveData86.json
+[Excel Plugin] Processing raw data: 45 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 43
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42","43"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\022\spawnWaveData87.json
+[Excel Plugin] Processing raw data: 40 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 38
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\022\spawnWaveData88.json
+[Excel Plugin] Processing raw data: 51 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 49
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42","43","44","45","46","47","48","49"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\022\spawnWaveData89.json
+[Excel Plugin] Processing raw data: 41 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 39
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\022\spawnWaveData90.json
+[Excel Plugin] Converting files: {"files":["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\地图波次\\关卡91-100.xlsx"],"outputPath":"F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\outputs\\config-excel-audit-20261029\\generated\\023","generateTypes":false}
+[Excel Plugin] Files: ["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\地图波次\\关卡91-100.xlsx"]
+[Excel Plugin] Output path: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\023
+[Excel Plugin] Generate types: false
+[Excel Plugin] Processing file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\配置表_程序\地图波次\关卡91-100.xlsx
+[Excel Plugin] Processing raw data: 43 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 41
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\023\spawnWaveData91.json
+[Excel Plugin] Processing raw data: 50 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 48
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42","43","44","45","46","47","48"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\023\spawnWaveData92.json
+[Excel Plugin] Processing raw data: 41 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 39
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\023\spawnWaveData93.json
+[Excel Plugin] Processing raw data: 43 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 41
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\023\spawnWaveData94.json
+[Excel Plugin] Processing raw data: 37 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 35
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\023\spawnWaveData95.json
+[Excel Plugin] Processing raw data: 48 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 46
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42","43","44","45","46"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\023\spawnWaveData96.json
+[Excel Plugin] Processing raw data: 45 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 43
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42","43"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\023\spawnWaveData97.json
+[Excel Plugin] Processing raw data: 41 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 39
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\023\spawnWaveData98.json
+[Excel Plugin] Processing raw data: 51 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 49
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42","43","44","45","46","47","48","49"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\023\spawnWaveData99.json
+[Excel Plugin] Processing raw data: 41 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 39
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\023\spawnWaveData100.json
+[Excel Plugin] Converting files: {"files":["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\地图波次\\无尽.xlsx"],"outputPath":"F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\outputs\\config-excel-audit-20261029\\generated\\024","generateTypes":false}
+[Excel Plugin] Files: ["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\地图波次\\无尽.xlsx"]
+[Excel Plugin] Output path: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\024
+[Excel Plugin] Generate types: false
+[Excel Plugin] Processing file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\配置表_程序\地图波次\无尽.xlsx
+[Excel Plugin] Processing raw data: 23 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 21
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\024\endlessData.json
+[Excel Plugin] Converting files: {"files":["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\天赋加点表.xlsx"],"outputPath":"F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\outputs\\config-excel-audit-20261029\\generated\\025","generateTypes":false}
+[Excel Plugin] Files: ["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\天赋加点表.xlsx"]
+[Excel Plugin] Output path: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\025
+[Excel Plugin] Generate types: false
+[Excel Plugin] Processing file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\配置表_程序\天赋加点表.xlsx
+[Excel Plugin] Processing raw data: 102 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 100
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42","43","44","45","46","47","48","49","50","51","52","53","54","55","56","57","58","59","60","61","62","63","64","65","66","67","68","69","70","71","72","73","74","75","76","77","78","79","80","81","82","83","84","85","86","87","88","89","90","91","92","93","94","95","96","97","98","99","100"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\025\talentData.json
+[Excel Plugin] Converting files: {"files":["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\子弹表.xlsx"],"outputPath":"F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\outputs\\config-excel-audit-20261029\\generated\\026","generateTypes":false}
+[Excel Plugin] Files: ["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\子弹表.xlsx"]
+[Excel Plugin] Output path: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\026
+[Excel Plugin] Generate types: false
+[Excel Plugin] Processing file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\配置表_程序\子弹表.xlsx
+[Excel Plugin] Processing raw data: 5 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 3
+[Excel Plugin] Generated object with keys: ["1","2","3"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\026\bulletData.json
+[Excel Plugin] Converting files: {"files":["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\属性加点表.xlsx"],"outputPath":"F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\outputs\\config-excel-audit-20261029\\generated\\027","generateTypes":false}
+[Excel Plugin] Files: ["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\属性加点表.xlsx"]
+[Excel Plugin] Output path: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\027
+[Excel Plugin] Generate types: false
+[Excel Plugin] Processing file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\配置表_程序\属性加点表.xlsx
+[Excel Plugin] Processing raw data: 16 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 14
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\027\shopUpgradeData.json
+[Excel Plugin] Processing raw data: 10 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 8
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\027\attackUpgrade.json
+[Excel Plugin] Processing raw data: 7 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 5
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\027\armorUpgrade.json
+[Excel Plugin] Processing raw data: 6 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 4
+[Excel Plugin] Generated object with keys: ["1","2","3","4"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\027\critRateUpgrade.json
+[Excel Plugin] Processing raw data: 7 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 5
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\027\maxHpUpgrade.json
+[Excel Plugin] Processing raw data: 6 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 4
+[Excel Plugin] Generated object with keys: ["1","2","3","4"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\027\moveSpeedUpgrade.json
+[Excel Plugin] Processing raw data: 6 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 4
+[Excel Plugin] Generated object with keys: ["1","2","3","4"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\027\skillRangeUpgrade.json
+[Excel Plugin] Processing raw data: 6 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 4
+[Excel Plugin] Generated object with keys: ["1","2","3","4"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\027\durationUpgrade.json
+[Excel Plugin] Processing raw data: 6 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 4
+[Excel Plugin] Generated object with keys: ["1","2","3","4"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\027\cooldownReduceUpgrade.json
+[Excel Plugin] Processing raw data: 4 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 2
+[Excel Plugin] Generated object with keys: ["1","2"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\027\projectileCountUpgrade.json
+[Excel Plugin] Processing raw data: 7 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 5
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\027\expGainUpgrade.json
+[Excel Plugin] Processing raw data: 5 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 3
+[Excel Plugin] Generated object with keys: ["1","2","3"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\027\pickupRangeUpgrade.json
+[Excel Plugin] Processing raw data: 5 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 3
+[Excel Plugin] Generated object with keys: ["1","2","3"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\027\goldGainUpgrade.json
+[Excel Plugin] Processing raw data: 7 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 5
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\027\healthRegenUpgrade.json
+[Excel Plugin] Processing raw data: 101 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 99
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42","43","44","45","46","47","48","49","50","51","52","53","54","55","56","57","58","59","60","61","62","63","64","65","66","67","68","69","70","71","72","73","74","75","76","77","78","79","80","81","82","83","84","85","86","87","88","89","90","91","92","93","94","95","96","97","98","99"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\027\vitalityUpgrade.json
+[Excel Plugin] Converting files: {"files":["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\建筑表.xlsx"],"outputPath":"F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\outputs\\config-excel-audit-20261029\\generated\\028","generateTypes":false}
+[Excel Plugin] Files: ["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\建筑表.xlsx"]
+[Excel Plugin] Output path: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\028
+[Excel Plugin] Generate types: false
+[Excel Plugin] Processing file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\配置表_程序\建筑表.xlsx
+[Excel Plugin] Processing raw data: 5 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 3
+[Excel Plugin] Generated object with keys: ["1001","1002","1099"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\028\buildingData.json
+[Excel Plugin] Converting files: {"files":["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\怪物生态表.xlsx"],"outputPath":"F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\outputs\\config-excel-audit-20261029\\generated\\029","generateTypes":false}
+[Excel Plugin] Files: ["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\怪物生态表.xlsx"]
+[Excel Plugin] Output path: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\029
+[Excel Plugin] Generate types: false
+[Excel Plugin] Processing file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\配置表_程序\怪物生态表.xlsx
+[Excel Plugin] Processing raw data: 202 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 200
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42","43","44","45","46","47","48","49","50","51","52","53","54","55","56","57","58","59","60","61","62","63","64","65","66","67","68","69","70","71","72","73","74","75","76","77","78","79","80","81","82","83","84","85","86","87","88","89","90","91","92","93","94","95","96","97","98","99","100","101","102","103","104","105","106","107","108","109","110","111","112","113","114","115","116","117","118","119","120","121","122","123","124","125","126","127","128","129","130","131","132","133","134","135","136","137","138","139","140","141","142","143","144","145","146","147","148","149","150","151","152","153","154","155","156","157","158","159","160","161","162","163","164","165","166","167","168","169","170","171","172","173","174","175","176","177","178","179","180","181","182","183","184","185","186","187","188","189","190","191","192","193","194","195","196","197","198","199","200"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\029\monsterEcologyData.json
+[Excel Plugin] Converting files: {"files":["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\怪物表.xlsx"],"outputPath":"F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\outputs\\config-excel-audit-20261029\\generated\\030","generateTypes":false}
+[Excel Plugin] Files: ["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\怪物表.xlsx"]
+[Excel Plugin] Output path: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\030
+[Excel Plugin] Generate types: false
+[Excel Plugin] Processing file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\配置表_程序\怪物表.xlsx
+[Excel Plugin] Processing raw data: 16 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 14
+[Excel Plugin] Generated object with keys: ["101","103","104","105","106","107","108","110","152","201","202","203","301","901"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\030\unitData.json
+[Excel Plugin] Processing raw data: 7 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 5
+[Excel Plugin] Generated object with keys: ["101","102","103","104","105"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\030\dropPoolItemData.json
+[Excel Plugin] Converting files: {"files":["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\技能系统\\怪物技能\\!怪物技能索引表.xlsx"],"outputPath":"F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\outputs\\config-excel-audit-20261029\\generated\\031","generateTypes":false}
+[Excel Plugin] Files: ["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\技能系统\\怪物技能\\!怪物技能索引表.xlsx"]
+[Excel Plugin] Output path: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\031
+[Excel Plugin] Generate types: false
+[Excel Plugin] Processing file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\配置表_程序\技能系统\怪物技能\!怪物技能索引表.xlsx
+[Excel Plugin] Processing raw data: 17 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 15
+[Excel Plugin] Generated object with keys: ["101","103","104","105","106","107","108","109","201","301","302","303","304","305","306"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\031\enemySkillData.json
+[Excel Plugin] Converting files: {"files":["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\技能系统\\怪物技能\\101_死亡冲撞.xlsx"],"outputPath":"F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\outputs\\config-excel-audit-20261029\\generated\\032","generateTypes":false}
+[Excel Plugin] Files: ["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\技能系统\\怪物技能\\101_死亡冲撞.xlsx"]
+[Excel Plugin] Output path: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\032
+[Excel Plugin] Generate types: false
+[Excel Plugin] Processing file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\配置表_程序\技能系统\怪物技能\101_死亡冲撞.xlsx
+[Excel Plugin] Processing raw data: 7 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 5
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\032\deathCharge.json
+[Excel Plugin] Converting files: {"files":["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\技能系统\\怪物技能\\103_钢铁冲击.xlsx"],"outputPath":"F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\outputs\\config-excel-audit-20261029\\generated\\033","generateTypes":false}
+[Excel Plugin] Files: ["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\技能系统\\怪物技能\\103_钢铁冲击.xlsx"]
+[Excel Plugin] Output path: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\033
+[Excel Plugin] Generate types: false
+[Excel Plugin] Processing file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\配置表_程序\技能系统\怪物技能\103_钢铁冲击.xlsx
+[Excel Plugin] Processing raw data: 4 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 2
+[Excel Plugin] Generated object with keys: ["1","2"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\033\shockwave.json
+[Excel Plugin] Converting files: {"files":["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\技能系统\\怪物技能\\104_月环冲击.xlsx"],"outputPath":"F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\outputs\\config-excel-audit-20261029\\generated\\034","generateTypes":false}
+[Excel Plugin] Files: ["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\技能系统\\怪物技能\\104_月环冲击.xlsx"]
+[Excel Plugin] Output path: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\034
+[Excel Plugin] Generate types: false
+[Excel Plugin] Processing file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\配置表_程序\技能系统\怪物技能\104_月环冲击.xlsx
+[Excel Plugin] Processing raw data: 4 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 2
+[Excel Plugin] Generated object with keys: ["1","2"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\034\donutBlast.json
+[Excel Plugin] Converting files: {"files":["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\技能系统\\怪物技能\\105_波纹齐射.xlsx"],"outputPath":"F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\outputs\\config-excel-audit-20261029\\generated\\035","generateTypes":false}
+[Excel Plugin] Files: ["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\技能系统\\怪物技能\\105_波纹齐射.xlsx"]
+[Excel Plugin] Output path: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\035
+[Excel Plugin] Generate types: false
+[Excel Plugin] Processing file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\配置表_程序\技能系统\怪物技能\105_波纹齐射.xlsx
+[Excel Plugin] Processing raw data: 6 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 4
+[Excel Plugin] Generated object with keys: ["1","2","3","4"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\035\waveBarrage.json
+[Excel Plugin] Converting files: {"files":["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\技能系统\\怪物技能\\106_地火.xlsx"],"outputPath":"F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\outputs\\config-excel-audit-20261029\\generated\\036","generateTypes":false}
+[Excel Plugin] Files: ["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\技能系统\\怪物技能\\106_地火.xlsx"]
+[Excel Plugin] Output path: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\036
+[Excel Plugin] Generate types: false
+[Excel Plugin] Processing file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\配置表_程序\技能系统\怪物技能\106_地火.xlsx
+[Excel Plugin] Processing raw data: 6 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 4
+[Excel Plugin] Generated object with keys: ["1","2","3","4"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\036\groundFire.json
+[Excel Plugin] Converting files: {"files":["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\技能系统\\怪物技能\\107_半场刀.xlsx"],"outputPath":"F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\outputs\\config-excel-audit-20261029\\generated\\037","generateTypes":false}
+[Excel Plugin] Files: ["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\技能系统\\怪物技能\\107_半场刀.xlsx"]
+[Excel Plugin] Output path: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\037
+[Excel Plugin] Generate types: false
+[Excel Plugin] Processing file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\配置表_程序\技能系统\怪物技能\107_半场刀.xlsx
+[Excel Plugin] Processing raw data: 3 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 1
+[Excel Plugin] Generated object with keys: ["1"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\037\halfSlash.json
+[Excel Plugin] Converting files: {"files":["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\技能系统\\怪物技能\\108_环形低速弹幕.xlsx"],"outputPath":"F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\outputs\\config-excel-audit-20261029\\generated\\038","generateTypes":false}
+[Excel Plugin] Files: ["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\技能系统\\怪物技能\\108_环形低速弹幕.xlsx"]
+[Excel Plugin] Output path: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\038
+[Excel Plugin] Generate types: false
+[Excel Plugin] Processing file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\配置表_程序\技能系统\怪物技能\108_环形低速弹幕.xlsx
+[Excel Plugin] Processing raw data: 10 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 8
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\038\radialBarrage.json
+[Excel Plugin] Converting files: {"files":["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\技能系统\\怪物技能\\109_散弹弹幕.xlsx"],"outputPath":"F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\outputs\\config-excel-audit-20261029\\generated\\039","generateTypes":false}
+[Excel Plugin] Files: ["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\技能系统\\怪物技能\\109_散弹弹幕.xlsx"]
+[Excel Plugin] Output path: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\039
+[Excel Plugin] Generate types: false
+[Excel Plugin] Processing file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\配置表_程序\技能系统\怪物技能\109_散弹弹幕.xlsx
+[Excel Plugin] Processing raw data: 10 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 8
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\039\scatterBarrage.json
+[Excel Plugin] Converting files: {"files":["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\技能系统\\怪物技能\\301_自爆.xlsx"],"outputPath":"F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\outputs\\config-excel-audit-20261029\\generated\\040","generateTypes":false}
+[Excel Plugin] Files: ["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\技能系统\\怪物技能\\301_自爆.xlsx"]
+[Excel Plugin] Output path: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\040
+[Excel Plugin] Generate types: false
+[Excel Plugin] Processing file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\配置表_程序\技能系统\怪物技能\301_自爆.xlsx
+[Excel Plugin] Processing raw data: 3 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 1
+[Excel Plugin] Generated object with keys: ["1"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\040\selfDestruct.json
+[Excel Plugin] Converting files: {"files":["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\技能系统\\怪物技能\\302_召唤.xlsx"],"outputPath":"F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\outputs\\config-excel-audit-20261029\\generated\\041","generateTypes":false}
+[Excel Plugin] Files: ["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\技能系统\\怪物技能\\302_召唤.xlsx"]
+[Excel Plugin] Output path: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\041
+[Excel Plugin] Generate types: false
+[Excel Plugin] Processing file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\配置表_程序\技能系统\怪物技能\302_召唤.xlsx
+[Excel Plugin] Processing raw data: 4 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 2
+[Excel Plugin] Generated object with keys: ["1","2"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\041\summonUnits.json
+[Excel Plugin] Converting files: {"files":["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\技能系统\\怪物技能\\303_钟声.xlsx"],"outputPath":"F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\outputs\\config-excel-audit-20261029\\generated\\042","generateTypes":false}
+[Excel Plugin] Files: ["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\技能系统\\怪物技能\\303_钟声.xlsx"]
+[Excel Plugin] Output path: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\042
+[Excel Plugin] Generate types: false
+[Excel Plugin] Processing file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\配置表_程序\技能系统\怪物技能\303_钟声.xlsx
+[Excel Plugin] Processing raw data: 3 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 1
+[Excel Plugin] Generated object with keys: ["1"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\042\bell.json
+[Excel Plugin] Converting files: {"files":["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\技能系统\\怪物技能\\304_伤害减免.xlsx"],"outputPath":"F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\outputs\\config-excel-audit-20261029\\generated\\043","generateTypes":false}
+[Excel Plugin] Files: ["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\技能系统\\怪物技能\\304_伤害减免.xlsx"]
+[Excel Plugin] Output path: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\043
+[Excel Plugin] Generate types: false
+[Excel Plugin] Processing file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\配置表_程序\技能系统\怪物技能\304_伤害减免.xlsx
+[Excel Plugin] Processing raw data: 4 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 2
+[Excel Plugin] Generated object with keys: ["1","2"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\043\damageResistance.json
+[Excel Plugin] Converting files: {"files":["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\技能系统\\玩家技能\\!玩家技能索引表.xlsx"],"outputPath":"F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\outputs\\config-excel-audit-20261029\\generated\\044","generateTypes":false}
+[Excel Plugin] Files: ["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\技能系统\\玩家技能\\!玩家技能索引表.xlsx"]
+[Excel Plugin] Output path: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\044
+[Excel Plugin] Generate types: false
+[Excel Plugin] Processing file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\配置表_程序\技能系统\玩家技能\!玩家技能索引表.xlsx
+[Excel Plugin] Processing raw data: 29 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 27
+[Excel Plugin] Generated object with keys: ["101","102","103","104","105","106","107","108","1001","1002","1003","1004","1005","1006","1007","1008","1009","1010","1011","10001","10002","10004","10005","10006","10008","10009","10010"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\044\skillData.json
+[Excel Plugin] Processing raw data: 17 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 15
+[Excel Plugin] Generated object with keys: ["0","1","1001","1002","1003","1004","1005","1006","1007","1008","1009","1010","1011","1012","1013"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\044\attributeData.json
+[Excel Plugin] Converting files: {"files":["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\技能系统\\玩家技能\\1001_咒灵力.xlsx"],"outputPath":"F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\outputs\\config-excel-audit-20261029\\generated\\045","generateTypes":false}
+[Excel Plugin] Files: ["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\技能系统\\玩家技能\\1001_咒灵力.xlsx"]
+[Excel Plugin] Output path: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\045
+[Excel Plugin] Generate types: false
+[Excel Plugin] Processing file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\配置表_程序\技能系统\玩家技能\1001_咒灵力.xlsx
+[Excel Plugin] Processing raw data: 8 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 6
+[Excel Plugin] Generated object with keys: ["2","10011","10012","10013","10014","10015"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\045\rocketStorm.json
+[Excel Plugin] Converting files: {"files":["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\技能系统\\玩家技能\\1002_五雷法.xlsx"],"outputPath":"F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\outputs\\config-excel-audit-20261029\\generated\\046","generateTypes":false}
+[Excel Plugin] Files: ["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\技能系统\\玩家技能\\1002_五雷法.xlsx"]
+[Excel Plugin] Output path: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\046
+[Excel Plugin] Generate types: false
+[Excel Plugin] Processing file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\配置表_程序\技能系统\玩家技能\1002_五雷法.xlsx
+[Excel Plugin] Processing raw data: 8 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 6
+[Excel Plugin] Generated object with keys: ["2","10021","10022","10023","10024","10025"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\046\chainLightning.json
+[Excel Plugin] Converting files: {"files":["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\技能系统\\玩家技能\\1003_灵车漂移.xlsx"],"outputPath":"F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\outputs\\config-excel-audit-20261029\\generated\\047","generateTypes":false}
+[Excel Plugin] Files: ["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\技能系统\\玩家技能\\1003_灵车漂移.xlsx"]
+[Excel Plugin] Output path: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\047
+[Excel Plugin] Generate types: false
+[Excel Plugin] Processing file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\配置表_程序\技能系统\玩家技能\1003_灵车漂移.xlsx
+[Excel Plugin] Processing raw data: 7 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 5
+[Excel Plugin] Generated object with keys: ["10031","10032","10033","10034","10035"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\047\trainCharge.json
+[Excel Plugin] Converting files: {"files":["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\技能系统\\玩家技能\\1004_穿风刺.xlsx"],"outputPath":"F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\outputs\\config-excel-audit-20261029\\generated\\048","generateTypes":false}
+[Excel Plugin] Files: ["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\技能系统\\玩家技能\\1004_穿风刺.xlsx"]
+[Excel Plugin] Output path: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\048
+[Excel Plugin] Generate types: false
+[Excel Plugin] Processing file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\配置表_程序\技能系统\玩家技能\1004_穿风刺.xlsx
+[Excel Plugin] Processing raw data: 8 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 6
+[Excel Plugin] Generated object with keys: ["2","10041","10042","10043","10044","10045"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\048\rabbitGun.json
+[Excel Plugin] Converting files: {"files":["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\技能系统\\玩家技能\\1005_辟邪剑.xlsx"],"outputPath":"F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\outputs\\config-excel-audit-20261029\\generated\\049","generateTypes":false}
+[Excel Plugin] Files: ["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\技能系统\\玩家技能\\1005_辟邪剑.xlsx"]
+[Excel Plugin] Output path: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\049
+[Excel Plugin] Generate types: false
+[Excel Plugin] Processing file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\配置表_程序\技能系统\玩家技能\1005_辟邪剑.xlsx
+[Excel Plugin] Processing raw data: 8 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 6
+[Excel Plugin] Generated object with keys: ["2","10051","10052","10053","10054","10055"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\049\orbitSword.json
+[Excel Plugin] Converting files: {"files":["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\技能系统\\玩家技能\\1006_符箓.xlsx"],"outputPath":"F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\outputs\\config-excel-audit-20261029\\generated\\050","generateTypes":false}
+[Excel Plugin] Files: ["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\技能系统\\玩家技能\\1006_符箓.xlsx"]
+[Excel Plugin] Output path: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\050
+[Excel Plugin] Generate types: false
+[Excel Plugin] Processing file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\配置表_程序\技能系统\玩家技能\1006_符箓.xlsx
+[Excel Plugin] Processing raw data: 8 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 6
+[Excel Plugin] Generated object with keys: ["2","10061","10062","10063","10064","10065"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\050\runeStrike.json
+[Excel Plugin] Converting files: {"files":["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\技能系统\\玩家技能\\1007_火弓.xlsx"],"outputPath":"F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\outputs\\config-excel-audit-20261029\\generated\\051","generateTypes":false}
+[Excel Plugin] Files: ["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\技能系统\\玩家技能\\1007_火弓.xlsx"]
+[Excel Plugin] Output path: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\051
+[Excel Plugin] Generate types: false
+[Excel Plugin] Processing file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\配置表_程序\技能系统\玩家技能\1007_火弓.xlsx
+[Excel Plugin] Processing raw data: 7 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 5
+[Excel Plugin] Generated object with keys: ["10071","10072","10073","10074","10075"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\051\fireBow.json
+[Excel Plugin] Converting files: {"files":["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\技能系统\\玩家技能\\1008_冰甲.xlsx"],"outputPath":"F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\outputs\\config-excel-audit-20261029\\generated\\052","generateTypes":false}
+[Excel Plugin] Files: ["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\技能系统\\玩家技能\\1008_冰甲.xlsx"]
+[Excel Plugin] Output path: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\052
+[Excel Plugin] Generate types: false
+[Excel Plugin] Processing file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\配置表_程序\技能系统\玩家技能\1008_冰甲.xlsx
+[Excel Plugin] Processing raw data: 8 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 6
+[Excel Plugin] Generated object with keys: ["2","10081","10082","10083","10084","10085"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\052\iceArmor.json
+[Excel Plugin] Converting files: {"files":["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\技能系统\\玩家技能\\1009_血滴子.xlsx"],"outputPath":"F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\outputs\\config-excel-audit-20261029\\generated\\053","generateTypes":false}
+[Excel Plugin] Files: ["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\技能系统\\玩家技能\\1009_血滴子.xlsx"]
+[Excel Plugin] Output path: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\053
+[Excel Plugin] Generate types: false
+[Excel Plugin] Processing file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\配置表_程序\技能系统\玩家技能\1009_血滴子.xlsx
+[Excel Plugin] Processing raw data: 8 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 6
+[Excel Plugin] Generated object with keys: ["2","10091","10092","10093","10094","10095"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\053\boomerang.json
+[Excel Plugin] Converting files: {"files":["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\技能系统\\玩家技能\\1010_跟你爆了！.xlsx"],"outputPath":"F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\outputs\\config-excel-audit-20261029\\generated\\054","generateTypes":false}
+[Excel Plugin] Files: ["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\技能系统\\玩家技能\\1010_跟你爆了！.xlsx"]
+[Excel Plugin] Output path: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\054
+[Excel Plugin] Generate types: false
+[Excel Plugin] Processing file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\配置表_程序\技能系统\玩家技能\1010_跟你爆了！.xlsx
+[Excel Plugin] Processing raw data: 8 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 6
+[Excel Plugin] Generated object with keys: ["2","10101","10102","10103","10104","10105"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\054\orbitalCannon.json
+[Excel Plugin] Converting files: {"files":["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\技能系统\\玩家技能\\1011_炎炎焰.xlsx"],"outputPath":"F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\outputs\\config-excel-audit-20261029\\generated\\055","generateTypes":false}
+[Excel Plugin] Files: ["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\技能系统\\玩家技能\\1011_炎炎焰.xlsx"]
+[Excel Plugin] Output path: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\055
+[Excel Plugin] Generate types: false
+[Excel Plugin] Processing file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\配置表_程序\技能系统\玩家技能\1011_炎炎焰.xlsx
+[Excel Plugin] Processing raw data: 7 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 5
+[Excel Plugin] Generated object with keys: ["10111","10112","10113","10114","10115"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\055\shotgunPierce.json
+[Excel Plugin] Converting files: {"files":["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\技能系统\\玩家技能\\101_贯穿攻击.xlsx"],"outputPath":"F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\outputs\\config-excel-audit-20261029\\generated\\056","generateTypes":false}
+[Excel Plugin] Files: ["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\技能系统\\玩家技能\\101_贯穿攻击.xlsx"]
+[Excel Plugin] Output path: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\056
+[Excel Plugin] Generate types: false
+[Excel Plugin] Processing file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\配置表_程序\技能系统\玩家技能\101_贯穿攻击.xlsx
+[Excel Plugin] Processing raw data: 3 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 1
+[Excel Plugin] Generated object with keys: ["1"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\056\pierceProjectile.json
+[Excel Plugin] Converting files: {"files":["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\技能系统\\玩家技能\\102_惊涛骇浪.xlsx"],"outputPath":"F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\outputs\\config-excel-audit-20261029\\generated\\057","generateTypes":false}
+[Excel Plugin] Files: ["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\技能系统\\玩家技能\\102_惊涛骇浪.xlsx"]
+[Excel Plugin] Output path: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\057
+[Excel Plugin] Generate types: false
+[Excel Plugin] Processing file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\配置表_程序\技能系统\玩家技能\102_惊涛骇浪.xlsx
+[Excel Plugin] Processing raw data: 8 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 6
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\057\explodeProjectile.json
+[Excel Plugin] Converting files: {"files":["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\技能系统\\玩家技能\\103_杀戮加速.xlsx"],"outputPath":"F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\outputs\\config-excel-audit-20261029\\generated\\058","generateTypes":false}
+[Excel Plugin] Files: ["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\技能系统\\玩家技能\\103_杀戮加速.xlsx"]
+[Excel Plugin] Output path: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\058
+[Excel Plugin] Generate types: false
+[Excel Plugin] Processing file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\配置表_程序\技能系统\玩家技能\103_杀戮加速.xlsx
+[Excel Plugin] Processing raw data: 8 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 6
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\058\killingSpree.json
+[Excel Plugin] Converting files: {"files":["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\技能系统\\玩家技能\\104_灵符爆发.xlsx"],"outputPath":"F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\outputs\\config-excel-audit-20261029\\generated\\059","generateTypes":false}
+[Excel Plugin] Files: ["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\技能系统\\玩家技能\\104_灵符爆发.xlsx"]
+[Excel Plugin] Output path: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\059
+[Excel Plugin] Generate types: false
+[Excel Plugin] Processing file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\配置表_程序\技能系统\玩家技能\104_灵符爆发.xlsx
+[Excel Plugin] Processing raw data: 8 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 6
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\059\shotgunBurst.json
+[Excel Plugin] Converting files: {"files":["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\技能系统\\玩家技能\\105_金钟罩.xlsx"],"outputPath":"F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\outputs\\config-excel-audit-20261029\\generated\\060","generateTypes":false}
+[Excel Plugin] Files: ["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\技能系统\\玩家技能\\105_金钟罩.xlsx"]
+[Excel Plugin] Output path: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\060
+[Excel Plugin] Generate types: false
+[Excel Plugin] Processing file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\配置表_程序\技能系统\玩家技能\105_金钟罩.xlsx
+[Excel Plugin] Processing raw data: 8 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 6
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\060\goldenShield.json
+[Excel Plugin] Converting files: {"files":["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\技能系统\\玩家技能\\106_双生火焰.xlsx"],"outputPath":"F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\outputs\\config-excel-audit-20261029\\generated\\061","generateTypes":false}
+[Excel Plugin] Files: ["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\技能系统\\玩家技能\\106_双生火焰.xlsx"]
+[Excel Plugin] Output path: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\061
+[Excel Plugin] Generate types: false
+[Excel Plugin] Processing file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\配置表_程序\技能系统\玩家技能\106_双生火焰.xlsx
+[Excel Plugin] Processing raw data: 3 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 1
+[Excel Plugin] Generated object with keys: ["1"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\061\extraAmmo.json
+[Excel Plugin] Converting files: {"files":["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\技能系统\\玩家技能\\107_狐爷冲击.xlsx"],"outputPath":"F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\outputs\\config-excel-audit-20261029\\generated\\062","generateTypes":false}
+[Excel Plugin] Files: ["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\技能系统\\玩家技能\\107_狐爷冲击.xlsx"]
+[Excel Plugin] Output path: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\062
+[Excel Plugin] Generate types: false
+[Excel Plugin] Processing file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\配置表_程序\技能系统\玩家技能\107_狐爷冲击.xlsx
+[Excel Plugin] Processing raw data: 8 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 6
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\062\foxRush.json
+[Excel Plugin] Converting files: {"files":["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\技能系统\\玩家技能\\108_寻龙诀.xlsx"],"outputPath":"F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\outputs\\config-excel-audit-20261029\\generated\\063","generateTypes":false}
+[Excel Plugin] Files: ["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\技能系统\\玩家技能\\108_寻龙诀.xlsx"]
+[Excel Plugin] Output path: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\063
+[Excel Plugin] Generate types: false
+[Excel Plugin] Processing file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\配置表_程序\技能系统\玩家技能\108_寻龙诀.xlsx
+[Excel Plugin] Processing raw data: 8 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 6
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\063\treasureHunt.json
+[Excel Plugin] Converting files: {"files":["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\效果表.xlsx"],"outputPath":"F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\outputs\\config-excel-audit-20261029\\generated\\064","generateTypes":false}
+[Excel Plugin] Files: ["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\效果表.xlsx"]
+[Excel Plugin] Output path: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\064
+[Excel Plugin] Generate types: false
+[Excel Plugin] Processing file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\配置表_程序\效果表.xlsx
+[Excel Plugin] Processing raw data: 54 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 49
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42","43","44","45","46","47","48","49"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\064\effectData.json
+[Excel Plugin] Converting files: {"files":["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\每日签到表.xlsx"],"outputPath":"F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\outputs\\config-excel-audit-20261029\\generated\\065","generateTypes":false}
+[Excel Plugin] Files: ["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\每日签到表.xlsx"]
+[Excel Plugin] Output path: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\065
+[Excel Plugin] Generate types: false
+[Excel Plugin] Processing file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\配置表_程序\每日签到表.xlsx
+[Excel Plugin] Processing raw data: 9 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 7
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\065\dailySignData.json
+[Excel Plugin] Converting files: {"files":["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\游戏基础参数.xlsx"],"outputPath":"F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\outputs\\config-excel-audit-20261029\\generated\\066","generateTypes":false}
+[Excel Plugin] Files: ["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\游戏基础参数.xlsx"]
+[Excel Plugin] Output path: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\066
+[Excel Plugin] Generate types: false
+[Excel Plugin] Processing file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\配置表_程序\游戏基础参数.xlsx
+[Excel Plugin] Processing raw data: 3 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 1
+[Excel Plugin] Generated object with keys: ["1"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\066\gameRules.json
+[Excel Plugin] Converting files: {"files":["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\物品表.xlsx"],"outputPath":"F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\outputs\\config-excel-audit-20261029\\generated\\067","generateTypes":false}
+[Excel Plugin] Files: ["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\物品表.xlsx"]
+[Excel Plugin] Output path: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\067
+[Excel Plugin] Generate types: false
+[Excel Plugin] Processing file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\配置表_程序\物品表.xlsx
+[Excel Plugin] Processing raw data: 8 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 6
+[Excel Plugin] Generated object with keys: ["501","502","503","504","505","506"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\067\dropItemData.json
+[Excel Plugin] Processing raw data: 14 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 12
+[Excel Plugin] Generated object with keys: ["20001","20002","20003","20004","20005","20006","20007","20008","20009","20010","20011","20012"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\067\consumableData.json
+[Excel Plugin] Processing raw data: 92 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 90
+[Excel Plugin] Generated object with keys: ["601","602","603","604","605","606","607","608","609","610","611","612","613","615","616","617","618","619","620","621","622","623","624","625","626","627","628","631","632","633","634","635","636","637","638","639","640","641","642","643","644","645","647","648","665","666","667","668","669","670","671","672","673","674","675","676","677","679","680","681","682","683","684","685","686","687","688","689","690","691","692","693","695","696","30001","30002","30003","30004","30005","30011","30012","30013","30014","30015","35002","40001","40002","40003","40004","40005"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\067\equipmentData.json
+[Excel Plugin] Processing raw data: 18 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 16
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","15","16","17"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\067\equipmentSetData.json
+[Excel Plugin] Processing raw data: 7 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 5
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\067\equipmentGrowthData.json
+[Excel Plugin] Processing raw data: 3 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 1
+[Excel Plugin] Generated object with keys: ["1"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\067\equipmentEnhanceMaterialData.json
+[Excel Plugin] Processing raw data: 15 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 13
+[Excel Plugin] Generated object with keys: ["1001","1002","1003","1004","1005","1006","1007","1008","1009","1010","1011","1012","1013"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\067\combatPowerWeightData.json
+[Excel Plugin] Processing raw data: 12 rows
+[Excel Plugin] Using KEY field: 项目
+[Excel Plugin] Found data rows: 0
+[Excel Plugin] Generated object with keys: []
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\067\套装配置说明.json
+[Excel Plugin] Processing raw data: 19 rows
+[Excel Plugin] Using KEY field: 项目
+[Excel Plugin] Found data rows: 0
+[Excel Plugin] Generated object with keys: []
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\067\武器配置说明.json
+[Excel Plugin] Converting files: {"files":["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\角色表.xlsx"],"outputPath":"F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\outputs\\config-excel-audit-20261029\\generated\\068","generateTypes":false}
+[Excel Plugin] Files: ["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\角色表.xlsx"]
+[Excel Plugin] Output path: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\068
+[Excel Plugin] Generate types: false
+[Excel Plugin] Processing file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\配置表_程序\角色表.xlsx
+[Excel Plugin] Processing raw data: 4 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 2
+[Excel Plugin] Generated object with keys: ["1","2"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\068\heroData.json
+[Excel Plugin] Processing raw data: 102 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 100
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42","43","44","45","46","47","48","49","50","51","52","53","54","55","56","57","58","59","60","61","62","63","64","65","66","67","68","69","70","71","72","73","74","75","76","77","78","79","80","81","82","83","84","85","86","87","88","89","90","91","92","93","94","95","96","97","98","99","100"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\068\expData.json
+[Excel Plugin] Processing raw data: 12 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 10
+[Excel Plugin] Generated object with keys: ["100101","100102","100103","100104","100105","100201","100202","100203","100204","100205"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\068\heroStarGrowthData.json
+[Excel Plugin] Processing raw data: 11 rows
+[Excel Plugin] Using KEY field: 项目
+[Excel Plugin] Found data rows: 0
+[Excel Plugin] Generated object with keys: []
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\068\升星配置说明.json
+[Excel Plugin] Converting files: {"files":["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\词条系统.xlsx"],"outputPath":"F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\outputs\\config-excel-audit-20261029\\generated\\069","generateTypes":false}
+[Excel Plugin] Files: ["F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\词条系统.xlsx"]
+[Excel Plugin] Output path: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\069
+[Excel Plugin] Generate types: false
+[Excel Plugin] Processing file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\配置表_程序\词条系统.xlsx
+[Excel Plugin] Processing raw data: 112 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 110
+[Excel Plugin] Generated object with keys: ["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42","43","44","45","46","47","48","55","56","57","58","59","60","61","62","63","64","65","66","73","74","75","76","77","78","79","80","81","82","83","84","85","86","87","88","89","90","91","92","93","99","100","101","102","103","104","105","106","107","108","109","110","111","112","113","114","115","116","117","118","119","120","121","122","123","124","125","126","127","128","129","130","131","132","133"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\069\optionData.json
+[Excel Plugin] Processing raw data: 9 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 7
+[Excel Plugin] Generated object with keys: ["10001","10002","10005","10006","10008","10009","10010"]
+[Excel Plugin] Generated JSON file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\outputs\config-excel-audit-20261029\generated\069\weaponAdvanceData.json

@@ -1,0 +1,332 @@
+{
+  "100101": {
+    "groupId": 1001,
+    "star": 1,
+    "fragmentCost": 10,
+    "attackBonus": 3,
+    "healthBonus": 3,
+    "armorBonus": 0,
+    "speedBonus": 0,
+    "critRateBonus": 0,
+    "critDamageBonus": 0,
+    "hpRegenBonus": 0,
+    "description": "攻击+3%、生命+3%",
+    "skillId": [
+      104,
+      102,
+      103
+    ],
+    "skillLevel": [
+      2,
+      2,
+      2
+    ],
+    "skillUpgradeName": [
+      "灵符爆发·2级",
+      "惊涛骇浪·2级",
+      "杀戮加速·2级"
+    ],
+    "skillUpgradeDesc": [
+      "单枚伤害倍率85%→97.75%",
+      "伤害倍率250%→325%",
+      "主动冷却速度提升200%→250%"
+    ]
+  },
+  "100102": {
+    "groupId": 1001,
+    "star": 2,
+    "fragmentCost": 25,
+    "attackBonus": 3,
+    "healthBonus": 3,
+    "armorBonus": 3,
+    "speedBonus": 0,
+    "critRateBonus": 1,
+    "critDamageBonus": 0,
+    "hpRegenBonus": 3,
+    "description": "攻击+3%、生命+3%、护甲+3%、暴击率+1百分点、生命恢复+3%",
+    "skillId": [
+      104,
+      102,
+      103
+    ],
+    "skillLevel": [
+      3,
+      3,
+      3
+    ],
+    "skillUpgradeName": [
+      "灵符爆发·3级",
+      "惊涛骇浪·3级",
+      "杀戮加速·3级"
+    ],
+    "skillUpgradeDesc": [
+      "每波符箓5枚→6枚",
+      "爆炸半径350→450",
+      "增益持续2秒→2.5秒"
+    ]
+  },
+  "100103": {
+    "groupId": 1001,
+    "star": 3,
+    "fragmentCost": 50,
+    "attackBonus": 4,
+    "healthBonus": 4,
+    "armorBonus": 0,
+    "speedBonus": 2,
+    "critRateBonus": 0,
+    "critDamageBonus": 3,
+    "hpRegenBonus": 0,
+    "description": "攻击+4%、生命+4%、速度+2%、暴击伤害+3百分点",
+    "skillId": [
+      104,
+      102,
+      103
+    ],
+    "skillLevel": [
+      4,
+      4,
+      4
+    ],
+    "skillUpgradeName": [
+      "灵符爆发·4级",
+      "惊涛骇浪·4级",
+      "杀戮加速·4级"
+    ],
+    "skillUpgradeDesc": [
+      "单枚伤害倍率97.75%→110.5%",
+      "伤害倍率325%→400%",
+      "主动冷却速度提升250%→300%"
+    ]
+  },
+  "100104": {
+    "groupId": 1001,
+    "star": 4,
+    "fragmentCost": 100,
+    "attackBonus": 4,
+    "healthBonus": 4,
+    "armorBonus": 4,
+    "speedBonus": 0,
+    "critRateBonus": 1,
+    "critDamageBonus": 0,
+    "hpRegenBonus": 4,
+    "description": "攻击+4%、生命+4%、护甲+4%、暴击率+1百分点、生命恢复+4%",
+    "skillId": [
+      104,
+      102,
+      103
+    ],
+    "skillLevel": [
+      5,
+      5,
+      5
+    ],
+    "skillUpgradeName": [
+      "灵符爆发·5级",
+      "惊涛骇浪·5级",
+      "杀戮加速·5级"
+    ],
+    "skillUpgradeDesc": [
+      "每波符箓6枚→7枚",
+      "爆炸半径450→600",
+      "增益持续2.5秒→3秒"
+    ]
+  },
+  "100105": {
+    "groupId": 1001,
+    "star": 5,
+    "fragmentCost": 200,
+    "attackBonus": 6,
+    "healthBonus": 6,
+    "armorBonus": 5,
+    "speedBonus": 3,
+    "critRateBonus": 1,
+    "critDamageBonus": 5,
+    "hpRegenBonus": 5,
+    "description": "攻击+6%、生命+6%、护甲+5%、速度+3%、暴击率+1百分点、暴击伤害+5百分点、生命恢复+5%",
+    "skillId": [
+      104,
+      102,
+      103
+    ],
+    "skillLevel": [
+      6,
+      6,
+      6
+    ],
+    "skillUpgradeName": [
+      "灵符爆发·6级",
+      "惊涛骇浪·6级",
+      "杀戮加速·6级"
+    ],
+    "skillUpgradeDesc": [
+      "单枚伤害倍率110.5%→127.5%",
+      "伤害倍率400%→475%",
+      "主动冷却速度提升300%→350%"
+    ]
+  },
+  "100201": {
+    "groupId": 1002,
+    "star": 1,
+    "fragmentCost": 10,
+    "attackBonus": 3,
+    "healthBonus": 3,
+    "armorBonus": 0,
+    "speedBonus": 0,
+    "critRateBonus": 0,
+    "critDamageBonus": 0,
+    "hpRegenBonus": 0,
+    "description": "攻击+3%、生命+3%",
+    "skillId": [
+      105,
+      107,
+      108
+    ],
+    "skillLevel": [
+      2,
+      2,
+      2
+    ],
+    "skillUpgradeName": [
+      "金钟罩·2级",
+      "狐爷冲击·2级",
+      "寻龙诀·2级"
+    ],
+    "skillUpgradeDesc": [
+      "冷却10秒→8秒",
+      "边缘反弹1次→3次",
+      "每批定位宝箱1个→2个"
+    ]
+  },
+  "100202": {
+    "groupId": 1002,
+    "star": 2,
+    "fragmentCost": 25,
+    "attackBonus": 3,
+    "healthBonus": 3,
+    "armorBonus": 3,
+    "speedBonus": 0,
+    "critRateBonus": 1,
+    "critDamageBonus": 0,
+    "hpRegenBonus": 3,
+    "description": "攻击+3%、生命+3%、护甲+3%、暴击率+1百分点、生命恢复+3%",
+    "skillId": [
+      105,
+      107,
+      108
+    ],
+    "skillLevel": [
+      3,
+      3,
+      3
+    ],
+    "skillUpgradeName": [
+      "金钟罩·3级",
+      "狐爷冲击·3级",
+      "寻龙诀·3级"
+    ],
+    "skillUpgradeDesc": [
+      "伤害倍率175%→225%",
+      "伤害倍率90%→120%",
+      "定位范围6000→10000"
+    ]
+  },
+  "100203": {
+    "groupId": 1002,
+    "star": 3,
+    "fragmentCost": 50,
+    "attackBonus": 4,
+    "healthBonus": 4,
+    "armorBonus": 0,
+    "speedBonus": 2,
+    "critRateBonus": 0,
+    "critDamageBonus": 3,
+    "hpRegenBonus": 0,
+    "description": "攻击+4%、生命+4%、速度+2%、暴击伤害+3百分点",
+    "skillId": [
+      105,
+      107,
+      108
+    ],
+    "skillLevel": [
+      4,
+      4,
+      4
+    ],
+    "skillUpgradeName": [
+      "金钟罩·4级",
+      "狐爷冲击·4级",
+      "寻龙诀·4级"
+    ],
+    "skillUpgradeDesc": [
+      "实际伤害转盾50%→65%",
+      "边缘反弹3次→5次",
+      "定位间隔7秒→5秒"
+    ]
+  },
+  "100204": {
+    "groupId": 1002,
+    "star": 4,
+    "fragmentCost": 100,
+    "attackBonus": 4,
+    "healthBonus": 4,
+    "armorBonus": 4,
+    "speedBonus": 0,
+    "critRateBonus": 1,
+    "critDamageBonus": 0,
+    "hpRegenBonus": 4,
+    "description": "攻击+4%、生命+4%、护甲+4%、暴击率+1百分点、生命恢复+4%",
+    "skillId": [
+      105,
+      107,
+      108
+    ],
+    "skillLevel": [
+      5,
+      5,
+      5
+    ],
+    "skillUpgradeName": [
+      "金钟罩·5级",
+      "狐爷冲击·5级",
+      "寻龙诀·5级"
+    ],
+    "skillUpgradeDesc": [
+      "伤害倍率225%→275%",
+      "冷却16秒→12秒",
+      "每批定位宝箱2个→3个"
+    ]
+  },
+  "100205": {
+    "groupId": 1002,
+    "star": 5,
+    "fragmentCost": 200,
+    "attackBonus": 6,
+    "healthBonus": 6,
+    "armorBonus": 5,
+    "speedBonus": 3,
+    "critRateBonus": 1,
+    "critDamageBonus": 5,
+    "hpRegenBonus": 5,
+    "description": "攻击+6%、生命+6%、护甲+5%、速度+3%、暴击率+1百分点、暴击伤害+5百分点、生命恢复+5%",
+    "skillId": [
+      105,
+      107,
+      108
+    ],
+    "skillLevel": [
+      6,
+      6,
+      6
+    ],
+    "skillUpgradeName": [
+      "金钟罩·6级",
+      "狐爷冲击·6级",
+      "寻龙诀·6级"
+    ],
+    "skillUpgradeDesc": [
+      "实际伤害转盾65%→75%",
+      "伤害倍率120%→150%",
+      "定位范围10000→12000"
+    ]
+  }
+}

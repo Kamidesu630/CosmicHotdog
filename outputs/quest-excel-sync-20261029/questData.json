@@ -1,0 +1,103 @@
+{
+  "1001": {
+    "questKey": "day_boss",
+    "questCategory": "main",
+    "objectiveType": "killBoss",
+    "targetCount": 1,
+    "required": true,
+    "completionAction": "win",
+    "duration": -1,
+    "description": "日落前击杀鬼新娘",
+    "weight": 0
+  },
+  "1002": {
+    "questKey": "night_survive",
+    "questCategory": "main",
+    "objectiveType": "surviveUntilEnd",
+    "targetCount": 1,
+    "required": true,
+    "completionAction": "win",
+    "duration": -1,
+    "description": "存活至日出",
+    "weight": 0
+  },
+  "1003": {
+    "questKey": "night_rage_boss",
+    "questCategory": "side",
+    "objectiveType": "killBoss",
+    "targetCount": 1,
+    "required": false,
+    "completionAction": "win",
+    "duration": -1,
+    "description": "狂暴Boss",
+    "weight": 0
+  },
+  "2001": {
+    "questKey": "kill_enemy_a",
+    "questCategory": "extra",
+    "objectiveType": "killEnemy",
+    "targetCount": 30,
+    "required": false,
+    "completionAction": "reward",
+    "duration": 90,
+    "description": "随机击杀指定怪物任务示例",
+    "weight": 40
+  },
+  "2002": {
+    "questKey": "kill_enemy_b",
+    "questCategory": "extra",
+    "objectiveType": "killEnemy",
+    "targetCount": 60,
+    "required": false,
+    "completionAction": "reward",
+    "duration": 90,
+    "description": "随机击杀指定怪物任务示例",
+    "weight": 35
+  },
+  "2003": {
+    "questKey": "kill_enemy_c",
+    "questCategory": "extra",
+    "objectiveType": "killEnemy",
+    "targetCount": 100,
+    "required": false,
+    "completionAction": "reward",
+    "duration": 90,
+    "description": "随机击杀指定怪物任务示例",
+    "weight": 25
+  },
+  "3001": {
+    "questKey": "repair_obelisk",
+    "questCategory": "side",
+    "objectiveType": "repairObelisk",
+    "targetCount": 1,
+    "required": false,
+    "completionAction": "reward",
+    "startTime": 0,
+    "duration": 90,
+    "description": "修复方尖碑",
+    "weight": 40
+  },
+  "3002": {
+    "questKey": "build_tower",
+    "questCategory": "side",
+    "objectiveType": "buildTower",
+    "targetCount": 1,
+    "required": false,
+    "completionAction": "reward",
+    "duration": 90,
+    "description": "建造防御塔",
+    "weight": 30
+  },
+  "3003": {
+    "questKey": "kill_elite",
+    "questCategory": "side",
+    "objectiveType": "killElite",
+    "targetCount": 1,
+    "required": false,
+    "completionAction": "reward",
+    "startTime": 120,
+    "duration": 90,
+    "description": "击败精英怪",
+    "weight": 30
+  }
+}

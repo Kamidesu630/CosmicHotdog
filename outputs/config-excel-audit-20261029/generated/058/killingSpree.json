@@ -1,0 +1,86 @@
+{
+  "1": {
+    "level": 1,
+    "skillId": 103,
+    "name": "杀戮加速",
+    "iconPath": "icon_common_skill_3",
+    "defaultCooldown": false,
+    "attrId": [
+      0
+    ],
+    "desc": "每击杀20个敌人，自身获得持续2秒的增益效果，主动冷却速度提升200%。",
+    "killCountTrigger": 20,
+    "cooldownCountdownSpeedPercent": 200,
+    "buffDuration": 2
+  },
+  "2": {
+    "level": 2,
+    "skillId": 103,
+    "name": "杀戮加速",
+    "iconPath": "icon_common_skill_3",
+    "defaultCooldown": false,
+    "attrId": [
+      0
+    ],
+    "desc": "每击杀20个敌人，自身获得持续2秒的增益效果，主动冷却速度提升250%。",
+    "killCountTrigger": 20,
+    "cooldownCountdownSpeedPercent": 250,
+    "buffDuration": 2
+  },
+  "3": {
+    "level": 3,
+    "skillId": 103,
+    "name": "杀戮加速",
+    "iconPath": "icon_common_skill_3",
+    "defaultCooldown": false,
+    "attrId": [
+      0
+    ],
+    "desc": "每击杀20个敌人，自身获得持续2.5秒的增益效果，主动冷却速度提升250%。",
+    "killCountTrigger": 20,
+    "cooldownCountdownSpeedPercent": 250,
+    "buffDuration": 2.5
+  },
+  "4": {
+    "level": 4,
+    "skillId": 103,
+    "name": "杀戮加速",
+    "iconPath": "icon_common_skill_3",
+    "defaultCooldown": false,
+    "attrId": [
+      0
+    ],
+    "desc": "每击杀20个敌人，自身获得持续2.5秒的增益效果，主动冷却速度提升300%。",
+    "killCountTrigger": 20,
+    "cooldownCountdownSpeedPercent": 300,
+    "buffDuration": 2.5
+  },
+  "5": {
+    "level": 5,
+    "skillId": 103,
+    "name": "杀戮加速",
+    "iconPath": "icon_common_skill_3",
+    "defaultCooldown": false,
+    "attrId": [
+      0
+    ],
+    "desc": "每击杀20个敌人，自身获得持续3秒的增益效果，主动冷却速度提升300%。",
+    "killCountTrigger": 20,
+    "cooldownCountdownSpeedPercent": 300,
+    "buffDuration": 3
+  },
+  "6": {
+    "level": 6,
+    "skillId": 103,
+    "name": "杀戮加速",
+    "iconPath": "icon_common_skill_3",
+    "defaultCooldown": false,
+    "attrId": [
+      0
+    ],
+    "desc": "每击杀20个敌人，自身获得持续3秒的增益效果，主动冷却速度提升350%。",
+    "killCountTrigger": 20,
+    "cooldownCountdownSpeedPercent": 350,
+    "buffDuration": 3
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "1": {
+    "level": 1,
+    "skillId": 106,
+    "name": "地火",
+    "damage": 250,
+    "cooldown": 10,
+    "reaction": 3,
+    "searchRange": 400,
+    "triggeredAnimationDuration": 0.5,
+    "durationSeconds": 6,
+    "spawnIntervalSeconds": 0.4,
+    "radius": 100
+  },
+  "2": {
+    "level": 2,
+    "skillId": 106,
+    "name": "地火",
+    "damage": 250,
+    "cooldown": 10,
+    "reaction": 3,
+    "searchRange": 500,
+    "triggeredAnimationDuration": 0.5,
+    "durationSeconds": 6,
+    "spawnIntervalSeconds": 1,
+    "radius": 150
+  },
+  "3": {
+    "level": 3,
+    "skillId": 106,
+    "name": "地火",
+    "damage": 250,
+    "cooldown": 10,
+    "reaction": 3,
+    "searchRange": 600,
+    "triggeredAnimationDuration": 0.5,
+    "durationSeconds": 8,
+    "spawnIntervalSeconds": 1.5,
+    "radius": 150,
+    "extraBarrageId": 108,
+    "extraBarrageLevel": 1,
+    "extraBarrageCountScale": 0.5
+  },
+  "4": {
+    "level": 4,
+    "skillId": 106,
+    "name": "地火",
+    "damage": 250,
+    "cooldown": 10,
+    "reaction": 3,
+    "searchRange": 700,
+    "triggeredAnimationDuration": 0.5,
+    "durationSeconds": 12,
+    "spawnIntervalSeconds": 2,
+    "radius": 225,
+    "extraBarrageId": 109,
+    "extraBarrageLevel": 1,
+    "extraBarrageCountScale": 1
+  }
+}

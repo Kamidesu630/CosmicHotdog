@@ -1,0 +1,16 @@
+{
+  "1": {
+    "level": 1,
+    "skillId": 304,
+    "name": "近战减伤",
+    "damageType": "MELEE",
+    "reductionPercent": 50
+  },
+  "2": {
+    "level": 1,
+    "skillId": 305,
+    "name": "远程减伤",
+    "damageType": "RANGED",
+    "reductionPercent": 50
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "1": {
+    "level": 1,
+    "skillId": 107,
+    "name": "半场刀",
+    "damage": 1000,
+    "cooldown": 10,
+    "reaction": 3,
+    "searchRange": 9999,
+    "triggeredAnimationDuration": 0.5
+  }
+}

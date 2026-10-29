@@ -1,0 +1,53 @@
+{
+  "1001": {
+    "name": "主城",
+    "bundle": "battleCommon",
+    "prefab": "building/building_1/prefab/building_1",
+    "type": 1,
+    "skillId": 1,
+    "maxHp": 5000,
+    "attack": 0,
+    "critRate": 0,
+    "critDamage": 0,
+    "attackRange": 0,
+    "attackInterval": 0,
+    "bulletNum": 0,
+    "useBulletId": 0,
+    "angle": 0,
+    "invulnerable": false
+  },
+  "1002": {
+    "name": "防御塔",
+    "bundle": "battleCommon",
+    "prefab": "building/building_1/prefab/building_2",
+    "type": 5,
+    "maxHp": 10000,
+    "attack": 100,
+    "critRate": 20,
+    "critDamage": 50,
+    "attackRange": 300,
+    "attackInterval": 1,
+    "bulletNum": 5,
+    "useBulletId": 1,
+    "angle": 6,
+    "invulnerable": false
+  },
+  "1099": {
+    "name": "占点圈",
+    "bundle": "battleCommon",
+    "prefab": "building/commonBuilding/prefab/ringBuilding",
+    "type": 99,
+    "maxHp": 99990,
+    "attack": 0,
+    "critRate": 0,
+    "critDamage": 0,
+    "attackRange": 0,
+    "attackInterval": 0,
+    "bulletNum": 0,
+    "useBulletId": 0,
+    "angle": 0,
+    "ring": 500,
+    "captureDuration": 30,
+    "invulnerable": true
+  }
+}

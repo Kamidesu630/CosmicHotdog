@@ -1,0 +1,96 @@
+{
+  "501": {
+    "key": "gold",
+    "name": "勾玉",
+    "desc": "通用货币，可用于购买与养成。",
+    "itemPath": "item/icon_item_gold",
+    "itemType": "currency",
+    "effectId": [
+      1
+    ],
+    "effectValue": [
+      1
+    ],
+    "effectDuration": [
+      0
+    ],
+    "dropDuration": -1
+  },
+  "502": {
+    "key": "exp",
+    "name": "鬼火",
+    "desc": "幽蓝鬼火，拾取后获得经验。",
+    "itemPath": "item/icon_item_exp",
+    "itemType": "exp",
+    "effectId": [
+      2
+    ],
+    "effectValue": [
+      20
+    ],
+    "effectDuration": [
+      0
+    ],
+    "dropDuration": -1
+  },
+  "503": {
+    "key": "heal",
+    "name": "灵脉",
+    "desc": "蕴含生机的灵脉，拾取恢复生命。",
+    "itemPath": "item/icon_item_heal",
+    "itemType": "heal",
+    "effectId": [
+      5
+    ],
+    "effectValue": [
+      50
+    ],
+    "effectDuration": [
+      0
+    ],
+    "dropDuration": -1,
+    "specialBundle": "battleCommon",
+    "specialPath": "prefab/item/dropHeal"
+  },
+  "504": {
+    "key": "bigExp",
+    "name": "红鬼火",
+    "desc": "赤红鬼火，拾取获得更多经验。",
+    "itemPath": "item/icon_item_bigExp",
+    "itemType": "exp",
+    "effectId": [
+      2
+    ],
+    "effectValue": [
+      60
+    ],
+    "effectDuration": [
+      0
+    ],
+    "dropDuration": -1
+  },
+  "505": {
+    "key": "physical",
+    "name": "体力",
+    "desc": "补充行动所需的体力。",
+    "itemPath": "item/icon_item_physical",
+    "itemType": "physical",
+    "effectId": [
+      47
+    ],
+    "effectValue": [
+      1
+    ],
+    "effectDuration": [
+      0
+    ],
+    "dropDuration": -1
+  },
+  "506": {
+    "key": "box",
+    "name": "宝箱",
+    "desc": "封存战利品的宝箱，内藏物资。",
+    "itemType": "box",
+    "dropDuration": -1
+  }
+}

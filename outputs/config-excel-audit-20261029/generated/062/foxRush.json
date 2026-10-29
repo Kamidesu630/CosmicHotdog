@@ -1,0 +1,152 @@
+{
+  "1": {
+    "level": 1,
+    "skillId": 107,
+    "name": "狐爷冲击",
+    "iconPath": "icon_common_skill_7",
+    "defaultCooldown": true,
+    "damage": [
+      90
+    ],
+    "cooldown": [
+      16
+    ],
+    "attrId": [
+      1001
+    ],
+    "entryIdList": [
+      107
+    ],
+    "desc": "冷却16秒，朝瞄准方向释放狐爷，单次命中造成90%攻击力伤害，贯穿路径敌人并削弱血线；在可视区域边缘最多反弹1次。",
+    "effectiveDamageRangeScaleBase": 1,
+    "projectileFlySpeed": 750,
+    "autoCastSearchRange": 800,
+    "bounceCount": 1,
+    "hitWidth": 100
+  },
+  "2": {
+    "level": 2,
+    "skillId": 107,
+    "name": "狐爷冲击",
+    "iconPath": "icon_common_skill_7",
+    "defaultCooldown": true,
+    "damage": [
+      90
+    ],
+    "cooldown": [
+      16
+    ],
+    "attrId": [
+      1001
+    ],
+    "entryIdList": [
+      107
+    ],
+    "desc": "冷却16秒，朝瞄准方向释放狐爷，单次命中造成90%攻击力伤害，贯穿路径敌人并削弱血线；在可视区域边缘最多反弹3次。",
+    "effectiveDamageRangeScaleBase": 1,
+    "projectileFlySpeed": 750,
+    "autoCastSearchRange": 800,
+    "bounceCount": 3,
+    "hitWidth": 100
+  },
+  "3": {
+    "level": 3,
+    "skillId": 107,
+    "name": "狐爷冲击",
+    "iconPath": "icon_common_skill_7",
+    "defaultCooldown": true,
+    "damage": [
+      120
+    ],
+    "cooldown": [
+      16
+    ],
+    "attrId": [
+      1001
+    ],
+    "entryIdList": [
+      107
+    ],
+    "desc": "冷却16秒，朝瞄准方向释放狐爷，单次命中造成120%攻击力伤害，贯穿路径敌人并削弱血线；在可视区域边缘最多反弹3次。",
+    "effectiveDamageRangeScaleBase": 1,
+    "projectileFlySpeed": 750,
+    "autoCastSearchRange": 800,
+    "bounceCount": 3,
+    "hitWidth": 100
+  },
+  "4": {
+    "level": 4,
+    "skillId": 107,
+    "name": "狐爷冲击",
+    "iconPath": "icon_common_skill_7",
+    "defaultCooldown": true,
+    "damage": [
+      120
+    ],
+    "cooldown": [
+      16
+    ],
+    "attrId": [
+      1001
+    ],
+    "entryIdList": [
+      107
+    ],
+    "desc": "冷却16秒，朝瞄准方向释放狐爷，单次命中造成120%攻击力伤害，贯穿路径敌人并削弱血线；在可视区域边缘最多反弹5次。",
+    "effectiveDamageRangeScaleBase": 1,
+    "projectileFlySpeed": 750,
+    "autoCastSearchRange": 800,
+    "bounceCount": 5,
+    "hitWidth": 100
+  },
+  "5": {
+    "level": 5,
+    "skillId": 107,
+    "name": "狐爷冲击",
+    "iconPath": "icon_common_skill_7",
+    "defaultCooldown": true,
+    "damage": [
+      120
+    ],
+    "cooldown": [
+      12
+    ],
+    "attrId": [
+      1001
+    ],
+    "entryIdList": [
+      107
+    ],
+    "desc": "冷却12秒，朝瞄准方向释放狐爷，单次命中造成120%攻击力伤害，贯穿路径敌人并削弱血线；在可视区域边缘最多反弹5次。",
+    "effectiveDamageRangeScaleBase": 1,
+    "projectileFlySpeed": 750,
+    "autoCastSearchRange": 800,
+    "bounceCount": 5,
+    "hitWidth": 100
+  },
+  "6": {
+    "level": 6,
+    "skillId": 107,
+    "name": "狐爷冲击",
+    "iconPath": "icon_common_skill_7",
+    "defaultCooldown": true,
+    "damage": [
+      150
+    ],
+    "cooldown": [
+      12
+    ],
+    "attrId": [
+      1001
+    ],
+    "entryIdList": [
+      107
+    ],
+    "desc": "冷却12秒，朝瞄准方向释放狐爷，单次命中造成150%攻击力伤害，贯穿路径敌人并削弱血线；在可视区域边缘最多反弹5次。",
+    "effectiveDamageRangeScaleBase": 1,
+    "projectileFlySpeed": 750,
+    "autoCastSearchRange": 800,
+    "bounceCount": 5,
+    "hitWidth": 100
+  }
+}
