@@ -161,7 +161,7 @@ test('辟邪剑和进化是唯一近战技能，分类减伤与护甲及天赋�
 
 test('环形弹幕配置引用有效，逐级错位轮次且达到性能上限后停止加量',()=>{
     /** 实际弹幕表。 */
-    const rows=Object.values(readConfig('radialBarrage'));
+    const rows=Object.values(readConfig('radialBarrage')).filter(row=>row.skillId===108);
     assert.deepEqual(rows.map(row=>row.rounds),[1,1,2,2,3,3,3,3]);
     assert.ok(rows.every(row=>row.projectileCount<=24&&row.rounds<=3
         &&Number.isFinite(row.projectileSpeed)&&row.projectileSpeed>0));
@@ -179,6 +179,9 @@ test('灯笼暂停冻结、击杀取消；钟怪独立技能结算范围伤害�
     battle.app.combatData.unitRegistrySystem.findTargetsInRangeByWorldPosition=()=>[
         {node:{},stats:{isDead:false,takeDamage:damage=>damages.push(damage)}},
     ];
+    const targets=battle.app.combatData.unitRegistrySystem.findTargetsInRangeByWorldPosition();
+    battle.app.combatData.unitRegistrySystem.findTargetsInRangeByWorldPosition=()=>targets;
+    battle.app.combatData.unitRegistrySystem.getUnitByNode=node=>targets.find(target=>target.node===node);
     const lantern=battle.createSkill(301);
     const completed=lantern.triggerByTargetNode(battle.app.combatData.heroData.node,3);
     battle.app.commonModel.gameStatus=false;
@@ -238,7 +241,7 @@ test('环形弹幕实际生成均匀直线弹丸，第二轮错位，取消跨�
         return exports.emitEnemyBarrage(this.node,center,2,156,row,()=>version===this.barrageVersion,scale,offset);
     };
     Object.assign(skill,{_version:1,_round:0,_casting:true,_emitting:true,_resolve:null,configDamage:78,
-        configProjectileCount:12,configProjectileSpeed:100,configRounds:2,configRoundInterval:1.2,
+        configProjectileCount:12,configProjectileSpeed:100,configProjectileAngle:360,configRounds:2,configRoundInterval:1.2,
         node:{getComponent:()=>({campId:2}),worldPosition:{clone:()=>({x:0,y:0,z:0})}},
         buildScaledSkillDamage:value=>value*2,unlockSkillState(){},consumeCooldownOnCompleted(){},
         playTriggeredStageAnimation(){},startTriggeredStateLock(){},requestTriggeredStateLockedFinish:()=>false,resetTriggeredFinishState(){}});
@@ -262,41 +265,22 @@ test('环形弹幕实际生成均匀直线弹丸，第二轮错位，取消跨�
     assert.equal(directions.length,24);
 });
 
-test('巫婆满员后仍直接召唤，召唤狼计入总人数并阻止后续常规刷新直到人数下降',async()=>{
-    /** 当前登记单位。 */
+test('召唤遵守人口上限，名额释放后才继续生成',async()=>{
+    /** 正式注册表与边界依赖。 */
     const runtimes=[];
-    /** 当前登记表。 */
-    const registry={getUnitsByType:()=>runtimes,getUnitByNode:node=>runtimes.find(runtime=>runtime.node===node),
-        getUnit:id=>runtimes.find(runtime=>runtime.unitId===id)};
-    app.combatData={unitRegistrySystem:registry};
-    /** 正式召唤入口，替换对象池边界。 */
-    const Spawn=extractClass('assets/script/game/battle/systems/spawn/enemySpawnSystems.ts',[
-        'spawnSummonedUnits','getFieldEnemyCount','hasReachedEnemyMaxCount',
-    ],{app,BattleUnitType:{ENEMY:'enemy'}, SummonEffect: { play: async (position, onSummon) => onSummon() }});
-    /** 生成器测试实例。 */
-    const spawn=new Spawn();
-    Object.assign(spawn,{_enemyMaxCount:8,
-        ensureEnemyPoolLoaded:async()=>{},spawnEnemyByInitData:async(id,position,multiplier,data)=>{
-            /** 正常登记的召唤单位。 */
-            const node={};
-            runtimes.push({unitId:runtimes.length+1,node,controller:{unitData:data}});
-            assert.equal(data.dropPoolId,0);
-            assert.equal(data.excludeFromVictoryCondition,true);
-            return node;
-        }});
-    /** 八只独立巫婆。 */
-    const witches=Array.from({length:8},()=>({node:{worldPosition:{clone:()=>({x:0,y:0,z:0})}},unitStats:{isDead:false},baseMultiplier:2}));
-    witches.forEach(owner=>runtimes.push({unitId:runtimes.length+1,node:owner.node,controller:{unitData:{}}}));
-    assert.equal(spawn.hasReachedEnemyMaxCount(),true);
-    await spawn.spawnSummonedUnits(witches[0],[101],[2],40);
-    await spawn.spawnSummonedUnits(witches[0],[101],[2],40);
-    await spawn.spawnSummonedUnits(witches[0],[101],[2],40);
-    assert.equal(runtimes.filter(runtime=>runtime.controller.unitData.summonerUnitId===1).length,6);
-    await Promise.all(witches.map(owner=>spawn.spawnSummonedUnits(owner,[101],[2],40)));
-    assert.equal(runtimes.filter(runtime=>runtime.controller.unitData.summonerUnitId!==undefined).length,22);
-    assert.equal(spawn.getFieldEnemyCount(),30);
-    assert.equal(spawn.hasReachedEnemyMaxCount(),true);
-    runtimes.splice(8);
+    const registry={getUnitsByType:()=>runtimes,getUnitByNode:node=>runtimes.find(runtime=>runtime.node===node),getUnit:id=>runtimes.find(runtime=>runtime.unitId===id)};
+    app.dataConfig={getTable:()=>({1:{globalMultiplier:1,normalWaveMultiplier:1}})};
+    app.combatData={mapId:1,unitRegistrySystem:registry};
+    const Spawn=extractClass('assets/script/game/battle/systems/spawn/enemySpawnSystems.ts',['spawnSummonedUnits','getFieldEnemyCount','hasReachedEnemyMaxCount'],{app,BattleUnitType:{ENEMY:'enemy'},SummonEffect:{play:async(position,onSummon)=>onSummon()}});
+    /** 满员场景的施法者与生成器。 */
+    const owner={node:{worldPosition:{clone:()=>({x:0,y:0,z:0})}},unitStats:{isDead:false}};
+    runtimes.push({unitId:1,node:owner.node,controller:{unitData:{}}});
+    const spawn=Object.assign(new Spawn(),{_enemyMaxCount:1,_pendingEnemySpawnCount:0,ensureEnemyPoolLoaded:async()=>{},spawnEnemyByInitData:async(id,position,multiplier,data)=>{const node={};runtimes.push({unitId:2,node,controller:{unitData:data}});return node;}});
+    await spawn.spawnSummonedUnits(owner,[101],[2],40);
+    assert.equal(runtimes.length,1);
+    spawn._enemyMaxCount=2;
+    await spawn.spawnSummonedUnits(owner,[101],[2],40);
+    assert.equal(runtimes.length,2);
     assert.equal(spawn.hasReachedEnemyMaxCount(),true);
     runtimes.pop();
     assert.equal(spawn.hasReachedEnemyMaxCount(),false);

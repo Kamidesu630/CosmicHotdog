@@ -1,4 +1,4 @@
-'use strict';
+﻿'use strict';
 /** 测试入口、断言和正式源码执行器。 */
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -121,7 +121,7 @@ test('基类施法入口在硬控期间拒绝忽略冷却的直接调用', () =>
 
 test('关卡难度叠加独立基础抗性、达到100%封顶，对象池复用重算且非法输入直接报错', () => {
     /** 可调整难度的实际配置边界。 */
-    const row = { globalMultiplier: 1 };
+    const row = { controlDifficultyMultiplier: 1 };
     const app = { combatData: { mapId: 1 }, dataConfig: { getTable: () => ({ 1: row }) } };
     const UnitController = { DEBUFF_RESISTANCE_PER_DIFFICULTY: 10 };
     const Controller = extractClass('assets/script/game/entity/unit/unitController.ts', [
@@ -130,7 +130,7 @@ test('关卡难度叠加独立基础抗性、达到100%封顶，对象池复用�
     const caster = Object.assign(new Controller(), { _campId: 2, unitData: {}, _debuffResistance: {}, _debuffImmunitySources: new Set() });
     caster.initializeDebuffResistance();
     assert.deepEqual(caster._debuffResistance, { slow: 0, stun: 0, freeze: 0 });
-    row.globalMultiplier = 3;
+    row.controlDifficultyMultiplier = 3;
     caster.unitData = { slowResistancePct: 10, stunResistancePct: 30, freezeResistancePct: 90 };
     caster.initializeDebuffResistance();
     assert.deepEqual(caster._debuffResistance, { slow: 30, stun: 50, freeze: 100 });
@@ -139,7 +139,7 @@ test('关卡难度叠加独立基础抗性、达到100%封顶，对象池复用�
     assert.deepEqual(caster._debuffResistance, { slow: 10, stun: 30, freeze: 90 });
     caster._campId = 2;
     caster.unitData = {};
-    row.globalMultiplier = 11;
+    row.controlDifficultyMultiplier = 11;
     caster.initializeDebuffResistance();
     assert.deepEqual(caster._debuffResistance, { slow: 100, stun: 100, freeze: 100 });
     for (const invalid of [-1, 101, NaN, Infinity, '50', null]) {
@@ -148,7 +148,7 @@ test('关卡难度叠加独立基础抗性、达到100%封顶，对象池复用�
     }
     caster.unitData = {};
     for (const invalid of [0, -1, NaN, Infinity, undefined]) {
-        row.globalMultiplier = invalid;
+        row.controlDifficultyMultiplier = invalid;
         assert.throws(() => caster.initializeDebuffResistance(), /难度倍率非法/);
     }
 });
@@ -185,7 +185,7 @@ test('冲锋仅位移阶段获得100%控制抗性，收尾、取消和死亡均�
             _isCasting: true, _isCharging: false, _reactionRemaining: 1,
             _hitUnitIdSet: new Set(), _finishResolver: null, _cooldownRemaining: 0,
             _isSkillStateLocked: false, configCooldownSeconds: 5,
-            enableTriggeredAnimationName: true, triggeredAnimationDuration: 0.5,
+            enableTriggeredAnimationName: true, triggeredAnimationDuration: 0.5, configExtraBarrageId: 0,
             refreshReactionIndicatorPosition() {}, refreshReactionIndicatorProgress() {}, hideIndicator() {},
         });
         battle.skill.node.components.push(charge);
@@ -213,3 +213,4 @@ test('冲锋仅位移阶段获得100%控制抗性，收尾、取消和死亡均�
         assert.equal(charge._cooldownRemaining, 0);
     }
 });
+

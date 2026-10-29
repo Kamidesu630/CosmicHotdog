@@ -12,6 +12,14 @@ export class RadialBarrage extends BaseEnemySkill {
     public configProjectileCount = 12;
     /** 弹丸飞行速度 */
     public configProjectileSpeed = 100;
+    /** 发射扇形总夹角，三百六十表示环形 */
+    public configProjectileAngle = 360;
+    /** 独立弹丸射程，零表示沿用弹丸表 */
+    public configProjectileRange = 0;
+    /** 弹丸资源编号，二为普通弹，三为大弹 */
+    public configBulletId = 2;
+    /** 本次施法锁定的瞄准角度 */
+    private _aimAngle = 0;
     /** 发射轮数 */
     public configRounds = 1;
     /** 轮次间隔 */
@@ -46,6 +54,8 @@ export class RadialBarrage extends BaseEnemySkill {
             throw new Error('[RadialBarrage] 弹幕参数超出配置与性能边界');
         }
         this._casting = true;
+        this._aimAngle = Math.atan2(targetNode.worldPosition.y - this.node.worldPosition.y,
+            targetNode.worldPosition.x - this.node.worldPosition.x);
         this.resetTriggeredFinishState();
         this._version += 1;
         this._round = 0;
@@ -84,7 +94,8 @@ export class RadialBarrage extends BaseEnemySkill {
         this.playTriggeredStageAnimation();
         this.startTriggeredStateLock();
         await this.emitBarrage(getEnemySkillConfig(this.configSkillId, this.configLevel).row,
-            this.node.worldPosition, 1, (this._round % 2) * Math.PI / this.configProjectileCount);
+            this.node.worldPosition, 1, this.configProjectileAngle === 360
+                ? (this._round % 2) * Math.PI / this.configProjectileCount : this._aimAngle);
         if (version !== this._version) return;
         this._round += 1;
         this._emitting = false;

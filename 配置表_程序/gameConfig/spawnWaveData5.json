@@ -116,6 +116,38 @@
     "baseMultiplier": 1
   },
   "8": {
+    "startTime": 75,
+    "enemyId": [
+      101
+    ],
+    "count": [
+      32
+    ],
+    "duration": 0,
+    "isClusterWave": true,
+    "clusterWave": 1,
+    "bossWave": false,
+    "hatred": true,
+    "clearPrevEnemy": false,
+    "baseMultiplier": 1
+  },
+  "9": {
+    "startTime": 80,
+    "enemyId": [
+      101
+    ],
+    "count": [
+      36
+    ],
+    "duration": 0,
+    "isClusterWave": true,
+    "clusterWave": 1,
+    "bossWave": false,
+    "hatred": true,
+    "clearPrevEnemy": false,
+    "baseMultiplier": 1
+  },
+  "10": {
     "startTime": 90,
     "enemyId": [
       110,
@@ -133,7 +165,7 @@
     "clearPrevEnemy": false,
     "baseMultiplier": 1
   },
-  "9": {
+  "11": {
     "startTime": 120,
     "enemyId": [
       110,
@@ -151,7 +183,7 @@
     "clearPrevEnemy": false,
     "baseMultiplier": 1
   },
-  "10": {
+  "12": {
     "startTime": 150,
     "enemyId": [
       110,
@@ -169,7 +201,7 @@
     "clearPrevEnemy": false,
     "baseMultiplier": 1
   },
-  "11": {
+  "13": {
     "startTime": 180,
     "enemyId": [
       110,
@@ -187,7 +219,7 @@
     "clearPrevEnemy": false,
     "baseMultiplier": 1
   },
-  "12": {
+  "14": {
     "startTime": 180,
     "enemyId": [
       201
@@ -198,38 +230,6 @@
     "duration": 0,
     "isClusterWave": false,
     "clusterWave": 0,
-    "bossWave": false,
-    "hatred": true,
-    "clearPrevEnemy": false,
-    "baseMultiplier": 1
-  },
-  "13": {
-    "startTime": 185,
-    "enemyId": [
-      101
-    ],
-    "count": [
-      32
-    ],
-    "duration": 0,
-    "isClusterWave": true,
-    "clusterWave": 1,
-    "bossWave": false,
-    "hatred": true,
-    "clearPrevEnemy": false,
-    "baseMultiplier": 1
-  },
-  "14": {
-    "startTime": 190,
-    "enemyId": [
-      101
-    ],
-    "count": [
-      36
-    ],
-    "duration": 0,
-    "isClusterWave": true,
-    "clusterWave": 1,
     "bossWave": false,
     "hatred": true,
     "clearPrevEnemy": false,
@@ -272,6 +272,22 @@
     "baseMultiplier": 1
   },
   "17": {
+    "startTime": 240,
+    "enemyId": [
+      201
+    ],
+    "count": [
+      1
+    ],
+    "duration": 0,
+    "isClusterWave": false,
+    "clusterWave": 0,
+    "bossWave": false,
+    "hatred": true,
+    "clearPrevEnemy": false,
+    "baseMultiplier": 1
+  },
+  "18": {
     "startTime": 270,
     "enemyId": [
       110,
@@ -289,7 +305,7 @@
     "clearPrevEnemy": false,
     "baseMultiplier": 1
   },
-  "18": {
+  "19": {
     "startTime": 285,
     "enemyId": [
       110
@@ -305,7 +321,7 @@
     "clearPrevEnemy": false,
     "baseMultiplier": 1
   },
-  "19": {
+  "20": {
     "startTime": 290,
     "enemyId": [
       110
@@ -321,7 +337,7 @@
     "clearPrevEnemy": false,
     "baseMultiplier": 1
   },
-  "20": {
+  "21": {
     "startTime": 300,
     "enemyId": [
       110,
@@ -339,7 +355,7 @@
     "clearPrevEnemy": false,
     "baseMultiplier": 1
   },
-  "21": {
+  "22": {
     "startTime": 300,
     "enemyId": [
       201
@@ -355,7 +371,7 @@
     "clearPrevEnemy": false,
     "baseMultiplier": 1
   },
-  "22": {
+  "23": {
     "startTime": 330,
     "enemyId": [
       110,
@@ -373,7 +389,7 @@
     "clearPrevEnemy": false,
     "baseMultiplier": 1
   },
-  "23": {
+  "24": {
     "startTime": 360,
     "enemyId": [
       110,
@@ -391,7 +407,7 @@
     "clearPrevEnemy": false,
     "baseMultiplier": 1
   },
-  "24": {
+  "25": {
     "startTime": 390,
     "enemyId": [
       110,
@@ -409,7 +425,7 @@
     "clearPrevEnemy": false,
     "baseMultiplier": 1
   },
-  "25": {
+  "26": {
     "startTime": 410,
     "enemyId": [
       101
@@ -425,7 +441,7 @@
     "clearPrevEnemy": false,
     "baseMultiplier": 1
   },
-  "26": {
+  "27": {
     "startTime": 415,
     "enemyId": [
       101
@@ -441,7 +457,7 @@
     "clearPrevEnemy": false,
     "baseMultiplier": 1
   },
-  "27": {
+  "28": {
     "startTime": 420,
     "enemyId": [
       110,
@@ -459,7 +475,7 @@
     "clearPrevEnemy": false,
     "baseMultiplier": 1
   },
-  "28": {
+  "29": {
     "startTime": 450,
     "enemyId": [
       110,

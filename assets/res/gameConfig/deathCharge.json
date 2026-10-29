@@ -71,5 +71,20 @@
     "followupReactionScale": 0.65,
     "extraBarrageId": 108,
     "extraBarrageLevel": 1
+  },
+  "6": {
+    "level": 1,
+    "skillId": 213,
+    "name": "强化鬼卷轴冲撞",
+    "damage": 480,
+    "cooldown": 7,
+    "reaction": 0.5,
+    "searchRange": 350,
+    "triggeredAnimationDuration": 0.5,
+    "chargeDistance": 450,
+    "chargeWidth": 100,
+    "chargeDuration": 0.6,
+    "extraBarrageId": 216,
+    "extraBarrageLevel": 1
   }
 }

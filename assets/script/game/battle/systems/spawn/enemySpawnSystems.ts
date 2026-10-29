@@ -214,6 +214,8 @@ export class EnemySpawnSystems extends BaseWindow {
 
     /** 场上敌人数量上限 */
     private _enemyMaxCount: number = 0;
+    /** 异步取池中已预留的人口，防止并发召唤越过上限 */
+    private _pendingEnemySpawnCount = 0;
 
     /** GM 按升序测试的全部怪物编号 */
     private _targetRangeEnemyIdList: number[] = [];
@@ -783,7 +785,7 @@ export class EnemySpawnSystems extends BaseWindow {
             if (this._isEnemyTargetRangeActive || this._isWaveSpawnPausedByGm) {
                 return false;
             }
-            if (!activeWaveState.isMoonriseWolfCluster && this.hasReachedEnemyMaxCount()) {
+            if (this.hasReachedEnemyMaxCount()) {
                 return false;
             }
             /** 本次怪物出生坐标 */
@@ -973,7 +975,7 @@ export class EnemySpawnSystems extends BaseWindow {
 
     /** 当前场上敌人数量是否达到上限 */
     private hasReachedEnemyMaxCount() {
-        return this.getFieldEnemyCount() >= this._enemyMaxCount;
+        return this.getFieldEnemyCount() + this._pendingEnemySpawnCount >= this._enemyMaxCount;
     }
 
     /** 获取当前场上敌人数量 */
@@ -1240,11 +1242,12 @@ export class EnemySpawnSystems extends BaseWindow {
 
     /** 按实际初始化时刻读取半场倍率，排队跨中场的单位使用出生时强度。 */
     public getSpawnScaling(unitType: string): Readonly<EnemySpawnScaling> {
-        if (app.combatData.battleMode === BattleMode.ENDLESS
-            || app.combatData.battleTimeSystem.elapsedSeconds < this.currentStageRuntime.plannedDuration * 0.5) {
-            return BASE_ENEMY_SPAWN_SCALING;
-        }
-        return unitType === 'boss' ? this.currentStageRuntime.secondHalfBossScaling : this.currentStageRuntime.secondHalfScaling;
+        if (app.combatData.battleMode === BattleMode.ENDLESS) return BASE_ENEMY_SPAWN_SCALING;
+        /** 根据实际出生时刻选择预先合成的属性快照。 */
+        const firstHalf = app.combatData.battleTimeSystem.elapsedSeconds < this.currentStageRuntime.plannedDuration * 0.5;
+        if (unitType === 'boss') return firstHalf ? this.currentStageRuntime.firstHalfBossScaling : this.currentStageRuntime.secondHalfBossScaling;
+        if (unitType === 'elites') return firstHalf ? this.currentStageRuntime.firstHalfEliteScaling : this.currentStageRuntime.secondHalfEliteScaling;
+        return firstHalf ? this.currentStageRuntime.firstHalfScaling : this.currentStageRuntime.secondHalfScaling;
     }
 
     /** 取出怪物对象，出生倍率由单位实际初始化时锁定。 */
@@ -1271,21 +1274,26 @@ export class EnemySpawnSystems extends BaseWindow {
             const map = app.dataConfig.getTable<Record<string, { bossLevel: number }>>('mapData')[String(app.combatData.mapId)];
             spawnEnemyData.bossLevel = map.bossLevel;
         }
-        const enemyNode = await app.objectPoolManager.spawnAndInit(
-            String(unitData.key),
-            spawnEnemyData,
-            app.combatData.worldRoot.entityRoot,
-            spawnWorldPosition,
-        );
-        enemyNode.active = true;
-        return enemyNode;
+        this._pendingEnemySpawnCount += 1;
+        try {
+            /** 对象池初始化期间保留本次人口名额，失败也必须释放。 */
+            const enemyNode = await app.objectPoolManager.spawnAndInit(
+                String(unitData.key), spawnEnemyData, app.combatData.worldRoot.entityRoot, spawnWorldPosition,
+            );
+            enemyNode.active = true;
+            return enemyNode;
+        } finally {
+            this._pendingEnemySpawnCount -= 1;
+        }
     }
 
-    /** 按技能配置直接召唤，允许超员；新增单位仍计入后续波次的总人数。 */
-    public async spawnSummonedUnits(owner: UnitController, unitIds: number[], counts: number[], spawnRadius: number) {
+    /** 召唤与常规刷新共用人口上限，定点召唤使用读条开始时的位置。 */
+    public async spawnSummonedUnits(owner: UnitController, unitIds: number[], counts: number[], spawnRadius: number, center?: Vec3) {
         /** 当前战斗登记表及施法者生命标识 */
         const registry = app.combatData.unitRegistrySystem;
         const ownerRuntime = registry.getUnitByNode(owner.node);
+        /** 召唤普通怪使用本关普通强度，避免继承精英生命倍率。 */
+        const map = app.dataConfig.getTable<Record<string, { globalMultiplier: number; normalWaveMultiplier: number }>>('mapData')[app.combatData.mapId];
         /** 本次召唤总数与统一散布序号 */
         const total = counts.reduce((sum, count) => sum + count, 0);
         let index = 0;
@@ -1295,8 +1303,9 @@ export class EnemySpawnSystems extends BaseWindow {
             await this.ensureEnemyPoolLoaded(unitId);
             for (let count = 0; count < counts[targetIndex]; count++, index++) {
                 if (registry !== app.combatData.unitRegistrySystem || registry.getUnit(ownerRuntime.unitId) !== ownerRuntime || owner.unitStats.isDead) return;
+                if (this.hasReachedEnemyMaxCount()) return;
                 /** 沿施法者周围均匀散布，继续由普通怪导航处理地面。 */
-                const position = owner.node.worldPosition.clone();
+                const position = center === undefined ? owner.node.worldPosition.clone() : center.clone();
                 /** 第一只从左侧开始，原两只狼仍分别位于左右两侧 */
                 const angle = Math.PI + index * Math.PI * 2 / total;
                 position.x += Math.cos(angle) * spawnRadius;
@@ -1304,8 +1313,9 @@ export class EnemySpawnSystems extends BaseWindow {
                 await SummonEffect.play(position, async () => {
                     // 动画期间施法者可能死亡或被对象池复用，旧召唤不再生效。
                     if (registry !== app.combatData.unitRegistrySystem || registry.getUnit(ownerRuntime.unitId) !== ownerRuntime || owner.unitStats.isDead) return;
+                    if (this.hasReachedEnemyMaxCount()) return;
                     /** 在动画事件帧复用原生成入口，保持阵营、关卡和半场成长。 */
-                    const node = await this.spawnEnemyByInitData(unitId, position, owner.originalBaseMultiplier, {
+                    const node = await this.spawnEnemyByInitData(unitId, position, map.globalMultiplier * map.normalWaveMultiplier, {
                         summonerUnitId: ownerRuntime.unitId, excludeFromVictoryCondition: true, dropPoolId: 0,
                     });
                     if (registry !== app.combatData.unitRegistrySystem) {

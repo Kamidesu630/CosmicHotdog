@@ -11,6 +11,8 @@ const { ccclass } = _decorator;
 export abstract class CircularEnemySkill extends BaseEnemySkill {
     /** 圆形作用半径 */
     public configRadius = 0;
+    /** 一表示锁定目标施法时的位置，零表示跟随施法者 */
+    public configAnchorTarget = 0;
     /** 当前是否仍在技能流程中 */
     private _isCasting = false;
     /** 生效前剩余读条秒数 */
@@ -26,7 +28,7 @@ export abstract class CircularEnemySkill extends BaseEnemySkill {
     /** 当前圆形预警脚本 */
     private _indicatorView: CircularSkillIndicator = null;
     /** 施法者坐标缓存 */
-    private _center = new Vec3();
+    protected _center = new Vec3();
     /** 本次技能完成通知 */
     private _finishResolver: ((completed: boolean) => void) = null;
 
@@ -70,6 +72,8 @@ export abstract class CircularEnemySkill extends BaseEnemySkill {
         this._castRemaining = this._castDuration;
         this._isCasting = true;
         this._castVersion += 1;
+        if (this.configAnchorTarget === 1) targetNode.getWorldPosition(this._center);
+        else this.node.getWorldPosition(this._center);
         this.resetTriggeredFinishState();
         this.lockSkillState();
         this.playCastStageAnimation();
@@ -100,7 +104,7 @@ export abstract class CircularEnemySkill extends BaseEnemySkill {
         }
         if (this._castRemaining <= 0) return;
         this._castRemaining = Math.max(0, this._castRemaining - deltaTime);
-        this.node.getWorldPosition(this._center);
+        if (this.configAnchorTarget === 0) this.node.getWorldPosition(this._center);
         if (this._indicatorView !== null) {
             this._indicatorView.setAnchorWorldPosition(this._center);
             this._indicatorView.setProgress(1 - this._castRemaining / this._castDuration);
@@ -130,13 +134,14 @@ export abstract class CircularEnemySkill extends BaseEnemySkill {
 
     protected validateConfig() {
         this.validateBaseConfig(this.constructor.name);
+        if (this.configAnchorTarget !== 0 && this.configAnchorTarget !== 1) throw new Error('[CircularEnemySkill] 预警锚点配置非法');
         if (!Number.isFinite(this.configRadius) || this.configRadius <= 0) {
             throw new Error('[' + this.constructor.name + '] 技能半径必须大于0');
         }
     }
 
     private async showWarning(version: number) {
-        this.node.getWorldPosition(this._center);
+        if (this.configAnchorTarget === 0) this.node.getWorldPosition(this._center);
         /** 捕获当前战斗，避免迟到资源进入新战斗。 */
         const registry = app.combatData.unitRegistrySystem;
         /** 当前读条的预警节点 */
@@ -150,7 +155,7 @@ export abstract class CircularEnemySkill extends BaseEnemySkill {
         this._indicatorView = app.objectPoolManager.getCachedScript<CircularSkillIndicator>(indicator);
         this._indicatorView.setRadius(this.configRadius);
         this._indicatorView.setProgress(1 - this._castRemaining / this._castDuration);
-        this._indicatorView.refreshIndicator(this.node.worldPosition, Vec3.UP);
+        this._indicatorView.refreshIndicator(this._center, Vec3.UP);
         indicator.active = true;
     }
 

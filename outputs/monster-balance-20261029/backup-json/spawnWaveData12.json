@@ -1,0 +1,594 @@
+{
+  "1": {
+    "startTime": 0,
+    "enemyId": [
+      110
+    ],
+    "count": [
+      57
+    ],
+    "duration": 25,
+    "isClusterWave": false,
+    "clusterWave": 0,
+    "bossWave": false,
+    "hatred": true,
+    "clearPrevEnemy": false,
+    "baseMultiplier": 0.9
+  },
+  "2": {
+    "startTime": 25,
+    "enemyId": [
+      110
+    ],
+    "count": [
+      57
+    ],
+    "duration": 25,
+    "isClusterWave": false,
+    "clusterWave": 0,
+    "bossWave": false,
+    "hatred": true,
+    "clearPrevEnemy": false,
+    "baseMultiplier": 0.9
+  },
+  "3": {
+    "startTime": 50,
+    "enemyId": [
+      110
+    ],
+    "count": [
+      57
+    ],
+    "duration": 25,
+    "isClusterWave": false,
+    "clusterWave": 0,
+    "bossWave": false,
+    "hatred": true,
+    "clearPrevEnemy": false,
+    "baseMultiplier": 0.9
+  },
+  "4": {
+    "startTime": 75,
+    "enemyId": [
+      110
+    ],
+    "count": [
+      83
+    ],
+    "duration": 25,
+    "isClusterWave": false,
+    "clusterWave": 0,
+    "bossWave": false,
+    "hatred": true,
+    "clearPrevEnemy": false,
+    "baseMultiplier": 0.92
+  },
+  "5": {
+    "startTime": 95,
+    "enemyId": [
+      110
+    ],
+    "count": [
+      24
+    ],
+    "duration": 0,
+    "isClusterWave": true,
+    "clusterWave": 1,
+    "bossWave": false,
+    "hatred": true,
+    "clearPrevEnemy": false,
+    "baseMultiplier": 0.96
+  },
+  "6": {
+    "startTime": 100,
+    "enemyId": [
+      110
+    ],
+    "count": [
+      83
+    ],
+    "duration": 25,
+    "isClusterWave": false,
+    "clusterWave": 0,
+    "bossWave": false,
+    "hatred": true,
+    "clearPrevEnemy": false,
+    "baseMultiplier": 0.92
+  },
+  "7": {
+    "startTime": 102,
+    "enemyId": [
+      110
+    ],
+    "count": [
+      24
+    ],
+    "duration": 0,
+    "isClusterWave": true,
+    "clusterWave": 1,
+    "bossWave": false,
+    "hatred": true,
+    "clearPrevEnemy": false,
+    "baseMultiplier": 0.96
+  },
+  "8": {
+    "startTime": 125,
+    "enemyId": [
+      110
+    ],
+    "count": [
+      69
+    ],
+    "duration": 25,
+    "isClusterWave": false,
+    "clusterWave": 0,
+    "bossWave": false,
+    "hatred": true,
+    "clearPrevEnemy": false,
+    "baseMultiplier": 0.94
+  },
+  "9": {
+    "startTime": 150,
+    "enemyId": [
+      110
+    ],
+    "count": [
+      69
+    ],
+    "duration": 25,
+    "isClusterWave": false,
+    "clusterWave": 0,
+    "bossWave": false,
+    "hatred": true,
+    "clearPrevEnemy": false,
+    "baseMultiplier": 0.94
+  },
+  "10": {
+    "startTime": 175,
+    "enemyId": [
+      110
+    ],
+    "count": [
+      69
+    ],
+    "duration": 25,
+    "isClusterWave": false,
+    "clusterWave": 0,
+    "bossWave": false,
+    "hatred": true,
+    "clearPrevEnemy": false,
+    "baseMultiplier": 0.94
+  },
+  "11": {
+    "startTime": 200,
+    "enemyId": [
+      110
+    ],
+    "count": [
+      96
+    ],
+    "duration": 25,
+    "isClusterWave": false,
+    "clusterWave": 0,
+    "bossWave": false,
+    "hatred": true,
+    "clearPrevEnemy": false,
+    "baseMultiplier": 0.95
+  },
+  "12": {
+    "startTime": 205,
+    "enemyId": [
+      110
+    ],
+    "count": [
+      25
+    ],
+    "duration": 0,
+    "isClusterWave": true,
+    "clusterWave": 1,
+    "bossWave": false,
+    "hatred": true,
+    "clearPrevEnemy": false,
+    "baseMultiplier": 0.98
+  },
+  "13": {
+    "startTime": 212,
+    "enemyId": [
+      110
+    ],
+    "count": [
+      25
+    ],
+    "duration": 0,
+    "isClusterWave": true,
+    "clusterWave": 1,
+    "bossWave": false,
+    "hatred": true,
+    "clearPrevEnemy": false,
+    "baseMultiplier": 0.98
+  },
+  "14": {
+    "startTime": 225,
+    "enemyId": [
+      110
+    ],
+    "count": [
+      96
+    ],
+    "duration": 25,
+    "isClusterWave": false,
+    "clusterWave": 0,
+    "bossWave": false,
+    "hatred": true,
+    "clearPrevEnemy": false,
+    "baseMultiplier": 0.95
+  },
+  "15": {
+    "startTime": 250,
+    "enemyId": [
+      110
+    ],
+    "count": [
+      55
+    ],
+    "duration": 25,
+    "isClusterWave": false,
+    "clusterWave": 0,
+    "bossWave": false,
+    "hatred": true,
+    "clearPrevEnemy": false,
+    "baseMultiplier": 0.97
+  },
+  "16": {
+    "startTime": 275,
+    "enemyId": [
+      110
+    ],
+    "count": [
+      55
+    ],
+    "duration": 25,
+    "isClusterWave": false,
+    "clusterWave": 0,
+    "bossWave": false,
+    "hatred": true,
+    "clearPrevEnemy": false,
+    "baseMultiplier": 0.97
+  },
+  "17": {
+    "startTime": 280,
+    "enemyId": [
+      201
+    ],
+    "count": [
+      1
+    ],
+    "duration": 0,
+    "isClusterWave": false,
+    "clusterWave": 0,
+    "bossWave": false,
+    "hatred": true,
+    "clearPrevEnemy": false,
+    "baseMultiplier": 0.78
+  },
+  "18": {
+    "startTime": 300,
+    "enemyId": [
+      110
+    ],
+    "count": [
+      55
+    ],
+    "duration": 25,
+    "isClusterWave": false,
+    "clusterWave": 0,
+    "bossWave": false,
+    "hatred": true,
+    "clearPrevEnemy": false,
+    "baseMultiplier": 0.97
+  },
+  "19": {
+    "startTime": 325,
+    "enemyId": [
+      110
+    ],
+    "count": [
+      90
+    ],
+    "duration": 25,
+    "isClusterWave": false,
+    "clusterWave": 0,
+    "bossWave": false,
+    "hatred": true,
+    "clearPrevEnemy": false,
+    "baseMultiplier": 0.99
+  },
+  "20": {
+    "startTime": 350,
+    "enemyId": [
+      110
+    ],
+    "count": [
+      90
+    ],
+    "duration": 25,
+    "isClusterWave": false,
+    "clusterWave": 0,
+    "bossWave": false,
+    "hatred": true,
+    "clearPrevEnemy": false,
+    "baseMultiplier": 0.99
+  },
+  "21": {
+    "startTime": 350,
+    "enemyId": [
+      110
+    ],
+    "count": [
+      26
+    ],
+    "duration": 0,
+    "isClusterWave": true,
+    "clusterWave": 1,
+    "bossWave": false,
+    "hatred": true,
+    "clearPrevEnemy": false,
+    "baseMultiplier": 1.01
+  },
+  "22": {
+    "startTime": 357,
+    "enemyId": [
+      110
+    ],
+    "count": [
+      26
+    ],
+    "duration": 0,
+    "isClusterWave": true,
+    "clusterWave": 1,
+    "bossWave": false,
+    "hatred": true,
+    "clearPrevEnemy": false,
+    "baseMultiplier": 1.01
+  },
+  "23": {
+    "startTime": 375,
+    "enemyId": [
+      110
+    ],
+    "count": [
+      81
+    ],
+    "duration": 25,
+    "isClusterWave": false,
+    "clusterWave": 0,
+    "bossWave": false,
+    "hatred": true,
+    "clearPrevEnemy": false,
+    "baseMultiplier": 1.01
+  },
+  "24": {
+    "startTime": 400,
+    "enemyId": [
+      110
+    ],
+    "count": [
+      81
+    ],
+    "duration": 25,
+    "isClusterWave": false,
+    "clusterWave": 0,
+    "bossWave": false,
+    "hatred": true,
+    "clearPrevEnemy": false,
+    "baseMultiplier": 1.01
+  },
+  "25": {
+    "startTime": 425,
+    "enemyId": [
+      110
+    ],
+    "count": [
+      79
+    ],
+    "duration": 25,
+    "isClusterWave": false,
+    "clusterWave": 0,
+    "bossWave": false,
+    "hatred": true,
+    "clearPrevEnemy": false,
+    "baseMultiplier": 1.03
+  },
+  "26": {
+    "startTime": 440,
+    "enemyId": [
+      201
+    ],
+    "count": [
+      1
+    ],
+    "duration": 0,
+    "isClusterWave": false,
+    "clusterWave": 0,
+    "bossWave": false,
+    "hatred": true,
+    "clearPrevEnemy": false,
+    "baseMultiplier": 0.54
+  },
+  "27": {
+    "startTime": 450,
+    "enemyId": [
+      110
+    ],
+    "count": [
+      79
+    ],
+    "duration": 25,
+    "isClusterWave": false,
+    "clusterWave": 0,
+    "bossWave": false,
+    "hatred": true,
+    "clearPrevEnemy": false,
+    "baseMultiplier": 1.03
+  },
+  "28": {
+    "startTime": 470,
+    "enemyId": [
+      110
+    ],
+    "count": [
+      28
+    ],
+    "duration": 0,
+    "isClusterWave": true,
+    "clusterWave": 1,
+    "bossWave": false,
+    "hatred": true,
+    "clearPrevEnemy": false,
+    "baseMultiplier": 1.03
+  },
+  "29": {
+    "startTime": 475,
+    "enemyId": [
+      110
+    ],
+    "count": [
+      106
+    ],
+    "duration": 25,
+    "isClusterWave": false,
+    "clusterWave": 0,
+    "bossWave": false,
+    "hatred": true,
+    "clearPrevEnemy": false,
+    "baseMultiplier": 1.03
+  },
+  "30": {
+    "startTime": 477,
+    "enemyId": [
+      110
+    ],
+    "count": [
+      28
+    ],
+    "duration": 0,
+    "isClusterWave": true,
+    "clusterWave": 1,
+    "bossWave": false,
+    "hatred": true,
+    "clearPrevEnemy": false,
+    "baseMultiplier": 1.03
+  },
+  "31": {
+    "startTime": 500,
+    "enemyId": [
+      110
+    ],
+    "count": [
+      67
+    ],
+    "duration": 25,
+    "isClusterWave": false,
+    "clusterWave": 0,
+    "bossWave": false,
+    "hatred": true,
+    "clearPrevEnemy": false,
+    "baseMultiplier": 1.04
+  },
+  "32": {
+    "startTime": 525,
+    "enemyId": [
+      110
+    ],
+    "count": [
+      67
+    ],
+    "duration": 25,
+    "isClusterWave": false,
+    "clusterWave": 0,
+    "bossWave": false,
+    "hatred": true,
+    "clearPrevEnemy": false,
+    "baseMultiplier": 1.04
+  },
+  "33": {
+    "startTime": 530,
+    "enemyId": [
+      301
+    ],
+    "count": [
+      1
+    ],
+    "duration": 0,
+    "isClusterWave": false,
+    "clusterWave": 0,
+    "bossWave": true,
+    "hatred": true,
+    "clearPrevEnemy": false,
+    "baseMultiplier": 0.32
+  },
+  "34": {
+    "startTime": 550,
+    "enemyId": [
+      110
+    ],
+    "count": [
+      78
+    ],
+    "duration": 25,
+    "isClusterWave": false,
+    "clusterWave": 0,
+    "bossWave": false,
+    "hatred": true,
+    "clearPrevEnemy": false,
+    "baseMultiplier": 1.06
+  },
+  "35": {
+    "startTime": 560,
+    "enemyId": [
+      110
+    ],
+    "count": [
+      29
+    ],
+    "duration": 0,
+    "isClusterWave": true,
+    "clusterWave": 1,
+    "bossWave": false,
+    "hatred": true,
+    "clearPrevEnemy": false,
+    "baseMultiplier": 1.06
+  },
+  "36": {
+    "startTime": 567,
+    "enemyId": [
+      110
+    ],
+    "count": [
+      29
+    ],
+    "duration": 0,
+    "isClusterWave": true,
+    "clusterWave": 1,
+    "bossWave": false,
+    "hatred": true,
+    "clearPrevEnemy": false,
+    "baseMultiplier": 1.06
+  },
+  "37": {
+    "startTime": 575,
+    "enemyId": [
+      110
+    ],
+    "count": [
+      125
+    ],
+    "duration": 30,
+    "isClusterWave": false,
+    "clusterWave": 0,
+    "bossWave": false,
+    "hatred": true,
+    "clearPrevEnemy": false,
+    "baseMultiplier": 1.06
+  }
+}

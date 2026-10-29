@@ -57,5 +57,53 @@
     "barrageWidth": 100,
     "edgeRadius": 10,
     "rounds": 2
+  },
+  "5": {
+    "level": 1,
+    "skillId": 211,
+    "name": "弱化波纹齐射",
+    "damage": 360,
+    "cooldown": 9,
+    "reaction": 1.5,
+    "searchRange": 800,
+    "triggeredAnimationDuration": 0.5,
+    "barrageCount": 3,
+    "barrageLength": 800,
+    "barrageWidth": 65,
+    "edgeRadius": 10,
+    "rounds": 1,
+    "barrageAngle": 60
+  },
+  "6": {
+    "level": 1,
+    "skillId": 214,
+    "name": "强化波纹齐射",
+    "damage": 360,
+    "cooldown": 9,
+    "reaction": 1.5,
+    "searchRange": 1400,
+    "triggeredAnimationDuration": 0.5,
+    "barrageCount": 3,
+    "barrageLength": 1400,
+    "barrageWidth": 65,
+    "edgeRadius": 10,
+    "rounds": 1,
+    "barrageAngle": 60
+  },
+  "7": {
+    "level": 1,
+    "skillId": 215,
+    "name": "狙击波纹齐射",
+    "damage": 360,
+    "cooldown": 14,
+    "reaction": 2.5,
+    "searchRange": 6000,
+    "triggeredAnimationDuration": 0.5,
+    "barrageCount": 1,
+    "barrageLength": 6000,
+    "barrageWidth": 65,
+    "edgeRadius": 10,
+    "rounds": 1,
+    "barrageAngle": 60
   }
 }

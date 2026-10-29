@@ -8,6 +8,12 @@ export const ENDLESS_SPAWN_WAVE_TABLE_NAME = 'endlessData';
 
 /** 地图配置 */
 interface MapRow {
+    /** 普通怪独立属性倍率，顺序为生命、攻击、护甲、移速、经验 */
+    normalAttributeMultiplier?: number[];
+    /** 精英独立属性倍率 */
+    eliteAttributeMultiplier?: number[];
+    /** 首领独立属性倍率 */
+    bossAttributeMultiplier?: number[];
     /** 普通常规波的属性倍率；精英和Boss独立波次保持原倍率。 */
     normalWaveMultiplier?: number;
     /** 十阶段普通怪数量倍率，空数组或旧表缺失时沿用原波次预算。 */
@@ -102,6 +108,14 @@ export interface SpawnWarmupSummary {
 
 /** 关卡运行时数据 */
 export interface SpawnStageRuntime {
+    /** 上半场普通怪出生倍率 */
+    firstHalfScaling: Readonly<EnemySpawnScaling>;
+    /** 上半场精英出生倍率 */
+    firstHalfEliteScaling: Readonly<EnemySpawnScaling>;
+    /** 上半场首领出生倍率 */
+    firstHalfBossScaling: Readonly<EnemySpawnScaling>;
+    /** 下半场精英出生倍率 */
+    secondHalfEliteScaling: Readonly<EnemySpawnScaling>;
     /** 与倒计时一致的预定总时长 */
     plannedDuration: number;
     /** 下半场普通怪和精英出生倍率 */
@@ -165,11 +179,24 @@ export class EnemySpawnData {
         const globalMultiplier = this._battleMode === BattleMode.ENDLESS
             ? 1
             : this.parseOptionalPositiveNumber(mapRow.globalMultiplier, 'mapData', mapKey, 'globalMultiplier', 1);
+        /** 各类单位独立约束攻击与护甲，不再用攻击上限压低生命。 */
+        const normalScaling = readEnemySpawnScaling(mapRow.normalAttributeMultiplier);
+        const eliteScaling = readEnemySpawnScaling(mapRow.eliteAttributeMultiplier);
+        const bossScaling = readEnemySpawnScaling(mapRow.bossAttributeMultiplier);
+        /** 加载阶段一次合成，单位出生和读档继续复用既有倍率快照。 */
+        const combine = (base: Readonly<EnemySpawnScaling>, half: Readonly<EnemySpawnScaling>) => Object.freeze({
+            health: base.health * half.health, attack: base.attack * half.attack,
+            armor: base.armor * half.armor, speed: base.speed * half.speed, experience: base.experience * half.experience,
+        });
         /** 当前地图怪物波次运行时数据 */
         const stageRuntime: SpawnStageRuntime = {
             plannedDuration: 0,
-            secondHalfScaling: readEnemySpawnScaling(mapRow.secondHalfMultiplier),
-            secondHalfBossScaling: readEnemySpawnScaling(mapRow.secondHalfBossMultiplier),
+            firstHalfScaling: normalScaling,
+            firstHalfEliteScaling: eliteScaling,
+            firstHalfBossScaling: bossScaling,
+            secondHalfScaling: combine(normalScaling, readEnemySpawnScaling(mapRow.secondHalfMultiplier)),
+            secondHalfEliteScaling: combine(eliteScaling, readEnemySpawnScaling(mapRow.secondHalfMultiplier)),
+            secondHalfBossScaling: combine(bossScaling, readEnemySpawnScaling(mapRow.secondHalfBossMultiplier)),
             mapId: this._mapId,
             name: String(mapRow.name),
             enemyMaxCount: this.parseRequiredPositiveNumber(mapRow.enemyMaxCount, 'mapData', mapKey, 'enemyMaxCount'),
@@ -317,9 +344,14 @@ export class EnemySpawnData {
         const units = app.dataConfig.getTable<Record<string, { unitType: string; canCluster: boolean }>>('unitData');
         /** 本关普通生态配置 */
         const ecology = app.dataConfig.getTable<Record<string, MonsterEcologyRow>>('monsterEcologyData')[String(ecologyId)];
+        /** 波次内独立随机状态，重试与读档保留同一精英构成。 */
+        let eliteSeed = (Math.imul(this._mapId, 65537) + wave.wave) >>> 0;
         for (const entry of wave.enemySpawnList) {
             if (units[String(entry.enemyId)].unitType === 'elites') {
-                entry.enemyId = ecology.eliteIds[(wave.wave - 1) % ecology.eliteIds.length];
+                if (ecology.eliteIds.length === 0) throw new Error('[EnemySpawnData] 精英随机池为空');
+                eliteSeed = Math.imul(eliteSeed ^ (eliteSeed >>> 16), 0x45d9f3b) >>> 0;
+                eliteSeed = (Math.imul(eliteSeed, 1664525) + 1013904223) >>> 0;
+                entry.enemyId = ecology.eliteIds[Math.floor(eliteSeed / 4294967296 * ecology.eliteIds.length)];
             }
         }
         /** 保留精英与首领，普通名额汇总后在同一波次内分配。 */
@@ -327,10 +359,13 @@ export class EnemySpawnData {
         /** 本波普通怪总预算 */
         const count = wave.enemySpawnList.reduce((total, entry) => total + (units[String(entry.enemyId)].unitType === 'enemy' ? entry.count : 0), 0);
         if (count === 0) return;
+        /** 显式飞龙集群占用既有集群预算，其余波次按生态抽样。 */
+        const fixedDragonCluster = wave.isClusterWave && wave.enemySpawnList.length === 1 && wave.enemySpawnList[0].enemyId === 108;
         /** 开局两次蜘蛛集群沿用新手节奏。 */
         const counts = wave.startTime < 50
             ? new Map([[110, count]])
-            : buildEcologyCounts(ecology, count, wave.isClusterWave, Math.imul(this._mapId, 65537) + wave.wave);
+            : fixedDragonCluster ? new Map([[108, count]])
+                : buildEcologyCounts(ecology, count, wave.isClusterWave, Math.imul(this._mapId, 65537) + wave.wave);
         wave.enemySpawnList = [];
         for (const [enemyId, amount] of counts) {
             if (units[String(enemyId)].unitType !== 'enemy' || (wave.isClusterWave && !units[String(enemyId)].canCluster)) {

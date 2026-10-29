@@ -36,6 +36,8 @@ export class WaveBarrage extends BaseEnemySkill {
 
     /** 齐射矩形数量 */
     public configBarrageCount: number = 12;
+    /** 扇形总夹角，三百六十表示沿用环形齐射 */
+    public configBarrageAngle = 360;
 
     /** 齐射矩形长度 */
     public configBarrageLength: number = 800;
@@ -386,9 +388,13 @@ export class WaveBarrage extends BaseEnemySkill {
     private buildBarrageDirectionList() {
         const barrageCount = this.readBarrageCount();
         this.ensureDirectionCacheSize(barrageCount);
-        const stepRadian = Math.PI * 2 / barrageCount;
+        /** 有限扇形以瞄准方向居中，单道波纹始终直指目标。 */
+        const fullCircle = this.configBarrageAngle === 360;
+        const stepRadian = fullCircle ? Math.PI * 2 / barrageCount
+            : barrageCount === 1 ? 0 : this.configBarrageAngle * Math.PI / 180 / (barrageCount - 1);
         for (let i = 0; i < barrageCount; i++) {
-            const currentRadian = stepRadian * (i + this._barrageRound * 0.5);
+            const currentRadian = fullCircle ? stepRadian * (i + this._barrageRound * 0.5)
+                : stepRadian * (i - (barrageCount - 1) / 2);
             const cosValue = Math.cos(currentRadian);
             const sinValue = Math.sin(currentRadian);
             this._rotatedDirection.set(
@@ -508,6 +514,9 @@ export class WaveBarrage extends BaseEnemySkill {
 
     /** 校验基础配置 */
     private validateConfig() {
+        if (!Number.isFinite(this.configBarrageAngle) || this.configBarrageAngle < 0 || this.configBarrageAngle > 360) {
+            throw new Error('[WaveBarrage] 齐射扇形角度非法');
+        }
         if (!Number.isInteger(this.configRounds) || this.configRounds < 1 || this.configRounds > 2) {
             throw new Error('[WaveBarrage] 齐射轮数必须为一或二');
         }

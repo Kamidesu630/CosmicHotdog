@@ -53,6 +53,60 @@
     "damageType": "RANGED",
     "activationType": "ACTIVE"
   },
+  "211": {
+    "skillType": "waveBarrage",
+    "table": "waveBarrage",
+    "damageType": "RANGED",
+    "activationType": "ACTIVE"
+  },
+  "212": {
+    "skillType": "radialBarrage",
+    "table": "radialBarrage",
+    "damageType": "RANGED",
+    "activationType": "ACTIVE"
+  },
+  "213": {
+    "skillType": "deathCharge",
+    "table": "deathCharge",
+    "damageType": "RANGED",
+    "activationType": "ACTIVE"
+  },
+  "214": {
+    "skillType": "waveBarrage",
+    "table": "waveBarrage",
+    "damageType": "RANGED",
+    "activationType": "ACTIVE"
+  },
+  "215": {
+    "skillType": "waveBarrage",
+    "table": "waveBarrage",
+    "damageType": "RANGED",
+    "activationType": "ACTIVE"
+  },
+  "216": {
+    "skillType": "radialBarrage",
+    "table": "radialBarrage",
+    "damageType": "RANGED",
+    "activationType": "ACTIVE"
+  },
+  "221": {
+    "skillType": "summoner",
+    "table": "summonUnits",
+    "damageType": "RANGED",
+    "activationType": "ACTIVE"
+  },
+  "222": {
+    "skillType": "summoner",
+    "table": "summonUnits",
+    "damageType": "RANGED",
+    "activationType": "ACTIVE"
+  },
+  "223": {
+    "skillType": "summoner",
+    "table": "summonUnits",
+    "damageType": "RANGED",
+    "activationType": "ACTIVE"
+  },
   "301": {
     "skillType": "selfDestruct",
     "table": "selfDestruct",

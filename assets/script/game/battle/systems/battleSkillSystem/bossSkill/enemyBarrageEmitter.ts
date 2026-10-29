@@ -19,7 +19,11 @@ export async function emitEnemyBarrage(
     /** 母弹速度 */
     const speed = Number(row.projectileSpeed);
     /** 分裂阈值统一转换为射程，沿用弹丸末段线段命中检查 */
-    const distance = splitting ? (row.splitMode === 'time' ? speed * Number(row.splitTime) : Number(row.splitDistance)) : childRow.flyDistance;
+    const distance = splitting ? (row.splitMode === 'time' ? speed * Number(row.splitTime) : Number(row.splitDistance))
+        : row.projectileRange === undefined ? childRow.flyDistance : Number(row.projectileRange);
+    /** 有限扇形围绕瞄准方向发射，旧环形配置继续使用三百六十度。 */
+    const spread = row.projectileAngle === undefined ? 360 : Number(row.projectileAngle);
+    if (!Number.isFinite(spread) || spread < 0 || spread > 360) throw new Error('[EnemyBarrage] 弹幕扇形角度非法');
     if (!Number.isSafeInteger(count) || count > 24 || !Number.isFinite(speed) || speed <= 0
         || !Number.isFinite(distance) || distance <= 0) throw new Error('[EnemyBarrage] 弹丸数量、速度或射程非法');
     if (splitting && (row.splitMode !== 'distance' && row.splitMode !== 'time'
@@ -34,7 +38,7 @@ export async function emitEnemyBarrage(
     const emit = async (position: Vec3, angle: number, flySpeed: number, flyDistance: number, parent: boolean) => {
         if (!isCurrent()) return;
         /** 散弹母弹使用第三号弹丸，其余发射使用第二号弹丸 */
-        const bulletRow = parent ? bulletTable['3'] : childRow;
+        const bulletRow = parent || row.bulletId === 3 ? bulletTable['3'] : childRow;
         /** 对象池提供的实际弹丸节点 */
         const node = await app.objectPoolManager.spawnAndInit(bulletRow.key, null, app.combatData.worldRoot.bulletRoot, position);
         if (!isCurrent()) {
@@ -75,6 +79,9 @@ export async function emitEnemyBarrage(
     };
     for (let index = 0; index < count; index++) {
         if (!isCurrent()) return;
-        await emit(origin, angleOffset + index * Math.PI * 2 / count, speed, distance, splitting);
+        /** 环形均分整圆，扇形则包含左右边界并围绕目标居中。 */
+        const angle = spread === 360 ? index * Math.PI * 2 / count
+            : count === 1 ? 0 : (index / (count - 1) - 0.5) * spread * Math.PI / 180;
+        await emit(origin, angleOffset + angle, speed, distance, splitting);
     }
 }

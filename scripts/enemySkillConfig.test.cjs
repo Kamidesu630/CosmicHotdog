@@ -21,7 +21,7 @@ test('普通怪通过统一技能工厂加载四个独立技能，单位表不�
     assert.equal(witch.configReactionDuration,0);
     assert.equal(witch.configCooldownSeconds,12);
     assert.deepEqual(witch.configSummonUnitIds,[101]);
-    assert.deepEqual(battle.createSkill(306).configSummonCounts,[4,2]);
+    assert.deepEqual(battle.createSkill(306).configSummonCounts,[3,2]);
     assert.equal(battle.createSkill(301).configDamageMultiplier,2);
     assert.equal(battle.createSkill(303).configSlowPercent,30);
 });
@@ -31,7 +31,7 @@ test('召唤参数由独立表应用，非法目标、数组或半径明确报�
     const battle=createSkillContext({summonUnits:{1:{...row,summonUnitIds:[101,152],summonCounts:[4,2],spawnRadius:75,cooldown:7}}});
     const skill=battle.createSkill(302);
     skill.triggerByTargetNode(battle.app.combatData.heroData.node,0);
-    assert.deepEqual(battle.events.find(row=>row[0]==='summon').slice(2),[[101,152],[4,2],75]);
+    assert.deepEqual(battle.events.find(row=>row[0]==='summon').slice(2),[[101,152],[4,2],75,undefined]);
     assert.equal(skill.configCooldownSeconds,7);
     skill.cancelSkill();
     for(const fields of [{summonUnitIds:[999999]},{summonCounts:[1,2]},{summonCounts:[0]},{summonCounts:[1.5]},{summonUnitIds:[301]},{spawnRadius:-1}]){
@@ -83,19 +83,19 @@ test('独立减伤被动按来源合并、撤销和复用，不进入精英主�
     assert.deepEqual(brain._skills.map(skill=>skill.configSkillId),[303]);
 });
 
-test('混合目标按配置生成且满员仍召唤，异步等待期间施法者消失则停止', async () => {
+test('混合召唤沿用普通强度，异步等待期间施法者消失则停止', async () => {
     const owner = { node: { worldPosition: { clone: () => ({ x:0,y:0,z:0 }) } }, unitStats: { isDead: false }, originalBaseMultiplier: 2 };
     const runtime = { unitId: 1, node: owner.node };
     let alive = true;
     const registry = { getUnitByNode: () => runtime, getUnit: () => alive ? runtime : undefined };
-    const app = { combatData: { unitRegistrySystem: registry } };
+    const app = { dataConfig: { getTable: () => ({1:{globalMultiplier:2,normalWaveMultiplier:1}}) }, combatData: { mapId:1, unitRegistrySystem: registry } };
     /** 模拟动画事件帧，生成时机仍由正式召唤回调决定。 */
     const summonEffects = [];
     const SummonEffect = { async play(position, onSummon) { summonEffects.push({ position, onSummon }); } };
     const Spawn = extractClass('assets/script/game/battle/systems/spawn/enemySpawnSystems.ts', ['spawnSummonedUnits'], { app, SummonEffect });
     const generated = [];
     const loaded = [];
-    const spawn = Object.assign(new Spawn(), { _enemyMaxCount: 0, ensureEnemyPoolLoaded: async id => loaded.push(id),
+    const spawn = Object.assign(new Spawn(), { _enemyMaxCount: 250, hasReachedEnemyMaxCount: () => false, ensureEnemyPoolLoaded: async id => loaded.push(id),
         spawnEnemyByInitData: async (id, position, multiplier, data) => { generated.push({ id,position,multiplier,data }); return {}; } });
     await spawn.spawnSummonedUnits(owner, [101,152], [4,2], 60);
     assert.equal(generated.length, 0);

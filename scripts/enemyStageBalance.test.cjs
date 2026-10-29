@@ -46,12 +46,14 @@ test('旧关卡兼容倍率一，缺项、零值、负值和非法数字明确�
     }
 });
 
-test('十关精确50%强化新怪，暂停、加时不改变既定边界，无尽模式保持原规则', () => {
+test('全部关卡精确50%强化新怪，独立属性快照和无尽模式保持正确', () => {
     for (const map of Object.values(readConfig('mapData'))) {
         /** 与计时面板一致的实际关卡预定时长。 */
         const duration = Math.max(...Object.values(readConfig(map.spawnWave)).filter(w => !w.bossWave).map(w => w.startTime)) + 30;
         /** 当前关卡倍率缓存。 */
-        const spawn = Object.assign(new Spawn(), { currentStageRuntime: { plannedDuration: duration,
+        const spawn = Object.assign(new Spawn(), { currentStageRuntime: { firstHalfScaling: BASE_ENEMY_SPAWN_SCALING,
+        firstHalfEliteScaling: BASE_ENEMY_SPAWN_SCALING, firstHalfBossScaling: BASE_ENEMY_SPAWN_SCALING,
+        secondHalfEliteScaling: readEnemySpawnScaling([1.25, 1.15, 1, 1, 1.15]), plannedDuration: duration,
             secondHalfScaling: readEnemySpawnScaling(map.secondHalfMultiplier),
             secondHalfBossScaling: readEnemySpawnScaling(map.secondHalfBossMultiplier) } });
         app.combatData.enemySpawnSystems = spawn;
@@ -73,7 +75,9 @@ test('十关精确50%强化新怪，暂停、加时不改变既定边界，无�
 
 test('排队跨中场按实际初始化时刻强化，已存活、配置缓存和友军召唤物不变', () => {
     /** 当前测试关卡。 */
-    const spawn = Object.assign(new Spawn(), { currentStageRuntime: { plannedDuration: 240,
+    const spawn = Object.assign(new Spawn(), { currentStageRuntime: { firstHalfScaling: BASE_ENEMY_SPAWN_SCALING,
+        firstHalfEliteScaling: BASE_ENEMY_SPAWN_SCALING, firstHalfBossScaling: BASE_ENEMY_SPAWN_SCALING,
+        secondHalfEliteScaling: readEnemySpawnScaling([1.25, 1.15, 1, 1, 1.15]), plannedDuration: 240,
         secondHalfScaling: readEnemySpawnScaling([1.25, 1.15, 1, 1, 1.15]),
         secondHalfBossScaling: readEnemySpawnScaling([1.1, 1.1, 1, 1, 1.15]) } });
     app.combatData.enemySpawnSystems = spawn;

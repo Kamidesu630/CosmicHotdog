@@ -22,6 +22,10 @@ export function buildEcologyCounts(row: MonsterEcologyRow, count: number, cluste
     const counts = new Map<number, number>();
     /** 本波独立随机状态 */
     let state = seed >>> 0;
+    // 混合相邻波次种子，避免第一次数值近似导致整关集群总抽到同一怪种。
+    state = Math.imul(state ^ (state >>> 16), 0x45d9f3b);
+    state = Math.imul(state ^ (state >>> 16), 0x45d9f3b);
+    state = (state ^ (state >>> 16)) >>> 0;
     /** 固定种子随机数 */
     const random = () => {
         state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
