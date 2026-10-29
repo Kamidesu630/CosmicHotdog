@@ -200,6 +200,9 @@ export class EnemySpawnSystems extends BaseWindow {
     /** 当前是否处于暂停状态 */
     private _isPaused: boolean = false;
 
+    /** GM 清空小怪后是否暂停关卡波次生成 */
+    private _isWaveSpawnPausedByGm = false;
+
     /** 是否已经注册暂停事件 */
     private _isPauseListenerRegistered: boolean = false;
 
@@ -517,6 +520,7 @@ export class EnemySpawnSystems extends BaseWindow {
 
     /** 重置关卡波次状态 */
     private resetWaveState() {
+        this._isWaveSpawnPausedByGm = false;
         this._hasQueuedMoonriseWolves = false;
         this._bossSpawnCountMap.clear();
         this.resetBossDeathSettlementState();
@@ -561,6 +565,9 @@ export class EnemySpawnSystems extends BaseWindow {
         this.updateBossWaveBlockState();
         this.checkVictoryCondition();
         if (this.isFinished) {
+            return;
+        }
+        if (this._isWaveSpawnPausedByGm) {
             return;
         }
         if (app.combatData.battleMode === BattleMode.ENDLESS && this._isBossWaveBlocked) {
@@ -773,7 +780,7 @@ export class EnemySpawnSystems extends BaseWindow {
                 continue;
             }
             await this.waitUntilGameResumed();
-            if (this._isEnemyTargetRangeActive) {
+            if (this._isEnemyTargetRangeActive || this._isWaveSpawnPausedByGm) {
                 return false;
             }
             if (!activeWaveState.isMoonriseWolfCluster && this.hasReachedEnemyMaxCount()) {
@@ -807,6 +814,12 @@ export class EnemySpawnSystems extends BaseWindow {
             );
             // GM 清场期间可能刚完成异步取池，不让旧波次单位漏入测试场。
             if (this._isEnemyTargetRangeActive) {
+                (app.combatData.unitRegistrySystem.getUnitByNode(enemyNode).controller as UnitController).recycle();
+                return false;
+            }
+            // 清场时可能仍有跨帧取池中的小怪，只回收这类延迟生成的小怪。
+            if (this._isWaveSpawnPausedByGm && this._unitAllData[String(enemyState.enemySpawnRuntime.enemyId)].unitType === 'enemy') {
+                app.combatData.battleEffectSystem.clearEffectsByUnitNode(enemyNode);
                 (app.combatData.unitRegistrySystem.getUnitByNode(enemyNode).controller as UnitController).recycle();
                 return false;
             }
@@ -1585,6 +1598,21 @@ export class EnemySpawnSystems extends BaseWindow {
             const runtime = registry.getUnitByNode(node);
             if (runtime !== null && !(runtime.controller as UnitController).unitStats.isDead) {
                 this._gmEnemyAliveNodes.add(node);
+            }
+        }
+    }
+
+    /** GM 只回收场上小怪并暂停关卡波次，保留首领、精英及其他单位 */
+    public clearNormalEnemiesAndPauseWavesByGm() {
+        this._isWaveSpawnPausedByGm = true;
+        /** 回收会修改注册表，使用敌人列表快照遍历 */
+        const enemies = app.combatData.unitRegistrySystem.getUnitsByType(BattleUnitType.ENEMY);
+        for (const enemy of enemies) {
+            /** 当前敌人控制器 */
+            const controller = enemy.controller as UnitController;
+            if (controller.unitType === 'enemy') {
+                app.combatData.battleEffectSystem.clearEffectsByUnitNode(enemy.node);
+                controller.recycle();
             }
         }
     }

@@ -29,7 +29,7 @@
     "required": false,
     "completionAction": "win",
     "duration": -1,
-    "description": "夜晚80%刷狂暴Boss；击杀提前胜利；不击杀不影响日出胜利",
+    "description": "狂暴Boss",
     "weight": 0
   },
   "2001": {

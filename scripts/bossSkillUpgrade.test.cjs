@@ -261,6 +261,40 @@ test('节点独立解锁与升级、超过实现上限截断，旧配置保持�
     assert.throws(()=>controller.buildSpawnData({...data,bossSkill101Levels:[3,2]}),/递增/);
 });
 
+test('正式关卡从Boss一级到四十级按独立节点解锁升级，全部引用可解析且不回退', () => {
+    /** 正式配置、成长计算与出生构建方法。 */
+    const { load } = require('./phase0TestHelpers.cjs');
+    const { getBrideSkillProgress } = load('assets/script/game/battle/systems/spawn/monsterEcology.ts');
+    const Controller = extractClass('assets/script/game/entity/unit/unitController.ts', ['buildSpawnData'], { getBrideSkillProgress });
+    const controller = new Controller();
+    const boss = readConfig('unitData')['301'];
+    const maps = readConfig('mapData');
+    const battle = createBattle();
+    const { getEnemySkillConfig, clampEnemySkillLevel } = battle.load('assets/script/game/entity/unit/enemySkillConfig.ts');
+    /** 每项技能上一次解锁的等级，验证后续不会降低。 */
+    const previous = new Map();
+    for (let level = 1; level <= 40; level++) {
+        /** 对应白天首领战的正式地图等级。 */
+        const map = maps[level * 5];
+        assert.equal(map.bossLevel, level);
+        /** 按正式怪物配置生成本次技能池。 */
+        const data = controller.buildSpawnData({ ...boss, battleEnemyId: 301, bossLevel: level,
+            spawnScaling: { health: 1, attack: 1, armor: 1, speed: 1, experience: 1 } });
+        for (const [skillId, skillLevel] of Object.entries(data.bossSkillLevels)) {
+            assert.ok(skillLevel >= (previous.has(skillId) ? previous.get(skillId) : 0));
+            assert.equal(clampEnemySkillLevel(Number(skillId), skillLevel), skillLevel);
+            assert.equal(getEnemySkillConfig(Number(skillId), skillLevel).row.level, skillLevel);
+            assert.ok(data.useSkill.includes(Number(skillId)));
+            previous.set(skillId, skillLevel);
+        }
+        if (level === 1) assert.deepEqual(data.useSkill, [101, 108]);
+        if (level === 5) assert.deepEqual(data.useSkill, [101, 108, 103, 104, 105, 106]);
+        if (level === 8) assert.ok(!data.useSkill.includes(109));
+        if (level === 9) assert.ok(data.useSkill.includes(109));
+        if (level === 40) assert.deepEqual(data.bossSkillLevels, { 101: 4, 103: 2, 104: 2, 105: 4, 106: 4, 108: 8, 109: 8 });
+    }
+});
+
 test('难度倍率只改变全局间隔，旧配置保留三至六秒且倍率不得随难度上升', () => {
     const Elite = extractClass('assets/script/game/entity/unit/eliteBrain.ts', ['onSkillFinished']);
     const Boss = extractClass('assets/script/game/entity/unit/bossBrain.ts', ['onSkillFinished']);

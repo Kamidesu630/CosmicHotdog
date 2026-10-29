@@ -130,6 +130,7 @@ export class GmWindow extends BaseWindow {
         this.bindClickEvent(this.views['btn_bossTargetRange'], this.onClickEnterBossTargetRange);
         this.bindClickEvent(this.views['layout_3'].getChildByName('btn_4'), this.onClickSelectColorAffix);
         this.bindClickEvent(this.views['layout_3'].getChildByName('btn_5'), this.onClickToggleDebugGrid);
+        this.bindClickEvent(this.views['layout_3'].getChildByName('btn_6'), this.onClickClearNormalEnemies);
         this.bindClickEvent(this.views['layout_4'].getChildByName('btn_1'), this.onClickSpawnTargetRangeEnemy);
         this.bindClickEvent(this.views['layout_4'].getChildByName('btn_2'), this.onClickResumeEnemyAi);
         this.bindClickEvent(this.views['btn_pauseEnemyAi'], this.onClickPauseEnemyAi);
@@ -441,6 +442,12 @@ export class GmWindow extends BaseWindow {
         this.spawnTargetRangeEnemyByGm().catch(error => {
             console.error('[GmWindow] 开始怪物逐波测试失败', error);
         });
+    }
+
+    /** 点击清空小怪并暂停后续波次刷新 */
+    private onClickClearNormalEnemies() {
+        app.combatData.enemySpawnSystems.clearNormalEnemiesAndPauseWavesByGm();
+        this.closeGmWindow();
     }
 
     /** 点击恢复普通怪 AI */

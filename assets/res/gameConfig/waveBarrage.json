@@ -50,7 +50,7 @@
     "damage": 1000,
     "cooldown": 5,
     "reaction": 1.5,
-    "searchRange": 600,
+    "searchRange": 1400,
     "triggeredAnimationDuration": 0.5,
     "barrageCount": 12,
     "barrageLength": 1600,
