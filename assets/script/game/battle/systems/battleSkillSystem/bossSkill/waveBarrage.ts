@@ -1,4 +1,4 @@
-﻿import { _decorator, Animation, Node, Prefab, Vec3 } from 'cc';
+﻿import { _decorator, Animation, Node, Prefab, UITransform, Vec3 } from 'cc';
 import app from '../../../../../app';
 import { EffectRuntime } from '../../../../../cfg/effectRuntimeData';
 import { EffectApplyContext } from '../../battleEffectSystem/battleEffectSystem';
@@ -423,6 +423,11 @@ export class WaveBarrage extends BaseEnemySkill {
         );
         effectNode.active = true;
         effectNode.setScale(1, 1, 1);
+        /** 波纹图片在有效范围基础上，宽度增加200，高度增加400。 */
+        effectNode.getChildByName('img').getComponent(UITransform).setContentSize(
+            this.configBarrageWidth + 200,
+            this.configBarrageLength + 400,
+        );
         effectNode.angle = this.buildCastEffectAngle(direction);
         app.audioMgr.playBossWaveBarrageCastClip();
         this.playCastEffectAnimation(effectNode);
