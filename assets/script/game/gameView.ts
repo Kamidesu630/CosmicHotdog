@@ -135,6 +135,8 @@ export class GameView extends BaseView {
     private _hasStartedFirstGameHomeResourceWarmup: boolean = false;
     /** 每次启动只在首次进入主页时检查签到自动弹出 */
     private _hasCheckedDailySign: boolean = false;
+    /** 最近已提交日志队列的持有角色最高战力，避免资料刷新重复上报 */
+    private _lastReportedPower: number | null = null;
 
     public async initUI(data?: any) {
         this.addListener();
@@ -142,6 +144,7 @@ export class GameView extends BaseView {
             await this.startDirectPlayBattle();
             return;
         }
+        this.reportHeroPowerChange();
         this.reportSavedRankData();
         if (app.userModel.isFirstGameEntry) {
             await this.startFirstGameBattle();
@@ -164,7 +167,33 @@ export class GameView extends BaseView {
         app.notification.on(AppEventType.BATTLE_EVACUATE_REQUEST, this.startEvacuation, this);
         app.notification.on(AppEventType.GAME_DOUBLE_MAP_REWARD_EVENT, this.doubleMapReward, this);
         app.notification.on(AppEventType.DIRECT_PLAY_FIRST_JOYSTICK_TOUCH_EVENT, this.startDirectPlayRuntime, this);
+        app.notification.on(AppEventType.UPDATE_HERO_PROFILE_EVENT, this.reportHeroPowerChange, this);
         app.globalObjectPoolManager.registerConfigByPath('tipsConst','prefab/tipsConst',10,100,'common','TipsConst')
+    }
+
+    /** 仅在已持有角色的最高局外战力变化时上报，不统计局内临时属性 */
+    private reportHeroPowerChange() {
+        if (app.directPlayMgr.isActive) return;
+        /** 最高战力角色编号，以当前出战角色作为比较起点 */
+        let heroId = app.userModel.useHeroId;
+        /** 与装备界面一致的持有角色最高整数战力 */
+        let power = app.heroDataSystem.getHeroPower(heroId).totalPower;
+        for (const hero of app.heroRuntimeData.heroRuntimeMap.values()) {
+            if (hero.heroId !== app.userModel.useHeroId && app.heroDataSystem.isHeroUnlocked(hero.heroId)) {
+                /** 当前已持有角色的最终整数战力 */
+                const heroPower = app.heroDataSystem.getHeroPower(hero.heroId).totalPower;
+                if (heroPower > power) {
+                    heroId = hero.heroId;
+                    power = heroPower;
+                }
+            }
+        }
+        if (power === this._lastReportedPower) return;
+        this._lastReportedPower = power;
+        app.iaaMgr.reportPowerLog(app.heroRuntimeData.getHeroRuntime(heroId).name, power).catch((error) => {
+            if (this._lastReportedPower === power) this._lastReportedPower = null;
+            console.warn('[GameView] 战力变化日志上报失败', error);
+        });
     }
 
     /** 跳过局外界面并直接进入启动参数指定的直玩关卡 */
@@ -212,6 +241,7 @@ export class GameView extends BaseView {
 
     /**初始化游戏*/
     private async initHome(isStartupFlow: boolean = false) {
+        this.reportHeroPowerChange();
         if (!isStartupFlow) {
             app.uiMgr.showLoadingGameWindow();
         }

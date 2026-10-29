@@ -319,8 +319,8 @@ export class IaaMgr {
         });
     }
 
-    /** 获取 IAA 总榜；非小游戏运行环境不请求服务端 */
-    public async loadTotalRank(): Promise<IaaTotalRankData | null> {
+    /** 获取 IAA 关卡榜或战力榜；非小游戏运行环境不请求服务端 */
+    public async loadTotalRank(type: 'all' | 'power' = 'all'): Promise<IaaTotalRankData | null> {
         if (!this._isBusinessDataEnabled) {
             return null;
         }
@@ -332,12 +332,17 @@ export class IaaMgr {
             uid: session.uid,
             token: session.token,
             game_id: session.gameId,
-            type: 'all',
+            type,
         });
         if (response.code !== 0) {
-            throw new Error(`[IaaMgr] 总榜请求失败: code=${response.code}, message=${response.message}`);
+            throw new Error(`[IaaMgr] 排行榜请求失败: type=${type}, code=${response.code}, message=${response.message}`);
         }
         return this.parseTotalRankData(response.data);
+    }
+
+    /** 上报角色当前战力，经验榜未接入时不填造经验字段 */
+    public reportPowerLog(job: string, power: number) {
+        return this.reportLog('log_power', { job, power });
     }
 
     /** 上报关卡结束日志 */
