@@ -1,4 +1,4 @@
-import { _decorator, Animation, instantiate, Node, Prefab, Sprite, SpriteFrame } from 'cc';
+import { _decorator, Animation, instantiate, Label, Node, Prefab, Sprite, SpriteFrame } from 'cc';
 import { BaseWindow } from '../../../../framework/base/baseWindow';
 import app from '../../../../app';
 import { HeroStats } from '../../../entity/hero/heroStats';
@@ -196,10 +196,10 @@ export class BattleIconList extends BaseWindow {
         );
         icon.spriteFrame = iconSpriteFrame;
 
-        // 等级显示逻辑暂时停用，仅保留词条图标
-        // const levelBg = activeIcon.getChildByName('levelBg');
-        // levelBg.active = false;
-        // const level = levelBg.getChildByName('level').getComponent(Label);
+        /** 属性词条等级容器 */
+        const levelNode = statusIcon.getChildByName('level');
+        levelNode.active = true;
+        levelNode.getChildByName('txt').getComponent(Label).string = `Lv.${levelValue}`;
         if (isAdvance) {
             lightNode.active = true;
             const lightAnimation = lightNode.getComponent(Animation);
@@ -207,9 +207,7 @@ export class BattleIconList extends BaseWindow {
             return;
         }
 
-        // levelBg.active = true;
         lightNode.active = false;
-        // level.string = `Lv.${levelValue}`;
     }
 
     /** 更新指定武器槽图标 */
@@ -236,6 +234,7 @@ export class BattleIconList extends BaseWindow {
     /** 清空指定状态位显示 */
     private clearEntryIcon(statusId: number) {
         const statusIcon = this._statusMap.get(statusId);
+        statusIcon.getChildByName('level').active = false;
         const activeIcon = statusIcon.getChildByName('active');
         const lightNode = statusIcon.getChildByName('light');
         activeIcon.active = false;
@@ -275,6 +274,7 @@ export class BattleIconList extends BaseWindow {
         activeIcon.active = false;
         lockIcon.active = true;
         lightNode.active = false;
+        statusIcon.getChildByName('level').active = false;
     }
 
     /** 确保状态栏节点初始化完成 */

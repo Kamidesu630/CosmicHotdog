@@ -1,4 +1,4 @@
-import { _decorator, Animation, Node, Sprite, SpriteFrame } from 'cc';
+import { _decorator, Animation, Label, Node, Sprite, SpriteFrame } from 'cc';
 import { BaseWindow } from '../../../../framework/base/baseWindow';
 
 const { ccclass } = _decorator;
@@ -27,9 +27,11 @@ export class BattleWeaponIcon extends BaseWindow {
     /** 图标组件 */
     private _iconSprite: Sprite = null;
 
-    // 武器等级显示暂时停用
-    // private _levelBgNode: Node = null;
-    // private _levelLabel: Label = null;
+    /** 武器等级容器 */
+    private _levelNode: Node = null;
+
+    /** 武器当前等级文本 */
+    private _levelLabel: Label = null;
 
     /** 光效动画组件 */
     private _lightAnimation: Animation = null;
@@ -46,9 +48,7 @@ export class BattleWeaponIcon extends BaseWindow {
         this.views['mask'] = null;
         this.views['cooldownProgress'] = null;
         this.views['iconImage'] = null;
-        // 武器等级节点注册暂时停用
-        // this.views['levelBg'] = null;
-        // this.views['level'] = null;
+        this.views['level'] = null;
     }
 
     /** 初始化图标节点缓存 */
@@ -66,9 +66,8 @@ export class BattleWeaponIcon extends BaseWindow {
         this._cooldownMaskNode = this.views['mask'];
         this._cooldownProgressSprite = this.views['cooldownProgress'].getComponent(Sprite);
         this._iconSprite = this.views['iconImage'].getComponent(Sprite);
-        // 武器等级节点缓存暂时停用
-        // this._levelBgNode = this.views['levelBg'];
-        // this._levelLabel = this.views['level'].getComponent(Label);
+        this._levelNode = this.views['level'];
+        this._levelLabel = this._levelNode.getChildByName('txt').getComponent(Label);
         this._lightAnimation = this._lightNode.getComponent(Animation);
         this.showEmpty();
     }
@@ -80,16 +79,14 @@ export class BattleWeaponIcon extends BaseWindow {
         this._lockNode.active = false;
         this._cooldownNode.active = true;
         this._iconSprite.spriteFrame = iconSpriteFrame;
+        this._levelNode.active = true;
+        this._levelLabel.string = `Lv.${levelValue}`;
         if (isAdvance) {
-            // this._levelBgNode.active = false;
             this._lightNode.active = true;
             this._lightAnimation.play();
         }
         else {
-            // 武器等级显示暂时停用，仅保留武器图标
-            // this._levelBgNode.active = true;
             this._lightNode.active = false;
-            // this._levelLabel.string = `Lv.${levelValue}`;
         }
         this.showReady();
     }
@@ -97,6 +94,7 @@ export class BattleWeaponIcon extends BaseWindow {
     /** 显示空槽 */
     public showEmpty() {
         this._skillId = 0;
+        this._levelNode.active = false;
         this._activeNode.active = false;
         this._lockNode.active = false;
         this._lightNode.active = false;
@@ -108,6 +106,7 @@ export class BattleWeaponIcon extends BaseWindow {
     /** 显示锁定槽 */
     public showLocked() {
         this._skillId = 0;
+        this._levelNode.active = false;
         this._activeNode.active = false;
         this._lockNode.active = true;
         this._lightNode.active = false;

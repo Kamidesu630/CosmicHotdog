@@ -35,7 +35,7 @@ export class EntrySelectCard extends BaseWindow {
     constructor() {
         super();
         this.views['level'] = null;
-        this.views['img'] = null;
+        this.views['icon'] = null;
         this.views['txt'] = null;
         this.views['txt_1'] = null;
         this.views['txt_2'] = null;
@@ -130,7 +130,7 @@ export class EntrySelectCard extends BaseWindow {
         }
 
         /** 词条图标 */
-        const icon = this.views['img'].getComponent(Sprite);
+        const icon = this.views['icon'].getChildByName('mask').getChildByName('img').getComponent(Sprite);
         icon.spriteFrame = iconSpriteFrame;
 
         /** 词条等级光效 */
@@ -182,7 +182,7 @@ export class EntrySelectCard extends BaseWindow {
         }
 
         /** 词条图标 */
-        const icon = this.views['img'].getComponent(Sprite);
+        const icon = this.views['icon'].getChildByName('mask').getChildByName('img').getComponent(Sprite);
         icon.spriteFrame = iconSpriteFrame;
 
         if (!weaponEntryRuntime.isAdvance) {
@@ -221,7 +221,7 @@ export class EntrySelectCard extends BaseWindow {
         const level = this.views['level'].getComponent(Label);
         level.node.active = true;
         level.string = '彩';
-        this.views['img'].getComponent(Sprite).spriteFrame = iconSpriteFrame;
+        this.views['icon'].getChildByName('mask').getChildByName('img').getComponent(Sprite).spriteFrame = iconSpriteFrame;
         this.views['txt'].getComponent(Label).string = colorAffixRuntime.name;
         this.views['txt_2'].getComponent(RichText).string = EntrySelectDescBuilder.wrapWeaponDescRichText(
             resolveColorAffixDescription(colorAffixRuntime)
