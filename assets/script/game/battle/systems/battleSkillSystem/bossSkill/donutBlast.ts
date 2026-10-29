@@ -259,6 +259,8 @@ export class DonutBlast extends BaseEnemySkill {
         );
         for (let i = 0; i < candidateRuntimeList.length; i++) {
             const targetRuntime = candidateRuntimeList[i];
+            /** 前一目标受击可能使候选目标死亡或注销 */
+            if (app.combatData.unitRegistrySystem.getUnitByNode(targetRuntime.node) !== targetRuntime || targetRuntime.stats.isDead) continue;
             this.readTargetWorldPosition(targetRuntime, this._targetWorldPosition);
             const distance = Vec3.distance(this._casterWorldPosition, this._targetWorldPosition);
             if (distance <= this.configInnerRadius) {
@@ -268,6 +270,7 @@ export class DonutBlast extends BaseEnemySkill {
                 this._damageEffectList,
                 this._effectContext,
                 targetRuntime.node,
+                targetRuntime,
             );
         }
     }

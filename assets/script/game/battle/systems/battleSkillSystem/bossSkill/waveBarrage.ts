@@ -338,6 +338,7 @@ export class WaveBarrage extends BaseEnemySkill {
                     this._damageEffectList,
                     this._effectContext,
                     targetRuntime.node,
+                    targetRuntime,
                 );
             }
         }

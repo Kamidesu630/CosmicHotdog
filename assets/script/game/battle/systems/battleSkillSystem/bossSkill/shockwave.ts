@@ -255,6 +255,7 @@ export class Shockwave extends BaseEnemySkill {
                 this._damageEffectList,
                 this._effectContext,
                 hitRuntimeList[i].node,
+                hitRuntimeList[i],
             );
         }
     }

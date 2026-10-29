@@ -134,14 +134,17 @@ export class GoldenShield extends BaseManualSkillConfig {
         /** 本次造成的总实际伤害 */
         let totalDamage = 0;
         for (let i = 0; i < targetRuntimeList.length; i++) {
+            /** 前一目标受击可能触发连锁击杀，结算前复核原目标实例 */
+            const targetRuntime = targetRuntimeList[i];
+            if (!this.isSkillTargetActive(targetRuntime)) continue;
             /** 目标战斗属性，用于读取本次实际生命变化 */
-            const targetStats = targetRuntimeList[i].stats as BattleAttributeStats;
+            const targetStats = targetRuntime.stats as BattleAttributeStats;
             /** 本次直接命中前的剩余生命 */
             const healthBeforeHit = targetStats.currentHp;
             /** 受击入口返回的本次直接伤害 */
             const damage = app.combatData.battleEffectSystem.battleEffect.applyDamage(
                 damageEffect,
-                targetRuntimeList[i].node,
+                targetRuntime.node,
                 effectContext,
             );
             totalDamage += Math.min(damage, Math.max(0, healthBeforeHit - targetStats.currentHp));

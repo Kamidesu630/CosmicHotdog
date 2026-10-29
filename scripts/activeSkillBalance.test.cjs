@@ -67,7 +67,8 @@ test('金钟罩使用正式施放入口：清理近身蜘蛛、按实际扣血�
         });
         class HeroController {}
         const app = { audioMgr: { playHero2Skill1Clip() {} }, combatData: {
-            unitRegistrySystem: { findTargetsInRangeByWorldPosition(position, camp, radius) {
+            unitRegistrySystem: { getUnitByNode: node => targets.find(target => target.node === node) || null,
+                findTargetsInRangeByWorldPosition(position, camp, radius) {
                 assert.equal(camp, 1);
                 assert.equal(radius, 150);
                 return targets;
@@ -79,11 +80,12 @@ test('金钟罩使用正式施放入口：清理近身蜘蛛、按实际扣血�
         } };
         const Golden = extractClass('assets/script/game/battle/systems/battleSkillSystem/skill/goldenShield.ts',
             ['cast', 'buildDamageEffect', 'readDamageRadius', 'readInvincibleDurationSeconds', 'readDamageToShieldRatio', 'readShieldDurationSeconds'], { app, HeroController }, true);
-        const Base = extractClass('assets/script/game/battle/systems/battleSkillSystem/skill/baseSkillConfig.ts', ['readLevelNumberConfigValue'], {}, true);
+        const Base = extractClass('assets/script/game/battle/systems/battleSkillSystem/skill/baseSkillConfig.ts', ['readLevelNumberConfigValue', 'isSkillTargetActive'], { app }, true);
         const skill = Object.assign(new Golden(), { configDamageByLevel: row.damage, configDamageRadius: row.damageRadius,
             configInvincibleDurationSeconds: row.invincibleDurationSeconds, configDamageToShieldRatio: row.damageToShieldRatio,
             configShieldDurationSeconds: row.shieldDurationSeconds, _casterWorldPosition: {},
-            readLevelNumberConfigValue: Base.prototype.readLevelNumberConfigValue, async ensureEffectPoolRegistered() {},
+            readLevelNumberConfigValue: Base.prototype.readLevelNumberConfigValue, isSkillTargetActive: Base.prototype.isSkillTargetActive,
+            async ensureEffectPoolRegistered() {},
             getCasterAttributeStats: () => player.stats, buildEffectContext: () => ({}), playExplosionEffect() {}, playInvincibleEffect() {} });
         built.source.casterNode.getComponent = Type => { assert.equal(Type, HeroController); return { heroStatsScript: hero }; };
         const cast = { centerNode: { getWorldPosition() {} } };

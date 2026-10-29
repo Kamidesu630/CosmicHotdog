@@ -364,6 +364,8 @@ export class IceArmor extends BaseWeaponSkillConfig {
             burstRadius,
         );
         for (let i = 0; i < targetRuntimeList.length; i++) {
+            /** 前一目标受击触发的连锁效果可能使当前目标失效 */
+            if (!this.isSkillTargetActive(targetRuntimeList[i])) continue;
             if (!this.configIsAdvancedWeapon) {
                 app.combatData.unitRegistrySystem.getUnitWorldPositionByNode(targetRuntimeList[i].node, this._burstTargetPosition);
                 Vec3.subtract(this._burstKnockbackDirection, this._burstTargetPosition, this._burstCenterWorldPosition);
@@ -375,8 +377,9 @@ export class IceArmor extends BaseWeaponSkillConfig {
                 effectList,
                 effectContext,
                 targetRuntimeList[i].node,
+                targetRuntimeList[i],
             );
-            if (this.configIsAdvancedWeapon) {
+            if (this.configIsAdvancedWeapon && this.isSkillTargetActive(targetRuntimeList[i])) {
                 app.combatData.battleEffectSystem.applyControlEffect(
                     'freeze',
                     0,

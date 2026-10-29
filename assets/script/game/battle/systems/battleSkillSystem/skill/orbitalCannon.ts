@@ -251,6 +251,7 @@ export class OrbitalCannon extends BaseWeaponSkillConfig {
                 damageEffectList,
                 effectContext,
                 targetRuntimeList[i].node,
+                targetRuntimeList[i],
             );
         }
     }

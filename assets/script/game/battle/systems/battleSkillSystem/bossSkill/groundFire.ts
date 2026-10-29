@@ -395,6 +395,7 @@ export class GroundFire extends BaseEnemySkill {
                 this._damageEffectList,
                 this._effectContext,
                 hitRuntimeList[i].node,
+                hitRuntimeList[i],
             );
         }
     }

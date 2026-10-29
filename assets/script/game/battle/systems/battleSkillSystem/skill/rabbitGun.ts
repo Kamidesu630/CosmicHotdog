@@ -114,8 +114,8 @@ export class RabbitGun extends BaseWeaponSkillConfig {
     /** 空间哈希候选目标列表复用缓存 */
     private _nearbyUnitRuntimeList: BattleUnitRuntime[] = [];
 
-    /** 火焰命中目标节点列表复用缓存 */
-    private _hitTargetNodeList: Node[] = [];
+    /** 火焰命中目标实例列表复用缓存 */
+    private _hitTargetRuntimeList: BattleUnitRuntime[] = [];
 
     constructor() {
         super();
@@ -355,7 +355,7 @@ export class RabbitGun extends BaseWeaponSkillConfig {
         hitRadius: number,
     ) {
         /** 命中目标列表 */
-        const targetNodeList = this.resolveHitTargetList(skillSource, attributeStats, castResult, hitRadius);
+        const targetRuntimeList = this.resolveHitTargetList(skillSource, attributeStats, castResult, hitRadius);
         /** 效果上下文 */
         const effectContext: EffectApplyContext = {
             sourceType: 'skill',
@@ -370,9 +370,12 @@ export class RabbitGun extends BaseWeaponSkillConfig {
             this._advancedSlowTargetUnitIdSet.clear();
         }
 
-        for (let i = 0; i < targetNodeList.length; i++) {
+        for (let i = 0; i < targetRuntimeList.length; i++) {
             /** 当前目标节点 */
-            const targetNode = targetNodeList[i];
+            const targetNode = targetRuntimeList[i].node;
+            /** 前一目标的受击回调可能注销当前目标 */
+            const hitTargetRuntime = targetRuntimeList[i];
+            if (!this.isSkillTargetActive(hitTargetRuntime)) continue;
             if (minRadius > 0) {
                 this.readTargetWorldPosition(targetNode, this._targetWorldPosition);
                 const distance = Vec3.distance(castResult.centerWorldPosition, this._targetWorldPosition);
@@ -380,21 +383,18 @@ export class RabbitGun extends BaseWeaponSkillConfig {
                     continue;
                 }
             }
-            app.combatData.battleEffectSystem.applyEffectList(effectList, effectContext, targetNode);
-            if (!isAdvancedWeapon) {
+            app.combatData.battleEffectSystem.applyEffectList(effectList, effectContext, targetNode, hitTargetRuntime);
+            if (!isAdvancedWeapon || !this.isSkillTargetActive(hitTargetRuntime)) {
                 continue;
             }
             if (this.configSlowPercent > 0) {
-                const targetRuntime = app.combatData.unitRegistrySystem.getUnitByNode(targetNode);
-                if (targetRuntime !== null) {
-                    app.combatData.battleEffectSystem.applyPersistentControlEffect(
-                        'slow',
-                        this.configSlowPercent,
-                        effectContext,
-                        targetNode,
-                    );
-                    this._advancedSlowTargetUnitIdSet.add(targetRuntime.unitId);
-                }
+                app.combatData.battleEffectSystem.applyPersistentControlEffect(
+                    'slow',
+                    this.configSlowPercent,
+                    effectContext,
+                    targetNode,
+                );
+                this._advancedSlowTargetUnitIdSet.add(hitTargetRuntime.unitId);
             }
             this.tryApplyAdvancedStun(effectContext, targetNode);
         }
@@ -469,9 +469,9 @@ export class RabbitGun extends BaseWeaponSkillConfig {
             throw new Error(`[RabbitGun] 火焰缺少有效施法方向: skillId=${skillSource.skillId}`);
         }
 
-        /** 当前目标节点列表 */
-        const targetNodeList = this._hitTargetNodeList;
-        targetNodeList.length = 0;
+        /** 当前目标实例列表 */
+        const targetRuntimeList = this._hitTargetRuntimeList;
+        targetRuntimeList.length = 0;
         /** 当前扇形范围候选单位列表 */
         const unitList = app.combatData.unitRegistrySystem.getUnitsNearTargetWorldPosition(
             castResult.centerWorldPosition,
@@ -496,7 +496,7 @@ export class RabbitGun extends BaseWeaponSkillConfig {
                 continue;
             }
             if (distance <= 0) {
-                targetNodeList.push(unitRuntime.node);
+                targetRuntimeList.push(unitRuntime);
                 continue;
             }
 
@@ -508,9 +508,9 @@ export class RabbitGun extends BaseWeaponSkillConfig {
             if (signedAngle < -halfAngle || signedAngle > halfAngle) {
                 continue;
             }
-            targetNodeList.push(unitRuntime.node);
+            targetRuntimeList.push(unitRuntime);
         }
-        return targetNodeList;
+        return targetRuntimeList;
     }
 
     /** 构建火焰命中半径 */

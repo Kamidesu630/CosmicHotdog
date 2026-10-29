@@ -288,6 +288,8 @@ export class HalfSlash extends BaseEnemySkill {
         );
         for (let i = 0; i < targetRuntimeList.length; i++) {
             const targetRuntime = targetRuntimeList[i];
+            /** 前一目标受击可能使候选目标死亡或注销 */
+            if (app.combatData.unitRegistrySystem.getUnitByNode(targetRuntime.node) !== targetRuntime || targetRuntime.stats.isDead) continue;
             if (!(targetRuntime.stats instanceof BattleAttributeStats)) {
                 continue;
             }
@@ -313,6 +315,7 @@ export class HalfSlash extends BaseEnemySkill {
                 this._damageEffectList,
                 this._effectContext,
                 targetRuntime.node,
+                targetRuntime,
             );
         }
     }

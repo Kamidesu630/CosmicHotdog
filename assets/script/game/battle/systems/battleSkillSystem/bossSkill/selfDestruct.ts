@@ -75,6 +75,8 @@ export class SelfDestruct extends CircularEnemySkill {
         const targets = app.combatData.unitRegistrySystem.findTargetsInRangeByWorldPosition(
             this.node.worldPosition, this.caster.campId, this.configRadius);
         for (const target of targets) {
+            /** 前一目标的受击回调可能使后续目标失效 */
+            if (app.combatData.unitRegistrySystem.getUnitByNode(target.node) !== target || target.stats.isDead) continue;
             target.stats.takeDamage(this.caster.unitStats.attack * this.configDamageMultiplier, this.node);
         }
         this.playSelfDestructEffect(this.node.worldPosition.clone(), this.configRadius)

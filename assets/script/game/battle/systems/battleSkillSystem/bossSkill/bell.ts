@@ -34,8 +34,10 @@ export class Bell extends CircularEnemySkill {
         const targets = app.combatData.unitRegistrySystem.findTargetsInRangeByWorldPosition(
             this.node.worldPosition, this.caster.campId, this.configRadius);
         for (const target of targets) {
+            /** 前一目标的受击回调可能使后续目标失效 */
+            if (app.combatData.unitRegistrySystem.getUnitByNode(target.node) !== target || target.stats.isDead) continue;
             target.stats.takeDamage(this.caster.unitStats.attack * this.configDamageMultiplier, this.node);
-            if (!target.stats.isDead) {
+            if (app.combatData.unitRegistrySystem.getUnitByNode(target.node) === target && !target.stats.isDead) {
                 app.combatData.battleEffectSystem.applyControlEffect('slow', this.configSlowPercent, this.configSlowDuration,
                     { sourceType: 'monsterBell', sourceId: this.configSkillId, casterNode: this.node }, target.node);
             }

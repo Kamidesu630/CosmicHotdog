@@ -238,8 +238,8 @@ export class bulletBase extends BaseWindow {
             if (this.skillEffectContext === null) {
                 throw new Error(`[${this.constructor.name}] skillEffectList 已设置但 skillEffectContext 为空`);
             }
-            app.combatData.battleEffectSystem.applyEffectList(this.skillEffectList, this.skillEffectContext, runtime.node);
-            if (this.onSkillHit !== null) this.onSkillHit(runtime);
+            app.combatData.battleEffectSystem.applyEffectList(this.skillEffectList, this.skillEffectContext, runtime.node, runtime);
+            if (this.onSkillHit !== null && this.canApplyDamageToRuntime(runtime)) this.onSkillHit(runtime);
             return;
         }
 

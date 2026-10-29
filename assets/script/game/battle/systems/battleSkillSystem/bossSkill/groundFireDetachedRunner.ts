@@ -128,6 +128,7 @@ export class GroundFireDetachedRunner extends BaseWindow {
                 this._damageEffectList,
                 this._effectContext,
                 hitRuntimeList[i].node,
+                hitRuntimeList[i],
             );
         }
     }

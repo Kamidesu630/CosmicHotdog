@@ -310,6 +310,7 @@ export class LightningStrike extends BaseWeaponSkillConfig {
                 effectList,
                 effectContext,
                 targetRuntimeList[targetIndex].node,
+                targetRuntimeList[targetIndex],
             );
         }
     }

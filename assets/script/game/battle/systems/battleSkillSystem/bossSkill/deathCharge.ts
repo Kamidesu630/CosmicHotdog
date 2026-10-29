@@ -27,6 +27,8 @@ export class DeathCharge extends BaseEnemySkill {
     private _firstReactionDuration = 0;
     /** 连段重新瞄准的目标 */
     private _chargeTarget: Node = null;
+    /** 连段锁定的原单位实例，避免节点回收后改追新单位 */
+    private _chargeTargetRuntime: BattleUnitRuntime = null;
     /** 预警异步版本，区分连段和对象池复用 */
     private _indicatorVersion = 0;
     /** 技能日志名 */
@@ -141,10 +143,14 @@ export class DeathCharge extends BaseEnemySkill {
     /** 按目标节点触发一次冲撞技能 */
     public triggerByTargetNode(targetNode: Node, reactionSeconds?: number, ignoreCooldown: boolean = false) {
         if (this._isCasting || !this.canStartSkill(ignoreCooldown)) return Promise.resolve(false);
-        this._chargeTarget = targetNode;
         if (targetNode === null) {
             throw new Error(`[${DeathCharge.SKILL_NAME}] triggerByTargetNode 的 targetNode 不能为空`);
         }
+        /** 先验证目标，再建立本次连段锁定 */
+        const targetRuntime = app.combatData.unitRegistrySystem.getUnitByNode(targetNode);
+        if (targetRuntime === null || targetRuntime.stats.isDead) return Promise.resolve(false);
+        this._chargeTarget = targetNode;
+        this._chargeTargetRuntime = targetRuntime;
         this.readCasterWorldPosition(this._casterWorldPosition);
         this.readTargetWorldPosition(targetNode, this._targetWorldPosition);
         this.resolveCastDirectionByTarget(
@@ -346,6 +352,7 @@ export class DeathCharge extends BaseEnemySkill {
                 this._damageEffectList,
                 this._effectContext,
                 targetRuntime.node,
+                targetRuntime,
             );
         }
     }
@@ -417,7 +424,8 @@ export class DeathCharge extends BaseEnemySkill {
             if (this._chargeTarget !== null) {
                 // 目标可能在前段冲锋期间死亡或回收，停止后续动作。
                 if (!this._chargeTarget.isValid || !this._chargeTarget.activeInHierarchy
-                    || app.combatData.unitRegistrySystem.getUnitByNode(this._chargeTarget) === null) {
+                    || app.combatData.unitRegistrySystem.getUnitByNode(this._chargeTarget) !== this._chargeTargetRuntime
+                    || this._chargeTargetRuntime.stats.isDead) {
                     this.finalizeSkill(false);
                     return;
                 }
@@ -447,6 +455,7 @@ export class DeathCharge extends BaseEnemySkill {
     private finalizeSkill(isCompleted: boolean) {
         this._indicatorVersion += 1;
         this._chargeTarget = null;
+        this._chargeTargetRuntime = null;
         this.caster.setDebuffImmunity(this, false);
         this.hideIndicator();
         this.unlockSkillState();

@@ -447,6 +447,7 @@ export class FireBow extends BaseWeaponSkillConfig {
                 dotAreaRuntime.effectList,
                 dotAreaRuntime.effectContext,
                 targetRuntimeList[i].node,
+                targetRuntimeList[i],
             );
         }
     }

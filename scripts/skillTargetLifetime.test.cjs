@@ -13,6 +13,8 @@ class Vec3 {
     constructor(x = 0, y = 0, z = 0) { Object.assign(this, { x, y, z }); }
     set(value) { Object.assign(this, value); return this; }
     normalize() { return this; }
+    lengthSqr() { return this.x * this.x + this.y * this.y + this.z * this.z; }
+    static distance(left, right) { return Math.hypot(left.x - right.x, left.y - right.y, left.z - right.z); }
     static subtract(out, left, right) { Object.assign(out, { x: left.x - right.x, y: left.y - right.y, z: left.z - right.z }); return out; }
 }
 
@@ -256,4 +258,173 @@ test('目标生命周期判断保留结构错误，不通过捕获异常掩盖�
     assert.equal(world.isSkillTargetActive(world.target), true);
     assert.equal(world.isSkillTargetActive(null), false);
     assert.throws(() => world.isSkillTargetActive({ node: world.node }), TypeError);
+});
+
+test('金钟罩：首个目标受击连锁移除后续目标，跳过旧实例并继续结算存活目标及护盾', async () => {
+    for (const situation of ['dead', 'recycle', 'reuse']) {
+        /** 范围扫描取得的原目标列表 */
+        const world = createWorld();
+        const second = { ...world.target, unitId: 2, node: { name: 'enemy2' }, stats: { currentHp: 100, isDead: false } };
+        const third = { ...world.target, unitId: 3, node: { name: 'enemy3' }, stats: { currentHp: 100, isDead: false } };
+        world.units.set(second.node, second);
+        world.units.set(third.node, third);
+        /** 实际扣血对象和最终护盾数值 */
+        const hits = [];
+        let shield = 0;
+        world.app.audioMgr.playHero2Skill1Clip = () => {};
+        world.app.combatData.unitRegistrySystem.findTargetsInRangeByWorldPosition = () => [world.target, second, third];
+        world.app.combatData.battleEffectSystem.battleEffect = { applyDamage(effect, node) {
+            assert.ok(world.units.has(node), '失效目标不能进入伤害属性读取');
+            hits.push(node);
+            world.units.get(node).stats.currentHp -= 30;
+            if (node === world.node) {
+                if (situation === 'dead') { second.stats.isDead = true; second.stats.currentHp = 0; }
+                if (situation === 'recycle') world.units.delete(second.node);
+                if (situation === 'reuse') world.units.set(second.node, { ...second, unitId: 4 });
+            }
+            return 30;
+        } };
+        /** 正式施放方法，资源和表现替换为同步完成 */
+        const Skill = extractClass(directory + 'goldenShield.ts', ['cast'], { app: world.app, HeroController: class {} });
+        const hero = { damageShieldRemainValue: 0, applyDamageShield: value => { shield = value; }, startInvincible() {} };
+        world.caster.getComponent = () => ({ heroStatsScript: hero });
+        const skill = Object.assign(new Skill(), { _casterWorldPosition: new Vec3(),
+            ensureEffectPoolRegistered: async () => {}, getCasterAttributeStats: () => ({ buildSkillRangeValue: () => 100 }),
+            buildDamageEffect: () => ({}), readDamageRadius: () => 100, buildEffectContext: () => ({}), playExplosionEffect() {},
+            isSkillTargetActive: world.isSkillTargetActive, readInvincibleDurationSeconds: () => 1,
+            readDamageToShieldRatio: () => 0.5, readShieldDurationSeconds: () => 1, playInvincibleEffect() {} });
+        await skill.cast({ casterNode: world.caster }, { centerNode: world.caster });
+        assert.deepEqual(hits, [world.node, third.node]);
+        assert.equal(shield, 30);
+    }
+});
+
+test('共用效果列表：前项击杀、注销或复用节点后停止后续效果，存活目标保持原顺序', () => {
+    for (const situation of ['alive', 'dead', 'recycle', 'reuse']) {
+        /** 正式属性类型和当前目标注册表 */
+        const world = createWorld();
+        class BattleAttributeStats {
+            constructor() { this.isDead = false; this.currentHp = 100; }
+            beginAttributeSource() {}
+            endAttributeSource() {}
+        }
+        world.target.stats = new BattleAttributeStats();
+        const System = extractClass('assets/script/game/battle/systems/battleEffectSystem/battleEffectSystem.ts',
+            ['applyEffectList', 'ensureTargetNode'], { app: world.app, BattleAttributeStats });
+        const system = new System();
+        const applied = [];
+        system.applySingleEffect = effect => {
+            applied.push(effect);
+            if (situation === 'dead') world.target.stats.isDead = true;
+            if (situation === 'recycle') world.units.delete(world.node);
+            if (situation === 'reuse') world.units.set(world.node, { ...world.target, unitId: 2 });
+        };
+        system.applyEffectList([1, 2], {}, world.node, world.target);
+        assert.deepEqual(applied, situation === 'alive' ? [1, 2] : [1]);
+        /** 范围扫描保留的旧实例不能命中新注册实例 */
+        world.units.set(world.node, { ...world.target, unitId: 3, stats: new BattleAttributeStats() });
+        applied.length = 0;
+        system.applyEffectList([1], {}, world.node, world.target);
+        assert.deepEqual(applied, []);
+    }
+});
+
+test('寒冰护甲与火焰扇形：范围内前项伤害回收后项，后项不再读取坐标', () => {
+    for (const file of ['iceArmor', 'rabbitGun']) {
+        /** 首个目标命中时回收列表中第二个目标 */
+        const world = createWorld();
+        const second = { ...world.target, unitId: 2, node: { name: 'enemy2' }, stats: { isDead: false, currentHp: 100 } };
+        const targets = [world.target, second];
+        const hits = [];
+        world.units.set(second.node, second);
+        world.app.audioMgr.playIceArmorCastClip = () => {};
+        world.app.combatData.unitRegistrySystem.findTargetsInRangeByWorldPosition = () => targets;
+        world.app.combatData.unitRegistrySystem.getUnitWorldPositionByNode = (node, out) => {
+            assert.equal(node, world.node, '已回收的后项不能读取坐标'); out.set(new Vec3(1));
+        };
+        world.app.combatData.battleEffectSystem.applyKnockbackEffect = () => {};
+        world.app.combatData.battleEffectSystem.applyEffectList = (effects, context, node, original) => {
+            assert.equal(original, world.target);
+            hits.push(node);
+            world.units.delete(second.node);
+        };
+        const method = file === 'iceArmor' ? 'applyBurstDamage' : 'applyFlameDamage';
+        const Skill = extractClass(directory + file + '.ts', [method], { app: world.app, Vec3 });
+        const skill = Object.assign(new Skill(), { isSkillTargetActive: world.isSkillTargetActive,
+            getCasterRuntime: () => ({}), readCasterWorldPosition() {}, playBurstEffect() {},
+            _burstCenterWorldPosition: new Vec3(), _burstTargetPosition: new Vec3(), _burstKnockbackDirection: new Vec3(),
+            resolveHitTargetList: () => targets, _targetWorldPosition: new Vec3(),
+            readTargetWorldPosition: (node, out) => world.app.combatData.unitRegistrySystem.getUnitWorldPositionByNode(node, out) });
+        if (file === 'iceArmor') skill.applyBurstDamage({});
+        else skill.applyFlameDamage({}, {}, { centerWorldPosition: new Vec3() }, 0.5, [], 10);
+        assert.deepEqual(hits, [world.node]);
+    }
+});
+
+test('持续伤害补帧：首跳击杀并复用节点后，后续补跳不会命中新单位', () => {
+    /** 正式持续伤害及效果列表使用同一注册表 */
+    const world = createWorld();
+    class BattleAttributeStats {
+        constructor() { this.isDead = false; }
+        beginAttributeSource() {}
+        endAttributeSource() {}
+    }
+    world.target.stats = new BattleAttributeStats();
+    world.app.combatData.unitRegistrySystem.getUnit = id => [...world.units.values()].find(unit => unit.unitId === id);
+    const System = extractClass('assets/script/game/battle/systems/battleEffectSystem/battleEffectSystem.ts',
+        ['updateDamageOverTime', 'applyEffectList', 'ensureTargetNode'], { app: world.app, BattleAttributeStats });
+    const system = Object.assign(new System(), { _damageOverTimeList: [{ unitId: 1, effectList: [{}], context: {},
+        remainingDuration: 1, tickRemaining: 0.1, tickInterval: 0.1 }] });
+    let damageCount = 0;
+    system.applySingleEffect = () => {
+        damageCount++;
+        world.target.stats.isDead = true;
+        world.units.set(world.node, { ...world.target, unitId: 2, stats: new BattleAttributeStats() });
+    };
+    system.updateDamageOverTime(0.5);
+    assert.equal(damageCount, 1);
+    system.updateDamageOverTime(0.5);
+    assert.equal(system._damageOverTimeList.length, 0);
+});
+
+test('死亡冲撞连段：目标死亡、注销或节点复用后结束，不读取旧目标坐标', () => {
+    for (const situation of ['dead', 'recycle', 'reuse']) {
+        /** 前段冲撞已结束，下一段仍持有原目标 */
+        const world = createWorld();
+        world.node.activeInHierarchy = true;
+        if (situation === 'dead') world.target.stats.isDead = true;
+        if (situation === 'recycle') world.units.delete(world.node);
+        if (situation === 'reuse') world.units.set(world.node, { ...world.target, unitId: 2 });
+        const Skill = extractClass('assets/script/game/battle/systems/battleSkillSystem/bossSkill/deathCharge.ts',
+            ['requestFinishSkill'], { app: world.app });
+        let finished = 0;
+        const skill = Object.assign(new Skill(), { caster: { setDebuffImmunity() {} }, emitExtraBarrage() {},
+            _chargeRound: 0, configChargeCount: 2, _hitUnitIdSet: new Set(), resetTriggeredFinishState() {},
+            readCasterWorldPosition() {}, _chargeTarget: world.node, _chargeTargetRuntime: world.target,
+            finalizeSkill: success => { assert.equal(success, false); finished++; },
+            readTargetWorldPosition() { throw Error('失效连段不得读取目标'); } });
+        skill.requestFinishSkill(true);
+        assert.equal(finished, 1);
+    }
+});
+
+test('钟声和自爆：受击回调注销后续目标时，不继续对旧实例扣血', () => {
+    for (const file of ['bell', 'selfDestruct']) {
+        /** 两个目标，首个受击触发后一个目标回收 */
+        const world = createWorld();
+        const second = { ...world.target, node: { name: 'enemy2' }, stats: { isDead: false,
+            takeDamage() { throw Error('已回收目标不得受击'); } } };
+        world.units.set(second.node, second);
+        world.target.stats.takeDamage = () => { world.units.delete(second.node); };
+        world.app.objectPoolManager = { spawnEffectAndRecycle: async () => {} };
+        world.app.combatData.worldRoot.effectRoot = {};
+        world.app.combatData.unitRegistrySystem.findTargetsInRangeByWorldPosition = () => [world.target, second];
+        world.app.combatData.battleEffectSystem.applyControlEffect = () => {};
+        const Skill = extractClass('assets/script/game/battle/systems/battleSkillSystem/bossSkill/' + file + '.ts',
+            ['applySkillEffect'], { app: world.app });
+        const skill = Object.assign(new Skill(), { node: { worldPosition: { clone: () => ({}) } },
+            caster: { unitStats: { attack: 1, dieBySelfDestruct() {} } }, configDamageMultiplier: 1,
+            playSelfDestructEffect: async () => {}, finishSkill() {} });
+        skill.applySkillEffect();
+    }
 });

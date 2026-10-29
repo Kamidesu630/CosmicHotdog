@@ -11,6 +11,7 @@ import {
 import { BattleEffect } from './battleEffect';
 import type { BattleStatusVfxKey } from '../battleStatusVfxSystem';
 import { UnitController } from '../../../entity/unit/unitController';
+import type { BattleUnitRuntime } from '../unitRegistrySystem';
 
 const { ccclass } = _decorator;
 
@@ -224,7 +225,7 @@ export class BattleEffectSystem extends BaseWindow {
             item.remainingDuration -= dt;
             while (item.tickRemaining <= 0) {
                 item.tickRemaining += item.tickInterval;
-                this.applyEffectList(item.effectList, item.context, target.node);
+                this.applyEffectList(item.effectList, item.context, target.node, target);
             }
             if (item.remainingDuration <= 0) this._damageOverTimeList.splice(index, 1);
         }
@@ -245,14 +246,19 @@ export class BattleEffectSystem extends BaseWindow {
         effectList: EffectRuntime[],
         context: EffectApplyContext,
         targetNode: Node,
+        /** 范围扫描或持续伤害保存的原目标，防止节点复用后误结算 */
+        expectedTargetRuntime?: BattleUnitRuntime,
     ) {
         const targetRuntime = this.ensureTargetNode(targetNode);
-        if (targetRuntime === null) {
+        if (targetRuntime === null || (expectedTargetRuntime !== undefined && targetRuntime !== expectedTargetRuntime)) {
             return;
         }
         /** 普通单位记录属性来源；非属性目标沿用原效果入口。 */
         const attributeStats = targetRuntime.stats instanceof BattleAttributeStats ? targetRuntime.stats : null;
         for (let i = 0; i < effectList.length; i++) {
+            /** 前项效果可能击杀并回收目标，剩余效果不能作用于复用后的节点 */
+            if (i > 0 && (app.combatData.unitRegistrySystem.getUnitByNode(targetNode) !== targetRuntime
+                || (attributeStats !== null && attributeStats.isDead))) break;
             /** 当前效果实例 */
             const effectRuntime = effectList[i];
             // 保留效果顺序；词条升级由英雄的外层事务统一发布。
