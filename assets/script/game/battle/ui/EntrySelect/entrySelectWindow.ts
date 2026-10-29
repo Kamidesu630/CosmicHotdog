@@ -1,4 +1,4 @@
-import { _decorator, Button, Label, Node, RichText, tween, Vec3 } from 'cc';
+﻿import { _decorator, Button, Label, Node, RichText, tween, Vec3 } from 'cc';
 import { BaseWindow } from '../../../../framework/base/baseWindow';
 import app from '../../../../app';
 import { HeroController } from '../../../entity/hero/heroController';

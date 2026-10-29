@@ -1,4 +1,4 @@
-import { _decorator, Animation, Button, instantiate, Label, Node, ParticleSystem2D, RichText, Sprite, SpriteFrame } from 'cc';
+﻿import { _decorator, Animation, Button, EventTouch, instantiate, Label, Node, ParticleSystem2D, RichText, Sprite, SpriteFrame, UITransform } from 'cc';
 import app from '../../../../app';
 import { BaseWindow } from '../../../../framework/base/baseWindow';
 import { ColorAffixRuntime, resolveColorAffixDescription } from '../../../../cfg/colorAffixRuntimeData';
@@ -55,10 +55,18 @@ export class EntrySelectCard extends BaseWindow {
             return;
         }
         this._isBaseComponentInitialized = true;
+        this.node.on(Node.EventType.TOUCH_CANCEL, this.onTouchCancel, this);
         this.bindClickEvent(this.node, this.trySelect, true);
 
         this._animation = this.node.getComponent(Animation);
         this._button = this.node.getComponent(Button);
+    }
+
+    /** 触摸取消时仍命中卡牌，则确认选择 */
+    private onTouchCancel(event: EventTouch) {
+        if (this.node.getComponent(UITransform).hitTest(event.getLocation(), event.windowId)) {
+            this.trySelect();
+        }
     }
 
     /** 显示并播放入场动画 */
