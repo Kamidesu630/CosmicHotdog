@@ -15,7 +15,7 @@ const GROUND_FIRE_SKILL_ID = 106;
 /** 地火固定资源分包 */
 const GROUND_FIRE_BUNDLE = 'skill';
 /** 地火触发特效固定资源路径 */
-const GROUND_FIRE_CAST_EFFECT_PREFAB_PATH = 'enemySkill/groundFire/prefab/groundFireEffect';
+const GROUND_FIRE_CAST_EFFECT_PREFAB_PATH = 'enemySkill/groundFire/prefab/halfSlashEffect';
 
 /** 敌方圆形指示器对象池键 */
 const ENEMY_CIRCLE_INDICATOR_POOL_KEY = 'redCircle_1';

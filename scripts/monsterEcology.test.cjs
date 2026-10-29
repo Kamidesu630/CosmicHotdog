@@ -99,16 +99,30 @@ test('首领普通生成、重试、读档及GM均读取当前地图配置，不
     await spawn.getEnemyObject(301,{},1,{spawnScaling:scaling});
     await spawn.getEnemyObject(301,{},1,{spawnScaling:scaling,bossAppearanceCount:99});
     await spawn.getEnemyObject(301,{},1,{spawnScaling:scaling,skipBossDeathSettlement:true});
-    /** 同一地图不同入口均为二级解锁阶段。 */
+    /** 首个白天首领战的不同入口均为一级阶段。 */
     const unit=new Unit();
     for(const data of generated) {
-        assert.equal(data.bossLevel,2);
-        assert.deepEqual(unit.buildSpawnData(data).useSkill,[101,108,103]);
+        assert.equal(data.bossLevel,1);
+        assert.deepEqual(unit.buildSpawnData(data).useSkill,[101,108]);
     }
     app.combatData.mapId=10;
     await spawn.getEnemyObject(301,{},1,{spawnScaling:scaling});
-    assert.equal(generated.at(-1).bossLevel,7);
-    assert.deepEqual(unit.buildSpawnData(generated.at(-1)).useSkill,[101,108,103,104,105,106]);
+    assert.equal(generated.at(-1).bossLevel,2);
+    assert.deepEqual(unit.buildSpawnData(generated.at(-1)).useSkill,[101,108,103]);
+});
+
+test('每经过一场白天首领战仅提高后续关卡一级，源配置与运行配置一致',()=>{
+    /** 依关卡进度累计已经经过的白天首领战。 */
+    let completedDayBosses=0;
+    /** 运行配置与导出源配置。 */
+    const maps=readConfig('mapData');
+    const source=JSON.parse(require('node:fs').readFileSync('配置表_程序/gameConfig/mapData.json','utf8'));
+    for(const [id,map] of Object.entries(maps)) {
+        assert.equal(map.bossLevel,completedDayBosses+1,`Boss等级不符合白天进度：${id}`);
+        assert.equal(source[id].bossLevel,map.bossLevel);
+        if(map.daytime) completedDayBosses++;
+    }
+    assert.equal(completedDayBosses,40);
 });
 
 test('狼出生速度跟随正常玩家移速，超高速构筑仍保留收益',()=>{

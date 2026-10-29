@@ -205,7 +205,7 @@
       1.15
     ],
     "monsterEcologyId": 5,
-    "bossLevel": 2,
+    "bossLevel": 1,
     "normalWaveMultiplier": 0.8,
     "smallLevel": 5
   },
@@ -247,7 +247,7 @@
       1.15
     ],
     "monsterEcologyId": 6,
-    "bossLevel": 3,
+    "bossLevel": 2,
     "normalWaveMultiplier": 0.76,
     "smallLevel": 6
   },
@@ -289,7 +289,7 @@
       1.15
     ],
     "monsterEcologyId": 7,
-    "bossLevel": 4,
+    "bossLevel": 2,
     "normalWaveMultiplier": 0.72,
     "smallLevel": 7
   },
@@ -331,7 +331,7 @@
       1.15
     ],
     "monsterEcologyId": 8,
-    "bossLevel": 5,
+    "bossLevel": 2,
     "normalWaveMultiplier": 0.68,
     "smallLevel": 8
   },
@@ -373,7 +373,7 @@
       1.15
     ],
     "monsterEcologyId": 9,
-    "bossLevel": 6,
+    "bossLevel": 2,
     "normalWaveMultiplier": 0.64,
     "smallLevel": 9
   },
@@ -415,7 +415,7 @@
       1.15
     ],
     "monsterEcologyId": 10,
-    "bossLevel": 7,
+    "bossLevel": 2,
     "normalWaveMultiplier": 0.6,
     "smallLevel": 10
   },
@@ -458,7 +458,7 @@
       1.15
     ],
     "monsterEcologyId": 11,
-    "bossLevel": 2,
+    "bossLevel": 3,
     "normalWaveMultiplier": 0.62,
     "phaseCountMultipliers": [
       1,
@@ -513,7 +513,7 @@
       1.15
     ],
     "monsterEcologyId": 12,
-    "bossLevel": 2,
+    "bossLevel": 3,
     "normalWaveMultiplier": 0.6,
     "phaseCountMultipliers": [
       1,
@@ -568,7 +568,7 @@
       1.15
     ],
     "monsterEcologyId": 13,
-    "bossLevel": 2,
+    "bossLevel": 3,
     "normalWaveMultiplier": 0.67,
     "phaseCountMultipliers": [
       1,
@@ -623,7 +623,7 @@
       1.15
     ],
     "monsterEcologyId": 14,
-    "bossLevel": 2,
+    "bossLevel": 3,
     "normalWaveMultiplier": 0.64,
     "phaseCountMultipliers": [
       1,
@@ -733,7 +733,7 @@
       1.15
     ],
     "monsterEcologyId": 16,
-    "bossLevel": 3,
+    "bossLevel": 4,
     "normalWaveMultiplier": 0.58,
     "phaseCountMultipliers": [
       1,
@@ -788,7 +788,7 @@
       1.15
     ],
     "monsterEcologyId": 17,
-    "bossLevel": 3,
+    "bossLevel": 4,
     "normalWaveMultiplier": 0.56,
     "phaseCountMultipliers": [
       1,
@@ -843,7 +843,7 @@
       1.15
     ],
     "monsterEcologyId": 18,
-    "bossLevel": 3,
+    "bossLevel": 4,
     "normalWaveMultiplier": 0.64,
     "phaseCountMultipliers": [
       1,
@@ -898,7 +898,7 @@
       1.15
     ],
     "monsterEcologyId": 19,
-    "bossLevel": 3,
+    "bossLevel": 4,
     "normalWaveMultiplier": 0.59,
     "phaseCountMultipliers": [
       1,
@@ -1008,7 +1008,7 @@
       1.15
     ],
     "monsterEcologyId": 21,
-    "bossLevel": 4,
+    "bossLevel": 5,
     "normalWaveMultiplier": 0.63,
     "phaseCountMultipliers": [
       1,
@@ -1063,7 +1063,7 @@
       1.15
     ],
     "monsterEcologyId": 22,
-    "bossLevel": 4,
+    "bossLevel": 5,
     "normalWaveMultiplier": 0.57,
     "phaseCountMultipliers": [
       1,
@@ -1118,7 +1118,7 @@
       1.15
     ],
     "monsterEcologyId": 23,
-    "bossLevel": 4,
+    "bossLevel": 5,
     "normalWaveMultiplier": 0.68,
     "phaseCountMultipliers": [
       1,
@@ -1173,7 +1173,7 @@
       1.15
     ],
     "monsterEcologyId": 24,
-    "bossLevel": 4,
+    "bossLevel": 5,
     "normalWaveMultiplier": 0.62,
     "phaseCountMultipliers": [
       1,
@@ -1283,7 +1283,7 @@
       1.15
     ],
     "monsterEcologyId": 26,
-    "bossLevel": 5,
+    "bossLevel": 6,
     "normalWaveMultiplier": 0.37,
     "phaseCountMultipliers": [
       1,
@@ -1338,7 +1338,7 @@
       1.15
     ],
     "monsterEcologyId": 27,
-    "bossLevel": 5,
+    "bossLevel": 6,
     "normalWaveMultiplier": 0.38,
     "phaseCountMultipliers": [
       1,
@@ -1393,7 +1393,7 @@
       1.15
     ],
     "monsterEcologyId": 28,
-    "bossLevel": 5,
+    "bossLevel": 6,
     "normalWaveMultiplier": 0.41,
     "phaseCountMultipliers": [
       1,
@@ -1448,7 +1448,7 @@
       1.15
     ],
     "monsterEcologyId": 29,
-    "bossLevel": 5,
+    "bossLevel": 6,
     "normalWaveMultiplier": 0.35,
     "phaseCountMultipliers": [
       1,
@@ -1560,7 +1560,7 @@
       1.15
     ],
     "monsterEcologyId": 31,
-    "bossLevel": 6,
+    "bossLevel": 7,
     "normalWaveMultiplier": 0.34,
     "phaseCountMultipliers": [
       1,
@@ -1616,7 +1616,7 @@
       1.15
     ],
     "monsterEcologyId": 32,
-    "bossLevel": 6,
+    "bossLevel": 7,
     "normalWaveMultiplier": 0.32,
     "phaseCountMultipliers": [
       1,
@@ -1672,7 +1672,7 @@
       1.15
     ],
     "monsterEcologyId": 33,
-    "bossLevel": 6,
+    "bossLevel": 7,
     "normalWaveMultiplier": 0.37,
     "phaseCountMultipliers": [
       1,
@@ -1728,7 +1728,7 @@
       1.15
     ],
     "monsterEcologyId": 34,
-    "bossLevel": 6,
+    "bossLevel": 7,
     "normalWaveMultiplier": 0.34,
     "phaseCountMultipliers": [
       1,
@@ -1840,7 +1840,7 @@
       1.15
     ],
     "monsterEcologyId": 36,
-    "bossLevel": 7,
+    "bossLevel": 8,
     "normalWaveMultiplier": 0.33,
     "phaseCountMultipliers": [
       1,
@@ -1896,7 +1896,7 @@
       1.15
     ],
     "monsterEcologyId": 37,
-    "bossLevel": 7,
+    "bossLevel": 8,
     "normalWaveMultiplier": 0.33,
     "phaseCountMultipliers": [
       1,
@@ -1952,7 +1952,7 @@
       1.15
     ],
     "monsterEcologyId": 38,
-    "bossLevel": 7,
+    "bossLevel": 8,
     "normalWaveMultiplier": 0.39,
     "phaseCountMultipliers": [
       1,
@@ -2008,7 +2008,7 @@
       1.15
     ],
     "monsterEcologyId": 39,
-    "bossLevel": 7,
+    "bossLevel": 8,
     "normalWaveMultiplier": 0.33,
     "phaseCountMultipliers": [
       1,
@@ -2120,7 +2120,7 @@
       1.15
     ],
     "monsterEcologyId": 41,
-    "bossLevel": 8,
+    "bossLevel": 9,
     "normalWaveMultiplier": 0.36,
     "phaseCountMultipliers": [
       1,
@@ -2176,7 +2176,7 @@
       1.15
     ],
     "monsterEcologyId": 42,
-    "bossLevel": 8,
+    "bossLevel": 9,
     "normalWaveMultiplier": 0.34,
     "phaseCountMultipliers": [
       1,
@@ -2232,7 +2232,7 @@
       1.15
     ],
     "monsterEcologyId": 43,
-    "bossLevel": 8,
+    "bossLevel": 9,
     "normalWaveMultiplier": 0.39,
     "phaseCountMultipliers": [
       1,
@@ -2288,7 +2288,7 @@
       1.15
     ],
     "monsterEcologyId": 44,
-    "bossLevel": 8,
+    "bossLevel": 9,
     "normalWaveMultiplier": 0.32,
     "phaseCountMultipliers": [
       1,
@@ -2400,7 +2400,7 @@
       1.15
     ],
     "monsterEcologyId": 46,
-    "bossLevel": 9,
+    "bossLevel": 10,
     "normalWaveMultiplier": 0.34,
     "phaseCountMultipliers": [
       1,
@@ -2456,7 +2456,7 @@
       1.15
     ],
     "monsterEcologyId": 47,
-    "bossLevel": 9,
+    "bossLevel": 10,
     "normalWaveMultiplier": 0.33,
     "phaseCountMultipliers": [
       1,
@@ -2512,7 +2512,7 @@
       1.15
     ],
     "monsterEcologyId": 48,
-    "bossLevel": 9,
+    "bossLevel": 10,
     "normalWaveMultiplier": 0.4,
     "phaseCountMultipliers": [
       1,
@@ -2568,7 +2568,7 @@
       1.15
     ],
     "monsterEcologyId": 49,
-    "bossLevel": 9,
+    "bossLevel": 10,
     "normalWaveMultiplier": 0.29,
     "phaseCountMultipliers": [
       1,
@@ -2680,7 +2680,7 @@
       1.15
     ],
     "monsterEcologyId": 51,
-    "bossLevel": 10,
+    "bossLevel": 11,
     "normalWaveMultiplier": 0.37,
     "phaseCountMultipliers": [
       1,
@@ -2736,7 +2736,7 @@
       1.15
     ],
     "monsterEcologyId": 52,
-    "bossLevel": 10,
+    "bossLevel": 11,
     "normalWaveMultiplier": 0.35,
     "phaseCountMultipliers": [
       1,
@@ -2792,7 +2792,7 @@
       1.15
     ],
     "monsterEcologyId": 53,
-    "bossLevel": 10,
+    "bossLevel": 11,
     "normalWaveMultiplier": 0.41,
     "phaseCountMultipliers": [
       1,
@@ -2848,7 +2848,7 @@
       1.15
     ],
     "monsterEcologyId": 54,
-    "bossLevel": 10,
+    "bossLevel": 11,
     "normalWaveMultiplier": 0.36,
     "phaseCountMultipliers": [
       1,
@@ -2960,7 +2960,7 @@
       1.15
     ],
     "monsterEcologyId": 56,
-    "bossLevel": 11,
+    "bossLevel": 12,
     "normalWaveMultiplier": 0.34,
     "phaseCountMultipliers": [
       1,
@@ -3016,7 +3016,7 @@
       1.15
     ],
     "monsterEcologyId": 57,
-    "bossLevel": 11,
+    "bossLevel": 12,
     "normalWaveMultiplier": 0.34,
     "phaseCountMultipliers": [
       1,
@@ -3072,7 +3072,7 @@
       1.15
     ],
     "monsterEcologyId": 58,
-    "bossLevel": 11,
+    "bossLevel": 12,
     "normalWaveMultiplier": 0.38,
     "phaseCountMultipliers": [
       1,
@@ -3128,7 +3128,7 @@
       1.15
     ],
     "monsterEcologyId": 59,
-    "bossLevel": 11,
+    "bossLevel": 12,
     "normalWaveMultiplier": 0.33,
     "phaseCountMultipliers": [
       1,
@@ -3240,7 +3240,7 @@
       1.15
     ],
     "monsterEcologyId": 61,
-    "bossLevel": 12,
+    "bossLevel": 13,
     "normalWaveMultiplier": 0.37,
     "phaseCountMultipliers": [
       1,
@@ -3296,7 +3296,7 @@
       1.15
     ],
     "monsterEcologyId": 62,
-    "bossLevel": 12,
+    "bossLevel": 13,
     "normalWaveMultiplier": 0.35,
     "phaseCountMultipliers": [
       1,
@@ -3352,7 +3352,7 @@
       1.15
     ],
     "monsterEcologyId": 63,
-    "bossLevel": 12,
+    "bossLevel": 13,
     "normalWaveMultiplier": 0.4,
     "phaseCountMultipliers": [
       1,
@@ -3408,7 +3408,7 @@
       1.15
     ],
     "monsterEcologyId": 64,
-    "bossLevel": 12,
+    "bossLevel": 13,
     "normalWaveMultiplier": 0.36,
     "phaseCountMultipliers": [
       1,
@@ -3520,7 +3520,7 @@
       1.15
     ],
     "monsterEcologyId": 66,
-    "bossLevel": 13,
+    "bossLevel": 14,
     "normalWaveMultiplier": 0.36,
     "phaseCountMultipliers": [
       1,
@@ -3576,7 +3576,7 @@
       1.15
     ],
     "monsterEcologyId": 67,
-    "bossLevel": 13,
+    "bossLevel": 14,
     "normalWaveMultiplier": 0.34,
     "phaseCountMultipliers": [
       1,
@@ -3632,7 +3632,7 @@
       1.15
     ],
     "monsterEcologyId": 68,
-    "bossLevel": 13,
+    "bossLevel": 14,
     "normalWaveMultiplier": 0.39,
     "phaseCountMultipliers": [
       1,
@@ -3688,7 +3688,7 @@
       1.15
     ],
     "monsterEcologyId": 69,
-    "bossLevel": 13,
+    "bossLevel": 14,
     "normalWaveMultiplier": 0.32,
     "phaseCountMultipliers": [
       1,
@@ -3800,7 +3800,7 @@
       1.15
     ],
     "monsterEcologyId": 71,
-    "bossLevel": 14,
+    "bossLevel": 15,
     "normalWaveMultiplier": 0.37,
     "phaseCountMultipliers": [
       1,
@@ -3856,7 +3856,7 @@
       1.15
     ],
     "monsterEcologyId": 72,
-    "bossLevel": 14,
+    "bossLevel": 15,
     "normalWaveMultiplier": 0.36,
     "phaseCountMultipliers": [
       1,
@@ -3912,7 +3912,7 @@
       1.15
     ],
     "monsterEcologyId": 73,
-    "bossLevel": 14,
+    "bossLevel": 15,
     "normalWaveMultiplier": 0.4,
     "phaseCountMultipliers": [
       1,
@@ -3968,7 +3968,7 @@
       1.15
     ],
     "monsterEcologyId": 74,
-    "bossLevel": 14,
+    "bossLevel": 15,
     "normalWaveMultiplier": 0.37,
     "phaseCountMultipliers": [
       1,
@@ -4080,7 +4080,7 @@
       1.15
     ],
     "monsterEcologyId": 76,
-    "bossLevel": 15,
+    "bossLevel": 16,
     "normalWaveMultiplier": 0.35,
     "phaseCountMultipliers": [
       1,
@@ -4136,7 +4136,7 @@
       1.15
     ],
     "monsterEcologyId": 77,
-    "bossLevel": 15,
+    "bossLevel": 16,
     "normalWaveMultiplier": 0.35,
     "phaseCountMultipliers": [
       1,
@@ -4192,7 +4192,7 @@
       1.15
     ],
     "monsterEcologyId": 78,
-    "bossLevel": 15,
+    "bossLevel": 16,
     "normalWaveMultiplier": 0.4,
     "phaseCountMultipliers": [
       1,
@@ -4248,7 +4248,7 @@
       1.15
     ],
     "monsterEcologyId": 79,
-    "bossLevel": 15,
+    "bossLevel": 16,
     "normalWaveMultiplier": 0.33,
     "phaseCountMultipliers": [
       1,
@@ -4360,7 +4360,7 @@
       1.15
     ],
     "monsterEcologyId": 81,
-    "bossLevel": 16,
+    "bossLevel": 17,
     "normalWaveMultiplier": 0.38,
     "phaseCountMultipliers": [
       1,
@@ -4416,7 +4416,7 @@
       1.15
     ],
     "monsterEcologyId": 82,
-    "bossLevel": 16,
+    "bossLevel": 17,
     "normalWaveMultiplier": 0.38,
     "phaseCountMultipliers": [
       1,
@@ -4472,7 +4472,7 @@
       1.15
     ],
     "monsterEcologyId": 83,
-    "bossLevel": 16,
+    "bossLevel": 17,
     "normalWaveMultiplier": 0.39,
     "phaseCountMultipliers": [
       1,
@@ -4528,7 +4528,7 @@
       1.15
     ],
     "monsterEcologyId": 84,
-    "bossLevel": 16,
+    "bossLevel": 17,
     "normalWaveMultiplier": 0.37,
     "phaseCountMultipliers": [
       1,
@@ -4640,7 +4640,7 @@
       1.15
     ],
     "monsterEcologyId": 86,
-    "bossLevel": 17,
+    "bossLevel": 18,
     "normalWaveMultiplier": 0.37,
     "phaseCountMultipliers": [
       1,
@@ -4696,7 +4696,7 @@
       1.15
     ],
     "monsterEcologyId": 87,
-    "bossLevel": 17,
+    "bossLevel": 18,
     "normalWaveMultiplier": 0.36,
     "phaseCountMultipliers": [
       1,
@@ -4752,7 +4752,7 @@
       1.15
     ],
     "monsterEcologyId": 88,
-    "bossLevel": 17,
+    "bossLevel": 18,
     "normalWaveMultiplier": 0.38,
     "phaseCountMultipliers": [
       1,
@@ -4808,7 +4808,7 @@
       1.15
     ],
     "monsterEcologyId": 89,
-    "bossLevel": 17,
+    "bossLevel": 18,
     "normalWaveMultiplier": 0.34,
     "phaseCountMultipliers": [
       1,
@@ -4920,7 +4920,7 @@
       1.15
     ],
     "monsterEcologyId": 91,
-    "bossLevel": 18,
+    "bossLevel": 19,
     "normalWaveMultiplier": 0.4,
     "phaseCountMultipliers": [
       1,
@@ -4976,7 +4976,7 @@
       1.15
     ],
     "monsterEcologyId": 92,
-    "bossLevel": 18,
+    "bossLevel": 19,
     "normalWaveMultiplier": 0.37,
     "phaseCountMultipliers": [
       1,
@@ -5032,7 +5032,7 @@
       1.15
     ],
     "monsterEcologyId": 93,
-    "bossLevel": 18,
+    "bossLevel": 19,
     "normalWaveMultiplier": 0.42,
     "phaseCountMultipliers": [
       1,
@@ -5088,7 +5088,7 @@
       1.15
     ],
     "monsterEcologyId": 94,
-    "bossLevel": 18,
+    "bossLevel": 19,
     "normalWaveMultiplier": 0.38,
     "phaseCountMultipliers": [
       1,
@@ -5200,7 +5200,7 @@
       1.15
     ],
     "monsterEcologyId": 96,
-    "bossLevel": 19,
+    "bossLevel": 20,
     "normalWaveMultiplier": 0.38,
     "phaseCountMultipliers": [
       1,
@@ -5256,7 +5256,7 @@
       1.15
     ],
     "monsterEcologyId": 97,
-    "bossLevel": 19,
+    "bossLevel": 20,
     "normalWaveMultiplier": 0.38,
     "phaseCountMultipliers": [
       1,
@@ -5312,7 +5312,7 @@
       1.15
     ],
     "monsterEcologyId": 98,
-    "bossLevel": 19,
+    "bossLevel": 20,
     "normalWaveMultiplier": 0.41,
     "phaseCountMultipliers": [
       1,
@@ -5368,7 +5368,7 @@
       1.15
     ],
     "monsterEcologyId": 99,
-    "bossLevel": 19,
+    "bossLevel": 20,
     "normalWaveMultiplier": 0.35,
     "phaseCountMultipliers": [
       1,
@@ -5480,7 +5480,7 @@
       1.15
     ],
     "monsterEcologyId": 101,
-    "bossLevel": 20,
+    "bossLevel": 21,
     "normalWaveMultiplier": 0.41,
     "phaseCountMultipliers": [
       1,
@@ -5536,7 +5536,7 @@
       1.15
     ],
     "monsterEcologyId": 102,
-    "bossLevel": 20,
+    "bossLevel": 21,
     "normalWaveMultiplier": 0.38,
     "phaseCountMultipliers": [
       1,
@@ -5592,7 +5592,7 @@
       1.15
     ],
     "monsterEcologyId": 103,
-    "bossLevel": 20,
+    "bossLevel": 21,
     "normalWaveMultiplier": 0.42,
     "phaseCountMultipliers": [
       1,
@@ -5648,7 +5648,7 @@
       1.15
     ],
     "monsterEcologyId": 104,
-    "bossLevel": 20,
+    "bossLevel": 21,
     "normalWaveMultiplier": 0.39,
     "phaseCountMultipliers": [
       1,
@@ -5760,7 +5760,7 @@
       1.15
     ],
     "monsterEcologyId": 106,
-    "bossLevel": 21,
+    "bossLevel": 22,
     "normalWaveMultiplier": 0.39,
     "phaseCountMultipliers": [
       1,
@@ -5816,7 +5816,7 @@
       1.15
     ],
     "monsterEcologyId": 107,
-    "bossLevel": 21,
+    "bossLevel": 22,
     "normalWaveMultiplier": 0.38,
     "phaseCountMultipliers": [
       1,
@@ -5872,7 +5872,7 @@
       1.15
     ],
     "monsterEcologyId": 108,
-    "bossLevel": 21,
+    "bossLevel": 22,
     "normalWaveMultiplier": 0.41,
     "phaseCountMultipliers": [
       1,
@@ -5928,7 +5928,7 @@
       1.15
     ],
     "monsterEcologyId": 109,
-    "bossLevel": 21,
+    "bossLevel": 22,
     "normalWaveMultiplier": 0.35,
     "phaseCountMultipliers": [
       1,
@@ -6040,7 +6040,7 @@
       1.15
     ],
     "monsterEcologyId": 111,
-    "bossLevel": 22,
+    "bossLevel": 23,
     "normalWaveMultiplier": 0.42,
     "phaseCountMultipliers": [
       1,
@@ -6096,7 +6096,7 @@
       1.15
     ],
     "monsterEcologyId": 112,
-    "bossLevel": 22,
+    "bossLevel": 23,
     "normalWaveMultiplier": 0.4,
     "phaseCountMultipliers": [
       1,
@@ -6152,7 +6152,7 @@
       1.15
     ],
     "monsterEcologyId": 113,
-    "bossLevel": 22,
+    "bossLevel": 23,
     "normalWaveMultiplier": 0.44,
     "phaseCountMultipliers": [
       1,
@@ -6208,7 +6208,7 @@
       1.15
     ],
     "monsterEcologyId": 114,
-    "bossLevel": 22,
+    "bossLevel": 23,
     "normalWaveMultiplier": 0.38,
     "phaseCountMultipliers": [
       1,
@@ -6320,7 +6320,7 @@
       1.15
     ],
     "monsterEcologyId": 116,
-    "bossLevel": 23,
+    "bossLevel": 24,
     "normalWaveMultiplier": 0.4,
     "phaseCountMultipliers": [
       1,
@@ -6376,7 +6376,7 @@
       1.15
     ],
     "monsterEcologyId": 117,
-    "bossLevel": 23,
+    "bossLevel": 24,
     "normalWaveMultiplier": 0.39,
     "phaseCountMultipliers": [
       1,
@@ -6432,7 +6432,7 @@
       1.15
     ],
     "monsterEcologyId": 118,
-    "bossLevel": 23,
+    "bossLevel": 24,
     "normalWaveMultiplier": 0.45,
     "phaseCountMultipliers": [
       1,
@@ -6488,7 +6488,7 @@
       1.15
     ],
     "monsterEcologyId": 119,
-    "bossLevel": 23,
+    "bossLevel": 24,
     "normalWaveMultiplier": 0.35,
     "phaseCountMultipliers": [
       1,
@@ -6600,7 +6600,7 @@
       1.15
     ],
     "monsterEcologyId": 121,
-    "bossLevel": 24,
+    "bossLevel": 25,
     "normalWaveMultiplier": 0.44,
     "phaseCountMultipliers": [
       1,
@@ -6656,7 +6656,7 @@
       1.15
     ],
     "monsterEcologyId": 122,
-    "bossLevel": 24,
+    "bossLevel": 25,
     "normalWaveMultiplier": 0.39,
     "phaseCountMultipliers": [
       1,
@@ -6712,7 +6712,7 @@
       1.15
     ],
     "monsterEcologyId": 123,
-    "bossLevel": 24,
+    "bossLevel": 25,
     "normalWaveMultiplier": 0.47,
     "phaseCountMultipliers": [
       1,
@@ -6768,7 +6768,7 @@
       1.15
     ],
     "monsterEcologyId": 124,
-    "bossLevel": 24,
+    "bossLevel": 25,
     "normalWaveMultiplier": 0.41,
     "phaseCountMultipliers": [
       1,
@@ -6880,7 +6880,7 @@
       1.15
     ],
     "monsterEcologyId": 126,
-    "bossLevel": 25,
+    "bossLevel": 26,
     "normalWaveMultiplier": 0.41,
     "phaseCountMultipliers": [
       1,
@@ -6936,7 +6936,7 @@
       1.15
     ],
     "monsterEcologyId": 127,
-    "bossLevel": 25,
+    "bossLevel": 26,
     "normalWaveMultiplier": 0.39,
     "phaseCountMultipliers": [
       1,
@@ -6992,7 +6992,7 @@
       1.15
     ],
     "monsterEcologyId": 128,
-    "bossLevel": 25,
+    "bossLevel": 26,
     "normalWaveMultiplier": 0.43,
     "phaseCountMultipliers": [
       1,
@@ -7048,7 +7048,7 @@
       1.15
     ],
     "monsterEcologyId": 129,
-    "bossLevel": 25,
+    "bossLevel": 26,
     "normalWaveMultiplier": 0.36,
     "phaseCountMultipliers": [
       1,
@@ -7160,7 +7160,7 @@
       1.15
     ],
     "monsterEcologyId": 131,
-    "bossLevel": 26,
+    "bossLevel": 27,
     "normalWaveMultiplier": 0.42,
     "phaseCountMultipliers": [
       1,
@@ -7216,7 +7216,7 @@
       1.15
     ],
     "monsterEcologyId": 132,
-    "bossLevel": 26,
+    "bossLevel": 27,
     "normalWaveMultiplier": 0.4,
     "phaseCountMultipliers": [
       1,
@@ -7272,7 +7272,7 @@
       1.15
     ],
     "monsterEcologyId": 133,
-    "bossLevel": 26,
+    "bossLevel": 27,
     "normalWaveMultiplier": 0.45,
     "phaseCountMultipliers": [
       1,
@@ -7328,7 +7328,7 @@
       1.15
     ],
     "monsterEcologyId": 134,
-    "bossLevel": 26,
+    "bossLevel": 27,
     "normalWaveMultiplier": 0.4,
     "phaseCountMultipliers": [
       1,
@@ -7440,7 +7440,7 @@
       1.15
     ],
     "monsterEcologyId": 136,
-    "bossLevel": 27,
+    "bossLevel": 28,
     "normalWaveMultiplier": 0.4,
     "phaseCountMultipliers": [
       1,
@@ -7496,7 +7496,7 @@
       1.15
     ],
     "monsterEcologyId": 137,
-    "bossLevel": 27,
+    "bossLevel": 28,
     "normalWaveMultiplier": 0.39,
     "phaseCountMultipliers": [
       1,
@@ -7552,7 +7552,7 @@
       1.15
     ],
     "monsterEcologyId": 138,
-    "bossLevel": 27,
+    "bossLevel": 28,
     "normalWaveMultiplier": 0.44,
     "phaseCountMultipliers": [
       1,
@@ -7608,7 +7608,7 @@
       1.15
     ],
     "monsterEcologyId": 139,
-    "bossLevel": 27,
+    "bossLevel": 28,
     "normalWaveMultiplier": 0.37,
     "phaseCountMultipliers": [
       1,
@@ -7720,7 +7720,7 @@
       1.15
     ],
     "monsterEcologyId": 141,
-    "bossLevel": 28,
+    "bossLevel": 29,
     "normalWaveMultiplier": 0.43,
     "phaseCountMultipliers": [
       1,
@@ -7776,7 +7776,7 @@
       1.15
     ],
     "monsterEcologyId": 142,
-    "bossLevel": 28,
+    "bossLevel": 29,
     "normalWaveMultiplier": 0.4,
     "phaseCountMultipliers": [
       1,
@@ -7832,7 +7832,7 @@
       1.15
     ],
     "monsterEcologyId": 143,
-    "bossLevel": 28,
+    "bossLevel": 29,
     "normalWaveMultiplier": 0.45,
     "phaseCountMultipliers": [
       1,
@@ -7888,7 +7888,7 @@
       1.15
     ],
     "monsterEcologyId": 144,
-    "bossLevel": 28,
+    "bossLevel": 29,
     "normalWaveMultiplier": 0.4,
     "phaseCountMultipliers": [
       1,
@@ -8000,7 +8000,7 @@
       1.15
     ],
     "monsterEcologyId": 146,
-    "bossLevel": 29,
+    "bossLevel": 30,
     "normalWaveMultiplier": 0.42,
     "phaseCountMultipliers": [
       1,
@@ -8056,7 +8056,7 @@
       1.15
     ],
     "monsterEcologyId": 147,
-    "bossLevel": 29,
+    "bossLevel": 30,
     "normalWaveMultiplier": 0.4,
     "phaseCountMultipliers": [
       1,
@@ -8112,7 +8112,7 @@
       1.15
     ],
     "monsterEcologyId": 148,
-    "bossLevel": 29,
+    "bossLevel": 30,
     "normalWaveMultiplier": 0.43,
     "phaseCountMultipliers": [
       1,
@@ -8168,7 +8168,7 @@
       1.15
     ],
     "monsterEcologyId": 149,
-    "bossLevel": 29,
+    "bossLevel": 30,
     "normalWaveMultiplier": 0.36,
     "phaseCountMultipliers": [
       1,
@@ -8280,7 +8280,7 @@
       1.15
     ],
     "monsterEcologyId": 151,
-    "bossLevel": 30,
+    "bossLevel": 31,
     "normalWaveMultiplier": 0.45,
     "phaseCountMultipliers": [
       1,
@@ -8336,7 +8336,7 @@
       1.15
     ],
     "monsterEcologyId": 152,
-    "bossLevel": 30,
+    "bossLevel": 31,
     "normalWaveMultiplier": 0.41,
     "phaseCountMultipliers": [
       1,
@@ -8392,7 +8392,7 @@
       1.15
     ],
     "monsterEcologyId": 153,
-    "bossLevel": 30,
+    "bossLevel": 31,
     "normalWaveMultiplier": 0.46,
     "phaseCountMultipliers": [
       1,
@@ -8448,7 +8448,7 @@
       1.15
     ],
     "monsterEcologyId": 154,
-    "bossLevel": 30,
+    "bossLevel": 31,
     "normalWaveMultiplier": 0.41,
     "phaseCountMultipliers": [
       1,
@@ -8560,7 +8560,7 @@
       1.15
     ],
     "monsterEcologyId": 156,
-    "bossLevel": 31,
+    "bossLevel": 32,
     "normalWaveMultiplier": 0.4,
     "phaseCountMultipliers": [
       1,
@@ -8616,7 +8616,7 @@
       1.15
     ],
     "monsterEcologyId": 157,
-    "bossLevel": 31,
+    "bossLevel": 32,
     "normalWaveMultiplier": 0.41,
     "phaseCountMultipliers": [
       1,
@@ -8672,7 +8672,7 @@
       1.15
     ],
     "monsterEcologyId": 158,
-    "bossLevel": 31,
+    "bossLevel": 32,
     "normalWaveMultiplier": 0.45,
     "phaseCountMultipliers": [
       1,
@@ -8728,7 +8728,7 @@
       1.15
     ],
     "monsterEcologyId": 159,
-    "bossLevel": 31,
+    "bossLevel": 32,
     "normalWaveMultiplier": 0.38,
     "phaseCountMultipliers": [
       1,
@@ -8840,7 +8840,7 @@
       1.15
     ],
     "monsterEcologyId": 161,
-    "bossLevel": 32,
+    "bossLevel": 33,
     "normalWaveMultiplier": 0.44,
     "phaseCountMultipliers": [
       1,
@@ -8896,7 +8896,7 @@
       1.15
     ],
     "monsterEcologyId": 162,
-    "bossLevel": 32,
+    "bossLevel": 33,
     "normalWaveMultiplier": 0.41,
     "phaseCountMultipliers": [
       1,
@@ -8952,7 +8952,7 @@
       1.15
     ],
     "monsterEcologyId": 163,
-    "bossLevel": 32,
+    "bossLevel": 33,
     "normalWaveMultiplier": 0.44,
     "phaseCountMultipliers": [
       1,
@@ -9008,7 +9008,7 @@
       1.15
     ],
     "monsterEcologyId": 164,
-    "bossLevel": 32,
+    "bossLevel": 33,
     "normalWaveMultiplier": 0.42,
     "phaseCountMultipliers": [
       1,
@@ -9120,7 +9120,7 @@
       1.15
     ],
     "monsterEcologyId": 166,
-    "bossLevel": 33,
+    "bossLevel": 34,
     "normalWaveMultiplier": 0.41,
     "phaseCountMultipliers": [
       1,
@@ -9176,7 +9176,7 @@
       1.15
     ],
     "monsterEcologyId": 167,
-    "bossLevel": 33,
+    "bossLevel": 34,
     "normalWaveMultiplier": 0.39,
     "phaseCountMultipliers": [
       1,
@@ -9232,7 +9232,7 @@
       1.15
     ],
     "monsterEcologyId": 168,
-    "bossLevel": 33,
+    "bossLevel": 34,
     "normalWaveMultiplier": 0.43,
     "phaseCountMultipliers": [
       1,
@@ -9288,7 +9288,7 @@
       1.15
     ],
     "monsterEcologyId": 169,
-    "bossLevel": 33,
+    "bossLevel": 34,
     "normalWaveMultiplier": 0.39,
     "phaseCountMultipliers": [
       1,
@@ -9400,7 +9400,7 @@
       1.15
     ],
     "monsterEcologyId": 171,
-    "bossLevel": 34,
+    "bossLevel": 35,
     "normalWaveMultiplier": 0.43,
     "phaseCountMultipliers": [
       1,
@@ -9456,7 +9456,7 @@
       1.15
     ],
     "monsterEcologyId": 172,
-    "bossLevel": 34,
+    "bossLevel": 35,
     "normalWaveMultiplier": 0.31,
     "phaseCountMultipliers": [
       1,
@@ -9512,7 +9512,7 @@
       1.15
     ],
     "monsterEcologyId": 173,
-    "bossLevel": 34,
+    "bossLevel": 35,
     "normalWaveMultiplier": 0.44,
     "phaseCountMultipliers": [
       1,
@@ -9568,7 +9568,7 @@
       1.15
     ],
     "monsterEcologyId": 174,
-    "bossLevel": 34,
+    "bossLevel": 35,
     "normalWaveMultiplier": 0.41,
     "phaseCountMultipliers": [
       1,
@@ -9680,7 +9680,7 @@
       1.15
     ],
     "monsterEcologyId": 176,
-    "bossLevel": 35,
+    "bossLevel": 36,
     "normalWaveMultiplier": 0.39,
     "phaseCountMultipliers": [
       1,
@@ -9736,7 +9736,7 @@
       1.15
     ],
     "monsterEcologyId": 177,
-    "bossLevel": 35,
+    "bossLevel": 36,
     "normalWaveMultiplier": 0.3,
     "phaseCountMultipliers": [
       1,
@@ -9792,7 +9792,7 @@
       1.15
     ],
     "monsterEcologyId": 178,
-    "bossLevel": 35,
+    "bossLevel": 36,
     "normalWaveMultiplier": 0.43,
     "phaseCountMultipliers": [
       1,
@@ -9848,7 +9848,7 @@
       1.15
     ],
     "monsterEcologyId": 179,
-    "bossLevel": 35,
+    "bossLevel": 36,
     "normalWaveMultiplier": 0.39,
     "phaseCountMultipliers": [
       1,
@@ -9960,7 +9960,7 @@
       1.15
     ],
     "monsterEcologyId": 181,
-    "bossLevel": 36,
+    "bossLevel": 37,
     "normalWaveMultiplier": 0.42,
     "phaseCountMultipliers": [
       1,
@@ -10016,7 +10016,7 @@
       1.15
     ],
     "monsterEcologyId": 182,
-    "bossLevel": 36,
+    "bossLevel": 37,
     "normalWaveMultiplier": 0.3,
     "phaseCountMultipliers": [
       1,
@@ -10072,7 +10072,7 @@
       1.15
     ],
     "monsterEcologyId": 183,
-    "bossLevel": 36,
+    "bossLevel": 37,
     "normalWaveMultiplier": 0.43,
     "phaseCountMultipliers": [
       1,
@@ -10128,7 +10128,7 @@
       1.15
     ],
     "monsterEcologyId": 184,
-    "bossLevel": 36,
+    "bossLevel": 37,
     "normalWaveMultiplier": 0.41,
     "phaseCountMultipliers": [
       1,
@@ -10240,7 +10240,7 @@
       1.15
     ],
     "monsterEcologyId": 186,
-    "bossLevel": 37,
+    "bossLevel": 38,
     "normalWaveMultiplier": 0.39,
     "phaseCountMultipliers": [
       1,
@@ -10296,7 +10296,7 @@
       1.15
     ],
     "monsterEcologyId": 187,
-    "bossLevel": 37,
+    "bossLevel": 38,
     "normalWaveMultiplier": 0.29,
     "phaseCountMultipliers": [
       1,
@@ -10352,7 +10352,7 @@
       1.15
     ],
     "monsterEcologyId": 188,
-    "bossLevel": 37,
+    "bossLevel": 38,
     "normalWaveMultiplier": 0.43,
     "phaseCountMultipliers": [
       1,
@@ -10408,7 +10408,7 @@
       1.15
     ],
     "monsterEcologyId": 189,
-    "bossLevel": 37,
+    "bossLevel": 38,
     "normalWaveMultiplier": 0.37,
     "phaseCountMultipliers": [
       1,
@@ -10520,7 +10520,7 @@
       1.15
     ],
     "monsterEcologyId": 191,
-    "bossLevel": 38,
+    "bossLevel": 39,
     "normalWaveMultiplier": 0.42,
     "phaseCountMultipliers": [
       1,
@@ -10576,7 +10576,7 @@
       1.15
     ],
     "monsterEcologyId": 192,
-    "bossLevel": 38,
+    "bossLevel": 39,
     "normalWaveMultiplier": 0.3,
     "phaseCountMultipliers": [
       1,
@@ -10632,7 +10632,7 @@
       1.15
     ],
     "monsterEcologyId": 193,
-    "bossLevel": 38,
+    "bossLevel": 39,
     "normalWaveMultiplier": 0.42,
     "phaseCountMultipliers": [
       1,
@@ -10688,7 +10688,7 @@
       1.15
     ],
     "monsterEcologyId": 194,
-    "bossLevel": 38,
+    "bossLevel": 39,
     "normalWaveMultiplier": 0.42,
     "phaseCountMultipliers": [
       1,
@@ -10800,7 +10800,7 @@
       1.15
     ],
     "monsterEcologyId": 196,
-    "bossLevel": 39,
+    "bossLevel": 40,
     "normalWaveMultiplier": 0.39,
     "phaseCountMultipliers": [
       1,
@@ -10856,7 +10856,7 @@
       1.15
     ],
     "monsterEcologyId": 197,
-    "bossLevel": 39,
+    "bossLevel": 40,
     "normalWaveMultiplier": 0.29,
     "phaseCountMultipliers": [
       1,
@@ -10912,7 +10912,7 @@
       1.15
     ],
     "monsterEcologyId": 198,
-    "bossLevel": 39,
+    "bossLevel": 40,
     "normalWaveMultiplier": 0.4,
     "phaseCountMultipliers": [
       1,
@@ -10968,7 +10968,7 @@
       1.15
     ],
     "monsterEcologyId": 199,
-    "bossLevel": 39,
+    "bossLevel": 40,
     "normalWaveMultiplier": 0.38,
     "phaseCountMultipliers": [
       1,
