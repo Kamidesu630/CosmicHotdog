@@ -68,7 +68,7 @@ export class PiercingBullet extends bulletBase {
     /** 退场淡出是否已播放完成 */
     private _isFadeOutFinished: boolean = false;
 
-    /** 已命中的单位编号集合，保证同一目标只受击一次 */
+    /** 当前飞行段已命中的单位编号集合，每次实际反弹后重置 */
     private _hitUnitIdSet: Set<number> = new Set<number>();
 
     /** 线段命中结果复用列表 */
@@ -373,6 +373,8 @@ export class PiercingBullet extends bulletBase {
                     return;
                 }
                 this._bounceCount += 1;
+                // 反弹前的线段已结算，新方向允许再次命中之前的目标。
+                this._hitUnitIdSet.clear();
                 if (distanceX <= distanceY) this._direction.x = -this._direction.x;
                 if (distanceY <= distanceX) this._direction.y = -this._direction.y;
                 this.node.angle = Math.atan2(this._direction.y, this._direction.x) * 180 / Math.PI;
