@@ -367,7 +367,7 @@
     },
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": -200,
+      "x": -100,
       "y": 0,
       "z": 0
     },
@@ -1127,7 +1127,7 @@
         "__id__": 42
       }
     ],
-    "_active": true,
+    "_active": false,
     "_components": [
       {
         "__id__": 68
@@ -1915,7 +1915,7 @@
     },
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": 200,
+      "x": 100,
       "y": 0,
       "z": 0
     },
@@ -2676,7 +2676,7 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 532,
+      "width": 332,
       "height": 100
     },
     "_anchorPoint": {

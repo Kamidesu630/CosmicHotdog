@@ -185,7 +185,7 @@ test('符箓仅五级主弹和扩散弹穿透，各级均不携带爆炸范围',
     }
 });
 
-test('辟邪剑一级正常伤害但无击退，二至五级及进化一级保留击退', () => {
+test('普通辟邪剑各级无击退，进化一级保留击退', () => {
     /** 分别记录伤害与击退，几何查询固定为已命中目标。 */
     let damageCount = 0;
     let knockbackCount = 0;
@@ -200,7 +200,7 @@ test('辟邪剑一级正常伤害但无击退，二至五级及进化一级保�
         findEnemyListInSwordSweepCapsule: () => [{ unitId: 1, node: {} }],
         applySwordKnockback() { knockbackCount++; },
     });
-    for (const [advanced, level, expected] of [[false, 1, 0], [false, 2, 1], [false, 3, 1], [false, 4, 1], [false, 5, 1], [true, 1, 1]]) {
+    for (const [advanced, level, expected] of [[false, 1, 0], [false, 2, 0], [false, 3, 0], [false, 4, 0], [false, 5, 0], [true, 1, 1]]) {
         damageCount = 0;
         knockbackCount = 0;
         host.configIsAdvancedWeapon = advanced;

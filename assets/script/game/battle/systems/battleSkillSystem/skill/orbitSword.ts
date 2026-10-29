@@ -78,6 +78,12 @@ export class OrbitSword extends BaseWeaponSkillConfig {
     /** 进化武器单次击退的完成时长 */
     public configKnockbackDuration: number = 0;
 
+    /** 单次命中附加的减速百分比 */
+    public configSlowPercent: number = 0;
+
+    /** 命中减速持续秒数，同来源再次命中刷新 */
+    public configSlowDuration: number = 0;
+
     /** 每级持续时间 */
     public configDurationByLevel: number[] = [];
 
@@ -236,6 +242,10 @@ export class OrbitSword extends BaseWeaponSkillConfig {
         /** 命中效果列表 */
         const effectList = [attributeStats.buildSkillDamageEffect(skillSource.skillRuntimeConfig,
             this.readLevelNumberConfigValue(this.configDamageByLevel, skillSource.skillLevel, 'damageByLevel'))];
+        if (this.configSlowPercent > 0) {
+            effectList.push({ effectId: 0, name: '飞剑减速', effectKey: 'slow', value: this.configSlowPercent,
+                duration: this.configSlowDuration });
+        }
         /** 效果上下文 */
         const effectContext: EffectApplyContext = {
             sourceType: 'skill',
@@ -410,7 +420,8 @@ export class OrbitSword extends BaseWeaponSkillConfig {
             const imageTransform = imageNode.getComponent(UITransform) as UITransform;
             imageTransform.setContentSize(
                 imageTransform.contentSize.width,
-                hitDiameter + ORBIT_SWORD_IMAGE_HEIGHT_OFFSET,
+                // 抵消剑身贴图的局部缩放，使显示长度与剑节点下的判定长度一致。
+                (hitDiameter + ORBIT_SWORD_IMAGE_HEIGHT_OFFSET) / imageNode.scale.y,
             );
         }
     }

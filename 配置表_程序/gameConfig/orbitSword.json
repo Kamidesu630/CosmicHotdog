@@ -36,7 +36,9 @@
     "durationByLevel": [
       -1
     ],
-    "hitDiameter": 130
+    "hitDiameter": 130,
+    "slowPercent": 0,
+    "slowDuration": 2
   },
   "10051": {
     "level": 1,
@@ -77,7 +79,9 @@
     ],
     "hitDiameterByLevel": [
       130
-    ]
+    ],
+    "slowPercent": 0,
+    "slowDuration": 2
   },
   "10052": {
     "level": 2,
@@ -118,7 +122,9 @@
     ],
     "hitDiameterByLevel": [
       130
-    ]
+    ],
+    "slowPercent": 0,
+    "slowDuration": 2
   },
   "10053": {
     "level": 3,
@@ -159,7 +165,9 @@
     ],
     "hitDiameterByLevel": [
       156
-    ]
+    ],
+    "slowPercent": 0,
+    "slowDuration": 2
   },
   "10054": {
     "level": 4,
@@ -200,7 +208,9 @@
     ],
     "hitDiameterByLevel": [
       156
-    ]
+    ],
+    "slowPercent": 0,
+    "slowDuration": 2
   },
   "10055": {
     "level": 5,
@@ -225,12 +235,12 @@
       109,
       107
     ],
-    "desc": "在自身周围召唤环绕飞剑，对靠近的目标造成伤害。",
+    "desc": "在自身周围召唤环绕飞剑，对靠近的目标造成伤害，并施加10%减速，持续2秒；再次命中刷新持续时间，同来源不叠加。",
     "effectiveDamageRangeScaleBase": 1,
     "swordCountByLevel": [
       6
     ],
-    "knockbackDistance": 120,
+    "knockbackDistance": 0,
     "knockbackDuration": 0.15,
     "durationByLevel": [
       10
@@ -241,6 +251,8 @@
     ],
     "hitDiameterByLevel": [
       156
-    ]
+    ],
+    "slowPercent": 10,
+    "slowDuration": 2
   }
 }

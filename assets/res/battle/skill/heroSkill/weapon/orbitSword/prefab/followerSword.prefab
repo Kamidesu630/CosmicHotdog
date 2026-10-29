@@ -151,9 +151,9 @@
     },
     "_lscale": {
       "__type__": "cc.Vec3",
-      "x": 1,
-      "y": 1,
-      "z": 0.288
+      "x": 0.421,
+      "y": 0.421,
+      "z": 0.121
     },
     "_mobility": 0,
     "_layer": 1073741824,
@@ -192,7 +192,7 @@
     "_lpos": {
       "__type__": "cc.Vec3",
       "x": 0.493,
-      "y": 163.743,
+      "y": 344.743,
       "z": 0
     },
     "_lrot": {
@@ -244,7 +244,7 @@
   },
   {
     "__type__": "cc.CompPrefabInfo",
-    "fileId": "c4NI6L1nFBp52CGeTORoz6"
+    "fileId": "46hG9uZmRBy6IZXqTCPzys"
   },
   {
     "__type__": "cc.MotionStreak",
@@ -281,7 +281,7 @@
   },
   {
     "__type__": "cc.CompPrefabInfo",
-    "fileId": "26dvIZiLROx5Dz97sjmN+v"
+    "fileId": "cd5xwMR5RCQYIHWFYvSXcP"
   },
   {
     "__type__": "cc.Widget",
@@ -317,7 +317,7 @@
   },
   {
     "__type__": "cc.CompPrefabInfo",
-    "fileId": "b6jeD6I45PF6p1eRYDkcT1"
+    "fileId": "b48NTpMs1JQYni8xaxtG1I"
   },
   {
     "__type__": "cc.PrefabInfo",
@@ -327,7 +327,7 @@
     "asset": {
       "__id__": 0
     },
-    "fileId": "aaRMVhIGtA8bXQygwDjLBj",
+    "fileId": "39hpzsK71CVai/jxFlLDcP",
     "instance": null,
     "targetOverrides": null,
     "nestedPrefabInstanceRoots": null
@@ -346,8 +346,8 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 30,
-      "height": 172
+      "width": 100,
+      "height": 353
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
@@ -358,7 +358,7 @@
   },
   {
     "__type__": "cc.CompPrefabInfo",
-    "fileId": "b0ybgEinZNWJ015hRHy34M"
+    "fileId": "fa7hiy3atLNpFJNqo2ZALN"
   },
   {
     "__type__": "cc.Sprite",
@@ -403,7 +403,7 @@
   },
   {
     "__type__": "cc.CompPrefabInfo",
-    "fileId": "d7LFV84TpPsZoL3uv/h66M"
+    "fileId": "450jmkHnNMdLaEpM5WKagm"
   },
   {
     "__type__": "cc.PrefabInfo",
@@ -413,9 +413,7 @@
     "asset": {
       "__id__": 0
     },
-    "fileId": "c8lweQJLJJKoZuyq1tiUqN",
-    "instance": null,
-    "targetOverrides": null,
+    "fileId": "e0ErvbtLxDlKIPCDjsrMDx",
     "nestedPrefabInstanceRoots": null
   },
   {

@@ -1265,8 +1265,8 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 171,
-      "height": 58.75999999999999
+      "width": 147,
+      "height": 67.8
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
@@ -1291,7 +1291,7 @@
     "__prefab": {
       "__id__": 50
     },
-    "_lineHeight": 26,
+    "_lineHeight": 30,
     "_string": "所有攻击减少百分之8",
     "_horizontalAlign": 1,
     "_verticalAlign": 0,
@@ -1303,7 +1303,7 @@
       "b": 255,
       "a": 255
     },
-    "_maxWidth": 171,
+    "_maxWidth": 147,
     "_fontFamily": "Arial",
     "_font": null,
     "_isSystemFontUsed": true,
