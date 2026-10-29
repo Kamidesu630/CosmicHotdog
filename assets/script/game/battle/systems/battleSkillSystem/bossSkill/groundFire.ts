@@ -511,7 +511,9 @@ export class GroundFire extends BaseEnemySkill {
         );
         effectNode.active = true;
         effectNode.angle = 0;
-        effectNode.setScale(1, 1, 1);
+        /** 特效原始有效范围为100×100，根节点按实际伤害直径等比缩放。 */
+        const effectScale = this.configRadius * 2 / 100;
+        effectNode.setScale(effectScale, effectScale, 1);
         this.playCastEffectAnimation(effectNode);
     }
 

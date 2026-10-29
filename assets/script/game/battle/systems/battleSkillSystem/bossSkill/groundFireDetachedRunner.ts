@@ -157,7 +157,9 @@ export class GroundFireDetachedRunner extends BaseWindow {
         );
         effectNode.active = true;
         effectNode.angle = 0;
-        effectNode.setScale(1, 1, 1);
+        /** 特效原始有效范围为100×100，残留地火沿用接管时的伤害直径。 */
+        const effectScale = this._radius * 2 / 100;
+        effectNode.setScale(effectScale, effectScale, 1);
         this.playCastEffectAnimation(effectNode);
     }
 

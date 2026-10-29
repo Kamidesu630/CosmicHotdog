@@ -242,12 +242,12 @@
     "playOnLoad": false,
     "_clips": [
       {
-        "__uuid__": "3a88c53f-d33f-4c86-a6cd-926a0d1d291f",
+        "__uuid__": "1578dcdf-0fc3-45e7-8cec-b3bd66360701",
         "__expectedType__": "cc.AnimationClip"
       }
     ],
     "_defaultClip": {
-      "__uuid__": "3a88c53f-d33f-4c86-a6cd-926a0d1d291f",
+      "__uuid__": "1578dcdf-0fc3-45e7-8cec-b3bd66360701",
       "__expectedType__": "cc.AnimationClip"
     },
     "_id": ""
