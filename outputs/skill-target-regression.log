@@ -1,0 +1,387 @@
+﻿✖ 四类套装常驻属性进入真实英雄与技能快照，重入及卸装不残留 (382.9529ms)
+✔ 套装护盾独立累计与吸收，技能护盾到期不清空套装护盾 (172.221ms)
+✔ 完整英雄入局使用真实商店配置，装备与养成只应用一次，重新初始化不累计 (145.9035ms)
+✔ 换装、卸装及局外养成重新加载后，重新入局只读取当前来源 (144.457ms)
+✔ 实际复活入口恢复满血并保留本局词条，Buff到期后不会累计或复活旧贡献 (131.7521ms)
+✔ 两层属性经实际效果入口聚合，最终向下取整为304 (135.5541ms)
+✔ 普通词条升级只发布最终来源，撤销旧等级时最大生命不中断，GM降级及移除保持比例 (132.9578ms)
+✔ 独立Buff实例分别到期、来源撤销可恢复属性，未到期推进不重算 (130.7689ms)
+✔ 生命Buff到期按比例回落，永久养成和临时百分比属于独立层 (127.7159ms)
+✔ 同一技能效果列表先加生命Buff再治疗，按既有顺序结算且治疗量不随生命比例放大 (117.9075ms)
+✖ 自然回血按战斗整秒结算，局外局内回血百分比乘算并钳制至满血 (128.9977ms)
+✔ 经验与金币以拾取量为基础，双层分别修正，最后只取整一次 (126.7491ms)
+✖ 主要getter统一读取结果，负减益受最终边界保护，不启用暴击或移速软阈值 (128.471ms)
+✔ 临时效果持续百分比跨层加算；无变更重复getter只读缓存 (143.2691ms)
+✔ 未初始化英雄属性显式报错；怪物原公式及非属性目标效果入口保留 (124.8274ms)
+✔ 进阶属性进入局外层，与装备及商店加算，重新入局不重复累计 (134.619ms)
+✖ 账号天赋进入局外层，重复入局不累计，回血与暴击使用一致单位 (121.1103ms)
+✖ 怪物与首领天赋减伤分别生效，环境伤害正常结算且不会被减为负数 (122.192ms)
+✔ 功能百分比跨层加算；范围阈值只处理一次，系数作用于基础值 (116.1383ms)
+✔ 范围60%边界、负加成、无上限持续及缓存失效 (124.0387ms)
+✔ 冷却百分比加算、固定减秒、最低值与零冷却豁免 (122.2295ms)
+✔ 攻击仍分层，技能增伤加算，施法快照不受后续属性和等级变化影响 (124.4854ms)
+✔ 目标条件与普通增伤加算，特殊转伤同池放大，暴击独立 (122.825ms)
+✔ 数量固定追加保留，现代词条109生效；旧固定范围和持续值明确报错 (160.4039ms)
+✔ 已计算的Buff持续时间只应用一次，表现与到期使用同一秒数 (125.1224ms)
+✔ 当前正式技能 101：各等级系数与施法快照覆盖 (124.7137ms)
+✔ 当前正式技能 102：各等级系数与施法快照覆盖 (126.2ms)
+✔ 当前正式技能 103：各等级系数与施法快照覆盖 (116.6183ms)
+✔ 当前正式技能 104：各等级系数与施法快照覆盖 (108.2772ms)
+✔ 当前正式技能 105：各等级系数与施法快照覆盖 (145.6757ms)
+✔ 当前正式技能 106：各等级系数与施法快照覆盖 (114.7716ms)
+✔ 当前正式技能 107：各等级系数与施法快照覆盖 (117.3071ms)
+✖ 当前正式技能 108：各等级系数与施法快照覆盖 (109.6489ms)
+✔ 当前正式技能 1001：各等级系数与施法快照覆盖 (121.3102ms)
+✔ 当前正式技能 1002：各等级系数与施法快照覆盖 (117.7764ms)
+✔ 当前正式技能 1003：各等级系数与施法快照覆盖 (116.7223ms)
+✔ 当前正式技能 1004：各等级系数与施法快照覆盖 (119.0418ms)
+✔ 当前正式技能 1005：各等级系数与施法快照覆盖 (121.9654ms)
+✔ 当前正式技能 1006：各等级系数与施法快照覆盖 (108.0269ms)
+✔ 当前正式技能 1007：各等级系数与施法快照覆盖 (117.5308ms)
+✔ 当前正式技能 1008：各等级系数与施法快照覆盖 (116.2454ms)
+✔ 当前正式技能 1009：各等级系数与施法快照覆盖 (116.6453ms)
+✔ 当前正式技能 1010：各等级系数与施法快照覆盖 (117.0357ms)
+✔ 当前正式技能 1011：各等级系数与施法快照覆盖 (106.0232ms)
+✔ 当前正式技能 10001：各等级系数与施法快照覆盖 (154.0003ms)
+✔ 当前正式技能 10002：各等级系数与施法快照覆盖 (121.1257ms)
+✔ 当前正式技能 10004：各等级系数与施法快照覆盖 (120.2854ms)
+✔ 当前正式技能 10005：各等级系数与施法快照覆盖 (118.7724ms)
+✔ 当前正式技能 10006：各等级系数与施法快照覆盖 (108.9403ms)
+✔ 当前正式技能 10008：各等级系数与施法快照覆盖 (115.0154ms)
+✔ 当前正式技能 10009：各等级系数与施法快照覆盖 (116.6907ms)
+✔ 当前正式技能 10010：各等级系数与施法快照覆盖 (113.0019ms)
+✔ 持续攻击和冰甲在施法采样，连锁复制保留快照，命中入口不读取施法者或技能等级 (7.1147ms)
+✖ 实际命中读取目标当前护甲，伤害和目标生命各结算一次 (112.7572ms)
+✔ 冰甲、移速及经验转伤执行当前正式特殊方法，火弓各等级DOT保持百分比系数 (129.5276ms)
+✖ 真实配置构建为26技能提供功能系数，自建配置保持属性键及现代词条编号 (12.2338ms)
+✖ 四类套装常驻属性进入真实英雄与技能快照，重入及卸装不残留 (392.659ms)
+✔ 套装护盾独立累计与吸收，技能护盾到期不清空套装护盾 (170.3903ms)
+✔ 完整英雄入局使用真实商店配置，装备与养成只应用一次，重新初始化不累计 (146.3959ms)
+✔ 换装、卸装及局外养成重新加载后，重新入局只读取当前来源 (142.4494ms)
+✔ 实际复活入口恢复满血并保留本局词条，Buff到期后不会累计或复活旧贡献 (130.2633ms)
+✔ 两层属性经实际效果入口聚合，最终向下取整为304 (134.1356ms)
+✔ 普通词条升级只发布最终来源，撤销旧等级时最大生命不中断，GM降级及移除保持比例 (129.5558ms)
+✔ 独立Buff实例分别到期、来源撤销可恢复属性，未到期推进不重算 (128.8642ms)
+✔ 生命Buff到期按比例回落，永久养成和临时百分比属于独立层 (129.2683ms)
+✔ 同一技能效果列表先加生命Buff再治疗，按既有顺序结算且治疗量不随生命比例放大 (117.3142ms)
+✖ 自然回血按战斗整秒结算，局外局内回血百分比乘算并钳制至满血 (123.2229ms)
+✔ 经验与金币以拾取量为基础，双层分别修正，最后只取整一次 (125.5312ms)
+✖ 主要getter统一读取结果，负减益受最终边界保护，不启用暴击或移速软阈值 (128.166ms)
+✔ 临时效果持续百分比跨层加算；无变更重复getter只读缓存 (144.293ms)
+✔ 未初始化英雄属性显式报错；怪物原公式及非属性目标效果入口保留 (122.8521ms)
+✔ 进阶属性进入局外层，与装备及商店加算，重新入局不重复累计 (136.0487ms)
+✖ 账号天赋进入局外层，重复入局不累计，回血与暴击使用一致单位 (124.8661ms)
+✖ 怪物与首领天赋减伤分别生效，环境伤害正常结算且不会被减为负数 (121.254ms)
+✔ 全部普通武器具有五行完整配置，数值数组只保存当前等级 (2.492ms)
+✔ 所有普通与进化技能的完整组件接受当前配置，字段类型与实际运行时一致 (182.2072ms)
+✔ 红轿五级实际生成两辆，三级后使用加长的真实碰撞距离 (125.4679ms)
+✔ 符箓仅五级主弹和扩散弹穿透，各级均不携带爆炸范围 (120.8431ms)
+✖ 辟邪剑一级正常伤害但无击退，二至五级及进化一级保留击退 (6.1736ms)
+✔ 符箓普通与穿透对象池分别绑定对应组件，重复注册不增加对象池 (3.546ms)
+✔ 点燃通过实际效果系统按秒结算、同来源刷新、暂停不推进 (123.1514ms)
+✖ 火圈五级的真实施放效果包含减速，并进入控制效果系统 (166.9849ms)
+✔ 离火弹五级在实际弹丸上绑定点燃，低等级弹丸没有点燃回调 (130.3208ms)
+✔ 普通替身符实际储存两层，逐次挡伤且三级起触发消耗爆发 (127.7831ms)
+✖ 血参提供固定回血、更漏直接减间隔、桃木剑增伤覆盖特殊转伤 (120.518ms)
+ℹ tests 85
+ℹ suites 0
+ℹ pass 69
+ℹ fail 16
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7455.5837
+
+✖ failing tests:
+
+test at scripts\phase1CharacterAttribute.test.cjs:155:1
+✖ 四类套装常驻属性进入真实英雄与技能快照，重入及卸装不残留 (382.9529ms)
+  AssertionError [ERR_ASSERTION]: 10 != 12
+      at close (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase1CharacterAttribute.test.cjs:153:43)
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase1CharacterAttribute.test.cjs:168:13)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.start (node:internal/test_runner/test:1015:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts\phase1CharacterAttribute.test.cjs:354:1
+✖ 自然回血按战斗整秒结算，局外局内回血百分比乘算并钳制至满血 (128.9977ms)
+  AssertionError [ERR_ASSERTION]: 10 != 18
+      at close (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase1CharacterAttribute.test.cjs:153:43)
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase1CharacterAttribute.test.cjs:360:5)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts\phase1CharacterAttribute.test.cjs:388:1
+✖ 主要getter统一读取结果，负减益受最终边界保护，不启用暴击或移速软阈值 (128.471ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  10 !== 1
+  
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase1CharacterAttribute.test.cjs:405:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 10,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts\phase1CharacterAttribute.test.cjs:464:1
+✖ 账号天赋进入局外层，重复入局不累计，回血与暴击使用一致单位 (121.1103ms)
+  AssertionError [ERR_ASSERTION]: 10 != 14
+      at close (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase1CharacterAttribute.test.cjs:153:43)
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase1CharacterAttribute.test.cjs:477:5)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts\phase1CharacterAttribute.test.cjs:485:1
+✖ 怪物与首领天赋减伤分别生效，环境伤害正常结算且不会被减为负数 (122.192ms)
+  AssertionError [ERR_ASSERTION]: 36.199095022624434 != 44.34389140271493
+      at close (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase1CharacterAttribute.test.cjs:153:43)
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase1CharacterAttribute.test.cjs:501:5)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts\phase2SkillAttribute.test.cjs:192:5
+✖ 当前正式技能 108：各等级系数与施法快照覆盖 (109.6489ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(Number(id) === 103 || Number(id) === 106)
+  
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase2SkillAttribute.test.cjs:202:20)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts\phase2SkillAttribute.test.cjs:306:1
+✖ 实际命中读取目标当前护甲，伤害和目标生命各结算一次 (112.7572ms)
+  AssertionError [ERR_ASSERTION]: 109.0909090909091 != 60
+      at close (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase1CharacterAttribute.test.cjs:153:43)
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase2SkillAttribute.test.cjs:325:5)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts\phase2SkillAttribute.test.cjs:372:1
+✖ 真实配置构建为26技能提供功能系数，自建配置保持属性键及现代词条编号 (12.2338ms)
+  TypeError: this.buildHeroSkillDescription is not a function
+      at CurrentMethods.buildSkillRuntimeConfig (eval at currentMethods (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase2SkillAttribute.test.cjs:53:12), <anonymous>:44:29)
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase2SkillAttribute.test.cjs:386:33)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+
+test at scripts\phase1CharacterAttribute.test.cjs:155:1
+✖ 四类套装常驻属性进入真实英雄与技能快照，重入及卸装不残留 (392.659ms)
+  AssertionError [ERR_ASSERTION]: 10 != 12
+      at close (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase1CharacterAttribute.test.cjs:153:43)
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase1CharacterAttribute.test.cjs:168:13)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.start (node:internal/test_runner/test:1015:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts\phase1CharacterAttribute.test.cjs:354:1
+✖ 自然回血按战斗整秒结算，局外局内回血百分比乘算并钳制至满血 (123.2229ms)
+  AssertionError [ERR_ASSERTION]: 10 != 18
+      at close (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase1CharacterAttribute.test.cjs:153:43)
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase1CharacterAttribute.test.cjs:360:5)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts\phase1CharacterAttribute.test.cjs:388:1
+✖ 主要getter统一读取结果，负减益受最终边界保护，不启用暴击或移速软阈值 (128.166ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  10 !== 1
+  
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase1CharacterAttribute.test.cjs:405:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 10,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts\phase1CharacterAttribute.test.cjs:464:1
+✖ 账号天赋进入局外层，重复入局不累计，回血与暴击使用一致单位 (124.8661ms)
+  AssertionError [ERR_ASSERTION]: 10 != 14
+      at close (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase1CharacterAttribute.test.cjs:153:43)
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase1CharacterAttribute.test.cjs:477:5)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts\phase1CharacterAttribute.test.cjs:485:1
+✖ 怪物与首领天赋减伤分别生效，环境伤害正常结算且不会被减为负数 (121.254ms)
+  AssertionError [ERR_ASSERTION]: 36.199095022624434 != 44.34389140271493
+      at close (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase1CharacterAttribute.test.cjs:153:43)
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase1CharacterAttribute.test.cjs:501:5)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts\weaponEntryEffects.test.cjs:188:1
+✖ 辟邪剑一级正常伤害但无击退，二至五级及进化一级保留击退 (6.1736ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\weaponEntryEffects.test.cjs:214:16)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts\weaponEntryEffects.test.cjs:261:1
+✖ 火圈五级的真实施放效果包含减速，并进入控制效果系统 (166.9849ms)
+  TypeError: Right-hand side of 'instanceof' is not an object
+      at BattleEffectSystem.applyControlEffect (eval at loadActual (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase1CharacterAttribute.test.cjs:103:9), <anonymous>:212:53)
+      at BattleEffectSystem.applySingleEffect (eval at loadActual (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase1CharacterAttribute.test.cjs:103:9), <anonymous>:442:18)
+      at BattleEffectSystem.applyEffectList (eval at loadActual (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase1CharacterAttribute.test.cjs:103:9), <anonymous>:165:22)
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\weaponEntryEffects.test.cjs:288:46)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+
+test at scripts\weaponEntryEffects.test.cjs:356:1
+✖ 血参提供固定回血、更漏直接减间隔、桃木剑增伤覆盖特殊转伤 (120.518ms)
+  AssertionError [ERR_ASSERTION]: 30 != 12
+      at close (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase1CharacterAttribute.test.cjs:153:43)
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\weaponEntryEffects.test.cjs:369:25)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

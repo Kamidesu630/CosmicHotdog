@@ -229,12 +229,18 @@ export class TrackingRocketStorm extends BaseWeaponSkillConfig {
         targetNode: Node | null,
         projectileIndex: number,
     ) {
+        /** 弹丸异步出池前保存原目标身份，失效后回收本发而不追打新单位 */
+        const targetRuntime = targetNode === null ? null : app.combatData.unitRegistrySystem.getUnitByNode(targetNode);
         const projectilePoolKey = this.buildProjectilePoolKey(skillSource.skillId);
         const bulletNode = await app.objectPoolManager.spawnAndInit(
             projectilePoolKey,
             null,
             app.combatData.worldRoot.bulletRoot,
         );
+        if (targetNode !== null && !this.isSkillTargetActive(targetRuntime)) {
+            app.objectPoolManager.recycle(projectilePoolKey, bulletNode);
+            return;
+        }
         bulletNode.active = true;
         const randomAngle = Math.random() * FULL_CIRCLE_RADIAN + projectileIndex * 0.23;
         const randomRadius = Math.sqrt(Math.random()) * this.configSpawnRadius;

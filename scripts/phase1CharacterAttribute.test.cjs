@@ -69,6 +69,8 @@ function createBattle() {
         'assets/script/app.ts': { default: app },
         'assets/script/framework/base/baseWindow.ts': { BaseWindow },
         'assets/script/game/battle/ui/showNumber.ts': { ShowNumber: { showDamage() {} } },
+        /** 召唤入场只隔离表现等待，实际召唤回调仍执行 */
+        'assets/script/game/battle/ui/summonEffect.ts': { SummonEffect: { play: async (_position, callback) => callback() } },
         'assets/script/game/entity/hero/heroController.ts': {},
         'assets/script/game/entity/hero/heroWeapon.ts': {},
         'assets/script/game/entity/hero/colorAffixController.ts': {},

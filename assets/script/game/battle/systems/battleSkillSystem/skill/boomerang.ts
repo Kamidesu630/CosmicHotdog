@@ -276,6 +276,10 @@ export class Boomerang extends BaseWeaponSkillConfig {
             }
 
             const targetRuntime = targetRuntimeList[i];
+            // 前一枚出池期间，后续候选可能死亡或回收。
+            if (!this.isSkillTargetActive(targetRuntime)) {
+                continue;
+            }
             if (cycleRuntime.activeTargetUnitIdSet.has(targetRuntime.unitId)) {
                 continue;
             }

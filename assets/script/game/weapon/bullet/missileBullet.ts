@@ -47,6 +47,8 @@ export class MissileBullet extends bulletBase {
 
     /** 追踪目标时使用的玩家索敌范围 */
     private _trackingSearchRange: number = 0;
+    /** 当前追踪目标的注册编号，区分对象池复用后的同一节点 */
+    private _trackingTargetUnitId: number = 0;
 
     constructor() {
         super();
@@ -72,6 +74,7 @@ export class MissileBullet extends bulletBase {
         this.targetWorldPosition.set(0, 0, 0);
         this._isTracking = false;
         this._trackingSearchRange = 0;
+        this._trackingTargetUnitId = 0;
         this.projectileVisualScale = 1;
         this.hitEffectScale = 1;
 
@@ -112,6 +115,8 @@ export class MissileBullet extends bulletBase {
         }
         this._isTracking = true;
         this._trackingSearchRange = searchRange;
+        this._trackingTargetUnitId = this.targetNode === null ? 0
+            : app.combatData.unitRegistrySystem.getUnitByNode(this.targetNode).unitId;
     }
 
     /** 每帧执行导弹飞行、追踪与命中检测 */
@@ -143,7 +148,8 @@ export class MissileBullet extends bulletBase {
     private _refreshTrackingTarget() {
         if (this.targetNode !== null && this.targetNode.isValid) {
             const targetRuntime = app.combatData.unitRegistrySystem.getUnitByNode(this.targetNode);
-            if (targetRuntime !== null && !targetRuntime.stats.isDead) {
+            if (targetRuntime !== null && targetRuntime.unitId === this._trackingTargetUnitId
+                && !targetRuntime.stats.isDead && targetRuntime.stats.currentHp > 0) {
                 app.combatData.unitRegistrySystem.getUnitWorldPositionByNode(
                     targetRuntime.node,
                     this.targetWorldPosition,
@@ -167,6 +173,7 @@ export class MissileBullet extends bulletBase {
         }
 
         this.targetNode = nextTargetNode;
+        this._trackingTargetUnitId = app.combatData.unitRegistrySystem.getUnitByNode(nextTargetNode).unitId;
         app.combatData.unitRegistrySystem.getUnitWorldPositionByNode(
             nextTargetNode,
             this.targetWorldPosition,

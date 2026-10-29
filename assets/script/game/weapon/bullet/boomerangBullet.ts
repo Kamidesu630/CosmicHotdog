@@ -293,11 +293,12 @@ export class BoomerangBullet extends bulletBase {
                 continue;
             }
             hitUnitIdSet.add(runtime.unitId);
-            this.applyDamageToRuntime(runtime);
+            // 先让散射回调记录命中位置，避免本次伤害击杀回收目标后再读取坐标。
             if (!this._hasTriggeredFirstTargetHit && this.onFirstTargetHit !== null) {
                 this._hasTriggeredFirstTargetHit = true;
                 this.onFirstTargetHit(runtime);
             }
+            this.applyDamageToRuntime(runtime);
             this.playHitEffectAtCurrentPosition();
         }
     }

@@ -200,6 +200,9 @@ export class RocketStorm extends BaseWeaponSkillConfig {
 
     /** 执行一次火箭风暴 */
     protected async castWeaponSkill(skillSource: BattleSkillSourceRuntime, castResult: BattleSkillCastResult) {
+        /** 保留本轮原目标身份，资源加载及多波等待后不追打复用的新单位 */
+        const lockedTargetRuntime = castResult.targetNode === null ? null
+            : app.combatData.unitRegistrySystem.getUnitByNode(castResult.targetNode);
         await this.ensureProjectilePoolRegistered(skillSource.skillId);
         /** 当前施法者运行时 */
         const casterRuntime = app.combatData.unitRegistrySystem.getUnitByNode(skillSource.casterNode);
@@ -224,6 +227,9 @@ export class RocketStorm extends BaseWeaponSkillConfig {
         for (let waveIndex = 0; waveIndex < waveCount; waveIndex++) {
             app.audioMgr.playRocketStormCastClip();
             for (let projectileIndex = 0; projectileIndex < projectileCount; projectileIndex++) {
+                if (castResult.targetNode !== null && !this.isSkillTargetActive(lockedTargetRuntime)) {
+                    return;
+                }
                 const projectileResult = this.buildProjectileResult(
                     skillSource,
                     castResult,
@@ -564,7 +570,7 @@ export class RocketStorm extends BaseWeaponSkillConfig {
         /** 当前目标运行时 */
         const targetRuntime = app.combatData.unitRegistrySystem.getUnitByNode(targetNode);
         if (targetRuntime === null) {
-            return;
+            throw new Error(`[RocketStorm] 火箭目标未注册到单位系统: node=${targetNode.name}`);
         }
         this.readUnitWorldPosition(targetRuntime, out);
     }

@@ -64,6 +64,8 @@ export class GroundFire extends BaseEnemySkill {
 
     /** 当前锁定目标节点 */
     private _lockedTargetNode: Node = null;
+    /** 本轮锁定目标的注册实例，避免跨帧追踪对象池复用后的新单位 */
+    private _lockedTargetRuntime: BattleUnitRuntime | null = null;
 
     /** 当前目标世界坐标缓存 */
     private _targetWorldPosition: Vec3 = new Vec3();
@@ -149,7 +151,13 @@ export class GroundFire extends BaseEnemySkill {
         if (!this.canStartSkill(ignoreCooldown)) {
             return Promise.resolve(false);
         }
+        /** 连续地火只跟随本次索敌的存活单位 */
+        const targetRuntime = app.combatData.unitRegistrySystem.getUnitByNode(targetNode);
+        if (targetRuntime === null || targetRuntime.stats.isDead || targetRuntime.stats.currentHp <= 0) {
+            return Promise.resolve(false);
+        }
         this._lockedTargetNode = targetNode;
+        this._lockedTargetRuntime = targetRuntime;
         this._isCasting = true;
         this._isCompleted = false;
         this._isSpawnStopped = false;
@@ -188,6 +196,7 @@ export class GroundFire extends BaseEnemySkill {
         this._durationRemaining = 0;
         this._spawnIntervalRemaining = 0;
         this._lockedTargetNode = null;
+        this._lockedTargetRuntime = null;
         this.detachGroundFireInstancesOnCasterDeath();
         this.finalizeSkill(false);
     }
@@ -426,6 +435,7 @@ export class GroundFire extends BaseEnemySkill {
         this._isControlReleasePending = false;
         this._controlReleaseRemaining = 0;
         this._lockedTargetNode = null;
+        this._lockedTargetRuntime = null;
         this.resetTriggeredFinishState();
         for (let i = 0; i < this._groundFireInstanceList.length; i++) {
             this.disposeGroundFireInstance(this._groundFireInstanceList[i]);
@@ -584,9 +594,9 @@ export class GroundFire extends BaseEnemySkill {
             return false;
         }
         const targetRuntime = app.combatData.unitRegistrySystem.getUnitByNode(this._lockedTargetNode);
-        if (targetRuntime === null) {
-            this._lockedTargetNode.getWorldPosition(out);
-            return true;
+        if (targetRuntime === null || targetRuntime !== this._lockedTargetRuntime
+            || targetRuntime.stats.isDead || targetRuntime.stats.currentHp <= 0) {
+            return false;
         }
         if (targetRuntime.body !== null) {
             targetRuntime.body.getWorldPosition(out);

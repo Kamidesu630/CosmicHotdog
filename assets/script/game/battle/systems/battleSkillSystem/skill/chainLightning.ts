@@ -153,8 +153,6 @@ export class ChainLightning extends BaseWeaponSkillConfig {
         const jumpInterval = this.buildJumpInterval(
             this.configJumpInterval,
         );
-        this.ensureCastLightPoolRegistered();
-        await this.playCastLightEffect();
         /** 首个命中目标 */
         const firstTargetNode = this.resolveFirstTargetNode(skillSource, castResult);
         if (firstTargetNode === null) {
@@ -165,18 +163,13 @@ export class ChainLightning extends BaseWeaponSkillConfig {
         const hitUnitIdSet: Set<number> = new Set();
         /** 当前目标节点 */
         let currentTargetNode: Node | null = firstTargetNode;
+        /** 每次跳跃等待前保存原注册实例，节点复用后不转移本次伤害 */
+        let currentTargetRuntime = app.combatData.unitRegistrySystem.getUnitByNode(firstTargetNode);
+        this.ensureCastLightPoolRegistered();
+        await this.playCastLightEffect();
 
         for (let jumpIndex = 0; jumpIndex < jumpCount; jumpIndex++) {
-            if (currentTargetNode === null) {
-                return;
-            }
-            if (!currentTargetNode.isValid) {
-                return;
-            }
-
-            /** 当前目标运行时 */
-            const currentTargetRuntime = app.combatData.unitRegistrySystem.getUnitByNode(currentTargetNode);
-            if (currentTargetRuntime === null) {
+            if (!this.isSkillTargetActive(currentTargetRuntime)) {
                 return;
             }
 
@@ -205,7 +198,10 @@ export class ChainLightning extends BaseWeaponSkillConfig {
                 sourceId: skillSource.skillId,
                 casterNode: skillSource.casterNode,
             };
-            app.combatData.battleEffectSystem.applyEffectList(jumpEffectList, effectContext, currentTargetNode);
+            // 闪电表现异步出池后，已死亡或已替换的目标跳过结算。
+            if (this.isSkillTargetActive(currentTargetRuntime)) {
+                app.combatData.battleEffectSystem.applyEffectList(jumpEffectList, effectContext, currentTargetNode);
+            }
 
             if (jumpIndex >= jumpCount - 1) {
                 return;
@@ -220,6 +216,7 @@ export class ChainLightning extends BaseWeaponSkillConfig {
             if (currentTargetNode === null) {
                 return;
             }
+            currentTargetRuntime = app.combatData.unitRegistrySystem.getUnitByNode(currentTargetNode);
             if (jumpInterval > 0) {
                 const hasWaitCompleted = await this.waitForSeconds(jumpInterval);
                 if (!hasWaitCompleted) {

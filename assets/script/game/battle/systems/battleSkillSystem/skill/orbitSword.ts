@@ -686,6 +686,10 @@ export class OrbitSword extends BaseWeaponSkillConfig {
 
     /** 对环绕剑命中的敌人施加击退 */
     private applySwordKnockback(targetRuntime: BattleUnitRuntime) {
+        // 本次伤害可能已经击杀目标，死亡单位不再读取坐标或施加击退。
+        if (!this.isSkillTargetActive(targetRuntime)) {
+            return;
+        }
         this.readUnitWorldPosition(targetRuntime, this._targetWorldPosition);
         Vec3.subtract(this._knockbackDirection, this._targetWorldPosition, this._swordWorldPosition);
         if (this._knockbackDirection.lengthSqr() === 0) this._knockbackDirection.set(1, 0, 0);

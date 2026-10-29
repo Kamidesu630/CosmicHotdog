@@ -147,10 +147,16 @@ export class TrainCharge extends BaseWeaponSkillConfig {
 
     /** 执行一次列车冲刺 */
     protected async castWeaponSkill(skillSource: BattleSkillSourceRuntime, castResult: BattleSkillCastResult) {
+        /** 等待资源前锁定目标注册实例，后续各辆列车只使用同一存活目标 */
+        const lockedTargetRuntime = castResult.targetNode === null ? null
+            : app.combatData.unitRegistrySystem.getUnitByNode(castResult.targetNode);
         await this.ensureProjectilePoolRegistered(skillSource.skillId);
         /** 本次施放的列车数量 */
         const projectileCount = this.readLevelNumberConfigValue(this.configProjectileCountByLevel, skillSource.skillLevel, 'projectileCountByLevel');
         for (let projectileIndex = 0; projectileIndex < projectileCount; projectileIndex++) {
+            if (castResult.targetNode !== null && !this.isSkillTargetActive(lockedTargetRuntime)) {
+                return;
+            }
             const projectileResult = this.buildProjectileResult(skillSource, castResult, projectileIndex, 0);
             /** 当前施法者运行时 */
             const casterRuntime = app.combatData.unitRegistrySystem.getUnitByNode(skillSource.casterNode);

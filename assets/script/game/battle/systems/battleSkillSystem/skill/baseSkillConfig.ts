@@ -1,6 +1,7 @@
 import { _decorator, Node, Vec3 } from 'cc';
 import app from '../../../../../app';
 import type { EffectRuntime } from '../../../../../cfg/effectRuntimeData';
+import type { BattleUnitRuntime } from '../../unitRegistrySystem';
 import { BaseWindow } from '../../../../../framework/base/baseWindow';
 
 const { ccclass } = _decorator;
@@ -487,6 +488,12 @@ export abstract class BaseSkillConfig extends BaseWindow {
             throw new Error(`[BaseSkillConfig] 弹丸原始像素直径必须大于0: diameter=${basePixelDiameter}`);
         }
         return finalHitRadius * 2 / basePixelDiameter;
+    }
+
+    /** 跨帧目标必须仍存活且保持原注册实例，防止回收后的同节点被误认 */
+    protected isSkillTargetActive(targetRuntime: BattleUnitRuntime | null) {
+        return targetRuntime !== null && !targetRuntime.stats.isDead && targetRuntime.stats.currentHp > 0
+            && app.combatData.unitRegistrySystem.getUnitByNode(targetRuntime.node) === targetRuntime;
     }
 
     /** 构建命中特效根节点缩放 */
