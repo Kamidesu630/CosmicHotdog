@@ -1,0 +1,8993 @@
+[
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W4",
+    "id": 1,
+    "field": "phaseCountMultipliers",
+    "before": null,
+    "after": "0.35,0.25,0.9,1,1,0.91,1,0.84,1,1"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y4",
+    "id": 1,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 1
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z4",
+    "id": 1,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 1
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA4",
+    "id": 1,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V5",
+    "id": 2,
+    "field": "normalWaveMultiplier",
+    "before": 1,
+    "after": 0.9
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W5",
+    "id": 2,
+    "field": "phaseCountMultipliers",
+    "before": null,
+    "after": "0.35,0.22,0.9,1,1,1,1,0.85,1,1"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y5",
+    "id": 2,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 1
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z5",
+    "id": 2,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 1
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA5",
+    "id": 2,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V6",
+    "id": 3,
+    "field": "normalWaveMultiplier",
+    "before": 0.9333,
+    "after": 0.79
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W6",
+    "id": 3,
+    "field": "phaseCountMultipliers",
+    "before": null,
+    "after": "0.35,0.58,0.9,1,1,1,1,1,0.67,0.76"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y6",
+    "id": 3,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 1
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z6",
+    "id": 3,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 1
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA6",
+    "id": 3,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V7",
+    "id": 4,
+    "field": "normalWaveMultiplier",
+    "before": 0.8667,
+    "after": 0.68
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W7",
+    "id": 4,
+    "field": "phaseCountMultipliers",
+    "before": null,
+    "after": "0.35,0.7,0.9,1,1,1,1,1,0.6,0.86"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y7",
+    "id": 4,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.23
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z7",
+    "id": 4,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.87
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA7",
+    "id": 4,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V8",
+    "id": 5,
+    "field": "normalWaveMultiplier",
+    "before": 0.8,
+    "after": 0.59
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W8",
+    "id": 5,
+    "field": "phaseCountMultipliers",
+    "before": null,
+    "after": "0.35,0.7,0.9,1,1,1,0.78,1,0.57,0.78"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y8",
+    "id": 5,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.22
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z8",
+    "id": 5,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.76
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA8",
+    "id": 5,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V9",
+    "id": 6,
+    "field": "normalWaveMultiplier",
+    "before": 0.76,
+    "after": 0.52
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W9",
+    "id": 6,
+    "field": "phaseCountMultipliers",
+    "before": null,
+    "after": "0.33,0.7,0.9,1,1,1,0.59,0.9,0.5,0.65"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y9",
+    "id": 6,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.17
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z9",
+    "id": 6,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.66
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA9",
+    "id": 6,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V10",
+    "id": 7,
+    "field": "normalWaveMultiplier",
+    "before": 0.72,
+    "after": 0.45
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W10",
+    "id": 7,
+    "field": "phaseCountMultipliers",
+    "before": null,
+    "after": "0.3,0.7,0.9,1,1,1,0.45,0.87,0.41,0.59"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y10",
+    "id": 7,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.15
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z10",
+    "id": 7,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.57
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA10",
+    "id": 7,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V11",
+    "id": 8,
+    "field": "normalWaveMultiplier",
+    "before": 0.68,
+    "after": 0.39
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W11",
+    "id": 8,
+    "field": "phaseCountMultipliers",
+    "before": null,
+    "after": "0.28,0.7,0.9,1,1,0.96,0.43,0.73,0.38,0.49"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y11",
+    "id": 8,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.13
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z11",
+    "id": 8,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.49
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA11",
+    "id": 8,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V12",
+    "id": 9,
+    "field": "normalWaveMultiplier",
+    "before": 0.64,
+    "after": 0.34
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W12",
+    "id": 9,
+    "field": "phaseCountMultipliers",
+    "before": null,
+    "after": "0.27,0.7,0.9,1,1,0.91,0.4,0.68,0.36,0.47"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y12",
+    "id": 9,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.11
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z12",
+    "id": 9,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.43
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA12",
+    "id": 9,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V13",
+    "id": 10,
+    "field": "normalWaveMultiplier",
+    "before": 0.6,
+    "after": 0.29
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W13",
+    "id": 10,
+    "field": "phaseCountMultipliers",
+    "before": null,
+    "after": "0.25,0.7,0.9,1,0.93,0.85,0.36,0.64,0.32,0.43"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y13",
+    "id": 10,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.13
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z13",
+    "id": 10,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.36
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA13",
+    "id": 10,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V14",
+    "id": 11,
+    "field": "normalWaveMultiplier",
+    "before": 0.62,
+    "after": 0.29
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W14",
+    "id": 11,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.7,0.9,1,1,0.84,0.59,1,0.61,0.81"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y14",
+    "id": 11,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.34
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z14",
+    "id": 11,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.61
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA14",
+    "id": 11,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V15",
+    "id": 12,
+    "field": "normalWaveMultiplier",
+    "before": 0.6,
+    "after": 0.28
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W15",
+    "id": 12,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.34,0.7,0.9,1,1,0.67,0.84,0.64,0.87,0.58"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y15",
+    "id": 12,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.33
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z15",
+    "id": 12,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.61
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA15",
+    "id": 12,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V16",
+    "id": 13,
+    "field": "normalWaveMultiplier",
+    "before": 0.67,
+    "after": 0.28
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W16",
+    "id": 13,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.7,0.9,1,0.88,0.94,1,0.54,0.89,0.58"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y16",
+    "id": 13,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.32
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z16",
+    "id": 13,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.6
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA16",
+    "id": 13,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V17",
+    "id": 14,
+    "field": "normalWaveMultiplier",
+    "before": 0.64,
+    "after": 0.28
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W17",
+    "id": 14,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.7,0.9,1,1,1,0.56,0.79,0.69,0.73"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y17",
+    "id": 14,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.31
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z17",
+    "id": 14,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.59
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA17",
+    "id": 14,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V18",
+    "id": 15,
+    "field": "normalWaveMultiplier",
+    "before": 0.65,
+    "after": 0.28
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W18",
+    "id": 15,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.7,0.9,1,0.98,1,0.78,0.73,0.55,0.68"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y18",
+    "id": 15,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.31
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z18",
+    "id": 15,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.59
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA18",
+    "id": 15,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V19",
+    "id": 16,
+    "field": "normalWaveMultiplier",
+    "before": 0.58,
+    "after": 0.27
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W19",
+    "id": 16,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.7,0.9,1,0.95,0.6,0.88,0.61,0.82,0.55"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y19",
+    "id": 16,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.3
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z19",
+    "id": 16,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.59
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA19",
+    "id": 16,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V20",
+    "id": 17,
+    "field": "normalWaveMultiplier",
+    "before": 0.56,
+    "after": 0.27
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W20",
+    "id": 17,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.7,0.9,1,1,0.56,0.48,0.87,0.87,0.48"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y20",
+    "id": 17,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.3
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z20",
+    "id": 17,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.59
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA20",
+    "id": 17,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V21",
+    "id": 18,
+    "field": "normalWaveMultiplier",
+    "before": 0.64,
+    "after": 0.27
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W21",
+    "id": 18,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.7,0.9,1,1,0.93,0.74,0.89,0.84,0.5"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y21",
+    "id": 18,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.29
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z21",
+    "id": 18,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.58
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA21",
+    "id": 18,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V22",
+    "id": 19,
+    "field": "normalWaveMultiplier",
+    "before": 0.59,
+    "after": 0.26
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W22",
+    "id": 19,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.7,0.9,1,0.99,0.81,0.85,0.73,0.61,0.46"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y22",
+    "id": 19,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.28
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z22",
+    "id": 19,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.58
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA22",
+    "id": 19,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V23",
+    "id": 20,
+    "field": "normalWaveMultiplier",
+    "before": 0.65,
+    "after": 0.26
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W23",
+    "id": 20,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.7,0.9,1,1,1,0.85,0.75,0.66,0.59"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y23",
+    "id": 20,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.28
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z23",
+    "id": 20,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.58
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA23",
+    "id": 20,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V24",
+    "id": 21,
+    "field": "normalWaveMultiplier",
+    "before": 0.63,
+    "after": 0.26
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W24",
+    "id": 21,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.7,0.9,1,1,0.84,0.65,1,0.65,0.76"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y24",
+    "id": 21,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.29
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z24",
+    "id": 21,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.59
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA24",
+    "id": 21,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V25",
+    "id": 22,
+    "field": "normalWaveMultiplier",
+    "before": 0.57,
+    "after": 0.26
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W25",
+    "id": 22,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.7,0.9,1,1,0.63,0.85,0.63,0.87,0.56"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y25",
+    "id": 22,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.3
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z25",
+    "id": 22,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.6
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA25",
+    "id": 22,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V26",
+    "id": 23,
+    "field": "normalWaveMultiplier",
+    "before": 0.68,
+    "after": 0.25
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W26",
+    "id": 23,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.7,0.9,1,1,0.99,0.91,0.8,1,0.71"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y26",
+    "id": 23,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.3
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z26",
+    "id": 23,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.59
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA26",
+    "id": 23,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V27",
+    "id": 24,
+    "field": "normalWaveMultiplier",
+    "before": 0.62,
+    "after": 0.25
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W27",
+    "id": 24,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.7,0.9,1,1,1,0.59,1,0.69,0.72"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y27",
+    "id": 24,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.3
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z27",
+    "id": 24,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.6
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA27",
+    "id": 24,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V28",
+    "id": 25,
+    "field": "normalWaveMultiplier",
+    "before": 0.44,
+    "after": 0.25
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W28",
+    "id": 25,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.7,0.9,1,0.39,0.74,0.36,0.38,0.33,0.45"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y28",
+    "id": 25,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.3
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z28",
+    "id": 25,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.59
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA28",
+    "id": 25,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V29",
+    "id": 26,
+    "field": "normalWaveMultiplier",
+    "before": 0.37,
+    "after": 0.25
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W29",
+    "id": 26,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.25,0.7,0.9,1,0.56,0.39,0.34,0.43,0.44,0.29"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y29",
+    "id": 26,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.29
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z29",
+    "id": 26,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.59
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA29",
+    "id": 26,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V30",
+    "id": 27,
+    "field": "normalWaveMultiplier",
+    "before": 0.38,
+    "after": 0.24
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W30",
+    "id": 27,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.32,0.7,0.9,1,0.88,0.3,0.29,0.62,0.37,0.37"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y30",
+    "id": 27,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.3
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z30",
+    "id": 27,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.59
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA30",
+    "id": 27,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V31",
+    "id": 28,
+    "field": "normalWaveMultiplier",
+    "before": 0.41,
+    "after": 0.24
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W31",
+    "id": 28,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.7,0.9,1,0.37,0.51,0.37,0.47,0.51,0.31"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y31",
+    "id": 28,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.3
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z31",
+    "id": 28,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.59
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA31",
+    "id": 28,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V32",
+    "id": 29,
+    "field": "normalWaveMultiplier",
+    "before": 0.35,
+    "after": 0.24
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W32",
+    "id": 29,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.21,0.61,0.9,1,0.37,0.45,0.44,0.4,0.3,0.27"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y32",
+    "id": 29,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.29
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z32",
+    "id": 29,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.59
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA32",
+    "id": 29,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V33",
+    "id": 30,
+    "field": "normalWaveMultiplier",
+    "before": 0.35,
+    "after": 0.24
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W33",
+    "id": 30,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.64,0.9,1,0.47,0.47,0.49,0.34,0.35,0.33"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y33",
+    "id": 30,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.29
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z33",
+    "id": 30,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.59
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA33",
+    "id": 30,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V34",
+    "id": 31,
+    "field": "normalWaveMultiplier",
+    "before": 0.34,
+    "after": 0.23
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W34",
+    "id": 31,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.32,0.69,0.9,1,0.55,0.3,0.31,0.51,0.3,0.37"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y34",
+    "id": 31,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.29
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z34",
+    "id": 31,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.57
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA34",
+    "id": 31,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V35",
+    "id": 32,
+    "field": "normalWaveMultiplier",
+    "before": 0.32,
+    "after": 0.23
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W35",
+    "id": 32,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.21,0.57,0.9,1,0.44,0.33,0.39,0.34,0.38,0.27"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y35",
+    "id": 32,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.29
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z35",
+    "id": 32,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.57
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA35",
+    "id": 32,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V36",
+    "id": 33,
+    "field": "normalWaveMultiplier",
+    "before": 0.37,
+    "after": 0.23
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W36",
+    "id": 33,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.68,0.9,1,0.35,0.4,0.35,0.4,0.45,0.29"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y36",
+    "id": 33,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.29
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z36",
+    "id": 33,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.56
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA36",
+    "id": 33,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V37",
+    "id": 34,
+    "field": "normalWaveMultiplier",
+    "before": 0.34,
+    "after": 0.23
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W37",
+    "id": 34,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.31,0.7,0.9,1,0.46,0.46,0.32,0.46,0.33,0.33"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y37",
+    "id": 34,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.29
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z37",
+    "id": 34,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.55
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA37",
+    "id": 34,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V38",
+    "id": 35,
+    "field": "normalWaveMultiplier",
+    "before": 0.36,
+    "after": 0.22
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W38",
+    "id": 35,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.7,0.9,1,0.32,0.48,0.39,0.36,0.32,0.31"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y38",
+    "id": 35,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.29
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z38",
+    "id": 35,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.54
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA38",
+    "id": 35,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V39",
+    "id": 36,
+    "field": "normalWaveMultiplier",
+    "before": 0.33,
+    "after": 0.22
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W39",
+    "id": 36,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.24,0.67,0.9,1,0.45,0.36,0.42,0.31,0.34,0.26"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y39",
+    "id": 36,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.28
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z39",
+    "id": 36,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.53
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA39",
+    "id": 36,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V40",
+    "id": 37,
+    "field": "normalWaveMultiplier",
+    "before": 0.33,
+    "after": 0.22
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W40",
+    "id": 37,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.29,0.7,0.73,1,0.82,0.28,0.23,0.55,0.33,0.3"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y40",
+    "id": 37,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.28
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z40",
+    "id": 37,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.53
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA40",
+    "id": 37,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V41",
+    "id": 38,
+    "field": "normalWaveMultiplier",
+    "before": 0.39,
+    "after": 0.22
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W41",
+    "id": 38,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.66,0.9,1,0.3,0.55,0.38,0.43,0.45,0.29"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y41",
+    "id": 38,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.28
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z41",
+    "id": 38,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.53
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA41",
+    "id": 38,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V42",
+    "id": 39,
+    "field": "normalWaveMultiplier",
+    "before": 0.33,
+    "after": 0.22
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W42",
+    "id": 39,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.24,0.61,0.9,1,0.38,0.34,0.39,0.45,0.26,0.25"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y42",
+    "id": 39,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.28
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z42",
+    "id": 39,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.52
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA42",
+    "id": 39,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V43",
+    "id": 40,
+    "field": "normalWaveMultiplier",
+    "before": 0.38,
+    "after": 0.21
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W43",
+    "id": 40,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.69,0.9,1,0.5,0.43,0.54,0.34,0.35,0.31"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y43",
+    "id": 40,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.28
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z43",
+    "id": 40,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.52
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA43",
+    "id": 40,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V44",
+    "id": 41,
+    "field": "normalWaveMultiplier",
+    "before": 0.36,
+    "after": 0.21
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W44",
+    "id": 41,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.31,0.7,0.9,1,0.6,0.35,0.3,0.51,0.32,0.32"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y44",
+    "id": 41,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.28
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z44",
+    "id": 41,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.5
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA44",
+    "id": 41,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V45",
+    "id": 42,
+    "field": "normalWaveMultiplier",
+    "before": 0.34,
+    "after": 0.21
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W45",
+    "id": 42,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.29,0.56,0.9,1,0.5,0.32,0.44,0.34,0.35,0.28"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y45",
+    "id": 42,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.26
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z45",
+    "id": 42,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.5
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA45",
+    "id": 42,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V46",
+    "id": 43,
+    "field": "normalWaveMultiplier",
+    "before": 0.39,
+    "after": 0.21
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W46",
+    "id": 43,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.7,0.9,1,0.36,0.4,0.4,0.42,0.39,0.32"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y46",
+    "id": 43,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.26
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z46",
+    "id": 43,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.49
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA46",
+    "id": 43,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V47",
+    "id": 44,
+    "field": "normalWaveMultiplier",
+    "before": 0.32,
+    "after": 0.21
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W47",
+    "id": 44,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.59,0.9,1,0.4,0.41,0.25,0.42,0.31,0.36"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y47",
+    "id": 44,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.25
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z47",
+    "id": 44,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.49
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA47",
+    "id": 44,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V48",
+    "id": 45,
+    "field": "normalWaveMultiplier",
+    "before": 0.4,
+    "after": 0.21
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W48",
+    "id": 45,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.7,0.9,1,0.5,0.63,0.53,0.34,0.37,0.37"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y48",
+    "id": 45,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.25
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z48",
+    "id": 45,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.48
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA48",
+    "id": 45,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V49",
+    "id": 46,
+    "field": "normalWaveMultiplier",
+    "before": 0.34,
+    "after": 0.2
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W49",
+    "id": 46,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.27,0.7,0.9,1,0.43,0.32,0.46,0.39,0.38,0.29"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y49",
+    "id": 46,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.25
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z49",
+    "id": 46,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.48
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA49",
+    "id": 46,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V50",
+    "id": 47,
+    "field": "normalWaveMultiplier",
+    "before": 0.33,
+    "after": 0.2
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W50",
+    "id": 47,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.34,0.7,0.9,1,0.83,0.35,0.28,0.46,0.43,0.29"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y50",
+    "id": 47,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.24
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z50",
+    "id": 47,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.48
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA50",
+    "id": 47,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V51",
+    "id": 48,
+    "field": "normalWaveMultiplier",
+    "before": 0.4,
+    "after": 0.2
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W51",
+    "id": 48,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.67,0.9,1,0.4,0.55,0.32,0.53,0.46,0.35"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y51",
+    "id": 48,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.24
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z51",
+    "id": 48,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.48
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA51",
+    "id": 48,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V52",
+    "id": 49,
+    "field": "normalWaveMultiplier",
+    "before": 0.29,
+    "after": 0.2
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W52",
+    "id": 49,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.24,0.65,0.9,1,0.51,0.4,0.31,0.35,0.25,0.23"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y52",
+    "id": 49,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.23
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z52",
+    "id": 49,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.47
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA52",
+    "id": 49,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V53",
+    "id": 50,
+    "field": "normalWaveMultiplier",
+    "before": 0.39,
+    "after": 0.2
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W53",
+    "id": 50,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.7,0.9,1,0.79,0.48,0.47,0.48,0.39,0.32"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y53",
+    "id": 50,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.24
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z53",
+    "id": 50,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.49
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA53",
+    "id": 50,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V54",
+    "id": 51,
+    "field": "normalWaveMultiplier",
+    "before": 0.37,
+    "after": 0.2
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W54",
+    "id": 51,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.31,0.7,0.9,1,0.74,0.4,0.33,0.58,0.33,0.38"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y54",
+    "id": 51,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.23
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z54",
+    "id": 51,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.46
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA54",
+    "id": 51,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V55",
+    "id": 52,
+    "field": "normalWaveMultiplier",
+    "before": 0.35,
+    "after": 0.19
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W55",
+    "id": 52,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.23,0.51,0.9,1,0.71,0.34,0.46,0.33,0.4,0.32"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y55",
+    "id": 52,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.23
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z55",
+    "id": 52,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.47
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA55",
+    "id": 52,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V56",
+    "id": 53,
+    "field": "normalWaveMultiplier",
+    "before": 0.41,
+    "after": 0.19
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W56",
+    "id": 53,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.7,0.9,1,0.5,0.51,0.45,0.49,0.5,0.31"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y56",
+    "id": 53,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.23
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z56",
+    "id": 53,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.46
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA56",
+    "id": 53,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V57",
+    "id": 54,
+    "field": "normalWaveMultiplier",
+    "before": 0.36,
+    "after": 0.19
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W57",
+    "id": 54,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.32,0.7,0.9,1,0.55,0.52,0.34,0.54,0.29,0.33"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y57",
+    "id": 54,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.23
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z57",
+    "id": 54,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.46
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA57",
+    "id": 54,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V58",
+    "id": 55,
+    "field": "normalWaveMultiplier",
+    "before": 0.39,
+    "after": 0.19
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W58",
+    "id": 55,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.7,0.9,1,0.57,0.57,0.44,0.37,0.35,0.37"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y58",
+    "id": 55,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.23
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z58",
+    "id": 55,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.46
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA58",
+    "id": 55,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V59",
+    "id": 56,
+    "field": "normalWaveMultiplier",
+    "before": 0.34,
+    "after": 0.19
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W59",
+    "id": 56,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.27,0.7,0.9,1,0.47,0.31,0.42,0.36,0.4,0.24"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y59",
+    "id": 56,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.22
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z59",
+    "id": 56,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.45
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA59",
+    "id": 56,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V60",
+    "id": 57,
+    "field": "normalWaveMultiplier",
+    "before": 0.34,
+    "after": 0.19
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W60",
+    "id": 57,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.3,0.7,0.89,1,0.76,0.28,0.32,0.56,0.34,0.31"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y60",
+    "id": 57,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.22
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z60",
+    "id": 57,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.45
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA60",
+    "id": 57,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V61",
+    "id": 58,
+    "field": "normalWaveMultiplier",
+    "before": 0.38,
+    "after": 0.19
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W61",
+    "id": 58,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.65,0.9,1,0.57,0.47,0.36,0.4,0.46,0.34"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y61",
+    "id": 58,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.23
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z61",
+    "id": 58,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.47
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA61",
+    "id": 58,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V62",
+    "id": 59,
+    "field": "normalWaveMultiplier",
+    "before": 0.33,
+    "after": 0.18
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W62",
+    "id": 59,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.28,0.7,0.9,1,0.46,0.4,0.35,0.44,0.3,0.24"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y62",
+    "id": 59,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.23
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z62",
+    "id": 59,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.47
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA62",
+    "id": 59,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V63",
+    "id": 60,
+    "field": "normalWaveMultiplier",
+    "before": 0.4,
+    "after": 0.18
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W63",
+    "id": 60,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.61,0.9,1,0.66,0.55,0.5,0.38,0.37,0.3"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y63",
+    "id": 60,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.23
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z63",
+    "id": 60,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.46
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA63",
+    "id": 60,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V64",
+    "id": 61,
+    "field": "normalWaveMultiplier",
+    "before": 0.37,
+    "after": 0.18
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W64",
+    "id": 61,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.32,0.7,0.9,1,0.47,0.38,0.29,0.57,0.3,0.35"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y64",
+    "id": 61,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.23
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z64",
+    "id": 61,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.46
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA64",
+    "id": 61,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V65",
+    "id": 62,
+    "field": "normalWaveMultiplier",
+    "before": 0.35,
+    "after": 0.18
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W65",
+    "id": 62,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.26,0.52,0.9,1,0.68,0.3,0.42,0.35,0.46,0.31"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y65",
+    "id": 62,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.23
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z65",
+    "id": 62,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.46
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA65",
+    "id": 62,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V66",
+    "id": 63,
+    "field": "normalWaveMultiplier",
+    "before": 0.4,
+    "after": 0.18
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W66",
+    "id": 63,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.7,0.9,1,0.5,0.53,0.39,0.41,0.49,0.33"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y66",
+    "id": 63,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.23
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z66",
+    "id": 63,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.45
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA66",
+    "id": 63,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V67",
+    "id": 64,
+    "field": "normalWaveMultiplier",
+    "before": 0.36,
+    "after": 0.18
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W67",
+    "id": 64,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.7,0.9,1,0.38,0.42,0.32,0.48,0.34,0.36"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y67",
+    "id": 64,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.23
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z67",
+    "id": 64,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.46
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA67",
+    "id": 64,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V68",
+    "id": 65,
+    "field": "normalWaveMultiplier",
+    "before": 0.39,
+    "after": 0.18
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W68",
+    "id": 65,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.7,0.9,1,0.67,0.62,0.38,0.41,0.35,0.36"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y68",
+    "id": 65,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.22
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z68",
+    "id": 65,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.46
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA68",
+    "id": 65,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V69",
+    "id": 66,
+    "field": "normalWaveMultiplier",
+    "before": 0.36,
+    "after": 0.17
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W69",
+    "id": 66,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.24,0.66,0.9,1,0.42,0.32,0.45,0.34,0.39,0.33"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y69",
+    "id": 66,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.23
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z69",
+    "id": 66,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.45
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA69",
+    "id": 66,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V70",
+    "id": 67,
+    "field": "normalWaveMultiplier",
+    "before": 0.34,
+    "after": 0.17
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W70",
+    "id": 67,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.28,0.7,0.9,1,0.82,0.29,0.29,0.5,0.38,0.35"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y70",
+    "id": 67,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.22
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z70",
+    "id": 67,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.45
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA70",
+    "id": 67,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V71",
+    "id": 68,
+    "field": "normalWaveMultiplier",
+    "before": 0.39,
+    "after": 0.17
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W71",
+    "id": 68,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.55,0.9,1,0.57,0.42,0.41,0.44,0.49,0.36"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y71",
+    "id": 68,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.22
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z71",
+    "id": 68,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.45
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA71",
+    "id": 68,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V72",
+    "id": 69,
+    "field": "normalWaveMultiplier",
+    "before": 0.32,
+    "after": 0.17
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W72",
+    "id": 69,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.21,0.56,0.9,1,0.34,0.38,0.42,0.4,0.24,0.27"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y72",
+    "id": 69,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.22
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z72",
+    "id": 69,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.45
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA72",
+    "id": 69,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V73",
+    "id": 70,
+    "field": "normalWaveMultiplier",
+    "before": 0.4,
+    "after": 0.17
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W73",
+    "id": 70,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.64,0.9,1,0.85,0.62,0.47,0.48,0.38,0.31"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y73",
+    "id": 70,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.22
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z73",
+    "id": 70,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.45
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA73",
+    "id": 70,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V74",
+    "id": 71,
+    "field": "normalWaveMultiplier",
+    "before": 0.37,
+    "after": 0.17
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W74",
+    "id": 71,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.29,0.7,0.9,1,0.64,0.38,0.32,0.54,0.31,0.37"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y74",
+    "id": 71,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.22
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z74",
+    "id": 71,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.44
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA74",
+    "id": 71,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V75",
+    "id": 72,
+    "field": "normalWaveMultiplier",
+    "before": 0.36,
+    "after": 0.17
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W75",
+    "id": 72,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.26,0.6,0.9,1,0.59,0.29,0.47,0.34,0.44,0.3"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y75",
+    "id": 72,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.22
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z75",
+    "id": 72,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.44
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA75",
+    "id": 72,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V76",
+    "id": 73,
+    "field": "normalWaveMultiplier",
+    "before": 0.4,
+    "after": 0.17
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W76",
+    "id": 73,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.7,0.9,1,0.42,0.38,0.47,0.41,0.55,0.28"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y76",
+    "id": 73,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.22
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z76",
+    "id": 73,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.44
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA76",
+    "id": 73,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V77",
+    "id": 74,
+    "field": "normalWaveMultiplier",
+    "before": 0.37,
+    "after": 0.17
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W77",
+    "id": 74,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.32,0.7,0.9,1,0.59,0.5,0.32,0.57,0.34,0.37"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y77",
+    "id": 74,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.23
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z77",
+    "id": 74,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.45
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA77",
+    "id": 74,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V78",
+    "id": 75,
+    "field": "normalWaveMultiplier",
+    "before": 0.38,
+    "after": 0.16
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W78",
+    "id": 75,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.7,0.9,1,0.47,0.56,0.47,0.42,0.27,0.37"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y78",
+    "id": 75,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.22
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z78",
+    "id": 75,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.45
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA78",
+    "id": 75,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V79",
+    "id": 76,
+    "field": "normalWaveMultiplier",
+    "before": 0.35,
+    "after": 0.16
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W79",
+    "id": 76,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.7,0.9,1,0.41,0.37,0.47,0.37,0.38,0.28"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y79",
+    "id": 76,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.22
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z79",
+    "id": 76,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.44
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA79",
+    "id": 76,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V80",
+    "id": 77,
+    "field": "normalWaveMultiplier",
+    "before": 0.35,
+    "after": 0.16
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W80",
+    "id": 77,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.3,0.7,0.9,1,0.8,0.31,0.31,0.59,0.42,0.3"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y80",
+    "id": 77,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.22
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z80",
+    "id": 77,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.44
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA80",
+    "id": 77,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V81",
+    "id": 78,
+    "field": "normalWaveMultiplier",
+    "before": 0.4,
+    "after": 0.16
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W81",
+    "id": 78,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.7,0.9,1,0.35,0.57,0.4,0.43,0.45,0.35"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y81",
+    "id": 78,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.22
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z81",
+    "id": 78,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.44
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA81",
+    "id": 78,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V82",
+    "id": 79,
+    "field": "normalWaveMultiplier",
+    "before": 0.33,
+    "after": 0.16
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W82",
+    "id": 79,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.3,0.7,0.9,1,0.47,0.38,0.41,0.42,0.31,0.26"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y82",
+    "id": 79,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.22
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z82",
+    "id": 79,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.43
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA82",
+    "id": 79,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V83",
+    "id": 80,
+    "field": "normalWaveMultiplier",
+    "before": 0.4,
+    "after": 0.16
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W83",
+    "id": 80,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.7,0.9,1,0.47,0.47,0.51,0.43,0.39,0.35"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y83",
+    "id": 80,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.21
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z83",
+    "id": 80,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.43
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA83",
+    "id": 80,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V84",
+    "id": 81,
+    "field": "normalWaveMultiplier",
+    "before": 0.38,
+    "after": 0.16
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W84",
+    "id": 81,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.28,0.7,0.9,1,0.68,0.48,0.34,0.56,0.3,0.36"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y84",
+    "id": 81,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.21
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z84",
+    "id": 81,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.42
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA84",
+    "id": 81,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V85",
+    "id": 82,
+    "field": "normalWaveMultiplier",
+    "before": 0.38,
+    "after": 0.16
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W85",
+    "id": 82,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.27,0.7,0.9,1,0.8,0.39,0.46,0.41,0.45,0.34"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y85",
+    "id": 82,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.22
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z85",
+    "id": 82,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.43
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA85",
+    "id": 82,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V86",
+    "id": 83,
+    "field": "normalWaveMultiplier",
+    "before": 0.39,
+    "after": 0.16
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W86",
+    "id": 83,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.7,0.9,1,0.64,0.36,0.41,0.44,0.48,0.33"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y86",
+    "id": 83,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.21
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z86",
+    "id": 83,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.42
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA86",
+    "id": 83,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V87",
+    "id": 84,
+    "field": "normalWaveMultiplier",
+    "before": 0.37,
+    "after": 0.15
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W87",
+    "id": 84,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.3,0.67,0.9,1,0.72,0.35,0.29,0.61,0.33,0.4"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y87",
+    "id": 84,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.21
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z87",
+    "id": 84,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.42
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA87",
+    "id": 84,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V88",
+    "id": 85,
+    "field": "normalWaveMultiplier",
+    "before": 0.39,
+    "after": 0.15
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W88",
+    "id": 85,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.7,0.9,1,0.69,0.41,0.46,0.39,0.37,0.32"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y88",
+    "id": 85,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.2
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z88",
+    "id": 85,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.42
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA88",
+    "id": 85,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V89",
+    "id": 86,
+    "field": "normalWaveMultiplier",
+    "before": 0.37,
+    "after": 0.15
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W89",
+    "id": 86,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.29,0.7,0.9,1,0.52,0.47,0.42,0.38,0.34,0.32"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y89",
+    "id": 86,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.2
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z89",
+    "id": 86,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.41
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA89",
+    "id": 86,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V90",
+    "id": 87,
+    "field": "normalWaveMultiplier",
+    "before": 0.36,
+    "after": 0.15
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W90",
+    "id": 87,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.7,0.9,1,0.9,0.23,0.3,0.49,0.37,0.35"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y90",
+    "id": 87,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.2
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z90",
+    "id": 87,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.4
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA90",
+    "id": 87,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V91",
+    "id": 88,
+    "field": "normalWaveMultiplier",
+    "before": 0.38,
+    "after": 0.15
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W91",
+    "id": 88,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.7,0.9,1,0.64,0.41,0.4,0.46,0.49,0.29"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y91",
+    "id": 88,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.2
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z91",
+    "id": 88,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.41
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA91",
+    "id": 88,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V92",
+    "id": 89,
+    "field": "normalWaveMultiplier",
+    "before": 0.34,
+    "after": 0.15
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W92",
+    "id": 89,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.24,0.62,0.9,1,0.62,0.42,0.46,0.37,0.34,0.28"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y92",
+    "id": 89,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.2
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z92",
+    "id": 89,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.41
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA92",
+    "id": 89,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V93",
+    "id": 90,
+    "field": "normalWaveMultiplier",
+    "before": 0.41,
+    "after": 0.15
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W93",
+    "id": 90,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.7,0.9,1,0.54,0.52,0.55,0.44,0.43,0.32"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y93",
+    "id": 90,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.19
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z93",
+    "id": 90,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.41
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA93",
+    "id": 90,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V94",
+    "id": 91,
+    "field": "normalWaveMultiplier",
+    "before": 0.4,
+    "after": 0.15
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W94",
+    "id": 91,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.29,0.7,0.9,1,0.68,0.47,0.37,0.56,0.3,0.39"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y94",
+    "id": 91,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.19
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z94",
+    "id": 91,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.4
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA94",
+    "id": 91,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V95",
+    "id": 92,
+    "field": "normalWaveMultiplier",
+    "before": 0.37,
+    "after": 0.15
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W95",
+    "id": 92,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.3,0.63,0.9,1,0.75,0.41,0.45,0.37,0.47,0.3"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y95",
+    "id": 92,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.19
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z95",
+    "id": 92,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.39
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA95",
+    "id": 92,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V96",
+    "id": 93,
+    "field": "normalWaveMultiplier",
+    "before": 0.42,
+    "after": 0.14
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W96",
+    "id": 93,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.7,0.9,1,0.61,0.42,0.43,0.49,0.49,0.33"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y96",
+    "id": 93,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.19
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z96",
+    "id": 93,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.39
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA96",
+    "id": 93,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V97",
+    "id": 94,
+    "field": "normalWaveMultiplier",
+    "before": 0.38,
+    "after": 0.14
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W97",
+    "id": 94,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.33,0.69,0.9,1,0.7,0.46,0.36,0.53,0.29,0.38"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y97",
+    "id": 94,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.18
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z97",
+    "id": 94,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.39
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA97",
+    "id": 94,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V98",
+    "id": 95,
+    "field": "normalWaveMultiplier",
+    "before": 0.41,
+    "after": 0.14
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W98",
+    "id": 95,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.68,0.9,1,0.59,0.38,0.52,0.42,0.36,0.37"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y98",
+    "id": 95,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.18
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z98",
+    "id": 95,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.38
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA98",
+    "id": 95,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V99",
+    "id": 96,
+    "field": "normalWaveMultiplier",
+    "before": 0.38,
+    "after": 0.14
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W99",
+    "id": 96,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.32,0.7,0.9,1,0.46,0.46,0.42,0.36,0.37,0.29"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y99",
+    "id": 96,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.18
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z99",
+    "id": 96,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.38
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA99",
+    "id": 96,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V100",
+    "id": 97,
+    "field": "normalWaveMultiplier",
+    "before": 0.38,
+    "after": 0.14
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W100",
+    "id": 97,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.32,0.7,0.9,1,0.93,0.28,0.36,0.56,0.41,0.31"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y100",
+    "id": 97,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.18
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z100",
+    "id": 97,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.37
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA100",
+    "id": 97,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V101",
+    "id": 98,
+    "field": "normalWaveMultiplier",
+    "before": 0.41,
+    "after": 0.14
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W101",
+    "id": 98,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.7,0.9,1,0.72,0.41,0.43,0.47,0.39,0.33"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y101",
+    "id": 98,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.18
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z101",
+    "id": 98,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.38
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA101",
+    "id": 98,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V102",
+    "id": 99,
+    "field": "normalWaveMultiplier",
+    "before": 0.35,
+    "after": 0.14
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W102",
+    "id": 99,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.28,0.7,0.9,1,0.61,0.38,0.42,0.4,0.35,0.27"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y102",
+    "id": 99,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.18
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z102",
+    "id": 99,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.38
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA102",
+    "id": 99,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V103",
+    "id": 100,
+    "field": "normalWaveMultiplier",
+    "before": 0.43,
+    "after": 0.14
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W103",
+    "id": 100,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.7,0.9,1,0.67,0.57,0.55,0.46,0.39,0.43"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y103",
+    "id": 100,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.18
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z103",
+    "id": 100,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.4
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA103",
+    "id": 100,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V104",
+    "id": 101,
+    "field": "normalWaveMultiplier",
+    "before": 0.41,
+    "after": 0.14
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W104",
+    "id": 101,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.33,0.7,0.9,1,0.78,0.49,0.36,0.53,0.37,0.41"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y104",
+    "id": 101,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.18
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z104",
+    "id": 101,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.38
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA104",
+    "id": 101,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V105",
+    "id": 102,
+    "field": "normalWaveMultiplier",
+    "before": 0.38,
+    "after": 0.14
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W105",
+    "id": 102,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.25,0.7,0.9,1,0.64,0.4,0.46,0.35,0.41,0.31"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y105",
+    "id": 102,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.18
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z105",
+    "id": 102,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.37
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA105",
+    "id": 102,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V106",
+    "id": 103,
+    "field": "normalWaveMultiplier",
+    "before": 0.42,
+    "after": 0.14
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W106",
+    "id": 103,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.7,0.9,1,0.87,0.47,0.45,0.35,0.56,0.33"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y106",
+    "id": 103,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.18
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z106",
+    "id": 103,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.37
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA106",
+    "id": 103,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V107",
+    "id": 104,
+    "field": "normalWaveMultiplier",
+    "before": 0.39,
+    "after": 0.14
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W107",
+    "id": 104,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.29,0.7,0.9,1,0.56,0.48,0.31,0.51,0.35,0.42"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y107",
+    "id": 104,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.18
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z107",
+    "id": 104,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.38
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA107",
+    "id": 104,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V108",
+    "id": 105,
+    "field": "normalWaveMultiplier",
+    "before": 0.43,
+    "after": 0.14
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W108",
+    "id": 105,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.66,0.9,1,0.79,0.55,0.46,0.39,0.38,0.43"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y108",
+    "id": 105,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.18
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z108",
+    "id": 105,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.38
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA108",
+    "id": 105,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V109",
+    "id": 106,
+    "field": "normalWaveMultiplier",
+    "before": 0.39,
+    "after": 0.14
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W109",
+    "id": 106,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.28,0.7,0.9,1,0.5,0.48,0.51,0.34,0.43,0.34"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y109",
+    "id": 106,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.18
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z109",
+    "id": 106,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.38
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA109",
+    "id": 106,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V110",
+    "id": 107,
+    "field": "normalWaveMultiplier",
+    "before": 0.38,
+    "after": 0.13
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W110",
+    "id": 107,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.32,0.7,0.9,1,0.92,0.4,0.31,0.55,0.37,0.34"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y110",
+    "id": 107,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.18
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z110",
+    "id": 107,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.38
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA110",
+    "id": 107,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V111",
+    "id": 108,
+    "field": "normalWaveMultiplier",
+    "before": 0.41,
+    "after": 0.13
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W111",
+    "id": 108,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.7,0.9,1,0.77,0.48,0.48,0.49,0.46,0.32"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y111",
+    "id": 108,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.18
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z111",
+    "id": 108,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.38
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA111",
+    "id": 108,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V112",
+    "id": 109,
+    "field": "normalWaveMultiplier",
+    "before": 0.35,
+    "after": 0.13
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W112",
+    "id": 109,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.25,0.7,0.9,1,0.59,0.38,0.45,0.4,0.34,0.28"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y112",
+    "id": 109,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.18
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z112",
+    "id": 109,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.37
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA112",
+    "id": 109,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V113",
+    "id": 110,
+    "field": "normalWaveMultiplier",
+    "before": 0.43,
+    "after": 0.13
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W113",
+    "id": 110,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.7,0.9,1,0.91,0.58,0.6,0.49,0.44,0.38"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y113",
+    "id": 110,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.17
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z113",
+    "id": 110,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.37
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA113",
+    "id": 110,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V114",
+    "id": 111,
+    "field": "normalWaveMultiplier",
+    "before": 0.42,
+    "after": 0.13
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W114",
+    "id": 111,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.32,0.7,0.9,1,0.8,0.52,0.39,0.7,0.38,0.47"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y114",
+    "id": 111,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.18
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z114",
+    "id": 111,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.36
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA114",
+    "id": 111,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V115",
+    "id": 112,
+    "field": "normalWaveMultiplier",
+    "before": 0.4,
+    "after": 0.13
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W115",
+    "id": 112,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.33,0.7,0.9,1,0.87,0.47,0.51,0.44,0.56,0.36"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y115",
+    "id": 112,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.18
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z115",
+    "id": 112,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.37
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA115",
+    "id": 112,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V116",
+    "id": 113,
+    "field": "normalWaveMultiplier",
+    "before": 0.44,
+    "after": 0.13
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W116",
+    "id": 113,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.7,0.9,1,0.7,0.32,0.58,0.59,0.59,0.43"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y116",
+    "id": 113,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.18
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z116",
+    "id": 113,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.37
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA116",
+    "id": 113,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V117",
+    "id": 114,
+    "field": "normalWaveMultiplier",
+    "before": 0.38,
+    "after": 0.13
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W117",
+    "id": 114,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.33,0.7,0.9,1,0.96,0.48,0.38,0.61,0.38,0.4"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y117",
+    "id": 114,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.18
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z117",
+    "id": 114,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.37
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA117",
+    "id": 114,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V118",
+    "id": 115,
+    "field": "normalWaveMultiplier",
+    "before": 0.42,
+    "after": 0.13
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W118",
+    "id": 115,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.7,0.9,1,1,0.61,0.44,0.48,0.42,0.43"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y118",
+    "id": 115,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.18
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z118",
+    "id": 115,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.37
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA118",
+    "id": 115,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V119",
+    "id": 116,
+    "field": "normalWaveMultiplier",
+    "before": 0.4,
+    "after": 0.13
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W119",
+    "id": 116,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.7,0.9,1,0.58,0.51,0.49,0.44,0.48,0.4"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y119",
+    "id": 116,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.18
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z119",
+    "id": 116,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.37
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA119",
+    "id": 116,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V120",
+    "id": 117,
+    "field": "normalWaveMultiplier",
+    "before": 0.39,
+    "after": 0.13
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W120",
+    "id": 117,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.7,0.9,1,0.98,0.35,0.35,0.68,0.45,0.34"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y120",
+    "id": 117,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.18
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z120",
+    "id": 117,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.37
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA120",
+    "id": 117,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V121",
+    "id": 118,
+    "field": "normalWaveMultiplier",
+    "before": 0.45,
+    "after": 0.13
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W121",
+    "id": 118,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.7,0.9,1,0.82,0.56,0.4,0.57,0.57,0.43"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y121",
+    "id": 118,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.18
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z121",
+    "id": 118,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.38
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA121",
+    "id": 118,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V122",
+    "id": 119,
+    "field": "normalWaveMultiplier",
+    "before": 0.35,
+    "after": 0.13
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W122",
+    "id": 119,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.32,0.7,0.9,1,0.78,0.45,0.52,0.47,0.36,0.26"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y122",
+    "id": 119,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.18
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z122",
+    "id": 119,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.37
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA122",
+    "id": 119,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V123",
+    "id": 120,
+    "field": "normalWaveMultiplier",
+    "before": 0.45,
+    "after": 0.13
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W123",
+    "id": 120,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.7,0.9,1,0.79,0.68,0.53,0.55,0.43,0.45"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y123",
+    "id": 120,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.18
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z123",
+    "id": 120,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.37
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA123",
+    "id": 120,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V124",
+    "id": 121,
+    "field": "normalWaveMultiplier",
+    "before": 0.44,
+    "after": 0.13
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W124",
+    "id": 121,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.7,0.9,1,0.87,0.55,0.43,0.62,0.5,0.51"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y124",
+    "id": 121,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.18
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z124",
+    "id": 121,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.37
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA124",
+    "id": 121,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V125",
+    "id": 122,
+    "field": "normalWaveMultiplier",
+    "before": 0.39,
+    "after": 0.13
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W125",
+    "id": 122,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.7,0.9,1,0.94,0.4,0.57,0.47,0.52,0.34"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y125",
+    "id": 122,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.18
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z125",
+    "id": 122,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.37
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA125",
+    "id": 122,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V126",
+    "id": 123,
+    "field": "normalWaveMultiplier",
+    "before": 0.47,
+    "after": 0.13
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W126",
+    "id": 123,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.7,0.9,1,0.95,0.5,0.52,0.68,0.62,0.39"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y126",
+    "id": 123,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.18
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z126",
+    "id": 123,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.37
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA126",
+    "id": 123,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V127",
+    "id": 124,
+    "field": "normalWaveMultiplier",
+    "before": 0.41,
+    "after": 0.13
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W127",
+    "id": 124,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.7,0.9,1,0.88,0.49,0.38,0.63,0.39,0.45"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y127",
+    "id": 124,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.19
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z127",
+    "id": 124,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.39
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA127",
+    "id": 124,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V128",
+    "id": 125,
+    "field": "normalWaveMultiplier",
+    "before": 0.42,
+    "after": 0.13
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W128",
+    "id": 125,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.7,0.9,1,1,0.63,0.57,0.42,0.44,0.4"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y128",
+    "id": 125,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.19
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z128",
+    "id": 125,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.39
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA128",
+    "id": 125,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V129",
+    "id": 126,
+    "field": "normalWaveMultiplier",
+    "before": 0.41,
+    "after": 0.13
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W129",
+    "id": 126,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.32,0.7,0.9,1,0.53,0.57,0.55,0.43,0.49,0.35"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y129",
+    "id": 126,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.19
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z129",
+    "id": 126,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.39
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA129",
+    "id": 126,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V130",
+    "id": 127,
+    "field": "normalWaveMultiplier",
+    "before": 0.39,
+    "after": 0.13
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W130",
+    "id": 127,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.7,0.9,1,1,0.33,0.41,0.67,0.47,0.32"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y130",
+    "id": 127,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.19
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z130",
+    "id": 127,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.38
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA130",
+    "id": 127,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V131",
+    "id": 128,
+    "field": "normalWaveMultiplier",
+    "before": 0.43,
+    "after": 0.12
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W131",
+    "id": 128,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.7,0.9,1,0.73,0.53,0.51,0.58,0.5,0.37"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y131",
+    "id": 128,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.19
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z131",
+    "id": 128,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.39
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA131",
+    "id": 128,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V132",
+    "id": 129,
+    "field": "normalWaveMultiplier",
+    "before": 0.36,
+    "after": 0.12
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W132",
+    "id": 129,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.26,0.7,0.9,1,0.84,0.42,0.52,0.48,0.38,0.26"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y132",
+    "id": 129,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.19
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z132",
+    "id": 129,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.38
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA132",
+    "id": 129,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V133",
+    "id": 130,
+    "field": "normalWaveMultiplier",
+    "before": 0.43,
+    "after": 0.12
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W133",
+    "id": 130,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.7,0.9,1,0.84,0.55,0.61,0.48,0.48,0.4"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y133",
+    "id": 130,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.19
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z133",
+    "id": 130,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.39
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA133",
+    "id": 130,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V134",
+    "id": 131,
+    "field": "normalWaveMultiplier",
+    "before": 0.42,
+    "after": 0.12
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W134",
+    "id": 131,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.7,0.9,1,0.88,0.58,0.38,0.6,0.38,0.44"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y134",
+    "id": 131,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.19
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z134",
+    "id": 131,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.38
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA134",
+    "id": 131,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V135",
+    "id": 132,
+    "field": "normalWaveMultiplier",
+    "before": 0.4,
+    "after": 0.12
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W135",
+    "id": 132,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.7,0.9,1,0.72,0.34,0.58,0.44,0.51,0.35"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y135",
+    "id": 132,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.19
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z135",
+    "id": 132,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.38
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA135",
+    "id": 132,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V136",
+    "id": 133,
+    "field": "normalWaveMultiplier",
+    "before": 0.45,
+    "after": 0.12
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W136",
+    "id": 133,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.7,0.9,1,0.89,0.5,0.47,0.57,0.61,0.46"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y136",
+    "id": 133,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.19
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z136",
+    "id": 133,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.38
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA136",
+    "id": 133,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V137",
+    "id": 134,
+    "field": "normalWaveMultiplier",
+    "before": 0.4,
+    "after": 0.12
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W137",
+    "id": 134,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.7,0.9,1,0.93,0.46,0.38,0.61,0.43,0.41"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y137",
+    "id": 134,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.19
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z137",
+    "id": 134,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.39
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA137",
+    "id": 134,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V138",
+    "id": 135,
+    "field": "normalWaveMultiplier",
+    "before": 0.44,
+    "after": 0.12
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W138",
+    "id": 135,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.7,0.9,1,0.92,0.56,0.55,0.5,0.43,0.5"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y138",
+    "id": 135,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.19
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z138",
+    "id": 135,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.38
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA138",
+    "id": 135,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V139",
+    "id": 136,
+    "field": "normalWaveMultiplier",
+    "before": 0.4,
+    "after": 0.12
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W139",
+    "id": 136,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.7,0.9,1,0.59,0.51,0.47,0.48,0.42,0.39"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y139",
+    "id": 136,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.19
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z139",
+    "id": 136,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.38
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA139",
+    "id": 136,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V140",
+    "id": 137,
+    "field": "normalWaveMultiplier",
+    "before": 0.39,
+    "after": 0.12
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W140",
+    "id": 137,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.7,0.9,1,1,0.39,0.42,0.66,0.45,0.37"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y140",
+    "id": 137,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.19
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z140",
+    "id": 137,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.38
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA140",
+    "id": 137,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V141",
+    "id": 138,
+    "field": "normalWaveMultiplier",
+    "before": 0.44,
+    "after": 0.12
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W141",
+    "id": 138,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.7,0.9,1,0.81,0.52,0.46,0.57,0.57,0.34"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y141",
+    "id": 138,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.19
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z141",
+    "id": 138,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.38
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA141",
+    "id": 138,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V142",
+    "id": 139,
+    "field": "normalWaveMultiplier",
+    "before": 0.37,
+    "after": 0.12
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W142",
+    "id": 139,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.25,0.7,0.9,1,0.76,0.46,0.48,0.47,0.37,0.3"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y142",
+    "id": 139,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.19
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z142",
+    "id": 139,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.38
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA142",
+    "id": 139,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V143",
+    "id": 140,
+    "field": "normalWaveMultiplier",
+    "before": 0.46,
+    "after": 0.12
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W143",
+    "id": 140,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.7,0.9,1,0.89,0.72,0.62,0.57,0.5,0.48"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y143",
+    "id": 140,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.19
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z143",
+    "id": 140,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.4
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA143",
+    "id": 140,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V144",
+    "id": 141,
+    "field": "normalWaveMultiplier",
+    "before": 0.43,
+    "after": 0.12
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W144",
+    "id": 141,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.7,0.9,1,0.94,0.58,0.46,0.62,0.4,0.55"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y144",
+    "id": 141,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.2
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z144",
+    "id": 141,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.39
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA144",
+    "id": 141,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V145",
+    "id": 142,
+    "field": "normalWaveMultiplier",
+    "before": 0.4,
+    "after": 0.12
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W145",
+    "id": 142,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.7,0.9,1,0.95,0.44,0.58,0.44,0.44,0.4"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y145",
+    "id": 142,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.2
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z145",
+    "id": 142,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.39
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA145",
+    "id": 142,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V146",
+    "id": 143,
+    "field": "normalWaveMultiplier",
+    "before": 0.45,
+    "after": 0.12
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W146",
+    "id": 143,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.7,0.9,1,0.95,0.53,0.59,0.54,0.65,0.37"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y146",
+    "id": 143,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.19
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z146",
+    "id": 143,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.39
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA146",
+    "id": 143,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V147",
+    "id": 144,
+    "field": "normalWaveMultiplier",
+    "before": 0.4,
+    "after": 0.12
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W147",
+    "id": 144,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.28,0.7,0.9,1,0.97,0.57,0.4,0.53,0.44,0.46"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y147",
+    "id": 144,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.19
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z147",
+    "id": 144,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.39
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA147",
+    "id": 144,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V148",
+    "id": 145,
+    "field": "normalWaveMultiplier",
+    "before": 0.44,
+    "after": 0.12
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W148",
+    "id": 145,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.7,0.9,1,1,0.68,0.56,0.48,0.47,0.45"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y148",
+    "id": 145,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.19
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z148",
+    "id": 145,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.39
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA148",
+    "id": 145,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V149",
+    "id": 146,
+    "field": "normalWaveMultiplier",
+    "before": 0.42,
+    "after": 0.12
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W149",
+    "id": 146,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.33,0.7,0.9,1,0.56,0.6,0.49,0.41,0.47,0.36"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y149",
+    "id": 146,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.19
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z149",
+    "id": 146,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.38
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA149",
+    "id": 146,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V150",
+    "id": 147,
+    "field": "normalWaveMultiplier",
+    "before": 0.4,
+    "after": 0.12
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W150",
+    "id": 147,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.33,0.7,0.9,1,1,0.33,0.4,0.63,0.43,0.36"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y150",
+    "id": 147,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.19
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z150",
+    "id": 147,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.38
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA150",
+    "id": 147,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V151",
+    "id": 148,
+    "field": "normalWaveMultiplier",
+    "before": 0.43,
+    "after": 0.12
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W151",
+    "id": 148,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.7,0.9,1,0.89,0.52,0.53,0.5,0.57,0.42"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y151",
+    "id": 148,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.19
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z151",
+    "id": 148,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.4
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA151",
+    "id": 148,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V152",
+    "id": 149,
+    "field": "normalWaveMultiplier",
+    "before": 0.36,
+    "after": 0.12
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W152",
+    "id": 149,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.31,0.7,0.9,1,0.9,0.48,0.55,0.43,0.42,0.33"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y152",
+    "id": 149,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.19
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z152",
+    "id": 149,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.39
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA152",
+    "id": 149,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V153",
+    "id": 150,
+    "field": "normalWaveMultiplier",
+    "before": 0.46,
+    "after": 0.12
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W153",
+    "id": 150,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.7,0.9,1,0.95,0.59,0.7,0.55,0.5,0.47"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y153",
+    "id": 150,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.19
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z153",
+    "id": 150,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.39
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA153",
+    "id": 150,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V154",
+    "id": 151,
+    "field": "normalWaveMultiplier",
+    "before": 0.45,
+    "after": 0.12
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W154",
+    "id": 151,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.7,0.9,1,0.96,0.63,0.51,0.7,0.45,0.39"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y154",
+    "id": 151,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.21
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z154",
+    "id": 151,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.38
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA154",
+    "id": 151,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V155",
+    "id": 152,
+    "field": "normalWaveMultiplier",
+    "before": 0.41,
+    "after": 0.12
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W155",
+    "id": 152,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.3,0.7,0.9,1,1,0.37,0.75,0.47,0.46,0.38"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y155",
+    "id": 152,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.21
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z155",
+    "id": 152,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.38
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA155",
+    "id": 152,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V156",
+    "id": 153,
+    "field": "normalWaveMultiplier",
+    "before": 0.46,
+    "after": 0.11
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W156",
+    "id": 153,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.7,0.9,1,0.84,0.56,0.69,0.52,0.49,0.48"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y156",
+    "id": 153,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.21
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z156",
+    "id": 153,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.38
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA156",
+    "id": 153,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V157",
+    "id": 154,
+    "field": "normalWaveMultiplier",
+    "before": 0.41,
+    "after": 0.11
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W157",
+    "id": 154,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.7,0.9,1,0.95,0.54,0.56,0.56,0.42,0.44"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y157",
+    "id": 154,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.22
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z157",
+    "id": 154,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.4
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA157",
+    "id": 154,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V158",
+    "id": 155,
+    "field": "normalWaveMultiplier",
+    "before": 0.45,
+    "after": 0.11
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W158",
+    "id": 155,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.7,0.9,1,1,0.73,0.6,0.47,0.48,0.52"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y158",
+    "id": 155,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.2
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z158",
+    "id": 155,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.4
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA158",
+    "id": 155,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V159",
+    "id": 156,
+    "field": "normalWaveMultiplier",
+    "before": 0.4,
+    "after": 0.11
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W159",
+    "id": 156,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.32,0.7,0.9,1,0.68,0.59,0.45,0.45,0.52,0.42"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y159",
+    "id": 156,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.22
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z159",
+    "id": 156,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.4
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA159",
+    "id": 156,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V160",
+    "id": 157,
+    "field": "normalWaveMultiplier",
+    "before": 0.41,
+    "after": 0.11
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W160",
+    "id": 157,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.7,0.9,1,1,0.43,0.55,0.63,0.4,0.46"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y160",
+    "id": 157,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.22
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z160",
+    "id": 157,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.4
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA160",
+    "id": 157,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V161",
+    "id": 158,
+    "field": "normalWaveMultiplier",
+    "before": 0.45,
+    "after": 0.11
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W161",
+    "id": 158,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.7,0.9,1,0.98,0.55,0.73,0.47,0.6,0.35"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y161",
+    "id": 158,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.22
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z161",
+    "id": 158,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.39
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA161",
+    "id": 158,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V162",
+    "id": 159,
+    "field": "normalWaveMultiplier",
+    "before": 0.38,
+    "after": 0.11
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W162",
+    "id": 159,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.7,0.9,1,1,0.41,0.74,0.41,0.46,0.35"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y162",
+    "id": 159,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.22
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z162",
+    "id": 159,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.39
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA162",
+    "id": 159,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V163",
+    "id": 160,
+    "field": "normalWaveMultiplier",
+    "before": 0.43,
+    "after": 0.11
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W163",
+    "id": 160,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.7,0.9,1,1,0.61,0.67,0.46,0.54,0.4"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y163",
+    "id": 160,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.19
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z163",
+    "id": 160,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.39
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA163",
+    "id": 160,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V164",
+    "id": 161,
+    "field": "normalWaveMultiplier",
+    "before": 0.44,
+    "after": 0.11
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W164",
+    "id": 161,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.7,0.9,1,1,0.64,0.46,0.64,0.49,0.49"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y164",
+    "id": 161,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.22
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z164",
+    "id": 161,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.39
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA164",
+    "id": 161,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V165",
+    "id": 162,
+    "field": "normalWaveMultiplier",
+    "before": 0.41,
+    "after": 0.11
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W165",
+    "id": 162,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.7,0.9,1,1,0.46,0.74,0.52,0.48,0.38"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y165",
+    "id": 162,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.22
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z165",
+    "id": 162,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.39
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA165",
+    "id": 162,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V166",
+    "id": 163,
+    "field": "normalWaveMultiplier",
+    "before": 0.44,
+    "after": 0.11
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W166",
+    "id": 163,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.7,0.9,1,0.82,0.59,0.72,0.59,0.46,0.5"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y166",
+    "id": 163,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.22
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z166",
+    "id": 163,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.39
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA166",
+    "id": 163,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V167",
+    "id": 164,
+    "field": "normalWaveMultiplier",
+    "before": 0.42,
+    "after": 0.11
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W167",
+    "id": 164,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.7,0.9,1,1,0.66,0.53,0.66,0.47,0.45"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y167",
+    "id": 164,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.23
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z167",
+    "id": 164,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.4
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA167",
+    "id": 164,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V168",
+    "id": 165,
+    "field": "normalWaveMultiplier",
+    "before": 0.43,
+    "after": 0.11
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W168",
+    "id": 165,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.7,0.9,1,1,0.76,0.65,0.44,0.46,0.51"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y168",
+    "id": 165,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.2
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z168",
+    "id": 165,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.4
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA168",
+    "id": 165,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V169",
+    "id": 166,
+    "field": "normalWaveMultiplier",
+    "before": 0.41,
+    "after": 0.11
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W169",
+    "id": 166,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.29,0.7,0.9,1,0.65,0.64,0.65,0.53,0.43,0.44"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y169",
+    "id": 166,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.23
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z169",
+    "id": 166,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.4
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA169",
+    "id": 166,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V170",
+    "id": 167,
+    "field": "normalWaveMultiplier",
+    "before": 0.39,
+    "after": 0.11
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W170",
+    "id": 167,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.7,0.9,1,1,0.45,0.61,0.71,0.35,0.44"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y170",
+    "id": 167,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.22
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z170",
+    "id": 167,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.4
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA170",
+    "id": 167,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V171",
+    "id": 168,
+    "field": "normalWaveMultiplier",
+    "before": 0.43,
+    "after": 0.11
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W171",
+    "id": 168,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.7,0.9,1,0.96,0.57,0.71,0.53,0.66,0.38"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y171",
+    "id": 168,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.23
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z171",
+    "id": 168,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.4
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA171",
+    "id": 168,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V172",
+    "id": 169,
+    "field": "normalWaveMultiplier",
+    "before": 0.39,
+    "after": 0.11
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W172",
+    "id": 169,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.7,0.9,1,0.85,0.55,0.75,0.46,0.51,0.4"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y172",
+    "id": 169,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.22
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z172",
+    "id": 169,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.4
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA172",
+    "id": 169,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V173",
+    "id": 170,
+    "field": "normalWaveMultiplier",
+    "before": 0.44,
+    "after": 0.11
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W173",
+    "id": 170,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.7,0.9,1,1,0.77,0.69,0.55,0.56,0.51"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y173",
+    "id": 170,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.2
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z173",
+    "id": 170,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.41
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA173",
+    "id": 170,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V174",
+    "id": 171,
+    "field": "normalWaveMultiplier",
+    "before": 0.43,
+    "after": 0.11
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W174",
+    "id": 171,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.7,0.9,1,1,0.62,0.56,0.73,0.48,0.52"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y174",
+    "id": 171,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.23
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z174",
+    "id": 171,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.4
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA174",
+    "id": 171,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V175",
+    "id": 172,
+    "field": "normalWaveMultiplier",
+    "before": 0.31,
+    "after": 0.11
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W175",
+    "id": 172,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.32,0.7,0.9,1,1,0.34,0.85,0.41,0.35,0.33"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y175",
+    "id": 172,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.23
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z175",
+    "id": 172,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.4
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA175",
+    "id": 172,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V176",
+    "id": 173,
+    "field": "normalWaveMultiplier",
+    "before": 0.44,
+    "after": 0.11
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W176",
+    "id": 173,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.7,0.9,1,1,0.6,0.78,0.59,0.6,0.51"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y176",
+    "id": 173,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.23
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z176",
+    "id": 173,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.41
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA176",
+    "id": 173,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V177",
+    "id": 174,
+    "field": "normalWaveMultiplier",
+    "before": 0.41,
+    "after": 0.11
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W177",
+    "id": 174,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.7,0.9,1,1,0.65,0.52,0.72,0.48,0.46"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y177",
+    "id": 174,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.23
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z177",
+    "id": 174,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.4
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA177",
+    "id": 174,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V178",
+    "id": 175,
+    "field": "normalWaveMultiplier",
+    "before": 0.42,
+    "after": 0.1
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W178",
+    "id": 175,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.7,0.9,1,1,0.63,0.59,0.48,0.49,0.57"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y178",
+    "id": 175,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.2
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z178",
+    "id": 175,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.4
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA178",
+    "id": 175,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V179",
+    "id": 176,
+    "field": "normalWaveMultiplier",
+    "before": 0.39,
+    "after": 0.1
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W179",
+    "id": 176,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.7,0.9,1,0.77,0.77,0.6,0.54,0.5,0.51"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y179",
+    "id": 176,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.23
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z179",
+    "id": 176,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.4
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA179",
+    "id": 176,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V180",
+    "id": 177,
+    "field": "normalWaveMultiplier",
+    "before": 0.3,
+    "after": 0.1
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W180",
+    "id": 177,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.7,0.9,1,1,0.33,0.69,0.56,0.27,0.54"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y180",
+    "id": 177,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.23
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z180",
+    "id": 177,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.4
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA180",
+    "id": 177,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V181",
+    "id": 178,
+    "field": "normalWaveMultiplier",
+    "before": 0.43,
+    "after": 0.1
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W181",
+    "id": 178,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.7,0.9,1,0.95,0.66,0.99,0.61,0.78,0.42"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y181",
+    "id": 178,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.24
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z181",
+    "id": 178,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.41
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA181",
+    "id": 178,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V182",
+    "id": 179,
+    "field": "normalWaveMultiplier",
+    "before": 0.39,
+    "after": 0.1
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W182",
+    "id": 179,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.7,0.9,1,1,0.59,0.88,0.52,0.59,0.41"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y182",
+    "id": 179,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.24
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z182",
+    "id": 179,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.41
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA182",
+    "id": 179,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V183",
+    "id": 180,
+    "field": "normalWaveMultiplier",
+    "before": 0.42,
+    "after": 0.1
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W183",
+    "id": 180,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.7,0.9,1,1,0.83,0.81,0.6,0.57,0.53"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y183",
+    "id": 180,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.2
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z183",
+    "id": 180,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.41
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA183",
+    "id": 180,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V184",
+    "id": 181,
+    "field": "normalWaveMultiplier",
+    "before": 0.42,
+    "after": 0.1
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W184",
+    "id": 181,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.7,0.9,1,1,0.73,0.6,0.85,0.51,0.58"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y184",
+    "id": 181,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.24
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z184",
+    "id": 181,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.41
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA184",
+    "id": 181,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V185",
+    "id": 182,
+    "field": "normalWaveMultiplier",
+    "before": 0.3,
+    "after": 0.1
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W185",
+    "id": 182,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.7,0.9,1,1,0.38,0.88,0.46,0.49,0.33"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y185",
+    "id": 182,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.24
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z185",
+    "id": 182,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.41
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA185",
+    "id": 182,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V186",
+    "id": 183,
+    "field": "normalWaveMultiplier",
+    "before": 0.43,
+    "after": 0.1
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W186",
+    "id": 183,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.7,0.9,1,1,0.6,0.85,0.73,0.57,0.55"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y186",
+    "id": 183,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.24
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z186",
+    "id": 183,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.41
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA186",
+    "id": 183,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V187",
+    "id": 184,
+    "field": "normalWaveMultiplier",
+    "before": 0.41,
+    "after": 0.1
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W187",
+    "id": 184,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.7,0.9,1,1,0.71,0.64,0.89,0.54,0.47"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y187",
+    "id": 184,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.24
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z187",
+    "id": 184,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.42
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA187",
+    "id": 184,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V188",
+    "id": 185,
+    "field": "normalWaveMultiplier",
+    "before": 0.41,
+    "after": 0.1
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W188",
+    "id": 185,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.7,0.9,1,1,0.94,0.7,0.56,0.59,0.56"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y188",
+    "id": 185,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.21
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z188",
+    "id": 185,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.42
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA188",
+    "id": 185,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V189",
+    "id": 186,
+    "field": "normalWaveMultiplier",
+    "before": 0.39,
+    "after": 0.1
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W189",
+    "id": 186,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.7,0.9,1,0.84,0.77,0.7,0.56,0.6,0.49"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y189",
+    "id": 186,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.24
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z189",
+    "id": 186,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.42
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA189",
+    "id": 186,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V190",
+    "id": 187,
+    "field": "normalWaveMultiplier",
+    "before": 0.29,
+    "after": 0.1
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W190",
+    "id": 187,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.7,0.9,1,1,0.34,0.68,0.55,0.28,0.55"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y190",
+    "id": 187,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.24
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z190",
+    "id": 187,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.42
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA190",
+    "id": 187,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V191",
+    "id": 188,
+    "field": "normalWaveMultiplier",
+    "before": 0.43,
+    "after": 0.1
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W191",
+    "id": 188,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.7,0.9,1,1,0.81,0.92,0.65,0.77,0.48"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y191",
+    "id": 188,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.25
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z191",
+    "id": 188,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.42
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA191",
+    "id": 188,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V192",
+    "id": 189,
+    "field": "normalWaveMultiplier",
+    "before": 0.37,
+    "after": 0.1
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W192",
+    "id": 189,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.7,0.9,1,1,0.65,0.97,0.5,0.62,0.41"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y192",
+    "id": 189,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.24
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z192",
+    "id": 189,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.42
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA192",
+    "id": 189,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V193",
+    "id": 190,
+    "field": "normalWaveMultiplier",
+    "before": 0.42,
+    "after": 0.1
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W193",
+    "id": 190,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.7,0.9,1,1,0.83,0.78,0.61,0.66,0.54"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y193",
+    "id": 190,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.22
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z193",
+    "id": 190,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.44
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA193",
+    "id": 190,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V194",
+    "id": 191,
+    "field": "normalWaveMultiplier",
+    "before": 0.42,
+    "after": 0.1
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W194",
+    "id": 191,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.7,0.9,1,1,0.83,0.79,0.81,0.54,0.59"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y194",
+    "id": 191,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.26
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z194",
+    "id": 191,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.43
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA194",
+    "id": 191,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V195",
+    "id": 192,
+    "field": "normalWaveMultiplier",
+    "before": 0.3,
+    "after": 0.1
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W195",
+    "id": 192,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.7,0.9,1,1,0.39,0.88,0.5,0.49,0.32"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y195",
+    "id": 192,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.26
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z195",
+    "id": 192,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.43
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA195",
+    "id": 192,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V196",
+    "id": 193,
+    "field": "normalWaveMultiplier",
+    "before": 0.42,
+    "after": 0.1
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W196",
+    "id": 193,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.7,0.9,1,1,0.73,0.82,0.77,0.58,0.6"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y196",
+    "id": 193,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.26
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z196",
+    "id": 193,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.43
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA196",
+    "id": 193,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V197",
+    "id": 194,
+    "field": "normalWaveMultiplier",
+    "before": 0.42,
+    "after": 0.1
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W197",
+    "id": 194,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.7,0.9,1,1,0.93,0.78,0.85,0.54,0.58"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y197",
+    "id": 194,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.26
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z197",
+    "id": 194,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.44
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA197",
+    "id": 194,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V198",
+    "id": 195,
+    "field": "normalWaveMultiplier",
+    "before": 0.42,
+    "after": 0.1
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W198",
+    "id": 195,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.7,0.9,1,1,0.91,0.7,0.67,0.62,0.69"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y198",
+    "id": 195,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.22
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z198",
+    "id": 195,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.44
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA198",
+    "id": 195,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V199",
+    "id": 196,
+    "field": "normalWaveMultiplier",
+    "before": 0.39,
+    "after": 0.1
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W199",
+    "id": 196,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.7,0.9,1,0.98,0.83,0.79,0.62,0.66,0.45"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y199",
+    "id": 196,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.26
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z199",
+    "id": 196,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.44
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA199",
+    "id": 196,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V200",
+    "id": 197,
+    "field": "normalWaveMultiplier",
+    "before": 0.29,
+    "after": 0.1
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W200",
+    "id": 197,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.7,0.9,1,1,0.32,0.77,0.65,0.3,0.56"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y200",
+    "id": 197,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.26
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z200",
+    "id": 197,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.44
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA200",
+    "id": 197,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V201",
+    "id": 198,
+    "field": "normalWaveMultiplier",
+    "before": 0.4,
+    "after": 0.1
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W201",
+    "id": 198,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.7,0.9,1,1,0.76,0.93,0.62,0.83,0.49"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y201",
+    "id": 198,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.26
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z201",
+    "id": 198,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.45
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA201",
+    "id": 198,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V202",
+    "id": 199,
+    "field": "normalWaveMultiplier",
+    "before": 0.38,
+    "after": 0.1
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W202",
+    "id": 199,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.7,0.9,1,1,0.74,0.95,0.52,0.66,0.42"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y202",
+    "id": 199,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.26
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z202",
+    "id": 199,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.45
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA202",
+    "id": 199,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "V203",
+    "id": 200,
+    "field": "normalWaveMultiplier",
+    "before": 0.42,
+    "after": 0.1
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "W203",
+    "id": 200,
+    "field": "phaseCountMultipliers",
+    "before": "1,1,1,1,1,1,1,1,1,1",
+    "after": "0.35,0.7,0.9,1,1,0.92,0.91,0.72,0.68,0.6"
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Y203",
+    "id": 200,
+    "field": "bossWaveMultiplier",
+    "before": null,
+    "after": 0.22
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "Z203",
+    "id": 200,
+    "field": "eliteWaveMultiplier",
+    "before": null,
+    "after": 0.45
+  },
+  {
+    "file": "地图关卡表2.xlsx",
+    "sheet": "mapData",
+    "address": "AA203",
+    "id": 200,
+    "field": "durationLimitSeconds",
+    "before": null,
+    "after": 600
+  }
+]

@@ -1,0 +1,164 @@
+[
+  {
+    "name": "零养成",
+    "hit": 0.5,
+    "heroId": 1,
+    "attack": 340,
+    "hp": 5000,
+    "lateMargin": 0.4647912574846104,
+    "bossSeconds": 325.9322727403323
+  },
+  {
+    "name": "零养成",
+    "hit": 0.5,
+    "heroId": 2,
+    "attack": 400,
+    "hp": 4000,
+    "lateMargin": 0.5468132440995418,
+    "bossSeconds": 277.0424318292824
+  },
+  {
+    "name": "零养成",
+    "hit": 0.7,
+    "heroId": 1,
+    "attack": 340,
+    "hp": 5000,
+    "lateMargin": 0.6507077604784545,
+    "bossSeconds": 232.80876624309448
+  },
+  {
+    "name": "零养成",
+    "hit": 0.7,
+    "heroId": 2,
+    "attack": 400,
+    "hp": 4000,
+    "lateMargin": 0.7655385417393584,
+    "bossSeconds": 197.88745130663025
+  },
+  {
+    "name": "零养成",
+    "hit": 0.85,
+    "heroId": 1,
+    "attack": 340,
+    "hp": 5000,
+    "lateMargin": 0.7901451377238379,
+    "bossSeconds": 191.72486631784247
+  },
+  {
+    "name": "零养成",
+    "hit": 0.85,
+    "heroId": 2,
+    "attack": 400,
+    "hp": 4000,
+    "lateMargin": 0.929582514969221,
+    "bossSeconds": 162.96613637016608
+  },
+  {
+    "name": "正常散件",
+    "hit": 0.5,
+    "heroId": 1,
+    "attack": 879,
+    "hp": 11879,
+    "lateMargin": 1.8270735957212731,
+    "bossSeconds": 79.77552443486137
+  },
+  {
+    "name": "正常散件",
+    "hit": 0.5,
+    "heroId": 2,
+    "attack": 943,
+    "hp": 10819,
+    "lateMargin": 1.950618993226071,
+    "bossSeconds": 74.95691966055749
+  },
+  {
+    "name": "正常散件",
+    "hit": 0.7,
+    "heroId": 1,
+    "attack": 879,
+    "hp": 11879,
+    "lateMargin": 2.5579030340097817,
+    "bossSeconds": 56.982517453472404
+  },
+  {
+    "name": "正常散件",
+    "hit": 0.7,
+    "heroId": 2,
+    "attack": 943,
+    "hp": 10819,
+    "lateMargin": 2.730866590516499,
+    "bossSeconds": 53.540656900398204
+  },
+  {
+    "name": "正常散件",
+    "hit": 0.85,
+    "heroId": 1,
+    "attack": 879,
+    "hp": 11879,
+    "lateMargin": 3.1060251127261638,
+    "bossSeconds": 46.92677907933021
+  },
+  {
+    "name": "正常散件",
+    "hit": 0.85,
+    "heroId": 2,
+    "attack": 943,
+    "hp": 10819,
+    "lateMargin": 3.3160522884843204,
+    "bossSeconds": 44.09230568268089
+  },
+  {
+    "name": "橙色防具补强",
+    "hit": 0.5,
+    "heroId": 1,
+    "attack": 879,
+    "hp": 13277,
+    "lateMargin": 2.0536394927997996,
+    "bossSeconds": 71.36257139270388
+  },
+  {
+    "name": "橙色防具补强",
+    "hit": 0.5,
+    "heroId": 2,
+    "attack": 943,
+    "hp": 12217,
+    "lateMargin": 2.193680595050006,
+    "bossSeconds": 66.99553324641496
+  },
+  {
+    "name": "橙色防具补强",
+    "hit": 0.7,
+    "heroId": 1,
+    "attack": 879,
+    "hp": 13277,
+    "lateMargin": 2.8750952899197197,
+    "bossSeconds": 50.97326528050278
+  },
+  {
+    "name": "橙色防具补强",
+    "hit": 0.7,
+    "heroId": 2,
+    "attack": 943,
+    "hp": 12217,
+    "lateMargin": 3.071152833070009,
+    "bossSeconds": 47.853952318867826
+  },
+  {
+    "name": "橙色防具补强",
+    "hit": 0.85,
+    "heroId": 1,
+    "attack": 879,
+    "hp": 13277,
+    "lateMargin": 3.4911871377596597,
+    "bossSeconds": 41.977983172178746
+  },
+  {
+    "name": "橙色防具补强",
+    "hit": 0.85,
+    "heroId": 2,
+    "attack": 943,
+    "hp": 12217,
+    "lateMargin": 3.7292570115850108,
+    "bossSeconds": 39.40913720377351
+  }
+]
