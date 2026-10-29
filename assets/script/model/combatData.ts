@@ -1,4 +1,4 @@
-import { Camera, Node, NodePool, Vec3 } from "cc";
+﻿import { Camera, Node, NodePool, Vec3 } from "cc";
 import app from "../app";
 import { AppEventType } from "../appEventType";
 import { BattleEffectSystem } from "../game/battle/systems/battleEffectSystem/battleEffectSystem";
@@ -234,6 +234,9 @@ export class CombatData{
 
     /** 本局是否使用传送符成功撤离 */
     public isEvacuated = false;
+
+    /** 传送蓄力期间锁定英雄移动，不暂停战斗时钟 */
+    public isEvacuationCharging = false;
 
     /** 本局关卡额外奖励是否已完成胜利结算 */
     private _hasMapRewardSettled: boolean = false;
@@ -855,6 +858,7 @@ export class CombatData{
         this._settledBattleGoldReward = 0;
         this.settledMapGoldReward = 0;
         this.isEvacuated = false;
+        this.isEvacuationCharging = false;
         this._hasMapRewardSettled = false;
         this._hasMapRewardDoubled = false;
         this._colorAffixId = 0;

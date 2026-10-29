@@ -1,4 +1,4 @@
-import { _decorator, instantiate, Node, ParticleSystem2D, Prefab, SpriteFrame, Widget } from 'cc';
+﻿import { _decorator, instantiate, Node, ParticleSystem2D, Prefab, SpriteFrame, Widget } from 'cc';
 import app from '../app';
 import { AppEventType } from '../appEventType';
 import { BaseView } from '../framework/base/baseView';
@@ -9,6 +9,7 @@ import { BattleWindowWarmupSystem } from './globalSystem/battleWindowWarmupSyste
 import { BattleMode, GameOverReason } from '../model/combatData';
 import { SettingWindow } from './window/settingWindow';
 import { EffectPlayAnim } from './common/effectPlayAnim';
+import { HeroEffect } from './entity/hero/heroEffect';
 const { ccclass } = _decorator;
 
 interface MapDataRow {
@@ -26,7 +27,7 @@ interface MapDataRow {
 export class GameView extends BaseView {
     /** 蓄力期间复用组件定时器，不新增逐帧组件。 */
     private _evacuationCheck: (() => void) | null = null;
-    /** 传送符箓蓄力秒数，提示与蓄力特效共用此时长 */
+    /** 传送符箓蓄力秒数 */
     private readonly _evacuationChargeSeconds = 3;
     /** 本次传送流程编号，阻止取消后的旧动画回调打开结算 */
     private _evacuationVersion = 0;
@@ -47,8 +48,9 @@ export class GameView extends BaseView {
         this._evacuationEffect.setPosition(0, 0, 0);
         this._evacuationEffect.active = true;
         this._evacuationEffect.getChildByName('particle').getComponent(ParticleSystem2D).resetSystem();
-        app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW, `正在蓄力传送，${this._evacuationChargeSeconds}秒后撤离`);
-        this._evacuationCheck = () => {
+        app.combatData.isEvacuationCharging = true;
+        app.combatData.heroWorldVelocity.set(0, 0, 0);
+        this._evacuationCheck = async () => {
             if (clock !== app.combatData.battleTimeSystem || this.isBattleSettlementStarting()) {
                 this.cancelEvacuation();
                 return;
@@ -69,7 +71,7 @@ export class GameView extends BaseView {
             app.battleSaveSystem.clearSave();
             app.sdkMgr.trackLevelExit(app.combatData.mapId, clock.elapsedSeconds);
             this.reportCloudSaveAfterSettlement('撤离');
-            this.playEvacuationFinishEffect();
+            await this.playEvacuationFinishEffect();
         };
         this.schedule(this._evacuationCheck, .1);
     }
@@ -77,6 +79,7 @@ export class GameView extends BaseView {
     /** 已完成、死亡或切换对局时取消蓄力回调。 */
     private cancelEvacuation() {
         this._evacuationVersion++;
+        app.combatData.isEvacuationCharging = false;
         if (this._evacuationCheck !== null) {
             this.unschedule(this._evacuationCheck);
             this._evacuationCheck = null;
@@ -92,12 +95,15 @@ export class GameView extends BaseView {
         }
     }
 
-    /** 蓄力完成后隐藏英雄，离场动画实际结束后再展示结算 */
-    private playEvacuationFinishEffect() {
+    /** 蓄力完成后播放英雄节点动画与离场特效，特效结束后进入正常胜利结算过场 */
+    private async playEvacuationFinishEffect() {
         /** 本次离场动画所属流程 */
         const version = this._evacuationVersion;
-        /** 在隐藏英雄前记录脚底世界坐标 */
+        /** 在播放英雄动画前记录脚底世界坐标 */
         const position = app.combatData.heroData.bodyBack.worldPosition.clone();
+        await app.combatData.heroData.node.getComponent(HeroEffect).playHeroBlinkAnimation();
+        // 动画资源加载期间可能已切换对局，旧流程不能继续创建离场特效。
+        if (version !== this._evacuationVersion) return;
         /** 离场动画独立挂在战斗实体层，结算暂停期间继续播放 */
         const effect = app.objectPoolManager.spawnImmediately('levelUpgrade', app.combatData.worldRoot.entityRoot, {
             poolKey: 'levelUpgrade',
@@ -106,13 +112,12 @@ export class GameView extends BaseView {
             onFinishedCallback: () => {
                 if (version !== this._evacuationVersion) return;
                 this._evacuationFinishEffect = null;
-                app.uiMgr.showUniqueWindow(AppEventType.GAME_VICTORY_WINDOW);
+                app.uiMgr.showUniqueWindow(AppEventType.GAME_VICTORY_TRANSITION_WINDOW);
             },
         });
         this._evacuationFinishEffect = effect;
         effect.setWorldPosition(position);
         effect.active = true;
-        app.combatData.heroData.node.active = false;
         app.objectPoolManager.getCachedScript<EffectPlayAnim>(effect).playAnimation();
     }
     /** 战斗切换流程锁 */

@@ -1,4 +1,4 @@
-import { _decorator, Vec3 } from 'cc';
+﻿import { _decorator, Vec3 } from 'cc';
 import { HeroStats } from './heroStats';
 import app from '../../../app';
 import { AppEventType } from '../../../appEventType';
@@ -92,7 +92,7 @@ export class HeroMove extends BaseWindow {
      */
     public execute(deltaTime: number) {
         app.combatData.heroWorldVelocity.set(0, 0, 0);
-        if (this._isPaused) {
+        if (this._isPaused || app.combatData.isEvacuationCharging) {
             this._isMoving = false;
             return;
         }

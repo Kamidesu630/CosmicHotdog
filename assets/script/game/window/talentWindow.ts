@@ -297,7 +297,7 @@ export class TalentWindow extends BaseWindow {
         /** 图标所属资源包 */
         const bundle = icon === 0 ? 'common' : 'shopUpgradeWindow';
         /** 图标资源路径 */
-        const path = icon === 0 ? 'icon/icon_common_healthRegen_lobby/spriteFrame' : `img2/icon_shopUpgrade_${icon}/spriteFrame`;
+        const path = icon === 0 ? 'icon/icon_common_healthRegen_lobby/spriteFrame' : `img/icon_shopUpgrade_${icon}/spriteFrame`;
         if (item.iconPath === path) return;
         item.iconPath = path;
         item.icon.spriteFrame = null;

@@ -27,6 +27,9 @@ const INVINCIBLE_OUT_ANIM = 'invincibleOutAnim';
 /** 复活无敌渐隐动画名称 */
 const HERO_INVINCIBLE_BLINK_ANIM = 'heroInvincibleBlinkAnim';
 
+/** 传送离场渐隐动画名称 */
+const HERO_BLINK_ANIM = 'heroBlinkAnim';
+
 @ccclass('HeroEffect')
 export class HeroEffect extends BaseWindow {
     /** 玩家身体翻转层节点 */
@@ -46,6 +49,9 @@ export class HeroEffect extends BaseWindow {
 
     /** 复活无敌渐隐动画加载任务 */
     private _heroInvincibleBlinkAnimationLoadTask: Promise<void> = null;
+
+    /** 传送离场渐隐动画加载任务，复用玩家根节点的动画组件 */
+    private _heroBlinkAnimationLoadTask: Promise<void> = null;
 
     /** 当前复活无敌剩余秒数 */
     private _reviveInvincibleRemainSeconds: number = 0;
@@ -71,6 +77,7 @@ export class HeroEffect extends BaseWindow {
     private initHeroInvincibleBlinkAnimation() {
         this._heroInvincibleBlinkAnimation = this.node.addComponent(Animation);
         this._heroInvincibleBlinkAnimationLoadTask = this.loadHeroInvincibleBlinkAnimation();
+        this._heroBlinkAnimationLoadTask = this.loadHeroBlinkAnimation();
     }
 
     /** 加载并挂载复活无敌渐隐动画剪辑 */
@@ -81,6 +88,27 @@ export class HeroEffect extends BaseWindow {
             'player',
         );
         this._heroInvincibleBlinkAnimation.addClip(heroInvincibleBlinkClip, HERO_INVINCIBLE_BLINK_ANIM);
+    }
+
+    /** 加载并挂载传送离场渐隐动画剪辑 */
+    private async loadHeroBlinkAnimation() {
+        /** 玩家根节点使用的传送离场动画剪辑 */
+        const heroBlinkClip = await app.loadResMgr.loadAsset<AnimationClip>(
+            'common/anim/heroBlinkAnim',
+            AnimationClip,
+            'player',
+        );
+        // 资源加载跨帧时，角色可能已随退出战斗被销毁。
+        if (!this.isValid) return;
+        this._heroInvincibleBlinkAnimation.addClip(heroBlinkClip, HERO_BLINK_ANIM);
+    }
+
+    /** 等待剪辑加载完成后播放传送离场渐隐动画 */
+    public async playHeroBlinkAnimation() {
+        await this._heroBlinkAnimationLoadTask;
+        // 加载跨帧期间可能已经退出当前战斗。
+        if (!this.isValid) return;
+        this._heroInvincibleBlinkAnimation.play(HERO_BLINK_ANIM);
     }
     /** 初始化玩家通用特效 */
     private initHeroCommonEffect(){

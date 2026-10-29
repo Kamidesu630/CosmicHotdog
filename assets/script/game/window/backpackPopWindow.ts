@@ -329,9 +329,20 @@ export class BackpackPopWindow extends CommonPopupWindow {
         /** 图标复用后的当前条目 */
         const item = this._itemDataMap.get(iconNode);
         if (!this._isHome && item.itemId === 20012) {
-            /** 先关闭背包释放暂停，再按真实战斗时间蓄力。 */
-            this.closeSelf();
-            app.notification.emit(AppEventType.BATTLE_EVACUATE_REQUEST);
+            /** 确认后才关闭背包并请求使用，取消时保留背包及道具。 */
+            const data: TipsPopUpWindowData = {
+                title: '使用传送符箓',
+                content: '是否消耗1张传送符箓？使用后原地蓄力3秒撤离，携带已拾取战利品；蓄力期间死亡则撤离失败。',
+                confirmType: TipsPopUpConfirmType.NORMAL,
+                onConfirm: () => {
+                    this.closeSelf();
+                    app.notification.emit(AppEventType.BATTLE_EVACUATE_REQUEST);
+                },
+                onCancel: () => {},
+            };
+            app.uiMgr.showUniqueWindow(AppEventType.GAME_TIPS_POP_UP_WINDOW, data).catch(error => {
+                console.error('[BackpackPopWindow] 传送符箓使用确认窗口打开失败', error);
+            });
             return;
         }
         if (this._isHome && item.enhanceLevel === undefined && app.dataConfig.getTable('consumableData')[item.itemId].itemType === 'battleBuff') {

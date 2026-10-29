@@ -36,8 +36,8 @@ interface GmWindowInitData {
 
 @ccclass('GmWindow')
 export class GmWindow extends BaseWindow {
-    /** GM 单次给予每个角色的碎片数量 */
-    private readonly _heroFragmentAmount = 999;
+    /** GM 单次给予每种角色碎片和消耗品的数量 */
+    private readonly _consumableAmount = 999;
 
     /** 属性词条编号最小值 */
     private static readonly STATS_ENTRY_MIN_ID: number = 101;
@@ -121,7 +121,7 @@ export class GmWindow extends BaseWindow {
         this.bindClickEvent(this.views['btn_gameOver'], this.onClickEnterGameOver);
         this.bindClickEvent(this.views['layout_1'].getChildByName('btn_4'), this.onClickReturnHome);
         this.bindClickEvent(this.views['layout_1'].getChildByName('btn_5'), this.onClickAddSkillDamage);
-        this.bindClickEvent(this.views['layout_6'].getChildByName('btn_6'), this.onClickAddAllHeroFragments);
+        this.bindClickEvent(this.views['layout_6'].getChildByName('btn_6'), this.onClickAddAllConsumables);
         this.bindClickEvent(this.views['layout_2'].getChildByName('btn_1'), this.onClickShowWeaponEntryConsole);
         this.bindClickEvent(this.views['layout_2'].getChildByName('btn_2'), this.onClickShowStatsEntryConsole);
         this.bindClickEvent(this.views['btn_itemConsole'], this.onClickShowItemConsole);
@@ -486,11 +486,20 @@ export class GmWindow extends BaseWindow {
         app.userModel.gold = app.userModel.gold + GM_ADD_GOLD_AMOUNT;
     }
 
-    /** 点击给予所有角色各 999 个碎片，沿用碎片存档与通知流程 */
-    private onClickAddAllHeroFragments() {
+    /** 点击给予所有角色碎片及非碎片消耗品各 999 个，沿用现有存档与通知流程 */
+    private onClickAddAllConsumables() {
         /** 当前角色运行时配置 */
         for (const hero of app.heroRuntimeData.heroRuntimeMap.values()) {
-            app.heroDataSystem.addHeroFragments(hero.fragmentItemId, this._heroFragmentAmount);
+            app.heroDataSystem.addHeroFragments(hero.fragmentItemId, this._consumableAmount);
+        }
+        /** 当前消耗品配置，角色碎片及随机碎片不重复发放 */
+        const consumableTable = app.dataConfig.getTable<Record<string, { itemType: string }>>('consumableData');
+        for (const itemId of Object.keys(consumableTable)) {
+            /** 当前道具类型，碎片已通过角色入口统一发放 */
+            const itemType = consumableTable[itemId].itemType;
+            if (itemType !== 'fragment' && itemType !== 'randomFragment') {
+                app.userModel.addConsumableItem(Number(itemId), this._consumableAmount);
+            }
         }
     }
 

@@ -1,4 +1,4 @@
-/** 测试运行器、断言和正式模块加载。 */
+﻿/** 测试运行器、断言和正式模块加载。 */
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { load, extractClass, readConfig } = require('./phase0TestHelpers.cjs');
@@ -335,6 +335,7 @@ test('v2传送按局内时钟蓄力3秒，带出战利品并播放离场特效�
     const calls = [];
     const clock = { elapsedSeconds: 10 };
     const app = { commonModel: { gameStatus: true }, combatData: { battleMode: 'normal', mapId: 5, battleTimeSystem: clock, heroData: { bodyBack: {} },
+        heroWorldVelocity: { set() {} },
         consumeBattleTeleport: () => true, settleBattleGoldGain: multiple => { assert.equal(multiple, 1); return 123; },
         settleBattleBackpack: () => calls.push('backpack'), battlePauseSystem: { pause: () => calls.push('pause') } },
         userModel: { addGold: amount => calls.push(amount) },
