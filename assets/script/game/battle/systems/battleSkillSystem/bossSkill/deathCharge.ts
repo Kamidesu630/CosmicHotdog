@@ -17,6 +17,18 @@ const ENEMY_RECT_INDICATOR_POOL_KEY = 'redRect_1';
 /** 死亡冲撞技能组件 */
 @ccclass('DeathCharge')
 export class DeathCharge extends BaseEnemySkill {
+    /** 本次施法连续冲锋段数 */
+    public configChargeCount = 1;
+    /** 后续冲锋相对首段的蓄力倍率 */
+    public configFollowupReactionScale = 0.5;
+    /** 已完成冲锋段数 */
+    private _chargeRound = 0;
+    /** 首段实际反应时间 */
+    private _firstReactionDuration = 0;
+    /** 连段重新瞄准的目标 */
+    private _chargeTarget: Node = null;
+    /** 预警异步版本，区分连段和对象池复用 */
+    private _indicatorVersion = 0;
     /** 技能日志名 */
     private static readonly SKILL_NAME: string = 'DeathCharge';
 
@@ -110,6 +122,8 @@ export class DeathCharge extends BaseEnemySkill {
             throw new Error(`[${DeathCharge.SKILL_NAME}] 不支持的技能编号: skillId=${skillId}`);
         }
         this.configSkillId = DEATH_CHARGE_SKILL_ID;
+        this.configChargeCount = 1;
+        this.configFollowupReactionScale = 0.5;
         this.configReactionDuration = 1.5;
         this.configDamage = 1000;
         this.configCooldownSeconds = 5;
@@ -126,6 +140,8 @@ export class DeathCharge extends BaseEnemySkill {
 
     /** 按目标节点触发一次冲撞技能 */
     public triggerByTargetNode(targetNode: Node, reactionSeconds?: number, ignoreCooldown: boolean = false) {
+        if (this._isCasting || !this.canStartSkill(ignoreCooldown)) return Promise.resolve(false);
+        this._chargeTarget = targetNode;
         if (targetNode === null) {
             throw new Error(`[${DeathCharge.SKILL_NAME}] triggerByTargetNode 的 targetNode 不能为空`);
         }
@@ -162,6 +178,8 @@ export class DeathCharge extends BaseEnemySkill {
         );
         this._reactionRemaining = this.readCurrentReactionDuration(reactionSeconds);
         this._reactionTotalDuration = this._reactionRemaining;
+        this._firstReactionDuration = this._reactionRemaining;
+        this._chargeRound = 0;
         this._chargeElapsed = 0;
         this._chargeMovedDistance = 0;
         this._isCasting = true;
@@ -181,6 +199,7 @@ export class DeathCharge extends BaseEnemySkill {
 
     /** 取消当前技能流程 */
     public cancelSkill() {
+        this.invalidateBarrage();
         if (!this._isCasting) {
             return;
         }
@@ -333,13 +352,15 @@ export class DeathCharge extends BaseEnemySkill {
 
     /** 显示地面预警框 */
     private async showIndicator() {
+        /** 当前冲锋段的预警版本 */
+        const version = ++this._indicatorVersion;
         const indicatorNode = await app.objectPoolManager.spawnAndInit(
             ENEMY_RECT_INDICATOR_POOL_KEY,
             null,
             app.combatData.worldRoot.mapRoot,
             this._chargeStartWorldPosition,
         );
-        if (!this._isCasting) {
+        if (!this._isCasting || this._isCharging || version !== this._indicatorVersion) {
             app.objectPoolManager.recycle(ENEMY_RECT_INDICATOR_POOL_KEY, indicatorNode);
             return;
         }
@@ -384,6 +405,37 @@ export class DeathCharge extends BaseEnemySkill {
             this.finalizeSkill(false);
             return;
         }
+        this.emitExtraBarrage();
+        this._chargeRound += 1;
+        if (this._chargeRound < this.configChargeCount) {
+            this.resetTriggeredFinishState();
+            this._isCharging = false;
+            this._chargeElapsed = 0;
+            this._chargeMovedDistance = 0;
+            this._hitUnitIdSet.clear();
+            this.readCasterWorldPosition(this._chargeStartWorldPosition);
+            if (this._chargeTarget !== null) {
+                // 目标可能在前段冲锋期间死亡或回收，停止后续动作。
+                if (!this._chargeTarget.isValid || !this._chargeTarget.activeInHierarchy
+                    || app.combatData.unitRegistrySystem.getUnitByNode(this._chargeTarget) === null) {
+                    this.finalizeSkill(false);
+                    return;
+                }
+                this.readTargetWorldPosition(this._chargeTarget, this._targetWorldPosition);
+                this.resolveCastDirectionByTarget(DeathCharge.SKILL_NAME, this._chargeStartWorldPosition,
+                    this._targetWorldPosition, this._lockedDirection);
+            }
+            this._reactionRemaining = this._firstReactionDuration * this.configFollowupReactionScale;
+            this._reactionTotalDuration = this._reactionRemaining;
+            this.playCastStageAnimation();
+            /** 当前段请求预期取得的预警版本 */
+            const indicatorVersion = this._indicatorVersion + 1;
+            this.showIndicator().catch(error => {
+                if (indicatorVersion === this._indicatorVersion) this.cancelSkill();
+                console.error('[DeathCharge] 连段预警生成失败', error);
+            });
+            return;
+        }
         if (this.requestTriggeredStateLockedFinish(isCompleted)) {
             this._isCharging = false;
             return;
@@ -393,6 +445,8 @@ export class DeathCharge extends BaseEnemySkill {
 
     /** 最终结束技能流程 */
     private finalizeSkill(isCompleted: boolean) {
+        this._indicatorVersion += 1;
+        this._chargeTarget = null;
         this.caster.setDebuffImmunity(this, false);
         this.hideIndicator();
         this.unlockSkillState();
@@ -461,6 +515,10 @@ export class DeathCharge extends BaseEnemySkill {
 
     /** 校验基础配置 */
     private validateConfig() {
+        if (!Number.isInteger(this.configChargeCount) || this.configChargeCount < 1 || this.configChargeCount > 3
+            || !Number.isFinite(this.configFollowupReactionScale) || this.configFollowupReactionScale <= 0) {
+            throw new Error('[DeathCharge] 连续冲锋参数非法');
+        }
         this.validateBaseConfig(DeathCharge.SKILL_NAME);
         if (this.configChargeDistance <= 0) {
             throw new Error(`[${DeathCharge.SKILL_NAME}] 冲撞距离必须大于0: distance=${this.configChargeDistance}`);

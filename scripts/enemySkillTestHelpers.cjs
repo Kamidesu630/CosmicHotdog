@@ -8,7 +8,7 @@ const { readConfig, extractClass } = require('./phase0TestHelpers.cjs');
 const skillRoot = 'assets/script/game/battle/systems/battleSkillSystem/bossSkill/';
 
 /** 创建隔离战斗，配置、工厂、独立技能及生命周期均执行正式源码。 */
-function createSkillContext(overrides = {}, deferred = false) {
+function createSkillContext(overrides = {}, deferred = false, loadBossSkills = false) {
     /** 技能表现与效果调用记录 */
     const events = [];
     /** 每帧预警进度 */
@@ -27,6 +27,12 @@ function createSkillContext(overrides = {}, deferred = false) {
     class Vec3 {
         constructor(x = 0, y = 0, z = 0) { Object.assign(this, { x, y, z }); }
         clone() { return new Vec3(this.x, this.y, this.z); }
+        set(x, y, z = 0) { Object.assign(this, typeof x === 'object' ? x : { x, y, z }); return this; }
+        add(value) { this.x += value.x; this.y += value.y; this.z += value.z; return this; }
+        lengthSqr() { return this.x * this.x + this.y * this.y + this.z * this.z; }
+        length() { return Math.sqrt(this.lengthSqr()); }
+        normalize() { const length = this.length(); this.x /= length; this.y /= length; this.z /= length; return this; }
+        static subtract(out, a, b) { return out.set(a.x - b.x, a.y - b.y, a.z - b.z); }
         static squaredDistance(a, b) { return (a.x - b.x) ** 2 + (a.y - b.y) ** 2 + (a.z - b.z) ** 2; }
     }
     Vec3.UP = new Vec3(0, 1, 0);
@@ -91,8 +97,9 @@ function createSkillContext(overrides = {}, deferred = false) {
             if (target.endsWith(path.normalize('/app.ts'))) return { default: app };
             if (target.endsWith(path.normalize('/baseWindow.ts'))) return { BaseWindow };
             if (target.endsWith(path.normalize('/unitController.ts'))) return { UnitController };
+            if (loadBossSkills && target.endsWith(path.normalize('/halfSlash.ts'))) return {};
             if (target.endsWith(path.normalize('/circularSkillIndicator.ts')) || target.endsWith(path.normalize('/effectPlayAnim.ts'))) return {};
-            if (/[/\\](deathCharge|radialBarrage|donutBlast|groundFire|halfSlash|shockwave|waveBarrage)\.ts$/.test(target)) return {};
+            if (!loadBossSkills && /[/\\](deathCharge|radialBarrage|scatterBarrage|donutBlast|groundFire|halfSlash|shockwave|waveBarrage)\.ts$/.test(target)) return {};
             return load(target);
         }, module, module.exports);
         return module.exports;
@@ -101,7 +108,7 @@ function createSkillContext(overrides = {}, deferred = false) {
     const { enemySkillFactory: factory } = load('assets/script/game/entity/unit/enemySkillFactory.ts');
     const { BaseEnemySkill } = load(skillRoot + 'baseEnemySkill.ts');
     /** 创建配置对应的实际技能组件 */
-    function createSkill(id, node = new Node()) {
+    function createSkill(id, node = new Node(), level = 1) {
         if (node.getComponent(UnitController) === null) {
             const caster = node.addComponent(UnitController);
             /** 当前出生实例的美术精灵 */
@@ -118,7 +125,7 @@ function createSkillContext(overrides = {}, deferred = false) {
                 refreshCurrentStatusAnimation: () => events.push(['restore']), unitMove: { stop() {} },
                 unitAnimation: { playCustomLoopAnimation: name => events.push(['cast', name]), playCustomOnceAnimation: name => events.push(['attack', name]) } });
         }
-        const definition = factory.getEnemySkillDefinition(id, '测试怪物');
+        const definition = factory.getEnemySkillDefinition(id, '测试怪物', level);
         const skill = factory.createEnemySkillRuntimeComponent(node, definition);
         skill.initUI();
         return skill;

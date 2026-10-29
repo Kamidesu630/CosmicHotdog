@@ -7,6 +7,8 @@ const { ccclass } = _decorator;
 
 @ccclass('PrimaryBullet')
 export class PrimaryBullet extends bulletBase {
+    /** 到达射程且未命中时的单次回调，用于母弹分裂 */
+    public onFlightEnd: ((position: Vec3, direction: Vec3) => void) = null;
     /** 弹丸当前飞行方向 */
     private _direction: Vec3 = new Vec3();
 
@@ -68,6 +70,7 @@ export class PrimaryBullet extends bulletBase {
     }
 
     public addListener() {
+        this.onFlightEnd = null;
         this._travelDistance = 0;
         this._isFlying = false;
         this._isHit = false;
@@ -236,6 +239,19 @@ export class PrimaryBullet extends bulletBase {
 
     /** 到达飞行终点后播放爆炸并回收 */
     private _finishAtEndPoint() {
+        if (this.onFlightEnd !== null) {
+            /** 先清除回调，避免回收或重入重复分裂 */
+            const onFlightEnd = this.onFlightEnd;
+            this.onFlightEnd = null;
+            this._isHit = true;
+            this._isFlying = false;
+            try {
+                onFlightEnd(this._worldPosition, this._direction);
+            } finally {
+                this._recycle();
+            }
+            return;
+        }
         this._isHit = true;
         this._isFlying = false;
         this._isWaitingFinishCheck = false;
@@ -278,6 +294,7 @@ export class PrimaryBullet extends bulletBase {
 
     /** 回收当前弹丸 */
     private _recycle() {
+        this.onFlightEnd = null;
         this._isHit = true;
         this._isFlying = false;
         this._isWaitingFinishCheck = false;

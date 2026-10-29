@@ -181,6 +181,7 @@ export class GroundFire extends BaseEnemySkill {
 
     /** 取消当前技能流程 */
     public cancelSkill() {
+        this.invalidateBarrage();
         if (!this._isCasting) {
             return;
         }
@@ -189,6 +190,7 @@ export class GroundFire extends BaseEnemySkill {
 
     /** 施法单位死亡时停止继续生成，保留已生成地火继续运行 */
     public onCasterDeath() {
+        this.invalidateBarrage();
         if (!this._isCasting) {
             return;
         }
@@ -263,6 +265,7 @@ export class GroundFire extends BaseEnemySkill {
             this.playCastEffect(fireInstance.centerWorldPosition);
             app.audioMgr.playLightningClip();
             this.executeGroundFireDamage(fireInstance);
+            this.emitExtraBarrage(fireInstance.centerWorldPosition);
             this.disposeGroundFireInstance(fireInstance);
             this._groundFireInstanceList.splice(i, 1);
         }

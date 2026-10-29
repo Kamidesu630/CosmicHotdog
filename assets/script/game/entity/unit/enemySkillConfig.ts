@@ -25,6 +25,17 @@ export interface EnemySkillConfigRow {
 /** 已解析的配置，所有单位共享，只在初始化时读取。 */
 const configCache = new Map<string, { index: EnemySkillIndexRow; row: EnemySkillConfigRow }>();
 
+/** 节点超过实现上限时只取配置中已实现的最高等级。 */
+export function clampEnemySkillLevel(skillId: number, level: number) {
+    /** 技能索引与等级分表 */
+    const index = app.dataConfig.getTable<Record<string, EnemySkillIndexRow>>('enemySkillData')[skillId];
+    /** 该技能配置中实现的最高等级 */
+    const maximum = Math.max(...Object.values(app.dataConfig.getTable<Record<string, EnemySkillConfigRow>>(index.table))
+        .filter(row => row.skillId === skillId).map(row => row.level));
+    if (!Number.isSafeInteger(maximum) || maximum < 1) throw new Error('[EnemySkillConfig] 技能没有已实现等级: ' + skillId);
+    return Math.min(level, maximum);
+}
+
 /** 统一按技能编号和等级读取分表，不挂载组件或增加更新任务。 */
 export function getEnemySkillConfig(skillId: number, level = 1) {
     if (!Number.isSafeInteger(skillId) || skillId <= 0 || !Number.isSafeInteger(level) || level <= 0) {

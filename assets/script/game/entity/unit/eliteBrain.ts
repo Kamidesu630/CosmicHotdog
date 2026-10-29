@@ -12,7 +12,7 @@ const { ccclass } = _decorator;
 @ccclass('EliteBrain')
 export class EliteBrain extends EnemyBrain {
     /** 技能完成后距离下次允许施法的秒数 */
-    private _skillCastIntervalRemaining = 0;
+    protected _skillCastIntervalRemaining = 0;
     /** 等待上一次技能流程结束，含不阻断普通行为的技能 */
     private _isSkillCastPending = false;
     /** 当前绑定的精英AI分帧调度器 */

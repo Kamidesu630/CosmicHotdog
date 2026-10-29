@@ -211,7 +211,7 @@ test('环形弹幕实际生成均匀直线弹丸，第二轮错位，取消跨�
     const directions=[];
     const recycled=[];
     /** 极简方向值，与实际发射数学相同。 */
-    class Vec3 { constructor(x,y,z){Object.assign(this,{x,y,z});} }
+    class Vec3 { constructor(x,y,z){Object.assign(this,{x,y,z});} clone(){return new Vec3(this.x,this.y,this.z);} }
     /** 施法者类型边界。 */
     class UnitController {}
     app.combatData={unitRegistrySystem:{},worldRoot:{bulletRoot:{}}};
@@ -220,9 +220,21 @@ test('环形弹幕实际生成均匀直线弹丸，第二轮错位，取消跨�
     /** 实际发射与取消方法。 */
     const Skill=extractClass('assets/script/game/battle/systems/battleSkillSystem/bossSkill/radialBarrage.ts',[
         'emitRound','finish','cancelSkill',
-    ],{app,Vec3,UnitController});
+    ],{app,Vec3,UnitController,getEnemySkillConfig:()=>({row:readConfig('radialBarrage')[1]})});
     /** 两轮弹幕施法实例。 */
     const skill=new Skill();
+    /** 共享发射入口执行真实源码，保留原方向和取消断言。 */
+    const fs=require('node:fs');
+    const ts=require('typescript');
+    const source=ts.transpileModule(fs.readFileSync('assets/script/game/battle/systems/battleSkillSystem/bossSkill/enemyBarrageEmitter.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText;
+    const exports={};
+    new Function('require','exports',source)(name=>name==='cc'?{Vec3}:{default:app},exports);
+    skill.barrageVersion=0;
+    skill.invalidateBarrage=function(){this.barrageVersion++;};
+    skill.emitBarrage=function(row,center,scale,offset){
+        const version=this.barrageVersion;
+        return exports.emitEnemyBarrage(this.node,center,2,156,row,()=>version===this.barrageVersion,scale,offset);
+    };
     Object.assign(skill,{_version:1,_round:0,_casting:true,_emitting:true,_resolve:null,configDamage:78,
         configProjectileCount:12,configProjectileSpeed:100,configRounds:2,configRoundInterval:1.2,
         node:{getComponent:()=>({campId:2}),worldPosition:{clone:()=>({x:0,y:0,z:0})}},

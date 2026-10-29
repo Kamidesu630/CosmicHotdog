@@ -9,5 +9,18 @@
     "searchRange": 400,
     "triggeredAnimationDuration": 0.5,
     "radius": 500
+  },
+  "2": {
+    "level": 2,
+    "skillId": 103,
+    "name": "钢铁冲击",
+    "damage": 1000,
+    "cooldown": 5,
+    "reaction": 3,
+    "searchRange": 400,
+    "triggeredAnimationDuration": 0.5,
+    "radius": 500,
+    "extraBarrageId": 108,
+    "extraBarrageLevel": 1
   }
 }

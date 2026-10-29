@@ -27,6 +27,16 @@ const { ccclass } = _decorator;
 
 /** 单位初始化数据 */
 export interface UnitInitData {
+    /** 出生时确定的各技能等级 */
+    bossSkillLevels?: Record<string, number>;
+    /** 全局技能间隔的基础最小秒数 */
+    bossSkillIntervalMin?: number;
+    /** 全局技能间隔的基础最大秒数 */
+    bossSkillIntervalMax?: number;
+    /** 全局技能间隔的最小下限 */
+    bossSkillIntervalMinimum?: number;
+    /** 按Boss等级索引的非递增倍率，末档延用 */
+    bossSkillIntervalMultipliers?: number[];
     /** 减速基础抗性百分比，未配置为零 */
     slowResistancePct?: number;
     /** 眩晕基础抗性百分比，未配置为零 */
@@ -336,6 +346,39 @@ export class UnitController extends BaseWindow {
             /** 首领强度由当前地图配置决定，重试、读档和GM生成采用同一档位。 */
             const progress = getBrideSkillProgress(data.bossLevel);
             data = { ...data, useSkill: progress.skills, barrageLevel: progress.barrageLevel };
+        }
+        /** 节点字段沿用源表的普通数值数组，例如bossSkill101Levels，不增加嵌套JSON解析。 */
+        const upgradeFields = data.unitType === 'boss' ? Object.keys(data).filter(key => /^bossSkill[1-9]\d*Levels$/.test(key)) : [];
+        if (upgradeFields.length > 0) {
+            if (!Number.isSafeInteger(data.bossLevel) || data.bossLevel < 1) {
+                throw new Error('[UnitController] 配置技能升级节点时必须提供有效Boss等级');
+            }
+            /** 当前出生独立技能池，不能修改原表或存档中的数组 */
+            const skills = (data.useSkill as number[]).slice();
+            /** 按各技能节点确定的等级 */
+            const levels: Record<string, number> = {};
+            for (const field of upgradeFields) {
+                /** 从字段名取得技能编号 */
+                const skillId = field.slice(9, -6);
+                /** 当前技能从解锁到各等级的难度节点 */
+                const nodes = data[field] as number[];
+                if (!Array.isArray(nodes) || nodes.length === 0
+                    || nodes.some((value, index) => !Number.isSafeInteger(value) || value < 1
+                        || (index > 0 && value <= nodes[index - 1]))) {
+                    throw new Error('[UnitController] Boss技能升级节点必须为递增正整数: skillId=' + skillId);
+                }
+                /** 本次难度已达到的等级，零表示未解锁 */
+                const level = nodes.filter(value => data.bossLevel >= value).length;
+                /** 原技能池中的位置 */
+                const index = skills.indexOf(Number(skillId));
+                if (level === 0) {
+                    if (index >= 0) skills.splice(index, 1);
+                } else {
+                    if (index < 0) skills.push(Number(skillId));
+                    levels[skillId] = level;
+                }
+            }
+            data = { ...data, useSkill: skills, bossSkillLevels: levels };
         }
         if (data.behaviorType === 'wolf' && data.runtimeCampId === 2) {
             /** 出生帧玩家当前移速，避免对象池排队时读取过时数值。 */

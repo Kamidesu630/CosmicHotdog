@@ -41,6 +41,12 @@
     "damageType": "RANGED",
     "activationType": "ACTIVE"
   },
+  "109": {
+    "skillType": "scatterBarrage",
+    "table": "scatterBarrage",
+    "damageType": "RANGED",
+    "activationType": "ACTIVE"
+  },
   "201": {
     "skillType": "deathCharge",
     "table": "deathCharge",

@@ -27,6 +27,8 @@ const DONUT_BLAST_CAST_EFFECT_MAX_COUNT = 4;
 /** 圆环爆破技能组件 */
 @ccclass('DonutBlast')
 export class DonutBlast extends BaseEnemySkill {
+    /** 预警异步版本，回收后旧请求不能写入新施法 */
+    private _indicatorVersion = 0;
     /** 技能日志名 */
     private static readonly SKILL_NAME: string = 'DonutBlast';
 
@@ -136,6 +138,7 @@ export class DonutBlast extends BaseEnemySkill {
         this.buildEffectContext();
         this.lockSkillState();
         this.playCastStageAnimation();
+        this.emitExtraBarrage();
         this.showIndicator();
         return new Promise<boolean>((resolve) => {
             this._finishResolver = resolve;
@@ -144,6 +147,7 @@ export class DonutBlast extends BaseEnemySkill {
 
     /** 取消当前技能流程 */
     public cancelSkill() {
+        this.invalidateBarrage();
         if (!this._isCasting) {
             return;
         }
@@ -200,6 +204,8 @@ export class DonutBlast extends BaseEnemySkill {
 
     /** 显示圆环预警框 */
     private async showIndicator() {
+        /** 当前预警阶段的版本 */
+        const version = ++this._indicatorVersion;
         this.readCasterWorldPosition(this._casterWorldPosition);
         const indicatorNode = await app.objectPoolManager.spawnAndInit(
             ENEMY_RING_INDICATOR_POOL_KEY,
@@ -207,7 +213,7 @@ export class DonutBlast extends BaseEnemySkill {
             app.combatData.worldRoot.mapRoot,
             this._casterWorldPosition,
         );
-        if (!this._isCasting) {
+        if (!this._isCasting || this._hasTriggeredEffect || version !== this._indicatorVersion) {
             app.objectPoolManager.recycle(ENEMY_RING_INDICATOR_POOL_KEY, indicatorNode);
             return;
         }
@@ -223,6 +229,7 @@ export class DonutBlast extends BaseEnemySkill {
 
     /** 隐藏圆环预警框 */
     private hideIndicator() {
+        this._indicatorVersion += 1;
         if (this._indicatorNode === null) {
             return;
         }

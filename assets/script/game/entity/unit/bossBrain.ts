@@ -9,6 +9,27 @@ const { ccclass } = _decorator;
 /** Boss 复用精英怪的技能冷却、索敌、随机选技与施法间隔逻辑。 */
 @ccclass('BossBrain')
 export class BossBrain extends EliteBrain {
+    /** 仅缩短两次主技能的间隔，独立冷却和前摇继续由技能维护。 */
+    protected onSkillFinished(completed: boolean) {
+        super.onSkillFinished(completed);
+        /** 未配置时保留旧版三至六秒随机间隔 */
+        const config = this.unitController.unitData;
+        if (!completed || config.bossSkillIntervalMultipliers === undefined) return;
+        /** 当前难度，超过末档时使用最后一个倍率 */
+        const level = this.unitController.unitData.bossLevel;
+        if (!Number.isSafeInteger(level) || level < 1 || !Number.isFinite(config.bossSkillIntervalMin) || config.bossSkillIntervalMin < 0
+            || !Number.isFinite(config.bossSkillIntervalMax) || config.bossSkillIntervalMax < config.bossSkillIntervalMin
+            || !Number.isFinite(config.bossSkillIntervalMinimum) || config.bossSkillIntervalMinimum < 0
+            || !Array.isArray(config.bossSkillIntervalMultipliers) || config.bossSkillIntervalMultipliers.length === 0
+            || config.bossSkillIntervalMultipliers.some((value, index) => !Number.isFinite(value) || value <= 0
+                || (index > 0 && value > config.bossSkillIntervalMultipliers[index - 1]))) {
+            throw new Error('[BossBrain] 全局技能间隔配置非法');
+        }
+        /** 复用原随机抽样，保持基础区间内均匀分布 */
+        const random = (this._skillCastIntervalRemaining - 3) / 3;
+        this._skillCastIntervalRemaining = Math.max(config.bossSkillIntervalMinimum,
+            (config.bossSkillIntervalMin + random * (config.bossSkillIntervalMax - config.bossSkillIntervalMin)) * config.bossSkillIntervalMultipliers[Math.min(level - 1, config.bossSkillIntervalMultipliers.length - 1)]);
+    }
     /** 是否已激活仇恨，激活后持续执行 Boss 决策 */
     private _hasHatred: boolean = true;
     /** 当前地图是否允许无仇恨游荡 */

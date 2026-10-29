@@ -3,7 +3,7 @@ import app from '../../../app';
 import type { EnemyAiScheduler } from '../../battle/systems/enemyAiScheduler';
 import { BaseEnemySkill } from '../../battle/systems/battleSkillSystem/bossSkill/baseEnemySkill';
 import { enemySkillFactory } from './enemySkillFactory';
-import { getEnemySkillConfig } from './enemySkillConfig';
+import { clampEnemySkillLevel, getEnemySkillConfig } from './enemySkillConfig';
 import { UnitBrainBase } from './unitBrainBase';
 import { UnitStatus } from './unitStatus';
 
@@ -91,8 +91,11 @@ export class EnemyBrain extends UnitBrainBase {
         const isCurrent = () => this.node.isValid && version === this._runtimeVersion
             && registry === app.combatData.unitRegistrySystem && !this.unitStats.isDead;
         for (const id of ids) {
-            /** 地图等级只影响既有环形弹幕成长，其他技能读取一级 */
-            const level = id === 108 ? Number(this.unitController.unitData.barrageLevel) : 1;
+            /** 未配置新节点时沿用既有环形弹幕成长与其他技能一级行为 */
+            let level = id === 108 ? Number(this.unitController.unitData.barrageLevel) : 1;
+            /** 新节点出生时已经确定的等级，不修改存档结构 */
+            const levels = this.unitController.unitData.bossSkillLevels;
+            if (levels !== undefined && levels[id] !== undefined) level = clampEnemySkillLevel(id, levels[id]);
             if (getEnemySkillConfig(id, level).index.activationType === 'PASSIVE') continue;
             /** 同一工厂统一解析编号、等级与脚本 */
             const definition = enemySkillFactory.getEnemySkillDefinition(id, 'EnemyBrain', level);

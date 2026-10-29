@@ -1,7 +1,5 @@
-import { _decorator, Node, Vec3 } from 'cc';
-import app from '../../../../../app';
-import { PrimaryBullet } from '../../../../weapon/bullet/primaryBullet';
-import { UnitController } from '../../../../entity/unit/unitController';
+import { _decorator, Node } from 'cc';
+import { getEnemySkillConfig } from '../../../../entity/unit/enemySkillConfig';
 import { BaseEnemySkill } from './baseEnemySkill';
 
 /** 引擎组件注册装饰器 */
@@ -57,6 +55,7 @@ export class RadialBarrage extends BaseEnemySkill {
     }
 
     public cancelSkill() {
+        this.invalidateBarrage();
         this.finish(false);
     }
 
@@ -84,44 +83,9 @@ export class RadialBarrage extends BaseEnemySkill {
     private async emitRound(version: number) {
         this.playTriggeredStageAnimation();
         this.startTriggeredStateLock();
-        /** 当前施法者 */
-        const controller = this.node.getComponent(UnitController);
-        /** 当前战斗注册表，用于跨帧隔离 */
-        const registry = app.combatData.unitRegistrySystem;
-        /** 本轮发射中心快照 */
-        const center = this.node.worldPosition.clone();
-        /** Boss 专用直线弹丸资源，资源和命中参数由子弹表第二行提供 */
-        const row = app.dataConfig.getTable<Record<string, { key: string; hitKey: string; flyDistance: number; hitRadius: number }>>('bulletData')['2'];
-        /** 锁定本轮伤害，避免异步期间读取回收后的施法者 */
-        const damage = this.buildScaledSkillDamage(this.configDamage);
-        /** 锁定本轮阵营 */
-        const campId = controller.campId;
-        for (let index = 0; index < this.configProjectileCount; index++) {
-            /** 当前弹丸节点 */
-            const bulletNode = await app.objectPoolManager.spawnAndInit(row.key, null, app.combatData.worldRoot.bulletRoot, center);
-            if (version !== this._version || registry !== app.combatData.unitRegistrySystem) {
-                app.objectPoolManager.recycle(row.key, bulletNode);
-                return;
-            }
-            /** 当前弹丸角度 */
-            const angle = (index + (this._round % 2) * 0.5) * Math.PI * 2 / this.configProjectileCount;
-            /** 对象池已缓存的直线弹丸 */
-            const bullet = app.objectPoolManager.getCachedScript<PrimaryBullet>(bulletNode);
-            bullet.poolKey = row.key;
-            bullet.hitEffectKey = row.hitKey;
-            bullet.attack = damage;
-            bullet.critRate = 0;
-            bullet.critDamage = 0;
-            bullet.flySpeed = this.configProjectileSpeed;
-            bullet.flyDistance = row.flyDistance;
-            bullet.hitRadius = row.hitRadius;
-            bullet.skillHitRadius = 0;
-            bullet.damageRange = 0;
-            bullet.casterNode = this.node;
-            bulletNode.angle = angle * 180 / Math.PI;
-            bulletNode.active = true;
-            bullet.initBullet(new Vec3(Math.cos(angle), Math.sin(angle), 0), campId);
-        }
+        await this.emitBarrage(getEnemySkillConfig(this.configSkillId, this.configLevel).row,
+            this.node.worldPosition, 1, (this._round % 2) * Math.PI / this.configProjectileCount);
+        if (version !== this._version) return;
         this._round += 1;
         this._emitting = false;
         if (this._round >= this.configRounds) this.finish(true);

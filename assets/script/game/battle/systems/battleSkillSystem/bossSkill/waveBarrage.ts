@@ -23,6 +23,14 @@ const WAVE_BARRAGE_CAST_EFFECT_POOL_KEY = 'waveBarrageCastEffect';
 /** 波纹齐射技能组件 */
 @ccclass('WaveBarrage')
 export class WaveBarrage extends BaseEnemySkill {
+    /** 本次施法齐射轮数 */
+    public configRounds = 1;
+    /** 当前齐射轮次，从零开始 */
+    private _barrageRound = 0;
+    /** 本次施法每轮使用的反应时长 */
+    private _roundReactionDuration = 0;
+    /** 预警阶段版本，防止前轮异步结果写入后轮 */
+    private _indicatorVersion = 0;
     /** 技能日志名 */
     private static readonly SKILL_NAME: string = 'WaveBarrage';
 
@@ -108,6 +116,7 @@ export class WaveBarrage extends BaseEnemySkill {
             throw new Error(`[${WaveBarrage.SKILL_NAME}] 不支持的技能编号: skillId=${skillId}`);
         }
         this.configSkillId = WAVE_BARRAGE_SKILL_ID;
+        this.configRounds = 1;
         this.configReactionDuration = 3;
         this.configDamage = 1000;
         this.configCooldownSeconds = 5;
@@ -153,9 +162,11 @@ export class WaveBarrage extends BaseEnemySkill {
             this._targetWorldPosition,
             this._lockedDirection,
         );
+        this._barrageRound = 0;
         this.buildBarrageDirectionList();
         this._reactionRemaining = this.readCurrentReactionDuration(reactionSeconds);
         this._reactionTotalDuration = this._reactionRemaining;
+        this._roundReactionDuration = this._reactionRemaining;
         this._isCasting = true;
         this._isCompleted = false;
         this._hasTriggeredEffect = false;
@@ -173,6 +184,7 @@ export class WaveBarrage extends BaseEnemySkill {
 
     /** 取消当前技能流程 */
     public cancelSkill() {
+        this.invalidateBarrage();
         if (!this._isCasting) {
             return;
         }
@@ -223,6 +235,22 @@ export class WaveBarrage extends BaseEnemySkill {
         this.hideIndicators();
         this.stopUnitMove();
         this.executeBarrageDamage();
+        this._barrageRound += 1;
+        if (this._barrageRound < this.configRounds) {
+            this.resetTriggeredFinishState();
+            this._hasTriggeredEffect = false;
+            this._reactionRemaining = this._roundReactionDuration;
+            this._reactionTotalDuration = this._reactionRemaining;
+            this.buildBarrageDirectionList();
+            this.playCastStageAnimation();
+            /** 当前轮请求预期取得的预警版本 */
+            const indicatorVersion = this._indicatorVersion + 1;
+            this.showIndicators().catch(error => {
+                if (indicatorVersion === this._indicatorVersion) this.cancelSkill();
+                console.error('[WaveBarrage] 后续齐射预警生成失败', error);
+            });
+            return;
+        }
         this.requestFinishSkill(true);
     }
 
@@ -235,6 +263,8 @@ export class WaveBarrage extends BaseEnemySkill {
 
     /** 显示全部矩形指示器 */
     private async showRectIndicators() {
+        /** 当前轮预警版本 */
+        const version = ++this._indicatorVersion;
         const barrageCount = this.readBarrageCount();
         for (let i = 0; i < barrageCount; i++) {
             const indicatorNode = await app.objectPoolManager.spawnAndInit(
@@ -243,7 +273,7 @@ export class WaveBarrage extends BaseEnemySkill {
                 app.combatData.worldRoot.mapRoot,
                 this._casterWorldPosition,
             );
-            if (!this._isCasting) {
+            if (!this._isCasting || this._hasTriggeredEffect || version !== this._indicatorVersion) {
                 app.objectPoolManager.recycle(ENEMY_RECT_INDICATOR_POOL_KEY, indicatorNode);
                 return;
             }
@@ -261,6 +291,7 @@ export class WaveBarrage extends BaseEnemySkill {
 
     /** 隐藏全部预警框 */
     private hideIndicators() {
+        this._indicatorVersion += 1;
         for (let i = 0; i < this._rectIndicatorNodeList.length; i++) {
             const indicatorNode = this._rectIndicatorNodeList[i];
             indicatorNode.active = false;
@@ -356,7 +387,7 @@ export class WaveBarrage extends BaseEnemySkill {
         this.ensureDirectionCacheSize(barrageCount);
         const stepRadian = Math.PI * 2 / barrageCount;
         for (let i = 0; i < barrageCount; i++) {
-            const currentRadian = stepRadian * i;
+            const currentRadian = stepRadian * (i + this._barrageRound * 0.5);
             const cosValue = Math.cos(currentRadian);
             const sinValue = Math.sin(currentRadian);
             this._rotatedDirection.set(
@@ -472,6 +503,9 @@ export class WaveBarrage extends BaseEnemySkill {
 
     /** 校验基础配置 */
     private validateConfig() {
+        if (!Number.isInteger(this.configRounds) || this.configRounds < 1 || this.configRounds > 2) {
+            throw new Error('[WaveBarrage] 齐射轮数必须为一或二');
+        }
         this.validateBaseConfig(WaveBarrage.SKILL_NAME);
         this.readBarrageCount();
         if (this.configBarrageLength <= 0) {

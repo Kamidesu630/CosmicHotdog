@@ -7,6 +7,7 @@ import '../../battle/systems/battleSkillSystem/bossSkill/halfSlash';
 import '../../battle/systems/battleSkillSystem/bossSkill/shockwave';
 import '../../battle/systems/battleSkillSystem/bossSkill/waveBarrage';
 import '../../battle/systems/battleSkillSystem/bossSkill/radialBarrage';
+import '../../battle/systems/battleSkillSystem/bossSkill/scatterBarrage';
 import { getEnemySkillConfig } from './enemySkillConfig';
 import '../../battle/systems/battleSkillSystem/bossSkill/selfDestruct';
 import '../../battle/systems/battleSkillSystem/bossSkill/summonUnits';
@@ -54,6 +55,18 @@ interface EnemySkillDefinition {
 
 /** 拆分表字段对应的技能组件配置字段 */
 const ENEMY_SKILL_CONFIG_FIELD_MAP: Record<string, string> = {
+    chargeCount: 'configChargeCount',
+    followupReactionScale: 'configFollowupReactionScale',
+    extraBarrageId: 'configExtraBarrageId',
+    extraBarrageLevel: 'configExtraBarrageLevel',
+    extraBarrageCountScale: 'configExtraBarrageCountScale',
+    splitCount: 'configSplitCount',
+    splitMode: 'configSplitMode',
+    splitDistance: 'configSplitDistance',
+    splitTime: 'configSplitTime',
+    splitAngle: 'configSplitAngle',
+    childSpeed: 'configChildSpeed',
+    childRange: 'configChildRange',
     reaction: 'configReactionDuration',
     damage: 'configDamage',
     cooldown: 'configCooldownSeconds',
@@ -88,6 +101,7 @@ const ENEMY_SKILL_CONFIG_FIELD_MAP: Record<string, string> = {
 /** 敌方技能类型对应的脚本与标准初始化编号 */
 const ENEMY_SKILL_SCRIPT_REGISTRATION_MAP: Map<string, { scriptName: string; initializationSkillId: number }> = new Map([
     ['deathCharge', { scriptName: 'DeathCharge', initializationSkillId: 101 }],
+    ['scatterBarrage', { scriptName: 'ScatterBarrage', initializationSkillId: 109 }],
     ['radialBarrage', { scriptName: 'RadialBarrage', initializationSkillId: 108 }],
     ['shockwave', { scriptName: 'Shockwave', initializationSkillId: 103 }],
     ['donutBlast', { scriptName: 'DonutBlast', initializationSkillId: 104 }],
@@ -130,6 +144,10 @@ class EnemySkillFactory {
 
         runtimeComponent.initializeEnemySkillConfig(definition.initializationSkillId);
         runtimeComponent.configSkillId = safeSkillId;
+        runtimeComponent.configLevel = definition.skillRow.level;
+        runtimeComponent.configExtraBarrageId = 0;
+        runtimeComponent.configExtraBarrageLevel = 1;
+        runtimeComponent.configExtraBarrageCountScale = 1;
         this.applyEnemySkillTableConfig(
             runtimeComponent,
             definition.skillRow,
@@ -233,6 +251,11 @@ class EnemySkillFactory {
                     throw new Error('[EnemySkillFactory] 召唤数组必须为正整数: table=' + tableName + ', field=' + fieldName);
                 }
                 componentConfig[componentFieldName] = rawValue.slice();
+                continue;
+            }
+            if (fieldName === 'splitMode') {
+                if (rawValue !== 'distance' && rawValue !== 'time') throw new Error('[EnemySkillFactory] 分裂模式非法');
+                componentConfig[componentFieldName] = rawValue;
                 continue;
             }
             if (fieldName === 'damageType') {

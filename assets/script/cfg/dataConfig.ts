@@ -24,7 +24,7 @@ const REMOTE_CONFIG_TABLE_NAME_LIST = [
     'armorUpgrade', 'attackUpgrade', 'attributeData', 'buildingData', 'bulletData',
     'colorAffixData', 'combatPowerWeightData', 'consumableData', 'cooldownReduceUpgrade', 'critRateUpgrade', 'dailyShopSlotData', 'dailySignData', 'dropItemData', 'dropPoolItemData', 'durationUpgrade',
     'effectData', 'enemySkillData', 'endlessData', 'equipmentData', 'equipmentEnhanceMaterialData', 'equipmentGrowthData', 'equipmentSetData', 'expData', 'expGainUpgrade', 'gameRules', 'globalDropData', 'gmWhitelist', 'goldGainUpgrade', 'healthRegenUpgrade',
-    'monsterEcologyData', 'radialBarrage', 'selfDestruct', 'summonUnits', 'bell', 'damageResistance', 'heroData', 'heroStarGrowthData', 'mapData', 'maxHpUpgrade', 'moveSpeedUpgrade', 'optionData', 'pickupRangeUpgrade',
+    'monsterEcologyData', 'radialBarrage', 'scatterBarrage', 'selfDestruct', 'summonUnits', 'bell', 'damageResistance', 'heroData', 'heroStarGrowthData', 'mapData', 'maxHpUpgrade', 'moveSpeedUpgrade', 'optionData', 'pickupRangeUpgrade',
     'projectileCountUpgrade', 'shopGoodsPoolData', 'shopUpgradeData', 'talentData', 'skillData', 'skillRangeUpgrade',
     // 按零开始的关卡索引登记第1～200关独立波次，仅在启动时生成一次。
     ...Array.from({ length: 200 }, (_, index) => `spawnWaveData${index + 1}`),

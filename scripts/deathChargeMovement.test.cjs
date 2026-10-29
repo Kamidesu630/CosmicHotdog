@@ -28,6 +28,10 @@ class Vector {
 class BaseWindow {}
 /** 技能动画与生命周期的引擎边界。 */
 class BaseEnemySkill extends BaseWindow {
+    /** 运动测试隔离附加弹幕，完整行为由Boss升级测试覆盖。 */
+    emitExtraBarrage() {}
+    /** 控制免疫的引擎边界。 */
+    get caster() { return { setDebuffImmunity() {} }; }
     update() {}
     shouldPauseSkillUpdate() { return false; }
     updateTriggeredStateLock() {}

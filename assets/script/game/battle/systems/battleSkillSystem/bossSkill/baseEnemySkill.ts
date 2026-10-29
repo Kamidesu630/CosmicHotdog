@@ -3,6 +3,8 @@ import app from '../../../../../app';
 import { EffectRuntime } from '../../../../../cfg/effectRuntimeData';
 import { BaseWindow } from '../../../../../framework/base/baseWindow';
 import { UnitController } from '../../../../entity/unit/unitController';
+import { getEnemySkillConfig } from '../../../../entity/unit/enemySkillConfig';
+import { emitEnemyBarrage } from './enemyBarrageEmitter';
 
 const { ccclass, property } = _decorator;
 
@@ -14,6 +16,16 @@ export abstract class BaseEnemySkill extends BaseWindow {
 
     /** 技能编号 */
     public configSkillId: number = 0;
+    /** 当前配置等级 */
+    public configLevel = 1;
+    /** 附加弹幕编号，零表示不触发 */
+    public configExtraBarrageId = 0;
+    /** 附加弹幕固定等级 */
+    public configExtraBarrageLevel = 1;
+    /** 附加弹幕的局部数量倍率 */
+    public configExtraBarrageCountScale = 1;
+    /** 弹幕异步版本，取消后使未生成弹丸与后续分裂失效 */
+    protected barrageVersion = 0;
 
     /** 默认反应时长 */
     public configReactionDuration: number = 0;
@@ -55,6 +67,7 @@ export abstract class BaseEnemySkill extends BaseWindow {
 
     /** 初始化本次技能运行状态 */
     protected addListener() {
+        this.invalidateBarrage();
         this.resolveUnitController();
         this.resetCooldownState();
         this.resetTriggeredFinishState();
@@ -127,7 +140,45 @@ export abstract class BaseEnemySkill extends BaseWindow {
 
     /** 施法单位死亡时的技能处理 */
     public onCasterDeath() {
+        this.invalidateBarrage();
         this.cancelSkill();
+    }
+
+    /** 销毁时结束等待方并取消尚未生成的附加动作。 */
+    protected onDestroy() {
+        this.invalidateBarrage();
+        this.cancelSkill();
+        super.onDestroy();
+    }
+
+    /** 取消异步附加动作，普通施法结束不影响已发射母弹。 */
+    protected invalidateBarrage() {
+        this.barrageVersion += 1;
+    }
+
+    /** 固定等级附加弹幕不锁定状态、不消费独立冷却或全局间隔。 */
+    protected emitExtraBarrage(center = this.node.worldPosition) {
+        if (this.configExtraBarrageId === 0) return;
+        /** 被触发技能使用独立指定的固定等级 */
+        const row = getEnemySkillConfig(this.configExtraBarrageId, this.configExtraBarrageLevel).row;
+        this.emitBarrage(row, center, this.configExtraBarrageCountScale)
+            .catch(error => console.error('[BaseEnemySkill] 附加弹幕生成失败', error));
+    }
+
+    /** 统一捕获出生、战斗与取消版本，防止对象池复用后的异步动作。 */
+    protected emitBarrage(row: ReturnType<typeof getEnemySkillConfig>['row'], center: Vec3, countScale = 1, angleOffset = 0) {
+        /** 发射请求所属版本 */
+        const version = this.barrageVersion;
+        /** 发射请求所属战斗 */
+        const registry = app.combatData.unitRegistrySystem;
+        /** 发射请求所属出生数据 */
+        const spawnData = this.caster.unitData;
+        return emitEnemyBarrage(this.node, center, this.caster.campId, this.buildScaledSkillDamage(Number(row.damage)), row,
+            () => this.isValid && this.node.isValid && this.node.activeInHierarchy
+                && version === this.barrageVersion && registry === app.combatData.unitRegistrySystem
+                && spawnData === this.caster.unitData && !this.caster.unitStats.isDead
+                && app.combatData.isBattleFlowActive && !app.combatData.isSunriseVictoryPending,
+            countScale, angleOffset);
     }
 
     /** 推进技能冷却 */

@@ -24,5 +24,52 @@
     "chargeDistance": 450,
     "chargeWidth": 100,
     "chargeDuration": 0.6
+  },
+  "3": {
+    "level": 2,
+    "skillId": 101,
+    "name": "死亡冲撞",
+    "damage": 1000,
+    "cooldown": 5,
+    "reaction": 1.5,
+    "searchRange": 500,
+    "triggeredAnimationDuration": 0.5,
+    "chargeDistance": 600,
+    "chargeWidth": 200,
+    "chargeDuration": 0.5,
+    "chargeCount": 2,
+    "followupReactionScale": 0.5
+  },
+  "4": {
+    "level": 3,
+    "skillId": 101,
+    "name": "死亡冲撞",
+    "damage": 1000,
+    "cooldown": 5,
+    "reaction": 1.5,
+    "searchRange": 500,
+    "triggeredAnimationDuration": 0.5,
+    "chargeDistance": 600,
+    "chargeWidth": 200,
+    "chargeDuration": 0.5,
+    "chargeCount": 3,
+    "followupReactionScale": 0.5
+  },
+  "5": {
+    "level": 4,
+    "skillId": 101,
+    "name": "死亡冲撞",
+    "damage": 1000,
+    "cooldown": 5,
+    "reaction": 1.5,
+    "searchRange": 500,
+    "triggeredAnimationDuration": 0.5,
+    "chargeDistance": 600,
+    "chargeWidth": 200,
+    "chargeDuration": 0.5,
+    "chargeCount": 3,
+    "followupReactionScale": 0.5,
+    "extraBarrageId": 108,
+    "extraBarrageLevel": 1
   }
 }

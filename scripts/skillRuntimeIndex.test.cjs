@@ -335,14 +335,14 @@ test('英雄窗口按技能编号和指定等级显示配置，缺失及重复�
 
 test('怪物技能按编号和等级缓存，应用组件时排除新增元数据', () => {
     /** 带有第二等级的死亡冲撞配置。 */
-    const table = readConfig('deathCharge');
+    const table = Object.fromEntries(Object.entries(readConfig('deathCharge')).filter(([, row]) => row.level === 1));
     table.other = { ...table['1'], level: 2, damage: 200 };
     /** 仅隔离引擎注册与脑基类的依赖。 */
     const dependencies = { cc, '../../../app': { default: { dataConfig: {
         getTable: name => name === 'deathCharge' ? table : readConfig(name),
     } } }, './unitBrainBase': { UnitBrainBase: class {} },
     '../../battle/systems/battleSkillSystem/bossSkill/baseEnemySkill': { BaseEnemySkill: class {} } };
-    for (const name of ['deathCharge', 'radialBarrage', 'donutBlast', 'groundFire', 'halfSlash', 'shockwave', 'waveBarrage', 'selfDestruct', 'summonUnits', 'bell', 'damageResistance']) {
+    for (const name of ['deathCharge', 'radialBarrage', 'scatterBarrage', 'donutBlast', 'groundFire', 'halfSlash', 'shockwave', 'waveBarrage', 'selfDestruct', 'summonUnits', 'bell', 'damageResistance']) {
         dependencies[`../../battle/systems/battleSkillSystem/bossSkill/${name}`] = {};
     }
     dependencies['./enemySkillConfig'] = loadSource('assets/script/game/entity/unit/enemySkillConfig.ts', dependencies);
