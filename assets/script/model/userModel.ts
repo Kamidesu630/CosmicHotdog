@@ -1187,16 +1187,20 @@ export class UserModel{
         /** 全部用户数据恢复完成后再保存零级装备清理结果 */
         const equipmentReset = this.applyProgressCacheData(cacheSnapshot.progress);
         this.applyIaaStatisticsCacheData(cacheSnapshot.iaaStatistics);
-        /** 旧版本存档缺少该字段时视为已进入过游戏，保持原有启动流程 */
-        this._isFirstGameEntry = cacheSnapshot.hasCompletedFirstGameEntry === false;
-        /** 旧版本存档缺少该字段时视为已完成教程，避免对历史用户重复展示教程 */
-        this._hasCompletedTutorial = cacheSnapshot.hasCompletedTutorial !== false;
-        /** 仅本版本新流程实际关闭教程弹窗后，才允许通过首次操作完成教程 */
-        this._hasClosedTutorialHelp = cacheSnapshot.hasClosedTutorialHelp === true
-            || this._hasCompletedTutorial;
-        /** 旧版本存档缺少该字段时视为已上报教程开始，避免对历史用户重复上报 */
-        this._hasReportedTutorialStart = cacheSnapshot.hasReportedTutorialStart !== false;
-        if (equipmentReset) this.saveSnapshotToLocalCache(this.buildCacheSnapshot());
+        /** 迁移历史教程标记，全部进度加载完成后统一保存 */
+        const tutorialMigrated = this.applyTutorialCacheData(cacheSnapshot);
+        if (equipmentReset || tutorialMigrated) this.saveSnapshotToLocalCache(this.buildCacheSnapshot());
+    }
+
+    /** 本地与云存档共用教程迁移，已进入正式流程的历史用户不重跑第0关 */
+    private applyTutorialCacheData(cacheSnapshot: UserCacheSnapshot) {
+        this._hasCompletedTutorial = cacheSnapshot.hasCompletedTutorial !== false
+            || cacheSnapshot.hasCompletedFirstGameEntry === true || this._level > 1
+            || this._clearedMapIdSet.size > 0 || this._mapHighestUnlockedLevelMap.size > 0;
+        this._isFirstGameEntry = cacheSnapshot.hasCompletedFirstGameEntry === false && !this._hasCompletedTutorial;
+        this._hasClosedTutorialHelp = cacheSnapshot.hasClosedTutorialHelp === true || this._hasCompletedTutorial;
+        this._hasReportedTutorialStart = cacheSnapshot.hasReportedTutorialStart !== false || this._hasCompletedTutorial;
+        return cacheSnapshot.hasCompletedTutorial === false && this._hasCompletedTutorial;
     }
 
     /** 按游戏基础规则同步全局体力阈值，并初始化新用户默认数值 */
@@ -1295,11 +1299,7 @@ export class UserModel{
         this.applySettingCacheData(cacheSnapshot.setting);
         this.applyProgressCacheData(cacheSnapshot.progress);
         this.applyIaaStatisticsCacheData(cacheSnapshot.iaaStatistics);
-        this._isFirstGameEntry = cacheSnapshot.hasCompletedFirstGameEntry === false;
-        this._hasCompletedTutorial = cacheSnapshot.hasCompletedTutorial !== false;
-        this._hasClosedTutorialHelp = cacheSnapshot.hasClosedTutorialHelp === true
-            || this._hasCompletedTutorial;
-        this._hasReportedTutorialStart = cacheSnapshot.hasReportedTutorialStart !== false;
+        this.applyTutorialCacheData(cacheSnapshot);
         this.saveSnapshotToLocalCache(this.buildCacheSnapshot());
         this.emitCloudCacheAppliedEvents();
     }

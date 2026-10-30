@@ -68,6 +68,8 @@ export class BattlePrepWindow extends BaseWindow {
 
     /** 初始化关卡列表 */
     private initLevelList() {
+        // 第0关只由新手流程进入，教程返回后准备界面切回正式第一大关。
+        if (app.combatData.mapId === 0) app.combatData.mapId = 1;
         /** 关卡列表内容节点 */
         const contentNode = this.views['sceleLevel']
             .getChildByName('levelList')
@@ -82,7 +84,7 @@ export class BattlePrepWindow extends BaseWindow {
         /** 地图编号列表 */
         const mapIdList = Object.keys(mapDataTable)
             .map((mapIdKey) => Number(mapIdKey))
-            .filter((mapId) => mapDataTable[String(mapId)].bigLevel === currentMapData.bigLevel)
+            .filter((mapId) => mapId > 0 && mapDataTable[String(mapId)].bigLevel === currentMapData.bigLevel)
             .sort((leftMapId, rightMapId) => mapDataTable[String(leftMapId)].smallLevel - mapDataTable[String(rightMapId)].smallLevel);
 
         /** 已解锁地图编号列表 */

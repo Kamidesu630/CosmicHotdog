@@ -225,7 +225,7 @@ export class IaaMgr {
         return this._session.uid;
     }
 
-    /** 启动登录后比较本地与云端存档并完成首次迁移 */
+    /** 启动登录后比较存档，不一致时以本地完整快照覆盖云端一次 */
     public synchronizeCloudSaveOnStartup() {
         if (!this._isBusinessDataEnabled) {
             return Promise.resolve();
@@ -238,17 +238,6 @@ export class IaaMgr {
                 return;
             }
             await this.synchronizeStartupSave(session, session.ext);
-            /** 当前登录统计是否跨日或首次完成初始化 */
-            const hasLoginStatisticsChanged = this._userModel.updateIaaLoginStatistics(Date.now());
-            if (hasLoginStatisticsChanged) {
-                /** 更新登录统计后的完整本地快照 */
-                const localSnapshot = this._userModel.exportCacheSnapshot();
-                /** 更新登录统计后的内容摘要 */
-                const localHash = this.buildContentHash(localSnapshot);
-                /** 当前云存档修订状态 */
-                const localState = this.loadCloudSaveState(session.uid, localHash);
-                await this.uploadCloudSave(session, localSnapshot, localState.saveRevision + 1, localHash);
-            }
         });
     }
 
@@ -672,7 +661,7 @@ export class IaaMgr {
         this._localCacheMgr.setObject(LocalCacheModule.USER, IAA_USER_PROFILE_CACHE_KEY, profile);
     }
 
-    /** 启动阶段按版本选择有效存档 */
+    /** 启动阶段以本地为准，数据不一致时只上传一次完整快照 */
     private async synchronizeStartupSave(session: IaaSession, cloudExt: unknown) {
         /** 登录响应携带的云端存档 */
         const cloudSave = this.parseCloudSave(cloudExt);
@@ -682,33 +671,16 @@ export class IaaMgr {
         const localHash = this.buildContentHash(localSnapshot);
         /** 当前本地修订状态 */
         const localState = this.loadCloudSaveState(session.uid, localHash);
-        if (cloudSave === null) {
-            /** 首次迁移使用的修订号 */
-            const nextRevision = Math.max(1, localState.saveRevision);
+        if (cloudSave === null
+            || cloudSave.contentHash !== localHash
+            || cloudSave.saveRevision < localState.saveRevision
+            || cloudSave.migrationVersion < IAA_CLOUD_SAVE_MIGRATION_VERSION) {
+            /** 覆盖后的修订号，高于本地与云端现有版本 */
+            const nextRevision = Math.max(localState.saveRevision, cloudSave === null ? 0 : cloudSave.saveRevision) + 1;
             await this.uploadCloudSave(session, localSnapshot, nextRevision, localHash);
             return;
         }
-        if (cloudSave.saveRevision > localState.saveRevision) {
-            this.applyCloudSave(session.uid, cloudSave);
-            return;
-        }
-        if (cloudSave.saveRevision < localState.saveRevision) {
-            await this.uploadCloudSave(session, localSnapshot, localState.saveRevision, localHash);
-            return;
-        }
-        if (cloudSave.contentHash !== localHash) {
-            this.applyCloudSave(session.uid, cloudSave);
-            return;
-        }
         this.saveCloudSaveState(session.uid, cloudSave.saveRevision, cloudSave.contentHash);
-        if (cloudSave.migrationVersion < IAA_CLOUD_SAVE_MIGRATION_VERSION) {
-            await this.uploadCloudSave(
-                session,
-                localSnapshot,
-                cloudSave.saveRevision + 1,
-                localHash,
-            );
-        }
     }
 
     /** 获取当前用户云存档 */

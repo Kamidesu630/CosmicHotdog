@@ -74,3 +74,37 @@ test('功能锁定提示组合大关和小关，不使用唯一id或手写旧编
     new Window().showFeatureUnlockTip(101);
     assert.deepEqual(tips, ['需要通关2-3解锁']);
 });
+
+test('教程结束后准备列表切回正式关卡，新玩家展示第1关，老玩家保留最高解锁且不列出第0关', () => {
+    for (const highestUnlocked of [1, 20]) {
+        /** 包含独立教程大关的真实运行配置 */
+        const table = readConfig('mapData');
+        /** 本次创建的正式关卡条目 */
+        const levels = [];
+        function makeLevel() {
+            /** 固定模板的显示子节点 */
+            const label = {};
+            const children = { txt: { getComponent: () => label }, grid: { getComponent: () => ({}) }, lock: {}, scele: {} };
+            return { label, children, getChildByName: name => children[name] };
+        }
+        /** 准备列表模板与内容容器 */
+        const content = { getChildByName: makeLevel, addChild: node => levels.push(node) };
+        const app = { combatData: { mapId: 0 }, dataConfig: { getTable: () => table },
+            userModel: { getMapHighestUnlockedLevel: () => highestUnlocked } };
+        const Prep = extractClass('assets/script/game/window/battlePrepWindow.ts', ['initLevelList'], {
+            app, instantiate: makeLevel, Label: 'Label', Sprite: 'Sprite', NORMAL_LEVEL_GRID_COLOR: 'normal',
+        });
+        const prep = Object.assign(new Prep(), {
+            views: { sceleLevel: { getChildByName: () => ({ getChildByName: () => ({ getChildByName: () => content }) }) } },
+            bindClickEvent() {}, selectLevel() {}, scrollSelectedLevelToCenter() {},
+        });
+        prep.initLevelList();
+        assert.equal(app.combatData.mapId, 1);
+        assert.equal(prep._selectedMapId, highestUnlocked);
+        assert.equal(levels.length, 200);
+        assert.equal(levels[0].label.string, '1');
+        assert.equal(levels.some(node => node.label.string === '0'), false);
+        assert.equal(levels[highestUnlocked - 1].children.lock.active, false);
+        assert.equal(levels[highestUnlocked].children.lock.active, true);
+    }
+});
