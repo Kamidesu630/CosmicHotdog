@@ -154,9 +154,14 @@ export class BackpackPopWindow extends CommonPopupWindow {
                     this._itemDataMap.set(iconNode, item);
                     iconNode.active = item !== undefined;
                     if (item !== undefined) {
+                        /** 打开确认或装备详情弹窗的物品不再同时展示说明标签 */
+                        const opensPopup = item.enhanceLevel !== undefined
+                            || (!this._isHome && item.itemId === 20012)
+                            || (this._isHome && (item.itemId === TREASURE_MAP_ITEM_ID
+                                || app.dataConfig.getTable('consumableData')[item.itemId].itemType === 'battleBuff'));
                         iconNode.getComponent(ItemIcon).setData(item.enhanceLevel === undefined
-                            ? { itemId: item.itemId, count: item.count, grade: 1 }
-                            : { itemId: item.itemId, enhanceLevel: item.enhanceLevel });
+                            ? { itemId: item.itemId, count: item.count, grade: 1, descriptionEnabled: !opensPopup }
+                            : { itemId: item.itemId, enhanceLevel: item.enhanceLevel, descriptionEnabled: false });
                     }
                 }
             },

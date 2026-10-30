@@ -50,6 +50,7 @@ export class GameView extends BaseView {
         this._evacuationEffect.getChildByName('particle').getComponent(ParticleSystem2D).resetSystem();
         app.combatData.isEvacuationCharging = true;
         app.combatData.heroWorldVelocity.set(0, 0, 0);
+        app.audioMgr.playTransferClip();
         this._evacuationCheck = async () => {
             if (clock !== app.combatData.battleTimeSystem || this.isBattleSettlementStarting()) {
                 this.cancelEvacuation();

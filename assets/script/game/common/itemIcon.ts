@@ -19,7 +19,7 @@ export interface ItemIconData {
     count?: number;
     /** 装备强化等级，不传时隐藏 */
     enhanceLevel?: number;
-    /** 是否允许点击显示描述，默认允许，商店列表关闭 */
+    /** 是否允许显示描述，非装备默认允许，装备需明确开启 */
     descriptionEnabled?: boolean;
     /** 可选专用定位节点，指定时直接使用其世界坐标，否则使用图标顶部中心 */
     descriptionAnchor?: Node;
@@ -42,7 +42,7 @@ interface ItemIconRow {
 /** 通用物品展示组件，非装备点击显示描述，装备点击由所属界面负责 */
 @ccclass('ItemIcon')
 export class ItemIcon extends BaseWindow {
-    /** 当前非装备物品配置，装备和空槽不显示气泡 */
+    /** 当前允许展示说明的物品配置，空槽及禁用描述时为空 */
     private _descriptionRow: ItemIconRow = null;
     /** 图标固定尺寸组件 */
     private _itemTransform: UITransform;
@@ -129,7 +129,7 @@ export class ItemIcon extends BaseWindow {
             const typeIndex = config.isEquipment ? EQUIPMENT_TYPES.indexOf(row.itemType) + 1 : 0;
             if (config.isEquipment && typeIndex === 0) throw new Error(`[ItemIcon] 装备部位配置非法: itemId=${data.itemId}, itemType=${row.itemType}`);
             if (this._itemId !== data.itemId || data.descriptionEnabled === false) this.hideDescription();
-            this._descriptionRow = config.isEquipment || data.descriptionEnabled === false ? null : row;
+            this._descriptionRow = (config.isEquipment && data.descriptionEnabled !== true) || data.descriptionEnabled === false ? null : row;
             if (data.grade !== undefined) {
                 if (!Number.isInteger(data.grade) || data.grade < 1 || data.grade > 5) throw new Error(`[ItemIcon] 展示品质非法: grade=${data.grade}`);
                 row.grade = data.grade;
@@ -189,8 +189,8 @@ export class ItemIcon extends BaseWindow {
         this.views['scele'].active = selected;
     }
 
-    /** 点击当前展开物品时隐藏，点击其他非装备时切换描述 */
-    private showDescription(event: EventTouch) {
+    /** 主动展示说明，点击时传入手势以保持再次点击收起的行为 */
+    public showDescription(event?: EventTouch) {
         if (this._descriptionRow !== null) {
             if (this._descriptionAnchor === null) {
                 this._descriptionPosition.set(0, this._itemTransform.height * (1 - this._itemTransform.anchorY), 0);

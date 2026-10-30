@@ -175,6 +175,10 @@ export class AudioMgr extends Component {
     @property(AudioClip)
     private upgradeEffectClip: AudioClip = null!;
 
+    /** 传送符箓蓄力音效 */
+    @property(AudioClip)
+    private transferClip: AudioClip = null!;
+
 
     /** 用户总音量（0~1）。 */
     private userVolume01 = 0.5;
@@ -375,6 +379,11 @@ export class AudioMgr extends Component {
     /** 播放胜利结算音效。 */
     public playVictoryClip() {
         this.playEffect(this.victoryClip);
+    }
+
+    /** 传送符箓开始蓄力时播放一次 */
+    public playTransferClip() {
+        this.playEffect(this.transferClip);
     }
 
     /** 入场加载日出音效，确保倒计时结束时立即播放 */

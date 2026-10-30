@@ -47,12 +47,19 @@ export class ItemPopWindow extends BaseWindow {
     private addListener(data: ItemPopWindowData) {
         this._data = data;
         this.views['titleTxt'].getComponent(Label).string = data.title === undefined ? '确认购买' : data.title;
-        this.views['item'].getComponent(ItemIcon).initUI({ itemId: data.itemId });
+        this.views['item'].getComponent(ItemIcon).initUI({ itemId: data.itemId, descriptionEnabled: true });
         this.views['content'].getComponent(RichText).string = `<b><outline color=#000000 width=2><color=#FFFFFF>${data.name}</color><color=#FFC200>x${data.quantity}</color></outline></b>`;
         this.bindClickEvent(this.views['close'].getChildByName('btn'), this.onClickCancel, true, 'close');
         this.bindClickEvent(this.views['touch'], this.onClickCancel, true, 'close');
         this.bindClickEvent(this.views['btn_1'], this.onClickCancel, true);
         this.bindClickEvent(this.views['btn_2'], this.onClickConfirm, true);
+    }
+
+    /** 弹窗入场完成后，在物品图标上方自动展示说明标签 */
+    public notifyWindowShowFinished() {
+        super.notifyWindowShowFinished();
+        if (this._handled) return;
+        this.views['item'].getComponent(ItemIcon).showDescription();
     }
 
     /** 确认一次后关闭弹窗并执行物品操作 */

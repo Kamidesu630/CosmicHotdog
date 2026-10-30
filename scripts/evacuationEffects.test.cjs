@@ -29,7 +29,7 @@ function createEvacuation(chargeSeconds = 3) {
             battlePauseSystem: { pause() { app.commonModel.gameStatus = false; events.push('pause'); } } },
         userModel: { addGold: count => events.push(['gold', count]) },
         uiMgr: { showTopWindow: (event, message) => events.push(message), showUniqueWindow: event => events.push(event) },
-        audioMgr: { stopBgAudio() {}, stopLowHealthClip() {}, playVictoryClip() {} },
+        audioMgr: { stopBgAudio() {}, stopLowHealthClip() {}, playVictoryClip() {}, playTransferClip: () => events.push('transferSound') },
         battleSaveSystem: { clearSave() {} }, sdkMgr: { trackLevelExit() {} },
         objectPoolManager: {
             spawnImmediately(key, parent, data) {
@@ -69,6 +69,7 @@ test('蓄力与暂停计时同步，离场保留相机，动画结束后进入�
     session.view.startEvacuation();
     assert.equal(session.app.combatData.isEvacuationCharging, true);
     assert.equal(session.events.filter(event => event === 'consume').length, 1);
+    assert.equal(session.events.filter(event => event === 'transferSound').length, 1);
     assert.equal(session.events.some(event => typeof event === 'string' && event.includes('正在蓄力传送')), false);
     session.clock.elapsedSeconds = 14.4;
     await session.view._evacuationCheck();

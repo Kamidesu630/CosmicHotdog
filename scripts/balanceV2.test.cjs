@@ -340,7 +340,7 @@ test('v2传送按局内时钟蓄力3秒，带出战利品并播放离场特效�
         settleBattleBackpack: () => calls.push('backpack'), battlePauseSystem: { pause: () => calls.push('pause') } },
         userModel: { addGold: amount => calls.push(amount) },
         uiMgr: { showTopWindow() {}, showUniqueWindow: () => calls.push('settlement') },
-        audioMgr: { stopBgAudio() {}, stopLowHealthClip() {}, playVictoryClip() {} },
+        audioMgr: { stopBgAudio() {}, stopLowHealthClip() {}, playVictoryClip() {}, playTransferClip() {} },
         battleSaveSystem: { clearSave: () => calls.push('clear') },
         sdkMgr: { trackLevelExit: () => calls.push('exit') }, notification: { emit: () => calls.push('home') },
         objectPoolManager: { spawnImmediately: () => ({ active: false, setPosition() {},

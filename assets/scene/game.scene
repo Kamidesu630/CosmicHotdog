@@ -3256,6 +3256,10 @@
       "__uuid__": "4110fcca-b06d-41de-8442-7e377ce610d6",
       "__expectedType__": "cc.AudioClip"
     },
+    "transferClip": {
+      "__uuid__": "70274c6d-2a25-48a7-a359-b5479a3c0ce4",
+      "__expectedType__": "cc.AudioClip"
+    },
     "_id": "aa/X+ZUU9OIYhLsp8z507a"
   },
   {
