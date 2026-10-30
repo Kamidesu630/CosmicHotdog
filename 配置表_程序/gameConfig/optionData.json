@@ -810,7 +810,7 @@
     "entryKey": "weapon_skill_1",
     "icon": "icon_common_weapon_4",
     "level": 3,
-    "desc": "咒力飞弹基础攻击间隔缩短{cooldownByLevel:reducePercent}%",
+    "desc": "咒力飞弹攻击间隔缩短{cooldownByLevel:reducePercent}%",
     "weight": 100,
     "skillId": 1001,
     "defaultUnlocked": true

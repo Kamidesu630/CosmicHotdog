@@ -1,4 +1,4 @@
-'use strict';
+﻿'use strict';
 /** 行为测试与严格断言 */
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
@@ -24,7 +24,7 @@ function createBattle(setIds, count = 5) {
     /** 冲击波动画与图片尺寸替身 */
     class Animation {
         constructor() { this.defaultClip = { name: 'shockwaveAnim', duration: 0.183333 }; this.state = {}; }
-        play() {}
+        play() { this.playCount = (this.playCount || 0) + 1; }
         getState() { return this.state; }
     }
     class UITransform { setContentSize(width, height) { this.width = width; this.height = height; } }
@@ -109,7 +109,7 @@ function createBattle(setIds, count = 5) {
             },
             async spawnAndInit(key, data, parent, position) {
             spawns.push({ key, data });
-            if (key === 'equipmentSetShockwave') {
+            if (key === 'equipmentSetShockwave' || key === 'equipmentSetFumo') {
                 /** 冲击波取池后保留正式代码设置的变换与动画 */
                 const node = new Node();
                 node.setWorldPosition(position);
@@ -170,14 +170,14 @@ function createBattle(setIds, count = 5) {
         stats.spawnDeathDrops = () => 0;
         stats.readTaskTypeKey = () => type;
         /** 单位本次生命周期 */
-        const unit = { unitId: nextId++, node, stats, campId, controller: stats.unitController };
+        const unit = { unitId: nextId++, node, body: new Node(), stats, campId, controller: stats.unitController };
         units.set(unit.unitId, unit);
         return unit;
     }
     /** 推进真实战斗时间并执行正式计时逻辑 */
     function advance(seconds) { app.combatData.battleTimeSystem.elapsedSeconds += seconds; controller.tick(seconds); }
     return { app, hero, controller, addTarget, advance, hits, ranges, spawns, units, Vec3, summonEffects,
-        lightningEffects, effectConfigs, knockbacks, recycledEffects, UITransform,
+        lightningEffects, effectConfigs, knockbacks, recycledEffects, UITransform, Animation,
         get lightningSoundCount() { return lightningSoundCount; } };
 }
 
@@ -419,7 +419,7 @@ test('玄甲使用shockwave特效，以正X为零角度并沿波方向轻度击�
         const wave = state.controller._waves[0];
         assert.ok(Math.abs(wave.visual.angle - angle) < 0.0001);
         assert.equal(wave.visual.getChildByName('img').getComponent(state.UITransform).height, 60);
-        assert.equal(state.effectConfigs.get('equipmentSetShockwave').prefabPath, 'heroSkill/weapon/shockwave/prefab/shockwave');
+        assert.equal(state.effectConfigs.get('equipmentSetShockwave').prefabPath, 'heroSkill/weapon/suit/prefab/shockwave');
         state.advance(0.1);
         assert.equal(state.knockbacks.length, 1);
         assert.deepEqual(state.knockbacks[0].direction, wave.direction);
@@ -489,6 +489,57 @@ test('同类4+2件混品质时，二件套不会覆盖已激活的四件触发�
     const controller = new Type(state.hero, [{ row: table[4], count: 4 }, { row: table[8], count: 2 }]);
     const target = state.addTarget('elites');
     assert.equal(controller.getDirectDamageBonusPercent(target.stats), 20);
+});
+
+test('伏魔特效跟随body世界坐标，播放根动画，刷新复用且到期回收', async () => {
+    /** 身体与怪物根节点坐标不同，验证跟随使用正确锚点 */
+    const state = createBattle([16]);
+    const target = state.addTarget();
+    target.body.worldPosition = new state.Vec3(12, 65, 0);
+    state.controller.beforeDirectHit(target.stats);
+    await new Promise(resolve => setImmediate(resolve));
+    /** 印记节点及其根动画 */
+    const mark = state.controller._marks.get(target.unitId);
+    const visual = mark.visual;
+    assert.deepEqual(visual.worldPosition, target.body.worldPosition);
+    assert.equal(visual.getComponent(state.Animation).playCount, 1);
+    assert.equal(state.effectConfigs.get('equipmentSetFumo').prefabPath, 'heroSkill/weapon/suit/prefab/fumo');
+    target.body.worldPosition = new state.Vec3(78, 92, 0);
+    state.advance(3);
+    assert.deepEqual(visual.worldPosition, target.body.worldPosition);
+    state.controller.beforeDirectHit(target.stats);
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(state.controller._marks.get(target.unitId), mark);
+    assert.equal(mark.visual, visual);
+    assert.equal(state.spawns.filter(spawn => spawn.key === 'equipmentSetFumo').length, 1);
+    state.advance(3);
+    assert.equal(visual.active, true);
+    state.advance(2);
+    assert.equal(state.controller._marks.size, 0);
+    assert.equal(visual.active, false);
+    assert.equal(state.recycledEffects.filter(effect => effect.node === visual).length, 1);
+});
+
+test('伏魔特效死亡立即回收，加载期间致死或目标回收不残留表现', async () => {
+    /** 已显示的印记跟随目标死亡立即回池 */
+    const state = createBattle([16]);
+    const target = state.addTarget();
+    state.controller.beforeDirectHit(target.stats);
+    await new Promise(resolve => setImmediate(resolve));
+    const visual = state.controller._marks.get(target.unitId).visual;
+    state.controller.onEnemyDeath(target.stats, false);
+    assert.equal(visual.active, false);
+    assert.equal(state.controller._marks.size, 0);
+    for (const dies of [true, false]) {
+        /** 首次加载尚未完成时目标生命周期结束 */
+        const pending = createBattle([16]);
+        const enemy = pending.addTarget();
+        pending.controller.beforeDirectHit(enemy.stats);
+        if (dies) pending.controller.onEnemyDeath(enemy.stats, false);
+        else { pending.units.delete(enemy.unitId); pending.advance(0.1); }
+        await new Promise(resolve => setImmediate(resolve));
+        assert.equal(pending.spawns.filter(spawn => spawn.key === 'equipmentSetFumo').length, 0);
+    }
 });
 
 test('回收单位立即释放印记，召唤物编号消失后不会误伤其他生命周期', async () => {

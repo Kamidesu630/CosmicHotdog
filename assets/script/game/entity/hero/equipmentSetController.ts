@@ -38,10 +38,12 @@ interface SetWave {
 interface SetMark {
     /** 标记单位的数值组件 */
     stats: UnitStats;
+    /** 印记跟随的怪物身体节点 */
+    body: Node;
     /** 到期战斗时间 */
     expiresAt: number;
     /** 标记表现 */
-    visual: SetVisual;
+    visual: Node | null;
 }
 
 /** 单个骷髅兵的独立召唤及死亡冷却状态 */
@@ -70,6 +72,10 @@ export class EquipmentSetController {
     private readonly _summons: SetSummon[] = [];
     /** 有效伏魔印记 */
     private readonly _marks = new Map<number, SetMark>();
+    /** 伏魔印记特效对象池键 */
+    private readonly _markEffectPoolKey = 'equipmentSetFumo';
+    /** 多个印记共享的首次资源注册任务 */
+    private _markEffectLoading: Promise<void> = null;
     /** 正在移动的冲击波 */
     private readonly _waves: SetWave[] = [];
     /** 本局复用的表现节点，随战斗根节点销毁 */
@@ -138,15 +144,60 @@ export class EquipmentSetController {
         const set = this._sets.get('zhongkuiSet');
         if (set !== undefined && this.now >= this._markReadyAt && this.roll(set.count >= 4 ? set.row.effectValue_2[0] : set.row.effectValue_1[0])) {
             /** 目标本次生命周期编号 */
-            const id = app.combatData.unitRegistrySystem.getUnitByNode(target.node).unitId;
+            const runtime = app.combatData.unitRegistrySystem.getUnitByNode(target.node);
+            /** 目标本次注册编号 */
+            const id = runtime.unitId;
             /** 已有印记，刷新时复用原表现 */
             const previous = this._marks.get(id);
-            /** 标记显示节点 */
-            const visual = previous === undefined ? this.showVisual('mark', target.node.worldPosition, 18, set.row.effectValue_1[1]) : previous.visual;
-            visual.remaining = set.row.effectValue_1[1];
-            this._marks.set(id, { stats: target, expiresAt: this.now + set.row.effectValue_1[1], visual });
+            if (previous === undefined) {
+                /** 加载期间先登记印记，致死攻击仍按原规则引爆 */
+                const mark: SetMark = { stats: target, body: runtime.body, expiresAt: this.now + set.row.effectValue_1[1], visual: null };
+                this._marks.set(id, mark);
+                this.spawnMarkEffect(id, mark).catch(error => console.error('[EquipmentSet] 伏魔印记特效生成失败', error));
+            } else {
+                previous.expiresAt = this.now + set.row.effectValue_1[1];
+            }
             this._markReadyAt = this.now + set.row.effectValue_1[2];
         }
+    }
+
+    /** 在身体世界坐标播放根节点动画，表现跟随现有印记生命周期 */
+    private async spawnMarkEffect(id: number, mark: SetMark) {
+        /** 本次印记所属注册表与特效根节点，用于识别异步切局 */
+        const registry = app.combatData.unitRegistrySystem;
+        const effectRoot = app.combatData.worldRoot.effectRoot;
+        if (!app.objectPoolManager.hasConfig(this._markEffectPoolKey)) {
+            if (this._markEffectLoading === null) {
+                this._markEffectLoading = app.objectPoolManager.registerConfigByPath(
+                    this._markEffectPoolKey, 'heroSkill/weapon/suit/prefab/fumo', 0, 20, 'skill',
+                );
+            }
+            try {
+                await this._markEffectLoading;
+            } finally {
+                this._markEffectLoading = null;
+            }
+        }
+        // 加载跨帧后印记可能已被引爆、到期，或原目标已回收。
+        if (!effectRoot.isValid || registry !== app.combatData.unitRegistrySystem || this._marks.get(id) !== mark
+            || !registry.hasUnit(id) || mark.expiresAt <= this.now || mark.stats.currentHp <= 0) return;
+        /** 随印记回收的伏魔表现，不按单轮动画时长自动回池 */
+        const node = await app.objectPoolManager.spawnAndInit(this._markEffectPoolKey, undefined, effectRoot, mark.body.worldPosition);
+        // 取池跨帧期间再次校验，避免节点复用后把印记挂到新怪物。
+        if (!effectRoot.isValid || registry !== app.combatData.unitRegistrySystem) {
+            node.destroy();
+            return;
+        }
+        if (this._marks.get(id) !== mark || !registry.hasUnit(id) || mark.expiresAt <= this.now || mark.stats.currentHp <= 0) {
+            app.objectPoolManager.recycle(this._markEffectPoolKey, node);
+            return;
+        }
+        node.layer = this._hero.node.layer;
+        node.getChildByName('img').layer = node.layer;
+        node.setWorldPosition(mark.body.worldPosition);
+        node.active = true;
+        node.getComponent(Animation).play();
+        mark.visual = node;
     }
 
     /** 实际命中后触发落雷，先占用冷却再造成任何套装伤害 */
@@ -183,7 +234,7 @@ export class EquipmentSetController {
         /** 当前印记 */
         const mark = this._marks.get(id);
         this._marks.delete(id);
-        if (mark !== undefined) mark.visual.remaining = 0;
+        if (mark !== undefined && mark.visual !== null) app.objectPoolManager.recycle(this._markEffectPoolKey, mark.visual);
         if (directKill) {
             /** 山野行装配置 */
             const traveler = this._sets.get('travelerSet');
@@ -215,7 +266,7 @@ export class EquipmentSetController {
                 const set = this._sets.get('zhongkuiSet');
                 /** 固定半径仅接受五件套修正 */
                 const radius = this._explosionRadius * (set.count >= 5 ? 1 + set.row.effectValue_3[0] / 100 : 1);
-                this.showVisual('explosion', target.node.worldPosition, radius, 0.3);
+                this.showVisual(target.node.worldPosition, radius, 0.3);
                 this.damageArea(target.node.worldPosition, radius, this._hero.attack * set.row.effectValue_1[3] / 100);
             }
         }
@@ -264,7 +315,7 @@ export class EquipmentSetController {
         if (!app.objectPoolManager.hasConfig(this._waveEffectPoolKey)) {
             if (this._waveEffectLoading === null) {
                 this._waveEffectLoading = app.objectPoolManager.registerConfigByPath(
-                    this._waveEffectPoolKey, 'heroSkill/weapon/shockwave/prefab/shockwave', 0, 12, 'skill',
+                    this._waveEffectPoolKey, 'heroSkill/weapon/suit/prefab/shockwave', 0, 12, 'skill',
                 );
             }
             try {
@@ -311,10 +362,10 @@ export class EquipmentSetController {
         }
         for (const [id, mark] of this._marks) {
             if (this.now >= mark.expiresAt || !app.combatData.unitRegistrySystem.hasUnit(id)) {
-                mark.visual.remaining = 0;
+                if (mark.visual !== null) app.objectPoolManager.recycle(this._markEffectPoolKey, mark.visual);
                 this._marks.delete(id);
-            } else {
-                mark.visual.node.setWorldPosition(mark.stats.node.worldPosition);
+            } else if (mark.visual !== null) {
+                mark.visual.setWorldPosition(mark.body.worldPosition);
             }
         }
         this.updateWaves(dt);
@@ -474,7 +525,7 @@ export class EquipmentSetController {
     }
 
     /** 复用轻量绘制节点，表现尺寸完全独立于词条 */
-    private showVisual(kind: 'mark' | 'explosion', position: Vec3, radius: number, duration: number) {
+    private showVisual(position: Vec3, radius: number, duration: number) {
         /** 空闲表现对象 */
         let visual = this._visuals.find(value => value.remaining <= 0);
         if (visual === undefined) {
@@ -490,14 +541,8 @@ export class EquipmentSetController {
         visual.node.setWorldPosition(position);
         visual.graphics.clear();
         visual.graphics.lineWidth = 3;
-        visual.graphics.strokeColor = kind === 'mark' ? new Color(255, 80, 60, 255) : new Color(255, 220, 100, 220);
+        visual.graphics.strokeColor = new Color(255, 220, 100, 220);
         visual.graphics.circle(0, 0, radius);
-        if (kind === 'mark') {
-            visual.graphics.moveTo(-12, -12);
-            visual.graphics.lineTo(12, 12);
-            visual.graphics.moveTo(-12, 12);
-            visual.graphics.lineTo(12, -12);
-        }
         visual.graphics.stroke();
         return visual;
     }
