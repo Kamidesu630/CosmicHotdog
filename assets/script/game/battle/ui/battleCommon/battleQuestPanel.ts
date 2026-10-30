@@ -106,7 +106,11 @@ export class BattleQuestPanel extends BaseWindow {
             addItem: (data, row, isNewTask) => {
                 this._sideItemMap.set(data.instanceId, this.createItem(row, data.remainSeconds));
                 if (isNewTask) {
-                    app.combatData.commonBattleHUD.showEventNotice(row.objectiveType === 'repairObelisk' ? '存在破损方尖碑' : '强 敌 出 现');
+                    if (row.objectiveType === 'repairObelisk') {
+                        app.combatData.commonBattleHUD.showEventNotice('存在破损方尖碑');
+                    } else {
+                        app.combatData.commonBattleHUD.showEnemyWaveWarning(false, '精英怪物来袭');
+                    }
                 }
             },
             refreshItem: (instanceId, remainSeconds) => {

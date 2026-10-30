@@ -716,9 +716,9 @@ export abstract class BattleAttributeStats extends BaseWindow {
     }
 
     /** 构建一次施法的伤害效果，等级系数与进攻属性不在命中时重读。 */
-    public buildSkillDamageEffect(skillRuntimeConfig: BattleSkillRuntimeConfig, damagePercent: number, specialDamage = 0): EffectRuntime {
-        if (damagePercent < 0 || specialDamage < 0) {
-            throw new Error('[技能属性] 伤害系数及特殊转伤不能为负');
+    public buildSkillDamageEffect(skillRuntimeConfig: BattleSkillRuntimeConfig, damagePercent: number): EffectRuntime {
+        if (damagePercent < 0) {
+            throw new Error('[技能属性] 伤害系数不能为负');
         }
         /** 普通技能增伤按来源直接加算 */
         const bonusPercent = this._characterAttributes === null
@@ -727,7 +727,7 @@ export abstract class BattleAttributeStats extends BaseWindow {
                 + (skillRuntimeConfig.castMode === 'auto'
                     ? this._characterAttributes.getSkillModifiers('weaponDamageBonus', true, [], true).percent : 0);
         return { effectId: 0, name: 'skillDamage', effectKey: 'damage', value: damagePercent, duration: 0,
-            skillDamageSnapshot: Object.freeze({ attack: this.attack, specialDamage,
+            skillDamageSnapshot: Object.freeze({ attack: this.attack,
                 bonusPercent: bonusPercent,
                 critRate: Math.max(0, this.buildSkillCritRate(skillRuntimeConfig)),
                 critDamage: Math.max(0, this.buildSkillCritDamage(skillRuntimeConfig)),

@@ -124,7 +124,7 @@ test('v2精英与Boss磁吸按类型/来源分流，拾取实例防重入', () =
 
 test('v2Boss仍有未拾奖励时第9秒启动，第10秒补收', () => {
     const calls = [];
-    const app = { combatData: { dropRegistrySystem: { hasPendingBossPickup: true, pickupAllDropsByHero: () => calls.push('start'), finishBossMagnet: () => calls.push('flush') } } };
+    const app = { combatData: { commonBattleHUD: { refreshBossSettlementCountdown() {} }, dropRegistrySystem: { hasPendingBossPickup: true, pickupAllDropsByHero: () => calls.push('start'), finishBossMagnet: () => calls.push('flush') } } };
     const Methods = extractClass('assets/script/game/battle/systems/spawn/enemySpawnSystems.ts', ['updateBossDeathSettlementDelay'], { app, BOSS_DEATH_PICKUP_TRIGGER_REMAINING_TIME: 1 });
     const spawn = Object.assign(new Methods(), { _isBossDeathSettlementActive: true, _bossDeathSettlementRemainingTime: 10,
         _hasTriggeredBossDeathPickup: false, _bossDeathSettlementVersion: 1, finishBossDeathSettlementWait: () => calls.push('finish') });
@@ -407,7 +407,7 @@ test('Boss掉落拾完即可提前结束，排队奖励和未手拾宝箱未完�
     /** 使用正式结束方法，保留流程版本、活动状态和重复完成保护。 */
     const calls = [];
     const registry = { hasPendingBossPickup: true, stopPickupAllDrops() { calls.push('stop'); } };
-    const app = { combatData: { battleMode: 'normal', dropRegistrySystem: registry } };
+    const app = { combatData: { battleMode: 'normal', commonBattleHUD: { refreshBossSettlementCountdown() {} }, dropRegistrySystem: registry } };
     const Spawn = extractClass('assets/script/game/battle/systems/spawn/enemySpawnSystems.ts', [
         '_onBossDropPickupFinished', 'updateBossDeathSettlementDelay', 'finishBossDeathSettlementWait',
     ], { app, BattleMode: { ENDLESS: 'endless' }, BOSS_DEATH_PICKUP_TRIGGER_REMAINING_TIME: 1 });
@@ -432,7 +432,7 @@ test('Boss掉落拾完即可提前结束，排队奖励和未手拾宝箱未完�
 test('Boss无掉落下一帧即可结束，旧的结束回调不能结束新一轮', () => {
     /** 捕获正式跨帧回调，模拟回调执行前发生新一轮Boss死亡。 */
     const scheduled = [];
-    const app = { combatData: { battleMode: 'normal', commonBattleHUD: { recordMainQuestBossKilled() {} },
+    const app = { combatData: { battleMode: 'normal', commonBattleHUD: { recordMainQuestBossKilled() {}, refreshBossSettlementCountdown() {} },
         dropRegistrySystem: { hasPendingBossPickup: false, stopPickupAllDrops() {} } } };
     const Spawn = extractClass('assets/script/game/battle/systems/spawn/enemySpawnSystems.ts', ['_onBossDead', 'finishBossDeathSettlementWait'],
         { app, BattleMode: { ENDLESS: 'endless' }, BOSS_DEATH_SETTLEMENT_DELAY: 10 });
@@ -452,7 +452,7 @@ test('第9秒磁吸完成允许提前结束，旧磁吸回调不能结束新一�
     let flushed = 0;
     const registry = { hasPendingBossPickup: true, stopPickupAllDrops() {},
         pickupAllDropsByHero: callback => { finishPickup = callback; }, finishBossMagnet: () => flushed++ };
-    const app = { combatData: { battleMode: 'normal', dropRegistrySystem: registry } };
+    const app = { combatData: { battleMode: 'normal', commonBattleHUD: { refreshBossSettlementCountdown() {} }, dropRegistrySystem: registry } };
     const Spawn = extractClass('assets/script/game/battle/systems/spawn/enemySpawnSystems.ts', ['updateBossDeathSettlementDelay', 'finishBossDeathSettlementWait'],
         { app, BattleMode: { ENDLESS: 'endless' }, BOSS_DEATH_PICKUP_TRIGGER_REMAINING_TIME: 1 });
     const spawn = Object.assign(new Spawn(), { _isBossDeathSettlementActive: true, _remainingBossDropCount: 1,

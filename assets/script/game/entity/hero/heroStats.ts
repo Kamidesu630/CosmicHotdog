@@ -153,9 +153,9 @@ export class HeroStats extends BattleAttributeStats {
     private _weaponSkillDamageBonuses: ReadonlyMap<number, number> = new Map();
 
     /** 在施法快照中合并装备增伤，命中时不重复计算 */
-    public buildSkillDamageEffect(skillRuntimeConfig: BattleSkillRuntimeConfig, damagePercent: number, specialDamage = 0) {
+    public buildSkillDamageEffect(skillRuntimeConfig: BattleSkillRuntimeConfig, damagePercent: number) {
         /** 原有攻击、暴击及普通增伤快照 */
-        const effect = super.buildSkillDamageEffect(skillRuntimeConfig, damagePercent, specialDamage);
+        const effect = super.buildSkillDamageEffect(skillRuntimeConfig, damagePercent);
         /** 当前技能专属的装备增伤 */
         const bonus = this._weaponSkillDamageBonuses.get(skillRuntimeConfig.skillId);
         if (bonus === undefined || bonus === 0) return effect;

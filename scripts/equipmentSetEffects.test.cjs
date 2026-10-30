@@ -36,6 +36,10 @@ function createBattle(setIds, count = 5) {
     const spawns = [];
     /** 等待动画事件帧的召唤特效 */
     const summonEffects = [];
+    /** 落雷特效注册、播放与音效记录 */
+    const lightningEffects = [];
+    const effectConfigs = new Map();
+    let lightningSoundCount = 0;
     /** 当前递增生命周期编号 */
     let nextId = 1;
     /** 使用正式伤害入口的基础数值替身，死亡仍走 UnitStats 正式实现 */
@@ -70,9 +74,19 @@ function createBattle(setIds, count = 5) {
                     && Math.hypot(unit.node.worldPosition.x - position.x, unit.node.worldPosition.y - position.y) <= radius);
             },
             findTargetsInForwardRectByWorldPosition() { return Array.from(units.values()); },
-        } }, dataConfig: { getTable: readConfig }, audioMgr: { playEnemyCriticalHitClip() {}, playEnemyHurtClip() {} },
+        } }, dataConfig: { getTable: readConfig }, audioMgr: { playEnemyCriticalHitClip() {}, playEnemyHurtClip() {},
+            playChainLightningClip() { lightningSoundCount++; } },
         taskSystem: { recordKillEnemy() {} }, notification: { emit() {} }, itemRuntimeData: { getItemRuntime: () => ({}) },
-        objectPoolManager: { async spawnAndInit(key, data, parent, position) {
+        objectPoolManager: {
+            hasConfig(key) { return effectConfigs.has(key); },
+            async registerConfigByPath(key, prefabPath, warmCount, maxCount, bundle) {
+                effectConfigs.set(key, { prefabPath, warmCount, maxCount, bundle });
+            },
+            async spawnEffectAndRecycle(key, parent, position, scale) {
+                lightningEffects.push({ key, parent, position: position.clone(), scale });
+                return new Node();
+            },
+            async spawnAndInit(key, data, parent, position) {
             spawns.push({ key, data });
             if (key === 'gold') return new Node();
             /** 召唤物实际死亡入口需要读取初始化的友军召唤标记 */
@@ -135,7 +149,8 @@ function createBattle(setIds, count = 5) {
     }
     /** 推进真实战斗时间并执行正式计时逻辑 */
     function advance(seconds) { app.combatData.battleTimeSystem.elapsedSeconds += seconds; controller.tick(seconds); }
-    return { app, hero, controller, addTarget, advance, hits, ranges, spawns, units, Vec3, summonEffects };
+    return { app, hero, controller, addTarget, advance, hits, ranges, spawns, units, Vec3, summonEffects,
+        lightningEffects, effectConfigs, get lightningSoundCount() { return lightningSoundCount; } };
 }
 
 test('同品质套装按2、4、5件累计，混品质不凑件，配置缺失直接报错', () => {
@@ -247,6 +262,27 @@ test('天师概率覆盖、共享冷却、额外落雷且不会递归触发套�
         battle.controller.afterDirectHit(enemy.node.worldPosition, enemy.unitId);
         assert.equal(battle.hits.length, count === 2 ? 0 : 1);
     }
+});
+
+test('天师雷击复用奔雷诀特效音效，特效直径与伤害范围同步且不越界命中', async () => {
+    /** 两件套只落一道雷，边界内外目标分别验证真实范围 */
+    const state = createBattle([13], 2);
+    const target = state.addTarget('enemy', 2, 0);
+    const edge = state.addTarget('enemy', 2, 80);
+    const outside = state.addTarget('enemy', 2, 81);
+    state.controller.afterDirectHit(target.node.worldPosition, target.unitId);
+    // 等待特效加载和分帧取池异步链完成。
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(state.lightningEffects.length, 1);
+    assert.equal(state.lightningSoundCount, 1);
+    /** 本次实际表现与命中查询使用相同直径 */
+    const effect = state.lightningEffects[0];
+    assert.equal(effect.scale * 100, state.ranges[0].radius * 2);
+    assert.equal(effect.parent, state.app.combatData.worldRoot.effectRoot);
+    assert.equal(state.effectConfigs.get(effect.key).prefabPath, 'heroSkill/weapon/chainLightning/prefab/frame_3');
+    assert.equal(state.effectConfigs.get(effect.key).bundle, 'skill');
+    assert.deepEqual(state.hits.map(hit => hit.target), [target.node, edge.node]);
+    assert.equal(outside.stats.currentHp, 10000);
 });
 
 test('阴司开局立即召唤且永久存活，各名额死亡后独立冷却再补召', async () => {

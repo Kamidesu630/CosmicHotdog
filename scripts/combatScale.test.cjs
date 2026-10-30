@@ -74,20 +74,20 @@ test('护甲常数与最低有效伤害同步换算，免伤与护盾只结算�
     assert.equal(hero.takeDamage(100), 0);
 });
 
-test('跨量纲技能转伤匹配十倍伤害，按血量与护甲转伤不重复换算', () => {
+test('技能取消跨属性转伤，伤害随攻击量纲同步换算', () => {
     for (const name of ['boomerang', 'orbitalCannon', 'iceArmor']) {
         /** 正式技能配置，按原始字段与换算后的字段比较量纲。 */
         const rows = readConfig(name);
         for (const [id, row] of Object.entries(rows)) {
-            if (name === 'boomerang') assert.equal(row.moveSpeedToDamageRatio, baseline.changes.find(change => change.table === name && change.id === id).before * 10);
-            if (name === 'orbitalCannon') assert.equal(row.experienceBonusDamageRatio, baseline.changes.find(change => change.table === name && change.id === id).before * 10);
-            if (name === 'iceArmor') assert.ok(Number.isFinite(row.armorEntryDamageScale) && Number.isFinite(row.maxHpEntryDamageScale));
+            for (const field of ['moveSpeedToDamageRatio', 'experienceBonusDamageRatio', 'armorEntryDamageScale', 'maxHpEntryDamageScale']) {
+                assert.equal(field in row, false, `${name} ${id} ${field}`);
+            }
         }
     }
     /** 统一施法快照计算仍使用原百分比系数。 */
     const { calculateSkillSnapshotDamage } = loadSource('assets/script/game/battle/damage/damageContracts.ts');
-    const snapshot = { attack: 30, specialDamage: 12, bonusPercent: 20, critRate: 20, critDamage: 50, rangeScale: 1 };
-    assert.ok(Math.abs(calculateSkillSnapshotDamage({ ...snapshot, attack: 300, specialDamage: 120 }, 150, 0)
+    const snapshot = { attack: 30, bonusPercent: 20, critRate: 20, critDamage: 50, rangeScale: 1 };
+    assert.ok(Math.abs(calculateSkillSnapshotDamage({ ...snapshot, attack: 300 }, 150, 0)
         - calculateSkillSnapshotDamage(snapshot, 150, 0) * 10) < 1e-9);
 });
 

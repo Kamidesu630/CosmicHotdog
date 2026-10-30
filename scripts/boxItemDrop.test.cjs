@@ -188,7 +188,7 @@ test('只有宝箱的Boss死亡保留10秒，到点不等待未手拾宝箱', ()
     /** 正式Boss结算调度方法 */
     const Spawn = extractClass('assets/script/game/battle/systems/spawn/enemySpawnSystems.ts', [
         '_onBossDead', 'updateBossDeathSettlementDelay',
-    ], { app: { combatData: { commonBattleHUD: { recordMainQuestBossKilled() {} }, dropRegistrySystem: {
+    ], { app: { combatData: { commonBattleHUD: { recordMainQuestBossKilled() {}, refreshBossSettlementCountdown() {} }, dropRegistrySystem: {
         hasPendingBossBoxes: true, hasPendingBossPickup: true, pickupAllDropsByHero: callback => { finishPickup = callback; },
         finishBossMagnet() {},
     } } }, BOSS_DEATH_SETTLEMENT_DELAY: 10, BOSS_DEATH_PICKUP_TRIGGER_REMAINING_TIME: 1 });

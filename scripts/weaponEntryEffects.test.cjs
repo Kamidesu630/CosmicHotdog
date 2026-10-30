@@ -353,7 +353,7 @@ test('普通替身符实际储存两层，逐次挡伤且三级起触发消耗�
     assert.equal(bursts, 2);
 });
 
-test('血参提供固定回血、更漏直接减间隔、桃木剑增伤覆盖特殊转伤', () => {
+test('血参提供固定回血、更漏直接减间隔、桃木剑增伤覆盖攻击伤害', () => {
     /** 实际词条升级入口使用正式效果表。 */
     const { hero, entries } = createBattle();
     hero.initHeroAttribute();
@@ -371,8 +371,8 @@ test('血参提供固定回血、更漏直接减间隔、桃木剑增伤覆盖�
     applyEntry(108, 1); close(hero.buildActiveSkillCooldown(10, skillConfig(1001)), 9.2);
     applyEntry(108, 6); close(hero.buildActiveSkillCooldown(10, skillConfig(1001)), 5.2);
     applyEntry(101, 1);
-    /** 特殊转伤与攻击伤害一起受到词条增伤。 */
-    const effect = hero.buildSkillDamageEffect(skillConfig(1009), 100, 20);
+    /** 攻击伤害受到词条增伤。 */
+    const effect = hero.buildSkillDamageEffect(skillConfig(1009), 100);
     const { calculateSkillSnapshotDamage } = load('assets/script/game/battle/damage/damageContracts.ts');
-    close(calculateSkillSnapshotDamage(effect.skillDamageSnapshot, 100, 0), (hero.attack + 20) * 1.12);
+    close(calculateSkillSnapshotDamage(effect.skillDamageSnapshot, 100, 0), hero.attack * 1.12);
 });

@@ -142,7 +142,7 @@ export class BattleEffect {
         if (snapshot === undefined) throw new Error('[技能伤害] 技能效果缺少施法快照: ' + context.sourceId);
         /** 每个命中独立暴击采样 */
         const isCritical = snapshot.critRate > 0 && Math.random() * 100 < snapshot.critRate;
-        /** 攻击系数、转伤及技能增伤只计算一次 */
+        /** 攻击系数及技能增伤只计算一次 */
         const normalDamage = calculateSkillSnapshotDamage(snapshot, damagePercent, targetBonus);
         return { damage: normalDamage * (isCritical ? 1 + snapshot.critDamage / 100 : 1), isCritical };
     }

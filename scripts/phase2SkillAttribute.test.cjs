@@ -116,30 +116,30 @@ test('攻击仍分层，技能增伤加算，施法快照不受后续属性和�
     apply([effect('addAttackPct', 30), effect('addSkillDamagePct', 30)], 'entry', 101);
     close(hero.attack, 187);
     /** 正式施法效果。 */
-    const castEffect = hero.buildSkillDamageEffect(config(1001), 150, 20);
-    close(calculateSkillSnapshotDamage(castEffect.skillDamageSnapshot, castEffect.value, 0), 450.75);
+    const castEffect = hero.buildSkillDamageEffect(config(1001), 150);
+    close(calculateSkillSnapshotDamage(castEffect.skillDamageSnapshot, castEffect.value, 0), 420.75);
     assert.ok(Object.isFrozen(castEffect.skillDamageSnapshot));
     apply([effect('addAttackPct', 100), effect('addSkillDamagePct', 100)], 'skill', 1);
-    close(calculateSkillSnapshotDamage(castEffect.skillDamageSnapshot, castEffect.value, 0), 450.75);
+    close(calculateSkillSnapshotDamage(castEffect.skillDamageSnapshot, castEffect.value, 0), 420.75);
     /** 实际命中入口，未暴击时只结算一次新公式。 */
     const originalRandom = Math.random;
     Math.random = () => 0.999;
     try {
         close(system.battleEffect.buildDamageResult(castEffect.value,
-            { sourceType: 'skill', sourceId: 1001 }, castEffect.skillDamageSnapshot, 0).damage, 450.75);
+            { sourceType: 'skill', sourceId: 1001 }, castEffect.skillDamageSnapshot, 0).damage, 420.75);
         assert.throws(() => system.battleEffect.buildDamageResult(100,
             { sourceType: 'skill', sourceId: 1001 }, undefined, 0), /缺少施法快照/);
     } finally { Math.random = originalRandom; }
 });
 
-test('目标条件与普通增伤加算，特殊转伤同池放大，暴击独立', () => {
+test('目标条件与普通增伤加算，攻击伤害同池放大，暴击独立', () => {
     /** 正式角色与效果系统。 */
     const { hero, system, apply } = createBattle();
     hero.initHeroAttribute();
     apply([effect('addSkillDamagePct', 20)], 'skill', 1);
-    /** 特殊伤害20与角色攻击120分别追踪。 */
-    const castEffect = hero.buildSkillDamageEffect(config(10004), 100, 20);
-    close(calculateSkillSnapshotDamage(castEffect.skillDamageSnapshot, 100, 50), 238);
+    /** 仅角色攻击120参与基础伤害计算。 */
+    const castEffect = hero.buildSkillDamageEffect(config(10004), 100);
+    close(calculateSkillSnapshotDamage(castEffect.skillDamageSnapshot, 100, 50), 204);
     /** 每次命中可独立暴击，使用锁定暴伤。 */
     const originalRandom = Math.random;
     Math.random = () => 0;
@@ -147,7 +147,7 @@ test('目标条件与普通增伤加算，特殊转伤同池放大，暴击独�
         /** 实际命中阶段的暴击结果。 */
         const hit = system.battleEffect.buildDamageResult(100, { sourceType: 'skill', sourceId: 10004 }, castEffect.skillDamageSnapshot, 50);
         assert.equal(hit.isCritical, true);
-        close(hit.damage, 499.8);
+        close(hit.damage, 428.4);
     } finally { Math.random = originalRandom; }
 });
 
@@ -293,7 +293,7 @@ test('持续攻击和冰甲在施法采样，连锁复制保留快照，命中�
     const chain = new Chain();
     chain._jumpEffectList = [];
     /** 明确锁定的施法效果。 */
-    const original = { ...effect('damage', 100), skillDamageSnapshot: Object.freeze({ attack: 100, specialDamage: 0,
+    const original = { ...effect('damage', 100), skillDamageSnapshot: Object.freeze({ attack: 100,
         bonusPercent: 20, critRate: 0, critDamage: 100 }) };
     const jumped = chain.buildJumpEffectList([original], 0.2, 2)[0];
     assert.equal(jumped.skillDamageSnapshot, original.skillDamageSnapshot);
@@ -326,35 +326,45 @@ test('实际命中读取目标当前护甲，伤害和目标生命各结算一�
     close(target.currentHp, 820);
 });
 
-test('冰甲、移速及经验转伤执行当前正式特殊方法，火弓各等级DOT保持百分比系数', () => {
+test('替身符、飞镜和引雷符只按攻击计算，火弓各等级DOT保持百分比系数', () => {
     /** 当前角色最终攻击、护甲、生命及移速。 */
     const { hero, apply } = createBattle();
     hero.initHeroAttribute();
     apply([effect('addSkillDamagePct', 20)], 'skill', 1);
-    /** 当前特殊伤害方法使用配置继承开关。 */
-    const dependencies = { ICE_ARMOR_ARMOR_ENTRY_ID: 102, ICE_ARMOR_MAX_HP_ENTRY_ID: 104,
-        BOOMERANG_MOVE_SPEED_ENTRY_ID: 105, ORBITAL_CANNON_EXP_GAIN_ENTRY_ID: 110,
-        hasSkillRuntimeAffectedEntryId: (skill, id) => skill.affectedEntryIdList.includes(id) };
     /** 冰甲当前完整数值构建方法。 */
-    const Ice = currentMethods(skillRoot + 'iceArmor.ts', ['buildBurstDamage', 'buildScaledFinalAttributeDamageBonus', 'readEntryDamageScale'], dependencies);
+    const Ice = currentMethods(skillRoot + 'iceArmor.ts', ['buildBurstDamage']);
     const ice = new Ice();
     ice.readLevelNumberConfigValue = BaseMethods.prototype.readLevelNumberConfigValue;
     ice.configDamageByLevel = [50];
-    ice.configArmorEntryDamageScale = 0.3;
-    ice.configMaxHpEntryDamageScale = 0.15;
-    const burst = ice.buildBurstDamage(hero, config(1008), 1);
-    close(burst.skillDamageSnapshot.specialDamage, 25.5);
-    close(calculateSkillSnapshotDamage(burst.skillDamageSnapshot, burst.value, 0), 102.6);
-    /** 移速转伤当前公式。 */
-    const Boomerang = currentMethods(skillRoot + 'boomerang.ts', ['buildMoveSpeedBonusDamage', 'buildMoveSpeedToDamageRatio'], dependencies);
+    /** 飞镜使用正式施法入口。 */
+    const Boomerang = currentMethods(skillRoot + 'boomerang.ts', ['buildEffectList']);
     const boomerang = new Boomerang();
-    boomerang.configMoveSpeedToDamageRatio = 0.3;
-    close(boomerang.buildMoveSpeedBonusDamage(hero, config(1009)), 33);
-    /** 经验转伤当前公式。 */
-    const Cannon = currentMethods(skillRoot + 'orbitalCannon.ts', ['buildExperienceBonusDamage', 'readExperienceBonusDamageRatio'], dependencies);
+    boomerang.readLevelNumberConfigValue = BaseMethods.prototype.readLevelNumberConfigValue;
+    boomerang.configDamageByLevel = [120];
+    /** 引雷符使用正式施法入口。 */
+    const Cannon = currentMethods(skillRoot + 'orbitalCannon.ts', ['buildDamageEffectList']);
     const cannon = new Cannon();
-    cannon.configExperienceBonusDamageRatio = 0.1;
-    close(cannon.buildExperienceBonusDamage({ currentTotalBattleExperience: 100 }, config(1010)), 10);
+    cannon.readLevelNumberConfigValue = BaseMethods.prototype.readLevelNumberConfigValue;
+    cannon.configDamageByLevel = [1000];
+    /** 三种技能实际施法的基础伤害。 */
+    function castDamages() {
+        /** 当前技能实际构建的伤害效果。 */
+        const effects = [ice.buildBurstDamage(hero, config(1008), 1),
+            boomerang.buildEffectList({ skillLevel: 1, skillRuntimeConfig: config(1009) }, hero)[0],
+            cannon.buildDamageEffectList({ skillLevel: 1, skillRuntimeConfig: config(1010) }, hero)[0]];
+        for (const current of effects) assert.equal('specialDamage' in current.skillDamageSnapshot, false);
+        return effects.map(current => calculateSkillSnapshotDamage(current.skillDamageSnapshot, current.value, 0));
+    }
+    /** 三种技能在相同攻击下的预期伤害。 */
+    const expectedDamages = [72, 172.8, 1440];
+    castDamages().forEach((damage, index) => close(damage, expectedDamages[index]));
+    apply([effect('addArmorPct', 300), effect('addMaxHpPct', 300), effect('addMoveSpeedPct', 300)], 'skill', 2);
+    hero.totalBattleExperience = 1000000;
+    castDamages().forEach((damage, index) => close(damage, expectedDamages[index]));
+    apply([effect('addAttackPct', 100)], 'skill', 3);
+    /** 攻击翻倍后，三种技能伤害同步翻倍。 */
+    const doubled = castDamages();
+    [144, 345.6, 2880].forEach((expected, index) => close(doubled[index], expected));
     /** 火弓当前DOT构建入口。 */
     const Fire = currentMethods(skillRoot + 'fireBow.ts', ['buildDotEffectList']);
     const fire = new Fire();
@@ -365,7 +375,7 @@ test('冰甲、移速及经验转伤执行当前正式特殊方法，火弓各�
         fire.configDotDamageByLevel = current.dotDamageByLevel;
         /** 本级DOT效果。 */
         const dot = fire.buildDotEffectList({ skillLevel: level, skillRuntimeConfig: current }, hero)[0];
-        close(calculateSkillSnapshotDamage(dot.skillDamageSnapshot, dot.value, 0), 120 * fire.configDotDamageByLevel[0] / 100 * 1.2);
+        close(calculateSkillSnapshotDamage(dot.skillDamageSnapshot, dot.value, 0), hero.attack * fire.configDotDamageByLevel[0] / 100 * 1.2);
     }
 });
 

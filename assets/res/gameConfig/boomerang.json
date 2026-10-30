@@ -18,8 +18,7 @@
       101,
       103,
       108,
-      109,
-      105
+      109
     ],
     "desc": "血滴子对首个命中的敌人造成弹丸散射效果。",
     "effectiveDamageRangeScaleBase": 1,
@@ -32,7 +31,6 @@
       5
     ],
     "projectileHitRadius": 50,
-    "moveSpeedToDamageRatio": 0.8,
     "scatterProjectileFlySpeed": 1000
   },
   "10091": {
@@ -54,8 +52,7 @@
       101,
       103,
       108,
-      109,
-      105
+      109
     ],
     "desc": "发射血滴子，命中去程与回程沿途敌人各一次。",
     "effectiveDamageRangeScaleBase": 1,
@@ -68,7 +65,6 @@
       1
     ],
     "projectileHitRadius": 50,
-    "moveSpeedToDamageRatio": 0.8,
     "projectileHitRadiusByLevel": [
       50
     ],
@@ -95,8 +91,7 @@
       101,
       103,
       108,
-      109,
-      105
+      109
     ],
     "desc": "发射血滴子，命中去程与回程沿途敌人各一次。",
     "effectiveDamageRangeScaleBase": 1,
@@ -109,7 +104,6 @@
       2
     ],
     "projectileHitRadius": 50,
-    "moveSpeedToDamageRatio": 0.8,
     "projectileHitRadiusByLevel": [
       50
     ],
@@ -136,8 +130,7 @@
       101,
       103,
       108,
-      109,
-      105
+      109
     ],
     "desc": "发射血滴子，命中去程与回程沿途敌人各一次。",
     "effectiveDamageRangeScaleBase": 1,
@@ -150,7 +143,6 @@
       2
     ],
     "projectileHitRadius": 50,
-    "moveSpeedToDamageRatio": 0.8,
     "projectileHitRadiusByLevel": [
       65
     ],
@@ -177,8 +169,7 @@
       101,
       103,
       108,
-      109,
-      105
+      109
     ],
     "desc": "发射血滴子，命中去程与回程沿途敌人各一次。",
     "effectiveDamageRangeScaleBase": 1,
@@ -191,7 +182,6 @@
       3
     ],
     "projectileHitRadius": 50,
-    "moveSpeedToDamageRatio": 0.8,
     "projectileHitRadiusByLevel": [
       65
     ],
@@ -218,8 +208,7 @@
       101,
       103,
       108,
-      109,
-      105
+      109
     ],
     "desc": "发射血滴子，命中去程与回程沿途敌人各一次。",
     "effectiveDamageRangeScaleBase": 1,
@@ -232,7 +221,6 @@
       3
     ],
     "projectileHitRadius": 50,
-    "moveSpeedToDamageRatio": 0.8,
     "projectileHitRadiusByLevel": [
       65
     ],

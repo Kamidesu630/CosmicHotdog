@@ -296,6 +296,7 @@ export class EnemySpawnSystems extends BaseWindow {
         this._isBossDeathSettlementActive = true;
         this._isBossDeathSettlementReady = false;
         this._hasTriggeredBossDeathPickup = false;
+        app.combatData.commonBattleHUD.refreshBossSettlementCountdown(this._bossDeathSettlementRemainingTime);
         if (this._remainingBossDropCount <= 0 && !app.combatData.dropRegistrySystem.hasPendingBossPickup) {
             /** 当前死亡流程版本，旧的跨帧回调不能结束下一轮。 */
             const settlementVersion = this._bossDeathSettlementVersion;
@@ -390,6 +391,7 @@ export class EnemySpawnSystems extends BaseWindow {
                 this._isBossDeathSettlementActive = !bosses.settlement.ready;
                 app.combatData.commonBattleHUD.activateNightBossQuest();
                 app.combatData.commonBattleHUD.recordMainQuestBossKilled();
+                app.combatData.commonBattleHUD.refreshBossSettlementCountdown(bosses.settlement.ready ? -1 : bosses.settlement.remainingSeconds);
             }
             /** 已恢复过待生成 Boss 的来源波次 */
             const pendingBossWaves = new Set<number>();
@@ -834,6 +836,9 @@ export class EnemySpawnSystems extends BaseWindow {
                     wave: activeWaveState.waveRuntime.wave, entryIndex: i, count: enemyState.spawnedCount + 1,
                 });
             }
+            if (this._unitAllData[String(enemyState.enemySpawnRuntime.enemyId)].unitType === 'elites') {
+                app.combatData.commonBattleHUD.showEnemyWaveWarning(false, '精英怪物来袭');
+            }
             this.showClusterWaveArrival(activeWaveState);
             await this.tryBlockByBossWave(activeWaveState.waveRuntime, enemyNode);
             enemyState.spawnedCount += 1;
@@ -917,6 +922,7 @@ export class EnemySpawnSystems extends BaseWindow {
             return;
         }
         this._bossDeathSettlementRemainingTime = Math.max(0, this._bossDeathSettlementRemainingTime - deltaTime);
+        app.combatData.commonBattleHUD.refreshBossSettlementCountdown(this._bossDeathSettlementRemainingTime);
         if (!this._hasTriggeredBossDeathPickup
             && this._bossDeathSettlementRemainingTime <= BOSS_DEATH_PICKUP_TRIGGER_REMAINING_TIME) {
             this._hasTriggeredBossDeathPickup = true;
@@ -939,6 +945,7 @@ export class EnemySpawnSystems extends BaseWindow {
         this._remainingBossDropCount = 0;
         this._isBossDeathSettlementActive = false;
         app.combatData.dropRegistrySystem.stopPickupAllDrops();
+        app.combatData.commonBattleHUD.refreshBossSettlementCountdown(-1);
         if (app.combatData.battleMode === BattleMode.ENDLESS) {
             this._isBossDeathSettlementReady = false;
             app.combatData.isBossWaveReached = false;
@@ -963,6 +970,9 @@ export class EnemySpawnSystems extends BaseWindow {
 
     /** 重置 Boss 死亡后的掉落拾取状态 */
     private resetBossDeathSettlementState() {
+        if (this._isBossDeathSettlementActive || this._isBossDeathSettlementReady) {
+            app.combatData.commonBattleHUD.refreshBossSettlementCountdown(-1);
+        }
         this._bossDeathSettlementRemainingTime = 0;
         this._remainingBossDropCount = 0;
         this._isBossDeathSettlementActive = false;

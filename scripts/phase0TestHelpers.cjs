@@ -113,21 +113,15 @@ function legacyPreparedDamage(migration, row, stats, dot = false, level = 1) {
         // 这些技能直接用配置构建原始效果，专项测试另检查当前调用链。
         return row.damage[Math.min(level - 1, row.damage.length - 1)];
     }
-    /** 需要保留的专属辅助方法。 */
+    /** 当前技能的正式伤害入口。 */
     const methods = [method];
-    if (migration.script === 'iceArmor') methods.push('buildScaledFinalAttributeDamageBonus', 'readEntryDamageScale');
-    if (migration.script === 'boomerang') methods.push('buildMoveSpeedBonusDamage', 'buildMoveSpeedToDamageRatio');
-    if (migration.script === 'orbitalCannon') methods.push('buildExperienceBonusDamage', 'readExperienceBonusDamageRatio');
     /** 只注入真实方法使用的稳定常量。 */
     const Skill = extractClass(directory + (migration.script === 'foxRush' ? 'pierceProjectile' : migration.script) + '.ts', methods, {
-        ...attributeDependencies, BOOMERANG_MOVE_SPEED_ENTRY_ID: 105, ICE_ARMOR_ARMOR_ENTRY_ID: 102,
-        ICE_ARMOR_MAX_HP_ENTRY_ID: 104, ORBITAL_CANNON_EXP_GAIN_ENTRY_ID: 110,
+        ...attributeDependencies,
     });
     /** 方法宿主与当前配置。 */
     const instance = new Skill();
-    Object.assign(instance, { configDamageByLevel: row.damage, configDotDamageByLevel: row.dotDamageByLevel,
-        configArmorEntryDamageScale: row.armorEntryDamageScale, configMaxHpEntryDamageScale: row.maxHpEntryDamageScale,
-        configMoveSpeedToDamageRatio: row.moveSpeedToDamageRatio, configExperienceBonusDamageRatio: row.experienceBonusDamageRatio });
+    Object.assign(instance, { configDamageByLevel: row.damage, configDotDamageByLevel: row.dotDamageByLevel });
     instance.readLevelNumberConfigValue = (values, level) => values[Math.min(level - 1, values.length - 1)];
     instance.findEffectTemplateByKey = () => ({ effectId: 0, name: 'damage', effectKey: 'damage' });
     instance.buildAttributeSkillConfig = () => legacyConfig(row, false);
@@ -135,7 +129,7 @@ function legacyPreparedDamage(migration, row, stats, dot = false, level = 1) {
     const source = { skillId: migration.skillId, skillLevel: level, skillRuntimeConfig: legacyConfig(row, true) };
     /** 返回值可能为效果列表、单效果或数值。 */
     const result = migration.script === 'iceArmor' ? instance[method](stats, source.skillRuntimeConfig, level)
-        : instance[method](source, stats, { currentTotalBattleExperience: 100 });
+        : instance[method](source, stats);
     return typeof result === 'number' ? result : Array.isArray(result) ? result[0].value : result.value;
 }
 

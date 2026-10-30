@@ -1,7 +1,6 @@
 import { _decorator, Node, Vec3 } from 'cc';
 import app from '../../../../../app';
 import { EffectRuntime } from '../../../../../cfg/effectRuntimeData';
-import { hasSkillRuntimeAffectedEntryId } from '../../../../../cfg/skillRuntimeData';
 import { EffectApplyContext } from '../../battleEffectSystem/battleEffectSystem';
 import { BattleAttributeStats } from '../../../../entity/common/battleAttributeStats';
 import { BoomerangBullet } from '../../../../weapon/bullet/boomerangBullet';
@@ -26,9 +25,6 @@ const BOOMERANG_PROJECTILE_PREFAB_PATH = 'heroSkill/weapon/boomerang/prefab/boom
 
 /** 进化散射弹资源路径 */
 const BOOMERANG_SCATTER_PROJECTILE_PREFAB_PATH = 'heroSkill/weapon/boomerang/prefab/boomerangBulletAdv';
-
-/** 移动速度词条编号 */
-const BOOMERANG_MOVE_SPEED_ENTRY_ID = 105;
 
 /** 进化散射弹对象池预热数量 */
 const SCATTER_PROJECTILE_WARM_COUNT = 40;
@@ -73,9 +69,6 @@ export class Boomerang extends BaseWeaponSkillConfig {
     public configProjectileHitRadiusByLevel: number[] = [];
     /** 普通飞镜每级飞行速度 */
     public configProjectileFlySpeedByLevel: number[] = [];
-
-    /** 移动速度转伤比例 */
-    public configMoveSpeedToDamageRatio: number = 0;
 
     /** 回旋镖弹丸对象池预热数量 */
     public configProjectileWarmCount: number = 0;
@@ -705,35 +698,9 @@ export class Boomerang extends BaseWeaponSkillConfig {
 
     /** 构建伤害效果列表 */
     private buildEffectList(skillSource: BattleSkillSourceRuntime, attributeStats: BattleAttributeStats) {
-        /** 主弹与散射弹共享本次施法的攻击及移速转伤 */
+        /** 主弹与散射弹共享本次施法的攻击快照 */
         const damagePercent = this.readLevelNumberConfigValue(this.configDamageByLevel, skillSource.skillLevel, 'damageByLevel');
-        const specialDamage = this.buildMoveSpeedBonusDamage(attributeStats, skillSource.skillRuntimeConfig);
-        return [attributeStats.buildSkillDamageEffect(skillSource.skillRuntimeConfig, damagePercent, specialDamage)];
-    }
-
-    /** 按最终移动速度构建额外伤害 */
-    private buildMoveSpeedBonusDamage(
-        attributeStats: BattleAttributeStats,
-        skillRuntimeConfig: BattleSkillRuntimeConfig,
-    ) {
-        if (!hasSkillRuntimeAffectedEntryId(skillRuntimeConfig, BOOMERANG_MOVE_SPEED_ENTRY_ID)) {
-            return 0;
-        }
-        /** 角色当前最终移动速度 */
-        const finalMoveSpeed = attributeStats.speed;
-        if (finalMoveSpeed < 0) {
-            throw new Error(`[Boomerang] 最终移动速度不能小于0: speed=${finalMoveSpeed}`);
-        }
-        const moveSpeedToDamageRatio = this.buildMoveSpeedToDamageRatio(this.configMoveSpeedToDamageRatio);
-        return finalMoveSpeed * moveSpeedToDamageRatio;
-    }
-
-    /** 构建移速转伤比例 */
-    private buildMoveSpeedToDamageRatio(moveSpeedToDamageRatio: number) {
-        if (moveSpeedToDamageRatio < 0) {
-            throw new Error(`[Boomerang] 移速转伤比例不能小于0: moveSpeedToDamageRatio=${moveSpeedToDamageRatio}`);
-        }
-        return moveSpeedToDamageRatio;
+        return [attributeStats.buildSkillDamageEffect(skillSource.skillRuntimeConfig, damagePercent)];
     }
 
     /** 构建效果上下文 */

@@ -162,13 +162,13 @@ test('技能、彩词条、套装与眩晕增伤同池加算，不重复放大�
     battle.system.isUnitStunned = () => true;
     battle.apply([effect('addSkillDamagePct', 20)], 'outGameUpgrade', 1);
     battle.apply([effect('addSkillDamagePct', 30)], 'entry', 101);
-    /** 锁定进攻快照，含二十点特殊转伤 */
-    const cast = battle.hero.buildSkillDamageEffect(skill, 100, 20);
+    /** 锁定仅按攻击计算的进攻快照 */
+    const cast = battle.hero.buildSkillDamageEffect(skill, 100);
     target.addDamageReduction(20);
     /** 普通五成、彩五成、套装两成、眩晕三成，共一百五十个百分点 */
     close(battle.system.battleEffect.applyDamage(cast, target.node,
-        { sourceType: 'skill', sourceId: 101, casterNode: battle.hero.node, damageBonusWhenTargetStunnedPct: 30 }), 140);
-    close(target.currentHp, 9860);
+        { sourceType: 'skill', sourceId: 101, casterNode: battle.hero.node, damageBonusWhenTargetStunnedPct: 30 }), 120);
+    close(target.currentHp, 9880);
     /** 非技能伤害仅接收彩词条与套装目标条件一次 */
     close(target.takeDamage(100, battle.hero.node), 68);
     /** 套装触发伤害不递归应用彩词条和法衣增伤 */

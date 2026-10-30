@@ -227,6 +227,10 @@ export class BattleCommon extends BaseWindow {
 
     /** 新支线任务提示文本 */
     private _eventNoticeLabel: Label = null;
+    /** Boss击杀后拾取结算倒计时文本 */
+    private _settlementCountdownLabel: Label;
+    /** 已显示的结算整秒值，负一表示隐藏 */
+    private _displaySettlementSecond = -1;
 
     /** 按触发顺序等待播放的顶部提示 */
     private _battleNoticeQueue: BattleNoticeData[] = [];
@@ -269,6 +273,7 @@ export class BattleCommon extends BaseWindow {
         this.views['getItem'] = null;
         this.views['backpack'] = null;
         this.views['novice'] = null;
+        this.views['settlementDate'] = null;
     }
 
     public initUI(data?: unknown) {
@@ -304,6 +309,9 @@ export class BattleCommon extends BaseWindow {
     }
 
     private addListener() {
+        this._settlementCountdownLabel = this.views['settlementDate'].getChildByName('txt').getComponent(Label);
+        this._displaySettlementSecond = -1;
+        this.views['settlementDate'].active = false;
         this._equipmentPickupNotice = this.views['getItem'].addComponent(EquipmentPickupNotice);
         this._equipmentPickupNotice.initUI();
         this._goldPanel = new GoldPanel(this.views['gold']);
@@ -381,6 +389,16 @@ export class BattleCommon extends BaseWindow {
         this.initStatusIconExpandState();
         this.initCaptureProgressBar();
         this.hideCaptureProgressBar();
+    }
+
+    /** 按Boss拾取流程剩余时间更新显示，负数结束并隐藏 */
+    public refreshBossSettlementCountdown(remainingSeconds: number) {
+        /** 向上取整，避免刚击杀就从9秒开始显示 */
+        const second = remainingSeconds < 0 ? -1 : Math.ceil(remainingSeconds);
+        if (second === this._displaySettlementSecond) return;
+        this._displaySettlementSecond = second;
+        this.views['settlementDate'].active = second >= 0;
+        if (second >= 0) this._settlementCountdownLabel.string = String(second);
     }
 
     /** GM立即触发一条局内奖励支线 */

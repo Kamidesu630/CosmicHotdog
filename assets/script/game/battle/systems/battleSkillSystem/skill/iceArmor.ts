@@ -1,7 +1,6 @@
 import { _decorator, Animation, Node, Vec3 } from 'cc';
 import app from '../../../../../app';
 import type { EffectRuntime } from '../../../../../cfg/effectRuntimeData';
-import { hasSkillRuntimeAffectedEntryId } from '../../../../../cfg/skillRuntimeData';
 import { BattleAttributeStats } from '../../../../entity/common/battleAttributeStats';
 import { HeroStats } from '../../../../entity/hero/heroStats';
 import { EffectApplyContext } from '../../battleEffectSystem/battleEffectSystem';
@@ -50,12 +49,6 @@ const ICE_ARMOR_SHIELD_LOOP_ANIM = 'iceArmorAnim';
 /** 护盾退场动画名称 */
 const ICE_ARMOR_SHIELD_OUT_ANIM = 'iceArmorOutAnim';
 
-/** 护甲词条编号 */
-const ICE_ARMOR_ARMOR_ENTRY_ID = 102;
-
-/** 生命值词条编号 */
-const ICE_ARMOR_MAX_HP_ENTRY_ID = 104;
-
 /** 冰甲技能脚本 */
 @ccclass('IceArmor')
 export class IceArmor extends BaseWeaponSkillConfig {
@@ -70,12 +63,6 @@ export class IceArmor extends BaseWeaponSkillConfig {
 
     /** 爆发半径 */
     public configBurstRadiusByLevel: number[] = [];
-
-    /** 护甲词条伤害折算比例 */
-    public configArmorEntryDamageScale: number = 0;
-
-    /** 生命值词条伤害折算比例 */
-    public configMaxHpEntryDamageScale: number = 0;
 
     /** 普通替身符每级可储存层数 */
     public configMaxShieldStacksByLevel: number[] = [];
@@ -253,7 +240,7 @@ export class IceArmor extends BaseWeaponSkillConfig {
             return;
         }
         const loopVersion = this._autoCastLoopVersion;
-        /** 护盾开启即锁定攻击、转伤及几何，受击爆发不重读属性 */
+        /** 护盾开启即锁定攻击及几何，受击爆发不重读属性 */
         const attributeStats = this.getAttributeStats(this.getCasterRuntime(skillSource).stats, skillSource.skillId);
         this._burstEffectList = [this.buildBurstDamage(attributeStats, skillSource.skillRuntimeConfig, skillSource.skillLevel)];
         this._burstRadius = attributeStats.buildSkillRangeValue(this.readBurstRadius(skillSource), skillSource.skillRuntimeConfig);
@@ -451,44 +438,7 @@ export class IceArmor extends BaseWeaponSkillConfig {
         skillLevel: number,
     ) {
         const baseDamage = this.readLevelNumberConfigValue(this.configDamageByLevel, skillLevel, 'damageByLevel');
-        let specialDamage = 0;
-        specialDamage += this.buildScaledFinalAttributeDamageBonus(
-            skillRuntimeConfig,
-            ICE_ARMOR_ARMOR_ENTRY_ID,
-            attributeStats.armor,
-            this.readEntryDamageScale(this.configArmorEntryDamageScale, 'armorEntryDamageScale'),
-        );
-        specialDamage += this.buildScaledFinalAttributeDamageBonus(
-            skillRuntimeConfig,
-            ICE_ARMOR_MAX_HP_ENTRY_ID,
-            attributeStats.maxHealth,
-            this.readEntryDamageScale(this.configMaxHpEntryDamageScale, 'maxHpEntryDamageScale'),
-        );
-        return attributeStats.buildSkillDamageEffect(skillRuntimeConfig, baseDamage, specialDamage);
-    }
-
-    /** 构建指定最终属性折算出的额外伤害 */
-    private buildScaledFinalAttributeDamageBonus(
-        skillRuntimeConfig: BattleSkillSourceRuntime['skillRuntimeConfig'],
-        entryId: number,
-        attributeValue: number,
-        scale: number,
-    ) {
-        if (!hasSkillRuntimeAffectedEntryId(skillRuntimeConfig, entryId)) {
-            return 0;
-        }
-        return attributeValue * scale;
-    }
-
-    /** 读取词条伤害折算比例 */
-    private readEntryDamageScale(scale: number, fieldName: string) {
-        if (!Number.isFinite(scale)) {
-            throw new Error(`[IceArmor] 词条伤害折算比例非法: field=${fieldName}, scale=${scale}`);
-        }
-        if (scale < 0) {
-            throw new Error(`[IceArmor] 词条伤害折算比例不能小于0: field=${fieldName}, scale=${scale}`);
-        }
-        return scale;
+        return attributeStats.buildSkillDamageEffect(skillRuntimeConfig, baseDamage);
     }
 
     /** 读取施法者世界坐标 */

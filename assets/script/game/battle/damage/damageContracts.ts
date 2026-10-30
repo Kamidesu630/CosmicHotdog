@@ -2,8 +2,6 @@
 export interface SkillDamageSnapshot {
     /** 锁定的角色最终攻击力 */
     readonly attack: number;
-    /** 锁定的特殊属性转伤 */
-    readonly specialDamage: number;
     /** 各来源直接加算的技能增伤百分比 */
     readonly bonusPercent: number;
     /** 锁定的暴击率百分比 */
@@ -21,5 +19,5 @@ export const MAX_DAMAGE_REDUCTION_PERCENT = 80;
 export function calculateSkillSnapshotDamage(snapshot: SkillDamageSnapshot, damagePercent: number, targetBonusPercent: number) {
     /** 本次技能攻击伤害 */
     const attackDamage = snapshot.attack * damagePercent / 100;
-    return (attackDamage + snapshot.specialDamage) * Math.max(0, 1 + (snapshot.bonusPercent + targetBonusPercent) / 100);
+    return attackDamage * Math.max(0, 1 + (snapshot.bonusPercent + targetBonusPercent) / 100);
 }

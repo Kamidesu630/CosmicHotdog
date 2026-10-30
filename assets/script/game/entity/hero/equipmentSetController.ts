@@ -76,6 +76,12 @@ export class EquipmentSetController {
     private readonly _visuals: SetVisual[] = [];
     /** 默认雷击伤害半径，不继承词条范围 */
     private readonly _lightningRadius = 80;
+    /** 奔雷诀落雷特效对象池键 */
+    private readonly _lightningEffectPoolKey = 'equipmentSetLightning';
+    /** 奔雷诀落雷特效原始直径，与技能特效缩放基准一致 */
+    private readonly _lightningEffectBaseDiameter = 100;
+    /** 首次落雷共享的特效注册任务，避免五件套重复加载 */
+    private _lightningEffectLoading: Promise<void> = null;
     /** 默认爆炸半径，不继承词条范围 */
     private readonly _explosionRadius = 100;
     /** 四件护盾默认上限占最大生命值的百分比 */
@@ -306,8 +312,38 @@ export class EquipmentSetController {
 
     /** 一次落雷及其范围伤害 */
     private strike(position: Vec3, damage: number) {
-        this.showVisual('lightning', position, this._lightningRadius, 0.2);
+        this.playLightningEffect(position.clone()).catch(error => console.error('[EquipmentSet] 天师落雷特效播放失败', error));
         this.damageArea(position, this._lightningRadius, damage);
+    }
+
+    /** 复用奔雷诀特效和音效，表现直径始终对应套装伤害范围 */
+    private async playLightningEffect(position: Vec3) {
+        /** 本次落雷所属的战斗特效根节点 */
+        const effectRoot = app.combatData.worldRoot.effectRoot;
+        if (!app.objectPoolManager.hasConfig(this._lightningEffectPoolKey)) {
+            if (this._lightningEffectLoading === null) {
+                this._lightningEffectLoading = app.objectPoolManager.registerConfigByPath(
+                    this._lightningEffectPoolKey, 'heroSkill/weapon/chainLightning/prefab/frame_3', 0, 8, 'skill',
+                );
+            }
+            try {
+                await this._lightningEffectLoading;
+            } finally {
+                this._lightningEffectLoading = null;
+            }
+        }
+        // 资源加载跨帧后已退出本局时，取消本次表现。
+        if (!effectRoot.isValid) return;
+        /** 按实际伤害直径换算，与奔雷诀使用相同缩放方式 */
+        const scale = this._lightningRadius * 2 / this._lightningEffectBaseDiameter;
+        /** 自动播放默认动画并在结束后回收的落雷节点 */
+        const node = await app.objectPoolManager.spawnEffectAndRecycle(this._lightningEffectPoolKey, effectRoot, position, scale);
+        // 分帧取池期间也可能退出本局，不能向新一局播放音效。
+        if (!effectRoot.isValid) {
+            node.destroy();
+            return;
+        }
+        app.audioMgr.playChainLightningClip();
     }
 
     /** 明确来源的套装伤害不读取词条、暴击、技能范围或彩词条加成 */
@@ -380,7 +416,7 @@ export class EquipmentSetController {
     }
 
     /** 复用轻量绘制节点，表现尺寸完全独立于词条 */
-    private showVisual(kind: 'mark' | 'wave' | 'lightning' | 'explosion', position: Vec3, radius: number, duration: number) {
+    private showVisual(kind: 'mark' | 'wave' | 'explosion', position: Vec3, radius: number, duration: number) {
         /** 空闲表现对象 */
         let visual = this._visuals.find(value => value.remaining <= 0);
         if (visual === undefined) {
@@ -395,15 +431,9 @@ export class EquipmentSetController {
         visual.node.active = true;
         visual.node.setWorldPosition(position);
         visual.graphics.clear();
-        visual.graphics.lineWidth = kind === 'lightning' ? 5 : 3;
+        visual.graphics.lineWidth = 3;
         visual.graphics.strokeColor = kind === 'mark' ? new Color(255, 80, 60, 255) : new Color(255, 220, 100, 220);
         visual.graphics.circle(0, 0, radius);
-        if (kind === 'lightning') {
-            visual.graphics.moveTo(0, 150);
-            visual.graphics.lineTo(-15, 90);
-            visual.graphics.lineTo(15, 60);
-            visual.graphics.lineTo(0, 0);
-        }
         if (kind === 'mark') {
             visual.graphics.moveTo(-12, -12);
             visual.graphics.lineTo(12, 12);

@@ -146,10 +146,8 @@ function output(playerData, build, armor, boss) {
         const row = Object.values(table(name)).find(r => r.skillId < 10000 && r.level === build.level);
         /** 实际更漏间隔缩短与局外冷却速度。 */
         const cooldown = Math.max(0.2, first(row, 'cooldown') / (1 + state.getSkillModifiers('cooldownSpeed', true, []).percent / 100) * (1 - build.cooldown * 8 / 100));
-        /** 血滴子的真实移速转伤，其余抽样武器没有此类额外伤害。 */
-        const specialDamage = name === 'boomerang' ? state.get('moveSpeed') * row.moveSpeedToDamageRatio : 0;
         /** 施法进攻快照。 */
-        const snapshot = { attack: state.get('attack'), specialDamage, bonusPercent: state.getSkillModifiers('skillDamageBonus', true, [], true).percent,
+        const snapshot = { attack: state.get('attack'), bonusPercent: state.getSkillModifiers('skillDamageBonus', true, [], true).percent,
             critRate: state.get('critRate'), critDamage: state.get('critDamage'), rangeScale: 1 };
         /** 采样的单次命中伤害，不把权重解释为百分比。 */
         let damage = 0;

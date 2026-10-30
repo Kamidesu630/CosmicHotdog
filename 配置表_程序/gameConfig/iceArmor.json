@@ -18,9 +18,7 @@
       101,
       106,
       107,
-      108,
-      102,
-      104
+      108
     ],
     "desc": "获得永久冰甲，消耗时对范围内敌人造成伤害并冻结。",
     "effectiveDamageRangeScaleBase": 1,
@@ -30,8 +28,6 @@
     "burstRadiusByLevel": [
       380
     ],
-    "armorEntryDamageScale": 0.3,
-    "maxHpEntryDamageScale": 0.15,
     "advancedFreezeDuration": 5
   },
   "10081": {
@@ -54,8 +50,6 @@
       106,
       107,
       108,
-      102,
-      104,
       103
     ],
     "desc": "定期补充可抵挡伤害的替身符，升级后解锁消耗爆发、击退及多层储存。",
@@ -66,8 +60,6 @@
     "burstRadiusByLevel": [
       300
     ],
-    "armorEntryDamageScale": 0.3,
-    "maxHpEntryDamageScale": 0.15,
     "maxShieldStacksByLevel": [
       1
     ],
@@ -97,8 +89,6 @@
       106,
       107,
       108,
-      102,
-      104,
       103
     ],
     "desc": "定期补充可抵挡伤害的替身符，升级后解锁消耗爆发、击退及多层储存。",
@@ -109,8 +99,6 @@
     "burstRadiusByLevel": [
       320
     ],
-    "armorEntryDamageScale": 0.3,
-    "maxHpEntryDamageScale": 0.15,
     "maxShieldStacksByLevel": [
       1
     ],
@@ -140,8 +128,6 @@
       106,
       107,
       108,
-      102,
-      104,
       103
     ],
     "desc": "定期补充可抵挡伤害的替身符，升级后解锁消耗爆发、击退及多层储存。",
@@ -152,8 +138,6 @@
     "burstRadiusByLevel": [
       340
     ],
-    "armorEntryDamageScale": 0.3,
-    "maxHpEntryDamageScale": 0.15,
     "maxShieldStacksByLevel": [
       1
     ],
@@ -183,8 +167,6 @@
       106,
       107,
       108,
-      102,
-      104,
       103
     ],
     "desc": "定期补充可抵挡伤害的替身符，升级后解锁消耗爆发、击退及多层储存。",
@@ -195,8 +177,6 @@
     "burstRadiusByLevel": [
       360
     ],
-    "armorEntryDamageScale": 0.3,
-    "maxHpEntryDamageScale": 0.15,
     "maxShieldStacksByLevel": [
       1
     ],
@@ -226,8 +206,6 @@
       106,
       107,
       108,
-      102,
-      104,
       103
     ],
     "desc": "定期补充可抵挡伤害的替身符，升级后解锁消耗爆发、击退及多层储存。",
@@ -238,8 +216,6 @@
     "burstRadiusByLevel": [
       380
     ],
-    "armorEntryDamageScale": 0.3,
-    "maxHpEntryDamageScale": 0.15,
     "maxShieldStacksByLevel": [
       2
     ],

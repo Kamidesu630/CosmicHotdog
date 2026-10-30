@@ -17,15 +17,13 @@
     "entryIdList": [
       101,
       108,
-      106,
-      110
+      106
     ],
     "desc": "轰炸秒杀全图普通怪物，其经验掉落提升至1.5倍。",
     "effectiveDamageRangeScaleBase": 1,
     "searchRange": 400,
     "explosionCount": 1,
     "explosionRadius": 400,
-    "experienceBonusDamageRatio": 0.05,
     "advancedExperienceDropMultiplier": 1.5
   },
   "10101": {
@@ -47,7 +45,6 @@
       101,
       108,
       106,
-      110,
       103
     ],
     "desc": "在自身周围随机区域引发轰击，对范围内敌人造成高额伤害。",
@@ -55,7 +52,6 @@
     "searchRange": 400,
     "explosionCount": 1,
     "explosionRadius": 400,
-    "experienceBonusDamageRatio": 0.05,
     "advancedExperienceDropMultiplier": 1.5,
     "explosionRadiusByLevel": [
       400
@@ -83,7 +79,6 @@
       101,
       108,
       106,
-      110,
       103
     ],
     "desc": "在自身周围随机区域引发轰击，对范围内敌人造成高额伤害。",
@@ -91,7 +86,6 @@
     "searchRange": 400,
     "explosionCount": 1,
     "explosionRadius": 400,
-    "experienceBonusDamageRatio": 0.05,
     "advancedExperienceDropMultiplier": 1.5,
     "explosionRadiusByLevel": [
       400
@@ -119,7 +113,6 @@
       101,
       108,
       106,
-      110,
       103
     ],
     "desc": "在自身周围随机区域引发轰击，对范围内敌人造成高额伤害。",
@@ -127,7 +120,6 @@
     "searchRange": 400,
     "explosionCount": 1,
     "explosionRadius": 400,
-    "experienceBonusDamageRatio": 0.05,
     "advancedExperienceDropMultiplier": 1.5,
     "explosionRadiusByLevel": [
       480
@@ -155,7 +147,6 @@
       101,
       108,
       106,
-      110,
       103
     ],
     "desc": "在自身周围随机区域引发轰击，对范围内敌人造成高额伤害。",
@@ -163,7 +154,6 @@
     "searchRange": 400,
     "explosionCount": 1,
     "explosionRadius": 400,
-    "experienceBonusDamageRatio": 0.05,
     "advancedExperienceDropMultiplier": 1.5,
     "explosionRadiusByLevel": [
       480
@@ -191,7 +181,6 @@
       101,
       108,
       106,
-      110,
       103
     ],
     "desc": "在自身周围随机区域引发轰击，对范围内敌人造成高额伤害。",
@@ -199,7 +188,6 @@
     "searchRange": 400,
     "explosionCount": 1,
     "explosionRadius": 400,
-    "experienceBonusDamageRatio": 0.05,
     "advancedExperienceDropMultiplier": 1.5,
     "explosionRadiusByLevel": [
       480

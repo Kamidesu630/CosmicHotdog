@@ -42,6 +42,7 @@ function setup(daytime = false, overrides = {}) {
         _nextItemIndex: 1, _sideItemMap: new Map(), _obelisks: new Map(), _nightBossQuest: null,
         _nightBossItem: null, _isMainQuestCompleted: false, _isNightBossQuestCompleted: false });
     app.combatData.commonBattleHUD = {
+        refreshBossSettlementCountdown() {},
         activateNightBossQuest: () => panel.activateNightBossQuest(),
         recordMainQuestBossKilled: () => panel.recordBossKilled(), showEventNotice() {},
         get isMainQuestCompleted() { return panel.isMainQuestCompleted; },
@@ -235,4 +236,39 @@ test('Boss退散期间刷怪调度继续推进拾取结算，并停止新增波�
         activateDueWaves() { throw Error('退散期间不应生成新波次'); } });
     spawn.processFrameTask(1);
     assert.deepEqual(calls, ['pickup', 'victory']);
+});
+
+test('Boss击杀立即显示10秒，同一整秒不重复写文本，提前拾完隐藏倒计时', () => {
+    setup(true);
+    /** 正式HUD刷新方法及文本写入记录 */
+    const HUD = extractClass('assets/script/game/battle/ui/battleCommon/battleCommon.ts', ['refreshBossSettlementCountdown']);
+    const displayed = [];
+    const root = { active: false };
+    const hud = Object.assign(new HUD(), { views: { settlementDate: root }, _displaySettlementSecond: -1,
+        _settlementCountdownLabel: { set string(value) { displayed.push(value); } } });
+    app.combatData.commonBattleHUD.refreshBossSettlementCountdown = seconds => hud.refreshBossSettlementCountdown(seconds);
+    /** 真实Boss拾取流程 */
+    const Spawn = extractClass('assets/script/game/battle/systems/spawn/enemySpawnSystems.ts', [
+        '_onBossDead', 'updateBossDeathSettlementDelay', 'finishBossDeathSettlementWait', 'resetBossDeathSettlementState',
+    ], { app, BattleMode, BOSS_DEATH_SETTLEMENT_DELAY: 10, BOSS_DEATH_PICKUP_TRIGGER_REMAINING_TIME: 1 });
+    app.combatData.dropRegistrySystem = { hasPendingBossPickup: true, stopPickupAllDrops() {} };
+    const spawn = Object.assign(new Spawn(), { _bossDeathSettlementVersion: 0 });
+    spawn._onBossDead(1);
+    assert.equal(root.active, true);
+    assert.deepEqual(displayed, ['10']);
+    spawn.updateBossDeathSettlementDelay(0.1);
+    spawn.updateBossDeathSettlementDelay(0.4);
+    assert.deepEqual(displayed, ['10']);
+    spawn.updateBossDeathSettlementDelay(1);
+    assert.deepEqual(displayed, ['10', '9']);
+    spawn._remainingBossDropCount = 0;
+    app.combatData.dropRegistrySystem.hasPendingBossPickup = false;
+    spawn.updateBossDeathSettlementDelay(0.1);
+    assert.equal(root.active, false);
+    assert.equal(spawn._isBossDeathSettlementReady, true);
+    app.combatData.dropRegistrySystem.hasPendingBossPickup = true;
+    spawn._onBossDead(1);
+    assert.equal(root.active, true);
+    spawn.resetBossDeathSettlementState();
+    assert.equal(root.active, false);
 });
