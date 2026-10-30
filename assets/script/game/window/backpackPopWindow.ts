@@ -8,7 +8,7 @@ import { BattlePauseReason, BattlePauseSystem } from '../battle/systems/battlePa
 import type { VerticalVirtualList } from '../../framework/base/verticalVirtualList';
 import { ComWindowBg } from './comWindowBg';
 import { TREASURE_MAP_ITEM_ID } from '../../model/userModel';
-import { TipsPopUpConfirmType, TipsPopUpWindowData } from './tipsPopUpWindow';
+import { ItemPopWindowData } from './itemPopWindow';
 
 /** 组件注册装饰器 */
 const { ccclass } = _decorator;
@@ -330,40 +330,43 @@ export class BackpackPopWindow extends CommonPopupWindow {
         const item = this._itemDataMap.get(iconNode);
         if (!this._isHome && item.itemId === 20012) {
             /** 确认后才关闭背包并请求使用，取消时保留背包及道具。 */
-            const data: TipsPopUpWindowData = {
-                title: '使用传送符箓',
-                content: '是否消耗1张传送符箓？使用后原地蓄力3秒撤离，携带已拾取战利品；蓄力期间死亡则撤离失败。',
-                confirmType: TipsPopUpConfirmType.NORMAL,
+            const data: ItemPopWindowData = {
+                itemId: item.itemId,
+                name: app.dataConfig.getTable('consumableData')[item.itemId].name,
+                quantity: 1,
+                title: '是否使用',
                 onConfirm: () => {
                     this.closeSelf();
                     app.notification.emit(AppEventType.BATTLE_EVACUATE_REQUEST);
                 },
-                onCancel: () => {},
             };
-            app.uiMgr.showUniqueWindow(AppEventType.GAME_TIPS_POP_UP_WINDOW, data).catch(error => {
+            app.uiMgr.showUniqueWindow(AppEventType.GAME_ITEM_POP_WINDOW, data).catch(error => {
                 console.error('[BackpackPopWindow] 传送符箓使用确认窗口打开失败', error);
             });
             return;
         }
         if (this._isHome && item.enhanceLevel === undefined && app.dataConfig.getTable('consumableData')[item.itemId].itemType === 'battleBuff') {
-            /** 使用当前配置文案，复用现有确认窗口。 */
+            /** 使用当前配置文案，展示物品使用确认。 */
             const row = app.dataConfig.getTable('consumableData')[item.itemId];
             /** 当前操作的初始化参数。 */
-            const data: TipsPopUpWindowData = { title: `使用${row.name}`, content: row.desc,
-                confirmType: TipsPopUpConfirmType.NORMAL, onConfirm: () => { app.userModel.useBattleBuff(item.itemId); }, onCancel: () => {} };
-            app.uiMgr.showUniqueWindow(AppEventType.GAME_TIPS_POP_UP_WINDOW, data).catch(error => console.error('[BackpackPopWindow] 增益道具窗口打开失败', error));
+            const data: ItemPopWindowData = {
+                itemId: item.itemId, name: row.name, quantity: 1,
+                title: '是否使用',
+                onConfirm: () => { app.userModel.useBattleBuff(item.itemId); },
+            };
+            app.uiMgr.showUniqueWindow(AppEventType.GAME_ITEM_POP_WINDOW, data).catch(error => console.error('[BackpackPopWindow] 增益道具窗口打开失败', error));
             return;
         }
         if (this._isHome && item.itemId === TREASURE_MAP_ITEM_ID) {
-            /** 复用现有确认窗口，重复使用的消耗规则明确展示 */
-            const data: TipsPopUpWindowData = {
-                title: '使用寻龙宝图',
-                content: '消耗1张寻龙宝图，下一场新开对局获得寻宝提示。重复使用仍消耗道具，效果不叠加、不顺延。',
-                confirmType: TipsPopUpConfirmType.NORMAL,
+            /** 展示寻龙宝图使用确认，确认后才消耗道具 */
+            const data: ItemPopWindowData = {
+                itemId: item.itemId,
+                name: app.dataConfig.getTable('consumableData')[item.itemId].name,
+                quantity: 1,
+                title: '是否使用',
                 onConfirm: () => { app.userModel.useTreasureMap(); },
-                onCancel: () => {},
             };
-            app.uiMgr.showUniqueWindow(AppEventType.GAME_TIPS_POP_UP_WINDOW, data).catch(error => {
+            app.uiMgr.showUniqueWindow(AppEventType.GAME_ITEM_POP_WINDOW, data).catch(error => {
                 console.error('[BackpackPopWindow] 寻龙宝图使用窗口打开失败', error);
             });
             return;
