@@ -1,0 +1,87 @@
+[
+  {
+    "source": "配置表_程序/技能系统/玩家技能/1001_咒灵力.xlsx",
+    "sheet": "rocketStorm",
+    "table": "rocketStorm",
+    "changes": [
+      {
+        "id": 2,
+        "fields": {
+          "explosionRadius": 52.5
+        }
+      },
+      {
+        "id": 10011,
+        "fields": {
+          "explosionRadius": 52.5,
+          "explosionRadiusByLevel": 37.5
+        }
+      },
+      {
+        "id": 10012,
+        "fields": {
+          "explosionRadius": 52.5,
+          "explosionRadiusByLevel": 37.5
+        }
+      },
+      {
+        "id": 10013,
+        "fields": {
+          "explosionRadius": 52.5,
+          "explosionRadiusByLevel": 75
+        }
+      },
+      {
+        "id": 10014,
+        "fields": {
+          "explosionRadius": 52.5,
+          "explosionRadiusByLevel": 75
+        }
+      },
+      {
+        "id": 10015,
+        "fields": {
+          "explosionRadius": 52.5,
+          "explosionRadiusByLevel": 112.5
+        }
+      }
+    ]
+  },
+  {
+    "source": "配置表_程序/技能系统/玩家技能/1007_火弓.xlsx",
+    "sheet": "fireBow",
+    "table": "fireBow",
+    "changes": [
+      {
+        "id": 10071,
+        "fields": {
+          "dotDamageByLevel": 35
+        }
+      },
+      {
+        "id": 10072,
+        "fields": {
+          "dotDamageByLevel": 35
+        }
+      },
+      {
+        "id": 10073,
+        "fields": {
+          "dotDamageByLevel": 42
+        }
+      },
+      {
+        "id": 10074,
+        "fields": {
+          "dotDamageByLevel": 42
+        }
+      },
+      {
+        "id": 10075,
+        "fields": {
+          "dotDamageByLevel": 50
+        }
+      }
+    ]
+  }
+]

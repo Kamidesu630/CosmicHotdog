@@ -1,0 +1,188 @@
+[
+  {
+    "table": "rocketStorm",
+    "changes": [
+      {
+        "id": 10011,
+        "fields": {
+          "projectileFlySpeed": 660
+        }
+      },
+      {
+        "id": 10012,
+        "fields": {
+          "projectileFlySpeed": 660
+        }
+      },
+      {
+        "id": 10013,
+        "fields": {
+          "projectileFlySpeed": 660
+        }
+      },
+      {
+        "id": 10014,
+        "fields": {
+          "projectileFlySpeed": 660
+        }
+      },
+      {
+        "id": 10015,
+        "fields": {
+          "projectileFlySpeed": 660
+        }
+      },
+      {
+        "id": 2,
+        "fields": {
+          "projectileFlySpeed": 660
+        }
+      }
+    ],
+    "source": "配置表_程序/技能系统/玩家技能/1001_咒灵力.xlsx",
+    "sheet": "rocketStorm"
+  },
+  {
+    "table": "fireBow",
+    "changes": [
+      {
+        "id": 10071,
+        "fields": {
+          "dotRadius": 56
+        }
+      },
+      {
+        "id": 10072,
+        "fields": {
+          "dotRadius": 56
+        }
+      },
+      {
+        "id": 10073,
+        "fields": {
+          "dotRadius": 56
+        }
+      },
+      {
+        "id": 10074,
+        "fields": {
+          "dotRadius": 56
+        }
+      },
+      {
+        "id": 10075,
+        "fields": {
+          "dotRadius": 56
+        }
+      }
+    ],
+    "source": "配置表_程序/技能系统/玩家技能/1007_火弓.xlsx",
+    "sheet": "fireBow"
+  },
+  {
+    "table": "orbitSword",
+    "changes": [
+      {
+        "id": 10052,
+        "fields": {
+          "damage": 60,
+          "rotateSpeedByLevel": 180
+        }
+      },
+      {
+        "id": 10053,
+        "fields": {
+          "damage": 66,
+          "rotateSpeedByLevel": 180
+        }
+      }
+    ],
+    "source": "配置表_程序/技能系统/玩家技能/1005_辟邪剑.xlsx",
+    "sheet": "orbitSword"
+  },
+  {
+    "table": "chainLightning",
+    "changes": [
+      {
+        "id": 10021,
+        "fields": {
+          "jumpCountByLevel": 5,
+          "damageDecay": 0.331259695,
+          "damageDecayByLevel": 0.331259695
+        }
+      },
+      {
+        "id": 10022,
+        "fields": {
+          "jumpCountByLevel": 7,
+          "damageDecay": 0.235275509,
+          "damageDecayByLevel": 0.235275509,
+          "damage": 120
+        }
+      },
+      {
+        "id": 10023,
+        "fields": {
+          "jumpCountByLevel": 7,
+          "damageDecay": 0.235275509,
+          "damageDecayByLevel": 0.235275509
+        }
+      },
+      {
+        "id": 10024,
+        "fields": {
+          "jumpCountByLevel": 7,
+          "damageDecay": 0.235275509,
+          "damageDecayByLevel": 0.235275509
+        }
+      },
+      {
+        "id": 10025,
+        "fields": {
+          "jumpCountByLevel": 9,
+          "damageDecay": 0.182234566,
+          "damageDecayByLevel": 0.182234566
+        }
+      }
+    ],
+    "source": "配置表_程序/技能系统/玩家技能/1002_五雷法.xlsx",
+    "sheet": "chainLightning"
+  },
+  {
+    "table": "optionData",
+    "changes": [
+      {
+        "id": 100,
+        "fields": {
+          "desc": "增加{swordCountByLevel:delta}把剑，伤害提升{damageByLevel:changePercent}%"
+        }
+      },
+      {
+        "id": 102,
+        "fields": {
+          "desc": "增加{swordCountByLevel:delta}把剑，旋转速度提升{rotateSpeedByLevel:changePercent}%"
+        }
+      },
+      {
+        "id": 85,
+        "fields": {
+          "desc": "闪电跳跃目标数量增加{jumpCountByLevel:delta}个"
+        }
+      },
+      {
+        "id": 86,
+        "fields": {
+          "desc": "闪电伤害提升{damageByLevel:changePercent}%"
+        }
+      },
+      {
+        "id": 88,
+        "fields": {
+          "desc": "闪电伤害提升{damageByLevel:changePercent}%，跳跃目标数量增加{jumpCountByLevel:delta}个"
+        }
+      }
+    ],
+    "source": "配置表_程序/词条系统.xlsx",
+    "sheet": "optionData"
+  }
+]

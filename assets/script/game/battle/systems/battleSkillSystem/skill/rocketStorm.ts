@@ -37,11 +37,13 @@ const FOLLOWER_DRONE_IN_ANIM = 'followerDroneIn';
 /** 无人机常驻飞行动画名 */
 const FOLLOWER_DRONE_FLY_ANIM = 'followerDroneFly';
 /** 火箭弹丸对象池预热数量 */
-const ROCKET_PROJECTILE_WARM_COUNT = 8;
+const ROCKET_PROJECTILE_WARM_COUNT = 50;
 /** 火箭命中特效对象池预热数量 */
-const ROCKET_HIT_EFFECT_WARM_COUNT = 8;
+const ROCKET_HIT_EFFECT_WARM_COUNT = 50;
 /** 火箭碰撞半径 */
 const ROCKET_PROJECTILE_HIT_RADIUS = 20;
+/** 火箭每秒最大转向角度 */
+const ROCKET_PROJECTILE_TURN_SPEED = 720;
 /** 无目标时的默认轰炸中心半径 */
 const ROCKET_STORM_NO_TARGET_CENTER_RADIUS = 250;
 const ROCKET_PROJECTILE_RANDOM_ROTATION_DEGREE = 360;
@@ -200,8 +202,10 @@ export class RocketStorm extends BaseWeaponSkillConfig {
 
     /** 执行一次火箭风暴 */
     protected async castWeaponSkill(skillSource: BattleSkillSourceRuntime, castResult: BattleSkillCastResult) {
-        /** 保留本轮原目标身份，资源加载及多波等待后不追打复用的新单位 */
-        const lockedTargetRuntime = castResult.targetNode === null ? null
+        /** 本轮当前施放结果，目标失效后重新索敌并继续剩余波次 */
+        let currentCastResult = castResult;
+        /** 当前目标的原注册实例，避免追打对象池复用后的同一节点 */
+        let lockedTargetRuntime = castResult.targetNode === null ? null
             : app.combatData.unitRegistrySystem.getUnitByNode(castResult.targetNode);
         await this.ensureProjectilePoolRegistered(skillSource.skillId);
         /** 当前施法者运行时 */
@@ -227,18 +231,20 @@ export class RocketStorm extends BaseWeaponSkillConfig {
         for (let waveIndex = 0; waveIndex < waveCount; waveIndex++) {
             app.audioMgr.playRocketStormCastClip();
             for (let projectileIndex = 0; projectileIndex < projectileCount; projectileIndex++) {
-                if (castResult.targetNode !== null && !this.isSkillTargetActive(lockedTargetRuntime)) {
-                    return;
+                if (lockedTargetRuntime === null || !this.isSkillTargetActive(lockedTargetRuntime)) {
+                    currentCastResult = this.buildAutoCastResult(skillSource);
+                    lockedTargetRuntime = currentCastResult.targetNode === null ? null
+                        : app.combatData.unitRegistrySystem.getUnitByNode(currentCastResult.targetNode);
                 }
                 const projectileResult = this.buildProjectileResult(
                     skillSource,
-                    castResult,
+                    currentCastResult,
                     projectileIndex,
                     waveIndex,
                 );
                 await this.spawnRocketBullet(
                     skillSource,
-                    castResult,
+                    currentCastResult,
                     projectileResult,
                     effectList,
                     effectContext,
@@ -381,6 +387,7 @@ export class RocketStorm extends BaseWeaponSkillConfig {
         bulletScript.poolKey = projectilePoolKey;
         bulletScript.hitEffectKey = this.buildHitEffectPoolKey(skillSource.skillId);
         bulletScript.flySpeed = this.buildProjectileFlySpeed();
+        bulletScript.turnSpeed = ROCKET_PROJECTILE_TURN_SPEED;
         bulletScript.flyDistance = this.configSearchRange + this.buildSpawnRadius() + damageRange;
         bulletScript.hitRadius = hitRadius;
         bulletScript.damageRange = damageRange;

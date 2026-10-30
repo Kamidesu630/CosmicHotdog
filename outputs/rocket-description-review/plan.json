@@ -1,0 +1,46 @@
+[
+  {
+    "source": "配置表_程序/技能系统/玩家技能/1001_咒灵力.xlsx",
+    "sheet": "rocketStorm",
+    "table": "rocketStorm",
+    "changes": [
+      {
+        "id": 10012,
+        "fields": {
+          "explosionRadiusByLevel": 25
+        }
+      },
+      {
+        "id": 10014,
+        "fields": {
+          "damage": 45
+        }
+      },
+      {
+        "id": 10015,
+        "fields": {
+          "damage": 45
+        }
+      }
+    ]
+  },
+  {
+    "source": "配置表_程序/词条系统.xlsx",
+    "sheet": "optionData",
+    "table": "optionData",
+    "changes": [
+      {
+        "id": 81,
+        "fields": {
+          "desc": "飞弹爆炸范围提升100%"
+        }
+      },
+      {
+        "id": 82,
+        "fields": {
+          "desc": "爆炸伤害提升50%，射击间隔缩短50%"
+        }
+      }
+    ]
+  }
+]

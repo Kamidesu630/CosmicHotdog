@@ -1,0 +1,220 @@
+{
+  "2": {
+    "level": 1,
+    "skillId": 10001,
+    "name": "超级咒术娃",
+    "iconPath": "icon_common_weapon_4",
+    "defaultCooldown": false,
+    "damage": [
+      45
+    ],
+    "cooldown": [
+      0
+    ],
+    "attrId": [
+      1
+    ],
+    "entryIdList": [
+      101,
+      108,
+      103,
+      109
+    ],
+    "desc": "发射巨量咒力弹，自动锁定玩家范围内最近敌人。",
+    "effectiveDamageRangeScaleBase": 1,
+    "projectileFlySpeed": 660,
+    "explosionRadius": 52.5,
+    "searchRange": 700,
+    "projectileCount": 3,
+    "waveCountByLevel": [
+      -1
+    ],
+    "waveInterval": 0.25,
+    "spawnRadius": 50
+  },
+  "10011": {
+    "level": 1,
+    "skillId": 1001,
+    "name": "咒灵力",
+    "iconPath": "icon_common_weapon_4",
+    "defaultCooldown": false,
+    "damage": [
+      30
+    ],
+    "cooldown": [
+      3
+    ],
+    "attrId": [
+      1
+    ],
+    "entryIdList": [
+      101,
+      108,
+      103,
+      109,
+      106
+    ],
+    "desc": "连续向当前目标发射咒力飞弹，目标死亡后切换目标，打完本轮全部波次后进入冷却。",
+    "effectiveDamageRangeScaleBase": 1,
+    "projectileFlySpeed": 660,
+    "explosionRadius": 52.5,
+    "searchRange": 700,
+    "projectileCount": 1,
+    "waveCountByLevel": [
+      12
+    ],
+    "waveInterval": 0.05,
+    "spawnRadius": 150,
+    "explosionRadiusByLevel": [
+      37.5
+    ]
+  },
+  "10012": {
+    "level": 2,
+    "skillId": 1001,
+    "name": "咒灵力",
+    "iconPath": "icon_common_weapon_4",
+    "defaultCooldown": false,
+    "damage": [
+      30
+    ],
+    "cooldown": [
+      3
+    ],
+    "attrId": [
+      1
+    ],
+    "entryIdList": [
+      101,
+      108,
+      103,
+      109,
+      106
+    ],
+    "desc": "连续向当前目标发射咒力飞弹，目标死亡后切换目标，打完本轮全部波次后进入冷却。",
+    "effectiveDamageRangeScaleBase": 1,
+    "projectileFlySpeed": 660,
+    "explosionRadius": 52.5,
+    "searchRange": 700,
+    "projectileCount": 1,
+    "waveCountByLevel": [
+      24
+    ],
+    "waveInterval": 0.05,
+    "spawnRadius": 150,
+    "explosionRadiusByLevel": [
+      37.5
+    ]
+  },
+  "10013": {
+    "level": 3,
+    "skillId": 1001,
+    "name": "咒灵力",
+    "iconPath": "icon_common_weapon_4",
+    "defaultCooldown": false,
+    "damage": [
+      30
+    ],
+    "cooldown": [
+      3
+    ],
+    "attrId": [
+      1
+    ],
+    "entryIdList": [
+      101,
+      108,
+      103,
+      109,
+      106
+    ],
+    "desc": "连续向当前目标发射咒力飞弹，目标死亡后切换目标，打完本轮全部波次后进入冷却。",
+    "effectiveDamageRangeScaleBase": 1,
+    "projectileFlySpeed": 660,
+    "explosionRadius": 52.5,
+    "searchRange": 700,
+    "projectileCount": 1,
+    "waveCountByLevel": [
+      24
+    ],
+    "waveInterval": 0.05,
+    "spawnRadius": 175,
+    "explosionRadiusByLevel": [
+      75
+    ]
+  },
+  "10014": {
+    "level": 4,
+    "skillId": 1001,
+    "name": "咒灵力",
+    "iconPath": "icon_common_weapon_4",
+    "defaultCooldown": false,
+    "damage": [
+      45
+    ],
+    "cooldown": [
+      3
+    ],
+    "attrId": [
+      1
+    ],
+    "entryIdList": [
+      101,
+      108,
+      103,
+      109,
+      106
+    ],
+    "desc": "连续向当前目标发射咒力飞弹，目标死亡后切换目标，打完本轮全部波次后进入冷却。",
+    "effectiveDamageRangeScaleBase": 1,
+    "projectileFlySpeed": 660,
+    "explosionRadius": 52.5,
+    "searchRange": 700,
+    "projectileCount": 1,
+    "waveCountByLevel": [
+      24
+    ],
+    "waveInterval": 0.025,
+    "spawnRadius": 175,
+    "explosionRadiusByLevel": [
+      75
+    ]
+  },
+  "10015": {
+    "level": 5,
+    "skillId": 1001,
+    "name": "咒灵力",
+    "iconPath": "icon_common_weapon_4",
+    "defaultCooldown": false,
+    "damage": [
+      45
+    ],
+    "cooldown": [
+      3
+    ],
+    "attrId": [
+      1
+    ],
+    "entryIdList": [
+      101,
+      108,
+      103,
+      109,
+      106
+    ],
+    "desc": "连续向当前目标发射咒力飞弹，目标死亡后切换目标，打完本轮全部波次后进入冷却。",
+    "effectiveDamageRangeScaleBase": 1,
+    "projectileFlySpeed": 660,
+    "explosionRadius": 52.5,
+    "searchRange": 700,
+    "projectileCount": 1,
+    "waveCountByLevel": [
+      36
+    ],
+    "waveInterval": 0.01,
+    "spawnRadius": 200,
+    "explosionRadiusByLevel": [
+      112.5
+    ]
+  }
+}

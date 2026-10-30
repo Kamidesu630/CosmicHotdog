@@ -166,7 +166,7 @@
     "weight": 100,
     "effectId": 25,
     "value": 5,
-    "defaultUnlocked": false
+    "defaultUnlocked": true
   },
   "14": {
     "optionId": 103,
@@ -179,7 +179,7 @@
     "weight": 100,
     "effectId": 25,
     "value": 10,
-    "defaultUnlocked": false
+    "defaultUnlocked": true
   },
   "15": {
     "optionId": 103,
@@ -192,7 +192,7 @@
     "weight": 100,
     "effectId": 25,
     "value": 15,
-    "defaultUnlocked": false
+    "defaultUnlocked": true
   },
   "16": {
     "optionId": 103,
@@ -205,7 +205,7 @@
     "weight": 100,
     "effectId": 25,
     "value": 20,
-    "defaultUnlocked": false
+    "defaultUnlocked": true
   },
   "17": {
     "optionId": 103,
@@ -218,7 +218,7 @@
     "weight": 100,
     "effectId": 25,
     "value": 25,
-    "defaultUnlocked": false
+    "defaultUnlocked": true
   },
   "18": {
     "optionId": 103,
@@ -231,7 +231,7 @@
     "weight": 100,
     "effectId": 25,
     "value": 30,
-    "defaultUnlocked": false
+    "defaultUnlocked": true
   },
   "25": {
     "optionId": 105,
@@ -244,7 +244,7 @@
     "weight": 100,
     "effectId": 29,
     "value": 5,
-    "defaultUnlocked": false
+    "defaultUnlocked": true
   },
   "26": {
     "optionId": 105,
@@ -257,7 +257,7 @@
     "weight": 100,
     "effectId": 29,
     "value": 10,
-    "defaultUnlocked": false
+    "defaultUnlocked": true
   },
   "27": {
     "optionId": 105,
@@ -270,7 +270,7 @@
     "weight": 100,
     "effectId": 29,
     "value": 15,
-    "defaultUnlocked": false
+    "defaultUnlocked": true
   },
   "28": {
     "optionId": 105,
@@ -283,7 +283,7 @@
     "weight": 100,
     "effectId": 29,
     "value": 20,
-    "defaultUnlocked": false
+    "defaultUnlocked": true
   },
   "29": {
     "optionId": 105,
@@ -296,7 +296,7 @@
     "weight": 100,
     "effectId": 29,
     "value": 25,
-    "defaultUnlocked": false
+    "defaultUnlocked": true
   },
   "30": {
     "optionId": 105,
@@ -309,7 +309,7 @@
     "weight": 100,
     "effectId": 29,
     "value": 30,
-    "defaultUnlocked": false
+    "defaultUnlocked": true
   },
   "31": {
     "optionId": 106,
@@ -322,7 +322,7 @@
     "weight": 100,
     "effectId": 32,
     "value": 8,
-    "defaultUnlocked": false
+    "defaultUnlocked": true
   },
   "32": {
     "optionId": 106,
@@ -335,7 +335,7 @@
     "weight": 100,
     "effectId": 32,
     "value": 16,
-    "defaultUnlocked": false
+    "defaultUnlocked": true
   },
   "33": {
     "optionId": 106,
@@ -348,7 +348,7 @@
     "weight": 100,
     "effectId": 32,
     "value": 24,
-    "defaultUnlocked": false
+    "defaultUnlocked": true
   },
   "34": {
     "optionId": 106,
@@ -361,7 +361,7 @@
     "weight": 100,
     "effectId": 32,
     "value": 32,
-    "defaultUnlocked": false
+    "defaultUnlocked": true
   },
   "35": {
     "optionId": 106,
@@ -374,7 +374,7 @@
     "weight": 100,
     "effectId": 32,
     "value": 40,
-    "defaultUnlocked": false
+    "defaultUnlocked": true
   },
   "36": {
     "optionId": 106,
@@ -387,7 +387,7 @@
     "weight": 100,
     "effectId": 32,
     "value": 48,
-    "defaultUnlocked": false
+    "defaultUnlocked": true
   },
   "37": {
     "optionId": 107,
@@ -478,7 +478,7 @@
     "weight": 100,
     "effectId": 34,
     "value": 8,
-    "defaultUnlocked": false
+    "defaultUnlocked": true
   },
   "44": {
     "optionId": 108,
@@ -491,7 +491,7 @@
     "weight": 100,
     "effectId": 34,
     "value": 16,
-    "defaultUnlocked": false
+    "defaultUnlocked": true
   },
   "45": {
     "optionId": 108,
@@ -504,7 +504,7 @@
     "weight": 100,
     "effectId": 34,
     "value": 24,
-    "defaultUnlocked": false
+    "defaultUnlocked": true
   },
   "46": {
     "optionId": 108,
@@ -517,7 +517,7 @@
     "weight": 100,
     "effectId": 34,
     "value": 32,
-    "defaultUnlocked": false
+    "defaultUnlocked": true
   },
   "47": {
     "optionId": 108,
@@ -530,7 +530,7 @@
     "weight": 100,
     "effectId": 34,
     "value": 40,
-    "defaultUnlocked": false
+    "defaultUnlocked": true
   },
   "48": {
     "optionId": 108,
@@ -543,7 +543,7 @@
     "weight": 100,
     "effectId": 34,
     "value": 48,
-    "defaultUnlocked": false
+    "defaultUnlocked": true
   },
   "55": {
     "optionId": 110,
@@ -556,7 +556,7 @@
     "weight": 100,
     "effectId": 39,
     "value": 10,
-    "defaultUnlocked": false
+    "defaultUnlocked": true
   },
   "56": {
     "optionId": 110,
@@ -569,7 +569,7 @@
     "weight": 100,
     "effectId": 39,
     "value": 20,
-    "defaultUnlocked": false
+    "defaultUnlocked": true
   },
   "57": {
     "optionId": 110,
@@ -582,7 +582,7 @@
     "weight": 100,
     "effectId": 39,
     "value": 30,
-    "defaultUnlocked": false
+    "defaultUnlocked": true
   },
   "58": {
     "optionId": 110,
@@ -595,7 +595,7 @@
     "weight": 100,
     "effectId": 39,
     "value": 40,
-    "defaultUnlocked": false
+    "defaultUnlocked": true
   },
   "59": {
     "optionId": 110,
@@ -608,7 +608,7 @@
     "weight": 100,
     "effectId": 39,
     "value": 50,
-    "defaultUnlocked": false
+    "defaultUnlocked": true
   },
   "60": {
     "optionId": 110,
@@ -621,7 +621,7 @@
     "weight": 100,
     "effectId": 39,
     "value": 60,
-    "defaultUnlocked": false
+    "defaultUnlocked": true
   },
   "61": {
     "optionId": 111,
@@ -712,7 +712,7 @@
     "weight": 100,
     "effectId": 46,
     "value": 20,
-    "defaultUnlocked": false
+    "defaultUnlocked": true
   },
   "74": {
     "optionId": 113,
@@ -725,7 +725,7 @@
     "weight": 100,
     "effectId": 46,
     "value": 40,
-    "defaultUnlocked": false
+    "defaultUnlocked": true
   },
   "75": {
     "optionId": 113,
@@ -738,7 +738,7 @@
     "weight": 100,
     "effectId": 46,
     "value": 60,
-    "defaultUnlocked": false
+    "defaultUnlocked": true
   },
   "76": {
     "optionId": 113,
@@ -751,7 +751,7 @@
     "weight": 100,
     "effectId": 46,
     "value": 80,
-    "defaultUnlocked": false
+    "defaultUnlocked": true
   },
   "77": {
     "optionId": 113,
@@ -764,7 +764,7 @@
     "weight": 100,
     "effectId": 46,
     "value": 100,
-    "defaultUnlocked": false
+    "defaultUnlocked": true
   },
   "78": {
     "optionId": 113,
@@ -777,7 +777,7 @@
     "weight": 100,
     "effectId": 46,
     "value": 120,
-    "defaultUnlocked": false
+    "defaultUnlocked": true
   },
   "79": {
     "optionId": 1001,
@@ -786,7 +786,7 @@
     "entryKey": "weapon_skill_1",
     "icon": "icon_common_weapon_4",
     "level": 1,
-    "desc": "发射{projectileCount*waveCountByLevel}发咒力飞弹进行轰炸",
+    "desc": "连续发射{projectileCount*waveCountByLevel}发咒力飞弹，全部发射完毕后进入冷却",
     "weight": 100,
     "skillId": 1001,
     "defaultUnlocked": true
@@ -798,7 +798,7 @@
     "entryKey": "weapon_skill_1",
     "icon": "icon_common_weapon_4",
     "level": 2,
-    "desc": "咒力飞弹数量提升{projectileCount*waveCountByLevel:changePercent}%",
+    "desc": "飞弹数量提升{projectileCount*waveCountByLevel:changePercent}%",
     "weight": 100,
     "skillId": 1001,
     "defaultUnlocked": true
@@ -810,7 +810,7 @@
     "entryKey": "weapon_skill_1",
     "icon": "icon_common_weapon_4",
     "level": 3,
-    "desc": "咒力飞弹基础攻击间隔缩短{cooldownByLevel:reducePercent}%",
+    "desc": "飞弹爆炸范围提升{explosionRadiusByLevel:changePercent}%",
     "weight": 100,
     "skillId": 1001,
     "defaultUnlocked": true
@@ -822,7 +822,7 @@
     "entryKey": "weapon_skill_1",
     "icon": "icon_common_weapon_4",
     "level": 4,
-    "desc": "咒力飞弹爆炸伤害提升{damageByLevel:changePercent}%",
+    "desc": "爆炸伤害提升{damageByLevel:changePercent}%，射击间隔缩短{waveInterval:reducePercent}%",
     "weight": 100,
     "skillId": 1001,
     "defaultUnlocked": true
@@ -834,7 +834,7 @@
     "entryKey": "weapon_skill_1",
     "icon": "icon_common_weapon_4",
     "level": 5,
-    "desc": "咒力飞弹爆炸范围提升{explosionRadiusByLevel:changePercent}%",
+    "desc": "飞弹数量额外提升{projectileCount*waveCountByLevel:changePercent}%，爆炸范围提升{explosionRadiusByLevel:changePercent}%",
     "weight": 100,
     "skillId": 1001,
     "defaultUnlocked": true
@@ -846,7 +846,7 @@
     "entryKey": "weapon_skill_2",
     "icon": "icon_common_weapon_3",
     "level": 1,
-    "desc": "释放连锁闪电并在敌人间跳跃，最后一个目标受到首目标20%的伤害",
+    "desc": "释放连锁闪电并在敌人间跳跃",
     "weight": 100,
     "skillId": 1002,
     "defaultUnlocked": true
@@ -858,7 +858,7 @@
     "entryKey": "weapon_skill_2",
     "icon": "icon_common_weapon_3",
     "level": 2,
-    "desc": "闪电伤害提升{damageByLevel:changePercent}%",
+    "desc": "闪电跳跃目标数量增加{jumpCountByLevel:delta}个",
     "weight": 100,
     "skillId": 1002,
     "defaultUnlocked": true
@@ -870,7 +870,7 @@
     "entryKey": "weapon_skill_2",
     "icon": "icon_common_weapon_3",
     "level": 3,
-    "desc": "闪电跳跃目标数量提升{jumpCountByLevel:changePercent}%",
+    "desc": "闪电伤害提升{damageByLevel:changePercent}%",
     "weight": 100,
     "skillId": 1002,
     "defaultUnlocked": true
@@ -894,7 +894,7 @@
     "entryKey": "weapon_skill_2",
     "icon": "icon_common_weapon_3",
     "level": 5,
-    "desc": "闪电伤害提升{damageByLevel:changePercent}%",
+    "desc": "闪电伤害提升{damageByLevel:changePercent}%，跳跃目标数量增加{jumpCountByLevel:delta}个",
     "weight": 100,
     "skillId": 1002,
     "defaultUnlocked": true
@@ -978,7 +978,7 @@
     "entryKey": "weapon_skill_5",
     "icon": "icon_common_weapon_5",
     "level": 2,
-    "desc": "增加{swordCountByLevel:delta}把剑，旋转速度提升{rotateSpeedByLevel:changePercent}%",
+    "desc": "增加{swordCountByLevel:delta}把剑，伤害提升{damageByLevel:changePercent}%",
     "weight": 100,
     "skillId": 1005,
     "defaultUnlocked": true
@@ -1002,7 +1002,7 @@
     "entryKey": "weapon_skill_5",
     "icon": "icon_common_weapon_5",
     "level": 4,
-    "desc": "增加{swordCountByLevel:delta}把剑，伤害提升{damageByLevel:changePercent}%",
+    "desc": "增加{swordCountByLevel:delta}把剑，旋转速度提升{rotateSpeedByLevel:changePercent}%",
     "weight": 100,
     "skillId": 1005,
     "defaultUnlocked": true

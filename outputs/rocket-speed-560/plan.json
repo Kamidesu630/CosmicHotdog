@@ -1,0 +1,45 @@
+[
+  {
+    "source": "配置表_程序/技能系统/玩家技能/1001_咒灵力.xlsx",
+    "table": "rocketStorm",
+    "sheet": "rocketStorm",
+    "changes": [
+      {
+        "id": 2,
+        "fields": {
+          "projectileFlySpeed": 560
+        }
+      },
+      {
+        "id": 10011,
+        "fields": {
+          "projectileFlySpeed": 560
+        }
+      },
+      {
+        "id": 10012,
+        "fields": {
+          "projectileFlySpeed": 560
+        }
+      },
+      {
+        "id": 10013,
+        "fields": {
+          "projectileFlySpeed": 560
+        }
+      },
+      {
+        "id": 10014,
+        "fields": {
+          "projectileFlySpeed": 560
+        }
+      },
+      {
+        "id": 10015,
+        "fields": {
+          "projectileFlySpeed": 560
+        }
+      }
+    ]
+  }
+]

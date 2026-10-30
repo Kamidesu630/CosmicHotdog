@@ -40,7 +40,7 @@ export class MissileBullet extends bulletBase {
     private _arriveThreshold: number = 20;
 
     /** 导弹每秒最大转向角速度 */
-    private _turnSpeed: number = 720;
+    public turnSpeed: number = 720;
 
     /** 是否启用实时追踪 */
     private _isTracking: boolean = false;
@@ -66,6 +66,7 @@ export class MissileBullet extends bulletBase {
         this._isEnding = false;
         this.campId = 0;
         this.playRocketStormHitSound = false;
+        this.turnSpeed = 720;
         this.skillEffectList = null;
         this.skillEffectContext = null;
         this.casterNode = null;
@@ -203,7 +204,7 @@ export class MissileBullet extends bulletBase {
             angleDelta += Math.PI * 2;
         }
 
-        const maxTurnRadian = this._turnSpeed * dt * DEGREE_TO_RADIAN;
+        const maxTurnRadian = this.turnSpeed * dt * DEGREE_TO_RADIAN;
         if (angleDelta > maxTurnRadian) {
             angleDelta = maxTurnRadian;
         } else if (angleDelta < -maxTurnRadian) {

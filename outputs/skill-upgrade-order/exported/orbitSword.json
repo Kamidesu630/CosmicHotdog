@@ -1,0 +1,258 @@
+{
+  "2": {
+    "level": 1,
+    "skillId": 10005,
+    "name": "黄金回旋",
+    "iconPath": "icon_common_weapon_5",
+    "defaultCooldown": false,
+    "damage": [
+      50,
+      50,
+      55,
+      55,
+      60
+    ],
+    "cooldown": [
+      3
+    ],
+    "attrId": [
+      1
+    ],
+    "entryIdList": [
+      101,
+      103,
+      108,
+      106,
+      109,
+      107
+    ],
+    "desc": "永久环绕飞剑旋转切割，对命中目标造成伤害并击退。",
+    "effectiveDamageRangeScaleBase": 1,
+    "swordCountByLevel": [
+      6
+    ],
+    "knockbackDistance": 120,
+    "knockbackDuration": 0.15,
+    "durationByLevel": [
+      -1
+    ],
+    "hitDiameter": 130,
+    "slowPercent": 0,
+    "slowDuration": 2
+  },
+  "10051": {
+    "level": 1,
+    "skillId": 1005,
+    "name": "辟邪剑",
+    "iconPath": "icon_common_weapon_5",
+    "defaultCooldown": false,
+    "damage": [
+      50
+    ],
+    "cooldown": [
+      3
+    ],
+    "attrId": [
+      1
+    ],
+    "entryIdList": [
+      101,
+      103,
+      108,
+      106,
+      109,
+      107
+    ],
+    "desc": "在自身周围召唤环绕飞剑，对靠近的目标造成伤害。",
+    "effectiveDamageRangeScaleBase": 1,
+    "swordCountByLevel": [
+      2
+    ],
+    "knockbackDistance": 0,
+    "knockbackDuration": 0.15,
+    "durationByLevel": [
+      7
+    ],
+    "hitDiameter": 130,
+    "rotateSpeedByLevel": [
+      180
+    ],
+    "hitDiameterByLevel": [
+      130
+    ],
+    "slowPercent": 0,
+    "slowDuration": 2
+  },
+  "10052": {
+    "level": 2,
+    "skillId": 1005,
+    "name": "辟邪剑",
+    "iconPath": "icon_common_weapon_5",
+    "defaultCooldown": false,
+    "damage": [
+      60
+    ],
+    "cooldown": [
+      3
+    ],
+    "attrId": [
+      1
+    ],
+    "entryIdList": [
+      101,
+      103,
+      108,
+      106,
+      109,
+      107
+    ],
+    "desc": "在自身周围召唤环绕飞剑，对靠近的目标造成伤害。",
+    "effectiveDamageRangeScaleBase": 1,
+    "swordCountByLevel": [
+      3
+    ],
+    "knockbackDistance": 0,
+    "knockbackDuration": 0.15,
+    "durationByLevel": [
+      8
+    ],
+    "hitDiameter": 130,
+    "rotateSpeedByLevel": [
+      180
+    ],
+    "hitDiameterByLevel": [
+      130
+    ],
+    "slowPercent": 0,
+    "slowDuration": 2
+  },
+  "10053": {
+    "level": 3,
+    "skillId": 1005,
+    "name": "辟邪剑",
+    "iconPath": "icon_common_weapon_5",
+    "defaultCooldown": false,
+    "damage": [
+      66
+    ],
+    "cooldown": [
+      3
+    ],
+    "attrId": [
+      1
+    ],
+    "entryIdList": [
+      101,
+      103,
+      108,
+      106,
+      109,
+      107
+    ],
+    "desc": "在自身周围召唤环绕飞剑，对靠近的目标造成伤害。",
+    "effectiveDamageRangeScaleBase": 1,
+    "swordCountByLevel": [
+      4
+    ],
+    "knockbackDistance": 0,
+    "knockbackDuration": 0.15,
+    "durationByLevel": [
+      8
+    ],
+    "hitDiameter": 130,
+    "rotateSpeedByLevel": [
+      180
+    ],
+    "hitDiameterByLevel": [
+      156
+    ],
+    "slowPercent": 0,
+    "slowDuration": 2
+  },
+  "10054": {
+    "level": 4,
+    "skillId": 1005,
+    "name": "辟邪剑",
+    "iconPath": "icon_common_weapon_5",
+    "defaultCooldown": false,
+    "damage": [
+      66
+    ],
+    "cooldown": [
+      3
+    ],
+    "attrId": [
+      1
+    ],
+    "entryIdList": [
+      101,
+      103,
+      108,
+      106,
+      109,
+      107
+    ],
+    "desc": "在自身周围召唤环绕飞剑，对靠近的目标造成伤害。",
+    "effectiveDamageRangeScaleBase": 1,
+    "swordCountByLevel": [
+      5
+    ],
+    "knockbackDistance": 0,
+    "knockbackDuration": 0.15,
+    "durationByLevel": [
+      9
+    ],
+    "hitDiameter": 130,
+    "rotateSpeedByLevel": [
+      270
+    ],
+    "hitDiameterByLevel": [
+      156
+    ],
+    "slowPercent": 0,
+    "slowDuration": 2
+  },
+  "10055": {
+    "level": 5,
+    "skillId": 1005,
+    "name": "辟邪剑",
+    "iconPath": "icon_common_weapon_5",
+    "defaultCooldown": false,
+    "damage": [
+      66
+    ],
+    "cooldown": [
+      3
+    ],
+    "attrId": [
+      1
+    ],
+    "entryIdList": [
+      101,
+      103,
+      108,
+      106,
+      109,
+      107
+    ],
+    "desc": "在自身周围召唤环绕飞剑，对靠近的目标造成伤害，并施加10%减速，持续2秒；再次命中刷新持续时间，同来源不叠加。",
+    "effectiveDamageRangeScaleBase": 1,
+    "swordCountByLevel": [
+      6
+    ],
+    "knockbackDistance": 0,
+    "knockbackDuration": 0.15,
+    "durationByLevel": [
+      9
+    ],
+    "hitDiameter": 130,
+    "rotateSpeedByLevel": [
+      270
+    ],
+    "hitDiameterByLevel": [
+      156
+    ],
+    "slowPercent": 10,
+    "slowDuration": 2
+  }
+}

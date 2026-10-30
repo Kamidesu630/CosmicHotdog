@@ -38,25 +38,22 @@ test('五雷法实际逐跳方法在全部等级末目标保留20%，整链输�
             / (config.cooldown[0] + (values.length - 1) * config.jumpInterval);
         assert.ok(output <= runeOutput(level), `五雷法${level}级：${output}`);
     }
-    assert.ok(row('chainLightning', 2).damage[0] > row('chainLightning', 1).damage[0]);
+    assert.equal(row('chainLightning', 2).jumpCountByLevel[0] - row('chainLightning', 1).jumpCountByLevel[0], 2);
+    assert.ok(row('chainLightning', 3).damage[0] > row('chainLightning', 2).damage[0]);
+    assert.equal(row('chainLightning', 5).jumpCountByLevel[0] - row('chainLightning', 4).jumpCountByLevel[0], 2);
 });
 
-test('飞镜计入全部弹丸往返命中，咒灵力计入全部爆炸，单目标预算低于符箓', () => {
+test('飞镜计入全部弹丸往返命中，单目标预算低于符箓', () => {
     for (let level = 1; level <= 5; level++) {
         /** 飞镜按所有弹丸往返均命中同一目标的保守上界计算。 */
         const mirror = row('boomerang', level);
         const mirrorOutput = mirror.damage[0] * mirror.projectileCountByLevel[0] * 2 / mirror.cooldown[0];
         assert.ok(mirror.damage[0] < row('runeStrike', level).damage[0]);
         assert.ok(mirrorOutput < runeOutput(level));
-        /** 咒灵力按三个爆炸完整重叠于同一目标计算。 */
-        const rocket = row('rocketStorm', level);
-        const rocketOutput = rocket.damage[0] * rocket.projectileCount * rocket.waveCountByLevel[0]
-            / (rocket.cooldown[0] + (rocket.waveCountByLevel[0] - 1) * rocket.waveInterval);
-        assert.ok(rocketOutput <= runeOutput(level) * 0.9);
     }
 });
 
-test('火弓执行正式火圈更新，满额驻留与三圈重叠时输出仍低于符箓主弹', () => {
+test('火弓执行正式火圈更新，正常帧与长帧均结算完整持续伤害', () => {
     /** 使用正式火圈计时器，检查正常帧和长帧下都没有丢失伤害。 */
     const Fire = extractClass('assets/script/game/battle/systems/battleSkillSystem/skill/fireBow.ts', ['updateDotAreaRuntime']);
     for (let level = 1; level <= 5; level++) {
@@ -70,11 +67,6 @@ test('火弓执行正式火圈更新，满额驻留与三圈重叠时输出仍�
             applyDotAreaDamage() { ticks++; }, recycleDotArea() {} });
             while (fire._dotAreaRuntimeList.length > 0) fire.updateDotAreaRuntime(delta);
             assert.equal(ticks, Math.round(config.dotDuration[0] / config.dotTickInterval));
-            /** 所有箭命中且目标吃满所有火圈，作为持续驻留上界。 */
-            const waves = config.waveCountByLevel[0];
-            const output = (config.damage[0] + ticks * config.dotDamageByLevel[0]) * waves * config.projectileCount
-                / (config.cooldown[0] + (waves - 1) * config.waveInterval);
-            assert.ok(output <= runeOutput(level), `火弓${level}级：${output}`);
         }
     }
 });

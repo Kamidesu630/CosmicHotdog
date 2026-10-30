@@ -130,22 +130,22 @@
     "smallLevel": 2,
     "controlDifficultyMultiplier": 1.12,
     "normalAttributeMultiplier": [
-      1.1,
-      1.15,
+      1.0732,
+      1.0295,
       1.01,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      1.4,
-      1.09,
+      1.0892,
+      1.0274,
       1.03,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      0.93,
-      1.09,
+      0.9204,
+      1.0274,
       1.03,
       1,
       1
@@ -206,22 +206,22 @@
     "smallLevel": 3,
     "controlDifficultyMultiplier": 1.28,
     "normalAttributeMultiplier": [
-      1.65,
-      1.3,
+      1.1519,
+      1.0599,
       1.01,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      1.8,
-      1.18,
+      1.1863,
+      1.0554,
       1.05,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      0.96,
-      1.18,
+      0.9518,
+      1.0554,
       1.05,
       1,
       1
@@ -282,22 +282,22 @@
     "smallLevel": 4,
     "controlDifficultyMultiplier": 1.48,
     "normalAttributeMultiplier": [
-      1.9,
-      1.37,
+      1.2362,
+      1.0912,
       1.02,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      1.97,
-      1.27,
+      1.2921,
+      1.0843,
       1.08,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      1,
-      1.27,
+      0.9843,
+      1.0843,
       1.08,
       1,
       1
@@ -358,22 +358,22 @@
     "smallLevel": 5,
     "controlDifficultyMultiplier": 1.7,
     "normalAttributeMultiplier": [
-      2,
-      1.44,
+      1.36,
+      1.13,
       1.02,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      2.14,
-      1.36,
+      1.45,
+      1.12,
       1.11,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      1.22,
-      1.36,
+      1.03,
+      1.12,
       1.11,
       1,
       1
@@ -434,22 +434,22 @@
     "smallLevel": 6,
     "controlDifficultyMultiplier": 1.95,
     "normalAttributeMultiplier": [
-      2.08,
-      1.51,
+      1.4405,
+      1.1609,
       1.03,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      2.31,
-      1.44,
+      1.5539,
+      1.1526,
       1.13,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      1.31,
-      1.44,
+      1.068,
+      1.1526,
       1.13,
       1,
       1
@@ -510,22 +510,22 @@
     "smallLevel": 7,
     "controlDifficultyMultiplier": 2.25,
     "normalAttributeMultiplier": [
-      2.16,
-      1.59,
+      1.5258,
+      1.1926,
       1.03,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      2.49,
-      1.53,
+      1.6653,
+      1.1861,
       1.16,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      1.4,
-      1.53,
+      1.1073,
+      1.1861,
       1.16,
       1,
       1
@@ -586,22 +586,22 @@
     "smallLevel": 8,
     "controlDifficultyMultiplier": 2.6,
     "normalAttributeMultiplier": [
-      2.24,
-      1.66,
+      1.6161,
+      1.2252,
       1.04,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      2.66,
-      1.62,
+      1.7847,
+      1.2206,
       1.18,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      1.49,
-      1.62,
+      1.1481,
+      1.2206,
       1.18,
       1,
       1
@@ -662,22 +662,22 @@
     "smallLevel": 9,
     "controlDifficultyMultiplier": 3,
     "normalAttributeMultiplier": [
-      2.32,
-      1.73,
+      1.7118,
+      1.2586,
       1.04,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      2.83,
-      1.71,
+      1.9126,
+      1.256,
       1.21,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      1.58,
-      1.71,
+      1.1904,
+      1.256,
       1.21,
       1,
       1
@@ -738,22 +738,22 @@
     "smallLevel": 10,
     "controlDifficultyMultiplier": 3.5,
     "normalAttributeMultiplier": [
-      2.4,
-      1.8,
+      1.85,
+      1.3,
       1.05,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      3,
-      1.8,
+      2.1,
+      1.3,
       1.24,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      1.67,
-      1.8,
+      1.25,
+      1.3,
       1.24,
       1,
       1
@@ -815,22 +815,22 @@
     "smallLevel": 11,
     "controlDifficultyMultiplier": 3.54,
     "normalAttributeMultiplier": [
-      2.43,
-      1.84,
+      1.9165,
+      1.334,
       1.05,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      3.1,
-      1.84,
+      2.2303,
+      1.334,
       1.26,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      1.71,
-      1.83,
+      1.3127,
+      1.334,
       1.26,
       1,
       1
@@ -892,22 +892,22 @@
     "smallLevel": 12,
     "controlDifficultyMultiplier": 3.58,
     "normalAttributeMultiplier": [
-      2.46,
-      1.88,
+      1.9855,
+      1.3688,
       1.06,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      3.2,
-      1.88,
+      2.3688,
+      1.3688,
       1.29,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      1.76,
-      1.86,
+      1.3785,
+      1.3688,
       1.29,
       1,
       1
@@ -969,22 +969,22 @@
     "smallLevel": 13,
     "controlDifficultyMultiplier": 3.62,
     "normalAttributeMultiplier": [
-      2.49,
-      1.92,
+      2.0569,
+      1.4046,
       1.06,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      3.3,
-      1.92,
+      2.5158,
+      1.4046,
       1.32,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      1.8,
-      1.89,
+      1.4476,
+      1.4046,
       1.32,
       1,
       1
@@ -1046,22 +1046,22 @@
     "smallLevel": 14,
     "controlDifficultyMultiplier": 3.66,
     "normalAttributeMultiplier": [
-      2.52,
-      1.96,
+      2.1308,
+      1.4413,
       1.07,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      3.4,
-      1.96,
+      2.672,
+      1.4413,
       1.34,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      1.84,
-      1.92,
+      1.5202,
+      1.4413,
       1.34,
       1,
       1
@@ -1123,22 +1123,22 @@
     "smallLevel": 15,
     "controlDifficultyMultiplier": 3.7,
     "normalAttributeMultiplier": [
-      2.55,
-      2,
+      2.2349,
+      1.4866,
       1.07,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      3.5,
-      2,
+      2.8983,
+      1.4866,
       1.37,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      1.89,
-      1.95,
+      1.624,
+      1.4866,
       1.37,
       1,
       1
@@ -1200,22 +1200,22 @@
     "smallLevel": 16,
     "controlDifficultyMultiplier": 3.74,
     "normalAttributeMultiplier": [
-      2.58,
-      2.04,
+      2.3153,
+      1.5255,
       1.08,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      3.6,
-      2.04,
+      3.0782,
+      1.5255,
       1.39,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      1.93,
-      1.98,
+      1.7055,
+      1.5255,
       1.39,
       1,
       1
@@ -1277,22 +1277,22 @@
     "smallLevel": 17,
     "controlDifficultyMultiplier": 3.78,
     "normalAttributeMultiplier": [
-      2.61,
-      2.08,
+      2.3986,
+      1.5653,
       1.08,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      3.7,
-      2.08,
+      3.2692,
+      1.5653,
       1.42,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      1.98,
-      2.01,
+      1.791,
+      1.5653,
       1.42,
       1,
       1
@@ -1354,22 +1354,22 @@
     "smallLevel": 18,
     "controlDifficultyMultiplier": 3.82,
     "normalAttributeMultiplier": [
-      2.64,
-      2.12,
+      2.4849,
+      1.6062,
       1.09,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      3.8,
-      2.12,
+      3.4722,
+      1.6062,
       1.45,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      2.02,
-      2.04,
+      1.8808,
+      1.6062,
       1.45,
       1,
       1
@@ -1431,22 +1431,22 @@
     "smallLevel": 19,
     "controlDifficultyMultiplier": 3.86,
     "normalAttributeMultiplier": [
-      2.67,
-      2.16,
+      2.5742,
+      1.6482,
       1.09,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      3.9,
-      2.16,
+      3.6877,
+      1.6482,
       1.47,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      2.07,
-      2.07,
+      1.9751,
+      1.6482,
       1.47,
       1,
       1
@@ -1509,21 +1509,21 @@
     "controlDifficultyMultiplier": 3.9,
     "normalAttributeMultiplier": [
       2.7,
-      2.2,
+      1.7,
       1.1,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
       4,
-      2.2,
+      1.7,
       1.5,
       1,
       1
     ],
     "bossAttributeMultiplier": [
       2.11,
-      2.1,
+      1.7,
       1.5,
       1,
       1
@@ -1585,22 +1585,22 @@
     "smallLevel": 21,
     "controlDifficultyMultiplier": 3.9433,
     "normalAttributeMultiplier": [
-      2.73,
-      2.23,
+      2.7227,
+      1.7284,
       1.11,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      4.1,
-      2.23,
+      4.0765,
+      1.7284,
       1.52,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      2.13,
-      2.12,
+      2.1291,
+      1.7212,
       1.51,
       1,
       1
@@ -1662,22 +1662,22 @@
     "smallLevel": 22,
     "controlDifficultyMultiplier": 3.9867,
     "normalAttributeMultiplier": [
-      2.75,
-      2.27,
+      2.7456,
+      1.7573,
       1.12,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      4.2,
-      2.26,
+      4.1545,
+      1.7573,
       1.54,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      2.16,
-      2.14,
+      2.1485,
+      1.7427,
       1.53,
       1,
       1
@@ -1739,22 +1739,22 @@
     "smallLevel": 23,
     "controlDifficultyMultiplier": 4.03,
     "normalAttributeMultiplier": [
-      2.78,
-      2.3,
+      2.7687,
+      1.7867,
       1.12,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      4.3,
-      2.29,
+      4.2339,
+      1.7867,
       1.56,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      2.18,
-      2.15,
+      2.168,
+      1.7644,
       1.54,
       1,
       1
@@ -1816,22 +1816,22 @@
     "smallLevel": 24,
     "controlDifficultyMultiplier": 4.0733,
     "normalAttributeMultiplier": [
-      2.81,
-      2.33,
+      2.792,
+      1.8166,
       1.13,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      4.4,
-      2.32,
+      4.3149,
+      1.8166,
       1.58,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      2.2,
-      2.17,
+      2.1876,
+      1.7864,
       1.55,
       1,
       1
@@ -1893,22 +1893,22 @@
     "smallLevel": 25,
     "controlDifficultyMultiplier": 4.1167,
     "normalAttributeMultiplier": [
-      2.83,
-      2.37,
+      2.8237,
+      1.8531,
       1.14,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      4.5,
-      2.34,
+      4.4267,
+      1.8531,
       1.59,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      2.22,
-      2.19,
+      2.2145,
+      1.8132,
       1.56,
       1,
       1
@@ -1970,22 +1970,22 @@
     "smallLevel": 26,
     "controlDifficultyMultiplier": 4.16,
     "normalAttributeMultiplier": [
-      2.86,
-      2.4,
+      2.8475,
+      1.884,
       1.15,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      4.6,
-      2.37,
+      4.5114,
+      1.884,
       1.61,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      2.24,
-      2.21,
+      2.2346,
+      1.8358,
       1.58,
       1,
       1
@@ -2047,22 +2047,22 @@
     "smallLevel": 27,
     "controlDifficultyMultiplier": 4.2033,
     "normalAttributeMultiplier": [
-      2.89,
-      2.43,
+      2.8714,
+      1.9155,
       1.15,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      4.7,
-      2.4,
+      4.5977,
+      1.9155,
       1.63,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      2.27,
-      2.22,
+      2.2549,
+      1.8587,
       1.59,
       1,
       1
@@ -2124,22 +2124,22 @@
     "smallLevel": 28,
     "controlDifficultyMultiplier": 4.2467,
     "normalAttributeMultiplier": [
-      2.91,
-      2.47,
+      2.8956,
+      1.9476,
       1.16,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      4.8,
-      2.43,
+      4.6856,
+      1.9476,
       1.65,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      2.29,
-      2.24,
+      2.2753,
+      1.8819,
       1.6,
       1,
       1
@@ -2201,22 +2201,22 @@
     "smallLevel": 29,
     "controlDifficultyMultiplier": 4.29,
     "normalAttributeMultiplier": [
-      2.94,
-      2.5,
+      2.9199,
+      1.9801,
       1.17,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      4.9,
-      2.46,
+      4.7753,
+      1.9801,
       1.67,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      2.31,
-      2.26,
+      2.296,
+      1.9054,
       1.61,
       1,
       1
@@ -2279,22 +2279,22 @@
     "smallLevel": 30,
     "controlDifficultyMultiplier": 4.3333,
     "normalAttributeMultiplier": [
-      2.97,
-      2.53,
+      2.9531,
+      2.0199,
       1.18,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      5,
-      2.49,
+      4.899,
+      2.0199,
       1.69,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      2.33,
-      2.28,
+      2.3241,
+      1.9339,
       1.63,
       1,
       1
@@ -2357,22 +2357,22 @@
     "smallLevel": 31,
     "controlDifficultyMultiplier": 4.3767,
     "normalAttributeMultiplier": [
-      2.99,
-      2.57,
+      2.978,
+      2.0537,
       1.18,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      5.1,
-      2.52,
+      4.9927,
+      2.0537,
       1.71,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      2.36,
-      2.29,
+      2.3452,
+      1.958,
       1.64,
       1,
       1
@@ -2435,22 +2435,22 @@
     "smallLevel": 32,
     "controlDifficultyMultiplier": 4.42,
     "normalAttributeMultiplier": [
-      3.02,
-      2.6,
+      3.003,
+      2.088,
       1.19,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      5.2,
-      2.55,
+      5.0882,
+      2.088,
       1.73,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      2.38,
-      2.31,
+      2.3665,
+      1.9825,
       1.65,
       1,
       1
@@ -2513,22 +2513,22 @@
     "smallLevel": 33,
     "controlDifficultyMultiplier": 4.4633,
     "normalAttributeMultiplier": [
-      3.05,
-      2.63,
+      3.0283,
+      2.1229,
       1.2,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      5.3,
-      2.57,
+      5.1855,
+      2.1229,
       1.74,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      2.4,
-      2.33,
+      2.388,
+      2.0072,
       1.66,
       1,
       1
@@ -2591,22 +2591,22 @@
     "smallLevel": 34,
     "controlDifficultyMultiplier": 4.5067,
     "normalAttributeMultiplier": [
-      3.07,
-      2.67,
+      3.0537,
+      2.1584,
       1.21,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      5.4,
-      2.6,
+      5.2847,
+      2.1584,
       1.76,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      2.42,
-      2.35,
+      2.4097,
+      2.0322,
       1.68,
       1,
       1
@@ -2669,22 +2669,22 @@
     "smallLevel": 35,
     "controlDifficultyMultiplier": 4.55,
     "normalAttributeMultiplier": [
-      3.1,
-      2.7,
+      3.0885,
+      2.2018,
       1.21,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      5.5,
-      2.63,
+      5.4216,
+      2.2018,
       1.78,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      2.44,
-      2.36,
+      2.4392,
+      2.0627,
       1.69,
       1,
       1
@@ -2747,22 +2747,22 @@
     "smallLevel": 36,
     "controlDifficultyMultiplier": 4.5933,
     "normalAttributeMultiplier": [
-      3.13,
-      2.73,
+      3.1144,
+      2.2386,
       1.22,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      5.6,
-      2.66,
+      5.5253,
+      2.2386,
       1.8,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      2.47,
-      2.38,
+      2.4614,
+      2.0884,
       1.7,
       1,
       1
@@ -2825,22 +2825,22 @@
     "smallLevel": 37,
     "controlDifficultyMultiplier": 4.6367,
     "normalAttributeMultiplier": [
-      3.15,
-      2.77,
+      3.1406,
+      2.276,
       1.23,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      5.7,
-      2.69,
+      5.631,
+      2.276,
       1.82,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      2.49,
-      2.4,
+      2.4837,
+      2.1144,
       1.71,
       1,
       1
@@ -2903,22 +2903,22 @@
     "smallLevel": 38,
     "controlDifficultyMultiplier": 4.68,
     "normalAttributeMultiplier": [
-      3.18,
-      2.8,
+      3.167,
+      2.314,
       1.24,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      5.8,
-      2.72,
+      5.7387,
+      2.314,
       1.84,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      2.51,
-      2.42,
+      2.5062,
+      2.1408,
       1.73,
       1,
       1
@@ -2981,22 +2981,22 @@
     "smallLevel": 39,
     "controlDifficultyMultiplier": 4.7233,
     "normalAttributeMultiplier": [
-      3.21,
-      2.83,
+      3.1937,
+      2.3527,
       1.24,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      5.9,
-      2.75,
+      5.8485,
+      2.3527,
       1.86,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      2.53,
-      2.43,
+      2.529,
+      2.1675,
       1.74,
       1,
       1
@@ -3060,21 +3060,21 @@
     "controlDifficultyMultiplier": 4.7667,
     "normalAttributeMultiplier": [
       3.23,
-      2.87,
+      2.4,
       1.25,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
       6,
-      2.78,
+      2.4,
       1.88,
       1,
       1
     ],
     "bossAttributeMultiplier": [
       2.56,
-      2.45,
+      2.2,
       1.75,
       1,
       1
@@ -3137,22 +3137,22 @@
     "smallLevel": 41,
     "controlDifficultyMultiplier": 4.81,
     "normalAttributeMultiplier": [
-      3.26,
-      2.9,
+      3.2489,
+      2.4243,
       1.26,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      6.1,
-      2.8,
+      6.0651,
+      2.4243,
       1.89,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      2.58,
-      2.47,
+      2.5845,
+      2.2164,
       1.76,
       1,
       1
@@ -3215,22 +3215,22 @@
     "smallLevel": 42,
     "controlDifficultyMultiplier": 4.8533,
     "normalAttributeMultiplier": [
-      3.29,
-      2.93,
+      3.268,
+      2.4488,
       1.27,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      6.2,
-      2.83,
+      6.131,
+      2.4488,
       1.91,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      2.6,
-      2.49,
+      2.6093,
+      2.233,
       1.78,
       1,
       1
@@ -3293,22 +3293,22 @@
     "smallLevel": 43,
     "controlDifficultyMultiplier": 4.8967,
     "normalAttributeMultiplier": [
-      3.31,
-      2.97,
+      3.2871,
+      2.4736,
       1.27,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      6.3,
-      2.86,
+      6.1975,
+      2.4736,
       1.93,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      2.62,
-      2.5,
+      2.6342,
+      2.2497,
       1.79,
       1,
       1
@@ -3371,22 +3371,22 @@
     "smallLevel": 44,
     "controlDifficultyMultiplier": 4.94,
     "normalAttributeMultiplier": [
-      3.34,
-      3,
+      3.3064,
+      2.4987,
       1.28,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      6.4,
-      2.89,
+      6.2648,
+      2.4987,
       1.95,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      2.64,
-      2.52,
+      2.6595,
+      2.2665,
       1.8,
       1,
       1
@@ -3449,22 +3449,22 @@
     "smallLevel": 45,
     "controlDifficultyMultiplier": 4.9833,
     "normalAttributeMultiplier": [
-      3.37,
-      3.03,
+      3.3326,
+      2.5291,
       1.29,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      6.5,
-      2.92,
+      6.3568,
+      2.5291,
       1.97,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      2.67,
-      2.54,
+      2.6939,
+      2.2868,
       1.81,
       1,
       1
@@ -3527,22 +3527,22 @@
     "smallLevel": 46,
     "controlDifficultyMultiplier": 5.0267,
     "normalAttributeMultiplier": [
-      3.39,
-      3.07,
+      3.3521,
+      2.5547,
       1.3,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      6.6,
-      2.95,
+      6.4258,
+      2.5547,
       1.99,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      2.69,
-      2.56,
+      2.7197,
+      2.3039,
       1.83,
       1,
       1
@@ -3605,22 +3605,22 @@
     "smallLevel": 47,
     "controlDifficultyMultiplier": 5.07,
     "normalAttributeMultiplier": [
-      3.42,
-      3.1,
+      3.3717,
+      2.5805,
       1.3,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      6.7,
-      2.98,
+      6.4955,
+      2.5805,
       2.01,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      2.71,
-      2.57,
+      2.7457,
+      2.3211,
       1.84,
       1,
       1
@@ -3683,22 +3683,22 @@
     "smallLevel": 48,
     "controlDifficultyMultiplier": 5.1133,
     "normalAttributeMultiplier": [
-      3.45,
-      3.13,
+      3.3915,
+      2.6067,
       1.31,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      6.8,
-      3.01,
+      6.566,
+      2.6067,
       2.03,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      2.73,
-      2.59,
+      2.772,
+      2.3384,
       1.85,
       1,
       1
@@ -3761,22 +3761,22 @@
     "smallLevel": 49,
     "controlDifficultyMultiplier": 5.1567,
     "normalAttributeMultiplier": [
-      3.47,
-      3.17,
+      3.4114,
+      2.6331,
       1.32,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      6.9,
-      3.03,
+      6.6373,
+      2.6331,
       2.04,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      2.76,
-      2.61,
+      2.7986,
+      2.3559,
       1.86,
       1,
       1
@@ -3839,22 +3839,22 @@
     "smallLevel": 50,
     "controlDifficultyMultiplier": 5.2,
     "normalAttributeMultiplier": [
-      3.5,
-      3.2,
+      3.4384,
+      2.6651,
       1.33,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      7,
-      3.06,
+      6.7348,
+      2.6651,
       2.06,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      2.78,
-      2.63,
+      2.8348,
+      2.377,
       1.88,
       1,
       1
@@ -3917,22 +3917,22 @@
     "smallLevel": 51,
     "controlDifficultyMultiplier": 5.2433,
     "normalAttributeMultiplier": [
-      3.52,
-      3.23,
+      3.4585,
+      2.6921,
       1.33,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      7.1,
-      3.09,
+      6.8079,
+      2.6921,
       2.08,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      2.82,
-      2.64,
+      2.862,
+      2.3948,
       1.89,
       1,
       1
@@ -3995,22 +3995,22 @@
     "smallLevel": 52,
     "controlDifficultyMultiplier": 5.2867,
     "normalAttributeMultiplier": [
-      3.55,
-      3.25,
+      3.4788,
+      2.7193,
       1.34,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      7.2,
-      3.12,
+      6.8818,
+      2.7193,
       2.1,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      2.86,
-      2.66,
+      2.8894,
+      2.4126,
       1.9,
       1,
       1
@@ -4073,22 +4073,22 @@
     "smallLevel": 53,
     "controlDifficultyMultiplier": 5.33,
     "normalAttributeMultiplier": [
-      3.57,
-      3.28,
+      3.4992,
+      2.7469,
       1.35,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      7.3,
-      3.15,
+      6.9565,
+      2.7469,
       2.12,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      2.89,
-      2.68,
+      2.917,
+      2.4307,
       1.91,
       1,
       1
@@ -4151,22 +4151,22 @@
     "smallLevel": 54,
     "controlDifficultyMultiplier": 5.3733,
     "normalAttributeMultiplier": [
-      3.6,
-      3.3,
+      3.5197,
+      2.7747,
       1.36,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      7.4,
-      3.18,
+      7.032,
+      2.7747,
       2.14,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      2.93,
-      2.7,
+      2.945,
+      2.4488,
       1.93,
       1,
       1
@@ -4229,22 +4229,22 @@
     "smallLevel": 55,
     "controlDifficultyMultiplier": 5.4167,
     "normalAttributeMultiplier": [
-      3.62,
-      3.33,
+      3.5475,
+      2.8084,
       1.36,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      7.5,
-      3.21,
+      7.1352,
+      2.8084,
       2.16,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      2.97,
-      2.71,
+      2.9831,
+      2.4708,
       1.94,
       1,
       1
@@ -4307,22 +4307,22 @@
     "smallLevel": 56,
     "controlDifficultyMultiplier": 5.46,
     "normalAttributeMultiplier": [
-      3.64,
-      3.36,
+      3.5683,
+      2.8369,
       1.37,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      7.6,
-      3.24,
+      7.2127,
+      2.8369,
       2.17,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      3.01,
-      2.73,
+      3.0116,
+      2.4892,
       1.95,
       1,
       1
@@ -4385,22 +4385,22 @@
     "smallLevel": 57,
     "controlDifficultyMultiplier": 5.5033,
     "normalAttributeMultiplier": [
-      3.67,
-      3.38,
+      3.5892,
+      2.8656,
       1.38,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      7.7,
-      3.26,
+      7.291,
+      2.8656,
       2.19,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      3.05,
-      2.75,
+      3.0405,
+      2.5078,
       1.96,
       1,
       1
@@ -4463,22 +4463,22 @@
     "smallLevel": 58,
     "controlDifficultyMultiplier": 5.5467,
     "normalAttributeMultiplier": [
-      3.69,
-      3.41,
+      3.6103,
+      2.8946,
       1.39,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      7.8,
-      3.29,
+      7.3701,
+      2.8946,
       2.21,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      3.09,
-      2.77,
+      3.0696,
+      2.5266,
       1.98,
       1,
       1
@@ -4541,22 +4541,22 @@
     "smallLevel": 59,
     "controlDifficultyMultiplier": 5.59,
     "normalAttributeMultiplier": [
-      3.72,
-      3.43,
+      3.6314,
+      2.9239,
       1.39,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      7.9,
-      3.32,
+      7.4501,
+      2.9239,
       2.23,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      3.13,
-      2.78,
+      3.099,
+      2.5454,
       1.99,
       1,
       1
@@ -4619,22 +4619,22 @@
     "smallLevel": 60,
     "controlDifficultyMultiplier": 5.6333,
     "normalAttributeMultiplier": [
-      3.74,
-      3.46,
+      3.6602,
+      2.9595,
       1.4,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      8,
-      3.35,
+      7.5595,
+      2.9595,
       2.25,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      3.17,
-      2.8,
+      3.1391,
+      2.5683,
       2,
       1,
       1
@@ -4697,22 +4697,22 @@
     "smallLevel": 61,
     "controlDifficultyMultiplier": 5.6767,
     "normalAttributeMultiplier": [
-      3.76,
-      3.49,
+      3.6816,
+      2.9894,
       1.41,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      8.1,
-      3.38,
+      7.6416,
+      2.9894,
       2.27,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      3.21,
-      2.82,
+      3.1692,
+      2.5874,
       2.01,
       1,
       1
@@ -4775,22 +4775,22 @@
     "smallLevel": 62,
     "controlDifficultyMultiplier": 5.72,
     "normalAttributeMultiplier": [
-      3.79,
-      3.51,
+      3.7032,
+      3.0197,
       1.42,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      8.2,
-      3.41,
+      7.7245,
+      3.0197,
       2.29,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      3.24,
-      2.84,
+      3.1995,
+      2.6068,
       2.03,
       1,
       1
@@ -4853,22 +4853,22 @@
     "smallLevel": 63,
     "controlDifficultyMultiplier": 5.7633,
     "normalAttributeMultiplier": [
-      3.81,
-      3.54,
+      3.7249,
+      3.0503,
       1.42,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      8.3,
-      3.44,
+      7.8084,
+      3.0503,
       2.31,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      3.28,
-      2.85,
+      3.2302,
+      2.6262,
       2.04,
       1,
       1
@@ -4931,22 +4931,22 @@
     "smallLevel": 64,
     "controlDifficultyMultiplier": 5.8067,
     "normalAttributeMultiplier": [
-      3.84,
-      3.56,
+      3.7467,
+      3.0811,
       1.43,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      8.4,
-      3.47,
+      7.8931,
+      3.0811,
       2.33,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      3.32,
-      2.87,
+      3.2611,
+      2.6458,
       2.05,
       1,
       1
@@ -5009,22 +5009,22 @@
     "smallLevel": 65,
     "controlDifficultyMultiplier": 5.85,
     "normalAttributeMultiplier": [
-      3.86,
-      3.59,
+      3.7764,
+      3.1186,
       1.44,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      8.5,
-      3.49,
+      8.009,
+      3.1186,
       2.34,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      3.36,
-      2.89,
+      3.3033,
+      2.6696,
       2.06,
       1,
       1
@@ -5087,22 +5087,22 @@
     "smallLevel": 66,
     "controlDifficultyMultiplier": 5.8933,
     "normalAttributeMultiplier": [
-      3.88,
-      3.62,
+      3.7985,
+      3.1502,
       1.45,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      8.6,
-      3.52,
+      8.096,
+      3.1502,
       2.36,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      3.4,
-      2.91,
+      3.3349,
+      2.6895,
       2.08,
       1,
       1
@@ -5165,22 +5165,22 @@
     "smallLevel": 67,
     "controlDifficultyMultiplier": 5.9367,
     "normalAttributeMultiplier": [
-      3.91,
-      3.64,
+      3.8208,
+      3.1821,
       1.45,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      8.7,
-      3.55,
+      8.1839,
+      3.1821,
       2.38,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      3.44,
-      2.92,
+      3.3669,
+      2.7096,
       2.09,
       1,
       1
@@ -5243,22 +5243,22 @@
     "smallLevel": 68,
     "controlDifficultyMultiplier": 5.98,
     "normalAttributeMultiplier": [
-      3.93,
-      3.67,
+      3.8432,
+      3.2143,
       1.46,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      8.8,
-      3.58,
+      8.2727,
+      3.2143,
       2.4,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      3.48,
-      2.94,
+      3.3991,
+      2.7298,
       2.1,
       1,
       1
@@ -5321,22 +5321,22 @@
     "smallLevel": 69,
     "controlDifficultyMultiplier": 6.0233,
     "normalAttributeMultiplier": [
-      3.96,
-      3.69,
+      3.8657,
+      3.2468,
       1.47,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      8.9,
-      3.61,
+      8.3625,
+      3.2468,
       2.42,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      3.52,
-      2.96,
+      3.4317,
+      2.7502,
       2.11,
       1,
       1
@@ -5399,22 +5399,22 @@
     "smallLevel": 70,
     "controlDifficultyMultiplier": 6.0667,
     "normalAttributeMultiplier": [
-      3.98,
-      3.72,
+      3.8963,
+      3.2863,
       1.48,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      9,
-      3.64,
+      8.4853,
+      3.2863,
       2.44,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      3.56,
-      2.98,
+      3.4761,
+      2.7749,
       2.13,
       1,
       1
@@ -5477,22 +5477,22 @@
     "smallLevel": 71,
     "controlDifficultyMultiplier": 6.11,
     "normalAttributeMultiplier": [
-      4,
-      3.75,
+      3.9191,
+      3.3196,
       1.48,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      9.1,
-      3.67,
+      8.5774,
+      3.3196,
       2.46,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      3.59,
-      2.99,
+      3.5094,
+      2.7956,
       2.14,
       1,
       1
@@ -5555,22 +5555,22 @@
     "smallLevel": 72,
     "controlDifficultyMultiplier": 6.1533,
     "normalAttributeMultiplier": [
-      4.03,
-      3.77,
+      3.9421,
+      3.3532,
       1.49,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      9.2,
-      3.7,
+      8.6705,
+      3.3532,
       2.48,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      3.63,
-      3.01,
+      3.543,
+      2.8165,
       2.15,
       1,
       1
@@ -5633,22 +5633,22 @@
     "smallLevel": 73,
     "controlDifficultyMultiplier": 6.1967,
     "normalAttributeMultiplier": [
-      4.05,
-      3.8,
+      3.9652,
+      3.3872,
       1.5,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      9.3,
-      3.72,
+      8.7646,
+      3.3872,
       2.49,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      3.67,
-      3.03,
+      3.5769,
+      2.8375,
       2.16,
       1,
       1
@@ -5711,22 +5711,22 @@
     "smallLevel": 74,
     "controlDifficultyMultiplier": 6.24,
     "normalAttributeMultiplier": [
-      4.08,
-      3.82,
+      3.9884,
+      3.4215,
       1.51,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      9.4,
-      3.75,
+      8.8598,
+      3.4215,
       2.51,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      3.71,
-      3.05,
+      3.6112,
+      2.8587,
       2.17,
       1,
       1
@@ -5789,22 +5789,22 @@
     "smallLevel": 75,
     "controlDifficultyMultiplier": 6.2833,
     "normalAttributeMultiplier": [
-      4.1,
-      3.85,
+      4.02,
+      3.4631,
       1.51,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      9.5,
-      3.78,
+      8.9898,
+      3.4631,
       2.53,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      3.75,
-      3.06,
+      3.6579,
+      2.8844,
       2.19,
       1,
       1
@@ -5867,22 +5867,22 @@
     "smallLevel": 76,
     "controlDifficultyMultiplier": 6.3267,
     "normalAttributeMultiplier": [
-      4.12,
-      3.88,
+      4.0435,
+      3.4981,
       1.52,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      9.6,
-      3.81,
+      9.0874,
+      3.4981,
       2.55,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      3.79,
-      3.08,
+      3.6929,
+      2.9059,
       2.2,
       1,
       1
@@ -5945,22 +5945,22 @@
     "smallLevel": 77,
     "controlDifficultyMultiplier": 6.37,
     "normalAttributeMultiplier": [
-      4.15,
-      3.9,
+      4.0672,
+      3.5336,
       1.53,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      9.7,
-      3.84,
+      9.1861,
+      3.5336,
       2.57,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      3.83,
-      3.1,
+      3.7283,
+      2.9276,
       2.21,
       1,
       1
@@ -6023,22 +6023,22 @@
     "smallLevel": 78,
     "controlDifficultyMultiplier": 6.4133,
     "normalAttributeMultiplier": [
-      4.17,
-      3.93,
+      4.0911,
+      3.5693,
       1.54,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      9.8,
-      3.87,
+      9.2858,
+      3.5693,
       2.59,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      3.87,
-      3.12,
+      3.764,
+      2.9495,
       2.23,
       1,
       1
@@ -6101,22 +6101,22 @@
     "smallLevel": 79,
     "controlDifficultyMultiplier": 6.4567,
     "normalAttributeMultiplier": [
-      4.2,
-      3.95,
+      4.115,
+      3.6055,
       1.54,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      9.9,
-      3.9,
+      9.3866,
+      3.6055,
       2.61,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      3.91,
-      3.13,
+      3.8,
+      2.9715,
       2.24,
       1,
       1
@@ -6179,22 +6179,22 @@
     "smallLevel": 80,
     "controlDifficultyMultiplier": 6.5,
     "normalAttributeMultiplier": [
-      4.22,
-      3.98,
+      4.1476,
+      3.6493,
       1.55,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      10,
-      3.93,
+      9.5244,
+      3.6493,
       2.63,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      3.94,
-      3.15,
+      3.8492,
+      2.9981,
       2.25,
       1,
       1
@@ -6257,22 +6257,22 @@
     "smallLevel": 81,
     "controlDifficultyMultiplier": 6.55,
     "normalAttributeMultiplier": [
-      4.24,
-      4.01,
+      4.1719,
+      3.6863,
       1.56,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      10.1,
-      3.95,
+      9.6278,
+      3.6863,
       2.64,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      3.98,
-      3.17,
+      3.8861,
+      3.0205,
       2.26,
       1,
       1
@@ -6335,22 +6335,22 @@
     "smallLevel": 82,
     "controlDifficultyMultiplier": 6.6,
     "normalAttributeMultiplier": [
-      4.27,
-      4.03,
+      4.1964,
+      3.7236,
       1.57,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      10.2,
-      3.98,
+      9.7323,
+      3.7236,
       2.66,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      4.02,
-      3.19,
+      3.9233,
+      3.0431,
       2.28,
       1,
       1
@@ -6413,22 +6413,22 @@
     "smallLevel": 83,
     "controlDifficultyMultiplier": 6.65,
     "normalAttributeMultiplier": [
-      4.29,
-      4.06,
+      4.221,
+      3.7613,
       1.57,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      10.3,
-      4.01,
+      9.838,
+      3.7613,
       2.68,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      4.06,
-      3.2,
+      3.9609,
+      3.0658,
       2.29,
       1,
       1
@@ -6491,22 +6491,22 @@
     "smallLevel": 84,
     "controlDifficultyMultiplier": 6.7,
     "normalAttributeMultiplier": [
-      4.32,
-      4.08,
+      4.2457,
+      3.7994,
       1.58,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      10.4,
-      4.04,
+      9.9447,
+      3.7994,
       2.7,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      4.1,
-      3.22,
+      3.9988,
+      3.0887,
       2.3,
       1,
       1
@@ -6569,22 +6569,22 @@
     "smallLevel": 85,
     "controlDifficultyMultiplier": 6.75,
     "normalAttributeMultiplier": [
-      4.34,
-      4.11,
+      4.2793,
+      3.8456,
       1.59,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      10.5,
-      4.07,
+      10.0908,
+      3.8456,
       2.72,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      4.14,
-      3.24,
+      4.0506,
+      3.1164,
       2.31,
       1,
       1
@@ -6647,22 +6647,22 @@
     "smallLevel": 86,
     "controlDifficultyMultiplier": 6.8,
     "normalAttributeMultiplier": [
-      4.36,
-      4.14,
+      4.3044,
+      3.8845,
       1.6,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      10.6,
-      4.1,
+      10.2003,
+      3.8845,
       2.74,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      4.18,
-      3.26,
+      4.0894,
+      3.1397,
       2.33,
       1,
       1
@@ -6725,22 +6725,22 @@
     "smallLevel": 87,
     "controlDifficultyMultiplier": 6.85,
     "normalAttributeMultiplier": [
-      4.39,
-      4.16,
+      4.3296,
+      3.9238,
       1.6,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      10.7,
-      4.13,
+      10.311,
+      3.9238,
       2.76,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      4.22,
-      3.27,
+      4.1285,
+      3.1631,
       2.34,
       1,
       1
@@ -6803,22 +6803,22 @@
     "smallLevel": 88,
     "controlDifficultyMultiplier": 6.9,
     "normalAttributeMultiplier": [
-      4.41,
-      4.19,
+      4.355,
+      3.9636,
       1.61,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      10.8,
-      4.15,
+      10.4229,
+      3.9636,
       2.78,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      4.26,
-      3.29,
+      4.168,
+      3.1868,
       2.35,
       1,
       1
@@ -6881,22 +6881,22 @@
     "smallLevel": 89,
     "controlDifficultyMultiplier": 6.95,
     "normalAttributeMultiplier": [
-      4.44,
-      4.21,
+      4.3805,
+      4.0037,
       1.62,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      10.9,
-      4.18,
+      10.5361,
+      4.0037,
       2.79,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      4.29,
-      3.31,
+      4.208,
+      3.2106,
       2.36,
       1,
       1
@@ -6959,22 +6959,22 @@
     "smallLevel": 90,
     "controlDifficultyMultiplier": 7,
     "normalAttributeMultiplier": [
-      4.46,
-      4.24,
+      4.4152,
+      4.0524,
       1.63,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      11,
-      4.21,
+      10.6908,
+      4.0524,
       2.81,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      4.33,
-      3.33,
+      4.2624,
+      3.2394,
       2.38,
       1,
       1
@@ -7037,22 +7037,22 @@
     "smallLevel": 91,
     "controlDifficultyMultiplier": 7.05,
     "normalAttributeMultiplier": [
-      4.48,
-      4.27,
+      4.4411,
+      4.0934,
       1.63,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      11.1,
-      4.24,
+      10.8068,
+      4.0934,
       2.83,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      4.37,
-      3.34,
+      4.3033,
+      3.2636,
       2.39,
       1,
       1
@@ -7115,22 +7115,22 @@
     "smallLevel": 92,
     "controlDifficultyMultiplier": 7.1,
     "normalAttributeMultiplier": [
-      4.51,
-      4.29,
+      4.4671,
+      4.1349,
       1.64,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      11.2,
-      4.27,
+      10.9241,
+      4.1349,
       2.85,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      4.41,
-      3.36,
+      4.3445,
+      3.2879,
       2.4,
       1,
       1
@@ -7193,22 +7193,22 @@
     "smallLevel": 93,
     "controlDifficultyMultiplier": 7.15,
     "normalAttributeMultiplier": [
-      4.53,
-      4.32,
+      4.4932,
+      4.1767,
       1.65,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      11.3,
-      4.3,
+      11.0427,
+      4.1767,
       2.87,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      4.45,
-      3.38,
+      4.3861,
+      3.3125,
       2.41,
       1,
       1
@@ -7271,22 +7271,22 @@
     "smallLevel": 94,
     "controlDifficultyMultiplier": 7.2,
     "normalAttributeMultiplier": [
-      4.56,
-      4.34,
+      4.5196,
+      4.219,
       1.66,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      11.4,
-      4.33,
+      11.1626,
+      4.219,
       2.89,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      4.49,
-      3.4,
+      4.4281,
+      3.3372,
       2.42,
       1,
       1
@@ -7349,22 +7349,22 @@
     "smallLevel": 95,
     "controlDifficultyMultiplier": 7.25,
     "normalAttributeMultiplier": [
-      4.58,
-      4.37,
+      4.5554,
+      4.2703,
       1.66,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      11.5,
-      4.36,
+      11.3265,
+      4.2703,
       2.91,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      4.53,
-      3.41,
+      4.4854,
+      3.3672,
       2.44,
       1,
       1
@@ -7427,22 +7427,22 @@
     "smallLevel": 96,
     "controlDifficultyMultiplier": 7.3,
     "normalAttributeMultiplier": [
-      4.6,
-      4.4,
+      4.5821,
+      4.3136,
       1.67,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      11.6,
-      4.39,
+      11.4494,
+      4.3136,
       2.93,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      4.57,
-      3.43,
+      4.5283,
+      3.3923,
       2.45,
       1,
       1
@@ -7505,22 +7505,22 @@
     "smallLevel": 97,
     "controlDifficultyMultiplier": 7.35,
     "normalAttributeMultiplier": [
-      4.63,
-      4.42,
+      4.6089,
+      4.3572,
       1.68,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      11.7,
-      4.41,
+      11.5737,
+      4.3572,
       2.94,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      4.61,
-      3.45,
+      4.5717,
+      3.4176,
       2.46,
       1,
       1
@@ -7583,22 +7583,22 @@
     "smallLevel": 98,
     "controlDifficultyMultiplier": 7.4,
     "normalAttributeMultiplier": [
-      4.65,
-      4.45,
+      4.6359,
+      4.4014,
       1.69,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      11.8,
-      4.44,
+      11.6994,
+      4.4014,
       2.96,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      4.64,
-      3.47,
+      4.6155,
+      3.4432,
       2.48,
       1,
       1
@@ -7661,22 +7661,22 @@
     "smallLevel": 99,
     "controlDifficultyMultiplier": 7.45,
     "normalAttributeMultiplier": [
-      4.68,
-      4.47,
+      4.6631,
+      4.4459,
       1.69,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      11.9,
-      4.47,
+      11.8264,
+      4.4459,
       2.98,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      4.68,
-      3.48,
+      4.6597,
+      3.4689,
       2.49,
       1,
       1
@@ -7817,22 +7817,22 @@
     "smallLevel": 101,
     "controlDifficultyMultiplier": 7.53,
     "normalAttributeMultiplier": [
-      4.72,
-      4.51,
+      4.7129,
+      4.5125,
       1.7,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      12.1,
-      4.51,
+      12.0682,
+      4.5125,
       3.02,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      4.76,
-      3.51,
+      4.7437,
+      3.5085,
       2.51,
       1,
       1
@@ -7895,22 +7895,22 @@
     "smallLevel": 102,
     "controlDifficultyMultiplier": 7.56,
     "normalAttributeMultiplier": [
-      4.73,
-      4.53,
+      4.7258,
+      4.525,
       1.71,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      12.2,
-      4.53,
+      12.1367,
+      4.525,
       3.03,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      4.79,
-      3.52,
+      4.7674,
+      3.517,
       2.52,
       1,
       1
@@ -7973,22 +7973,22 @@
     "smallLevel": 103,
     "controlDifficultyMultiplier": 7.59,
     "normalAttributeMultiplier": [
-      4.75,
-      4.55,
+      4.7388,
+      4.5375,
       1.72,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      12.3,
-      4.55,
+      12.2057,
+      4.5375,
       3.05,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      4.82,
-      3.53,
+      4.7913,
+      3.5255,
       2.53,
       1,
       1
@@ -8051,22 +8051,22 @@
     "smallLevel": 104,
     "controlDifficultyMultiplier": 7.62,
     "normalAttributeMultiplier": [
-      4.76,
-      4.56,
+      4.7518,
+      4.5501,
       1.72,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      12.4,
-      4.56,
+      12.275,
+      4.5501,
       3.06,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      4.86,
-      3.54,
+      4.8154,
+      3.534,
       2.54,
       1,
       1
@@ -8129,22 +8129,22 @@
     "smallLevel": 105,
     "controlDifficultyMultiplier": 7.65,
     "normalAttributeMultiplier": [
-      4.78,
-      4.58,
+      4.7694,
+      4.5652,
       1.73,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      12.5,
-      4.58,
+      12.3692,
+      4.5652,
       3.08,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      4.89,
-      3.55,
+      4.848,
+      3.5443,
       2.55,
       1,
       1
@@ -8207,22 +8207,22 @@
     "smallLevel": 106,
     "controlDifficultyMultiplier": 7.68,
     "normalAttributeMultiplier": [
-      4.8,
-      4.59,
+      4.7824,
+      4.5778,
       1.73,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      12.6,
-      4.59,
+      12.4395,
+      4.5778,
       3.09,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      4.92,
-      3.56,
+      4.8723,
+      3.5528,
       2.56,
       1,
       1
@@ -8285,22 +8285,22 @@
     "smallLevel": 107,
     "controlDifficultyMultiplier": 7.71,
     "normalAttributeMultiplier": [
-      4.81,
-      4.61,
+      4.7955,
+      4.5905,
       1.74,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      12.7,
-      4.61,
+      12.5102,
+      4.5905,
       3.11,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      4.96,
-      3.57,
+      4.8967,
+      3.5614,
       2.57,
       1,
       1
@@ -8363,22 +8363,22 @@
     "smallLevel": 108,
     "controlDifficultyMultiplier": 7.74,
     "normalAttributeMultiplier": [
-      4.83,
-      4.62,
+      4.8087,
+      4.6032,
       1.74,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      12.8,
-      4.62,
+      12.5813,
+      4.6032,
       3.12,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      4.99,
-      3.58,
+      4.9213,
+      3.57,
       2.58,
       1,
       1
@@ -8441,22 +8441,22 @@
     "smallLevel": 109,
     "controlDifficultyMultiplier": 7.77,
     "normalAttributeMultiplier": [
-      4.84,
-      4.64,
+      4.8219,
+      4.616,
       1.75,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      12.9,
-      4.64,
+      12.6527,
+      4.616,
       3.14,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      5.02,
-      3.59,
+      4.9459,
+      3.5787,
       2.59,
       1,
       1
@@ -8519,22 +8519,22 @@
     "smallLevel": 110,
     "controlDifficultyMultiplier": 7.8,
     "normalAttributeMultiplier": [
-      4.86,
-      4.65,
+      4.8397,
+      4.6313,
       1.75,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      13,
-      4.65,
+      12.7499,
+      4.6313,
       3.15,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      5.06,
-      3.6,
+      4.9794,
+      3.5891,
       2.6,
       1,
       1
@@ -8597,22 +8597,22 @@
     "smallLevel": 111,
     "controlDifficultyMultiplier": 7.83,
     "normalAttributeMultiplier": [
-      4.88,
-      4.67,
+      4.853,
+      4.6442,
       1.76,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      13.1,
-      4.67,
+      12.8223,
+      4.6442,
       3.17,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      5.09,
-      3.61,
+      5.0044,
+      3.5978,
       2.61,
       1,
       1
@@ -8675,22 +8675,22 @@
     "smallLevel": 112,
     "controlDifficultyMultiplier": 7.86,
     "normalAttributeMultiplier": [
-      4.89,
-      4.68,
+      4.8663,
+      4.657,
       1.76,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      13.2,
-      4.68,
+      12.8951,
+      4.657,
       3.18,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      5.12,
-      3.62,
+      5.0295,
+      3.6065,
       2.62,
       1,
       1
@@ -8753,22 +8753,22 @@
     "smallLevel": 113,
     "controlDifficultyMultiplier": 7.89,
     "normalAttributeMultiplier": [
-      4.91,
-      4.7,
+      4.8797,
+      4.6699,
       1.77,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      13.3,
-      4.7,
+      12.9684,
+      4.6699,
       3.2,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      5.16,
-      3.63,
+      5.0547,
+      3.6152,
       2.63,
       1,
       1
@@ -8831,22 +8831,22 @@
     "smallLevel": 114,
     "controlDifficultyMultiplier": 7.92,
     "normalAttributeMultiplier": [
-      4.92,
-      4.71,
+      4.893,
+      4.6829,
       1.77,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      13.4,
-      4.71,
+      13.0421,
+      4.6829,
       3.21,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      5.19,
-      3.64,
+      5.0801,
+      3.6239,
       2.64,
       1,
       1
@@ -8909,22 +8909,22 @@
     "smallLevel": 115,
     "controlDifficultyMultiplier": 7.95,
     "normalAttributeMultiplier": [
-      4.94,
-      4.72,
+      4.9112,
+      4.6984,
       1.78,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      13.5,
-      4.72,
+      13.1422,
+      4.6984,
       3.23,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      5.22,
-      3.65,
+      5.1145,
+      3.6345,
       2.65,
       1,
       1
@@ -8987,22 +8987,22 @@
     "smallLevel": 116,
     "controlDifficultyMultiplier": 7.98,
     "normalAttributeMultiplier": [
-      4.96,
-      4.74,
+      4.9246,
+      4.7115,
       1.78,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      13.6,
-      4.74,
+      13.2168,
+      4.7115,
       3.24,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      5.26,
-      3.66,
+      5.1401,
+      3.6433,
       2.66,
       1,
       1
@@ -9065,22 +9065,22 @@
     "smallLevel": 117,
     "controlDifficultyMultiplier": 8.01,
     "normalAttributeMultiplier": [
-      4.97,
-      4.76,
+      4.9381,
+      4.7245,
       1.79,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      13.7,
-      4.76,
+      13.2919,
+      4.7245,
       3.26,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      5.29,
-      3.67,
+      5.1659,
+      3.6521,
       2.67,
       1,
       1
@@ -9143,22 +9143,22 @@
     "smallLevel": 118,
     "controlDifficultyMultiplier": 8.04,
     "normalAttributeMultiplier": [
-      4.99,
-      4.77,
+      4.9517,
+      4.7376,
       1.79,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      13.8,
-      4.77,
+      13.3674,
+      4.7376,
       3.27,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      5.32,
-      3.68,
+      5.1918,
+      3.6609,
       2.68,
       1,
       1
@@ -9221,22 +9221,22 @@
     "smallLevel": 119,
     "controlDifficultyMultiplier": 8.07,
     "normalAttributeMultiplier": [
-      5,
-      4.79,
+      4.9652,
+      4.7507,
       1.8,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      13.9,
-      4.79,
+      13.4434,
+      4.7507,
       3.29,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      5.36,
-      3.69,
+      5.2178,
+      3.6698,
       2.69,
       1,
       1
@@ -9299,22 +9299,22 @@
     "smallLevel": 120,
     "controlDifficultyMultiplier": 8.1,
     "normalAttributeMultiplier": [
-      5.02,
-      4.8,
+      4.9836,
+      4.7665,
       1.8,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      14,
-      4.8,
+      13.5466,
+      4.7665,
       3.3,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      5.39,
-      3.7,
+      5.2532,
+      3.6804,
       2.7,
       1,
       1
@@ -9377,22 +9377,22 @@
     "smallLevel": 121,
     "controlDifficultyMultiplier": 8.13,
     "normalAttributeMultiplier": [
-      5.04,
-      4.82,
+      4.9973,
+      4.7797,
       1.81,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      14.1,
-      4.82,
+      13.6235,
+      4.7797,
       3.32,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      5.42,
-      3.71,
+      5.2795,
+      3.6893,
       2.71,
       1,
       1
@@ -9455,22 +9455,22 @@
     "smallLevel": 122,
     "controlDifficultyMultiplier": 8.16,
     "normalAttributeMultiplier": [
-      5.05,
-      4.83,
+      5.011,
+      4.793,
       1.81,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      14.2,
-      4.83,
+      13.7009,
+      4.793,
       3.33,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      5.46,
-      3.72,
+      5.306,
+      3.6982,
       2.72,
       1,
       1
@@ -9533,22 +9533,22 @@
     "smallLevel": 123,
     "controlDifficultyMultiplier": 8.19,
     "normalAttributeMultiplier": [
-      5.07,
-      4.85,
+      5.0247,
+      4.8062,
       1.82,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      14.3,
-      4.85,
+      13.7788,
+      4.8062,
       3.35,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      5.49,
-      3.73,
+      5.3326,
+      3.7072,
       2.73,
       1,
       1
@@ -9611,22 +9611,22 @@
     "smallLevel": 124,
     "controlDifficultyMultiplier": 8.22,
     "normalAttributeMultiplier": [
-      5.08,
-      4.86,
+      5.0385,
+      4.8195,
       1.82,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      14.4,
-      4.86,
+      13.857,
+      4.8195,
       3.36,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      5.52,
-      3.74,
+      5.3593,
+      3.7162,
       2.74,
       1,
       1
@@ -9689,22 +9689,22 @@
     "smallLevel": 125,
     "controlDifficultyMultiplier": 8.25,
     "normalAttributeMultiplier": [
-      5.1,
-      4.88,
+      5.0572,
+      4.8356,
       1.83,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      14.5,
-      4.88,
+      13.9634,
+      4.8356,
       3.38,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      5.56,
-      3.75,
+      5.3956,
+      3.727,
       2.75,
       1,
       1
@@ -9767,22 +9767,22 @@
     "smallLevel": 126,
     "controlDifficultyMultiplier": 8.28,
     "normalAttributeMultiplier": [
-      5.12,
-      4.89,
+      5.071,
+      4.849,
       1.83,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      14.6,
-      4.89,
+      14.0427,
+      4.849,
       3.39,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      5.59,
-      3.76,
+      5.4227,
+      3.736,
       2.76,
       1,
       1
@@ -9845,22 +9845,22 @@
     "smallLevel": 127,
     "controlDifficultyMultiplier": 8.31,
     "normalAttributeMultiplier": [
-      5.13,
-      4.91,
+      5.085,
+      4.8624,
       1.84,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      14.7,
-      4.91,
+      14.1225,
+      4.8624,
       3.41,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      5.62,
-      3.77,
+      5.4498,
+      3.745,
       2.77,
       1,
       1
@@ -9923,22 +9923,22 @@
     "smallLevel": 128,
     "controlDifficultyMultiplier": 8.34,
     "normalAttributeMultiplier": [
-      5.15,
-      4.92,
+      5.0989,
+      4.8759,
       1.84,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      14.8,
-      4.92,
+      14.2027,
+      4.8759,
       3.42,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      5.66,
-      3.78,
+      5.4772,
+      3.7541,
       2.78,
       1,
       1
@@ -10001,22 +10001,22 @@
     "smallLevel": 129,
     "controlDifficultyMultiplier": 8.37,
     "normalAttributeMultiplier": [
-      5.16,
-      4.93,
+      5.1129,
+      4.8894,
       1.85,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      14.9,
-      4.93,
+      14.2834,
+      4.8894,
       3.44,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      5.69,
-      3.79,
+      5.5046,
+      3.7632,
       2.79,
       1,
       1
@@ -10079,22 +10079,22 @@
     "smallLevel": 130,
     "controlDifficultyMultiplier": 8.4,
     "normalAttributeMultiplier": [
-      5.18,
-      4.95,
+      5.1318,
+      4.9056,
       1.85,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      15,
-      4.95,
+      14.3931,
+      4.9056,
       3.45,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      5.72,
-      3.8,
+      5.5419,
+      3.7741,
       2.8,
       1,
       1
@@ -10157,22 +10157,22 @@
     "smallLevel": 131,
     "controlDifficultyMultiplier": 8.43,
     "normalAttributeMultiplier": [
-      5.2,
-      4.97,
+      5.1459,
+      4.9192,
       1.86,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      15.1,
-      4.97,
+      14.4748,
+      4.9192,
       3.47,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      5.76,
-      3.81,
+      5.5697,
+      3.7832,
       2.81,
       1,
       1
@@ -10235,22 +10235,22 @@
     "smallLevel": 132,
     "controlDifficultyMultiplier": 8.46,
     "normalAttributeMultiplier": [
-      5.21,
-      4.98,
+      5.16,
+      4.9328,
       1.86,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      15.2,
-      4.98,
+      14.5571,
+      4.9328,
       3.48,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      5.79,
-      3.82,
+      5.5976,
+      3.7924,
       2.82,
       1,
       1
@@ -10313,22 +10313,22 @@
     "smallLevel": 133,
     "controlDifficultyMultiplier": 8.49,
     "normalAttributeMultiplier": [
-      5.23,
-      5,
+      5.1741,
+      4.9465,
       1.87,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      15.3,
-      5,
+      14.6398,
+      4.9465,
       3.5,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      5.82,
-      3.83,
+      5.6257,
+      3.8015,
       2.83,
       1,
       1
@@ -10391,22 +10391,22 @@
     "smallLevel": 134,
     "controlDifficultyMultiplier": 8.52,
     "normalAttributeMultiplier": [
-      5.24,
-      5.01,
+      5.1883,
+      4.9602,
       1.87,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      15.4,
-      5.01,
+      14.7229,
+      4.9602,
       3.51,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      5.86,
-      3.84,
+      5.6539,
+      3.8107,
       2.84,
       1,
       1
@@ -10469,22 +10469,22 @@
     "smallLevel": 135,
     "controlDifficultyMultiplier": 8.55,
     "normalAttributeMultiplier": [
-      5.26,
-      5.03,
+      5.2075,
+      4.9767,
       1.88,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      15.5,
-      5.03,
+      14.836,
+      4.9767,
       3.53,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      5.89,
-      3.85,
+      5.6922,
+      3.8218,
       2.85,
       1,
       1
@@ -10547,22 +10547,22 @@
     "smallLevel": 136,
     "controlDifficultyMultiplier": 8.58,
     "normalAttributeMultiplier": [
-      5.28,
-      5.04,
+      5.2218,
+      4.9905,
       1.88,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      15.6,
-      5.04,
+      14.9202,
+      4.9905,
       3.54,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      5.92,
-      3.86,
+      5.7207,
+      3.8311,
       2.86,
       1,
       1
@@ -10625,22 +10625,22 @@
     "smallLevel": 137,
     "controlDifficultyMultiplier": 8.61,
     "normalAttributeMultiplier": [
-      5.29,
-      5.06,
+      5.2361,
+      5.0043,
       1.89,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      15.7,
-      5.06,
+      15.005,
+      5.0043,
       3.56,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      5.96,
-      3.87,
+      5.7494,
+      3.8403,
       2.87,
       1,
       1
@@ -10703,22 +10703,22 @@
     "smallLevel": 138,
     "controlDifficultyMultiplier": 8.64,
     "normalAttributeMultiplier": [
-      5.31,
-      5.07,
+      5.2505,
+      5.0182,
       1.89,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      15.8,
-      5.07,
+      15.0902,
+      5.0182,
       3.57,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      5.99,
-      3.88,
+      5.7782,
+      3.8496,
       2.88,
       1,
       1
@@ -10781,22 +10781,22 @@
     "smallLevel": 139,
     "controlDifficultyMultiplier": 8.67,
     "normalAttributeMultiplier": [
-      5.32,
-      5.09,
+      5.2649,
+      5.0321,
       1.9,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      15.9,
-      5.09,
+      15.176,
+      5.0321,
       3.59,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      6.02,
-      3.89,
+      5.8072,
+      3.8589,
       2.89,
       1,
       1
@@ -10859,22 +10859,22 @@
     "smallLevel": 140,
     "controlDifficultyMultiplier": 8.7,
     "normalAttributeMultiplier": [
-      5.34,
-      5.1,
+      5.2844,
+      5.0488,
       1.9,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      16,
-      5.1,
+      15.2925,
+      5.0488,
       3.6,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      6.06,
-      3.9,
+      5.8465,
+      3.8701,
       2.9,
       1,
       1
@@ -10937,22 +10937,22 @@
     "smallLevel": 141,
     "controlDifficultyMultiplier": 8.73,
     "normalAttributeMultiplier": [
-      5.36,
-      5.12,
+      5.2989,
+      5.0628,
       1.91,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      16.1,
-      5.12,
+      15.3794,
+      5.0628,
       3.62,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      6.09,
-      3.91,
+      5.8759,
+      3.8795,
       2.91,
       1,
       1
@@ -11015,22 +11015,22 @@
     "smallLevel": 142,
     "controlDifficultyMultiplier": 8.76,
     "normalAttributeMultiplier": [
-      5.37,
-      5.13,
+      5.3134,
+      5.0768,
       1.91,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      16.2,
-      5.13,
+      15.4667,
+      5.0768,
       3.63,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      6.12,
-      3.92,
+      5.9053,
+      3.8889,
       2.92,
       1,
       1
@@ -11093,22 +11093,22 @@
     "smallLevel": 143,
     "controlDifficultyMultiplier": 8.79,
     "normalAttributeMultiplier": [
-      5.39,
-      5.15,
+      5.328,
+      5.0909,
       1.92,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      16.3,
-      5.15,
+      15.5546,
+      5.0909,
       3.65,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      6.16,
-      3.93,
+      5.9349,
+      3.8983,
       2.93,
       1,
       1
@@ -11171,22 +11171,22 @@
     "smallLevel": 144,
     "controlDifficultyMultiplier": 8.82,
     "normalAttributeMultiplier": [
-      5.4,
-      5.16,
+      5.3426,
+      5.105,
       1.92,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      16.4,
-      5.16,
+      15.6429,
+      5.105,
       3.66,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      6.19,
-      3.94,
+      5.9647,
+      3.9077,
       2.94,
       1,
       1
@@ -11249,22 +11249,22 @@
     "smallLevel": 145,
     "controlDifficultyMultiplier": 8.85,
     "normalAttributeMultiplier": [
-      5.42,
-      5.18,
+      5.3624,
+      5.1219,
       1.93,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      16.5,
-      5.18,
+      15.763,
+      5.1219,
       3.68,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      6.22,
-      3.95,
+      6.0051,
+      3.9191,
       2.95,
       1,
       1
@@ -11327,22 +11327,22 @@
     "smallLevel": 146,
     "controlDifficultyMultiplier": 8.88,
     "normalAttributeMultiplier": [
-      5.44,
-      5.19,
+      5.3771,
+      5.1361,
       1.93,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      16.6,
-      5.19,
+      15.8526,
+      5.1361,
       3.69,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      6.26,
-      3.96,
+      6.0352,
+      3.9286,
       2.96,
       1,
       1
@@ -11405,22 +11405,22 @@
     "smallLevel": 147,
     "controlDifficultyMultiplier": 8.91,
     "normalAttributeMultiplier": [
-      5.45,
-      5.21,
+      5.3918,
+      5.1504,
       1.94,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      16.7,
-      5.21,
+      15.9426,
+      5.1504,
       3.71,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      6.29,
-      3.97,
+      6.0654,
+      3.9381,
       2.97,
       1,
       1
@@ -11483,22 +11483,22 @@
     "smallLevel": 148,
     "controlDifficultyMultiplier": 8.94,
     "normalAttributeMultiplier": [
-      5.47,
-      5.22,
+      5.4066,
+      5.1646,
       1.94,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      16.8,
-      5.22,
+      16.0332,
+      5.1646,
       3.72,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      6.32,
-      3.98,
+      6.0959,
+      3.9476,
       2.98,
       1,
       1
@@ -11561,22 +11561,22 @@
     "smallLevel": 149,
     "controlDifficultyMultiplier": 8.97,
     "normalAttributeMultiplier": [
-      5.48,
-      5.24,
+      5.4214,
+      5.1789,
       1.95,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      16.9,
-      5.24,
+      16.1243,
+      5.1789,
       3.74,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      6.36,
-      3.99,
+      6.1264,
+      3.9571,
       2.99,
       1,
       1
@@ -11639,22 +11639,22 @@
     "smallLevel": 150,
     "controlDifficultyMultiplier": 9,
     "normalAttributeMultiplier": [
-      5.5,
-      5.25,
+      5.4415,
+      5.1962,
       1.95,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      17,
-      5.25,
+      16.2481,
+      5.1962,
       3.75,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      6.39,
-      4,
+      6.1679,
+      3.9686,
       3,
       1,
       1
@@ -11717,22 +11717,22 @@
     "smallLevel": 151,
     "controlDifficultyMultiplier": 9.04,
     "normalAttributeMultiplier": [
-      5.52,
-      5.27,
+      5.4564,
+      5.2105,
       1.96,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      17.1,
-      5.27,
+      16.3404,
+      5.2105,
       3.77,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      6.42,
-      4.01,
+      6.1988,
+      3.9782,
       3.01,
       1,
       1
@@ -11795,22 +11795,22 @@
     "smallLevel": 152,
     "controlDifficultyMultiplier": 9.08,
     "normalAttributeMultiplier": [
-      5.53,
-      5.28,
+      5.4714,
+      5.225,
       1.96,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      17.2,
-      5.28,
+      16.4332,
+      5.225,
       3.78,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      6.46,
-      4.02,
+      6.2299,
+      3.9879,
       3.02,
       1,
       1
@@ -11873,22 +11873,22 @@
     "smallLevel": 153,
     "controlDifficultyMultiplier": 9.12,
     "normalAttributeMultiplier": [
-      5.55,
-      5.3,
+      5.4864,
+      5.2395,
       1.97,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      17.3,
-      5.3,
+      16.5266,
+      5.2395,
       3.8,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      6.49,
-      4.03,
+      6.2612,
+      3.9975,
       3.03,
       1,
       1
@@ -11951,22 +11951,22 @@
     "smallLevel": 154,
     "controlDifficultyMultiplier": 9.16,
     "normalAttributeMultiplier": [
-      5.56,
-      5.31,
+      5.5014,
+      5.254,
       1.97,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      17.4,
-      5.31,
+      16.6204,
+      5.254,
       3.81,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      6.52,
-      4.04,
+      6.2925,
+      4.0072,
       3.04,
       1,
       1
@@ -12029,22 +12029,22 @@
     "smallLevel": 155,
     "controlDifficultyMultiplier": 9.2,
     "normalAttributeMultiplier": [
-      5.58,
-      5.33,
+      5.5218,
+      5.2714,
       1.98,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      17.5,
-      5.33,
+      16.748,
+      5.2714,
       3.83,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      6.56,
-      4.05,
+      6.3352,
+      4.0188,
       3.05,
       1,
       1
@@ -12107,22 +12107,22 @@
     "smallLevel": 156,
     "controlDifficultyMultiplier": 9.24,
     "normalAttributeMultiplier": [
-      5.6,
-      5.34,
+      5.5369,
+      5.286,
       1.98,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      17.6,
-      5.34,
+      16.8432,
+      5.286,
       3.84,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      6.59,
-      4.06,
+      6.3669,
+      4.0285,
       3.06,
       1,
       1
@@ -12185,22 +12185,22 @@
     "smallLevel": 157,
     "controlDifficultyMultiplier": 9.28,
     "normalAttributeMultiplier": [
-      5.61,
-      5.36,
+      5.5521,
+      5.3007,
       1.99,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      17.7,
-      5.36,
+      16.9389,
+      5.3007,
       3.86,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      6.62,
-      4.07,
+      6.3989,
+      4.0383,
       3.07,
       1,
       1
@@ -12263,22 +12263,22 @@
     "smallLevel": 158,
     "controlDifficultyMultiplier": 9.32,
     "normalAttributeMultiplier": [
-      5.63,
-      5.37,
+      5.5674,
+      5.3154,
       1.99,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      17.8,
-      5.37,
+      17.0351,
+      5.3154,
       3.87,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      6.66,
-      4.08,
+      6.4309,
+      4.0481,
       3.08,
       1,
       1
@@ -12341,22 +12341,22 @@
     "smallLevel": 159,
     "controlDifficultyMultiplier": 9.36,
     "normalAttributeMultiplier": [
-      5.64,
-      5.39,
+      5.5826,
+      5.3301,
       2,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      17.9,
-      5.39,
+      17.1319,
+      5.3301,
       3.89,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      6.69,
-      4.09,
+      6.4632,
+      4.0578,
       3.09,
       1,
       1
@@ -12419,22 +12419,22 @@
     "smallLevel": 160,
     "controlDifficultyMultiplier": 9.4,
     "normalAttributeMultiplier": [
-      5.66,
-      5.4,
+      5.6033,
+      5.3478,
       2,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      18,
-      5.4,
+      17.2634,
+      5.3478,
       3.9,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      6.72,
-      4.1,
+      6.507,
+      4.0696,
       3.1,
       1,
       1
@@ -12497,22 +12497,22 @@
     "smallLevel": 161,
     "controlDifficultyMultiplier": 9.44,
     "normalAttributeMultiplier": [
-      5.68,
-      5.42,
+      5.6187,
+      5.3626,
       2.01,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      18.1,
-      5.42,
+      17.3615,
+      5.3626,
       3.92,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      6.76,
-      4.11,
+      6.5396,
+      4.0795,
       3.11,
       1,
       1
@@ -12575,22 +12575,22 @@
     "smallLevel": 162,
     "controlDifficultyMultiplier": 9.48,
     "normalAttributeMultiplier": [
-      5.69,
-      5.43,
+      5.6341,
+      5.3775,
       2.01,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      18.2,
-      5.43,
+      17.4601,
+      5.3775,
       3.93,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      6.79,
-      4.12,
+      6.5724,
+      4.0893,
       3.12,
       1,
       1
@@ -12653,22 +12653,22 @@
     "smallLevel": 163,
     "controlDifficultyMultiplier": 9.52,
     "normalAttributeMultiplier": [
-      5.71,
-      5.45,
+      5.6495,
+      5.3924,
       2.02,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      18.3,
-      5.45,
+      17.5593,
+      5.3924,
       3.95,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      6.82,
-      4.13,
+      6.6053,
+      4.0992,
       3.13,
       1,
       1
@@ -12731,22 +12731,22 @@
     "smallLevel": 164,
     "controlDifficultyMultiplier": 9.56,
     "normalAttributeMultiplier": [
-      5.72,
-      5.46,
+      5.665,
+      5.4073,
       2.02,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      18.4,
-      5.46,
+      17.659,
+      5.4073,
       3.96,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      6.86,
-      4.14,
+      6.6384,
+      4.1092,
       3.14,
       1,
       1
@@ -12809,22 +12809,22 @@
     "smallLevel": 165,
     "controlDifficultyMultiplier": 9.6,
     "normalAttributeMultiplier": [
-      5.74,
-      5.48,
+      5.686,
+      5.4253,
       2.03,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      18.5,
-      5.48,
+      17.7946,
+      5.4253,
       3.98,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      6.89,
-      4.15,
+      6.6834,
+      4.1211,
       3.15,
       1,
       1
@@ -12887,22 +12887,22 @@
     "smallLevel": 166,
     "controlDifficultyMultiplier": 9.64,
     "normalAttributeMultiplier": [
-      5.76,
-      5.49,
+      5.7016,
+      5.4403,
       2.03,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      18.6,
-      5.49,
+      17.8957,
+      5.4403,
       3.99,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      6.92,
-      4.16,
+      6.7169,
+      4.1311,
       3.16,
       1,
       1
@@ -12965,22 +12965,22 @@
     "smallLevel": 167,
     "controlDifficultyMultiplier": 9.68,
     "normalAttributeMultiplier": [
-      5.77,
-      5.51,
+      5.7172,
+      5.4554,
       2.04,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      18.7,
-      5.51,
+      17.9974,
+      5.4554,
       4.01,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      6.96,
-      4.17,
+      6.7506,
+      4.1411,
       3.17,
       1,
       1
@@ -13043,22 +13043,22 @@
     "smallLevel": 168,
     "controlDifficultyMultiplier": 9.72,
     "normalAttributeMultiplier": [
-      5.79,
-      5.52,
+      5.7329,
+      5.4705,
       2.04,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      18.8,
-      5.52,
+      18.0996,
+      5.4705,
       4.02,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      6.99,
-      4.18,
+      6.7844,
+      4.1511,
       3.18,
       1,
       1
@@ -13121,22 +13121,22 @@
     "smallLevel": 169,
     "controlDifficultyMultiplier": 9.76,
     "normalAttributeMultiplier": [
-      5.8,
-      5.54,
+      5.7486,
+      5.4856,
       2.05,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      18.9,
-      5.54,
+      18.2024,
+      5.4856,
       4.04,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      7.02,
-      4.19,
+      6.8184,
+      4.1611,
       3.19,
       1,
       1
@@ -13199,22 +13199,22 @@
     "smallLevel": 170,
     "controlDifficultyMultiplier": 9.8,
     "normalAttributeMultiplier": [
-      5.82,
-      5.55,
+      5.7699,
+      5.5039,
       2.05,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      19,
-      5.55,
+      18.3422,
+      5.5039,
       4.05,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      7.06,
-      4.2,
+      6.8646,
+      4.1732,
       3.2,
       1,
       1
@@ -13277,22 +13277,22 @@
     "smallLevel": 171,
     "controlDifficultyMultiplier": 9.84,
     "normalAttributeMultiplier": [
-      5.84,
-      5.57,
+      5.7857,
+      5.5191,
       2.06,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      19.1,
-      5.57,
+      18.4464,
+      5.5191,
       4.06,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      7.09,
-      4.21,
+      6.899,
+      4.1833,
       3.21,
       1,
       1
@@ -13355,22 +13355,22 @@
     "smallLevel": 172,
     "controlDifficultyMultiplier": 9.88,
     "normalAttributeMultiplier": [
-      5.85,
-      5.58,
+      5.8016,
+      5.5344,
       2.06,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      19.2,
-      5.58,
+      18.5511,
+      5.5344,
       4.08,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      7.12,
-      4.22,
+      6.9336,
+      4.1934,
       3.22,
       1,
       1
@@ -13433,22 +13433,22 @@
     "smallLevel": 173,
     "controlDifficultyMultiplier": 9.92,
     "normalAttributeMultiplier": [
-      5.87,
-      5.6,
+      5.8175,
+      5.5498,
       2.07,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      19.3,
-      5.6,
+      18.6565,
+      5.5498,
       4.1,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      7.16,
-      4.23,
+      6.9684,
+      4.2036,
       3.23,
       1,
       1
@@ -13511,22 +13511,22 @@
     "smallLevel": 174,
     "controlDifficultyMultiplier": 9.96,
     "normalAttributeMultiplier": [
-      5.88,
-      5.61,
+      5.8334,
+      5.5651,
       2.07,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      19.4,
-      5.61,
+      18.7625,
+      5.5651,
       4.11,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      7.19,
-      4.24,
+      7.0033,
+      4.2137,
       3.24,
       1,
       1
@@ -13589,22 +13589,22 @@
     "smallLevel": 175,
     "controlDifficultyMultiplier": 10,
     "normalAttributeMultiplier": [
-      5.9,
-      5.63,
+      5.855,
+      5.5836,
       2.08,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      19.5,
-      5.63,
+      18.9066,
+      5.5836,
       4.13,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      7.22,
-      4.25,
+      7.0508,
+      4.226,
       3.25,
       1,
       1
@@ -13667,22 +13667,22 @@
     "smallLevel": 176,
     "controlDifficultyMultiplier": 10.04,
     "normalAttributeMultiplier": [
-      5.92,
-      5.64,
+      5.8711,
+      5.5991,
       2.08,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      19.6,
-      5.64,
+      19.014,
+      5.5991,
       4.14,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      7.26,
-      4.26,
+      7.0861,
+      4.2362,
       3.26,
       1,
       1
@@ -13745,22 +13745,22 @@
     "smallLevel": 177,
     "controlDifficultyMultiplier": 10.08,
     "normalAttributeMultiplier": [
-      5.93,
-      5.66,
+      5.8872,
+      5.6146,
       2.09,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      19.7,
-      5.66,
+      19.122,
+      5.6146,
       4.16,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      7.29,
-      4.27,
+      7.1216,
+      4.2464,
       3.27,
       1,
       1
@@ -13823,22 +13823,22 @@
     "smallLevel": 178,
     "controlDifficultyMultiplier": 10.12,
     "normalAttributeMultiplier": [
-      5.95,
-      5.67,
+      5.9033,
+      5.6302,
       2.09,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      19.8,
-      5.67,
+      19.2306,
+      5.6302,
       4.17,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      7.32,
-      4.28,
+      7.1574,
+      4.2567,
       3.28,
       1,
       1
@@ -13901,22 +13901,22 @@
     "smallLevel": 179,
     "controlDifficultyMultiplier": 10.16,
     "normalAttributeMultiplier": [
-      5.96,
-      5.69,
+      5.9195,
+      5.6458,
       2.1,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      19.9,
-      5.69,
+      19.3399,
+      5.6458,
       4.19,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      7.36,
-      4.29,
+      7.1932,
+      4.267,
       3.29,
       1,
       1
@@ -13979,22 +13979,22 @@
     "smallLevel": 180,
     "controlDifficultyMultiplier": 10.2,
     "normalAttributeMultiplier": [
-      5.98,
-      5.7,
+      5.9414,
+      5.6645,
       2.1,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      20,
-      5.7,
+      19.4883,
+      5.6645,
       4.2,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      7.39,
-      4.3,
+      7.242,
+      4.2794,
       3.3,
       1,
       1
@@ -14057,22 +14057,22 @@
     "smallLevel": 181,
     "controlDifficultyMultiplier": 10.24,
     "normalAttributeMultiplier": [
-      6,
-      5.72,
+      5.9577,
+      5.6802,
       2.11,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      20.1,
-      5.72,
+      19.599,
+      5.6802,
       4.22,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      7.42,
-      4.31,
+      7.2783,
+      4.2898,
       3.31,
       1,
       1
@@ -14135,22 +14135,22 @@
     "smallLevel": 182,
     "controlDifficultyMultiplier": 10.28,
     "normalAttributeMultiplier": [
-      6.01,
-      5.73,
+      5.9741,
+      5.696,
       2.11,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      20.2,
-      5.73,
+      19.7104,
+      5.696,
       4.23,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      7.46,
-      4.32,
+      7.3148,
+      4.3001,
       3.32,
       1,
       1
@@ -14213,22 +14213,22 @@
     "smallLevel": 183,
     "controlDifficultyMultiplier": 10.32,
     "normalAttributeMultiplier": [
-      6.03,
-      5.75,
+      5.9905,
+      5.7117,
       2.12,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      20.3,
-      5.75,
+      19.8223,
+      5.7117,
       4.25,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      7.49,
-      4.33,
+      7.3514,
+      4.3105,
       3.33,
       1,
       1
@@ -14291,22 +14291,22 @@
     "smallLevel": 184,
     "controlDifficultyMultiplier": 10.36,
     "normalAttributeMultiplier": [
-      6.04,
-      5.76,
+      6.0069,
+      5.7275,
       2.12,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      20.4,
-      5.76,
+      19.935,
+      5.7275,
       4.26,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      7.52,
-      4.34,
+      7.3883,
+      4.321,
       3.34,
       1,
       1
@@ -14369,22 +14369,22 @@
     "smallLevel": 185,
     "controlDifficultyMultiplier": 10.4,
     "normalAttributeMultiplier": [
-      6.06,
-      5.78,
+      6.0291,
+      5.7466,
       2.13,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      20.5,
-      5.78,
+      20.088,
+      5.7466,
       4.28,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      7.56,
-      4.35,
+      7.4383,
+      4.3335,
       3.35,
       1,
       1
@@ -14447,22 +14447,22 @@
     "smallLevel": 186,
     "controlDifficultyMultiplier": 10.44,
     "normalAttributeMultiplier": [
-      6.08,
-      5.79,
+      6.0457,
+      5.7625,
       2.13,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      20.6,
-      5.79,
+      20.2021,
+      5.7625,
       4.29,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      7.59,
-      4.36,
+      7.4756,
+      4.344,
       3.36,
       1,
       1
@@ -14525,22 +14525,22 @@
     "smallLevel": 187,
     "controlDifficultyMultiplier": 10.48,
     "normalAttributeMultiplier": [
-      6.09,
-      5.81,
+      6.0622,
+      5.7785,
       2.14,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      20.7,
-      5.81,
+      20.3169,
+      5.7785,
       4.31,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      7.62,
-      4.37,
+      7.5131,
+      4.3545,
       3.37,
       1,
       1
@@ -14603,22 +14603,22 @@
     "smallLevel": 188,
     "controlDifficultyMultiplier": 10.52,
     "normalAttributeMultiplier": [
-      6.11,
-      5.82,
+      6.0789,
+      5.7945,
       2.14,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      20.8,
-      5.82,
+      20.4323,
+      5.7945,
       4.32,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      7.66,
-      4.38,
+      7.5508,
+      4.3651,
       3.38,
       1,
       1
@@ -14681,22 +14681,22 @@
     "smallLevel": 189,
     "controlDifficultyMultiplier": 10.56,
     "normalAttributeMultiplier": [
-      6.12,
-      5.84,
+      6.0955,
+      5.8105,
       2.15,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      20.9,
-      5.84,
+      20.5484,
+      5.8105,
       4.34,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      7.69,
-      4.39,
+      7.5886,
+      4.3756,
       3.39,
       1,
       1
@@ -14759,22 +14759,22 @@
     "smallLevel": 190,
     "controlDifficultyMultiplier": 10.6,
     "normalAttributeMultiplier": [
-      6.14,
-      5.85,
+      6.1181,
+      5.8298,
       2.15,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      21,
-      5.85,
+      20.7061,
+      5.8298,
       4.35,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      7.72,
-      4.4,
+      7.64,
+      4.3883,
       3.4,
       1,
       1
@@ -14837,22 +14837,22 @@
     "smallLevel": 191,
     "controlDifficultyMultiplier": 10.64,
     "normalAttributeMultiplier": [
-      6.16,
-      5.87,
+      6.1349,
+      5.846,
       2.16,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      21.1,
-      5.87,
+      20.8237,
+      5.846,
       4.37,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      7.76,
-      4.41,
+      7.6783,
+      4.3989,
       3.41,
       1,
       1
@@ -14915,22 +14915,22 @@
     "smallLevel": 192,
     "controlDifficultyMultiplier": 10.68,
     "normalAttributeMultiplier": [
-      6.17,
-      5.88,
+      6.1517,
+      5.8622,
       2.16,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      21.2,
-      5.88,
+      20.942,
+      5.8622,
       4.38,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      7.79,
-      4.42,
+      7.7168,
+      4.4096,
       3.42,
       1,
       1
@@ -14993,22 +14993,22 @@
     "smallLevel": 193,
     "controlDifficultyMultiplier": 10.72,
     "normalAttributeMultiplier": [
-      6.19,
-      5.9,
+      6.1686,
+      5.8784,
       2.17,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      21.3,
-      5.9,
+      21.061,
+      5.8784,
       4.39,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      7.82,
-      4.43,
+      7.7555,
+      4.4202,
       3.43,
       1,
       1
@@ -15071,22 +15071,22 @@
     "smallLevel": 194,
     "controlDifficultyMultiplier": 10.76,
     "normalAttributeMultiplier": [
-      6.2,
-      5.91,
+      6.1855,
+      5.8947,
       2.17,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      21.4,
-      5.91,
+      21.1807,
+      5.8947,
       4.41,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      7.86,
-      4.44,
+      7.7944,
+      4.4309,
       3.44,
       1,
       1
@@ -15149,22 +15149,22 @@
     "smallLevel": 195,
     "controlDifficultyMultiplier": 10.8,
     "normalAttributeMultiplier": [
-      6.22,
-      5.93,
+      6.2084,
+      5.9143,
       2.18,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      21.5,
-      5.93,
+      21.3433,
+      5.9143,
       4.43,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      7.89,
-      4.45,
+      7.8472,
+      4.4438,
       3.45,
       1,
       1
@@ -15227,22 +15227,22 @@
     "smallLevel": 196,
     "controlDifficultyMultiplier": 10.84,
     "normalAttributeMultiplier": [
-      6.24,
-      5.94,
+      6.2254,
+      5.9307,
       2.18,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      21.6,
-      5.94,
+      21.4645,
+      5.9307,
       4.44,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      7.92,
-      4.46,
+      7.8866,
+      4.4546,
       3.46,
       1,
       1
@@ -15305,22 +15305,22 @@
     "smallLevel": 197,
     "controlDifficultyMultiplier": 10.88,
     "normalAttributeMultiplier": [
-      6.25,
-      5.96,
+      6.2425,
+      5.9471,
       2.19,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      21.7,
-      5.96,
+      21.5864,
+      5.9471,
       4.46,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      7.96,
-      4.47,
+      7.9261,
+      4.4653,
       3.47,
       1,
       1
@@ -15383,22 +15383,22 @@
     "smallLevel": 198,
     "controlDifficultyMultiplier": 10.92,
     "normalAttributeMultiplier": [
-      6.27,
-      5.97,
+      6.2596,
+      5.9636,
       2.19,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      21.8,
-      5.97,
+      21.7091,
+      5.9636,
       4.47,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      7.99,
-      4.48,
+      7.9658,
+      4.4761,
       3.48,
       1,
       1
@@ -15461,22 +15461,22 @@
     "smallLevel": 199,
     "controlDifficultyMultiplier": 10.96,
     "normalAttributeMultiplier": [
-      6.28,
-      5.99,
+      6.2768,
+      5.9801,
       2.2,
       1,
       1
     ],
     "eliteAttributeMultiplier": [
-      21.9,
-      5.99,
+      21.8324,
+      5.9801,
       4.49,
       1,
       1
     ],
     "bossAttributeMultiplier": [
-      8.02,
-      4.49,
+      8.0058,
+      4.487,
       3.49,
       1,
       1

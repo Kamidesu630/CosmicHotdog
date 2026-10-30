@@ -50,9 +50,10 @@ function createProjectileHost(file, world, onPool = async () => {}, onProjectile
         buildProjectileVisualScale: () => 1, buildEffectList: () => [], buildEffectContext: () => ({}),
         buildWaveCount: () => 2, buildProjectileCount: () => 1, buildWaveInterval: () => 0,
         waitForSeconds: async () => true,
-        buildProjectileResult() {
+        buildAutoCastResult: () => ({ targetNode: null }),
+        buildProjectileResult(_source, result) {
             record.geometry++;
-            assert.equal(world.units.get(world.node), world.target, '失效目标不能进入几何读取');
+            if (result.targetNode !== null) assert.ok(world.isSkillTargetActive(world.units.get(result.targetNode)), '失效目标不能进入几何读取');
             return { spawnWorldPosition: new Vec3(), landingWorldPosition: new Vec3(), direction: new Vec3(1) };
         },
         spawnFallEffect: async (id, position, scale, callback) => { callback(); await onProjectile(); },
@@ -63,7 +64,7 @@ function createProjectileHost(file, world, onPool = async () => {}, onProjectile
         result: { targetNode: world.node } };
 }
 
-for (const file of ['trainCharge', 'rocketStorm']) {
+for (const file of ['trainCharge']) {
     test(`${file}：资源等待期间目标回收、死亡或同节点复用，跳过施放且下一轮仍能执行`, async () => {
         for (const situation of ['recycle', 'dead', 'reuse']) {
             /** 每个时序场景使用独立的原注册实例 */

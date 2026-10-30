@@ -22,8 +22,8 @@
     ],
     "desc": "发射巨量咒力弹，自动锁定玩家范围内最近敌人。",
     "effectiveDamageRangeScaleBase": 1,
-    "projectileFlySpeed": 900,
-    "explosionRadius": 25,
+    "projectileFlySpeed": 660,
+    "explosionRadius": 52.5,
     "searchRange": 700,
     "projectileCount": 3,
     "waveCountByLevel": [
@@ -42,7 +42,7 @@
       30
     ],
     "cooldown": [
-      2.5
+      3
     ],
     "attrId": [
       1
@@ -54,19 +54,19 @@
       109,
       106
     ],
-    "desc": "对目标，发射咒力，对命中范围内的敌人造成伤害。",
+    "desc": "连续向当前目标发射咒力飞弹，目标死亡后切换目标，打完本轮全部波次后进入冷却。",
     "effectiveDamageRangeScaleBase": 1,
-    "projectileFlySpeed": 900,
-    "explosionRadius": 25,
+    "projectileFlySpeed": 660,
+    "explosionRadius": 52.5,
     "searchRange": 700,
     "projectileCount": 1,
     "waveCountByLevel": [
       12
     ],
     "waveInterval": 0.05,
-    "spawnRadius": 200,
+    "spawnRadius": 150,
     "explosionRadiusByLevel": [
-      25
+      37.5
     ]
   },
   "10012": {
@@ -79,7 +79,7 @@
       30
     ],
     "cooldown": [
-      2.5
+      3
     ],
     "attrId": [
       1
@@ -91,19 +91,19 @@
       109,
       106
     ],
-    "desc": "对目标，发射咒力，对命中范围内的敌人造成伤害。",
+    "desc": "连续向当前目标发射咒力飞弹，目标死亡后切换目标，打完本轮全部波次后进入冷却。",
     "effectiveDamageRangeScaleBase": 1,
-    "projectileFlySpeed": 900,
-    "explosionRadius": 25,
+    "projectileFlySpeed": 660,
+    "explosionRadius": 52.5,
     "searchRange": 700,
     "projectileCount": 1,
     "waveCountByLevel": [
       24
     ],
-    "waveInterval": 0.03,
-    "spawnRadius": 250,
+    "waveInterval": 0.05,
+    "spawnRadius": 150,
     "explosionRadiusByLevel": [
-      50
+      37.5
     ]
   },
   "10013": {
@@ -116,7 +116,7 @@
       30
     ],
     "cooldown": [
-      2
+      3
     ],
     "attrId": [
       1
@@ -128,19 +128,19 @@
       109,
       106
     ],
-    "desc": "对目标，发射咒力，对命中范围内的敌人造成伤害。",
+    "desc": "连续向当前目标发射咒力飞弹，目标死亡后切换目标，打完本轮全部波次后进入冷却。",
     "effectiveDamageRangeScaleBase": 1,
-    "projectileFlySpeed": 900,
-    "explosionRadius": 25,
+    "projectileFlySpeed": 660,
+    "explosionRadius": 52.5,
     "searchRange": 700,
     "projectileCount": 1,
     "waveCountByLevel": [
       24
     ],
-    "waveInterval": 0.03,
-    "spawnRadius": 250,
+    "waveInterval": 0.05,
+    "spawnRadius": 175,
     "explosionRadiusByLevel": [
-      50
+      75
     ]
   },
   "10014": {
@@ -150,10 +150,10 @@
     "iconPath": "icon_common_weapon_4",
     "defaultCooldown": false,
     "damage": [
-      40
+      45
     ],
     "cooldown": [
-      2
+      3
     ],
     "attrId": [
       1
@@ -165,19 +165,19 @@
       109,
       106
     ],
-    "desc": "对目标，发射咒力，对命中范围内的敌人造成伤害。",
+    "desc": "连续向当前目标发射咒力飞弹，目标死亡后切换目标，打完本轮全部波次后进入冷却。",
     "effectiveDamageRangeScaleBase": 1,
-    "projectileFlySpeed": 900,
-    "explosionRadius": 25,
+    "projectileFlySpeed": 660,
+    "explosionRadius": 52.5,
     "searchRange": 700,
     "projectileCount": 1,
     "waveCountByLevel": [
       24
     ],
-    "waveInterval": 0.03,
-    "spawnRadius": 250,
+    "waveInterval": 0.025,
+    "spawnRadius": 175,
     "explosionRadiusByLevel": [
-      50
+      75
     ]
   },
   "10015": {
@@ -187,10 +187,10 @@
     "iconPath": "icon_common_weapon_4",
     "defaultCooldown": false,
     "damage": [
-      40
+      45
     ],
     "cooldown": [
-      2
+      3
     ],
     "attrId": [
       1
@@ -202,19 +202,19 @@
       109,
       106
     ],
-    "desc": "对目标，发射咒力，对命中范围内的敌人造成伤害。",
+    "desc": "连续向当前目标发射咒力飞弹，目标死亡后切换目标，打完本轮全部波次后进入冷却。",
     "effectiveDamageRangeScaleBase": 1,
-    "projectileFlySpeed": 900,
-    "explosionRadius": 25,
+    "projectileFlySpeed": 660,
+    "explosionRadius": 52.5,
     "searchRange": 700,
     "projectileCount": 1,
     "waveCountByLevel": [
       36
     ],
     "waveInterval": 0.01,
-    "spawnRadius": 250,
+    "spawnRadius": 200,
     "explosionRadiusByLevel": [
-      75
+      112.5
     ]
   }
 }

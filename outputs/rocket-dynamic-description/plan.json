@@ -1,0 +1,39 @@
+[
+  {
+    "source": "配置表_程序/词条系统.xlsx",
+    "table": "optionData",
+    "sheet": "optionData",
+    "changes": [
+      {
+        "id": 79,
+        "fields": {
+          "desc": "连续发射{projectileCount*waveCountByLevel}发咒力飞弹，全部发射完毕后进入冷却"
+        }
+      },
+      {
+        "id": 80,
+        "fields": {
+          "desc": "飞弹数量提升{projectileCount*waveCountByLevel:changePercent}%"
+        }
+      },
+      {
+        "id": 81,
+        "fields": {
+          "desc": "飞弹爆炸范围提升{explosionRadiusByLevel:changePercent}%"
+        }
+      },
+      {
+        "id": 82,
+        "fields": {
+          "desc": "爆炸伤害提升{damageByLevel:changePercent}%，射击间隔缩短{waveInterval:reducePercent}%"
+        }
+      },
+      {
+        "id": 83,
+        "fields": {
+          "desc": "飞弹数量额外提升{projectileCount*waveCountByLevel:changePercent}%，爆炸范围提升{explosionRadiusByLevel:changePercent}%"
+        }
+      }
+    ]
+  }
+]
