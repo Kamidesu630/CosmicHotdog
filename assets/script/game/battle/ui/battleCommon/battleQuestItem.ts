@@ -42,6 +42,13 @@ export class BattleQuestItem extends BaseWindow {
         this.refreshProgress(data.count, data.remainSeconds);
     }
 
+    /** 切换主线目标时重置显示缓存，次数未变化也更新文案 */
+    public setQuest(quest: BattleQuestRow) {
+        this._quest = quest;
+        this._displayCount = -1;
+        this.refreshProgress(0);
+    }
+
     /** 仅在任务进度变化时刷新显示 */
     public refreshProgress(count: number, remainSeconds = -1) {
         /** 向上取整后的任务剩余秒数 */

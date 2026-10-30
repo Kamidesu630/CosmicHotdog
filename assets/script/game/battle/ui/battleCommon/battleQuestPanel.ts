@@ -67,7 +67,7 @@ export class BattleQuestPanel extends BaseWindow {
             throw new Error(`[BattleQuestPanel] 地图昼夜配置非法: mapId=${app.combatData.mapId}`);
         }
         /** 当前地图主线任务编号 */
-        const questId = mapRow.daytime ? '1001' : '1002';
+        const questId = app.combatData.mapId === 0 ? '1004' : mapRow.daytime ? '1001' : '1002';
         /** 本局任务配置总表 */
         const questTable = app.dataConfig.getTable<Record<string, SideQuestRow>>('questData');
         /** 按本关精英开放时间生成支线候选，不修改共用任务表 */
@@ -86,7 +86,9 @@ export class BattleQuestPanel extends BaseWindow {
             }
         }
         this._mainQuest = questTable[questId];
-        if (this._mainQuest.targetCount !== 1 || this._mainQuest.objectiveType !== (mapRow.daytime ? 'killBoss' : 'surviveUntilEnd')) {
+        /** 第0关由教程步骤推进，其他关卡沿用昼夜目标 */
+        const objectiveType = app.combatData.mapId === 0 ? 'completeTutorial' : mapRow.daytime ? 'killBoss' : 'surviveUntilEnd';
+        if (this._mainQuest.targetCount !== 1 || this._mainQuest.objectiveType !== objectiveType) {
             throw new Error(`[BattleQuestPanel] 主线任务目标配置非法: questId=${questId}`);
         }
         this._mainItem = this.createItem(this._mainQuest, -1);
@@ -349,8 +351,14 @@ export class BattleQuestPanel extends BaseWindow {
         return true;
     }
 
+    /** 首次释放教程技能后更新本局主线，不修改共用任务配置 */
+    public startNoviceWolfQuest() {
+        this._mainQuest = { ...this._mainQuest, description: '消灭狼群' };
+        this._mainItem.setQuest(this._mainQuest);
+    }
+
     /** 完成主线并更新任务进度 */
-    private completeMainQuest() {
+    public completeMainQuest() {
         if (this._isMainQuestCompleted) {
             return;
         }

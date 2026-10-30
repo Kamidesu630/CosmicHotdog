@@ -32,6 +32,17 @@
     "description": "狂暴Boss",
     "weight": 0
   },
+  "1004": {
+    "questKey": "novice_tutorial",
+    "questCategory": "main",
+    "objectiveType": "completeTutorial",
+    "targetCount": 1,
+    "required": true,
+    "completionAction": "win",
+    "duration": -1,
+    "description": "完成新手教程",
+    "weight": 0
+  },
   "2001": {
     "questKey": "kill_enemy_a",
     "questCategory": "extra",

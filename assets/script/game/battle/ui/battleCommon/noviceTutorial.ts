@@ -48,6 +48,8 @@ export class NoviceTutorial extends BaseWindow {
     private _pendingExperienceDrops = 0;
     /** 首次释放教学技能后，最多等待二十秒进入胜利结算 */
     private readonly _victoryTimeoutSeconds = 20;
+    /** 教程敌群数量，首次施法后恢复正常狼群行动 */
+    private readonly _wolfGroupCount = 12;
     /** 必杀技按钮，由技能面板按技能编号提供 */
     private _skillButton: Node;
     /** 背包展示期间生成敌群的任务，关闭过快时等待完成 */
@@ -242,11 +244,11 @@ export class NoviceTutorial extends BaseWindow {
     }
 
     private async spawnEnemyGroup() {
-        for (let index = 0; index < 6; index++) {
+        for (let index = 0; index < this._wolfGroupCount; index++) {
             /** 一批敌群在角色上方展开，关闭背包前生成完毕 */
             const position = app.combatData.enemySpawnSystems.findNovicePosition(260, index);
-            /** 敌群保持低血量且无攻击，允许未命中后继续尝试 */
-            const enemy = await app.combatData.enemySpawnSystems.spawnNoviceEnemy(position);
+            /** 狼群保留正常AI与移速，教学暂停释放后自动开始追击 */
+            const enemy = await app.combatData.enemySpawnSystems.spawnNoviceEnemy(position, true);
             if (!this.isValid) return;
             this._enemies.add(enemy);
         }
@@ -292,6 +294,7 @@ export class NoviceTutorial extends BaseWindow {
     public onSkillReleased() {
         if (this._step !== NoviceStep.Aiming) return;
         this._step = NoviceStep.Combat;
+        app.combatData.commonBattleHUD.startNoviceWolfQuest();
         this.hideTips();
         this.scheduleOnce(this.finishTutorial, this._victoryTimeoutSeconds);
     }
@@ -304,6 +307,7 @@ export class NoviceTutorial extends BaseWindow {
         this.hideTips();
         // 超时时玩家可能再次按住技能瞄准，先释放该暂停再进入标准胜利流程。
         app.combatData.commonBattleHUD.cancelSkillAimSessionByExternalPause();
+        app.combatData.commonBattleHUD.completeNoviceMainQuest();
         app.notification.emit(AppEventType.GAME_VICTORY_EVENT);
     }
 

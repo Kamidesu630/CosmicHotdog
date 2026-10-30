@@ -45,6 +45,8 @@ function createTutorial() {
     let groupGate = Promise.resolve();
     /** 已生成但由测试决定何时自然落地的经验掉落 */
     const experienceDrops = [];
+    /** 主线目标随教程阶段变化的记录 */
+    const questStages = [];
     /** 全部拾取动画完成后的结算回调 */
     let experiencePicked;
     /** 实际教程依赖的战斗上下文 */
@@ -52,12 +54,14 @@ function createTutorial() {
         commonModel: { gameStatus: true },
         combatData: { mapId: 0, heroData: { node: new Node('hero') }, battleSkillSystem: { refreshNoviceCooldowns() {} },
             commonBattleHUD: { refreshNoviceSkillCooldown() {},
+                startNoviceWolfQuest() { questStages.push('wolves'); },
+                completeNoviceMainQuest() { questStages.push('completed'); },
                 cancelSkillAimSessionByExternalPause() { app.combatData.battlePauseSystem.resume('skillAim'); } },
             worldRoot: { entityRoot: {} },
             dropRegistrySystem: { pickupAllDropsByHero: callback => { experiencePicked = callback; } },
             enemySpawnSystems: {
                 findNovicePosition: () => new Vec3(0, 200, 0),
-                async spawnNoviceEnemy(position) { await groupGate; const node = new Node('enemy' + enemyIndex++); node.worldPosition.set(position); return node; },
+                async spawnNoviceEnemy(position, enableAi = false) { await groupGate; const node = new Node('enemy' + enemyIndex++); node.worldPosition.set(position); node.aiEnabled = enableAi; return node; },
             },
         },
         notification: { emit: (...args) => emitted.push(args) },
@@ -94,7 +98,7 @@ function createTutorial() {
     tutorial._camera = { convertToUINode: (value, target, result) => result.set(value) };
     for (const key of Object.keys(tutorial.views)) tutorial.views[key] = new Node(key);
     tutorial.spawnTutorialDrop = async () => { emitted.push(['drop', 20011]); };
-    return { tutorial, app, emitted, Node, experienceDrops, finishExperiencePickup: () => experiencePicked(),
+    return { tutorial, app, emitted, Node, experienceDrops, questStages, finishExperiencePickup: () => experiencePicked(),
         summon: () => summonCallback(), setGroupGate: promise => { groupGate = promise; } };
 }
 
@@ -115,6 +119,7 @@ test('首次有效拖动后三秒才召唤，战斗暂停时计时停止，确�
     assert.equal(tutorial._enemies.size, 0);
     await state.summon();
     assert.equal(tutorial._enemies.size, 1);
+    assert.equal([...tutorial._enemies][0].aiEnabled, false);
     assert.equal(tutorial._tap.active, true);
     tutorial.onAttackTipConfirmed();
     assert.equal(app.commonModel.gameStatus, true);
@@ -181,7 +186,8 @@ test('背包快速关闭等待敌群，瞄准和教程暂停连续衔接，释�
     assert.equal(tutorial.allowsSkill(102), false);
     finishGroup();
     await closed;
-    assert.equal(tutorial._enemies.size, 6);
+    assert.equal(tutorial._enemies.size, 12);
+    assert.equal([...tutorial._enemies].every(enemy => enemy.aiEnabled), true);
     assert.equal(tutorial.views.mask.active, true);
     assert.equal(tutorial._maskTransform.width, 200);
     assert.equal(tutorial._maskTransform.height, 200);
@@ -204,6 +210,7 @@ test('背包快速关闭等待敌群，瞄准和教程暂停连续衔接，释�
     assert.equal(app.commonModel.gameStatus, false);
     assert.equal(app.combatData.battlePauseSystem.hasReason('novice'), false);
     tutorial.onSkillReleased();
+    assert.deepEqual(state.questStages, ['wolves']);
     assert.equal(tutorial.scheduled.get(tutorial.finishTutorial), 20);
     /** 后续点击瞄准模式也必须允许全屏拖动层接收事件 */
     const screenEvent = { target: tutorial._hud.getChildByName('touch'), propagationStopped: false };
@@ -212,15 +219,16 @@ test('背包快速关闭等待敌群，瞄准和教程暂停连续衔接，释�
     app.combatData.battlePauseSystem.resume('skillAim');
     assert.equal(app.commonModel.gameStatus, true);
     tutorial.onEnemyDead(new Node('unrelated'));
-    assert.equal(tutorial._enemies.size, 6);
+    assert.equal(tutorial._enemies.size, 12);
     for (const enemy of [...tutorial._enemies]) tutorial.onEnemyDead(enemy);
     assert.equal(emitted.filter(event => event[0] === 'victory').length, 0);
-    assert.equal(state.experienceDrops.length, 6);
-    for (const data of state.experienceDrops.slice(0, 5)) data.onSpawnFinished();
+    assert.equal(state.experienceDrops.length, 12);
+    for (const data of state.experienceDrops.slice(0, -1)) data.onSpawnFinished();
     assert.equal(emitted.filter(event => event[0] === 'victory').length, 0);
-    state.experienceDrops[5].onSpawnFinished();
+    state.experienceDrops.at(-1).onSpawnFinished();
     assert.equal(emitted.filter(event => event[0] === 'victory').length, 0);
     state.finishExperiencePickup();
+    assert.deepEqual(state.questStages, ['wolves', 'completed']);
     assert.equal(emitted.filter(event => event[0] === 'victory').length, 1);
     assert.equal(tutorial.scheduled.has(tutorial.finishTutorial), false);
     tutorial.finishTutorial();
@@ -433,13 +441,81 @@ test('首次释放技能后启动二十秒保底，仍有狼或正在再次瞄�
     tutorial.onSkillReleased();
     assert.equal(started, 1);
     assert.equal(emitted.filter(event => event[0] === 'victory').length, 0);
-    assert.equal(tutorial._enemies.size, 6);
+    assert.equal(tutorial._enemies.size, 12);
     // 截止时玩家仍按住第二次瞄准，结算前必须先释放瞄准暂停。
     app.combatData.battlePauseSystem.pause('skillAim');
     tutorial.finishTutorial();
     assert.equal(app.commonModel.gameStatus, true);
+    assert.deepEqual(state.questStages, ['wolves', 'completed']);
     assert.equal(emitted.filter(event => event[0] === 'victory').length, 1);
     assert.equal(tutorial.scheduled.has(tutorial.finishTutorial), false);
     tutorial.finishTutorial();
     assert.equal(emitted.filter(event => event[0] === 'victory').length, 1);
+});
+
+test('第0关显示教程主线，首次释放后原任务项更新为消灭狼群，常规昼夜目标保持原配置', () => {
+    /** 真实任务显示逻辑，保留相同次数下的文案刷新 */
+    const Item = extractClass('assets/script/game/battle/ui/battleCommon/battleQuestItem.ts', ['setQuest', 'refreshProgress']);
+    for (const mapId of [0, 1, 5]) {
+        /** 当前关卡配置与任务面板上下文 */
+        const app = { combatData: { mapId, battleMode: 'normal' }, dataConfig: { getTable: readConfig }, notification: { on() {} } };
+        const Panel = extractClass('assets/script/game/battle/ui/battleCommon/battleQuestPanel.ts', ['addListener', 'startNoviceWolfQuest', 'completeMainQuest', 'isMainQuestCompleted'], {
+            app, AppEventType: {}, BattleMode: { NORMAL: 'normal' }, BattleSideQuestSystem: class {},
+        });
+        /** 当前主线复用的唯一显示项 */
+        const item = Object.assign(new Item(), { _text: {}, _displayCount: -1, _displaySecond: -2 });
+        const panel = Object.assign(new Panel(), { node: {}, views: { quest_1: {} }, _isMainQuestCompleted: false,
+            createItem(row) { item._quest = row; item.refreshProgress(0); return item; } });
+        panel.addListener();
+        assert.equal(panel.node.active, true);
+        if (mapId === 0) {
+            assert.match(item._text.string, /完成新手教程/);
+            assert.match(item._text.string, /0\/1/);
+            panel.startNoviceWolfQuest();
+            assert.match(item._text.string, /消灭狼群/);
+            assert.match(item._text.string, /0\/1/);
+            assert.equal(readConfig('questData')[1004].description, '完成新手教程');
+            panel.completeMainQuest();
+            assert.equal(panel.isMainQuestCompleted, true);
+            assert.match(item._text.string, /1\/1/);
+        } else {
+            assert.equal(panel._mainQuest.description, readConfig('questData')[mapId === 5 ? 1001 : 1002].description);
+        }
+    }
+});
+
+test('教程挂载只隐藏自动施法和暂停按钮，任务栏与时间面板保持显示', async () => {
+    /** 真实教程挂载入口与固定HUD节点 */
+    const app = { combatData: {}, loadResMgr: { async loadAsset() { return {}; } } };
+    const HUD = extractClass('assets/script/game/battle/ui/battleCommon/battleCommon.ts', ['startNoviceTutorial'], {
+        app, Prefab: class {}, NoviceTutorial: class {}, instantiate: () => ({ addComponent: () => ({ initUI() {} }) }),
+    });
+    const hud = Object.assign(new HUD(), { isValid: true, _skillPanel: { async waitUntilReady() {} },
+        views: { novice: { addChild() {} }, task: { active: true }, battleTime: { active: true }, autoAttack: { active: true }, stopBtn: { active: true } } });
+    await hud.startNoviceTutorial();
+    assert.equal(hud.views.task.active, true);
+    assert.equal(hud.views.battleTime.active, true);
+    assert.equal(hud.views.autoAttack.active, false);
+    assert.equal(hud.views.stopBtn.active, false);
+});
+
+test('单只教学狼保持静止，敌群读取正常狼移速并启用追击AI', async () => {
+    /** 实际怪物生成方法，不执行对象池和引擎实例化 */
+    const Spawn = extractClass('assets/script/game/battle/systems/spawn/enemySpawnSystems.ts', ['spawnNoviceEnemy'], { BASE_ENEMY_SPAWN_SCALING: {} });
+    const spawn = Object.assign(new Spawn(), {
+        _unitAllData: readConfig('unitData'),
+        async ensureEnemyPoolLoaded(enemyId) { assert.equal(enemyId, 101); },
+        async spawnEnemyByInitData(enemyId, position, multiplier, data) { return data; },
+    });
+    const single = await spawn.spawnNoviceEnemy({});
+    assert.equal(single.brainTypeOverride, 'neutral');
+    assert.equal(single.speed, 0);
+    assert.equal(single.useHeroFallback, false);
+    const group = await spawn.spawnNoviceEnemy({}, true);
+    assert.equal(group.brainTypeOverride, 'enemy');
+    assert.equal(group.speed, readConfig('unitData')[101].speed);
+    assert.equal(group.speed > 0, true);
+    assert.equal(group.useHeroFallback, true);
+    assert.equal(group.health, 1);
+    assert.equal(group.dropPoolId, 0);
 });

@@ -1180,12 +1180,13 @@ export class EnemySpawnSystems extends BaseWindow {
         throw new Error('[EnemySpawnSystems] 教程怪物在玩家附近找不到可行走位置');
     }
 
-    /** 教程怪物不参与普通波次、不掉随机奖励，也不造成伤害 */
-    public async spawnNoviceEnemy(position: Vec3) {
+    /** 单只教学目标保持静止，敌群使用正常AI；均不参与普通波次及随机掉落 */
+    public async spawnNoviceEnemy(position: Vec3, enableAi = false) {
         await this.ensureEnemyPoolLoaded(101);
         return this.spawnEnemyByInitData(101, position, 1, {
-            health: 1, attack: 0, armor: 0, speed: 0, dropPoolId: 0, experienceDropMultiplier: 0,
-            spawnScaling: BASE_ENEMY_SPAWN_SCALING, brainTypeOverride: 'neutral', useHeroFallback: false,
+            health: 1, attack: 0, armor: 0, speed: enableAi ? Number(this._unitAllData['101'].speed) : 0,
+            dropPoolId: 0, experienceDropMultiplier: 0,
+            spawnScaling: BASE_ENEMY_SPAWN_SCALING, brainTypeOverride: enableAi ? 'enemy' : 'neutral', useHeroFallback: enableAi,
             excludeFromVictoryCondition: true,
         });
     }

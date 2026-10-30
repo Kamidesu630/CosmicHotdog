@@ -413,6 +413,16 @@ export class BattleCommon extends BaseWindow {
         return this._questPanel.completeSurvivalQuest();
     }
 
+    /** 首次释放教程技能后，将主线目标切换为消灭狼群 */
+    public startNoviceWolfQuest() {
+        this._questPanel.startNoviceWolfQuest();
+    }
+
+    /** 正常完成教程或触发超时胜利时完成教程主线 */
+    public completeNoviceMainQuest() {
+        this._questPanel.completeMainQuest();
+    }
+
     /** 敌群或首领来袭警告按触发顺序等待播放 */
     public showEnemyWaveWarning(isBossWave: boolean, warningText: string = isBossWave ? '首 领 来 袭！' : '敌 群 来 袭！') {
         this._battleNoticeQueue.push({ type: 'warning', text: warningText });
@@ -867,8 +877,6 @@ export class BattleCommon extends BaseWindow {
         this.views['novice'].addChild(node);
         app.combatData.noviceTutorial = node.addComponent(NoviceTutorial);
         app.combatData.noviceTutorial.initUI();
-        this.views['task'].active = false;
-        this.views['battleTime'].active = false;
         this.views['autoAttack'].active = false;
         this.views['stopBtn'].active = false;
     }
