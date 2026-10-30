@@ -881,6 +881,15 @@ export class HeroStats extends BattleAttributeStats {
 
     /** 应用词条奖励 */
     public applyEntryLevelReward(entryLevelRuntime: EntryLevelRuntime) {
+        if (entryLevelRuntime.isInstant) {
+            app.combatData.battleEffectSystem.applyEffectList(entryLevelRuntime.effectList, {
+                sourceType: 'entry',
+                sourceId: entryLevelRuntime.entryId,
+                casterNode: this.node,
+                timedEffectSourceKey: `instantEntry:${entryLevelRuntime.entryId}`,
+            }, this.node);
+            return;
+        }
         /** 词条编号 */
         const entryId = entryLevelRuntime.entryId | 0;
         /** 当前词条等级 */

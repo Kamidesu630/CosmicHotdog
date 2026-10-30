@@ -103,6 +103,7 @@ export class EntrySelectCard extends BaseWindow {
         this.updateStarSlots(6, statsEntryCandidate.nextLevel);
         /** 词条运行时数据 */
         const entryRuntime = statsEntryCandidate.entryRuntime;
+        this._starLayout.active = !entryRuntime.isInstant;
         /** 词条等级运行时数据 */
         const entryLevelRuntime = statsEntryCandidate.entryLevelRuntime;
         /** 效果名称文本 */
@@ -124,7 +125,7 @@ export class EntrySelectCard extends BaseWindow {
 
         /** 新词条标识 */
         const level = this.views['level'].getComponent(Label);
-        level.node.active = statsEntryCandidate.currentLevel <= 0;
+        level.node.active = !entryRuntime.isInstant && statsEntryCandidate.currentLevel <= 0;
         if (level.node.active) {
             level.string = 'New';
         }

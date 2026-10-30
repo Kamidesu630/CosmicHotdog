@@ -56,14 +56,14 @@ function plain(text) { return text.replace(/<[^>]+>/g, ''); }
 test('全部六级属性与五级普通武器描述读取真实配置，无残留占位符', () => {
     /** 独立构建器。 */
     const { builder, requests } = createBuilder();
-    assert.equal(options.length, 110);
+    assert.equal(options.filter(row => row.optionType !== 'instant').length, 110);
     for (const row of options) {
         /** 实际输出文本。 */
-        const output = plain(row.optionType === 'attribute'
+        const output = plain(row.optionType !== 'weapon'
             ? builder.buildStatsDescription({ ...row, entryId: row.optionId, effectValue: row.value })
             : builder.buildWeaponDescription(candidate(row)));
         assert.doesNotMatch(output, /[{}]|NaN|undefined|Infinity|\uFFFD/);
-        if (row.optionType === 'attribute') assert.ok(output.includes(String(row.value)));
+        if (row.optionType !== 'weapon') assert.ok(output.includes(String(row.value)));
         else assert.deepEqual(requests.at(-1), { skillId: row.skillId, level: row.level });
     }
 });

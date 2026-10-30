@@ -182,6 +182,12 @@ export class EntrySelectCandidateService {
         for (let i = 0; i < candidateEntryIdList.length; i++) {
             /** 当前词条运行时数据 */
             const entryRuntime = app.entryRuntimeData.getEntryRuntime(candidateEntryIdList[i]);
+            if (entryRuntime.isInstant) {
+                if (entryRuntime.healthBelowPercent === 0 || heroStats.currentHp < heroStats.maxHealth * entryRuntime.healthBelowPercent / 100) {
+                    return true;
+                }
+                continue;
+            }
             /** 当前拥有等级 */
             const currentLevel = heroStats.getEntryLevel(entryRuntime.entryId);
             if (isEntryTypeLimitReached) {
@@ -263,6 +269,17 @@ export class EntrySelectCandidateService {
         for (let i = 0; i < candidateEntryIdList.length; i++) {
             /** 当前词条运行时数据 */
             const entryRuntime = app.entryRuntimeData.getEntryRuntime(candidateEntryIdList[i]);
+            if (entryRuntime.isInstant) {
+                if (entryRuntime.healthBelowPercent === 0 || heroStats.currentHp < heroStats.maxHealth * entryRuntime.healthBelowPercent / 100) {
+                    remainCandidateList.push({
+                        entryRuntime: entryRuntime,
+                        entryLevelRuntime: entryRuntime.levelList[0],
+                        currentLevel: 0,
+                        nextLevel: 0,
+                    });
+                }
+                continue;
+            }
             /** 当前拥有等级 */
             const currentLevel = heroStats.getEntryLevel(entryRuntime.entryId);
             if (isEntryTypeLimitReached) {
@@ -506,6 +523,23 @@ export class EntrySelectCandidateService {
         }
     }
 
+    /** 任意已持有属性或武器词条达到配置满级后开放临时增益 */
+    private static hasMaxLevelEntry(heroStats: HeroStats) {
+        /** 已持有的属性词条编号和等级 */
+        for (const [entryId, level] of heroStats.entryLevelMap) {
+            if (level >= app.entryRuntimeData.getEntryRuntime(entryId).maxLevel) {
+                return true;
+            }
+        }
+        /** 已持有的武器技能编号和等级 */
+        for (const [skillId, level] of heroStats.weaponSkillLevelMap) {
+            if (level >= app.weaponEntryRuntimeData.getWeaponEntryRuntimeBySkillId(skillId).maxLevel) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** 构建属性候选词条编号列表 */
     private static buildStatsCandidateEntryIdList(heroStats: HeroStats) {
         /** 当前可用属性词条池编号列表 */
@@ -516,6 +550,16 @@ export class EntrySelectCandidateService {
         const addedEntryIdSet: Set<number> = new Set();
         /** 候选词条编号列表 */
         const candidateEntryIdList: number[] = [];
+        /** 当前是否已解锁满级后的补充候选 */
+        const hasMaxLevelEntry = this.hasMaxLevelEntry(heroStats);
+
+        /** 默认开放的一次性词条独立加入，不受持有列表限制 */
+        for (const entryRuntime of app.entryRuntimeData.instantEntryRuntimeList) {
+            if (entryRuntime.defaultUnlocked && (!entryRuntime.requiresMaxLevel || hasMaxLevelEntry)) {
+                addedEntryIdSet.add(entryRuntime.entryId);
+                candidateEntryIdList.push(entryRuntime.entryId);
+            }
+        }
 
         for (let i = 0; i < availableEntryIdList.length; i++) {
             /** 当前词条编号 */

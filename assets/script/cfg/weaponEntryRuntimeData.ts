@@ -8,7 +8,7 @@ interface WeaponOptionRow {
     /** 武器词条编号 */
     optionId: number;
     /** 词条类型 */
-    optionType: 'attribute' | 'weapon';
+    optionType: 'attribute' | 'weapon' | 'instant';
     /** 武器词条稳定键 */
     entryKey: string;
     /** 武器词条名称 */
@@ -181,7 +181,7 @@ export class WeaponEntryRuntimeData {
             const optionRow = optionTable[optionRowKey];
             if (optionRow.optionType === 'weapon') {
                 weaponOptionTable[optionRowKey] = optionRow;
-            } else if (optionRow.optionType !== 'attribute') {
+            } else if (optionRow.optionType !== 'attribute' && optionRow.optionType !== 'instant') {
                 throw new Error(`[WeaponEntryRuntimeData] 词条类型非法: row=${optionRowKey}, optionType=${optionRow.optionType}`);
             }
         }

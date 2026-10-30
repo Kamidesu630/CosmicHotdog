@@ -4,7 +4,13 @@ import { EffectRuntime, EffectRuntimeData } from './effectRuntimeData';
 /** 词条原始配置 */
 interface OptionRow extends DataConfigRow {
     /** 词条类型 */
-    optionType: 'attribute' | 'weapon';
+    optionType: 'attribute' | 'weapon' | 'instant';
+    /** 一次性词条入池生命百分比阈值 */
+    healthBelowPercent: number;
+    /** 一次性增益持续秒数，回血为零 */
+    duration: number;
+    /** 是否需要任意持有词条达到满级 */
+    requiresMaxLevel: boolean;
     /** 词条编号 */
     optionId: number;
     /** 词条稳定键 */
@@ -29,6 +35,8 @@ interface OptionRow extends DataConfigRow {
 
 /** 词条等级运行时数据 */
 export interface EntryLevelRuntime {
+    /** 是否为领取后立即消耗的一次性效果 */
+    isInstant: boolean;
     /** 词条编号 */
     entryId: number;
     /** 词条名称 */
@@ -53,6 +61,12 @@ export interface EntryLevelRuntime {
 
 /** 词条运行时数据 */
 export interface EntryRuntime {
+    /** 是否需要任意持有词条达到满级后才入池 */
+    requiresMaxLevel: boolean;
+    /** 是否为不占槽位的一次性词条 */
+    isInstant: boolean;
+    /** 入池生命百分比阈值，普通属性词条不使用 */
+    healthBelowPercent: number;
     /** 词条编号 */
     entryId: number;
     /** 词条稳定键 */
@@ -81,6 +95,12 @@ export class EntryRuntimeData {
 
     /** 词条运行时索引 */
     private _entryRuntimeMap: Map<number, EntryRuntime> = new Map();
+
+    /** 普通属性词条列表，避免候选查询重复分配和筛选 */
+    private _attributeRuntimeList: EntryRuntime[] = [];
+
+    /** 一次性词条列表，不参与永久解锁和等级记录 */
+    private _instantRuntimeList: EntryRuntime[] = [];
 
     /** 按词条编号分组的等级运行时索引 */
     private _entryLevelRuntimeMapByEntryId: Map<number, EntryLevelRuntime[]> = new Map();
@@ -176,14 +196,20 @@ export class EntryRuntimeData {
     }
 
     /**
-     * 获取全部词条运行时列表
+     * 获取可持有的属性词条运行时列表
      * @returns EntryRuntime[]
      * - 每一项都是单条 EntryRuntime 词条结构
      * - 列表顺序与 optionData 配置行顺序一致
      */
     public get entryRuntimeList() {
         this.ensureReady();
-        return Array.from(this._entryRuntimeMap.values());
+        return this._attributeRuntimeList;
+    }
+
+    /** 一次性词条独立参与候选，不进入永久解锁和持有列表 */
+    public get instantEntryRuntimeList() {
+        this.ensureReady();
+        return this._instantRuntimeList;
     }
 
     /** 构建完整运行时缓存 */
@@ -195,7 +221,7 @@ export class EntryRuntimeData {
         for (const optionRowKey of Object.keys(optionTable)) {
             /** 当前词条配置 */
             const optionRow = optionTable[optionRowKey];
-            if (optionRow.optionType === 'attribute') {
+            if (optionRow.optionType === 'attribute' || optionRow.optionType === 'instant') {
                 attributeOptionTable[optionRowKey] = optionRow;
             } else if (optionRow.optionType !== 'weapon') {
                 throw new Error(`[EntryRuntimeData] 词条类型非法: row=${optionRowKey}, optionType=${optionRow.optionType}`);
@@ -206,6 +232,14 @@ export class EntryRuntimeData {
 
         this._entryLevelRuntimeMapByEntryId = this.buildEntryLevelRuntimeMapByEntryId(attributeOptionTable, effectRuntimeMap);
         this._entryRuntimeMap = this.buildEntryRuntimeMap(attributeOptionTable, this._entryLevelRuntimeMapByEntryId);
+        /** 一次整理后缓存两类词条，候选生成直接复用 */
+        for (const entryRuntime of this._entryRuntimeMap.values()) {
+            if (entryRuntime.isInstant) {
+                this._instantRuntimeList.push(entryRuntime);
+            } else {
+                this._attributeRuntimeList.push(entryRuntime);
+            }
+        }
     }
 
     /** 构建词条等级运行时索引 */
@@ -239,13 +273,20 @@ export class EntryRuntimeData {
             }
             const icon = `icon/${iconName}`;
             /** 当前等级 */
-            const level = this.parseRequiredNumber(optionRow.level, 'optionData', optionRowKey, true, 'level');
+            const level = optionRow.optionType === 'instant' ? 1
+                : this.parseRequiredNumber(optionRow.level, 'optionData', optionRowKey, true, 'level');
             /** 当前抽取权重 */
             const weight = this.parseRequiredNumber(optionRow.weight, 'optionData', optionRowKey, true, 'weight');
             /** 属性词条效果编号 */
             const effectId = this.parseRequiredNumber(optionRow.effectId, 'optionData', optionRowKey, true, 'effectId');
             /** 当前等级效果数值 */
             const effectValue = this.parseRequiredFloat(optionRow.value, 'optionData', optionRowKey, 'value');
+            /** 一次性词条独立配置时长，固定为战斗秒，不受持续时间属性放大 */
+            const duration = optionRow.optionType === 'instant'
+                ? this.parseRequiredFloat(optionRow.duration, 'optionData', optionRowKey, 'duration') : 0;
+            if (duration < 0) {
+                throw new Error(`[EntryRuntimeData] 一次性词条持续时间不能小于零: row=${optionRowKey}`);
+            }
             /** 当前等级描述 */
             const desc = this.parseRequiredString(optionRow.desc, 'optionData', optionRowKey, 'desc');
             /** 效果模板 */
@@ -269,9 +310,11 @@ export class EntryRuntimeData {
                 name: effectTemplate.name,
                 effectKey: effectTemplate.effectKey,
                 value: effectValue,
-                duration: effectTemplate.duration,
+                duration: optionRow.optionType === 'instant' ? duration : effectTemplate.duration,
+                durationIsFinal: optionRow.optionType === 'instant',
             }];
             entryLevelRuntimeList.push({
+                isInstant: optionRow.optionType === 'instant',
                 entryId: entryId,
                 name: name,
                 desc: desc,
@@ -330,7 +373,19 @@ export class EntryRuntimeData {
             const firstLevelRuntime = entryLevelRuntimeList[0];
             /** 最大等级 */
             const maxLevel = entryLevelRuntimeList[entryLevelRuntimeList.length - 1].level;
+            /** 一次性词条仅使用单条效果配置，内部首项用于复用描述和卡牌 */
+            const isInstant = optionRow.optionType === 'instant';
+            /** 普通属性词条不参与生命阈值筛选 */
+            const healthBelowPercent = isInstant
+                ? this.parseRequiredFloat(optionRow.healthBelowPercent, 'optionData', optionRowKey, 'healthBelowPercent') : 0;
+            if (isInstant && (healthBelowPercent < 0 || healthBelowPercent > 100)) {
+                throw new Error(`[EntryRuntimeData] 一次性词条生命阈值须在0到100之间，零表示不限生命: row=${optionRowKey}`);
+            }
             entryRuntimeMap.set(entryId, {
+                requiresMaxLevel: isInstant
+                    ? this.parseRequiredBoolean(optionRow.requiresMaxLevel, 'optionData', optionRowKey, 'requiresMaxLevel') : false,
+                isInstant: isInstant,
+                healthBelowPercent: healthBelowPercent,
                 entryId: entryId,
                 key: entryKey,
                 name: firstLevelRuntime.name,

@@ -749,7 +749,7 @@ export class EntrySelectWindow extends BaseWindow {
             /** 当前属性候选 */
             const statsEntryCandidate = this._statsEntryCandidateList[i];
             /** 是否为新增属性词条 */
-            const isNewEntry = statsEntryCandidate.currentLevel <= 0;
+            const isNewEntry = !statsEntryCandidate.entryRuntime.isInstant && statsEntryCandidate.currentLevel <= 0;
             if (isNewEntry && remainEntrySlotCount <= 0) {
                 continue;
             }
@@ -826,7 +826,7 @@ export class EntrySelectWindow extends BaseWindow {
                     throw new Error(`[EntrySelectWindow] 混合属性词条候选不存在: candidateIndex=${i}`);
                 }
                 /** 是否为新增属性词条 */
-                const isNewEntry = statsEntryCandidate.currentLevel <= 0;
+                const isNewEntry = !statsEntryCandidate.entryRuntime.isInstant && statsEntryCandidate.currentLevel <= 0;
                 if (isNewEntry && remainEntrySlotCount <= 0) {
                     continue;
                 }

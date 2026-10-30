@@ -752,13 +752,22 @@ export class BattleEffectSystem extends BaseWindow {
             return;
         }
 
-        this._timedEffectList.push({
-            unitId: targetRuntime.unitId,
-            effectKey: effectRuntime.effectKey,
-            value: effectRuntime.value,
-            remainingDuration: finalDuration,
-            sourceKey: context.timedEffectSourceKey || null,
-        });
+        /** 同一目标、来源和效果仅保留一份，重复领取重置持续时间 */
+        const existingEffect = context.timedEffectSourceKey === undefined ? undefined
+            : this._timedEffectList.find(effect => effect.unitId === targetRuntime.unitId
+                && effect.sourceKey === context.timedEffectSourceKey && effect.effectKey === effectRuntime.effectKey);
+        if (existingEffect !== undefined) {
+            existingEffect.value = effectRuntime.value;
+            existingEffect.remainingDuration = finalDuration;
+        } else {
+            this._timedEffectList.push({
+                unitId: targetRuntime.unitId,
+                effectKey: effectRuntime.effectKey,
+                value: effectRuntime.value,
+                remainingDuration: finalDuration,
+                sourceKey: context.timedEffectSourceKey === undefined ? null : context.timedEffectSourceKey,
+            });
+        }
 
         const dirtyUnitIdSet: Set<number> = new Set();
         dirtyUnitIdSet.add(targetRuntime.unitId);

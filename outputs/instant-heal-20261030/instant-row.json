@@ -1,0 +1,16 @@
+{
+  "rowId": 134,
+  "row": {
+    "optionId": 114,
+    "name": "应急疗伤",
+    "optionType": "instant",
+    "entryKey": "instantHeal",
+    "icon": "icon_attr_hp",
+    "desc": "立即恢复最大生命值的{value}%生命",
+    "weight": 100,
+    "effectId": 5,
+    "value": 50,
+    "defaultUnlocked": true,
+    "healthBelowPercent": 80
+  }
+}
