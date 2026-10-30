@@ -436,8 +436,8 @@ export class BattleSkillAimController {
         try {
             if (shouldCast) {
                 app.combatData.skillAimDirection = aimDirection;
-                if (app.combatData.mapId === 0) app.combatData.noviceTutorial.onSkillReleased();
                 app.combatData.battleSkillSystem.castManualSkill(heroNode, skillId, aimDirection);
+                if (app.combatData.mapId === 0) app.combatData.noviceTutorial.onSkillReleased();
             }
         } finally {
             app.combatData.skillAimDirection = Vec3.ZERO;

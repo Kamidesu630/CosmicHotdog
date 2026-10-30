@@ -46,6 +46,8 @@ export class NoviceTutorial extends BaseWindow {
     private readonly _enemyGroupCenter = new Vec3();
     /** 已开始生成、但尚未完成落地动画的教程经验数量 */
     private _pendingExperienceDrops = 0;
+    /** 首次释放教学技能后，最多等待二十秒进入胜利结算 */
+    private readonly _victoryTimeoutSeconds = 20;
     /** 必杀技按钮，由技能面板按技能编号提供 */
     private _skillButton: Node;
     /** 背包展示期间生成敌群的任务，关闭过快时等待完成 */
@@ -202,8 +204,7 @@ export class NoviceTutorial extends BaseWindow {
             this._step = NoviceStep.AbsorbingExperience;
             app.combatData.dropRegistrySystem.pickupAllDropsByHero(() => {
                 if (!this.isValid) return;
-                this._step = NoviceStep.Finished;
-                app.notification.emit(AppEventType.GAME_VICTORY_EVENT);
+                this.finishTutorial();
             });
         }
     }
@@ -292,6 +293,18 @@ export class NoviceTutorial extends BaseWindow {
         if (this._step !== NoviceStep.Aiming) return;
         this._step = NoviceStep.Combat;
         this.hideTips();
+        this.scheduleOnce(this.finishTutorial, this._victoryTimeoutSeconds);
+    }
+
+    /** 正常吸收完成与超时共用唯一结算入口，晚到的回调不能重复发奖 */
+    private finishTutorial() {
+        if (this._step === NoviceStep.Finished) return;
+        this._step = NoviceStep.Finished;
+        this.unschedule(this.finishTutorial);
+        this.hideTips();
+        // 超时时玩家可能再次按住技能瞄准，先释放该暂停再进入标准胜利流程。
+        app.combatData.commonBattleHUD.cancelSkillAimSessionByExternalPause();
+        app.notification.emit(AppEventType.GAME_VICTORY_EVENT);
     }
 
     /** 教程仅放行当前步骤需要的战斗按钮 */
@@ -392,6 +405,7 @@ export class NoviceTutorial extends BaseWindow {
 
     /** 子节点仍有效时释放动画、文字调度及外部触摸监听 */
     private onNodeDestroying() {
+        this.unschedule(this.finishTutorial);
         this.stopTipsPresentation();
         this._tipsAnimation.off(Animation.EventType.FINISHED, this.onTipsAnimationFinished, this);
         this._hud.off(Node.EventType.TOUCH_START, this.filterHudTouch, this, true);

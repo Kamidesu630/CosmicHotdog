@@ -34,6 +34,7 @@ function createTutorial() {
     class BaseWindow {
         constructor() { this.views = {}; this.isValid = true; this.scheduled = new Map(); }
         schedule(callback, interval) { this.scheduled.set(callback, interval); }
+        scheduleOnce(callback, delay) { this.scheduled.set(callback, delay); }
         unschedule(callback) { this.scheduled.delete(callback); }
         onDestroy() {}
     }
@@ -50,7 +51,8 @@ function createTutorial() {
     const app = {
         commonModel: { gameStatus: true },
         combatData: { mapId: 0, heroData: { node: new Node('hero') }, battleSkillSystem: { refreshNoviceCooldowns() {} },
-            commonBattleHUD: { refreshNoviceSkillCooldown() {} },
+            commonBattleHUD: { refreshNoviceSkillCooldown() {},
+                cancelSkillAimSessionByExternalPause() { app.combatData.battlePauseSystem.resume('skillAim'); } },
             worldRoot: { entityRoot: {} },
             dropRegistrySystem: { pickupAllDropsByHero: callback => { experiencePicked = callback; } },
             enemySpawnSystems: {
@@ -202,6 +204,7 @@ test('背包快速关闭等待敌群，瞄准和教程暂停连续衔接，释�
     assert.equal(app.commonModel.gameStatus, false);
     assert.equal(app.combatData.battlePauseSystem.hasReason('novice'), false);
     tutorial.onSkillReleased();
+    assert.equal(tutorial.scheduled.get(tutorial.finishTutorial), 20);
     /** 后续点击瞄准模式也必须允许全屏拖动层接收事件 */
     const screenEvent = { target: tutorial._hud.getChildByName('touch'), propagationStopped: false };
     tutorial.filterHudTouch(screenEvent);
@@ -218,6 +221,9 @@ test('背包快速关闭等待敌群，瞄准和教程暂停连续衔接，释�
     state.experienceDrops[5].onSpawnFinished();
     assert.equal(emitted.filter(event => event[0] === 'victory').length, 0);
     state.finishExperiencePickup();
+    assert.equal(emitted.filter(event => event[0] === 'victory').length, 1);
+    assert.equal(tutorial.scheduled.has(tutorial.finishTutorial), false);
+    tutorial.finishTutorial();
     assert.equal(emitted.filter(event => event[0] === 'victory').length, 1);
     tutorial.onEnemyDead(new Node('duplicate'));
     assert.equal(emitted.filter(event => event[0] === 'victory').length, 1);
@@ -388,6 +394,7 @@ test('根节点销毁时先取消文字和动画，子组件销毁后onDestroy�
     tutorial.showText('销毁时尚未显示完的提示');
     tutorial.onTipsAnimationFinished();
     tutorial.typeNextCharacter();
+    tutorial.scheduleOnce(tutorial.finishTutorial, 20);
     tutorial.onNodeDestroying();
     assert.equal(tutorial.scheduled.size, 0);
     assert.equal(tutorial._tipsAnimation.playing, false);
@@ -398,4 +405,41 @@ test('根节点销毁时先取消文字和动画，子组件销毁后onDestroy�
     tutorial._text = destroyed;
     tutorial._maskTransform = destroyed;
     assert.doesNotThrow(() => tutorial.onDestroy());
+});
+
+test('首次释放技能后启动二十秒保底，仍有狼或正在再次瞄准也能胜利且只触发一次', async () => {
+    /** 按实际教程步骤进入技能瞄准，释放前不能启动计时 */
+    const state = createTutorial();
+    const { tutorial, app, emitted, Node } = state;
+    tutorial.onJoystickTouch();
+    tutorial.onJoystickDragged();
+    tutorial.update(3);
+    await state.summon();
+    tutorial.onAttackTipConfirmed();
+    tutorial.onEnemyDead([...tutorial._enemies][0]);
+    tutorial.onTutorialItemPicked();
+    tutorial.onBackpackOpened();
+    const button = new Node('skill102');
+    await tutorial.onBackpackClosed(button);
+    app.combatData.battlePauseSystem.pause('skillAim');
+    tutorial.onSkillAimStarted();
+    assert.equal(tutorial.scheduled.has(tutorial.finishTutorial), false);
+    /** 记录计时启动次数，连续释放不能重置截止时间 */
+    let started = 0;
+    tutorial.scheduleOnce = (callback, delay) => { started++; tutorial.scheduled.set(callback, delay); };
+    tutorial.onSkillReleased();
+    app.combatData.battlePauseSystem.resume('skillAim');
+    assert.equal(tutorial.scheduled.get(tutorial.finishTutorial), 20);
+    tutorial.onSkillReleased();
+    assert.equal(started, 1);
+    assert.equal(emitted.filter(event => event[0] === 'victory').length, 0);
+    assert.equal(tutorial._enemies.size, 6);
+    // 截止时玩家仍按住第二次瞄准，结算前必须先释放瞄准暂停。
+    app.combatData.battlePauseSystem.pause('skillAim');
+    tutorial.finishTutorial();
+    assert.equal(app.commonModel.gameStatus, true);
+    assert.equal(emitted.filter(event => event[0] === 'victory').length, 1);
+    assert.equal(tutorial.scheduled.has(tutorial.finishTutorial), false);
+    tutorial.finishTutorial();
+    assert.equal(emitted.filter(event => event[0] === 'victory').length, 1);
 });
