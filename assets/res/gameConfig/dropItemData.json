@@ -92,5 +92,24 @@
     "desc": "封存战利品的宝箱，内藏物资。",
     "itemType": "box",
     "dropDuration": -1
+  },
+  "507": {
+    "key": "heal",
+    "name": "精英灵脉",
+    "desc": "拾取恢复最大生命值的25%。",
+    "itemPath": "item/icon_item_heal",
+    "itemType": "heal",
+    "effectId": [
+      5
+    ],
+    "effectValue": [
+      25
+    ],
+    "effectDuration": [
+      0
+    ],
+    "dropDuration": -1,
+    "specialBundle": "battleCommon",
+    "specialPath": "prefab/item/dropHeal"
   }
 }
