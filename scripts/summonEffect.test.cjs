@@ -56,6 +56,7 @@ function createEffect() {
         if (name.endsWith('/app')) return { default: app };
         if (name.endsWith('/appEventType')) return { AppEventType: { GAME_PAUSE: 'pause', GAME_START: 'start' } };
         if (name.endsWith('/baseWindow')) return { BaseWindow };
+        if (name.endsWith('/battlePauseSystem')) return { BattlePauseReason: { NOVICE: 'novice' } };
         throw new Error('未声明的测试依赖: ' + name);
     }, container.exports, container);
     /** 正式特效组件 */

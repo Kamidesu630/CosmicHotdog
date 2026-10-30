@@ -893,7 +893,11 @@ export class MapInitSystems extends BaseWindow {
 
     /** 新局先随机出生地块，再随机其安全区内的位置；续局恢复原局记录 */
     private initWorldGenerationState() {
-        if (app.battleSaveSystem.hasPendingResume) {
+        if (app.combatData.mapId === 0) {
+            app.combatData.worldSeed = deriveSeed(9527, 'map_0');
+            app.combatData.spawnChunk = { x: 0, y: 0 };
+            this._heroSpawnPosition.set(0, 0, 0);
+        } else if (app.battleSaveSystem.hasPendingResume) {
             app.combatData.worldSeed = app.battleSaveSystem.pendingWorldSeed;
             app.combatData.spawnChunk = { ...app.battleSaveSystem.pendingSpawnChunk };
             /** 旧存档没有坐标时沿用当时的原点出生规则 */

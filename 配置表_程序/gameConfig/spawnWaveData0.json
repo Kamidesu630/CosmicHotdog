@@ -1,0 +1,18 @@
+{
+  "1": {
+    "startTime": 0,
+    "enemyId": [
+      101
+    ],
+    "count": [
+      1
+    ],
+    "duration": 3600,
+    "baseMultiplier": 1,
+    "isClusterWave": false,
+    "clusterWave": 0,
+    "bossWave": false,
+    "hatred": false,
+    "clearPrevEnemy": false
+  }
+}

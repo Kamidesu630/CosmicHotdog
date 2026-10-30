@@ -159,6 +159,8 @@ export class TreasureBoxSystem {
 
     /** 地形完成后独立抽取宝箱，重载同一地块沿用本局结果 */
     public onChunkGenerated(coordinate: ChunkCoordinate, instanceId: number) {
+        // 教程地块不生成宝箱，避免干扰固定掉落与背包教学。
+        if (app.combatData.mapId === 0) return;
         /** 同局地块键 */
         const key = `${coordinate.x},${coordinate.y}`;
         /** 当前地块独立追加的宝箱 */

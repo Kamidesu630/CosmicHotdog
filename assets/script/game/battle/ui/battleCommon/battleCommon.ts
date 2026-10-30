@@ -1,4 +1,5 @@
 import { _decorator, Animation, instantiate, Label, Node, Prefab, Sprite, SpriteFrame, Tween, Vec3, Widget, tween } from 'cc';
+import { NoviceTutorial } from './noviceTutorial';
 import { TreasureLocationIndicator, TreasureLocationPlayData } from './treasureLocationIndicator';
 import app from '../../../../app';
 import { AppEventType } from '../../../../appEventType';
@@ -267,6 +268,7 @@ export class BattleCommon extends BaseWindow {
         this.views['task'] = null;
         this.views['getItem'] = null;
         this.views['backpack'] = null;
+        this.views['novice'] = null;
     }
 
     public initUI(data?: unknown) {
@@ -854,6 +856,35 @@ export class BattleCommon extends BaseWindow {
         });
     }
 
+    /** 地图与技能按钮就绪后挂载新手引导 */
+    public async startNoviceTutorial() {
+        await this._skillPanel.waitUntilReady();
+        /** 当前教程预制体 */
+        const prefab = await app.loadResMgr.loadAsset<Prefab>('prefab/window/noviceTipsWindow', Prefab, 'battleCommon');
+        if (!this.isValid) return;
+        /** 本局独立教程节点 */
+        const node = instantiate(prefab);
+        this.views['novice'].addChild(node);
+        app.combatData.noviceTutorial = node.addComponent(NoviceTutorial);
+        app.combatData.noviceTutorial.initUI();
+        this.views['task'].active = false;
+        this.views['battleTime'].active = false;
+        this.views['autoAttack'].active = false;
+        this.views['stopBtn'].active = false;
+    }
+
+    /** 背包销毁前衔接教程技能提示 */
+    public onNoviceBackpackClosed() {
+        app.combatData.noviceTutorial.onBackpackClosed(this._skillPanel.getSkillSlot(102)).catch(error => {
+            console.error('[BattleCommon] 教程背包关闭衔接失败', error);
+        });
+    }
+
+    /** 教程暂停期间也立即同步技能按钮的就绪状态 */
+    public refreshNoviceSkillCooldown() {
+        this._skillPanel.refreshSkillCooldown();
+    }
+
     /** 打开背包前暂停，加载失败或请求失效时释放暂停来源 */
     private async openBackpack() {
         /** 当前战斗暂停管理器，避免异步加载结束后误操作下一局 */
@@ -863,6 +894,7 @@ export class BattleCommon extends BaseWindow {
             /** 唯一背包窗口实例 */
             const window = await app.uiMgr.showUniqueWindow(AppEventType.GAME_TEMP_BACKPACK_POP_WINDOW, { pauseSystem });
             if (window === null) pauseSystem.resume(BattlePauseReason.BACKPACK);
+            else if (app.combatData.mapId === 0) app.combatData.noviceTutorial.onBackpackOpened();
         } catch (error) {
             pauseSystem.resume(BattlePauseReason.BACKPACK);
             console.error('[BattleCommon] 临时背包打开失败', error);

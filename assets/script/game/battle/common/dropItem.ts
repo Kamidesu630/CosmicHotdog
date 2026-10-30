@@ -25,6 +25,8 @@ export function getDropItemPoolKey(itemRuntime: ItemRuntime) {
 
 /** 掉落物初始化参数 */
 export interface DropItemInitData {
+    /** 自然落地并完成注册后回调，用于衔接后续拾取流程 */
+    onSpawnFinished?: () => void;
     /** 生成请求进入对象池队列前已登记的逻辑奖励编号。 */
     logicalRewardId?: number;
     /** 掉落来源；旧入口未填写时视为地图资源，避免误吸。 */
@@ -67,6 +69,8 @@ export interface DropRewardPayload {
 
 @ccclass('DropItem')
 export class DropItem extends BaseWindow {
+    /** 本次掉落落地后的完成回调，出池时重新设置 */
+    private _onSpawnFinished: (() => void) | null = null;
     /** 未登记逻辑账本的地图旧入口使用0。 */
     public logicalRewardId = 0;
     /** 拾取效果已记账后，只剩表现完成回调，满池可安全结束。 */
@@ -216,6 +220,7 @@ export class DropItem extends BaseWindow {
         this.setVisualCulled(false);
         this.registerPauseListener();
         this.resetRuntimeState();
+        this._onSpawnFinished = data.onSpawnFinished === undefined ? null : data.onSpawnFinished;
         this.initDropData(data);
         if (this.logicalRewardId > 0 && !app.combatData.dropRegistrySystem.hasLogicalReward(this.logicalRewardId)) {
             this.recycleSelf();
@@ -308,6 +313,7 @@ export class DropItem extends BaseWindow {
 
     /** 回收到对象池 */
     public recycleSelf() {
+        this._onSpawnFinished = null;
         app.combatData.dropRegistrySystem.untrackPendingDrop(this);
         this.recycleBossDropGoldLine();
         app.combatData.dropRegistrySystem.unregisterDropByNode(this.node);
@@ -442,6 +448,10 @@ export class DropItem extends BaseWindow {
             this,
         );
         app.combatData.sorting2DSystem.markSiblingOrderDirty(this.node);
+        /** 回调前先清空，重复注册不会重复通知落地 */
+        const onSpawnFinished = this._onSpawnFinished;
+        this._onSpawnFinished = null;
+        if (onSpawnFinished !== null) onSpawnFinished();
     }
 
     /** 按掉落来源刷新 Boss 金色光柱特效 */

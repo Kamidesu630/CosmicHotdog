@@ -206,7 +206,7 @@ export class BattleSkillAimController {
             return;
         }
 
-        app.userModel.tryCompleteTutorialByFirstBattleOperation();
+
 
         const manualSkillConfig = app.combatData.battleSkillSystem.getManualSkillConfig(heroNode, skillId);
         if (!manualSkillConfig.needManualAim()) {
@@ -373,6 +373,7 @@ export class BattleSkillAimController {
         this.resetAimStickToDefault();
         app.notification.emit(AppEventType.TOGGLE_JOYSTICK_TOUCH_LAYER_EVENT, false);
         app.combatData.battlePauseSystem.pause(BattlePauseReason.SKILL_AIM);
+        if (app.combatData.mapId === 0) app.combatData.noviceTutorial.onSkillAimStarted();
 
         if (this.tryReadAimDirectionFromTouchDelta(this._aimDirection)) {
             this._isDraggingAim = true;
@@ -435,6 +436,7 @@ export class BattleSkillAimController {
         try {
             if (shouldCast) {
                 app.combatData.skillAimDirection = aimDirection;
+                if (app.combatData.mapId === 0) app.combatData.noviceTutorial.onSkillReleased();
                 app.combatData.battleSkillSystem.castManualSkill(heroNode, skillId, aimDirection);
             }
         } finally {

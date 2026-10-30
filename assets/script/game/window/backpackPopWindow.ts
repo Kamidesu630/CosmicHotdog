@@ -391,13 +391,21 @@ export class BackpackPopWindow extends CommonPopupWindow {
         }
     }
 
+    /** 用户关闭背包时立即衔接教程，销毁清场不触发后续步骤 */
+    public closeWindow() {
+        if (!this._isHome && app.combatData.mapId === 0) app.combatData.commonBattleHUD.onNoviceBackpackClosed();
+        super.closeWindow();
+    }
+
     /** 关闭动画结束后释放本窗口暂停来源 */
     protected onDestroy() {
         if (this._sortTouchRoot !== null) {
             this._sortTouchRoot.off(Node.EventType.TOUCH_START, this.onSortOutsideTouch, this, true);
         }
         this._itemDataMap.clear();
-        if (!this._isHome) this._pauseSystem.resume(BattlePauseReason.BACKPACK);
+        if (!this._isHome) {
+            this._pauseSystem.resume(BattlePauseReason.BACKPACK);
+        }
         super.onDestroy();
     }
 }

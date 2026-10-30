@@ -190,9 +190,6 @@ export class BattlePrepWindow extends BaseWindow {
 
     /** 获取指定关卡本次需要消耗的体力 */
     private getMapPhysicalCost(mapId: number) {
-        if (app.userModel.isFirstMapClearFree(mapId)) {
-            return 0;
-        }
         /** 地图配置表 */
         const mapDataTable = app.dataConfig.getTable<Record<string, MapDataRow>>('mapData');
         /** 当前地图配置 */

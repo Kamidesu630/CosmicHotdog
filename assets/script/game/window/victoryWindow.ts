@@ -43,7 +43,7 @@ export class VictoryWindow extends BaseWindow {
     private addListener() {
         this.bindClickEvent(this.views['btn_2'].getChildByName('btn'), this.doubleReward);
         this.bindClickEvent(this.views['btn_1'].getChildByName('btn'), this.onClickHome);
-        this.views['btn_2'].active = !app.directPlayMgr.isActive
+        this.views['btn_2'].active = app.combatData.mapId !== 0 && !app.directPlayMgr.isActive
             && (app.combatData.settledMapGoldReward > 0 || app.combatData.settledBattleGoldReward > 0);
         this.updateTime(app.commonModel.battleElapsedSecond);
         this.refreshMapReward();
@@ -157,7 +157,7 @@ export class VictoryWindow extends BaseWindow {
         }
         /** 结算窗口挂在全局窗口层，需要先主动关闭，再完成战斗清理 */
         this.closeSelf();
-        if (app.combatData.battleMode === BattleMode.ENDLESS) {
+        if (app.combatData.mapId === 0 || app.combatData.battleMode === BattleMode.ENDLESS) {
             app.notification.emit(AppEventType.GAME_INIT_GAME);
             return;
         }

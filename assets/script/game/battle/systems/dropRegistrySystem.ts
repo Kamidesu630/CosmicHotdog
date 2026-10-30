@@ -407,7 +407,9 @@ export class DropRegistrySystem extends BaseWindow {
             this._autoRecycleDropSet.add(runtime);
         }
         dropItem.bindDropId(dropId);
-        if ((this._isPickingAllDrops && this.isBossMagnetEligible(runtime)) || (this._isPickingAllExperience && dropItem.equipmentItemId === 0 && this.isExpDrop(itemId))) {
+        if (app.combatData.mapId === 0 && itemId === 20011) {
+            this.pickupDrop(runtime, app.combatData.heroData.node);
+        } else if ((this._isPickingAllDrops && this.isBossMagnetEligible(runtime)) || (this._isPickingAllExperience && dropItem.equipmentItemId === 0 && this.isExpDrop(itemId))) {
             this.pickupDrop(runtime, app.combatData.heroData.node);
         } else {
             this.recycleExcessDrops();
@@ -656,6 +658,7 @@ export class DropRegistrySystem extends BaseWindow {
             throw new Error('[DropRegistrySystem] 掉落拾取完成计数异常');
         }
         this._activePickupCount -= 1;
+        if (app.combatData.mapId === 0 && runtime.itemId === 20011) app.combatData.noviceTutorial.onTutorialItemPicked();
         if (runtime.isBossDrop) {
             app.notification.emit(AppEventType.BOSS_DROP_PICKUP_FINISHED_EVENT);
         }

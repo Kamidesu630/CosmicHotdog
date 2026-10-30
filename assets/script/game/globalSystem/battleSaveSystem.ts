@@ -143,6 +143,8 @@ export class BattleSaveSystem {
 
     /** 保存当前局内战斗进度 */
     public saveCurrentBattle() {
+        // 教程退出后从头开始，不生成常规续局快照。
+        if (app.combatData.mapId === 0) return;
         // 日出退散已确定胜利，避免切后台时重新写入待结算战斗。
         if (app.combatData.isSunriseVictoryPending) return;
         if (!this._isEnabled) {

@@ -9,8 +9,12 @@ test('地图大关、小关和组合编号配置完整，两份正式配置一�
     /** 正式地图配置及编号唯一性记录。 */
     const table = readConfig('mapData');
     const numbers = new Set();
-    assert.equal(Object.keys(table).length, 200);
+    assert.equal(Object.keys(table).length, 201);
+    assert.equal(table[0].bigLevel, 0);
+    assert.equal(table[0].smallLevel, 0);
+    assert.equal(table[0].physical, 0);
     for (const [id, row] of Object.entries(table)) {
+        if (Number(id) === 0) continue;
         assert.equal(row.bigLevel, 1);
         assert.equal(row.smallLevel, Number(id));
         assert.equal(row.levelName, `${row.bigLevel}-${row.smallLevel}`);

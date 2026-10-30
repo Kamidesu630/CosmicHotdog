@@ -162,7 +162,7 @@ function stamina(games, ads) {
     /** 正式基础规则、统一关卡消耗和每日补给上限。 */
     const rules = table('gameRules')[1];
     const cost = table('mapData')[1].physical;
-    assert.ok(Object.values(table('mapData')).every(row => row.physical === cost), '关卡体力消耗不一致');
+    assert.ok(Object.entries(table('mapData')).filter(([id]) => Number(id) > 0).every(([, row]) => row.physical === cost), '关卡体力消耗不一致');
     assert.ok(Number.isSafeInteger(ads) && ads >= 0 && ads <= rules.physicalAdDailyLimit, '模拟广告超过每日上限');
     /** 与真实存档使用同一秒级时间尺度，隔离全局时间和UI。 */
     let nowSecond = Math.floor(Date.UTC(2026, 9, 27) / 1000);

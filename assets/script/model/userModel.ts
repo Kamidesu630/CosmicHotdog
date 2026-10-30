@@ -1254,21 +1254,6 @@ export class UserModel{
         this.saveToLocalCache();
     }
 
-    /** 玩家完成首局教程后的首次有效操作时上报并固化教程完成状态 */
-    public tryCompleteTutorialByFirstBattleOperation() {
-        if (this._hasCompletedTutorial || !this._hasClosedTutorialHelp || app.combatData.mapId !== 1) {
-            return false;
-        }
-        app.sdkMgr.trackTutorialFinish();
-        this.completeTutorial();
-        return true;
-    }
-
-    /** 首局教程完成前是否免除第一关入场体力 */
-    public isFirstMapClearFree(mapId: number) {
-        return mapId === 1 && !this._hasCompletedTutorial;
-    }
-
     /** 是否已经上报过新手教程开始 */
     public get hasReportedTutorialStart() {
         return this._hasReportedTutorialStart;

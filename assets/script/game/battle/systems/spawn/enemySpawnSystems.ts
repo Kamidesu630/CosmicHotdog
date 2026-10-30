@@ -542,6 +542,7 @@ export class EnemySpawnSystems extends BaseWindow {
 
     /** 执行一次怪物生成分帧任务 */
     public processFrameTask(deltaTime: number) {
+        if (app.combatData.mapId === 0) return;
         // 日出退散阶段停止新增波次与首领入场表现。
         if (app.combatData.isSunriseVictoryPending) return;
         if (!this.isReady || this._isPaused || !app.commonModel.gameStatus) {
@@ -1163,6 +1164,30 @@ export class EnemySpawnSystems extends BaseWindow {
         enemyObject.setWorldPosition(spawnWorldPosition);
         app.combatData.sorting2DSystem.markSiblingOrderDirty(enemyObject);
         return enemyObject;
+    }
+
+    /** 教程在玩家500范围内寻找可行走且尽量朝上的位置 */
+    public findNovicePosition(radius: number, index: number) {
+        /** 玩家当前位置 */
+        const center = app.combatData.heroData.node.worldPosition;
+        for (let attempt = 0; attempt < 32; attempt++) {
+            /** 按固定扇形分布，障碍时旋转选点 */
+            const angle = Math.PI / 2 + (index - 2.5) * 0.18 + attempt * Math.PI / 16;
+            /** 本次可行走位置候选 */
+            const position = new Vec3(center.x + Math.cos(angle) * radius, center.y + Math.sin(angle) * radius, center.z);
+            if (app.combatData.playerCollisionSystem.isWorldPositionWalkable(position, 25)) return position;
+        }
+        throw new Error('[EnemySpawnSystems] 教程怪物在玩家附近找不到可行走位置');
+    }
+
+    /** 教程怪物不参与普通波次、不掉随机奖励，也不造成伤害 */
+    public async spawnNoviceEnemy(position: Vec3) {
+        await this.ensureEnemyPoolLoaded(101);
+        return this.spawnEnemyByInitData(101, position, 1, {
+            health: 1, attack: 0, armor: 0, speed: 0, dropPoolId: 0, experienceDropMultiplier: 0,
+            spawnScaling: BASE_ENEMY_SPAWN_SCALING, brainTypeOverride: 'neutral', useHeroFallback: false,
+            excludeFromVictoryCondition: true,
+        });
     }
 
     /** 按覆盖初始化参数生成单个怪物 */

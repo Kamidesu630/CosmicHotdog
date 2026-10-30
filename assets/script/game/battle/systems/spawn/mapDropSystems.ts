@@ -231,6 +231,7 @@ export class MapDropSystems extends BaseWindow {
 
     /** 执行一次地图掉落位置搜索与实际生成分帧任务 */
     public processFrameTask(deltaTime: number) {
+        if (app.combatData.mapId === 0) return;
         if (!this.isReady || this._isPaused || !app.commonModel.gameStatus) {
             return;
         }

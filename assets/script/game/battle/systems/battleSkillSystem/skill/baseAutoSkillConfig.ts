@@ -38,10 +38,16 @@ export abstract class BaseAutoSkillConfig extends BaseSkillConfig {
         let cooldownProgress = 0;
         /** 上次推进冷却时的局内时间 */
         let lastCooldownTime = app.combatData.battleTimeSystem.elapsedSeconds;
+        /** 自管理武器开始等待时的教程冷却批次 */
+        const noviceCooldownVersion = app.combatData.mapId === 0 ? app.combatData.battleSkillSystem.noviceCooldownVersion : 0;
         skillSource.syncAutoCooldownState(cooldownSeconds, cooldownSeconds);
         while (true) {
             if (!isCooldownActive()) {
                 return false;
+            }
+            if (app.combatData.mapId === 0 && noviceCooldownVersion !== app.combatData.battleSkillSystem.noviceCooldownVersion) {
+                skillSource.markAutoCooldownReady();
+                return true;
             }
 
             const currentCooldownSeconds = readCurrentCooldownSeconds();

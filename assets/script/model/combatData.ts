@@ -56,6 +56,9 @@ export enum BattleMode {
 }
 
 export class CombatData{
+    /** 当前第0关教程控制器，普通关卡为空 */
+    public noviceTutorial: import('../game/battle/ui/battleCommon/noviceTutorial').NoviceTutorial = null;
+
     /** 消耗本场刚拾取的传送符，不扣局外库存。 */
     public consumeBattleTeleport() {
         /** 临时背包中的可叠加传送符。 */
@@ -892,6 +895,7 @@ export class CombatData{
         this._battleSkillSystem = null;
         this._battleTimeSystem = null;
         this._battleCameraSystem = null;
+        this.noviceTutorial = null;
         this._dropRegistrySystem = null;
         this._battleRemainTime = 0;
         this._reviveCount = 0;

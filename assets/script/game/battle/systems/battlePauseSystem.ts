@@ -3,6 +3,8 @@ import { AppEventType } from '../../../appEventType';
 
 /** 战斗暂停来源 */
 export enum BattlePauseReason {
+    /** 教程只暂停战斗系统，界面动画与指定输入保持运行 */
+    NOVICE = 'novice',
     /** 临时背包窗口暂停 */
     BACKPACK = 'backpack',
     /** 技能瞄准暂停 */
@@ -89,6 +91,11 @@ export class BattlePauseSystem {
     /** 是否包含指定暂停来源 */
     public hasReason(reason: BattlePauseReason | string) {
         return this._pauseReasonSet.has(String(reason).trim());
+    }
+
+    /** 教程输入只穿过自身暂停，不能穿过背包或结算等其他来源 */
+    public hasOnlyReason(reason: BattlePauseReason) {
+        return this._pauseReasonSet.size === 1 && this._pauseReasonSet.has(reason);
     }
 
     /** 统一同步暂停状态并派发事件 */

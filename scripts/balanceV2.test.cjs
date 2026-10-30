@@ -254,7 +254,7 @@ test('v2怪物技能伤害复用出生攻击半场倍率，旧入口倍率保持
 });
 
 test('v2全200关生态、独立普通波倍率和阶段预算合法', () => {
-    assert.equal(Object.keys(readConfig('mapData')).length, 200);
+    assert.equal(Object.keys(readConfig('mapData')).filter(id => Number(id) > 0).length, 200);
     for (let id = 1; id <= 200; id++) {
         const runtime = stage(id);
         assert.ok(runtime.plannedDuration >= 240 && runtime.plannedDuration <= 900);

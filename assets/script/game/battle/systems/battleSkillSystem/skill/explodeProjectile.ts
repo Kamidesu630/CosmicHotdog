@@ -160,10 +160,12 @@ export class ExplodeProjectile extends BaseManualSkillConfig {
         bulletNode.angle = Math.atan2(projectileResult.direction.y, projectileResult.direction.x) * 180 / Math.PI;
 
         const bulletScript = this.getBulletScript(bulletNode);
+        /** 沿途命中和爆炸沿用技能的实际范围倍率 */
+        const rangeScale = this.readDamageRangeScale(effectList);
         /** 当前最终沿途命中半径 */
-        const finalTouchHitRadius = this.configTouchHitRadius * this.readDamageRangeScale(effectList);
+        const finalTouchHitRadius = this.configTouchHitRadius * rangeScale;
         /** 当前最终爆炸半径 */
-        const finalExplosionRadius = this.configExplosionRadius * this.readDamageRangeScale(effectList);
+        const finalExplosionRadius = this.configExplosionRadius * rangeScale;
         bulletScript.poolKey = projectilePoolKey;
         bulletScript.hitEffectKey = hitEffectKey;
         bulletScript.flySpeed = this.buildFinalFlySpeed();

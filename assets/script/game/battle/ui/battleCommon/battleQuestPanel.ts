@@ -211,6 +211,7 @@ export class BattleQuestPanel extends BaseWindow {
 
     /** 在已有 HUD 更新中推进任务，暂停、靶场及主线完成后不再抽取 */
     public tick() {
+        if (app.combatData.mapId === 0) return;
         if (app.combatData.battleMode !== BattleMode.NORMAL || !app.commonModel.gameStatus
             || app.combatData.isBattleTransitionPlaying || app.combatData.isTargetRangeActive || this._isMainQuestCompleted) {
             return;

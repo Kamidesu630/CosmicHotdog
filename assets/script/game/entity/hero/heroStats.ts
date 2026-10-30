@@ -512,10 +512,13 @@ export class HeroStats extends BattleAttributeStats {
         app.notification.emit(AppEventType.HERO_LEVEL_UP_EVENT, this.level);
         app.audioMgr.playHeroLevelUpClip();
         app.taskSystem.recordTaskProgressByMax('heroLevel', this.heroData.key, this.level);
-        this.scheduleOnce(() => {
-            app.combatData.battlePauseSystem.pause(BattlePauseReason.REWARD);
-            app.notification.emit(AppEventType.TRIGGER_REWARD_THREE_EVENT, '等级升级奖励');
-        }, LEVEL_UP_REWARD_WINDOW_DELAY_SECONDS);
+        // 教程正常获得经验并升级，升级奖励暂停不打断经验吸收和胜利过场。
+        if (app.combatData.mapId !== 0) {
+            this.scheduleOnce(() => {
+                app.combatData.battlePauseSystem.pause(BattlePauseReason.REWARD);
+                app.notification.emit(AppEventType.TRIGGER_REWARD_THREE_EVENT, '等级升级奖励');
+            }, LEVEL_UP_REWARD_WINDOW_DELAY_SECONDS);
+        }
     }
 
     /** 更新经验值 */

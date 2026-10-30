@@ -152,7 +152,7 @@ export class GameView extends BaseView {
         }
         this.reportHeroPowerChange();
         this.reportSavedRankData();
-        if (app.userModel.isFirstGameEntry) {
+        if (!app.userModel.hasCompletedTutorial) {
             await this.startFirstGameBattle();
             return;
         }
@@ -269,10 +269,11 @@ export class GameView extends BaseView {
         }
     }
 
-    /** 新用户首次启动时直接进入地图 1 战斗 */
+    /** 教程未完成时进入第0关，退出后重新开始 */
     private async startFirstGameBattle() {
         app.combatData.battleMode = BattleMode.NORMAL;
-        app.combatData.mapId = 1;
+        app.combatData.mapId = 0;
+        app.userModel.useHeroId = 1;
         app.battleSaveSystem.clearSave();
         await this.startNormalGame();
     }
@@ -282,7 +283,7 @@ export class GameView extends BaseView {
         if (app.combatData.battleMode === BattleMode.ENDLESS) {
             return true;
         }
-        if (app.userModel.isFirstMapClearFree(app.combatData.mapId)) {
+        if (app.combatData.mapId === 0) {
             return true;
         }
         /** 地图配置表 */
@@ -396,11 +397,15 @@ export class GameView extends BaseView {
         await app.uiMgr.showView(AppEventType.GAME_BATTLE_COMMON_UI_WINDOW, this.node);
         await mapInitScript.waitUntilReady();
         if (!isResumingBattle) app.userModel.consumePendingBattleBuffs(app.combatData.battleBuffs);
+        if (app.combatData.mapId === 0) {
+            await app.combatData.commonBattleHUD.startNoviceTutorial();
+            this.startFirstGameHomeResourceWarmup();
+        }
         /** 本次恢复战斗需要继承的完整观看广告次数 */
         const resumedRewardedAdCount = app.battleSaveSystem.consumeResumedRewardedAdCount();
         if (isResumingBattle) {
             app.sdkMgr.restoreCurrentLevelRewardedAdCount(resumedRewardedAdCount);
-        } else if (app.combatData.battleMode === BattleMode.NORMAL) {
+        } else if (app.combatData.battleMode === BattleMode.NORMAL && app.combatData.mapId > 0) {
             app.sdkMgr.trackLevelEnter(app.combatData.mapId);
         }
     }
@@ -412,8 +417,6 @@ export class GameView extends BaseView {
             return;
         }
 
-        /** 本次是否需要展示新用户首局教程 */
-        const shouldShowFirstGameHelp = app.userModel.isFirstGameEntry && app.combatData.mapId === 1;
         this._isBattleTransitionRunning = true;
         app.audioMgr.stopBgAudio();
         app.combatData.isBattleFlowActive = true;
@@ -421,25 +424,13 @@ export class GameView extends BaseView {
         app.uiMgr.setLoadingGameWindowDescription('正在准备战斗资源...');
         try {
             await this.enterCurrentBattle();
-            if (shouldShowFirstGameHelp) {
-                app.userModel.completeFirstGameEntry();
-            }
             if (!app.directPlayMgr.isActive || app.directPlayMgr.hasPlayerEntered) {
                 app.audioMgr.playBattleAudio();
-            }
-            if (shouldShowFirstGameHelp) {
-                await this.preloadFirstGameOnboardingWindow();
             }
             app.uiMgr.completeLoadingGameWindow();
             this.startBattleWindowResourceWarmupInBackground();
             if (app.directPlayMgr.isActive) {
                 app.directPlayMgr.markBattleReady();
-            }
-            if (shouldShowFirstGameHelp) {
-                await this.openFirstGameControlModeWindow();
-            }
-            if (shouldShowFirstGameHelp) {
-                this.startFirstGameHomeResourceWarmup();
             }
         }
         catch (error) {
@@ -451,43 +442,6 @@ export class GameView extends BaseView {
         finally {
             this._isBattleTransitionRunning = false;
         }
-    }
-
-    /** 首局引导展示前预加载两个弹窗及通用背景，避免背景延迟出现 */
-    private async preloadFirstGameOnboardingWindow() {
-        await Promise.all([
-            app.uiMgr.preloadWindowPrefab(AppEventType.GAME_OPERATION_MODE_TIP_WINDOW),
-            app.uiMgr.preloadWindowPrefab(AppEventType.GAME_HELP_WINDOW),
-            app.loadResMgr.loadAsset<Prefab>('prefab/windowMinBg', Prefab, 'commonWindow'),
-        ]);
-    }
-
-    /** 打开首局操作模式窗口，并保持战斗暂停至教程关闭 */
-    private async openFirstGameControlModeWindow() {
-        app.combatData.battlePauseSystem.pause(BattlePauseReason.HELP);
-        const controlModeWindow = await app.uiMgr.showUniqueWindow(AppEventType.GAME_OPERATION_MODE_TIP_WINDOW, {
-            onModeSelected: this.openFirstGameBattleHelp.bind(this),
-        });
-        if (controlModeWindow !== null) {
-            return;
-        }
-        app.combatData.battlePauseSystem.resume(BattlePauseReason.HELP);
-        throw new Error('[GameView] 首局操作模式窗口打开失败');
-    }
-
-    /** 玩家确认操作模式后打开首局教程窗口 */
-    private async openFirstGameBattleHelp() {
-        const hasOpenedBattleHelp = await app.combatData.commonBattleHUD.openBattleHelp({
-            onTutorialClosed: this.onFirstGameBattleHelpClosed.bind(this),
-        });
-        if (!hasOpenedBattleHelp) {
-            throw new Error('[GameView] 首局教程窗口打开失败');
-        }
-    }
-
-    /** 首局教程弹窗关闭后开放教程完成操作判定 */
-    private onFirstGameBattleHelpClosed() {
-        app.userModel.markTutorialHelpClosed();
     }
 
     /** 首局进入战斗后静默预加载启动页及当前英雄展示资源 */
@@ -673,6 +627,10 @@ export class GameView extends BaseView {
             this.settleEndlessVictory();
             return;
         }
+        if (app.combatData.mapId === 0) {
+            this.settleNoviceVictory();
+            return;
+        }
         app.sdkMgr.trackLevelPass(app.combatData.mapId, app.commonModel.battleElapsedSecond);
         this.reportLevelLog(true);
         this.reportLevelFinishLog(true);
@@ -709,6 +667,22 @@ export class GameView extends BaseView {
         this.unlockNextMapLevel();
         app.taskSystem.recordClearStageByCurrentMap();
         this.reportCloudSaveAfterSettlement('胜利');
+        app.uiMgr.showUniqueWindow(AppEventType.GAME_VICTORY_TRANSITION_WINDOW);
+    }
+
+    /** 教程复用胜利立绘过场与标准弹窗，不计入常规通关和任务 */
+    private settleNoviceVictory() {
+        app.combatData.battlePauseSystem.pause(BattlePauseReason.VICTORY);
+        app.audioMgr.stopBgAudio();
+        app.audioMgr.stopLowHealthClip();
+        app.audioMgr.playVictoryClip();
+        app.battleSaveSystem.clearSave();
+        app.userModel.completeTutorial();
+        app.userModel.completeFirstGameEntry();
+        app.sdkMgr.trackTutorialFinish();
+        if (app.combatData.trySettleMapReward()) this.grantMapReward(false);
+        app.combatData.settleBattleBackpack();
+        this.reportCloudSaveAfterSettlement('教程胜利');
         app.uiMgr.showUniqueWindow(AppEventType.GAME_VICTORY_TRANSITION_WINDOW);
     }
 

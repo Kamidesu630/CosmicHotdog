@@ -9,7 +9,7 @@ const ts = require('typescript');
 const root = path.resolve(__dirname, '..');
 const { stage } = require('./balanceV2.cjs');
 
-test('正式配置缓存启动时完整加载200张独立波次，运行关卡与源JSON一致', async () => {
+test('正式配置缓存加载教程与200张常规波次，运行关卡与源JSON一致', async () => {
     /** 已请求的本地资源名，用于发现漏登记和重复登记。 */
     const loaded = [];
     /** 隔离Cocos资源读取接口，配置缓存代码和JSON保持正式版本。 */
@@ -36,7 +36,8 @@ test('正式配置缓存启动时完整加载200张独立波次，运行关卡�
     const config = new container.exports.DataConfig();
     await config.ensureLoaded();
     assert.equal(new Set(loaded).size, loaded.length);
-    assert.equal(loaded.filter(name => /^spawnWaveData\d+$/.test(name)).length, 200);
+    assert.equal(loaded.filter(name => /^spawnWaveData\d+$/.test(name)).length, 201);
+    assert.deepEqual(config.getTable('spawnWaveData0'), JSON.parse(fs.readFileSync(path.join(root, '配置表_程序/gameConfig/spawnWaveData0.json'), 'utf8')));
     for (let id = 1; id <= 200; id++) {
         /** 真实加载后的波次、源JSON及关卡时长。 */
         const name = `spawnWaveData${id}`;

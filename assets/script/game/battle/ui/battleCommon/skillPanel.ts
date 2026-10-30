@@ -31,6 +31,8 @@ export class SkillPanel {
 
     /** 技能栏刷新批次号 */
     private _skillSlotIconLoadVersion: number = 0;
+    /** 当前技能按钮生成任务，教程开始前等待固定按钮就绪 */
+    private _skillInitTask: Promise<void> = null;
 
     /** 技能瞄准控制器 */
     private _skillAimController: BattleSkillAimController = null;
@@ -45,12 +47,21 @@ export class SkillPanel {
         app.notification.on(AppEventType.MSG_UPDATE_CAST_MODE, this.onCastModeChanged, this);
     }
 
+    /** 按技能编号读取已完成生成的技能按钮 */
+    public getSkillSlot(skillId: number) {
+        return this._skillSlotRuntimeList.find(slot => slot.skillButton.skillId === skillId).slotNode;
+    }
+
+    public async waitUntilReady() {
+        await this._skillInitTask;
+    }
+
     /** 初始化技能面板 */
     public init() {
         if (!app.combatData.heroData.stats) {
             return;
         }
-        this.initSkillSlot();
+        this._skillInitTask = this.initSkillSlot();
     }
 
     /** 逐帧刷新技能面板 */
@@ -60,7 +71,7 @@ export class SkillPanel {
         }
         if (!this._isSkillSlotInitialized) {
             if (app.combatData.heroData.stats) {
-                this.initSkillSlot();
+                this._skillInitTask = this.initSkillSlot();
             }
         }
         this.refreshSkillCooldown();
@@ -77,7 +88,7 @@ export class SkillPanel {
             this.refreshSkillCooldown.bind(this),
             this._aimTouchNode,
         );
-        this.initSkillSlot();
+        this._skillInitTask = this.initSkillSlot();
     }
 
     /** 销毁技能面板 */
@@ -223,7 +234,7 @@ export class SkillPanel {
     }
 
     /** 实时刷新技能冷却 */
-    private refreshSkillCooldown() {
+    public refreshSkillCooldown() {
         const heroNode = app.combatData.heroData.node;
         if (heroNode === null) {
             return;
@@ -249,7 +260,7 @@ export class SkillPanel {
             app.combatData.battleSkillSystem.setManualSkillAutoCastEnabled(
                 heroNode,
                 skillSlotRuntime.skillButton.skillId,
-                app.userModel.isCastModeAuto,
+                app.combatData.mapId !== 0 && app.userModel.isCastModeAuto,
             );
         }
     }

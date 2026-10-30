@@ -120,7 +120,7 @@ export class TimerPanel {
             this.recordBattleElapsedSecond(currentElapsedSecond);
         }
 
-        if (app.combatData.battleMode === BattleMode.ENDLESS) {
+        if (app.combatData.mapId === 0 || app.combatData.battleMode === BattleMode.ENDLESS) {
             return;
         }
 

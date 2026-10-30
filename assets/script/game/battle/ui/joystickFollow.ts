@@ -71,7 +71,10 @@ export class JoystickFollow extends BaseWindow {
 
     //触摸点击
     touchStart(event) {
-        app.userModel.tryCompleteTutorialByFirstBattleOperation();
+        if (app.combatData.mapId === 0) {
+            if (app.combatData.noviceTutorial === null || !app.combatData.noviceTutorial.allowsMovement) return;
+            app.combatData.noviceTutorial.onJoystickTouch();
+        }
         // 新一次按下默认视为停止指令，只有有效拖动后才会重新开始移动
         this._hasDragged = false;
         this.clearJoystickInput();
@@ -98,6 +101,7 @@ export class JoystickFollow extends BaseWindow {
 
     touchMove(event: EventTouch) {
         if(this.gameOverBoolean)return;
+        if (app.combatData.mapId === 0 && (app.combatData.noviceTutorial === null || !app.combatData.noviceTutorial.allowsMovement)) return;
         
         const joystickBall = this.joystickMain.getChildByName("Thumbnail");
         const joystickGlow = this.joystickMain.getChildByName("joystickGlow");
@@ -121,6 +125,7 @@ export class JoystickFollow extends BaseWindow {
         }
 
         this._hasDragged = true;
+        if (app.combatData.mapId === 0) app.combatData.noviceTutorial.onJoystickDragged();
     
         // 3. 单位方向 & 力度归一化（0~1）
         const dirNorm = dir.clone().normalize();

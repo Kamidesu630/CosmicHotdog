@@ -1,6 +1,7 @@
 import { _decorator, Animation, Vec3 } from 'cc';
 import app from '../../../app';
 import { AppEventType } from '../../../appEventType';
+import { BattlePauseReason } from '../systems/battlePauseSystem';
 import { BaseWindow } from '../../../framework/base/baseWindow';
 
 /** 组件注册装饰器 */
@@ -62,6 +63,7 @@ export class SummonEffect extends BaseWindow {
     }
 
     private pauseAnimation() {
+        if (app.combatData.mapId === 0 && app.combatData.battlePauseSystem.hasOnlyReason(BattlePauseReason.NOVICE)) return;
         this._animation.pause();
     }
 

@@ -17,6 +17,7 @@ import { BaseManualSkillConfig } from './skill/baseManualSkillConfig';
 import { BaseHeroPassiveSkillConfig } from './skill/baseHeroPassiveSkillConfig';
 import { BattleFrameTaskCategory } from '../battleFrameScheduler';
 import type { BattleFrameScheduler } from '../battleFrameScheduler';
+import { BattlePauseReason } from '../battlePauseSystem';
 
 const { ccclass } = _decorator;
 
@@ -117,6 +118,8 @@ interface BattleSkillRecord {
 /** 全新技能实例管理器，只负责加载、缓存、入口调度 */
 @ccclass('BattleSkillSystem')
 export class BattleSkillSystem extends BaseWindow {
+    /** 教程每次刷新武器冷却的批次，自管理武器据此结束等待 */
+    public noviceCooldownVersion = 0;
     /** 技能来源记录索引 */
     private _skillRecordMap: Map<string, BattleSkillRecord> = new Map();
 
@@ -255,9 +258,27 @@ export class BattleSkillSystem extends BaseWindow {
         return record.skillLevel;
     }
 
+    /** 教程恢复战斗前刷新本角色全部武器和技能冷却 */
+    public refreshNoviceCooldowns() {
+        this.noviceCooldownVersion++;
+        for (const record of this._skillRecordMap.values()) {
+            if (record.casterNode === app.combatData.heroData.node) {
+                record.manualCooldownTotal = 0;
+                record.manualCooldownRemaining = 0;
+                record.manualCooldownBase = 0;
+                record.manualCooldownProgress = 1;
+                record.autoCooldownTotal = 0;
+                record.autoCooldownRemaining = 0;
+            }
+        }
+    }
+
     /** 是否允许手动释放 */
     public canManualCast(casterNode: Node, skillId: number) {
-        if (!app.commonModel.gameStatus) {
+        if (app.combatData.mapId === 0) {
+            if (app.combatData.noviceTutorial === null || !app.combatData.noviceTutorial.allowsSkill(skillId)) return false;
+            if (!app.commonModel.gameStatus && !app.combatData.battlePauseSystem.hasOnlyReason(BattlePauseReason.NOVICE)) return false;
+        } else if (!app.commonModel.gameStatus) {
             return false;
         }
         const record = this.requireSkillRecord(this.buildSourceKey(casterNode, skillId));
@@ -776,6 +797,7 @@ export class BattleSkillSystem extends BaseWindow {
 
     /** 读取主动技能基础冷却时间 */
     private readManualBaseCooldownSeconds(record: BattleSkillRecord, skillSource: BattleSkillSourceRuntime) {
+        if (app.combatData.mapId === 0 && record.skillId === 102) return 3;
         const skillRuntimeConfig = skillSource.skillRuntimeConfig;
         let baseCooldown = 0;
         if (skillRuntimeConfig['cooldownByLevel'] !== undefined) {
