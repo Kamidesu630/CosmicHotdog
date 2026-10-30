@@ -196,7 +196,7 @@ export class SdkMgr {
             return this.shareDouyinGame(title);
         }
         if (typeof wx !== 'undefined') {
-            return this.shareWechatGame(title);
+            return this.shareWechatGame();
         }
         console.warn('[SdkMgr] 当前平台不支持分享能力');
         return Promise.resolve(false);
@@ -220,8 +220,8 @@ export class SdkMgr {
         });
     }
 
-    /** 调用微信小游戏分享并等待前后台切换结果 */
-    private shareWechatGame(title: string): Promise<boolean> {
+    /** 使用 SDK 后台配置发起微信分享，并按前后台停留时长判定业务结果 */
+    private shareWechatGame(): Promise<boolean> {
         if (this._wechatShareResolve !== null) {
             return Promise.resolve(false);
         }
@@ -234,7 +234,7 @@ export class SdkMgr {
                 this.completeWechatShare(false);
             }, this._wechatShareResultTimeoutMs);
             try {
-                wx.shareAppMessage({ title });
+                this._sdk.share();
             }
             catch (error) {
                 console.warn('[SdkMgr] 微信拉起分享失败', error);
