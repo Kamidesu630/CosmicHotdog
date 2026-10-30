@@ -1,4 +1,4 @@
-﻿import { Color, Graphics, Node, Vec3 } from 'cc';
+﻿import { Animation, Color, Graphics, Node, UITransform, Vec3 } from 'cc';
 import app from '../../../app';
 import type { ActiveEquipmentSet } from '../../../model/equipmentSetRuntime';
 import { DropItemInitData, getDropItemPoolKey } from '../../battle/common/dropItem';
@@ -31,7 +31,7 @@ interface SetWave {
     /** 已命中单位编号 */
     hitIds: Set<number>;
     /** 跟随波头的表现 */
-    visual: SetVisual;
+    visual: Node;
 }
 
 /** 伏魔印记状态 */
@@ -92,6 +92,14 @@ export class EquipmentSetController {
     private readonly _waveLength = 400;
     /** 冲击波固定速度 */
     private readonly _waveSpeed = 500;
+    /** 玄甲冲击波特效对象池键 */
+    private readonly _waveEffectPoolKey = 'equipmentSetShockwave';
+    /** 同次多道冲击波共用资源注册任务 */
+    private _waveEffectLoading: Promise<void> = null;
+    /** 轻度击退距离 */
+    private readonly _waveKnockbackDistance = 30;
+    /** 轻度击退持续秒数 */
+    private readonly _waveKnockbackDuration = 0.12;
 
     constructor(
         /** 所属英雄属性 */
@@ -243,10 +251,51 @@ export class EquipmentSetController {
         for (let index = 0; index < count; index++) {
             /** 多道冲击波均匀向四周释放 */
             const directionAngle = angle + index * Math.PI * 2 / count;
-            this._waves.push({ position: position.clone(), direction: new Vec3(Math.cos(directionAngle), Math.sin(directionAngle), 0),
-                distance: 0, damage: this._hero.attack * set.row.effectValue_1[1] / 100, hitIds: new Set(),
-                visual: this.showVisual('wave', position, this._waveWidth / 2, this._waveLength / this._waveSpeed) });
+            this.spawnWave(position.clone(), new Vec3(Math.cos(directionAngle), Math.sin(directionAngle), 0),
+                this._hero.attack * set.row.effectValue_1[1] / 100)
+                .catch(error => console.error('[EquipmentSet] 玄甲冲击波生成失败', error));
         }
+    }
+
+    /** 特效取池完成后同步开始位移和伤害，默认朝向为本地正 X 轴 */
+    private async spawnWave(position: Vec3, direction: Vec3, damage: number) {
+        /** 本次触发所属的特效根节点 */
+        const effectRoot = app.combatData.worldRoot.effectRoot;
+        if (!app.objectPoolManager.hasConfig(this._waveEffectPoolKey)) {
+            if (this._waveEffectLoading === null) {
+                this._waveEffectLoading = app.objectPoolManager.registerConfigByPath(
+                    this._waveEffectPoolKey, 'heroSkill/weapon/shockwave/prefab/shockwave', 0, 12, 'skill',
+                );
+            }
+            try {
+                await this._waveEffectLoading;
+            } finally {
+                this._waveEffectLoading = null;
+            }
+        }
+        // 加载跨帧后本局已结束，取消尚未生成的冲击波。
+        if (!effectRoot.isValid) return;
+        /** 随冲击波移动并在射程终点回收的表现节点 */
+        const node = await app.objectPoolManager.spawnAndInit(this._waveEffectPoolKey, undefined, effectRoot, position);
+        // 分帧取池期间可能切局，不把旧表现留在新战斗中。
+        if (!effectRoot.isValid) {
+            node.destroy();
+            return;
+        }
+        node.layer = this._hero.node.layer;
+        node.angle = Math.atan2(direction.y, direction.x) * 180 / Math.PI;
+        node.setScale(1, 1, 1);
+        /** 图片宽高按实际冲击波宽度统一设置，清除预制体非等比缩放 */
+        const image = node.getChildByName('img');
+        image.layer = node.layer;
+        image.setScale(1, 1, 1);
+        image.getComponent(UITransform).setContentSize(this._waveWidth, this._waveWidth);
+        node.active = true;
+        /** 默认动画在完整行进时间内播放一次 */
+        const animation = node.getComponent(Animation);
+        animation.play();
+        animation.getState(animation.defaultClip.name).speed = animation.defaultClip.duration / (this._waveLength / this._waveSpeed);
+        this._waves.push({ position, direction, damage, distance: 0, hitIds: new Set(), visual: node });
     }
 
     /** 借用英雄已有更新入口，仅维护实际激活的计时状态 */
@@ -300,13 +349,22 @@ export class EquipmentSetController {
                 if (target.campId === 2 && !wave.hitIds.has(target.unitId)) {
                     wave.hitIds.add(target.unitId);
                     (target.stats as UnitStats).takeDamage(wave.damage, this._hero.node, false, 0, true);
+                    // 致死命中不再施加击退，存活目标沿冲击波前进方向轻推。
+                    if (target.stats.currentHp > 0 && app.combatData.unitRegistrySystem.hasUnit(target.unitId)) {
+                        app.combatData.battleEffectSystem.applyKnockbackEffect(
+                            wave.direction, this._waveKnockbackDistance, this._waveKnockbackDuration, target.node,
+                        );
+                    }
                 }
             }
             wave.distance += step;
             wave.position.x += wave.direction.x * step;
             wave.position.y += wave.direction.y * step;
-            wave.visual.node.setWorldPosition(wave.position);
-            if (wave.distance >= this._waveLength) this._waves.splice(index, 1);
+            wave.visual.setWorldPosition(wave.position);
+            if (wave.distance >= this._waveLength) {
+                app.objectPoolManager.recycle(this._waveEffectPoolKey, wave.visual);
+                this._waves.splice(index, 1);
+            }
         }
     }
 
@@ -416,7 +474,7 @@ export class EquipmentSetController {
     }
 
     /** 复用轻量绘制节点，表现尺寸完全独立于词条 */
-    private showVisual(kind: 'mark' | 'wave' | 'explosion', position: Vec3, radius: number, duration: number) {
+    private showVisual(kind: 'mark' | 'explosion', position: Vec3, radius: number, duration: number) {
         /** 空闲表现对象 */
         let visual = this._visuals.find(value => value.remaining <= 0);
         if (visual === undefined) {

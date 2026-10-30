@@ -6,7 +6,7 @@
     "iconPath": "icon_common_weapon_11",
     "defaultCooldown": false,
     "damage": [
-      60
+      45
     ],
     "cooldown": [
       2.5
@@ -49,7 +49,7 @@
     "iconPath": "icon_common_weapon_11",
     "defaultCooldown": false,
     "damage": [
-      80
+      60
     ],
     "cooldown": [
       2.5
@@ -92,7 +92,7 @@
     "iconPath": "icon_common_weapon_11",
     "defaultCooldown": false,
     "damage": [
-      100
+      75
     ],
     "cooldown": [
       2.5
@@ -135,7 +135,7 @@
     "iconPath": "icon_common_weapon_11",
     "defaultCooldown": false,
     "damage": [
-      120
+      90
     ],
     "cooldown": [
       2
@@ -178,7 +178,7 @@
     "iconPath": "icon_common_weapon_11",
     "defaultCooldown": false,
     "damage": [
-      140
+      105
     ],
     "cooldown": [
       2
@@ -209,7 +209,7 @@
       30
     ],
     "burnDamageByLevel": [
-      20
+      10
     ],
     "burnDuration": 3,
     "burnTickInterval": 1

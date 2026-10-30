@@ -21,12 +21,26 @@ function createBattle(setIds, count = 5) {
     }
     /** 表现绘制替身 */
     class Graphics { clear() {} circle() {} moveTo() {} lineTo() {} stroke() {} }
+    /** 冲击波动画与图片尺寸替身 */
+    class Animation {
+        constructor() { this.defaultClip = { name: 'shockwaveAnim', duration: 0.183333 }; this.state = {}; }
+        play() {}
+        getState() { return this.state; }
+    }
+    class UITransform { setContentSize(width, height) { this.width = width; this.height = height; } }
     /** 仅保留实际使用的节点操作 */
     class Node {
         constructor() { this.worldPosition = new Vec3(); this.isValid = true; this.active = true; }
         setWorldPosition(value) { this.worldPosition = value.clone(); }
         addComponent(Type) { return new Type(); }
         addChild() {}
+        setScale(x, y, z) { this.scale = { x, y, z }; }
+        getChildByName() { if (!this.image) this.image = new Node(); return this.image; }
+        getComponent(Type) {
+            if (!this.components) this.components = new Map();
+            if (!this.components.has(Type)) this.components.set(Type, new Type());
+            return this.components.get(Type);
+        }
         destroy() { this.isValid = false; }
     }
     /** 单位注册表与可观察的请求 */
@@ -39,6 +53,9 @@ function createBattle(setIds, count = 5) {
     /** 落雷特效注册、播放与音效记录 */
     const lightningEffects = [];
     const effectConfigs = new Map();
+    /** 冲击波实际击退请求与回池记录 */
+    const knockbacks = [];
+    const recycledEffects = [];
     let lightningSoundCount = 0;
     /** 当前递增生命周期编号 */
     let nextId = 1;
@@ -61,7 +78,10 @@ function createBattle(setIds, count = 5) {
     const app = { combatData: { getConsumableDamageBonus: () => 0, heroData: { node: hero.node, stats: hero }, colorAffixId: 214,
         dropRegistrySystem: { trackLogicalReward: () => 1 },
         battleTimeSystem: { elapsedSeconds: 0 }, worldRoot: { effectRoot: new Node(), entityRoot: new Node() },
-        battleEffectSystem: { clearEffectsByUnitNode() {} }, battleSkillSystem: { notifyEnemyKilled() {} },
+        battleEffectSystem: { clearEffectsByUnitNode() {},
+            applyKnockbackEffect(direction, distance, duration, node) {
+                knockbacks.push({ direction: direction.clone(), distance, duration, node });
+            } }, battleSkillSystem: { notifyEnemyKilled() {} },
         unitRegistrySystem: {
             getUnitByNode(node) { return Array.from(units.values()).find(unit => unit.node === node) || null; },
             getUnit(id) { return units.has(id) ? units.get(id) : null; },
@@ -78,6 +98,7 @@ function createBattle(setIds, count = 5) {
             playChainLightningClip() { lightningSoundCount++; } },
         taskSystem: { recordKillEnemy() {} }, notification: { emit() {} }, itemRuntimeData: { getItemRuntime: () => ({}) },
         objectPoolManager: {
+            recycle(key, node) { recycledEffects.push({ key, node }); node.active = false; },
             hasConfig(key) { return effectConfigs.has(key); },
             async registerConfigByPath(key, prefabPath, warmCount, maxCount, bundle) {
                 effectConfigs.set(key, { prefabPath, warmCount, maxCount, bundle });
@@ -88,6 +109,12 @@ function createBattle(setIds, count = 5) {
             },
             async spawnAndInit(key, data, parent, position) {
             spawns.push({ key, data });
+            if (key === 'equipmentSetShockwave') {
+                /** 冲击波取池后保留正式代码设置的变换与动画 */
+                const node = new Node();
+                node.setWorldPosition(position);
+                return node;
+            }
             if (key === 'gold') return new Node();
             /** 召唤物实际死亡入口需要读取初始化的友军召唤标记 */
             const unit = addTarget('enemy', 1, position.x);
@@ -103,7 +130,7 @@ function createBattle(setIds, count = 5) {
         /** 独立模块导出 */
         const container = { exports: {} };
         new Function('require', 'exports', 'module', compiled)(name => {
-            if (name === 'cc') return { Vec3, Node, Graphics, Color: class {}, _decorator: { ccclass: () => Type => Type } };
+            if (name === 'cc') return { Vec3, Node, Graphics, Animation, UITransform, Color: class {}, _decorator: { ccclass: () => Type => Type } };
             if (name.endsWith('/app')) return { default: app };
             if (name.endsWith('/balanceProgression')) return require('./phase0TestHelpers.cjs').load('assets/script/model/balanceProgression.ts');
             if (name.endsWith('/appEventType')) return { AppEventType: {} };
@@ -150,7 +177,8 @@ function createBattle(setIds, count = 5) {
     /** 推进真实战斗时间并执行正式计时逻辑 */
     function advance(seconds) { app.combatData.battleTimeSystem.elapsedSeconds += seconds; controller.tick(seconds); }
     return { app, hero, controller, addTarget, advance, hits, ranges, spawns, units, Vec3, summonEffects,
-        lightningEffects, effectConfigs, get lightningSoundCount() { return lightningSoundCount; } };
+        lightningEffects, effectConfigs, knockbacks, recycledEffects, UITransform,
+        get lightningSoundCount() { return lightningSoundCount; } };
 }
 
 test('同品质套装按2、4、5件累计，混品质不凑件，配置缺失直接报错', () => {
@@ -360,18 +388,53 @@ test('召唤特效等待期间玩家死亡或换局，动画回调不再生成�
     }
 });
 
-test('玄甲冲击波沿途只命中一次，五件共三道且套装伤害不递归', () => {
+test('玄甲冲击波沿途只命中一次，五件共三道且套装伤害不递归', async () => {
     /** 五件玄甲与触发攻击者 */
     const state = createBattle([15]);
     const attacker = state.addTarget();
     state.controller.onAttacked(attacker.node);
+    await new Promise(resolve => setImmediate(resolve));
     state.advance(0.1);
     assert.equal(state.hits.length, 3);
     assert.ok(state.hits.every(hit => hit.damage === 30));
+    assert.equal(state.knockbacks.length, 3);
     state.advance(0.1);
     assert.equal(state.hits.length, 3);
+    assert.equal(state.knockbacks.length, 3);
     state.advance(1);
     assert.equal(state.controller._waves.length, 0);
+    assert.equal(state.recycledEffects.length, 3);
+});
+
+test('玄甲使用shockwave特效，以正X为零角度并沿波方向轻度击退，致死不击退', async () => {
+    for (const angle of [0, 90, 180, -90]) {
+        /** 各方向单波独立验证，避免多道波叠加干扰 */
+        const state = createBattle([15], 2);
+        const attacker = state.addTarget();
+        attacker.node.worldPosition.x = Math.cos(angle * Math.PI / 180) * 50;
+        attacker.node.worldPosition.y = Math.sin(angle * Math.PI / 180) * 50;
+        state.controller.onAttacked(attacker.node);
+        await new Promise(resolve => setImmediate(resolve));
+        /** 特效与逻辑共用同一波次坐标和方向 */
+        const wave = state.controller._waves[0];
+        assert.ok(Math.abs(wave.visual.angle - angle) < 0.0001);
+        assert.equal(wave.visual.getChildByName('img').getComponent(state.UITransform).height, 60);
+        assert.equal(state.effectConfigs.get('equipmentSetShockwave').prefabPath, 'heroSkill/weapon/shockwave/prefab/shockwave');
+        state.advance(0.1);
+        assert.equal(state.knockbacks.length, 1);
+        assert.deepEqual(state.knockbacks[0].direction, wave.direction);
+        assert.equal(state.knockbacks[0].distance, 30);
+        assert.equal(state.knockbacks[0].duration, 0.12);
+        assert.deepEqual(wave.visual.worldPosition, wave.position);
+    }
+    /** 本次套装伤害直接击杀时不对死亡单位追加击退 */
+    const lethal = createBattle([15], 2);
+    const target = lethal.addTarget();
+    target.stats.currentHp = 1;
+    lethal.controller.onAttacked(target.node);
+    await new Promise(resolve => setImmediate(resolve));
+    lethal.advance(0.1);
+    assert.equal(lethal.knockbacks.length, 0);
 });
 
 test('伏魔印记致死命中立即爆炸，4件仅概率变化，5件扩大范围；套装击杀不连锁', () => {

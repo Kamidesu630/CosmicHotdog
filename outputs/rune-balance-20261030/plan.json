@@ -1,0 +1,226 @@
+[
+  {
+    "source": "配置表_程序/技能系统/玩家技能/1001_咒灵力.xlsx",
+    "sheet": "rocketStorm",
+    "table": "rocketStorm",
+    "changes": [
+      {
+        "id": 10011,
+        "fields": {
+          "damage": 55
+        }
+      },
+      {
+        "id": 10012,
+        "fields": {
+          "damage": 55
+        }
+      },
+      {
+        "id": 10013,
+        "fields": {
+          "damage": 55
+        }
+      },
+      {
+        "id": 10014,
+        "fields": {
+          "damage": 63
+        }
+      },
+      {
+        "id": 10015,
+        "fields": {
+          "damage": 63
+        }
+      }
+    ]
+  },
+  {
+    "source": "配置表_程序/技能系统/玩家技能/1002_五雷法.xlsx",
+    "sheet": "chainLightning",
+    "table": "chainLightning",
+    "changes": [
+      {
+        "id": 10021,
+        "fields": {
+          "damage": 120,
+          "damageDecay": 0.331259695,
+          "damageDecayByLevel": 0.331259695
+        }
+      },
+      {
+        "id": 10022,
+        "fields": {
+          "damage": 144,
+          "damageDecay": 0.331259695,
+          "damageDecayByLevel": 0.331259695
+        }
+      },
+      {
+        "id": 10023,
+        "fields": {
+          "damage": 144,
+          "damageDecay": 0.275220336,
+          "damageDecayByLevel": 0.275220336
+        }
+      },
+      {
+        "id": 10024,
+        "fields": {
+          "damage": 144,
+          "damageDecay": 0.275220336,
+          "damageDecayByLevel": 0.275220336
+        }
+      },
+      {
+        "id": 10025,
+        "fields": {
+          "damage": 173,
+          "damageDecay": 0.275220336,
+          "damageDecayByLevel": 0.275220336
+        }
+      }
+    ]
+  },
+  {
+    "source": "配置表_程序/技能系统/玩家技能/1007_火弓.xlsx",
+    "sheet": "fireBow",
+    "table": "fireBow",
+    "changes": [
+      {
+        "id": 10071,
+        "fields": {
+          "damage": 40,
+          "dotDamageByLevel": 8
+        }
+      },
+      {
+        "id": 10072,
+        "fields": {
+          "damage": 40,
+          "dotDamageByLevel": 8
+        }
+      },
+      {
+        "id": 10073,
+        "fields": {
+          "damage": 48,
+          "dotDamageByLevel": 10
+        }
+      },
+      {
+        "id": 10074,
+        "fields": {
+          "damage": 48,
+          "dotDamageByLevel": 10
+        }
+      },
+      {
+        "id": 10075,
+        "fields": {
+          "damage": 58,
+          "dotDamageByLevel": 12
+        }
+      }
+    ]
+  },
+  {
+    "source": "配置表_程序/技能系统/玩家技能/1009_血滴子.xlsx",
+    "sheet": "boomerang",
+    "table": "boomerang",
+    "changes": [
+      {
+        "id": 10091,
+        "fields": {
+          "damage": 60
+        }
+      },
+      {
+        "id": 10092,
+        "fields": {
+          "damage": 60
+        }
+      },
+      {
+        "id": 10093,
+        "fields": {
+          "damage": 72
+        }
+      },
+      {
+        "id": 10094,
+        "fields": {
+          "damage": 72
+        }
+      },
+      {
+        "id": 10095,
+        "fields": {
+          "damage": 86
+        }
+      }
+    ]
+  },
+  {
+    "source": "配置表_程序/技能系统/玩家技能/1011_炎炎焰.xlsx",
+    "sheet": "shotgunPierce",
+    "table": "shotgunPierce",
+    "changes": [
+      {
+        "id": 10111,
+        "fields": {
+          "damage": 45,
+          "burnDamageByLevel": 0
+        }
+      },
+      {
+        "id": 10112,
+        "fields": {
+          "damage": 60,
+          "burnDamageByLevel": 0
+        }
+      },
+      {
+        "id": 10113,
+        "fields": {
+          "damage": 75,
+          "burnDamageByLevel": 0
+        }
+      },
+      {
+        "id": 10114,
+        "fields": {
+          "damage": 90,
+          "burnDamageByLevel": 0
+        }
+      },
+      {
+        "id": 10115,
+        "fields": {
+          "damage": 105,
+          "burnDamageByLevel": 10
+        }
+      }
+    ]
+  },
+  {
+    "source": "配置表_程序/词条系统.xlsx",
+    "sheet": "optionData",
+    "table": "optionData",
+    "changes": [
+      {
+        "id": 84,
+        "fields": {
+          "desc": "释放连锁闪电并在敌人间跳跃，最后一个目标受到首目标20%的伤害"
+        }
+      },
+      {
+        "id": 85,
+        "fields": {
+          "desc": "闪电伤害提升{damageByLevel:changePercent}%"
+        }
+      }
+    ]
+  }
+]

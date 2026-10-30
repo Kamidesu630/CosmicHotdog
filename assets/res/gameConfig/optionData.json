@@ -846,7 +846,7 @@
     "entryKey": "weapon_skill_2",
     "icon": "icon_common_weapon_3",
     "level": 1,
-    "desc": "释放连锁闪电并在敌人间跳跃",
+    "desc": "释放连锁闪电并在敌人间跳跃，最后一个目标受到首目标20%的伤害",
     "weight": 100,
     "skillId": 1002,
     "defaultUnlocked": true
@@ -858,7 +858,7 @@
     "entryKey": "weapon_skill_2",
     "icon": "icon_common_weapon_3",
     "level": 2,
-    "desc": "闪电每跳伤害衰减降至{damageDecayByLevel:percent}%",
+    "desc": "闪电伤害提升{damageByLevel:changePercent}%",
     "weight": 100,
     "skillId": 1002,
     "defaultUnlocked": true

@@ -35,7 +35,7 @@
     "iconPath": "icon_common_weapon_3",
     "defaultCooldown": false,
     "damage": [
-      280
+      120
     ],
     "cooldown": [
       5.5
@@ -56,10 +56,10 @@
       5
     ],
     "jumpRadius": 300,
-    "damageDecay": 0.2,
+    "damageDecay": 0.331259695,
     "jumpInterval": 0.05,
     "damageDecayByLevel": [
-      0.2
+      0.331259695
     ]
   },
   "10022": {
@@ -69,7 +69,7 @@
     "iconPath": "icon_common_weapon_3",
     "defaultCooldown": false,
     "damage": [
-      280
+      144
     ],
     "cooldown": [
       5.5
@@ -90,10 +90,10 @@
       5
     ],
     "jumpRadius": 300,
-    "damageDecay": 0.2,
+    "damageDecay": 0.331259695,
     "jumpInterval": 0.05,
     "damageDecayByLevel": [
-      0.1
+      0.331259695
     ]
   },
   "10023": {
@@ -103,7 +103,7 @@
     "iconPath": "icon_common_weapon_3",
     "defaultCooldown": false,
     "damage": [
-      280
+      144
     ],
     "cooldown": [
       5.5
@@ -124,10 +124,10 @@
       6
     ],
     "jumpRadius": 300,
-    "damageDecay": 0.2,
+    "damageDecay": 0.275220336,
     "jumpInterval": 0.05,
     "damageDecayByLevel": [
-      0.1
+      0.275220336
     ]
   },
   "10024": {
@@ -137,7 +137,7 @@
     "iconPath": "icon_common_weapon_3",
     "defaultCooldown": false,
     "damage": [
-      280
+      144
     ],
     "cooldown": [
       4.4
@@ -158,10 +158,10 @@
       6
     ],
     "jumpRadius": 300,
-    "damageDecay": 0.2,
+    "damageDecay": 0.275220336,
     "jumpInterval": 0.05,
     "damageDecayByLevel": [
-      0.1
+      0.275220336
     ]
   },
   "10025": {
@@ -171,7 +171,7 @@
     "iconPath": "icon_common_weapon_3",
     "defaultCooldown": false,
     "damage": [
-      336
+      173
     ],
     "cooldown": [
       4.4
@@ -192,10 +192,10 @@
       6
     ],
     "jumpRadius": 300,
-    "damageDecay": 0.2,
+    "damageDecay": 0.275220336,
     "jumpInterval": 0.05,
     "damageDecayByLevel": [
-      0.1
+      0.275220336
     ]
   }
 }
