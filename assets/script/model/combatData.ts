@@ -790,6 +790,8 @@ export class CombatData{
     public isEnemyRampage = false;
     /** 黑夜日出后是否正在播放敌人退散阶段 */
     public isSunriseVictoryPending = false;
+    /** 日出或Boss胜利后的敌人退散状态，独立于各自结算计时 */
+    public isEnemyRetreating = false;
 
     /** 当前战斗结束原因 */
     private _gameOverReason:GameOverReason = GameOverReason.NONE;
@@ -904,6 +906,7 @@ export class CombatData{
         this._gameOverReason = GameOverReason.NONE;
         this.isEnemyRampage = false;
         this.isSunriseVictoryPending = false;
+        this.isEnemyRetreating = false;
         this._resetGameOverWarningRequested = false;
         this._isBattleTransitionPlaying = false;
         this._isTargetRangeActive = false;

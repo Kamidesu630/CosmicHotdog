@@ -85,7 +85,7 @@ export class UnitMovementSystem extends Component {
             }
             this._pendingMoves.clear();
         }
-        if (!app.combatData.isSunriseVictoryPending) this.processRadialCrowd(deltaTime);
+        if (!app.combatData.isEnemyRetreating) this.processRadialCrowd(deltaTime);
     }
 
     /** 从玩家近处向外推进一轮，完成的内圈立即发布，同圈结果一起发布 */

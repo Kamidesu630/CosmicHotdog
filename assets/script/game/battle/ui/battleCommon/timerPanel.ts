@@ -146,8 +146,8 @@ export class TimerPanel {
             return;
         }
 
-        // 白天击杀任务已完成时等待 Boss 掉落结算，避免拾取期间再判超时失败。
-        if (app.combatData.commonBattleHUD.isMainQuestCompleted) {
+        // Boss胜利任务已完成时等待掉落结算，夜晚也不能提前触发日出退散。
+        if (app.combatData.commonBattleHUD.isMainQuestCompleted || app.combatData.commonBattleHUD.isNightBossQuestCompleted) {
             if (this._isWarningShowing) {
                 this.hideWarningCountDown();
             }
@@ -193,6 +193,7 @@ export class TimerPanel {
     private startSunriseVictory() {
         app.combatData.commonBattleHUD.completeMainSurvivalQuest();
         app.combatData.isSunriseVictoryPending = true;
+        app.combatData.isEnemyRetreating = true;
         this._sunriseElapsedSecond = 0;
         app.audioMgr.stopBgAudio();
         app.audioMgr.stopLowHealthClip();

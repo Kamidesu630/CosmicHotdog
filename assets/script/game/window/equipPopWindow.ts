@@ -118,12 +118,21 @@ export class EquipPopWindow extends CommonPopupWindow {
 
     public initUI(data: EquipPopWindowData) {
         super.initUI(data);
-        this.addListener(data).catch(error => console.error('[EquipPopWindow] 详情初始化失败', error));
+        this.addListener(data);
+    }
+
+    /** 记录完整初始化任务，供商店入场动画等待详情准备完成 */
+    private addListener(data: EquipPopWindowData) {
+        this.uiReady = this.initializeDetails(data).then(() => true).catch(error => {
+            console.error('[EquipPopWindow] 详情初始化失败', error);
+            return false;
+        });
     }
 
     /** 缓存结构、绑定交互并并行加载一次所需资源 */
-    private async addListener(data: EquipPopWindowData) {
-        this.spawnWindowBg(null, 'onConfirm' in data ? 'prefab/windowEquipBg_2' : 'prefab/windowEquipBg').catch(error => console.error('[EquipPopWindow] 背景加载失败', error));
+    private async initializeDetails(data: EquipPopWindowData) {
+        /** 与详情资源并行准备的窗口背景，展示前必须完成 */
+        const backgroundTask = this.spawnWindowBg(null, 'onConfirm' in data ? 'prefab/windowEquipBg_2' : 'prefab/windowEquipBg');
         this._data = data;
         /** 当前装备实例 */
         const item = 'item' in data ? data.item : app.userModel.equipment.getInstance(data.uid);
@@ -132,7 +141,7 @@ export class EquipPopWindow extends CommonPopupWindow {
         /** 武器与防具共用特性区，分别展示武器词条和套装效果 */
         const isWeapon = row.itemType === 'weapon';
         this._itemIcon = this.views['item'].getComponent(ItemIcon);
-        this._itemIcon.initUI({ itemId: item.itemId, descriptionEnabled: true });
+        this._itemIcon.initUI({ itemId: item.itemId, descriptionEnabled: false });
         this._attributeContainer = this.views['main_2'].getChildByName('layout').getChildByName('stats_1');
         this._attributeTemplate = this._attributeContainer.getChildByName('stats_1');
         this._attributeTemplate.active = false;
@@ -210,7 +219,7 @@ export class EquipPopWindow extends CommonPopupWindow {
         const consumeItemIds = 'uid' in data ? [501, ...app.equipmentGrowthData
             .getEnhanceMaterialCosts(app.equipmentGrowthData.getGrowth(row.grade).maxLevel).map(cost => cost.itemId)] : [];
         /** 详情名称背景与属性图标，物品图片由通用组件加载 */
-        const frames = await Promise.all([
+        const [frames] = await Promise.all([Promise.all([
             app.loadResMgr.loadAsset<SpriteFrame>(`icon/img_item_grade_mini_${row.grade}/spriteFrame`, SpriteFrame, 'common'),
             ...ATTRIBUTE_ICON_NAMES.map(name => app.loadResMgr.loadAsset<SpriteFrame>(`icon/icon_attr_${name}/spriteFrame`, SpriteFrame, 'common')),
             ...consumeItemIds.map(itemId => {
@@ -221,7 +230,7 @@ export class EquipPopWindow extends CommonPopupWindow {
                 return app.loadResMgr.loadAsset<SpriteFrame>(`${itemRow.itemPath}/spriteFrame`, SpriteFrame, 'common');
             }),
             ...(isWeapon ? [app.loadResMgr.loadAsset<SpriteFrame>('img/img_equipEnhance_star/spriteFrame', SpriteFrame, 'equipWindow')] : []),
-        ]);
+        ]), backgroundTask]);
         if (!isValid(this.node, true)) return;
         this._nameFrame = frames[0];
         this._attributeFrames = frames.slice(1, 7);
@@ -242,11 +251,20 @@ export class EquipPopWindow extends CommonPopupWindow {
         this.refresh();
     }
 
-    /** 装备弹窗入场完成后，自动在装备图标上方展示说明标签 */
-    public notifyWindowShowFinished() {
-        super.notifyWindowShowFinished();
-        if (this._closing) return;
-        this._itemIcon.showDescription();
+    /** 商店装备先完成套装、属性和背景准备，再播放入场动画 */
+    public async showPopUpAnimation() {
+        if ('onConfirm' in this._data) {
+            this.node.setScale(0, 0, 0);
+            /** 本次装备详情的完整初始化结果 */
+            const ready = await this.uiReady;
+            // 资源加载期间可能已关闭窗口或切换场景。
+            if (!isValid(this.node, true) || this._closing) return;
+            if (!ready) {
+                this.closeImmediately();
+                return;
+            }
+        }
+        super.showPopUpAnimation();
     }
 
     /** 关闭时立即锁定交互，防止关闭动画期间再次确认购买 */
@@ -313,7 +331,7 @@ export class EquipPopWindow extends CommonPopupWindow {
         const growth = app.equipmentGrowthData.getGrowth(row.grade);
         /** 基础展示区 */
         const main = this.views['main_1'];
-        this._itemIcon.setData({ itemId: item.itemId, descriptionEnabled: true });
+        this._itemIcon.setData({ itemId: item.itemId, descriptionEnabled: false });
         main.getChildByName('stats').getChildByName('desc').getComponent(Label).string = row.desc;
         main.getChildByName('level').getChildByName('txt').getComponent(Label).string = `等级：${item.enhanceLevel}/${growth.maxLevel}`;
         /** 名称与品质显示节点 */

@@ -76,6 +76,7 @@ test('黑夜日出先退散并播放音效，满三秒才且仅结算一次', ()
     const battle = timerBattle(false);
     battle.panel.tick();
     assert.equal(battle.enemy.fled, 1);
+    assert.equal(battle.app.combatData.isEnemyRetreating, true);
     assert.deepEqual(battle.events, ['sunrise', 'clearSave']);
     for (let index = 0; index < 5; index++) battle.panel.tick();
     assert.equal(battle.events.includes('victory'), false);

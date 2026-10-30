@@ -650,7 +650,7 @@ export class HeroStats extends BattleAttributeStats {
         if (this._isDead) {
             return 0;
         }
-        if (app.combatData.isSunriseVictoryPending || this.isInvincibleActive()) {
+        if (app.combatData.isEnemyRetreating || this.isInvincibleActive()) {
             return 0;
         }
         if (damage > 0 && casterNode !== undefined && casterNode !== null) {

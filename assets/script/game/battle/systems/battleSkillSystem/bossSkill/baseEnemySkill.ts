@@ -170,7 +170,7 @@ export abstract class BaseEnemySkill extends BaseWindow {
             () => this.isValid && this.node.isValid && this.node.activeInHierarchy
                 && version === this.barrageVersion && registry === app.combatData.unitRegistrySystem
                 && spawnData === this.caster.unitData && !this.caster.unitStats.isDead
-                && app.combatData.isBattleFlowActive && !app.combatData.isSunriseVictoryPending,
+                && app.combatData.isBattleFlowActive && !app.combatData.isEnemyRetreating,
             countScale, angleOffset);
     }
 

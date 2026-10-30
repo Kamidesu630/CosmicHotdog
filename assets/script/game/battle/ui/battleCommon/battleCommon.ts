@@ -403,7 +403,17 @@ export class BattleCommon extends BaseWindow {
         return this._questPanel.isMainQuestCompleted;
     }
 
-    /** 记录白天主线的 Boss 击杀 */
+    /** 夜晚隐藏任务独立于UI中的存活主线 */
+    public get isNightBossQuestCompleted() {
+        return this._questPanel.isNightBossQuestCompleted;
+    }
+
+    /** 正式Boss出现或恢复其死亡流程时激活1003隐藏任务 */
+    public activateNightBossQuest() {
+        this._questPanel.activateNightBossQuest();
+    }
+
+    /** 记录白天主线或夜晚胜利支线的Boss击杀 */
     public recordMainQuestBossKilled() {
         this._questPanel.recordBossKilled();
     }

@@ -388,6 +388,7 @@ export class EnemySpawnSystems extends BaseWindow {
                 this._bossDeathSettlementRemainingTime = bosses.settlement.remainingSeconds;
                 this._isBossDeathSettlementReady = bosses.settlement.ready;
                 this._isBossDeathSettlementActive = !bosses.settlement.ready;
+                app.combatData.commonBattleHUD.activateNightBossQuest();
                 app.combatData.commonBattleHUD.recordMainQuestBossKilled();
             }
             /** 已恢复过待生成 Boss 的来源波次 */
@@ -567,6 +568,8 @@ export class EnemySpawnSystems extends BaseWindow {
         }
         this.updateBossWaveBlockState();
         this.checkVictoryCondition();
+        // Boss胜利后只推进掉落结算，停止后续波次生成。
+        if (app.combatData.isEnemyRetreating) return;
         if (this.isFinished) {
             return;
         }
@@ -783,7 +786,7 @@ export class EnemySpawnSystems extends BaseWindow {
                 continue;
             }
             await this.waitUntilGameResumed();
-            if (this._isEnemyTargetRangeActive || this._isWaveSpawnPausedByGm) {
+            if (this._isEnemyTargetRangeActive || this._isWaveSpawnPausedByGm || app.combatData.isEnemyRetreating) {
                 return false;
             }
             if (this.hasReachedEnemyMaxCount()) {
@@ -894,8 +897,9 @@ export class EnemySpawnSystems extends BaseWindow {
         if (!this._isBossDeathSettlementReady) {
             return;
         }
-        // 普通关卡仅在白天主线完成后沿用 Boss 掉落结算，黑夜等待日出。
-        if (app.combatData.battleMode === BattleMode.NORMAL && !app.combatData.commonBattleHUD.isMainQuestCompleted) {
+        // 白天主线或夜晚隐藏Boss任务完成后，统一沿用Boss掉落结算。
+        if (app.combatData.battleMode === BattleMode.NORMAL && !app.combatData.commonBattleHUD.isMainQuestCompleted
+            && !app.combatData.commonBattleHUD.isNightBossQuestCompleted) {
             return;
         }
         this._hasTriggeredVictory = true;
@@ -1307,6 +1311,10 @@ export class EnemySpawnSystems extends BaseWindow {
                 String(unitData.key), spawnEnemyData, app.combatData.worldRoot.entityRoot, spawnWorldPosition,
             );
             enemyNode.active = true;
+            if (spawnEnemyData.unitType === 'boss' && spawnEnemyData.skipBossDeathSettlement !== true
+                && spawnEnemyData.excludeFromVictoryCondition !== true) {
+                app.combatData.commonBattleHUD.activateNightBossQuest();
+            }
             return enemyNode;
         } finally {
             this._pendingEnemySpawnCount -= 1;
@@ -1393,7 +1401,7 @@ export class EnemySpawnSystems extends BaseWindow {
 
     /** 显示 Boss 波次表现，仅无尽模式建立后续波次阻塞 */
     private async tryBlockByBossWave(waveRuntime: SpawnWaveRuntime, enemyNode: Node) {
-        if (app.combatData.isSunriseVictoryPending) return;
+        if (app.combatData.isEnemyRetreating) return;
         if (!waveRuntime.bossWave) {
             return;
         }
@@ -1410,8 +1418,8 @@ export class EnemySpawnSystems extends BaseWindow {
             app.combatData.commonBattleHUD.showEnemyWaveWarning(true);
         }
         await app.combatData.commonBattleHUD.showBossWaveIndicator(enemyNode);
-        // 指示器加载期间可能已日出，不再接续首领战斗表现。
-        if (app.combatData.isSunriseVictoryPending) return;
+        // 指示器加载期间可能已进入胜利退散，不再接续首领战斗表现。
+        if (app.combatData.isEnemyRetreating) return;
         if (waveRuntime.hatred) {
             await app.combatData.commonBattleHUD.startBossBattle(enemyNode);
         }

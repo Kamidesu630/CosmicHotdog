@@ -2,6 +2,8 @@
 
 /** 可参与随机事件的任务配置 */
 export interface SideQuestRow {
+    /** 为true时隐藏任务列表条目，不影响计时、完成和奖励 */
+    hideInUI?: boolean;
     /** 任务目标类型 */
     objectiveType: string;
     /** 完成动作 */

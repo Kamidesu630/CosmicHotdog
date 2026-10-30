@@ -86,7 +86,7 @@ test('地图显式首领等级控制解锁与弹幕，非法配置直接报错',
 test('首领普通生成、重试、读档及GM均读取当前地图配置，不读取旧遭遇次数',async()=>{
     /** 本次生成收到的参数。 */
     const generated=[];
-    app.combatData={mapId:5,worldRoot:{entityRoot:{}}};
+    app.combatData={mapId:5,worldRoot:{entityRoot:{}},commonBattleHUD:{activateNightBossQuest(){}}};
     app.objectPoolManager={spawnAndInit:async(key,data)=>{generated.push(data);return {};}};
     /** 正式首领生成入口。 */
     const Spawn=extractClass('assets/script/game/battle/systems/spawn/enemySpawnSystems.ts',['getEnemyObject'],{app});

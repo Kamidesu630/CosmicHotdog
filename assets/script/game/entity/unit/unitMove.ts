@@ -106,7 +106,7 @@ export class UnitMove extends BaseWindow {
 
     /** 由统一调度器推进一次活跃移动 */
     public processMovement(deltaTime: number) {
-        if (app.combatData.isSunriseVictoryPending && this.unitStats.unitController.campId === 2) {
+        if (app.combatData.isEnemyRetreating && this.unitStats.unitController.campId === 2) {
             this.processSunriseFlee(deltaTime);
             return;
         }
@@ -534,7 +534,7 @@ export class UnitMove extends BaseWindow {
         }
     }
 
-    /** 日出退散绕过攻击、硬控和追击流场，持续沿玩家反方向移动 */
+    /** 胜利退散绕过攻击、硬控和追击流场，持续沿玩家反方向移动 */
     private processSunriseFlee(deltaTime: number) {
         this.node.getWorldPosition(this._worldPosition);
         app.combatData.heroData.node.getWorldPosition(this._targetWorldPosition);

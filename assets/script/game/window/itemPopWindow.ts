@@ -15,6 +15,8 @@ export interface ItemPopWindowData {
     quantity: number;
     /** 自定义标题，未传入时展示购买确认 */
     title?: string;
+    /** 仅背包使用消耗品时，入场后自动显示物品说明标签 */
+    autoShowDescription?: boolean;
     /** 确认后执行购买或使用，取消时不执行 */
     onConfirm: () => void;
 }
@@ -55,11 +57,12 @@ export class ItemPopWindow extends BaseWindow {
         this.bindClickEvent(this.views['btn_2'], this.onClickConfirm, true);
     }
 
-    /** 弹窗入场完成后，在物品图标上方自动展示说明标签 */
+    /** 仅背包消耗品使用确认，在入场完成后自动展示说明标签 */
     public notifyWindowShowFinished() {
         super.notifyWindowShowFinished();
-        if (this._handled) return;
-        this.views['item'].getComponent(ItemIcon).showDescription();
+        if (!this._handled && this._data.autoShowDescription === true) {
+            this.views['item'].getComponent(ItemIcon).showDescription();
+        }
     }
 
     /** 确认一次后关闭弹窗并执行物品操作 */

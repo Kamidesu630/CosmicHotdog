@@ -340,6 +340,7 @@ export class BackpackPopWindow extends CommonPopupWindow {
                 name: app.dataConfig.getTable('consumableData')[item.itemId].name,
                 quantity: 1,
                 title: '是否使用',
+                autoShowDescription: true,
                 onConfirm: () => {
                     this.closeSelf();
                     app.notification.emit(AppEventType.BATTLE_EVACUATE_REQUEST);
@@ -357,6 +358,7 @@ export class BackpackPopWindow extends CommonPopupWindow {
             const data: ItemPopWindowData = {
                 itemId: item.itemId, name: row.name, quantity: 1,
                 title: '是否使用',
+                autoShowDescription: true,
                 onConfirm: () => { app.userModel.useBattleBuff(item.itemId); },
             };
             app.uiMgr.showUniqueWindow(AppEventType.GAME_ITEM_POP_WINDOW, data).catch(error => console.error('[BackpackPopWindow] 增益道具窗口打开失败', error));
@@ -369,6 +371,7 @@ export class BackpackPopWindow extends CommonPopupWindow {
                 name: app.dataConfig.getTable('consumableData')[item.itemId].name,
                 quantity: 1,
                 title: '是否使用',
+                autoShowDescription: true,
                 onConfirm: () => { app.userModel.useTreasureMap(); },
             };
             app.uiMgr.showUniqueWindow(AppEventType.GAME_ITEM_POP_WINDOW, data).catch(error => {

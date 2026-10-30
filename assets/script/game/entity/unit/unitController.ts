@@ -271,7 +271,7 @@ export class UnitController extends BaseWindow {
                     console.error('[UnitController] 月升狼群强化特效加载失败', error);
                 });
             }
-            if (app.combatData.isSunriseVictoryPending) this.fleeFromHero();
+            if (app.combatData.isEnemyRetreating) this.fleeFromHero();
         }
     }
 
@@ -320,7 +320,7 @@ export class UnitController extends BaseWindow {
         }
     }
 
-    /** 日出时终止攻击与技能，交由统一移动系统持续远离玩家 */
+    /** 胜利时终止攻击与技能，交由统一移动系统持续远离玩家 */
     public fleeFromHero() {
         this._isNormalAttacking = false;
         this.cancelEnemySkills();
@@ -391,7 +391,7 @@ export class UnitController extends BaseWindow {
 
     /** 玩家攻击时激活 Boss 仇恨，静止靶场等其他大脑保持原行为 */
     public activateBossHatredByPlayerAttack(casterNode: Node | undefined) {
-        if (app.combatData.isSunriseVictoryPending) return;
+        if (app.combatData.isEnemyRetreating) return;
         if (this.unitBrain instanceof BossBrain) {
             this.unitBrain.activateHatredByPlayerAttack(casterNode);
         }
@@ -707,7 +707,7 @@ export class UnitController extends BaseWindow {
 
     /** 执行一次攻击 */
     public executeAttack() {
-        if (app.combatData.isSunriseVictoryPending && this._campId === 2) return;
+        if (app.combatData.isEnemyRetreating && this._campId === 2) return;
         if (app.combatData.battleEffectSystem.isUnitHardControlled(this.node)) {
             return;
         }

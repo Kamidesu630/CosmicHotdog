@@ -91,7 +91,7 @@ export class BossBrain extends EliteBrain {
     private processDaytimeWander(deltaTime: number) {
         if (!this._isDaytime || !app.commonModel.gameStatus || !this.node.activeInHierarchy
             || this.unitStats.isDead || this.unitController.getCurrentStatus() === UnitStatus.DIE
-            || app.combatData.isSunriseVictoryPending) return;
+            || app.combatData.isEnemyRetreating) return;
         if (app.combatData.battleEffectSystem.isUnitHardControlled(this.node)) {
             this.unitController.forceStunIdleState();
             return;

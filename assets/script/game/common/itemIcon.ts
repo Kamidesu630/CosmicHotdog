@@ -19,7 +19,7 @@ export interface ItemIconData {
     count?: number;
     /** 装备强化等级，不传时隐藏 */
     enhanceLevel?: number;
-    /** 是否允许显示描述，非装备默认允许，装备需明确开启 */
+    /** 是否允许显示描述，非装备默认允许，装备不显示 */
     descriptionEnabled?: boolean;
     /** 可选专用定位节点，指定时直接使用其世界坐标，否则使用图标顶部中心 */
     descriptionAnchor?: Node;
@@ -129,7 +129,7 @@ export class ItemIcon extends BaseWindow {
             const typeIndex = config.isEquipment ? EQUIPMENT_TYPES.indexOf(row.itemType) + 1 : 0;
             if (config.isEquipment && typeIndex === 0) throw new Error(`[ItemIcon] 装备部位配置非法: itemId=${data.itemId}, itemType=${row.itemType}`);
             if (this._itemId !== data.itemId || data.descriptionEnabled === false) this.hideDescription();
-            this._descriptionRow = (config.isEquipment && data.descriptionEnabled !== true) || data.descriptionEnabled === false ? null : row;
+            this._descriptionRow = config.isEquipment || data.descriptionEnabled === false ? null : row;
             if (data.grade !== undefined) {
                 if (!Number.isInteger(data.grade) || data.grade < 1 || data.grade > 5) throw new Error(`[ItemIcon] 展示品质非法: grade=${data.grade}`);
                 row.grade = data.grade;

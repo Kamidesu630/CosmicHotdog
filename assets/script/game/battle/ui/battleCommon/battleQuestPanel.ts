@@ -13,6 +13,8 @@ const { ccclass } = _decorator;
 
 /** 局内任务基础显示配置 */
 export interface BattleQuestRow {
+    /** 为true时隐藏任务列表条目，任务逻辑照常执行 */
+    hideInUI?: boolean;
     /** 任务目标类型 */
     objectiveType: string;
     /** 任务所需次数 */
@@ -30,6 +32,12 @@ export class BattleQuestPanel extends BaseWindow {
     private _mainItem: BattleQuestItem;
     /** 主线是否已经完成 */
     private _isMainQuestCompleted = false;
+    /** 夜晚Boss出现后激活的1003胜利任务 */
+    private _nightBossQuest: SideQuestRow = null;
+    /** 夜晚Boss任务显示项，隐藏配置下不创建 */
+    private _nightBossItem: BattleQuestItem = null;
+    /** 隐藏Boss任务是否完成，胜利仍等待原Boss掉落结算 */
+    private _isNightBossQuestCompleted = false;
     /** 随机奖励任务调度器，无尽模式不创建 */
     private _sideQuestSystem: BattleSideQuestSystem = null;
     /** 支线实例与显示项映射 */
@@ -101,7 +109,11 @@ export class BattleQuestPanel extends BaseWindow {
                     app.combatData.commonBattleHUD.showEventNotice(row.objectiveType === 'repairObelisk' ? '存在破损方尖碑' : '强 敌 出 现');
                 }
             },
-            refreshItem: (instanceId, remainSeconds) => this._sideItemMap.get(instanceId).refreshProgress(0, remainSeconds),
+            refreshItem: (instanceId, remainSeconds) => {
+                /** 隐藏任务以null记录，缺失实例仍直接暴露错误 */
+                const item = this._sideItemMap.get(instanceId);
+                if (item !== null) item.refreshProgress(0, remainSeconds);
+            },
             isCountdownPaused: data => data.enemyId === 1099 && this._obelisks.has(data.instanceId)
                 && this._obelisks.get(data.instanceId).capturePoint.isPlayerInRange,
             expireTarget: data => {
@@ -110,7 +122,9 @@ export class BattleQuestPanel extends BaseWindow {
                 }
             },
             removeItem: instanceId => {
-                this._sideItemMap.get(instanceId).node.destroy();
+                /** 隐藏任务没有需要销毁的显示节点 */
+                const item = this._sideItemMap.get(instanceId);
+                if (item !== null) item.node.destroy();
                 this._sideItemMap.delete(instanceId);
             },
             grantReward: () => app.notification.emit(AppEventType.TRIGGER_REWARD_THREE_EVENT, '支线奖励'),
@@ -200,6 +214,7 @@ export class BattleQuestPanel extends BaseWindow {
 
     /** 克隆任务模板，初始化描述、进度和独立倒计时 */
     private createItem(row: BattleQuestRow, remainSeconds: number) {
+        if (row.hideInUI === true) return null;
         /** 本次任务克隆节点 */
         const itemNode = instantiate(this.views['quest_1']);
         itemNode.name = `questItem_${this._nextItemIndex++}`;
@@ -215,7 +230,8 @@ export class BattleQuestPanel extends BaseWindow {
     public tick() {
         if (app.combatData.mapId === 0) return;
         if (app.combatData.battleMode !== BattleMode.NORMAL || !app.commonModel.gameStatus
-            || app.combatData.isBattleTransitionPlaying || app.combatData.isTargetRangeActive || this._isMainQuestCompleted) {
+            || app.combatData.isBattleTransitionPlaying || app.combatData.isTargetRangeActive
+            || this._isMainQuestCompleted || this._isNightBossQuestCompleted) {
             return;
         }
         this._sideQuestSystem.tick(app.combatData.battleTimeSystem.elapsedSeconds);
@@ -224,7 +240,7 @@ export class BattleQuestPanel extends BaseWindow {
     /** GM强制生成支线，普通关卡结算及靶场期间不可触发 */
     public async triggerSideQuestByGm() {
         if (app.combatData.battleMode !== BattleMode.NORMAL || app.combatData.isTargetRangeActive
-            || this._isMainQuestCompleted || app.combatData.gameOverReason !== GameOverReason.NONE) {
+            || this._isMainQuestCompleted || this._isNightBossQuestCompleted || app.combatData.gameOverReason !== GameOverReason.NONE) {
             return 'unavailable' as const;
         }
         return await this._sideQuestSystem.triggerByGm(app.combatData.battleTimeSystem.elapsedSeconds);
@@ -332,13 +348,42 @@ export class BattleQuestPanel extends BaseWindow {
         return this._isMainQuestCompleted;
     }
 
-    /** 白天击杀 Boss 后记录主线完成，胜利沿用掉落拾取结算 */
+    /** 夜晚Boss正式出现时激活胜利任务，按配置控制列表显示 */
+    public activateNightBossQuest() {
+        if (app.combatData.battleMode !== BattleMode.NORMAL || app.combatData.isTargetRangeActive
+            || this._mainQuest.objectiveType !== 'surviveUntilEnd' || this._nightBossQuest !== null) return;
+        this._nightBossQuest = app.dataConfig.getTable<Record<string, SideQuestRow>>('questData')['1003'];
+        if (this._nightBossQuest.objectiveType !== 'killBoss' || this._nightBossQuest.targetCount !== 1
+            || this._nightBossQuest.completionAction !== 'win') {
+            throw new Error('[BattleQuestPanel] 夜晚隐藏Boss任务1003配置非法');
+        }
+        this._nightBossItem = this.createItem(this._nightBossQuest, -1);
+    }
+
+    public get isNightBossQuestCompleted() {
+        return this._isNightBossQuestCompleted;
+    }
+
+    /** Boss击杀完成白天主线或夜晚隐藏任务，胜利沿用掉落拾取结算 */
     public recordBossKilled() {
-        if (app.combatData.battleMode !== BattleMode.NORMAL || app.combatData.isTargetRangeActive) {
+        if (app.combatData.battleMode !== BattleMode.NORMAL || app.combatData.isTargetRangeActive
+            || app.combatData.gameOverReason !== GameOverReason.NONE) {
             return;
         }
-        if (this._mainQuest.objectiveType === 'killBoss' && app.combatData.gameOverReason === GameOverReason.NONE) {
+        if (this._mainQuest.objectiveType === 'killBoss') {
             this.completeMainQuest();
+        } else if (this._nightBossQuest !== null) {
+            this._isNightBossQuestCompleted = true;
+            if (this._nightBossQuest.hideInUI !== true) this._nightBossItem.refreshProgress(this._nightBossQuest.targetCount);
+        } else {
+            return;
+        }
+        if (!app.combatData.isEnemyRetreating) {
+            app.combatData.isEnemyRetreating = true;
+            /** 胜利拾取期间让残余敌人停止攻击并远离玩家 */
+            for (const runtime of app.combatData.unitRegistrySystem.getUnitsByType(BattleUnitType.ENEMY)) {
+                (runtime.controller as UnitController).fleeFromHero();
+            }
         }
     }
 
@@ -354,7 +399,7 @@ export class BattleQuestPanel extends BaseWindow {
     /** 首次释放教程技能后更新本局主线，不修改共用任务配置 */
     public startNoviceWolfQuest() {
         this._mainQuest = { ...this._mainQuest, description: '消灭狼群' };
-        this._mainItem.setQuest(this._mainQuest);
+        if (this._mainQuest.hideInUI !== true) this._mainItem.setQuest(this._mainQuest);
     }
 
     /** 完成主线并更新任务进度 */
@@ -363,6 +408,6 @@ export class BattleQuestPanel extends BaseWindow {
             return;
         }
         this._isMainQuestCompleted = true;
-        this._mainItem.refreshProgress(this._mainQuest.targetCount);
+        if (this._mainQuest.hideInUI !== true) this._mainItem.refreshProgress(this._mainQuest.targetCount);
     }
 }

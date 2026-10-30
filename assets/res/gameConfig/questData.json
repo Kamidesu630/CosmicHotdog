@@ -8,7 +8,8 @@
     "completionAction": "win",
     "duration": -1,
     "description": "日落前击杀鬼新娘",
-    "weight": 0
+    "weight": 0,
+    "hideInUI": false
   },
   "1002": {
     "questKey": "night_survive",
@@ -19,7 +20,8 @@
     "completionAction": "win",
     "duration": -1,
     "description": "存活至日出",
-    "weight": 0
+    "weight": 0,
+    "hideInUI": false
   },
   "1003": {
     "questKey": "night_rage_boss",
@@ -30,7 +32,8 @@
     "completionAction": "win",
     "duration": -1,
     "description": "狂暴Boss",
-    "weight": 0
+    "weight": 0,
+    "hideInUI": true
   },
   "1004": {
     "questKey": "novice_tutorial",
@@ -41,7 +44,8 @@
     "completionAction": "win",
     "duration": -1,
     "description": "完成新手教程",
-    "weight": 0
+    "weight": 0,
+    "hideInUI": false
   },
   "2001": {
     "questKey": "kill_enemy_a",
@@ -52,7 +56,8 @@
     "completionAction": "reward",
     "duration": 90,
     "description": "随机击杀指定怪物任务示例",
-    "weight": 40
+    "weight": 40,
+    "hideInUI": false
   },
   "2002": {
     "questKey": "kill_enemy_b",
@@ -63,7 +68,8 @@
     "completionAction": "reward",
     "duration": 90,
     "description": "随机击杀指定怪物任务示例",
-    "weight": 35
+    "weight": 35,
+    "hideInUI": false
   },
   "2003": {
     "questKey": "kill_enemy_c",
@@ -74,7 +80,8 @@
     "completionAction": "reward",
     "duration": 90,
     "description": "随机击杀指定怪物任务示例",
-    "weight": 25
+    "weight": 25,
+    "hideInUI": false
   },
   "3001": {
     "questKey": "repair_obelisk",
@@ -86,7 +93,8 @@
     "startTime": 0,
     "duration": 90,
     "description": "修复方尖碑",
-    "weight": 40
+    "weight": 40,
+    "hideInUI": false
   },
   "3002": {
     "questKey": "build_tower",
@@ -97,7 +105,8 @@
     "completionAction": "reward",
     "duration": 90,
     "description": "建造防御塔",
-    "weight": 30
+    "weight": 30,
+    "hideInUI": false
   },
   "3003": {
     "questKey": "kill_elite",
@@ -109,6 +118,7 @@
     "startTime": 120,
     "duration": 90,
     "description": "击败精英怪",
-    "weight": 30
+    "weight": 30,
+    "hideInUI": false
   }
 }

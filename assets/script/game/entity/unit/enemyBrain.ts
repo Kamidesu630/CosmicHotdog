@@ -114,8 +114,8 @@ export class EnemyBrain extends UnitBrainBase {
 
     /** 所有敌方单位共用一次技能、普攻和追击决策。 */
     public processFrameTask(deltaTime: number) {
-        // 日出退散期间即使被命中重新激活仇恨，也不再启动追击与攻击。
-        if (app.combatData.isSunriseVictoryPending && this.unitController.campId === 2) return;
+        // 胜利退散期间即使被命中重新激活仇恨，也不再启动追击与攻击。
+        if (app.combatData.isEnemyRetreating && this.unitController.campId === 2) return;
         if (!this.node.activeInHierarchy || this.unitStats.isDead || !app.commonModel.gameStatus
             || this.unitController.getCurrentStatus() === UnitStatus.DIE) return;
         this.updateDecisionTimers(deltaTime);

@@ -182,13 +182,16 @@ test('Boss 死亡期间的主动存档恢复结算，不因没有存活 Boss 卡
     const { system } = createSpawn();
     /** 主线完成恢复次数 */
     let recorded = 0;
-    app.combatData.commonBattleHUD = { recordMainQuestBossKilled: () => recorded++ };
+    /** 夜晚Boss任务恢复激活次数 */
+    let activated = 0;
+    app.combatData.commonBattleHUD = { activateNightBossQuest: () => activated++, recordMainQuestBossKilled: () => recorded++ };
     app.combatData.dropRegistrySystem = { hasPendingBossBoxes: false };
     await system.resumeFromSaveWave(1, true, { entries: [], spawnCounts: [{ wave: 1, entryIndex: 0, count: 2 }],
         settlement: { remainingSeconds: 5, ready: false } });
     assert.equal(system._isBossDeathSettlementActive, true);
     assert.equal(system._bossDeathSettlementRemainingTime, 5);
     assert.equal(recorded, 1);
+    assert.equal(activated, 1);
 });
 
 test('支线精英读档恢复原位置血量，仍绑定原任务实例', async () => {

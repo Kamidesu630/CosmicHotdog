@@ -1,0 +1,238 @@
+'use strict';
+/** 原生断言与测试执行器 */
+const assert = require('node:assert/strict');
+const { test } = require('node:test');
+/** 使用正式源码和配置的测试工具 */
+const { extractClass, readConfig, load } = require('./phase0TestHelpers.cjs');
+/** 普通与无尽战斗模式 */
+const BattleMode = { NORMAL: 'normal', ENDLESS: 'endless' };
+/** 尚未结算的游戏状态 */
+const GameOverReason = { NONE: 'none' };
+/** 当前测试共享的应用入口 */
+const app = {};
+/** 实际任务调度器 */
+const { BattleSideQuestSystem } = load('assets/script/game/battle/systems/battleSideQuestSystem.ts');
+/** 正式任务面板方法，节点由测试容器承接 */
+const Panel = extractClass('assets/script/game/battle/ui/battleCommon/battleQuestPanel.ts', [
+    'addListener', 'createItem', 'activateNightBossQuest', 'recordBossKilled', 'completeMainQuest',
+    'isMainQuestCompleted', 'isNightBossQuestCompleted',
+], { app, BattleMode, GameOverReason, BattleSideQuestSystem, BattleUnitType: { ENEMY: 'enemy' }, AppEventType: { TRIGGER_REWARD_THREE_EVENT: 'reward' },
+    BattleQuestItem: class {}, instantiate: () => ({ addComponent: () => ({
+        initUI(data) { this.data = data; }, refreshProgress(count) { this.count = count; },
+        node: { destroy() { this.destroyed = true; } },
+    }) }) });
+
+/** 建立使用真实配置的昼夜任务面板 */
+function setup(daytime = false, overrides = {}) {
+    /** 本次任务配置副本 */
+    const quests = readConfig('questData');
+    Object.assign(quests, overrides);
+    /** 发出的奖励或胜利事件 */
+    const events = [];
+    app.combatData = { battleMode: BattleMode.NORMAL, mapId: 1, gameOverReason: GameOverReason.NONE,
+        isTargetRangeActive: false, battleTimeSystem: { elapsedSeconds: 0, deltaSeconds: 1 },
+        enemySpawnSystems: { spawnQuestElite: async () => {} },
+        isEnemyRetreating: false, unitRegistrySystem: { getUnitsByType: () => [] } };
+    app.commonModel = { gameStatus: true };
+    app.dataConfig = { getTable: name => name === 'questData' ? quests
+        : { '1': { daytime, ecologyMonsterIds: [201], eliteStartTime: 0 } } };
+    app.notification = { on() {}, emit: (...args) => events.push(args) };
+    /** 正式面板承载对象 */
+    const panel = Object.assign(new Panel(), { node: {}, views: { quest_1: {}, questLayout: {} },
+        _nextItemIndex: 1, _sideItemMap: new Map(), _obelisks: new Map(), _nightBossQuest: null,
+        _nightBossItem: null, _isMainQuestCompleted: false, _isNightBossQuestCompleted: false });
+    app.combatData.commonBattleHUD = {
+        activateNightBossQuest: () => panel.activateNightBossQuest(),
+        recordMainQuestBossKilled: () => panel.recordBossKilled(), showEventNotice() {},
+        get isMainQuestCompleted() { return panel.isMainQuestCompleted; },
+        get isNightBossQuestCompleted() { return panel.isNightBossQuestCompleted; },
+    };
+    panel.addListener();
+    return { panel, quests, events };
+}
+
+test('1003随夜晚Boss激活，隐藏条目且保留存活主线；击杀独立完成胜利任务', () => {
+    /** 夜晚任务面板及原主线显示项 */
+    const { panel } = setup();
+    const mainItem = panel._mainItem;
+    panel.recordBossKilled();
+    assert.equal(panel.isNightBossQuestCompleted, false);
+    panel.activateNightBossQuest();
+    panel.activateNightBossQuest();
+    assert.equal(panel._nextItemIndex, 2);
+    assert.equal(panel._nightBossItem, null);
+    panel.recordBossKilled();
+    assert.equal(panel.isNightBossQuestCompleted, true);
+    assert.equal(panel.isMainQuestCompleted, false);
+    assert.equal(mainItem.data.quest.description, '存活至日出');
+});
+
+test('1003改为显示时创建一次条目并更新击杀进度，白天仍完成主线', () => {
+    /** 显示任务的配置与面板 */
+    const visible = { ...readConfig('questData')['1003'], hideInUI: false };
+    const { panel } = setup(false, { '1003': visible });
+    panel.activateNightBossQuest();
+    panel.activateNightBossQuest();
+    assert.equal(panel._nextItemIndex, 3);
+    panel.recordBossKilled();
+    assert.equal(panel._nightBossItem.count, 1);
+    /** 白天主线与夜晚隐藏任务互不混用 */
+    const day = setup(true).panel;
+    day.activateNightBossQuest();
+    assert.equal(day._nightBossQuest, null);
+    day.recordBossKilled();
+    assert.equal(day.isMainQuestCompleted, true);
+    assert.equal(day._mainItem.count, 1);
+});
+
+test('靶场和无尽模式不激活夜晚任务，非法任务配置显式报错', () => {
+    /** 夜晚任务面板 */
+    const { panel, quests } = setup();
+    app.combatData.isTargetRangeActive = true;
+    panel.activateNightBossQuest();
+    assert.equal(panel._nightBossQuest, null);
+    app.combatData.isTargetRangeActive = false;
+    app.combatData.battleMode = BattleMode.ENDLESS;
+    panel.activateNightBossQuest();
+    assert.equal(panel._nightBossQuest, null);
+    app.combatData.battleMode = BattleMode.NORMAL;
+    quests['1003'].completionAction = 'reward';
+    assert.throws(() => panel.activateNightBossQuest(), /1003配置非法/);
+});
+
+test('通用隐藏字段不影响普通精英支线计时、超时移除及完成奖励', async () => {
+    /** 隐藏精英配置与正式调度器 */
+    const hidden = { ...readConfig('questData')['3003'], hideInUI: true };
+    const { panel, events } = setup(false, { '3003': hidden,
+        '3001': { ...readConfig('questData')['3001'], weight: 0 } });
+    await panel._sideQuestSystem.triggerByGm(0);
+    assert.equal(panel._sideItemMap.get(1), null);
+    panel._sideQuestSystem.tick(1);
+    panel._sideQuestSystem.completeTarget(1, 1);
+    assert.deepEqual(events, [['reward', '支线奖励']]);
+    assert.equal(panel._sideItemMap.size, 0);
+    await panel._sideQuestSystem.triggerByGm(2);
+    panel._sideQuestSystem.tick(92);
+    assert.equal(panel._sideItemMap.size, 0);
+    assert.equal(events.length, 1);
+});
+
+test('夜晚Boss击杀后复用10秒拾取窗口，倒计时到日出也不会抢先结算', () => {
+    /** 完成夜晚Boss任务的真实面板及事件记录 */
+    const { panel, events } = setup();
+    panel.activateNightBossQuest();
+    /** 真实Boss死亡和胜利结算入口 */
+    const Spawn = extractClass('assets/script/game/battle/systems/spawn/enemySpawnSystems.ts', [
+        '_onBossDead', 'updateBossDeathSettlementDelay', 'finishBossDeathSettlementWait', 'checkVictoryCondition',
+    ], { app, BattleMode, AppEventType: { GAME_VICTORY_EVENT: 'win' },
+        BOSS_DEATH_SETTLEMENT_DELAY: 10, BOSS_DEATH_PICKUP_TRIGGER_REMAINING_TIME: 1 });
+    /** 磁吸调用次数与最终强制收取次数 */
+    let pickupCount = 0;
+    let finishCount = 0;
+    app.combatData.dropRegistrySystem = { hasPendingBossPickup: true, pickupAllDropsByHero() { pickupCount++; },
+        finishBossMagnet() { finishCount++; }, stopPickupAllDrops() {} };
+    /** 本次Boss结算状态 */
+    const spawn = Object.assign(new Spawn(), { _bossDeathSettlementVersion: 0,
+        _isBossWaveBlocked: false, _hasTriggeredVictory: false });
+    spawn._onBossDead(1);
+    assert.equal(panel.isNightBossQuestCompleted, true);
+    spawn.updateBossDeathSettlementDelay(8);
+    spawn.checkVictoryCondition();
+    assert.deepEqual(events, []);
+    spawn.updateBossDeathSettlementDelay(1);
+    assert.equal(pickupCount, 1);
+    spawn.checkVictoryCondition();
+    assert.deepEqual(events, []);
+    /** 真实计时方法，保证击杀后不会触发日出退散 */
+    const Timer = extractClass('assets/script/game/battle/ui/battleCommon/timerPanel.ts', ['tick'], { app, BattleMode });
+    const timer = Object.assign(new Timer(), { _recordedBattleElapsedSecond: 0, _isWarningShowing: false });
+    app.combatData.battleRemainTime = 0.1;
+    timer.tick();
+    assert.equal(app.combatData.battleRemainTime, 0.1);
+    spawn.updateBossDeathSettlementDelay(1);
+    spawn.checkVictoryCondition();
+    spawn.checkVictoryCondition();
+    assert.equal(finishCount, 1);
+    assert.deepEqual(events, [['win']]);
+});
+
+test('昼夜Boss胜利都让残余小怪和精英退散，重复死亡通知不重复触发；无尽和靶场保持战斗', () => {
+    for (const daytime of [true, false]) {
+        /** 当前昼夜任务面板与退散记录 */
+        const { panel } = setup(daytime);
+        const fled = [];
+        app.combatData.unitRegistrySystem.getUnitsByType = () => ['enemy', 'elites'].map(unitType => ({
+            controller: { unitType, fleeFromHero() { fled.push(unitType); } },
+        }));
+        if (!daytime) panel.activateNightBossQuest();
+        panel.recordBossKilled();
+        panel.recordBossKilled();
+        assert.equal(app.combatData.isEnemyRetreating, true);
+        assert.equal(app.combatData.isSunriseVictoryPending, undefined);
+        assert.deepEqual(fled, ['enemy', 'elites']);
+    }
+    for (const mode of ['endless', 'targetRange']) {
+        /** 无尽或靶场下的Boss死亡事件 */
+        const { panel } = setup(true);
+        if (mode === 'endless') app.combatData.battleMode = BattleMode.ENDLESS;
+        else app.combatData.isTargetRangeActive = true;
+        panel.recordBossKilled();
+        assert.equal(app.combatData.isEnemyRetreating, false);
+    }
+});
+
+test('胜利退散持续沿玩家反方向移动，绕过硬控和追击；终止技能后不会重新攻击', () => {
+    setup();
+    app.combatData.isEnemyRetreating = true;
+    /** 测试向量仅实现正式退散算法需要的运算 */
+    class Vec3 {
+        constructor(x = 0, y = 0, z = 0) { Object.assign(this, { x, y, z }); }
+        set(value) { Object.assign(this, value); return this; }
+        subtract(value) { this.x -= value.x; this.y -= value.y; this.z -= value.z; return this; }
+        add(value) { this.x += value.x; this.y += value.y; this.z += value.z; return this; }
+        multiplyScalar(value) { this.x *= value; this.y *= value; this.z *= value; return this; }
+        lengthSqr() { return this.x ** 2 + this.y ** 2 + this.z ** 2; }
+        normalize() { return this.multiplyScalar(1 / Math.sqrt(this.lengthSqr())); }
+    }
+    /** 当前怪物和玩家坐标 */
+    const position = new Vec3(10, 0, 0);
+    const heroPosition = new Vec3();
+    app.combatData.heroData = { node: { getWorldPosition: out => out.set(heroPosition) } };
+    app.combatData.battleEffectSystem = { isUnitHardControlled() { throw Error('退散不应进入常规硬控与追击分支'); } };
+    /** 正式退散移动入口 */
+    const Move = extractClass('assets/script/game/entity/unit/unitMove.ts', ['processMovement', 'processSunriseFlee'], { app });
+    const move = Object.assign(new Move(), { node: { getWorldPosition: out => out.set(position) },
+        _worldPosition: new Vec3(), _targetWorldPosition: new Vec3(), _moveDirection: new Vec3(), _nextWorldPosition: new Vec3(),
+        unitStats: { speed: 5, unitController: { campId: 2 } }, _unitRuntime: { unitId: 1 },
+        applyWorldPosition: value => position.set(value), updateFacingByX() {} });
+    move.processMovement(1);
+    assert.equal(position.x, 15);
+    heroPosition.x = 30;
+    move.processMovement(1);
+    assert.equal(position.x, 10);
+    /** 退散起手记录与正式攻击入口 */
+    const calls = [];
+    const Unit = extractClass('assets/script/game/entity/unit/unitController.ts', ['fleeFromHero', 'executeAttack'], { app });
+    const unit = Object.assign(new Unit(), { _campId: 2, node: { worldPosition: position },
+        cancelEnemySkills: () => calls.push('cancel'), unitBrain: { onRecycle: () => calls.push('stopAI') },
+        unitMove: { setLocalFlowNavigationEnabled: () => calls.push('stopFlow'), moveTo: () => calls.push('move') },
+        unitAnimation: { playRunAnimation: () => calls.push('run') } });
+    unit.fleeFromHero();
+    unit.executeAttack();
+    assert.deepEqual(calls, ['cancel', 'stopAI', 'stopFlow', 'move', 'run']);
+});
+
+test('Boss退散期间刷怪调度继续推进拾取结算，并停止新增波次', () => {
+    setup();
+    app.combatData.isEnemyRetreating = true;
+    app.combatData.heroData = { node: {} };
+    /** 本帧调度记录 */
+    const calls = [];
+    const Spawn = extractClass('assets/script/game/battle/systems/spawn/enemySpawnSystems.ts', ['processFrameTask'], { app });
+    const spawn = Object.assign(new Spawn(), { isReady: true, _isPaused: false,
+        recycleDistantEnemies() {}, updateBossDeathSettlementDelay: () => calls.push('pickup'), updateEnemyCountLog() {},
+        updateBossWaveBlockState() {}, checkVictoryCondition: () => calls.push('victory'),
+        activateDueWaves() { throw Error('退散期间不应生成新波次'); } });
+    spawn.processFrameTask(1);
+    assert.deepEqual(calls, ['pickup', 'victory']);
+});
