@@ -1,17 +1,7 @@
 import { _decorator, Sprite, Tween, tween } from 'cc';
 import { BaseWindow } from '../../../../framework/base/baseWindow';
-import app from '../../../../app';
 
 const { ccclass } = _decorator;
-
-/** Boss 血条初始化参数 */
-interface BossHpBarInitData {
-    /** Boss 当前血量 */
-    curHp: number;
-
-    /** Boss 最大血量 */
-    maxHp: number;
-}
 
 /** Boss 顶部血条组件 */
 @ccclass('BossHpBar')
@@ -43,12 +33,22 @@ export class BossHpBar extends BaseWindow {
         this.views['delayBar'] = null;
     }
 
-    public initUI(data?: BossHpBarInitData) {
+    public initUI() {
         super.initUI();
-        this.node.active = true;
+        this.addListener();
+    }
+
+    /** 缓存固定精灵，初始化时隐藏血条 */
+    private addListener() {
         this._barSprite = this.views['bar'].getComponent(Sprite);
         this._delayBarSprite = this.views['delayBar'].getComponent(Sprite);
-        this.applyHpImmediately(data.curHp, data.maxHp);
+        this.hide();
+    }
+
+    /** 展示新目标时立即同步两层血条 */
+    public show(curHp: number, maxHp: number) {
+        this.applyHpImmediately(curHp, maxHp);
+        this.node.active = true;
     }
 
     /** 刷新 Boss 血量显示 */
@@ -74,15 +74,21 @@ export class BossHpBar extends BaseWindow {
             .start();
     }
 
-    /** 回收 Boss 血条节点 */
-    public recycleSelf() {
+    /** 隐藏固定血条并停止延迟动画 */
+    public hide() {
+        this.stopHpTweens();
+        this.node.active = false;
+    }
+
+    /** HUD 隐藏或销毁时停止血条动画 */
+    protected onDisable() {
+        this.stopHpTweens();
+    }
+
+    /** 停止进度代理上的缓动，避免节点销毁后继续访问精灵 */
+    private stopHpTweens() {
         Tween.stopAllByTarget(this._barProgress);
         Tween.stopAllByTarget(this._delayBarProgress);
-        this._barProgress.value = 0;
-        this._delayBarProgress.value = 0;
-        this._barSprite.fillRange = 0;
-        this._delayBarSprite.fillRange = 0;
-        app.objectPoolManager.recycle('bossHp', this.node);
     }
 
     /** 立即应用血量显示 */

@@ -183,11 +183,11 @@ export class BattleCommon extends BaseWindow {
     /** 词条选择期间玩家是否手动切换过属性栏 */
     private _hasRewardStatusIconManualChanged: boolean = false;
 
-    /** Boss 血条脚本映射 */
-    private _bossHpBarMap: Map<Node, BossHpBar> = new Map();
+    /** 顶部固定的 Boss 血条组件 */
+    private _bossHpBar: BossHpBar;
 
-    /** Boss 血条加载中的节点集合 */
-    private _bossHpLoadingSet: Set<Node> = new Set();
+    /** 当前血条对应的 Boss，空值表示未展示 */
+    private _bossHpTarget: Node = null;
 
     /** Boss 战黑幕转场脚本 */
     private _bossBattleTransition: BossBattleTransition = null;
@@ -309,6 +309,8 @@ export class BattleCommon extends BaseWindow {
     }
 
     private addListener() {
+        this._bossHpBar = this.views['topCommonBar'].getChildByName('bossHp').addComponent(BossHpBar);
+        this._bossHpBar.initUI();
         this._settlementCountdownLabel = this.views['settlementDate'].getChildByName('txt').getComponent(Label);
         this._displaySettlementSecond = -1;
         this.views['settlementDate'].active = false;
@@ -1005,72 +1007,31 @@ export class BattleCommon extends BaseWindow {
         }
     }
 
-    /** 显示 Boss 血条 */
-    public async showBossHp(unitStats: UnitStats) {
-        const bossNode = unitStats.node;
-        if (this._bossHpBarMap.has(bossNode)) {
-            this.refreshBossHp(unitStats);
-            return;
+    /** 直接显示固定血条，同一目标重复调用时保留延迟扣血效果 */
+    public showBossHp(unitStats: UnitStats) {
+        if (!unitStats.isDead) {
+            if (this._bossHpTarget === unitStats.node) {
+                this._bossHpBar.refreshHp(unitStats.currentHp, unitStats.maxHealth);
+            } else {
+                this._bossHpTarget = unitStats.node;
+                this._bossHpBar.show(unitStats.currentHp, unitStats.maxHealth);
+            }
         }
-        if (this._bossHpLoadingSet.has(bossNode)) {
-            return;
-        }
-
-        this._bossHpLoadingSet.add(bossNode);
-        const bossHpNode = await app.objectPoolManager.spawnAndInit(
-            'bossHp',
-            {
-                curHp: unitStats.currentHp,
-                maxHp: unitStats.maxHealth,
-            },
-            this.views['topCommonBar'],
-        );
-        this._bossHpLoadingSet.delete(bossNode);
-        /** 当前 Boss 血条脚本 */
-        const bossHpBar = app.objectPoolManager.getCachedScript<BossHpBar>(bossHpNode);
-
-        if (unitStats.isDead) {
-            bossHpBar.recycleSelf();
-            return;
-        }
-
-        this._bossHpBarMap.set(bossNode, bossHpBar);
-        // 血条异步创建期间可能继续受击，挂载后同步最新血量。
-        bossHpBar.refreshHp(unitStats.currentHp, unitStats.maxHealth);
     }
 
     /** 刷新 Boss 血条 */
     public refreshBossHp(unitStats: UnitStats) {
-        const bossHpBar = this._bossHpBarMap.get(unitStats.node);
-        if (bossHpBar === undefined) {
-            return;
+        if (this._bossHpTarget === unitStats.node) {
+            this._bossHpBar.refreshHp(unitStats.currentHp, unitStats.maxHealth);
         }
-        bossHpBar.refreshHp(unitStats.currentHp, unitStats.maxHealth);
     }
 
     /** 移除 Boss 血条 */
     public removeBossHp(unitStats: UnitStats) {
-        const bossNode = unitStats.node;
-        this.removeTargetIndicator(bossNode);
-        const bossHpBar = this._bossHpBarMap.get(bossNode);
-        if (bossHpBar === undefined) {
-            this._bossHpLoadingSet.delete(bossNode);
-            return;
-        }
-        this._bossHpBarMap.delete(bossNode);
-        bossHpBar.recycleSelf();
-    }
-
-    /** 清理全部 Boss 血条 */
-    private clearAllBossHpBar(isDestroyingHud: boolean = false) {
-        const bossHpBarList = Array.from(this._bossHpBarMap.values());
-        this._bossHpBarMap.clear();
-        this._bossHpLoadingSet.clear();
-        if (isDestroyingHud) {
-            return;
-        }
-        for (let i = 0; i < bossHpBarList.length; i++) {
-            bossHpBarList[i].recycleSelf();
+        this.removeTargetIndicator(unitStats.node);
+        if (this._bossHpTarget === unitStats.node) {
+            this._bossHpTarget = null;
+            this._bossHpBar.hide();
         }
     }
 
@@ -1107,20 +1068,20 @@ export class BattleCommon extends BaseWindow {
     }
 
     /** 开始 Boss 战表现 */
-    public async startBossBattle(bossNode: Node) {
+    public startBossBattle(bossNode: Node) {
         const bossRuntime = app.combatData.unitRegistrySystem.getUnitByNode(bossNode);
         if (bossRuntime === null) {
             throw new Error('[BattleCommon] Boss 生成后未找到运行时，无法显示血条');
         }
-        await this.showBossHp(bossRuntime.stats as UnitStats);
+        this.showBossHp(bossRuntime.stats as UnitStats);
         app.audioMgr.playBossBattleAudio();
     }
 
     /** 被动 Boss 首次激活仇恨时显示警告和血条 */
-    public async startBossBattleByHatred(unitStats: UnitStats) {
+    public startBossBattleByHatred(unitStats: UnitStats) {
         this.showEnemyWaveWarning(true, '你惊动了高危目标');
-        await this.showBossHp(unitStats);
-        // 首次攻击可能直接击杀 Boss，异步血条返回后不再启动战斗音乐。
+        this.showBossHp(unitStats);
+        // 首次攻击直接击杀 Boss 时，不启动战斗音乐。
         if (!unitStats.isDead) {
             app.audioMgr.playBossBattleAudio();
         }

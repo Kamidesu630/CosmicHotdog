@@ -227,8 +227,6 @@ export class MapInitSystems extends BaseWindow {
         registerTaskList.push(app.objectPoolManager.registerConfigByPath('summonEffect','common/prefab/rampage_2',2,100,'enemy','SummonEffect'));
         // Boss 挂点常驻标识，复用血条跟随与回收脚本
         registerTaskList.push(app.objectPoolManager.registerConfigByPath('marking','prefab/common/marking',2,100,'battleCommon','EnemyHpBar'));
-        //动态预加载 Boss 顶部血条
-        registerTaskList.push(app.objectPoolManager.registerConfigByPath('bossHp','prefab/common/bossHp',2,100,'battleCommon','BossHpBar'));
         // 动态预加载持续目标方向指示器
         registerTaskList.push(app.objectPoolManager.registerConfigByPath(
             ENEMY_WAVE_INDICATOR_POOL_KEY,

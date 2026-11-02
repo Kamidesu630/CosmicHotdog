@@ -320,13 +320,11 @@ test('GM 被动 Boss 出生同样只显示指示器', async () => {
     assert.deepEqual(bossPresentationEvents, ['indicator']);
 });
 
-test('受击激活警告文字准确，异步血条完成后更新首次受击血量', async () => {
+test('受击激活同步显示固定血条，后续受击刷新且死亡只隐藏对应目标', () => {
     /** 正式 HUD 表现方法。 */
     const Hud = extractClass('assets/script/game/battle/ui/battleCommon/battleCommon.ts', [
-        'showEnemyWaveWarning', 'playNextBattleNotice', 'startBossBattleByHatred', 'showBossHp',
+        'showEnemyWaveWarning', 'playNextBattleNotice', 'startBossBattleByHatred', 'showBossHp', 'refreshBossHp', 'removeBossHp',
     ], { app });
-    /** 本次待创建血条的异步完成回调。 */
-    let finishLoading;
     /** 实际展示的血量记录。 */
     const displayedHp = [];
     /** 单位血量与生命周期。 */
@@ -338,20 +336,32 @@ test('受击激活警告文字准确，异步血条完成后更新首次受击�
         _enemyWaveWarningAnimation: { stop() {}, play() {} },
         views: { waring: { active: false }, topCommonBar: {} },
         _enemyWaveWarningNode:{active:false},_eventNoticeNode:{active:false},_battleNoticeQueue:[],
-        _bossHpBarMap: new Map(), _bossHpLoadingSet: new Set(),
+        _bossHpTarget: null,
+        _bossHpBar: {
+            show: hp => displayedHp.push(hp), refreshHp: hp => displayedHp.push(hp),
+            hide: () => displayedHp.push('隐藏'),
+        },
+        removeTargetIndicator() {},
     });
     app.audioMgr.playWaringClip = () => {};
     app.audioMgr.playBossBattleAudio = () => {};
-    app.objectPoolManager = {
-        spawnAndInit: () => new Promise(resolve => { finishLoading = resolve; }),
-        getCachedScript: () => ({ refreshHp: hp => displayedHp.push(hp) }),
-    };
-    /** 首次攻击触发的异步表现。 */
-    const showing = hud.startBossBattleByHatred(stats);
+    app.objectPoolManager = {};
+    hud.startBossBattleByHatred(stats);
     assert.equal(hud._enemyWaveWarningLabel.string, '你惊动了高危目标');
     assert.equal(hud._enemyWaveWarningNode.active, true);
+    assert.deepEqual(displayedHp, [100]);
     stats.currentHp = 70;
-    finishLoading({});
-    await showing;
-    assert.deepEqual(displayedHp, [70]);
+    hud.refreshBossHp(stats);
+    assert.deepEqual(displayedHp, [100, 70]);
+    /** 其他未激活目标不改变当前血条。 */
+    const otherStats = { node: {}, currentHp: 50, maxHealth: 100, isDead: false };
+    hud.refreshBossHp(otherStats);
+    hud.removeBossHp(otherStats);
+    assert.deepEqual(displayedHp, [100, 70]);
+    hud.removeBossHp(stats);
+    assert.equal(hud._bossHpTarget, null);
+    assert.deepEqual(displayedHp, [100, 70, '隐藏']);
+    stats.isDead = true;
+    hud.showBossHp(stats);
+    assert.deepEqual(displayedHp, [100, 70, '隐藏']);
 });
