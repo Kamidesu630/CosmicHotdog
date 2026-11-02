@@ -36,6 +36,10 @@ export class AppBoot extends BaseSceneBoot {
     /**游戏首次初始化 */
     private async initOnce(){
         console.log(this.name,`===== initOnce =====`);
+        /** 脚本启动计时起点，不含平台下载、引擎启动和首场景加载 */
+        const startupStartMs = Date.now();
+        /** 当前启动阶段的计时起点 */
+        let stageStartMs = startupStartMs;
 
         app.initBeforeAgree();
 
@@ -48,10 +52,14 @@ export class AppBoot extends BaseSceneBoot {
 
         /** 等待 Loading 界面自主完成节点绑定，避免启动进度早于 UI 初始化 */
         await app.uiMgr.waitLoadingGameWindowReady();
+        console.log(`[启动耗时] 基础初始化与加载界面：${Date.now() - stageStartMs}ms`);
+        stageStartMs = Date.now();
         /** 启动阶段先加载配置表并缓存到全局 app.dataConfig */
         await app.dataConfig.init((description) => {
             app.uiMgr.setLoadingGameWindowDescription(description);
         });
+        console.log(`[启动耗时] 配置请求与校验：${Date.now() - stageStartMs}ms`);
+        stageStartMs = Date.now();
         app.directPlayMgr.prepareMapConfig(app.dataConfig);
         app.uiMgr.setLoadingGameWindowDescription('正在初始化游戏数据...');
         /** 按最新配置修正历史局外属性等级并持久化 */
@@ -60,8 +68,10 @@ export class AppBoot extends BaseSceneBoot {
         await app.initRuntimeData((description) => {
             app.uiMgr.setLoadingGameWindowDescription(description);
         });
+        console.log(`[启动耗时] 运行时配置与物品图标：${Date.now() - stageStartMs}ms`);
 
         if (!app.directPlayMgr.isActive) {
+            stageStartMs = Date.now();
             app.uiMgr.setLoadingGameWindowDescription('正在同步云存档...');
             try {
                 await app.iaaMgr.synchronizeCloudSaveOnStartup();
@@ -70,8 +80,10 @@ export class AppBoot extends BaseSceneBoot {
             } catch (error) {
                 console.warn('[AppBoot] 启动云存档同步失败', error);
             }
+            console.log(`[启动耗时] 登录与云存档同步：${Date.now() - stageStartMs}ms`);
         }
 
+        stageStartMs = Date.now();
         // 云存档可能覆盖本地装备，最终存档确定后再迁移及发放默认武器。
         app.heroDataSystem.initializeDefaultWeapons();
         app.userModel.migrateBalanceV2Rewards();
@@ -79,6 +91,8 @@ export class AppBoot extends BaseSceneBoot {
         app.uiMgr.setLoadingGameWindowDescription('正在进入游戏...');
         await this.initInteract();
         app.uiMgr.completeLoadingGameWindow();
+        console.log(`[启动耗时] 进入游戏与战斗准备：${Date.now() - stageStartMs}ms`);
+        console.log(`[启动耗时] 脚本启动至进入游戏合计：${Date.now() - startupStartMs}ms（不含引擎及首场景加载）`);
     }
 
     /** 推进局外时间调度 */

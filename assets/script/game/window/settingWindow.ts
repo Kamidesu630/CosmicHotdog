@@ -200,7 +200,7 @@ export class SettingWindow extends CommonPopupWindow {
                 }
                 app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW, '云存档加载成功');
             } else if (result === 'local-newer') {
-                app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW, '本地存档更新，无需加载');
+                app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW, '本地存档更新，已同步云端');
             } else {
                 app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW, '当前已是最新存档');
             }

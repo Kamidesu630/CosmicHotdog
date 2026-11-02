@@ -123,6 +123,8 @@ export class MapInitSystems extends BaseWindow {
 
     /**初始化地图*/
     public async initMap(){
+        /** 当前地图初始化阶段计时起点 */
+        let stageStartMs = Date.now();
         app.combatData.battleTimeSystem = new BattleTimeSystem();
         app.combatData.battleTimeSystem.reset();
         app.combatData.battlePauseSystem = new BattlePauseSystem();
@@ -143,6 +145,8 @@ export class MapInitSystems extends BaseWindow {
         await app.loadResMgr.loadBundle(mapBundleName);
 
         const mapPrefab = await app.loadResMgr.loadAsset<Prefab>(MAP_PREFAB_PATH, Prefab, mapBundleName);
+        console.log(`[地图耗时] 地图配置与基础资源：${Date.now() - stageStartMs}ms`);
+        stageStartMs = Date.now();
         app.combatData.isTargetRangeActive = false;
 
         this.initSorting2DSystem();
@@ -176,15 +180,23 @@ export class MapInitSystems extends BaseWindow {
         }
         await this._treasureBoxSystem.prepare();
         await this.initProceduralWorld(mapPrefab, mapBundleName);
+        console.log(`[地图耗时] 系统初始化、宝箱准备与初始地形：${Date.now() - stageStartMs}ms`);
+        stageStartMs = Date.now();
         await this.initHero();
+        console.log(`[地图耗时] 英雄创建：${Date.now() - stageStartMs}ms`);
+        stageStartMs = Date.now();
         this.initLocalFlowFieldManager();
         this.initChunkStreamingSystem();
         this.initBattleCameraSystem();
         await this.loadObjectPool();
+        console.log(`[地图耗时] 通用战斗资源注册：${Date.now() - stageStartMs}ms`);
+        stageStartMs = Date.now();
         await this.initEnemySpawnerSystems();
         this.initBattleVisualCullingSystem();
         this.initBattleOcclusionFadeSystem();
         await this.initMapDropSystems();
+        console.log(`[地图耗时] 怪物与地图事件准备：${Date.now() - stageStartMs}ms`);
+        stageStartMs = Date.now();
         if (app.battleSaveSystem.hasPendingResume) {
             await app.battleSaveSystem.restorePendingBattle();
         }
@@ -192,6 +204,7 @@ export class MapInitSystems extends BaseWindow {
         await app.objectPoolManager.waitForAllRegisteredPoolWarmup((completedCount, totalCount) => {
             app.uiMgr.setLoadingGameWindowDescription(`正在预热战斗资源 (${completedCount}/${totalCount})...`);
         });
+        console.log(`[地图耗时] 存档恢复与剩余对象池实例化：${Date.now() - stageStartMs}ms`);
         if (app.directPlayMgr.isActive && !app.directPlayMgr.hasPlayerEntered) {
             app.combatData.battlePauseSystem.resetToPaused(BattlePauseReason.DIRECT_AD);
         } else {

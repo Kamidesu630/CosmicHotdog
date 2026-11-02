@@ -1,5 +1,8 @@
 import { sys } from 'cc';
 
+/** 玩法清档批次，仅在需要全体玩家重新开始时递增；缺失批次的历史存档视为零 */
+export const GAME_SAVE_EPOCH = 1;
+
 /** 本地缓存模块键 */
 export const LocalCacheModule = {
     /** 用户数据模块 */
@@ -27,6 +30,26 @@ export class LocalCacheMgr {
             throw new Error('[LocalCacheMgr] storagePrefix 不能为空');
         }
         this._storagePrefix = safeStoragePrefix;
+    }
+
+    /** 读取业务数据前执行批次清档，离线启动同样生效，写入失败时下次继续清理 */
+    public prepareGameSave() {
+        /** 已完成清理的本地批次 */
+        const epoch = this.getNumber('saveControl', 'epoch', 0);
+        /** 当前用户快照，仅检查批次，防止旧客户端重新写回历史进度 */
+        const snapshot = this.getObject<{ saveEpoch?: number }>(LocalCacheModule.USER, 'snapshot', null);
+        if (!Number.isSafeInteger(epoch) || epoch < 0 || epoch > GAME_SAVE_EPOCH) {
+            throw new Error(`[LocalCacheMgr] 本地清档批次不兼容: epoch=${epoch}`);
+        }
+        if (snapshot !== null && snapshot.saveEpoch !== undefined
+            && (!Number.isSafeInteger(snapshot.saveEpoch) || snapshot.saveEpoch < 0 || snapshot.saveEpoch > GAME_SAVE_EPOCH)) {
+            throw new Error(`[LocalCacheMgr] 用户存档批次不兼容: epoch=${snapshot.saveEpoch}`);
+        }
+        if (epoch === GAME_SAVE_EPOCH && (snapshot === null || snapshot.saveEpoch === GAME_SAVE_EPOCH)) return;
+        this.clearModule(LocalCacheModule.USER);
+        this.remove(LocalCacheModule.USER, 'snapshot');
+        this.clearModule(LocalCacheModule.BATTLE);
+        this.setNumber('saveControl', 'epoch', GAME_SAVE_EPOCH);
     }
 
     /** 禁止当前会话读写指定缓存模块，已有持久化数据保持不变 */

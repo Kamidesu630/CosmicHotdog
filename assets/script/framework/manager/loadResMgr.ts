@@ -46,12 +46,15 @@ export class LoadResMgr extends BaseMgr {
 
     /** 底层单次 bundle 加载 */
     private async doLoadBundle(bundleName: string): Promise<AssetManager.Bundle> {
+        /** 分包真实加载起点，命中内存缓存时不进入此方法 */
+        const loadStartMs = Date.now();
         return new Promise((resolve, reject) => {
             assetManager.loadBundle(bundleName, null, (err, bundle) => {
                 if (err || !bundle) {
                     reject(err);
                     return;
                 }
+                console.log(`[分包耗时] ${bundleName}：${Date.now() - loadStartMs}ms（含平台加载及解压，不含后续资源实例化）`);
                 resolve(bundle);
             });
         });

@@ -3,7 +3,7 @@ import app from "../app";
 import { AppEventType } from "../appEventType";
 import { DataConfig } from "../cfg/dataConfig";
 import { buildShopUpgradeConfigList } from "../cfg/shopUpgradeConfig";
-import { LocalCacheMgr, LocalCacheModule } from "../framework/manager/localCacheMgr";
+import { GAME_SAVE_EPOCH, LocalCacheMgr, LocalCacheModule } from "../framework/manager/localCacheMgr";
 import { GameRulesConfig, BATTLE_ENTRY_SLOT_CAPACITY, BATTLE_WEAPON_SLOT_CAPACITY } from '../game/battle/config/gameRulesConfig';
 import { EquipmentData, EquipmentRow, EquipmentSnapshot } from './equipmentData';
 import { DailyShopData, DailyShopSnapshot } from './dailyShopData';
@@ -138,6 +138,8 @@ interface UserProgressCacheData {
 
 /** 用户本地缓存快照 */
 export interface UserCacheSnapshot {
+    /** 玩法清档批次，历史存档缺失时视为零 */
+    saveEpoch?: number;
     /**缓存版本*/
     version: number;
     /**是否已成功进入过游戏*/
@@ -1289,6 +1291,9 @@ export class UserModel{
 
     /** 写入前校验云端存档，避免异常库存造成进度部分应用 */
     public validateCloudCacheSnapshot(cacheSnapshot: UserCacheSnapshot) {
+        if (cacheSnapshot.saveEpoch !== GAME_SAVE_EPOCH) {
+            throw new Error(`[UserModel] 云端存档清档批次不匹配: epoch=${cacheSnapshot.saveEpoch}`);
+        }
         if (cacheSnapshot.version !== UserModel.CACHE_VERSION) {
             throw new Error(
                 `[UserModel] 云端存档版本不匹配: version=${cacheSnapshot.version}, expected=${UserModel.CACHE_VERSION}`,
@@ -1365,6 +1370,7 @@ export class UserModel{
     /** 生成默认缓存快照 */
     private createDefaultCacheSnapshot(): UserCacheSnapshot {
         return {
+            saveEpoch: GAME_SAVE_EPOCH,
             version: UserModel.CACHE_VERSION,
             hasCompletedFirstGameEntry: false,
             hasCompletedTutorial: false,
@@ -1411,6 +1417,7 @@ export class UserModel{
     /** 构建当前缓存快照 */
     private buildCacheSnapshot(): UserCacheSnapshot {
         return {
+            saveEpoch: GAME_SAVE_EPOCH,
             version: UserModel.CACHE_VERSION,
             hasCompletedFirstGameEntry: !this._isFirstGameEntry,
             hasCompletedTutorial: this._hasCompletedTutorial,

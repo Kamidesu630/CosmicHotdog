@@ -142,6 +142,8 @@ class App{
         if (this._directPlayMgr.isActive) {
             this._localCacheMgr.disableModule(LocalCacheModule.USER);
             this._localCacheMgr.disableModule(LocalCacheModule.BATTLE);
+        } else {
+            this._localCacheMgr.prepareGameSave();
         }
         this._timeMgr = new TimeMgr(this._localCacheMgr);
         this._battleSaveSystem = new BattleSaveSystem(this._localCacheMgr, !this._directPlayMgr.isActive);
@@ -242,6 +244,7 @@ class App{
         this._combatData.mapId = NORMAL_MODE_DEFAULT_MAP_ID;
         this._localCacheMgr.enableModule(LocalCacheModule.USER);
         this._localCacheMgr.enableModule(LocalCacheModule.BATTLE);
+        this._localCacheMgr.prepareGameSave();
         this._battleSaveSystem.enable();
         this._sdkMgr.disableGmNoAdMode();
         this._userModel.loadFromLocalCache(this._localCacheMgr);

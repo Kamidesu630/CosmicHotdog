@@ -27,13 +27,6 @@ const IAA_CLOUD_SAVE_MIGRATION_VERSION = 3;
 /** 本地角色头像标识前缀 */
 export const HERO_AVATAR_PROFILE_PREFIX = 'hero:';
 
-/** 可通过本地完整快照覆盖修复的云存档格式异常 */
-class CloudSaveFormatError extends Error {
-    constructor(message: string, /** 异常云存档中仍可识别的修订号 */ public readonly saveRevision = 0) {
-        super(message);
-    }
-}
-
 /** IAA 登录会话 */
 interface IaaSession {
     /** 后台账号编号 */
@@ -50,6 +43,8 @@ interface IaaSession {
 
 /** 云存档扩展数据 */
 interface IaaCloudSaveData {
+    /** 玩法清档批次 */
+    saveEpoch: number;
     /** 云存档协议版本 */
     saveVersion: number;
     /** 存档内容修订号 */
@@ -232,34 +227,34 @@ export class IaaMgr {
         return this._session.uid;
     }
 
-    /** 启动登录后按修订号同步存档，并迁移兼容的旧格式 */
+    /** 启动登录后先校验清档批次，同批次沿用修订号比较 */
     public synchronizeCloudSaveOnStartup() {
         if (!this._isBusinessDataEnabled) {
             return Promise.resolve();
         }
         return this.withCloudSaveLock(async () => {
-            this._userModel.updateIaaLoginStatistics(Date.now());
             /** 当前登录会话 */
             const session = await this.ensureLogin();
             if (session === null) {
                 return;
             }
-            await this.synchronizeStartupSave(session, session.ext);
+            /** 重连后重新请求云端，避免重复使用登录时的历史快照 */
+            await this.synchronizeSave(session, await this.requestCloudSave(session));
             /** 云端进度应用后补齐本次登录统计 */
             const hasLoginStatisticsChanged = this._userModel.updateIaaLoginStatistics(Date.now());
             if (hasLoginStatisticsChanged) {
-                /** 更新登录统计后的完整本地快照 */
-                const localSnapshot = this._userModel.exportCacheSnapshot();
-                /** 当前本地内容摘要 */
-                const localHash = this.buildContentHash(localSnapshot);
-                /** 当前本地修订状态 */
+                /** 补齐登录统计后的本地存档及修订状态 */
+                const snapshot = this._userModel.exportCacheSnapshot();
+                /** 当前内容摘要 */
+                const localHash = this.buildContentHash(snapshot);
+                /** 沿用已有规则计算本地修订号 */
                 const localState = this.loadCloudSaveState(session.uid, localHash);
-                await this.uploadCloudSave(session, localSnapshot, localState.saveRevision + 1, localHash);
+                await this.uploadCloudSave(session, snapshot, localState.saveRevision + 1, localHash);
             }
         });
     }
 
-    /** 手动下载云存档，本地版本较新时保持本地数据 */
+    /** 手动下载也只恢复更新的同批次存档，禁止恢复旧玩法存档 */
     public loadCloudSaveManually() {
         if (!this._isBusinessDataEnabled) {
             throw new Error('[IaaMgr] 当前会话禁止读取云存档');
@@ -270,25 +265,7 @@ export class IaaMgr {
             if (session === null) {
                 throw new Error('[IaaMgr] 当前环境不支持云存档下载');
             }
-            /** 当前云端存档 */
-            const cloudSave = await this.requestCloudSave(session);
-            if (cloudSave === null) {
-                throw new Error('[IaaMgr] 云端暂无可用存档');
-            }
-            /** 当前本地完整快照 */
-            const localSnapshot = this._userModel.exportCacheSnapshot();
-            /** 当前本地内容摘要 */
-            const localHash = this.buildContentHash(localSnapshot);
-            /** 当前本地修订状态 */
-            const localState = this.loadCloudSaveState(session.uid, localHash);
-            if (localState.saveRevision > cloudSave.saveRevision) {
-                return 'local-newer';
-            }
-            if (localState.saveRevision === cloudSave.saveRevision && localHash === cloudSave.contentHash) {
-                return 'same';
-            }
-            this.applyCloudSave(session.uid, cloudSave);
-            return 'loaded';
+            return this.synchronizeSave(session, await this.requestCloudSave(session));
         });
     }
 
@@ -303,26 +280,7 @@ export class IaaMgr {
             if (session === null) {
                 return;
             }
-            /** 上报前的云端存档 */
-            const cloudSave = await this.requestCloudSave(session);
-            /** 当前本地完整快照 */
-            const localSnapshot = this._userModel.exportCacheSnapshot();
-            /** 当前本地内容摘要 */
-            const localHash = this.buildContentHash(localSnapshot);
-            /** 当前本地修订状态 */
-            const localState = this.loadCloudSaveState(session.uid, localHash);
-            if (cloudSave !== null && cloudSave.saveRevision > localState.saveRevision) {
-                this.applyCloudSave(session.uid, cloudSave);
-                return;
-            }
-            if (cloudSave !== null
-                && cloudSave.saveRevision === localState.saveRevision
-                && cloudSave.contentHash === localHash) {
-                return;
-            }
-            /** 本次上报修订号 */
-            const nextRevision = Math.max(localState.saveRevision, cloudSave === null ? 0 : cloudSave.saveRevision) + 1;
-            await this.uploadCloudSave(session, localSnapshot, nextRevision, localHash);
+            await this.synchronizeSave(session, await this.requestCloudSave(session));
         });
     }
 
@@ -679,49 +637,31 @@ export class IaaMgr {
         this._localCacheMgr.setObject(LocalCacheModule.USER, IAA_USER_PROFILE_CACHE_KEY, profile);
     }
 
-    /** 启动阶段按修订号选择进度，旧格式迁移后上传一次 */
-    private async synchronizeStartupSave(session: IaaSession, cloudExt: unknown) {
+    /** 先判断清档批次，同批次沿用修订号比较；同修订号内容不同优先云端 */
+    private async synchronizeSave(session: IaaSession, cloudSave: IaaCloudSaveData | null): Promise<IaaCloudLoadResult> {
         /** 当前本地完整快照 */
         const localSnapshot = this._userModel.exportCacheSnapshot();
         /** 当前本地内容摘要 */
         const localHash = this.buildContentHash(localSnapshot);
-        /** 当前本地修订状态 */
+        /** 沿用已有规则识别本地离线变化并计算修订号 */
         const localState = this.loadCloudSaveState(session.uid, localHash);
-        /** 登录响应携带的云端存档 */
-        let cloudSave: IaaCloudSaveData;
-        try {
-            cloudSave = this.parseCloudSave(cloudExt);
-        } catch (error) {
-            if (!(error instanceof CloudSaveFormatError)) {
-                throw error;
-            }
-            /** 异常云档修复后的修订号，保留当前本地完整进度 */
-            const nextRevision = Math.max(localState.saveRevision, error.saveRevision) + 1;
-            await this.uploadCloudSave(session, localSnapshot, nextRevision, localHash);
-            console.log(`[IaaMgr] 异常云存档已用本地完整存档覆盖: revision=${nextRevision}, reason=${error.message}`);
-            return;
+        if (cloudSave === null || cloudSave.saveEpoch < GAME_SAVE_EPOCH) {
+            // 旧云档不能复活旧进度，保留已经初始化的新版离线存档。
+            await this.uploadCloudSave(session, localSnapshot, Math.max(1, localState.saveRevision), localHash);
+            return 'local-newer';
         }
-        if (cloudSave === null) {
-            /** 首次上传使用的修订号 */
-            const nextRevision = Math.max(1, localState.saveRevision);
-            await this.uploadCloudSave(session, localSnapshot, nextRevision, localHash);
-            return;
-        }
-        if (cloudSave.saveRevision < localState.saveRevision) {
+        if (localState.saveRevision > cloudSave.saveRevision) {
             await this.uploadCloudSave(session, localSnapshot, localState.saveRevision, localHash);
-            return;
+            return 'local-newer';
         }
-        if (cloudSave.saveRevision > localState.saveRevision || cloudSave.contentHash !== localHash) {
-            this.applyCloudSave(session.uid, cloudSave);
+        if (localState.saveRevision === cloudSave.saveRevision && localHash === cloudSave.contentHash) {
+            if (cloudSave.migrationVersion < IAA_CLOUD_SAVE_MIGRATION_VERSION) {
+                await this.uploadCloudSave(session, localSnapshot, cloudSave.saveRevision + 1, localHash);
+            }
+            return 'same';
         }
-        if (cloudSave.saveVersion < IAA_CLOUD_SAVE_VERSION
-            || cloudSave.migrationVersion < IAA_CLOUD_SAVE_MIGRATION_VERSION) {
-            /** 保留选定进度的迁移后快照 */
-            const migratedSnapshot = this._userModel.exportCacheSnapshot();
-            await this.uploadCloudSave(session, migratedSnapshot, cloudSave.saveRevision + 1, this.buildContentHash(migratedSnapshot));
-            return;
-        }
-        this.saveCloudSaveState(session.uid, cloudSave.saveRevision, cloudSave.contentHash);
+        await this.applyCloudSave(session, cloudSave);
+        return 'loaded';
     }
 
     /** 获取当前用户云存档 */
@@ -750,6 +690,7 @@ export class IaaMgr {
     ) {
         /** 待上传云存档 */
         const cloudSave: IaaCloudSaveData = {
+            saveEpoch: GAME_SAVE_EPOCH,
             saveVersion: IAA_CLOUD_SAVE_VERSION,
             saveRevision,
             migrationVersion: IAA_CLOUD_SAVE_MIGRATION_VERSION,
@@ -772,17 +713,25 @@ export class IaaMgr {
     }
 
     /** 应用服务端完整存档 */
-    private applyCloudSave(uid: number, cloudSave: IaaCloudSaveData) {
+    private async applyCloudSave(session: IaaSession, cloudSave: IaaCloudSaveData) {
+        this._localCacheMgr.clearModule(LocalCacheModule.BATTLE);
         this._userModel.applyCloudCacheSnapshot(cloudSave.data);
-        this.saveCloudSaveState(uid, cloudSave.saveRevision, cloudSave.contentHash);
+        /** 应用兼容字段及默认值后的本地快照 */
+        const snapshot = this._userModel.exportCacheSnapshot();
+        /** 应用完成时的本地基线摘要 */
+        const localHash = this.buildContentHash(snapshot);
+        this.saveCloudSaveState(session.uid, cloudSave.saveRevision, cloudSave.contentHash);
+        if (cloudSave.migrationVersion < IAA_CLOUD_SAVE_MIGRATION_VERSION) {
+            await this.uploadCloudSave(session, snapshot, cloudSave.saveRevision + 1, localHash);
+        }
     }
 
     /** 解析并校验云存档协议 */
     private parseCloudSave(ext: unknown): IaaCloudSaveData | null {
-        /** 格式异常时仍可用于覆盖递增的云端修订号 */
+        /** 历史批次中可识别的云端修订号 */
         let saveRevision = 0;
-        /** 仅将外部存档校验失败标记为可覆盖修复，运行时异常继续暴露 */
-        const invalidFormat = (message: string) => new CloudSaveFormatError(message, saveRevision);
+        /** 协议损坏显式报错，保留双方存档，不能作为旧批次清档处理 */
+        const invalidFormat = (message: string) => new Error(message);
         if (ext === null || ext === undefined) {
             return null;
         }
@@ -820,8 +769,17 @@ export class IaaMgr {
         if (Object.keys(extData).length === 0) {
             return null;
         }
-        if (extData.saveVersion === undefined) {
-            return null;
+        /** 历史存档缺少批次时属于改版前数据，不再解析旧玩法结构 */
+        const saveEpoch = extData.saveEpoch === undefined ? 0 : extData.saveEpoch;
+        if (!Number.isSafeInteger(saveEpoch) || (saveEpoch as number) < 0) {
+            throw invalidFormat('[IaaMgr] 云端清档批次非法');
+        }
+        if ((saveEpoch as number) > GAME_SAVE_EPOCH) {
+            throw new Error('[IaaMgr] 云端属于更新版本，请更新游戏: epoch=' + saveEpoch);
+        }
+        if ((saveEpoch as number) < GAME_SAVE_EPOCH) {
+            return { saveEpoch: saveEpoch as number, saveVersion: 0, migrationVersion: 0,
+                saveRevision, updateTime: 0, contentHash: '', data: null };
         }
         if (!Number.isInteger(extData.saveVersion) || (extData.saveVersion as number) <= 0) {
             throw invalidFormat(`[IaaMgr] 云存档格式版本非法: version=${String(extData.saveVersion)}`);
@@ -869,6 +827,7 @@ export class IaaMgr {
         /** 根据服务端实际返回内容重新计算的摘要 */
         const calculatedHash = this.buildContentHash(snapshot);
         return {
+            saveEpoch: saveEpoch as number,
             saveVersion: extData.saveVersion as number,
             saveRevision: extData.saveRevision as number,
             migrationVersion: extData.migrationVersion as number,
@@ -1317,5 +1276,5 @@ export class IaaMgr {
         };
     }
 }
-import { LocalCacheMgr, LocalCacheModule } from './localCacheMgr';
+import { GAME_SAVE_EPOCH, LocalCacheMgr, LocalCacheModule } from './localCacheMgr';
 import { UserCacheSnapshot, UserModel } from '../../model/userModel';
