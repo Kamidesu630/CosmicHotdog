@@ -631,8 +631,8 @@ export class UserModel{
         return gold;
     }
 
-    /** 玩家体力，新用户数值在游戏规则加载后按最大体力初始化 */
-    private _physical: {physical: number, maxPhysical: number,time:number} = {physical: 0, maxPhysical: 0,time:0};
+    /** 玩家体力，启动前按默认上限满体力，规则加载后以 maxStamina 校准 */
+    private _physical: {physical: number, maxPhysical: number,time:number} = {physical: 120, maxPhysical: 120,time:0};
     /**设置玩家体力*/
     public set physical(val: {physical: number, maxPhysical: number,time:number}) {
         /** 修改前的体力数量 */
