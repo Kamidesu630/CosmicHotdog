@@ -121,7 +121,7 @@ export function createChunkGenerationProfile(type: ChunkType, prefabSet: ChunkPr
             type: type,
             seedKey: 'ruins',
             treeRule: createSpawnRule(treeItemList, 3, 10, 100, 100, null),
-            stoneRule: createSpawnRule(stoneItemList, 20, 40, 100, 100, createClusterRule(1, 3, 180, 280, 6, 12)),
+            stoneRule: createSpawnRule(stoneItemList, 15, 40, 100, 100, createClusterRule(1, 3, 180, 280, 6, 12)),
             grassRule: createSpawnRule(grassItemList, 1, 3, 60, 0, null),
         };
     }
