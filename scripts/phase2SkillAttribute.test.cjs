@@ -61,7 +61,7 @@ test('功能百分比跨层加算；范围阈值只处理一次，系数作用�
     apply([effect('addSkillRangePct', 30)], 'entry', 106);
     apply([effect('addDurationPct', 30)], 'entry', 107);
     apply([effect('addSkillRangePct', 40), effect('addDurationPct', 40)], 'skill', 107);
-    close(hero.buildSkillRangeValue(100, config(1005, { rangeCoefficient: 2 })), 350);
+    close(hero.buildSkillRangeValue(100, config(1001, { rangeCoefficient: 2 })), 350);
     close(hero.buildSkillDurationValue(config(1005, { durationCoefficient: 2 }), 10), 38);
     close(hero.buildSkillDurationValue(config(10005), -1), -1);
     close(hero.buildSkillDurationValue(config(1005), 0), 0);
@@ -71,16 +71,38 @@ test('功能百分比跨层加算；范围阈值只处理一次，系数作用�
     close(hero.buildSkillRangeValue(100, config(101, { affectedEntryIdList: [106] })), 130);
 });
 
+test('八卦罗盘排除旋转及穿透武器，保留其他来源的范围加成', () => {
+    /** 正式角色与词条效果入口 */
+    const { hero, apply } = createBattle();
+    hero.initHeroAttribute();
+    apply([effect('addSkillRangePct', 48)], 'entry', 106);
+    /** 被排除的普通及进化武器编号 */
+    const excludedSkillIds = [1003, 1005, 10005, 1009, 10009, 1011, 1006, 10006, 1004, 10004];
+    for (const skillId of excludedSkillIds) {
+        /** 当前武器的全部等级配置 */
+        const rows = Object.values(readConfig(registrations[skillId].table)).filter(row => row.skillId === skillId);
+        for (const row of rows) {
+            close(hero.buildSkillRangeValue(100, config(skillId, {}, row.level)), 100);
+        }
+    }
+    close(hero.buildSkillRangeValue(100, config(1001)), 148);
+    apply([effect('addSkillRangePct', 20)], 'outGameUpgrade', 6);
+    for (const skillId of excludedSkillIds) {
+        close(hero.buildSkillRangeValue(100, config(skillId)), 120);
+    }
+    close(hero.buildSkillRangeValue(100, config(1001)), 164);
+});
+
 test('范围60%边界、负加成、无上限持续及缓存失效', () => {
     /** 正式角色与效果系统。 */
     const { hero, apply } = createBattle();
     hero.initHeroAttribute();
     apply([effect('addSkillRangePct', 60)], 'entry', 106);
-    close(hero.buildSkillRangeValue(100, config(1005)), 160);
+    close(hero.buildSkillRangeValue(100, config(1001)), 160);
     apply([effect('addSkillRangePct', 2)], 'skill', 1);
-    close(hero.buildSkillRangeValue(100, config(1005)), 161);
+    close(hero.buildSkillRangeValue(100, config(1001)), 161);
     apply([effect('addSkillRangePct', -102)], 'skill', 2);
-    close(hero.buildSkillRangeValue(100, config(1005)), 60);
+    close(hero.buildSkillRangeValue(100, config(1001)), 60);
     apply([effect('addDurationPct', 200)], 'entry', 107);
     close(hero.buildSkillDurationValue(config(1005), 10), 30);
     /** 同属性版本重复查询使用同一个聚合对象。 */
@@ -159,7 +181,7 @@ test('数量固定追加保留，现代词条109生效；旧固定范围和持�
     close(hero.buildSkillCountValue(config(1006), 3), 5);
     close(hero.buildSkillCountValue(config(1006), -1), -1);
     apply([effect('addSkillRange', 1)], 'entry', 106);
-    assert.throws(() => hero.buildSkillRangeValue(100, config(1005)), /固定范围/);
+    assert.throws(() => hero.buildSkillRangeValue(100, config(1001)), /固定范围/);
     apply([effect('addDuration', 1)], 'entry', 107);
     assert.throws(() => hero.buildSkillDurationValue(config(1005), 10), /固定持续/);
 });
