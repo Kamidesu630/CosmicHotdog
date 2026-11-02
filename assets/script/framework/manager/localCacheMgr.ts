@@ -79,6 +79,24 @@ export class LocalCacheMgr {
         this.recordModuleCacheKey(moduleKey, fullCacheKey);
     }
 
+    /** 批量写入同一模块的字符串，只读取和保存一次模块索引 */
+    public setStrings(moduleKey: string, entries: readonly { cacheKey: string; value: string }[]) {
+        if (this._disabledModuleKeySet.has(moduleKey)) {
+            return;
+        }
+        /** 模块索引键 */
+        const moduleIndexKey = this.buildModuleIndexKey(moduleKey);
+        /** 已记录缓存键集合，避免逐条解析和遍历模块索引 */
+        const cacheKeySet = new Set(this.getObject<string[]>(moduleKey, moduleIndexKey, []));
+        for (const entry of entries) {
+            /** 当前条目的完整缓存键 */
+            const fullCacheKey = this.buildStorageKey(moduleKey, entry.cacheKey);
+            sys.localStorage.setItem(fullCacheKey, entry.value);
+            cacheKeySet.add(fullCacheKey);
+        }
+        sys.localStorage.setItem(this.buildStorageKey(moduleKey, moduleIndexKey), JSON.stringify(Array.from(cacheKeySet)));
+    }
+
     /** 读取数字缓存 */
     public getNumber(moduleKey: string, cacheKey: string, defaultValue: number = 0) {
         /** 字符串结果 */

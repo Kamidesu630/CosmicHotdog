@@ -1,5 +1,5 @@
 import { LocalCacheMgr } from '../framework/manager/localCacheMgr';
-import { assetManager, AssetManager, JsonAsset } from 'cc';
+import { assetManager, AssetManager, JsonAsset, sys } from 'cc';
 
 /** 是否使用本地 gameConfig 分包配置；false 时读取远端配置表 */
 const USE_LOCAL_GAME_CONFIG = false;
@@ -12,8 +12,8 @@ const LOCAL_GAME_CONFIG_BUNDLE_NAME = 'gameConfig';
 const GAME_CONFIG_CDN_URL = 'https://cdn.taozigame.com/lt/iaa2/CosmicHotdog/production/wx/1.0.14/gameConfig';
 /** 单张配置表下载超时时间（毫秒） */
 const CONFIG_REQUEST_TIMEOUT = 3000;
-/** 配置表并发下载数量 */
-const CONFIG_REQUEST_CONCURRENCY = 10;
+/** 配置表并发下载数量，抖音小游戏按平台请求上限使用十五路 */
+const CONFIG_REQUEST_CONCURRENCY = sys.platform === sys.Platform.BYTEDANCE_MINI_GAME ? 15 : 10;
 /** 远程配置本地缓存模块键 */
 const REMOTE_CONFIG_CACHE_MODULE = 'remoteConfig';
 /** 本地配置 JSON 缓存键前缀 */
@@ -473,15 +473,18 @@ export class DataConfig {
 
     /** 持久化本次成功更新的配置表。 */
     private persistChangedTableList(tableList: RemoteConfigTableData[]) {
+        /** 本次实际变更的配置内容，统一更新缓存模块索引 */
+        const entries: { cacheKey: string; value: string }[] = [];
         for (let i = 0; i < tableList.length; i++) {
             /** 当前配置表 */
             const tableData = tableList[i];
             if (!tableData.needPersist) {
                 continue;
             }
-            /** JSON 字符串 */
-            const content = tableData.content;
-            this._localCacheMgr.setString(REMOTE_CONFIG_CACHE_MODULE, `${REMOTE_CONFIG_CONTENT_PREFIX}${tableData.tableName}`, content);
+            entries.push({ cacheKey: `${REMOTE_CONFIG_CONTENT_PREFIX}${tableData.tableName}`, value: tableData.content });
+        }
+        if (entries.length > 0) {
+            this._localCacheMgr.setStrings(REMOTE_CONFIG_CACHE_MODULE, entries);
         }
     }
 

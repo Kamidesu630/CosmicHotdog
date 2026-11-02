@@ -267,6 +267,14 @@ export class ChunkStreamingWorld {
         this._config.onChunkGenerated(instance.coordinate, instance.instanceId);
     }
 
+    /** 入场前生成完整初始九宫格，移动后的新增地块继续沿用分帧流送 */
+    public completeInitialChunkGenerationDuringLoading() {
+        this.completeCurrentChunkGenerationDuringLoading();
+        while (this._generationQueue.length > 0) {
+            this.processGenerationItem();
+        }
+    }
+
     /** 使用集合差集刷新目标九宫格 */
     private refreshLoadedChunks(centerX: number, centerY: number) {
         this._requiredChunkMap.clear();

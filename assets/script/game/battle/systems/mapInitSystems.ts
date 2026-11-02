@@ -188,6 +188,10 @@ export class MapInitSystems extends BaseWindow {
         if (app.battleSaveSystem.hasPendingResume) {
             await app.battleSaveSystem.restorePendingBattle();
         }
+        // 等待怪物、技能及续局恢复阶段新增的全部池预热完成，再放行战斗。
+        await app.objectPoolManager.waitForAllRegisteredPoolWarmup((completedCount, totalCount) => {
+            app.uiMgr.setLoadingGameWindowDescription(`正在预热战斗资源 (${completedCount}/${totalCount})...`);
+        });
         if (app.directPlayMgr.isActive && !app.directPlayMgr.hasPlayerEntered) {
             app.combatData.battlePauseSystem.resetToPaused(BattlePauseReason.DIRECT_AD);
         } else {
@@ -966,7 +970,7 @@ export class MapInitSystems extends BaseWindow {
         this._treasureBoxSystem.bindStreamingWorld(this._streamingWorld);
         this._streamingWorld.initialize(app.combatData.worldSeed, this._heroSpawnPosition.x, this._heroSpawnPosition.y,
             app.combatData.spawnChunk.x, app.combatData.spawnChunk.y);
-        this._streamingWorld.completeCurrentChunkGenerationDuringLoading();
+        this._streamingWorld.completeInitialChunkGenerationDuringLoading();
         return [];
     }
 

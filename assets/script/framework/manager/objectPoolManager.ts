@@ -662,7 +662,12 @@ export class ObjectPoolManager extends Component {
         }
     }
 
-    /** 等待指定对象池完成注册配置中的预热目标 */
+    /** 进入战斗前完成全部已注册对象池的预热，包含加载后段新增的技能与怪物池 */
+    public waitForAllRegisteredPoolWarmup(onProgress: (completedCount: number, totalCount: number) => void) {
+        return this.waitForRegisteredPoolWarmup(Array.from(this._configMap.keys()), onProgress);
+    }
+
+    /** 加载界面期间同步完成预热目标，战斗运行期间仍由调度器分帧预热 */
     public async waitForRegisteredPoolWarmup(
         keyList: readonly PoolItemKey[],
         onProgress: (completedCount: number, totalCount: number) => void,
@@ -699,8 +704,9 @@ export class ObjectPoolManager extends Component {
                     return;
                 }
 
+                /** 本轮已处理预热任务数 */
                 let processCount = 0;
-                while (processCount < this._warmTaskCountPerFrame && this._warmQueue.length > 0) {
+                while (this._warmQueue.length > 0) {
                     const warmTask = this._warmQueue.shift();
                     if (warmTask === undefined) {
                         throw new Error('[ObjectPoolManager] 预热队列长度与任务内容不一致');
@@ -711,7 +717,6 @@ export class ObjectPoolManager extends Component {
                 if (processCount === 0) {
                     throw new Error('[ObjectPoolManager] 指定对象池未达到预热目标，但预热队列已经为空');
                 }
-                await this._waitNextFrame();
             }
         } finally {
             this._isBlockingWarmupRunning = false;
