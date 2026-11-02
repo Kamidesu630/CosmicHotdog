@@ -1,4 +1,4 @@
-﻿import { _decorator, instantiate, Node, Prefab, SpriteFrame, Vec2 } from 'cc';
+import { _decorator, instantiate, Node, Prefab, SpriteFrame, Vec2 } from 'cc';
 import { BaseWindow } from '../../../framework/base/baseWindow';
 import { Vec3 } from 'cc';
 import app from '../../../app';
@@ -226,9 +226,9 @@ export class MapInitSystems extends BaseWindow {
         //怪物血条
         registerTaskList.push(app.objectPoolManager.registerConfigByPath('enemyHpBar','prefab/common/enemyHpBar',10,100,'battleCommon','EnemyHpBar'));
         // 狂暴特效按需取用，沿用对象池分帧创建，容量覆盖场上敌人。
-        registerTaskList.push(app.objectPoolManager.registerConfigByPath('rampage','common/prefab/rampage',10,1000,'enemy','EnemyRampageEffect'));
+        registerTaskList.push(app.objectPoolManager.registerConfigByPath('rampage','commonEnemy/prefab/rampage',10,1000,'battleCommon','EnemyRampageEffect'));
         // 玩家和敌方召唤共用单次动画，在 summonStart 事件帧生成单位。
-        registerTaskList.push(app.objectPoolManager.registerConfigByPath('summonEffect','common/prefab/rampage_2',2,100,'enemy','SummonEffect'));
+        registerTaskList.push(app.objectPoolManager.registerConfigByPath('summonEffect','commonEnemy/prefab/rampage_2',2,100,'battleCommon','SummonEffect'));
         // Boss 挂点常驻标识，复用血条跟随与回收脚本
         registerTaskList.push(app.objectPoolManager.registerConfigByPath('marking','prefab/common/marking',2,100,'battleCommon','EnemyHpBar'));
         // 动态预加载持续目标方向指示器
@@ -244,7 +244,7 @@ export class MapInitSystems extends BaseWindow {
         registerTaskList.push(app.objectPoolManager.registerConfigByPath('critNormal','prefab/common/critNormal',15,100,'battleCommon','ShowNumber', PoolCapacityPolicy.REUSE_OLDEST));
         registerTaskList.push(app.objectPoolManager.registerConfigByPath('critRed','prefab/common/critRed',15,100,'battleCommon','ShowNumber', PoolCapacityPolicy.REUSE_OLDEST));
         //预加载通用命中特效
-        registerTaskList.push(app.objectPoolManager.registerConfigByPath('commonHitEffect','common/prefab/commonHitEffect',10,100,app.skillRuntimeData.getSharedSkillBundle(), '', PoolCapacityPolicy.REUSE_OLDEST));
+        registerTaskList.push(app.objectPoolManager.registerConfigByPath('commonHitEffect','commonSkill/prefab/commonHitEffect',10,100,app.skillRuntimeData.getSharedSkillBundle(), '', PoolCapacityPolicy.REUSE_OLDEST));
         //预加载死亡文字特效
         registerTaskList.push(app.objectPoolManager.registerConfigByPath('overDead','prefab/effect/overDead',1,100,'battleCommon','EffectPlayAnim'));
         // 预加载 Boss 掉落金色光柱特效
@@ -253,15 +253,18 @@ export class MapInitSystems extends BaseWindow {
         registerTaskList.push(app.objectPoolManager.registerConfigByPath('transmitting','prefab/effect/transmitting',1,1,'battleCommon'));
         registerTaskList.push(app.objectPoolManager.registerConfigByPath('levelUpgrade','prefab/effect/levelUpgrade',1,100,'battleCommon','EffectPlayAnim'));
         //预加载单位死亡灰烬特效
-        registerTaskList.push(app.objectPoolManager.registerConfigByPath('ashes','common/prefab/ashes',15,100,'enemy','EffectPlayAnim'));
-        // 自爆死亡特效在入场时注册，播放时本体已回收，特效独立完成动画后回池。
-        registerTaskList.push(app.objectPoolManager.registerConfigByPath(
-            'selfDestruct', 'enemySkill/selfDestruct/prefab/selfDestruct', 2, 100, 'skill', 'EffectPlayAnim',
-        ));
-        // 钟声特效复用对象池，播放默认动画后自动回收。
-        registerTaskList.push(app.objectPoolManager.registerConfigByPath(
-            'bellEffect', 'enemySkill/bell/prefab/bellEffect', 2, 100, 'skill',
-        ));
+        registerTaskList.push(app.objectPoolManager.registerConfigByPath('ashes','commonEnemy/prefab/ashes',15,100,'battleCommon','EffectPlayAnim'));
+        // 教程只有狼，不预热自爆和钟声特效，避免因此下载技能分包。
+        if (app.combatData.mapId !== 0) {
+            // 自爆死亡特效在入场时注册，播放时本体已回收，特效独立完成动画后回池。
+            registerTaskList.push(app.objectPoolManager.registerConfigByPath(
+                'selfDestruct', 'enemySkill/selfDestruct/prefab/selfDestruct', 2, 100, 'skill', 'EffectPlayAnim',
+            ));
+            // 钟声特效复用对象池，播放默认动画后自动回收。
+            registerTaskList.push(app.objectPoolManager.registerConfigByPath(
+                'bellEffect', 'enemySkill/bell/prefab/bellEffect', 2, 100, 'skill',
+            ));
+        }
         //预加载方尖碑
         registerTaskList.push(app.objectPoolManager.registerConfigByPath('stele','prefab/common/stele',1,100,'battleCommon'));
         //预加载属性词条卡牌
@@ -395,7 +398,7 @@ export class MapInitSystems extends BaseWindow {
             throw new Error(`[MapInitSystems] 地图昼夜配置非法: mapId=${app.combatData.mapId}, daytime=${this._mapData.daytime}`);
         }
         if (this._mapData.daytime === false) {
-            await this.initPlayerNightVisual(player, heroData.bundle);
+            await this.initPlayerNightVisual(player);
         }
 
         // const monsetrScript = this.views['enemy'].addComponent(UnitController);
@@ -404,23 +407,23 @@ export class MapInitSystems extends BaseWindow {
     }
 
     /** 初始化角色火把及分别位于地图层与子弹层的火把光晕 */
-    private async initPlayerNightVisual(player: Node, playerBundleName: string) {
+    private async initPlayerNightVisual(player: Node) {
         /** 角色火把与双层火把光晕预制体 */
         const [torchPrefab, mapFireLightPrefab, bulletFireLightPrefab] = await Promise.all([
             app.loadResMgr.loadAsset<Prefab>(
-                'common/prefab/huoba',
+                'commonHero/prefab/huoba',
                 Prefab,
-                playerBundleName,
+                'battleCommon',
             ),
             app.loadResMgr.loadAsset<Prefab>(
-                'common/prefab/playerFireLight',
+                'commonHero/prefab/playerFireLight',
                 Prefab,
-                playerBundleName,
+                'battleCommon',
             ),
             app.loadResMgr.loadAsset<Prefab>(
-                'common/prefab/playerFireLight_2',
+                'commonHero/prefab/playerFireLight_2',
                 Prefab,
-                playerBundleName,
+                'battleCommon',
             ),
         ]);
         /** 角色手部火把 */

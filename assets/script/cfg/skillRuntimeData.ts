@@ -214,8 +214,8 @@ const SKILL_DATA_TABLE_NAME = 'skillData';
 const SKILL_ICON_BUNDLE_NAME = 'common';
 /** 技能图标固定目录 */
 const SKILL_ICON_DIRECTORY = 'icon/';
-/** 技能资源固定分包 */
-const SKILL_RESOURCE_BUNDLE_NAME = 'skill';
+/** 技能公共资源固定分包 */
+const SKILL_RESOURCE_BUNDLE_NAME = 'battleCommon';
 
 /** 基础属性配置行 */
 interface AttributeRow {

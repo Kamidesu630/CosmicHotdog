@@ -20,7 +20,7 @@ const FIRE_BOW_BUNDLE = 'skill';
 const FIRE_BOW_PROJECTILE_PREFAB_PATH = 'heroSkill/weapon/fireBow/prefab/fireBowBullet';
 
 /** 火弓命中特效资源路径 */
-const FIRE_BOW_HIT_EFFECT_PREFAB_PATH = 'common/prefab/goldBoom_1';
+const FIRE_BOW_HIT_EFFECT_PREFAB_PATH = 'commonSkill/prefab/goldBoom_1';
 
 /** 火圈表现资源路径 */
 const FIRE_BOW_DOT_AREA_PREFAB_PATH = 'heroSkill/weapon/fireBow/prefab/fireBowRang';
@@ -798,7 +798,7 @@ export class FireBow extends BaseWeaponSkillConfig {
                 FIRE_BOW_HIT_EFFECT_PREFAB_PATH,
                 this.buildHitEffectWarmCount(this.configHitEffectWarmCount),
                 100,
-                FIRE_BOW_BUNDLE,
+                'battleCommon',
             );
             this._registeredHitEffectKeySet.add(hitEffectKey);
         }

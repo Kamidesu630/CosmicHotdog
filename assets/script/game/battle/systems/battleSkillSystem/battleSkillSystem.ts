@@ -25,55 +25,55 @@ const { ccclass } = _decorator;
 const ENEMY_RECT_INDICATOR_POOL_KEY = 'redRect_1';
 
 /** 敌方矩形指示器资源路径 */
-const ENEMY_RECT_INDICATOR_PREFAB_PATH = 'common/prefab/enemyIndi_rect_red';
+const ENEMY_RECT_INDICATOR_PREFAB_PATH = 'commonSkill/prefab/enemyIndi_rect_red';
 
 /** 敌方矩形指示器资源分包 */
-const ENEMY_RECT_INDICATOR_BUNDLE = 'skill';
+const ENEMY_RECT_INDICATOR_BUNDLE = 'battleCommon';
 
 /** 敌方极简矩形指示器对象池键 */
 const ENEMY_SIMPLE_RECT_INDICATOR_POOL_KEY = 'redRect_2';
 
 /** 敌方极简矩形指示器资源路径 */
-const ENEMY_SIMPLE_RECT_INDICATOR_PREFAB_PATH = 'common/prefab/enemyIndi_rect_red_2';
+const ENEMY_SIMPLE_RECT_INDICATOR_PREFAB_PATH = 'commonSkill/prefab/enemyIndi_rect_red_2';
 
 /** 敌方极简矩形指示器资源分包 */
-const ENEMY_SIMPLE_RECT_INDICATOR_BUNDLE = 'skill';
+const ENEMY_SIMPLE_RECT_INDICATOR_BUNDLE = 'battleCommon';
 
 /** 敌方圆形指示器对象池键 */
 const ENEMY_CIRCLE_INDICATOR_POOL_KEY = 'redCircle_1';
 
 /** 敌方圆形指示器资源路径 */
-const ENEMY_CIRCLE_INDICATOR_PREFAB_PATH = 'common/prefab/enemyIndi_circle_red';
+const ENEMY_CIRCLE_INDICATOR_PREFAB_PATH = 'commonSkill/prefab/enemyIndi_circle_red';
 
 /** 敌方圆形指示器资源分包 */
-const ENEMY_CIRCLE_INDICATOR_BUNDLE = 'skill';
+const ENEMY_CIRCLE_INDICATOR_BUNDLE = 'battleCommon';
 
 /** 敌方圆环指示器对象池键 */
 const ENEMY_RING_INDICATOR_POOL_KEY = 'redRing_1';
 
 /** 敌方圆环指示器资源路径 */
-const ENEMY_RING_INDICATOR_PREFAB_PATH = 'common/prefab/enemyIndi_ring_red';
+const ENEMY_RING_INDICATOR_PREFAB_PATH = 'commonSkill/prefab/enemyIndi_ring_red';
 
 /** 敌方圆环指示器资源分包 */
-const ENEMY_RING_INDICATOR_BUNDLE = 'skill';
+const ENEMY_RING_INDICATOR_BUNDLE = 'battleCommon';
 
 /** 玩家矩形指示器对象池键 */
 const HERO_RECT_INDICATOR_POOL_KEY = 'blueRect_1';
 
 /** 玩家矩形指示器资源路径 */
-const HERO_RECT_INDICATOR_PREFAB_PATH = 'common/prefab/heroIndi_rect_blue';
+const HERO_RECT_INDICATOR_PREFAB_PATH = 'commonSkill/prefab/heroIndi_rect_blue';
 
 /** 玩家矩形指示器资源分包 */
-const HERO_RECT_INDICATOR_BUNDLE = 'skill';
+const HERO_RECT_INDICATOR_BUNDLE = 'battleCommon';
 
 /** 玩家锥形指示器对象池键 */
 const HERO_CONICAL_INDICATOR_POOL_KEY = 'blueConical_1';
 
 /** 玩家锥形指示器资源路径 */
-const HERO_CONICAL_INDICATOR_PREFAB_PATH = 'common/prefab/heroIndi_conical_blue';
+const HERO_CONICAL_INDICATOR_PREFAB_PATH = 'commonSkill/prefab/heroIndi_conical_blue';
 
 /** 玩家锥形指示器资源分包 */
-const HERO_CONICAL_INDICATOR_BUNDLE = 'skill';
+const HERO_CONICAL_INDICATOR_BUNDLE = 'battleCommon';
 
 /** 技能注册记录 */
 interface BattleSkillRecord {

@@ -19,11 +19,11 @@ const DEGREE_TO_RADIAN = Math.PI / 180;
 /** 灵符爆发技能编号 */
 const SHOTGUN_BURST_SKILL_ID = 104;
 /** 技能资源分包 */
-const SHOTGUN_BURST_BUNDLE = 'skill';
+const SHOTGUN_BURST_BUNDLE = 'tutorial';
 /** 蛇形符箓弹丸资源路径 */
 const SHOTGUN_BURST_PROJECTILE_PREFAB_PATH = 'heroSkill/hero/shotgunBurst/prefab/shotgunButtle';
 /** 命中特效资源路径 */
-const SHOTGUN_BURST_HIT_EFFECT_PREFAB_PATH = 'common/prefab/goldBoom_1';
+const SHOTGUN_BURST_HIT_EFFECT_PREFAB_PATH = 'commonSkill/prefab/goldBoom_1';
 /** 弹丸表现基准直径 */
 const SHOTGUN_BURST_PROJECTILE_BASE_PIXEL_DIAMETER = 50;
 /** 命中特效表现基准直径 */
@@ -691,7 +691,7 @@ export class ShotgunBurst extends BaseManualSkillConfig {
                 SHOTGUN_BURST_HIT_EFFECT_PREFAB_PATH,
                 SHOTGUN_BURST_HIT_EFFECT_WARM_COUNT,
                 SHOTGUN_BURST_POOL_MAX_COUNT,
-                SHOTGUN_BURST_BUNDLE,
+                'battleCommon',
             ),
         ]);
         this._registeredProjectilePoolKeySet.add(projectilePoolKey);

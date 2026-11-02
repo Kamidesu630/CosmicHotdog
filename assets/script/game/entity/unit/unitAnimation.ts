@@ -390,9 +390,9 @@ export class UnitAnimation extends BaseWindow {
     /** 为动态创建的死亡动画组件挂载通用淡出动画 */
     private async loadDeathOutAnimation() {
         const deathOutAnimation = await app.loadResMgr.loadAsset<AnimationClip>(
-            'common/anim/enemyOutAnimation',
+            'commonEnemy/anim/enemyOutAnimation',
             AnimationClip,
-            'enemy',
+            'battleCommon',
         );
         this._deathAnimation.defaultClip = deathOutAnimation;
     }
@@ -400,9 +400,9 @@ export class UnitAnimation extends BaseWindow {
     /** 为序列帧单位动态创建的死亡动画组件挂载淡出动画 */
     private async loadClipDeathOutAnimation() {
         const deathOutAnimation = await app.loadResMgr.loadAsset<AnimationClip>(
-            'common/anim/enemyOutAnimation_2',
+            'commonEnemy/anim/enemyOutAnimation_2',
             AnimationClip,
-            'enemy',
+            'battleCommon',
         );
         this._deathAnimation.defaultClip = deathOutAnimation;
     }

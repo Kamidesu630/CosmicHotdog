@@ -19,7 +19,7 @@ const { ccclass } = _decorator;
 /** 惊涛骇浪技能编号 */
 const EXPLODE_PROJECTILE_SKILL_ID = 102;
 /** 技能资源分包 */
-const EXPLODE_PROJECTILE_BUNDLE = 'skill';
+const EXPLODE_PROJECTILE_BUNDLE = 'tutorial';
 /** 爆炸弹资源路径 */
 const EXPLODE_PROJECTILE_PREFAB_PATH = 'heroSkill/hero/explodeProjectile/prefab/explodeBullet';
 /** 爆炸命中特效资源路径 */

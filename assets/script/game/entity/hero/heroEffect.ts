@@ -83,9 +83,9 @@ export class HeroEffect extends BaseWindow {
     /** 加载并挂载复活无敌渐隐动画剪辑 */
     private async loadHeroInvincibleBlinkAnimation() {
         const heroInvincibleBlinkClip = await app.loadResMgr.loadAsset<AnimationClip>(
-            'common/anim/heroInvincibleBlinkAnim',
+            'commonHero/anim/heroInvincibleBlinkAnim',
             AnimationClip,
-            'player',
+            'battleCommon',
         );
         this._heroInvincibleBlinkAnimation.addClip(heroInvincibleBlinkClip, HERO_INVINCIBLE_BLINK_ANIM);
     }
@@ -94,9 +94,9 @@ export class HeroEffect extends BaseWindow {
     private async loadHeroBlinkAnimation() {
         /** 玩家根节点使用的传送离场动画剪辑 */
         const heroBlinkClip = await app.loadResMgr.loadAsset<AnimationClip>(
-            'common/anim/heroBlinkAnim',
+            'commonHero/anim/heroBlinkAnim',
             AnimationClip,
-            'player',
+            'battleCommon',
         );
         // 资源加载跨帧时，角色可能已随退出战斗被销毁。
         if (!this.isValid) return;

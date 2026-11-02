@@ -11,7 +11,7 @@ const { ccclass } = _decorator;
 /** 杀戮加速技能编号 */
 const KILLING_SPREE_SKILL_ID = 103;
 /** 技能资源分包 */
-const KILLING_SPREE_BUNDLE = 'skill';
+const KILLING_SPREE_BUNDLE = 'tutorial';
 /** 杀戮加速触发特效资源路径 */
 const KILLING_SPREE_CAST_EFFECT_PREFAB_PATH = 'heroSkill/hero/killingSpree/prefab/massacre';
 
