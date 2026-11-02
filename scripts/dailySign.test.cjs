@@ -130,7 +130,7 @@ test('普通消耗品叠加保存，保存失败回滚数量和购买扣费，�
     }
 });
 
-test('窗口三态背景、文字、颜色及领取勾随领取和跨日正确切换', () => {
+test('窗口三态及七天流光动画随领取和跨日正确切换', () => {
     /** 使用真实数据模型的窗口应用依赖 */
     const app = { userModel: { dailySign: new DailySignData(() => readConfig('dailySignData'), () => {}) }, uiMgr: { hideItemDesc() {} } };
     /** 真实窗口刷新方法 */
@@ -141,14 +141,31 @@ test('窗口三态背景、文字、颜色及领取勾随领取和跨日正确�
     const window = new Window();
     window._claimableColor = '#FFEB00';
     window._openTips = null;
-    window._days = Array.from({ length: 7 }, (_, index) => ({ isEquipment: index >= 1 && index <= 5,
+    window._days = Array.from({ length: 7 }, (_, index) => {
+        /** 当前槽位的流光图片和动画播放次数 */
+        const image = { spriteFrame: 'lockedLight' };
+        const mask = { node: { active: false, getChildByName: () => ({ getComponent: () => image }) },
+            plays: 0, stops: 0, play() { this.plays++; }, stop() { this.stops++; } };
+        return { isEquipment: index >= 1 && index <= 5,
         button: {}, locked: {}, claimable: {}, claimed: {},
-        day: {}, icon: {}, num: {}, check: {}, stats: {} }));
+        day: {}, icon: {}, num: {}, check: {}, stats: {}, mask, image };
+    });
     window.refreshStatus();
     /** 初始可领取的第一天 */
     const first = window._days[0];
     /** 尚未开启的第二天 */
     const second = window._days[1];
+    /** 第七天与普通奖励一致，未开启时不显示流光 */
+    const seventh = window._days[6];
+    assert.equal(first.mask.node.active, true);
+    assert.equal(first.mask.plays, 1);
+    assert.equal(second.mask.node.active, false);
+    assert.equal(second.mask.plays, 0);
+    assert.equal(seventh.mask.node.active, false);
+    assert.equal(seventh.image.spriteFrame, 'lockedLight');
+    window.refreshStatus();
+    assert.equal(first.mask.plays, 1);
+    assert.equal(seventh.mask.plays, 0);
     assert.equal(first.claimable.active, true);
     assert.equal(first.button.interactable, true);
     assert.equal(first.stats.string, '待领取');
@@ -166,6 +183,9 @@ test('窗口三态背景、文字、颜色及领取勾随领取和跨日正确�
     assert.equal(first.stats.string, '已领取');
     assert.equal(first.day.color, '#FFFFFF');
     assert.equal(first.stats.color, '#FFFFFF');
+    assert.equal(first.mask.node.active, false);
+    assert.equal(first.mask.stops, 1);
+    assert.equal(seventh.mask.plays, 0);
     assert.equal(second.button.interactable, true);
     /** 次日本地零点 */
     const tomorrow = app.userModel.dailySign.today + 86400000;
@@ -173,6 +193,17 @@ test('窗口三态背景、文字、颜色及领取勾随领取和跨日正确�
     window.refreshStatus();
     assert.equal(second.claimable.active, true);
     assert.equal(second.stats.string, '待领取');
+    assert.equal(second.mask.node.active, true);
+    assert.equal(second.mask.plays, 1);
+    app.userModel.dailySign.restore({ claimedDays: 6, lastClaimDate: tomorrow - 86400000 });
+    window.refreshStatus();
+    assert.equal(seventh.mask.node.active, true);
+    assert.equal(seventh.image.spriteFrame, 'lockedLight');
+    assert.equal(seventh.mask.plays, 1);
+    app.userModel.dailySign.claim(7);
+    window.refreshStatus();
+    assert.equal(seventh.mask.node.active, false);
+    assert.equal(seventh.mask.stops, 1);
 });
 
 test('待领取点击发奖，未开启及已领取点击切换共用描述且不打开装备弹窗', async () => {
@@ -403,9 +434,21 @@ test('签到预制体保留原名子节点且层级组件匹配，首页入口�
         assert.equal(anchor._components.length, 0);
         assert.equal(children.some(node => node._name === anchor._name), false);
         assert.equal(prefab.some(row => row.asset && row.asset.__uuid__ === '0e1e8214-e56a-4d83-a9bf-df2ea1bdf2cf'), false);
-        for (const name of ['locked', 'claimable', 'claimed', 'day', 'icon', 'num', 'check', 'stats']) {
+        for (const name of ['locked', 'claimable', 'claimed', 'day', 'icon', 'num', 'check', 'stats', 'mask']) {
             assert.equal(children.filter(node => node._name === name).length, 1, `content_${day}/root/${name}`);
         }
+        /** 流光独立于三态背景，初始隐藏并使用手动播放的循环动画 */
+        const mask = children.find(node => node._name === 'mask');
+        const animation = mask._components.map(ref => prefab[ref.__id__]).find(component => component.__type__ === 'cc.Animation');
+        assert.equal(prefab[mask._parent.__id__], root);
+        assert.equal(mask._active, false);
+        assert.equal(animation.playOnLoad, false);
+        /** 前六天与第七天分别使用对应尺寸的流光动画 */
+        const clipPath = path.resolve(__dirname, `../assets/res/lobby/ui/dailyCheckInWindow/anim/dailyCheckInAnim_${day === 7 ? 2 : 1}.anim`);
+        const clip = JSON.parse(fs.readFileSync(clipPath, 'utf8'));
+        const meta = JSON.parse(fs.readFileSync(`${clipPath}.meta`, 'utf8'));
+        assert.equal(animation._defaultClip.__uuid__, meta.uuid);
+        assert.equal(clip[0].wrapMode, 2);
         for (const name of ['day', 'num', 'stats']) {
             /** 文本固定节点 */
             const node = children.find(node => node._name === name);

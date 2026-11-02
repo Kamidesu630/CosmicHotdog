@@ -1,4 +1,4 @@
-﻿import { _decorator, Button, Color, EventTouch, isValid, Label, Node, Sprite, SpriteFrame } from 'cc';
+﻿import { _decorator, Animation, Button, Color, EventTouch, isValid, Label, Node, Sprite, SpriteFrame } from 'cc';
 import app from '../../app';
 import { AppEventType } from '../../appEventType';
 import { BaseWindow } from '../../framework/base/baseWindow';
@@ -34,6 +34,8 @@ interface DailySignView {
     check: Node;
     /** 状态文本 */
     stats: Label;
+    /** 奖励流光动画 */
+    mask: Animation;
 }
 
 /** 七日签到窗口，只在领取或跨日时刷新状态 */
@@ -93,6 +95,7 @@ export class DailyCheckInWindow extends BaseWindow {
                 num: root.getChildByName('num').getComponent(Label),
                 check: root.getChildByName('check'),
                 stats: root.getChildByName('stats').getComponent(Label),
+                mask: root.getChildByName('mask').getComponent(Animation),
             };
             this._days.push(view);
             view.day.string = `第${day}天`;
@@ -126,7 +129,7 @@ export class DailyCheckInWindow extends BaseWindow {
         return true;
     }
 
-    /** 统一刷新三态背景、按钮、勾选及文字颜色 */
+    /** 统一刷新三态背景、按钮、勾选、流光及文字颜色 */
     private refreshStatus() {
         this.hideTips();
         this._displayDate = app.userModel.dailySign.today;
@@ -143,6 +146,17 @@ export class DailyCheckInWindow extends BaseWindow {
             view.stats.string = status === 'locked' ? '未开启' : status === 'claimable' ? '待领取' : '已领取';
             view.stats.color = status === 'claimable' ? Color.BLACK : Color.WHITE;
             view.day.color = status === 'claimable' ? this._claimableColor : Color.WHITE;
+            /** 所有奖励仅在待领取时显示并播放流光 */
+            const showMask = status === 'claimable';
+            if (view.mask.node.active !== showMask) {
+                if (showMask) {
+                    view.mask.node.active = true;
+                    view.mask.play();
+                } else {
+                    view.mask.stop();
+                    view.mask.node.active = false;
+                }
+            }
         }
     }
 
