@@ -27,8 +27,7 @@ export class VictoryWindow extends BaseWindow {
     private _isActionProcessing: boolean = false;
     constructor() {
         super();
-        this.views['btn_1'] = null;
-        this.views['btn_2'] = null;
+        this.views['btnLayout'] = null;
         this.views['home'] = null;
         this.views['gold'] = null;
         this.views['timeText'] = null;
@@ -41,28 +40,41 @@ export class VictoryWindow extends BaseWindow {
     }
 
     private addListener() {
-        this.bindClickEvent(this.views['btn_2'].getChildByName('btn'), this.doubleReward);
-        this.bindClickEvent(this.views['btn_1'].getChildByName('btn'), this.onClickHome);
-        this.views['btn_2'].active = app.combatData.mapId !== 0 && !app.directPlayMgr.isActive
+        this.bindClickEvent(this.views['btnLayout'].getChildByName('btn_2').getChildByName('btn'), this.doubleReward);
+        this.bindClickEvent(this.views['btnLayout'].getChildByName('btn_1').getChildByName('btn'), this.nextLevel);
+        this.bindClickEvent(this.views['home'].getChildByName('btn_1').getChildByName('btn'), this.onClickHome);
+        this.refreshNextLevelButtonState();
+        this.views['btnLayout'].getChildByName('btn_2').active = app.combatData.mapId !== 0 && !app.directPlayMgr.isActive
             && (app.combatData.settledMapGoldReward > 0 || app.combatData.settledBattleGoldReward > 0);
         this.updateTime(app.commonModel.battleElapsedSecond);
         this.refreshMapReward();
-        if (this.views['btn_2'].active) {
+        if (this.views['btnLayout'].getChildByName('btn_2').active) {
             app.sdkMgr.trackRewardedVideoAdPlacementShow(RewardedVideoAdPlacement.GOLD);
         }
         // app.notification.on(AppEventType.GAME_UPDATE_GOLD, this.updateGold, this);
         // this.updateGold();
     }
 
-    /** 触发下一关关卡 */
+    /** 体力充足时进入下一关，入场流程统一扣除体力 */
     private nextLevel() {
+        if (this._isActionProcessing) {
+            return;
+        }
         /** 可直接进入的下一关编号 */
         const nextMapId = this.getPlayableNextMapId();
         if (nextMapId === null) {
-            this.views['btn_1'].active = false;
+            this.refreshNextLevelButtonState();
+            return;
+        }
+        /** 下一关入场所需体力 */
+        const physicalCost = app.dataConfig.getTable<Record<string, { physical: number }>>('mapData')[String(nextMapId)].physical;
+        if (app.userModel.physical.physical < physicalCost) {
+            app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW, '体力不足');
             return;
         }
 
+        this._isActionProcessing = true;
+        this.setActionButtonInteractable(false);
         app.combatData.mapId = nextMapId;
         this.closeSelf();
         app.notification.emit(AppEventType.GAME_RESTART_EVENT);
@@ -70,11 +82,14 @@ export class VictoryWindow extends BaseWindow {
 
     /** 刷新下一关按钮显示状态 */
     private refreshNextLevelButtonState() {
-        this.views['btn_2'].active = this.getPlayableNextMapId() !== null;
+        this.views['btnLayout'].getChildByName('btn_1').active = this.getPlayableNextMapId() !== null;
     }
 
     /** 获取已结算且可进入的下一关编号 */
     private getPlayableNextMapId() {
+        if (app.directPlayMgr.isActive || app.combatData.mapId === 0 || app.combatData.battleMode === BattleMode.ENDLESS) {
+            return null;
+        }
         /** 地图配置表 */
         const mapDataTable = app.dataConfig.getTable<Record<string, MapDataRow>>('mapData');
         /** 当前地图编号 */
@@ -121,7 +136,7 @@ export class VictoryWindow extends BaseWindow {
             /** 本局已结算的拾取金币奖励 */
             const battleGoldReward = app.combatData.settledBattleGoldReward;
             /** 先关闭按钮，阻止连续点击重复发奖 */
-            this.views['btn_2'].active = false;
+            this.views['btnLayout'].getChildByName('btn_2').active = false;
             if (battleGoldReward > 0) {
                 app.userModel.addGold(battleGoldReward, '结算界面双倍奖励');
                 this._battleGoldRewardIcon.setData({ itemId: GOLD_ITEM_ID, count: battleGoldReward * 2 });
@@ -157,17 +172,14 @@ export class VictoryWindow extends BaseWindow {
         }
         /** 结算窗口挂在全局窗口层，需要先主动关闭，再完成战斗清理 */
         this.closeSelf();
-        if (app.combatData.mapId === 0 || app.combatData.battleMode === BattleMode.ENDLESS) {
-            app.notification.emit(AppEventType.GAME_INIT_GAME);
-            return;
-        }
-        app.notification.emit(AppEventType.GAME_OPEN_BATTLE_PREP_EVENT);
+        app.notification.emit(AppEventType.GAME_INIT_GAME);
     }
 
     /** 设置结算操作按钮是否可点击 */
     private setActionButtonInteractable(interactable: boolean) {
-        this.views['btn_1'].getChildByName('btn').getComponent(Button).interactable = interactable;
-        this.views['btn_2'].getChildByName('btn').getComponent(Button).interactable = interactable;
+        this.views['btnLayout'].getChildByName('btn_1').getChildByName('btn').getComponent(Button).interactable = interactable;
+        this.views['btnLayout'].getChildByName('btn_2').getChildByName('btn').getComponent(Button).interactable = interactable;
+        this.views['home'].getChildByName('btn_1').getChildByName('btn').getComponent(Button).interactable = interactable;
     }
 
     /**更新持有金币*/
