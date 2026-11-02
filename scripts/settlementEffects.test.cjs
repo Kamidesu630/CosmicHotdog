@@ -1,4 +1,4 @@
-/** 测试断言、执行器及正式源码读取 */
+﻿/** 测试断言、执行器及正式源码读取 */
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
 const fs = require('node:fs');
@@ -55,7 +55,7 @@ function timerBattle(daytime) {
     /** 测试面板，仅替换无关 UI */
     const panel = new Timer();
     Object.assign(panel, { _isDaytime: daytime, _recordedBattleElapsedSecond: 1, _sunriseElapsedSecond: 0,
-        _hasTriggeredSunriseVictory: false, refreshWarningTimeText() {}, hideWarningCountDown() {}, updateWarningCountDown() {} });
+        _hasTriggeredSunriseVictory: false, _moonriseWolfElapsedSecond: 0, _moonriseWolfSpawnIntervalSecond: 10, refreshWarningTimeText() {}, hideWarningCountDown() {}, updateWarningCountDown() {} });
     return { app, panel, enemy, events };
 }
 
@@ -194,11 +194,13 @@ test('月升狼出生移速为当前玩家的1.25倍，不叠加普通狼移速�
     assert.equal(controller.baseMultiplier, 30);
 });
 
-test('月升集群只入队一次，分帧生成恰好30只十倍狼，超出常规人数上限也能追加且仅警告一次', async () => {
+test('月升集群可分批追加，每批分帧生成30只十倍狼并独立警告，遵守常规人口上限', async () => {
     /** 实际交给生成入口的数据 */
     const spawned = [];
     /** 集群警告次数 */
     let warnings = 0;
+    /** 模拟场上人数是否已经达到上限 */
+    let populationLimitReached = false;
     /** 使用系数三的地图验证最终系数为三十 */
     const app = { combatData: { mapId: 1, commonBattleHUD: { showEnemyWaveWarning(isBoss) {
         assert.equal(isBoss, false);
@@ -213,24 +215,27 @@ test('月升集群只入队一次，分帧生成恰好30只十倍狼，超出常
     const position = { x: 700, y: 0, z: 0 };
     /** 集群生成器及无关场景依赖 */
     const spawner = new Spawner();
-    Object.assign(spawner, { _hasQueuedMoonriseWolves: false, elapsedBattleTime: 600,
+    Object.assign(spawner, { elapsedBattleTime: 600,
         activeWaveStateList: [], _bossSpawnCountMap: new Map(), _unitAllData: { 101: { unitType: 'enemy' } },
         isFinished: true, nextWaveIndex: 12, _isEnemyTargetRangeActive: false,
         buildClusterWaveSpawnAreas(count) { assert.equal(count, 1); return [{}]; },
         findClusterWaveSpawnWorldPosition() { return position; },
-        hasReachedEnemyMaxCount() { throw new Error('追加狼群不应受常规人数上限拦截'); },
+        hasReachedEnemyMaxCount() { return populationLimitReached; },
         async waitUntilGameResumed() {}, async tryBlockByBossWave() {},
         async spawnEnemy(enemyId, spawnPosition, multiplier, hatred, sourceData) {
             spawned.push({ enemyId, spawnPosition, multiplier, hatred, sourceData });
             return {};
         } });
     spawner.spawnMoonriseWolfCluster();
-    spawner.spawnMoonriseWolfCluster();
     assert.equal(spawner.activeWaveStateList.length, 1);
     assert.equal(spawner.isFinished, false);
     assert.equal(spawner.nextWaveIndex, 12);
     /** 实际入队的追加集群 */
     const wave = spawner.activeWaveStateList[0];
+    populationLimitReached = true;
+    assert.equal(await spawner.processSingleWave(wave), false);
+    assert.equal(spawned.length, 0);
+    populationLimitReached = false;
     for (let index = 0; index < 30; index++) {
         assert.equal(await spawner.processSingleWave(wave), true);
         assert.equal(spawned.length, index + 1);
@@ -239,6 +244,15 @@ test('月升集群只入队一次，分帧生成恰好30只十倍狼，超出常
     assert.equal(spawner.isWaveFinished(wave), true);
     assert.equal(warnings, 1);
     assert.equal(spawned.length, 30);
+    spawner.elapsedBattleTime += 10;
+    spawner.spawnMoonriseWolfCluster();
+    assert.equal(spawner.activeWaveStateList.length, 2);
+    for (let index = 0; index < 30; index++) {
+        assert.equal(await spawner.processSingleWave(spawner.activeWaveStateList[1]), true);
+    }
+    assert.equal(spawned.length, 60);
+    assert.equal(warnings, 2);
+    assert.equal(spawner.nextWaveIndex, 12);
     assert.ok(spawned.every(row => row.enemyId === 101 && row.multiplier === 30 && row.sourceData.isMoonriseWolf));
 });
 
@@ -273,4 +287,44 @@ test('狂暴阶段新生狼拥有强化特效但不重复乘十，普通怪不�
         assert.equal(applications, powered ? 1 : 0);
         assert.equal(effects, powered || variant.isMoonriseWolf ? 1 : 0);
     }
+});
+
+test('日落立即生成首批狼群，此后每10秒追加，暂停和退散期间不追加', () => {
+    /** 沿用正式倒计时及日落入口 */
+    const battle = timerBattle(true);
+    battle.panel.tick();
+    assert.equal(battle.events.filter(event => event === 'wolfCluster').length, 1);
+    for (let index = 0; index < 19; index++) battle.panel.tick();
+    assert.equal(battle.events.filter(event => event === 'wolfCluster').length, 1);
+    battle.app.commonModel.gameStatus = false;
+    for (let index = 0; index < 80; index++) battle.panel.tick();
+    assert.equal(battle.events.filter(event => event === 'wolfCluster').length, 1);
+    battle.app.commonModel.gameStatus = true;
+    battle.panel.tick();
+    assert.equal(battle.events.filter(event => event === 'wolfCluster').length, 2);
+    for (let index = 0; index < 20; index++) battle.panel.tick();
+    assert.equal(battle.events.filter(event => event === 'wolfCluster').length, 3);
+    battle.app.combatData.isEnemyRetreating = true;
+    for (let index = 0; index < 80; index++) battle.panel.tick();
+    assert.equal(battle.events.filter(event => event === 'wolfCluster').length, 3);
+});
+
+test('昼夜预警在剩余60秒进入，逐秒刷新且不重复播放入场', () => {
+    /** 以正式预警方法验证一分钟边界 */
+    const app = { combatData: { battleRemainTime: 61 } };
+    /** 独立执行正式预警判断，不依赖引擎动画 */
+    const Timer = sourceMethods('assets/script/game/battle/ui/battleCommon/timerPanel.ts', ['updateWarningCountDown'], { app });
+    /** 警告入场次数及倒计时文本记录 */
+    const displayed = [];
+    /** 当前一分钟预警面板 */
+    const panel = Object.assign(new Timer(), { _warningThresholdSecond: 60, _isWarningArmed: true, _isWarningShowing: false,
+        _displayWarningRemainSecond: -1, showWarningCountDown() { this._isWarningShowing = true; displayed.push('show'); },
+        refreshWarningTimeText(second) { this._displayWarningRemainSecond = second; displayed.push(second); } });
+    panel.updateWarningCountDown();
+    assert.deepEqual(displayed, []);
+    for (const second of [60, 60, 59.5, 59]) {
+        app.combatData.battleRemainTime = second;
+        panel.updateWarningCountDown();
+    }
+    assert.deepEqual(displayed, ['show', 60, 59]);
 });

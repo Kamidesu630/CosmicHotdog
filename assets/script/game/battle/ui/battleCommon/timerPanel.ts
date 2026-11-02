@@ -50,12 +50,12 @@ export class TimerPanel {
     private _displayWarningRemainSecond: number = -1;
 
     /** 最后警告秒数阈值 */
-    private _warningThresholdSecond: number = 15;
+    private _warningThresholdSecond: number = 60;
 
     /** 是否已经显示过最后阶段警告 */
     private _isWarningShowing: boolean = false;
 
-    /** 是否允许进入最后15秒时显示预警 */
+    /** 是否允许进入最后一分钟时显示预警 */
     private _isWarningArmed: boolean = true;
 
     /** 是否正在播放警告入场动画 */
@@ -66,6 +66,10 @@ export class TimerPanel {
 
     /** 开局缓存地图昼夜状态，避免逐帧读取配置 */
     private _isDaytime: boolean;
+    /** 日落后强化狼群的刷新间隔秒数 */
+    private _moonriseWolfSpawnIntervalSecond = 10;
+    /** 距离上一批强化狼群已过去的战斗秒数 */
+    private _moonriseWolfElapsedSecond = 0;
     /** 日出退散已播放秒数 */
     private _sunriseElapsedSecond = 0;
 
@@ -87,6 +91,7 @@ export class TimerPanel {
         this._isWarningInPlaying = false;
         this._hasTriggeredSunriseVictory = false;
         this._sunriseElapsedSecond = 0;
+        this._moonriseWolfElapsedSecond = 0;
         app.combatData.isBossWaveReached = false;
         app.combatData.battleRemainTime = this.readMapClearTime();
         app.combatData.gameOverReason = GameOverReason.NONE;
@@ -132,7 +137,16 @@ export class TimerPanel {
             }
             return;
         }
-        if (app.combatData.isEnemyRampage) return;
+        if (app.combatData.isEnemyRampage) {
+            if (!app.combatData.isEnemyRetreating && !app.combatData.commonBattleHUD.isMainQuestCompleted) {
+                this._moonriseWolfElapsedSecond += app.combatData.battleTimeSystem.deltaSeconds;
+                if (this._moonriseWolfElapsedSecond >= this._moonriseWolfSpawnIntervalSecond) {
+                    this._moonriseWolfElapsedSecond %= this._moonriseWolfSpawnIntervalSecond;
+                    app.combatData.enemySpawnSystems.spawnMoonriseWolfCluster();
+                }
+            }
+            return;
+        }
 
         // 暂停使用 Boss 阶段停止倒计时逻辑，保留供后续其他模式复用。
         // if (app.combatData.isBossWaveReached) {
@@ -182,6 +196,7 @@ export class TimerPanel {
     /** 白天超时后强化首领和精英，并追加月升狼群集群 */
     private startEnemyRampage() {
         app.combatData.isEnemyRampage = true;
+        this._moonriseWolfElapsedSecond = 0;
         app.audioMgr.playEnemyRampageClip();
         for (const runtime of app.combatData.unitRegistrySystem.getUnitsByType(BattleUnitType.ENEMY)) {
             (runtime.controller as UnitController).enterRampage();

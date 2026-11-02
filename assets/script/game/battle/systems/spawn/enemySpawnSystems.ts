@@ -113,8 +113,6 @@ export interface EnemySpawnSystemsInitData {
 export class EnemySpawnSystems extends BaseWindow {
     /** 方尖碑触发的每组普通狼数量 */
     private readonly _obeliskWolfCountPerCluster: number = 15;
-    /** 本局是否已经追加月升狼群，避免同一倒计时重复入队 */
-    private _hasQueuedMoonriseWolves = false;
     /** 敌人生成数据 */
     private enemySpawnData: EnemySpawnData = null;
 
@@ -526,7 +524,6 @@ export class EnemySpawnSystems extends BaseWindow {
     /** 重置关卡波次状态 */
     private resetWaveState() {
         this._isWaveSpawnPausedByGm = false;
-        this._hasQueuedMoonriseWolves = false;
         this._bossSpawnCountMap.clear();
         this.resetBossDeathSettlementState();
         this.elapsedBattleTime = 0;
@@ -667,10 +664,8 @@ export class EnemySpawnSystems extends BaseWindow {
         }
     }
 
-    /** 月升后追加三十只狼，复用常规集群出生点、分帧调度和来袭警告 */
+    /** 每次追加三十只月升强化狼，复用常规集群出生点、分帧调度和来袭警告 */
     public spawnMoonriseWolfCluster() {
-        if (this._hasQueuedMoonriseWolves) return;
-        this._hasQueuedMoonriseWolves = true;
         /** 当前地图常规基础系数 */
         const mapRow = app.dataConfig.getTable<Record<string, { globalMultiplier: number }>>('mapData')[String(app.combatData.mapId)];
         /** 独立追加集群，不占用配表波次编号或改变存档重开波次 */
