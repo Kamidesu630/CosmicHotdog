@@ -1,4 +1,4 @@
-'use strict';
+﻿'use strict';
 /** 测试入口、断言及正式源码隔离执行依赖 */
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
@@ -272,7 +272,7 @@ test('新版云端空数组只表示空库存，非空数组和空值仍报错�
 });
 
 /** 使用正式用户模型及全部存档子模块，避免用简化模型漏掉嵌套装备校验 */
-function createFullEnvironment() {
+function createFullEnvironment(tables = {}) {
     /** 正式数据模型依赖，只隔离配置读取和界面通知 */
     const modules = {};
     for (const name of ['talentData', 'equipmentData', 'dailyShopData', 'dailySignData']) {
@@ -280,10 +280,16 @@ function createFullEnvironment() {
     }
     /** 内存设备与正式用户模型类型 */
     const env = createEnvironment();
+    /** 共享应用依赖，入库云同步仍调用正式管理器，业务配置由当前用例提供 */
+    const app = { notification: { emit() {} }, iaaMgr: env.manager,
+        dataConfig: { getTable: name => tables[name] },
+        equipmentGrowthData: { getGrowth: grade => tables.equipmentGrowthData[grade] },
+        taskSystem: { recordTaskProgressByAdd() {} },
+    };
     const { UserModel } = load('assets/script/model/userModel.ts', name => {
         if (Object.hasOwn(modules, name)) return modules[name];
         if (name.endsWith('/localCacheMgr')) return createCache().module;
-        if (name.endsWith('/app')) return { default: { notification: { emit() {} } } };
+        if (name.endsWith('/app')) return { default: app };
         if (name.endsWith('/appEventType')) return { AppEventType: {} };
         if (name.endsWith('/gameRulesConfig')) return { BATTLE_ENTRY_SLOT_CAPACITY: 6, BATTLE_WEAPON_SLOT_CAPACITY: 6 };
         return {};
@@ -294,8 +300,9 @@ function createFullEnvironment() {
     model.loadFromLocalCache(env.cache);
     // 此处只验证快照传输与恢复，不让日期变化额外触发统计上报。
     model.updateIaaLoginStatistics = () => false;
+    model.reportIaaItemChange = () => {};
     env.manager._userModel = model;
-    return { ...env, model };
+    return { ...env, model, app };
 }
 
 /** 模拟云端将对象中的空映射重新编码为空数组，JSON 文本保持原样 */
@@ -383,4 +390,124 @@ test('映射非空数组、损坏 JSON 和非法装备结构仍报错，不能�
         assert.equal(env.snapshot.progress.gold, 10);
         assert.equal(env.uploads.length, 0);
     }
+});
+
+/** 入库与购买同步测试使用项目正式配置 */
+function itemSyncTables() {
+    /** 本轮业务所需的配置表 */
+    const tables = {};
+    for (const name of ['equipmentData', 'equipmentGrowthData', 'consumableData', 'dailySignData',
+        'shopGoodsPoolData', 'dailyShopSlotData', 'gameRules']) {
+        tables[name] = JSON.parse(fs.readFileSync(path.join(__dirname, '../assets/res/gameConfig/' + name + '.json'), 'utf8'));
+    }
+    return tables;
+}
+
+/** 等当前同步业务调用链及云端串行锁完成，不等待真实网络 */
+async function finishItemCloudSave() {
+    await new Promise(resolve => setImmediate(resolve));
+}
+
+test('消耗品连续入库只上传一次完整库存，失败发奖不触发同步', async () => {
+    /** 使用正式入库、落盘和云端上传逻辑的用户 */
+    const env = createFullEnvironment(itemSyncTables());
+    env.model.addConsumableItem(20005, 2);
+    env.model.addConsumableItem(20005, 3);
+    assert.equal(env.uploads.length, 0);
+    await finishItemCloudSave();
+    assert.equal(env.uploads.length, 1);
+    assert.equal(env.uploads[0].data.progress.consumableCounts[20005], 5);
+    assert.throws(() => env.model.addConsumableItem(20005, -1), /发放数据非法/);
+    await finishItemCloudSave();
+    assert.equal(env.uploads.length, 1);
+});
+
+test('装备单件及批量入库触发合并上传，上传保留全部独立实例', async () => {
+    /** 正式装备入库回调与用户快照 */
+    const tables = itemSyncTables();
+    /** 正式配置中的有效装备编号 */
+    const itemId = Number(Object.keys(tables.equipmentData)[0]);
+    /** 当前待发放用户 */
+    const env = createFullEnvironment(tables);
+    env.model.equipment.addItem(itemId);
+    env.model.equipment.addItems([itemId, itemId]);
+    await finishItemCloudSave();
+    assert.equal(env.uploads.length, 1);
+    assert.equal(env.uploads[0].data.progress.equipment.warehouse.length, 3);
+    assert.equal(new Set(env.uploads[0].data.progress.equipment.warehouse.map(item => item.uid)).size, 3);
+});
+
+test('商城成功购买上传一次，快照同时包含扣费、物品、限购及本次任务进度', async () => {
+    /** 正式商城与实际商品抽取结果 */
+    const env = createFullEnvironment(itemSyncTables());
+    env.model._gold = 1000000;
+    env.model.dailyShop.ensureToday();
+    const offer = env.model.dailyShop.getOffers().find(value => value.isEquipment);
+    assert.ok(offer);
+    /** 购买任务在发奖之后更新，上传必须等完整调用链结束 */
+    env.app.taskSystem.recordTaskProgressByAdd = () => {
+        env.model._taskProgressMap[901] = { taskId: 901, currentStageId: 1, progressValue: 1,
+            isClaimable: false, claimedStageIdList: [] };
+        env.model.saveToLocalCache();
+    };
+    assert.equal(env.model.dailyShop.buy(offer.slotId, env.model.dailyShop.revision), 'success');
+    await finishItemCloudSave();
+    assert.equal(env.uploads.length, 1);
+    assert.equal(env.uploads[0].data.progress.gold, 1000000 - offer.price);
+    assert.equal(env.uploads[0].data.progress.equipment.warehouse.length, offer.quantity);
+    assert.equal(env.uploads[0].data.progress.dailyShop.slots.find(slot => slot.slotId === offer.slotId).boughtCount, 1);
+    assert.equal(env.uploads[0].data.progress.taskProgressMap[901].progressValue, 1);
+    env.model._gold = 0;
+    assert.equal(env.model.dailyShop.buy(offer.slotId, env.model.dailyShop.revision),
+        offer.remainingCount === 1 ? 'soldOut' : 'insufficientGold');
+    await finishItemCloudSave();
+    assert.equal(env.uploads.length, 1);
+});
+
+test('签到金币及装备领取都上传一次完整快照，重复领取不触发上传', async () => {
+    /** 正式七天签到与可推进的本地日期 */
+    const env = createFullEnvironment(itemSyncTables());
+    let today = new Date(2026, 10, 2).getTime();
+    Object.defineProperty(env.model.dailySign, 'today', { get: () => today });
+    const goldReward = env.model.dailySign.claim(1);
+    await finishItemCloudSave();
+    assert.equal(env.uploads.length, 1);
+    assert.equal(env.uploads[0].data.progress.dailySign.claimedDays, 1);
+    assert.equal(env.uploads[0].data.progress.gold, goldReward.rewardCounts);
+    assert.equal(env.model.dailySign.claim(1), null);
+    await finishItemCloudSave();
+    assert.equal(env.uploads.length, 1);
+    for (let day = 2; day <= 4; day++) {
+        today += 86400000;
+        assert.ok(env.model.dailySign.claim(day));
+        await finishItemCloudSave();
+        assert.equal(env.uploads.length, day);
+        assert.equal(env.uploads[day - 1].data.progress.dailySign.claimedDays, day);
+    }
+    assert.equal(env.uploads[3].data.progress.equipment.warehouse.length, 1);
+});
+
+test('本地保存失败不安排上传，云端失败保留本地并明确记录且下次可再同步', async t => {
+    /** 用错误记录替身观察云同步失败 */
+    const warnings = [];
+    t.mock.method(console, 'warn', (...args) => warnings.push(args));
+    const env = createFullEnvironment(itemSyncTables());
+    /** 本地存储失败时必须回滚库存，不能提交云端 */
+    const originalSave = env.model.saveToLocalCache;
+    env.model.saveToLocalCache = () => { throw new Error('本地保存失败'); };
+    assert.throws(() => env.model.addConsumableItem(20005, 1), /本地保存失败/);
+    env.model.saveToLocalCache = originalSave;
+    await finishItemCloudSave();
+    assert.equal(env.uploads.length, 0);
+    /** 云端失败不能撤销已经成功保存的库存 */
+    env.app.iaaMgr.reportCloudSave = () => Promise.reject(new Error('网络失败'));
+    env.model.addConsumableItem(20005, 2);
+    await finishItemCloudSave();
+    assert.equal(warnings.length, 1);
+    assert.match(String(warnings[0][1]), /网络失败/);
+    assert.equal(env.cache.getObject('user', 'snapshot', null).progress.consumableCounts[20005], 2);
+    env.app.iaaMgr.reportCloudSave = () => Promise.resolve();
+    env.model.addConsumableItem(20005, 1);
+    await finishItemCloudSave();
+    assert.equal(env.model._itemCloudSavePending, false);
 });

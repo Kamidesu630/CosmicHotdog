@@ -1,4 +1,4 @@
-﻿/** 测试运行入口 */
+/** 测试运行入口 */
 const test = require('node:test');
 /** 行为断言 */
 const assert = require('node:assert/strict');
@@ -175,7 +175,7 @@ test('朱砂与复活币使用正式价格、扣费和消耗品入库入口，�
     /** 消耗品库存记录。 */
     const inventory = new Map();
     /** 使用正式扣费函数的用户。 */
-    const user = Object.assign(new User(), { _gold: 3500, saveToLocalCache() {}, reportIaaItemChange() {},
+    const user = Object.assign(new User(), { _gold: 3500, saveToLocalCache() {}, reportIaaItemChange() {}, requestItemCloudSave() {},
         addConsumableItem: (id, count) => inventory.set(id, count), equipment: { addItem() { assert.fail('消耗品不能按装备发奖'); } } });
     /** 两个独立限购槽位。 */
     const shop = new DailyShopData(name => tables[name], () => {}, () => user._gold, (...args) => user.purchaseDailyShopGoods(...args));
@@ -338,10 +338,12 @@ test('真实用户模型扣费与装备、碎片、限购状态一起保存，�
         'addConsumableItem', 'cloneConsumableCounts',
         'cloneHeroList', 'cloneAttributeUpgradeList', 'cloneNumberList', 'cloneStringList', 'cloneTaskProgressMap', 'cloneTaskCycleData',
         'buildMapHighestUnlockedLevelRecord', 'applyMapHighestUnlockedLevelRecord',
-    ], { app, UserModel: { CACHE_VERSION: 1 }, AppEventType: { GAME_UPDATE_GOLD: 'gold' },
+    ], { app, GAME_SAVE_EPOCH: 1, UserModel: { CACHE_VERSION: 1 }, AppEventType: { GAME_UPDATE_GOLD: 'gold' },
         BATTLE_ENTRY_SLOT_CAPACITY: 6, BATTLE_WEAPON_SLOT_CAPACITY: 6 });
     /** 当前用户实例 */
     const user = new User();
+    // 纯业务用例隔离异步上传，上传完整性由云存档集成测试验证。
+    user.requestItemCloudSave = () => {};
     user.dailySign = new DailySignData(() => readConfig('dailySignData'), () => {});
     /** 最近一次完整持久化快照 */
     let saved;

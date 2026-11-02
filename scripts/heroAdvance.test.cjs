@@ -30,7 +30,7 @@ function createHeroes() {
     /** 当前测试角色存档 */
     let list = [{ heroId: 1, unlocked: true, outGameLevel: 0, fragmentCount: 0, attributeUpgradeList: [] }];
     /** 存档服务替身 */
-    const user = { talent: { effects: [] }, useHeroId: 1, unlockedExtraShopUpgradeEntryKeyList: [], equipment: {
+    const user = { requestItemCloudSave() {}, talent: { effects: [] }, useHeroId: 1, unlockedExtraShopUpgradeEntryKeyList: [], equipment: {
         ensureStarterWeapon() {},
         getSlotInstances: () => [],
         getHeroAttributes: () => ({ attack: 100, armor: 50, maxHp: 1000, moveSpeed: 0, critRate: 0, critDamage: 0 }),

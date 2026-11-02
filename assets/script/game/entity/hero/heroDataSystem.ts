@@ -158,6 +158,7 @@ export class HeroDataSystem {
         if (!Number.isSafeInteger(heroData.fragmentCount + count)) throw new Error('[HeroDataSystem] 碎片数量超出安全整数范围');
         heroData.fragmentCount += count;
         this._userModel.heroList = this._userModel.heroList;
+        this._userModel.requestItemCloudSave();
     }
 
     /** 同步扣除碎片并进阶一次，连续点击时每次重新检查存档 */

@@ -119,8 +119,8 @@ export class EquipmentData {
     constructor(
         /** 静态配置读取入口 */
         private readonly _getTable: () => Record<string, EquipmentRow>,
-        /** 统一保存并通知装备变化 */
-        private readonly _onChanged: () => void,
+        /** 统一保存并通知装备变化，入库时标记以便上传云档 */
+        private readonly _onChanged: (itemsAdded?: boolean) => void,
         /** 品质成长配置入口 */
         private readonly _getGrowth: (grade: number) => EquipmentGrowthRuntime,
         /** 统一属性评分入口 */
@@ -207,7 +207,7 @@ export class EquipmentData {
             this._state.warehouse.push(item);
         }
         this._state.starterWeaponHeroIds.push(heroId);
-        this._onChanged();
+        this._onChanged(true);
     }
 
     /** 按当前实际穿戴武器生成开局数据，不从角色技能推导 */
@@ -284,7 +284,7 @@ export class EquipmentData {
             this._state.warehouse.push(item);
             added.push({ ...item });
         }
-        this._onChanged();
+        this._onChanged(true);
         return added;
     }
 
@@ -297,7 +297,7 @@ export class EquipmentData {
             if (row.initEnhanceLevel > this._getGrowth(row.grade).maxLevel) throw new Error(`[EquipmentData] 初始强化等级非法: itemId=${itemId}`);
         }
         for (const itemId of itemIds) this._state.warehouse.push(this.createInstance(itemId));
-        if (itemIds.length > 0) this._onChanged();
+        if (itemIds.length > 0) this._onChanged(true);
     }
 
     /** GM 校验全部配置后批量发放 */
@@ -311,7 +311,7 @@ export class EquipmentData {
             if (row.initEnhanceLevel > this._getGrowth(row.grade).maxLevel) throw new Error(`[EquipmentData] 初始强化等级非法: itemId=${id}`);
         }
         for (const id of ids) this._state.warehouse.push(this.createInstance(id));
-        if (ids.length > 0) this._onChanged();
+        if (ids.length > 0) this._onChanged(true);
         return ids.length;
     }
 

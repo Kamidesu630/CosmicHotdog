@@ -369,6 +369,7 @@ export class UserModel{
             }
             app.notification.emit(AppEventType.UPDATE_HERO_PROFILE_EVENT);
         }
+        this.requestItemCloudSave();
     }
 
     /** 校验并复制外部消耗品存档，旧版本缺少该字段时初始化空库存 */
@@ -431,8 +432,9 @@ export class UserModel{
     /** 装备数据统一接入本地及云端用户快照 */
     public readonly equipment = new EquipmentData(
         () => app.dataConfig.getTable<Record<string, EquipmentRow>>('equipmentData'),
-        () => {
+        (itemsAdded = false) => {
             this.saveToLocalCache();
+            if (itemsAdded) this.requestItemCloudSave();
             app.notification.emit(AppEventType.UPDATE_HERO_PROFILE_EVENT);
         },
         (grade) => app.equipmentGrowthData.getGrowth(grade),
@@ -446,6 +448,8 @@ export class UserModel{
 
     /** 全局本地缓存管理器 */
     private _localCacheMgr: LocalCacheMgr = null;
+    /** 当前同步调用链是否已经安排物品变更云同步 */
+    private _itemCloudSavePending = false;
 
     /** 是否尚未成功进入过首局游戏 */
     private _isFirstGameEntry: boolean = true;
@@ -506,6 +510,7 @@ export class UserModel{
         } else {
             this.addConsumableItem(itemId, count);
         }
+        this.requestItemCloudSave();
     }
 
     /** 发放已校验的任务活跃奖励，沿用金币、装备及消耗品入口 */
@@ -535,6 +540,7 @@ export class UserModel{
         app.notification.emit(AppEventType.GAME_UPDATE_GOLD);
         this.reportIaaItemChange(2, '金币', '每日商城购买', this._gold);
         app.taskSystem.recordTaskProgressByAdd('dailyShopBuy', 'all', 1);
+        this.requestItemCloudSave();
     }
 
     /** 强化材料未持有时数量为零，库存沿用普通消耗品存档 */
@@ -1282,6 +1288,18 @@ export class UserModel{
             return;
         }
         this.saveSnapshotToLocalCache(this.buildCacheSnapshot());
+    }
+
+    /** 同一次同步发奖、扣费与领取状态更新完成后上传一次，避免交易中途上传及重复请求 */
+    public requestItemCloudSave() {
+        if (this._itemCloudSavePending) return;
+        this._itemCloudSavePending = true;
+        Promise.resolve().then(() => {
+            this._itemCloudSavePending = false;
+            return app.iaaMgr.reportCloudSave();
+        }).catch((error) => {
+            console.warn('[UserModel] 物品入库或领取购买后的云存档同步失败', error);
+        });
     }
 
     /** 导出完整用户存档快照 */

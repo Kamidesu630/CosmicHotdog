@@ -86,6 +86,8 @@ test('真实用户发奖方法将金币、装备和碎片路由到项目现有�
     const User = extractClass('assets/script/model/userModel.ts', ['grantDailySignReward', 'addConsumableItem'], { app, AppEventType: { UPDATE_HERO_PROFILE_EVENT: 'inventory' } });
     /** 待核验的发奖用户 */
     const user = new User();
+    // 纯业务用例隔离异步上传，上传完整性由云存档集成测试验证。
+    user.requestItemCloudSave = () => {};
     user._consumableCounts = {};
     user.saveToLocalCache = () => {};
     app.notification = { emit() {} };
@@ -107,6 +109,8 @@ test('普通消耗品叠加保存，保存失败回滚数量和购买扣费，�
     ], { app, AppEventType: { UPDATE_HERO_PROFILE_EVENT: 'inventory', GAME_UPDATE_GOLD: 'gold' } });
     /** 当前测试用户 */
     const user = new User();
+    // 纯业务用例隔离异步上传，上传完整性由云存档集成测试验证。
+    user.requestItemCloudSave = () => {};
     user._consumableCounts = user.cloneConsumableCounts(undefined);
     user._gold = 1000;
     user.saveToLocalCache = () => {};
