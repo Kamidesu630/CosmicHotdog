@@ -177,7 +177,7 @@ export class SettingWindow extends CommonPopupWindow {
         }
 
         this.bindClickEvent(this.views['home'], this.onClickHome);
-        this.bindClickEvent(this.views['retry'], this.onClickRetry);
+        this.bindClickEvent(this.views['retry'], this.saveAndExit);
     }
 
     /** 手动加载云端存档 */
@@ -279,16 +279,6 @@ export class SettingWindow extends CommonPopupWindow {
         this.reportCloudSaveAfterSettlement('主动放弃');
         this.closeWindow();
         app.notification.emit(AppEventType.GAME_INIT_GAME);
-    }
-
-    /** 点击重试当前关卡 */
-    private onClickRetry() {
-        if (app.combatData.battleMode === BattleMode.NORMAL) {
-            app.sdkMgr.trackLevelExit(app.combatData.mapId, app.commonModel.battleElapsedSecond);
-        }
-        this.reportCloudSaveAfterSettlement('重新挑战');
-        this.closeWindow();
-        app.notification.emit(AppEventType.GAME_RESTART_EVENT);
     }
 
     /** 结算操作后上报完整云存档 */
