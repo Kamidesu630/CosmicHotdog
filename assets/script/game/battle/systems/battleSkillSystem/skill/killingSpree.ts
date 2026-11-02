@@ -1,4 +1,4 @@
-import { _decorator, Animation, Node } from 'cc';
+import { _decorator, Node, ParticleSystem2D } from 'cc';
 import app from '../../../../../app';
 import { BattleAttributeStats } from '../../../../entity/common/battleAttributeStats';
 import { EffectRuntime } from '../../../../../cfg/effectRuntimeData';
@@ -25,6 +25,8 @@ const KILLING_SPREE_CAST_EFFECT_MAX_COUNT = 8;
 interface KillingSpreeEffectRuntime {
     /** 特效节点 */
     effectNode: Node;
+    /** 循环播放的杀戮粒子 */
+    particle: ParticleSystem2D;
 }
 
 /** 杀戮加速技能配置原型 */
@@ -47,6 +49,9 @@ export class KillingSpree extends BaseHeroPassiveSkillConfig {
 
     /** 触发特效对象池注册任务 */
     private _castEffectPoolRegistrationTask: Promise<void> | null = null;
+
+    /** 技能来源生命周期版本，取消卸载前尚未完成的触发请求 */
+    private _skillSourceVersion = 0;
 
     constructor() {
         super();
@@ -76,12 +81,14 @@ export class KillingSpree extends BaseHeroPassiveSkillConfig {
 
     /** 技能注册时清空累计状态 */
     public async onSkillSourceRegistered(skillSource: BattleSkillSourceRuntime) {
+        this._skillSourceVersion++;
         this.initPassiveSkillProgress(skillSource, this.configKillCountTrigger);
         await this.ensureCastEffectPoolRegistered();
     }
 
     /** 技能卸载时清空累计状态 */
     public onSkillSourceUnregistered(skillSource: BattleSkillSourceRuntime) {
+        this._skillSourceVersion++;
         this.resetPassiveSkillProgress(skillSource);
         this.recycleAllActiveCastEffects();
     }
@@ -92,8 +99,12 @@ export class KillingSpree extends BaseHeroPassiveSkillConfig {
         if (!isProgressFull) {
             return;
         }
+        /** 等待资源前记录本次技能来源版本 */
+        const sourceVersion = this._skillSourceVersion;
         await this.ensureCastEffectPoolRegistered();
-        this.triggerBuff(skillSource);
+        if (sourceVersion === this._skillSourceVersion) {
+            this.triggerBuff(skillSource);
+        }
     }
 
     /** 触发一次杀戮被动增益 */
@@ -182,34 +193,30 @@ export class KillingSpree extends BaseHeroPassiveSkillConfig {
 
     /** 播放触发特效并在持续时间结束后回收 */
     private async playCastEffectForDuration(skillSource: BattleSkillSourceRuntime, duration: number) {
-        /** 玩家身体翻转层节点 */
-        const bodyFlipNode = app.combatData.heroData.bodyFlip;
-        if (bodyFlipNode === null) {
-            throw new Error('[KillingSpree] 玩家 bodyFlip 节点未初始化');
-        }
+        /** 单位注册时缓存的 hero/anchors/body，施法节点为外层 player */
+        const bodyNode = app.combatData.unitRegistrySystem.getUnitByNode(skillSource.casterNode).body;
 
         /** 特效节点 */
-        const effectNode = await app.objectPoolManager.spawnAndInit(
+        const effectNode = app.objectPoolManager.spawnImmediately(
             KILLING_SPREE_CAST_EFFECT_POOL_KEY,
-            undefined,
-            bodyFlipNode,
+            bodyNode,
         );
         effectNode.active = true;
         effectNode.angle = 0;
         effectNode.setPosition(0, 0, 0);
         effectNode.setScale(1, 1, 1);
-        this.playCastEffectAnimation(effectNode);
+        /** 预制体固定子节点上的循环粒子，每次出池重新播放 */
+        const particle = effectNode.getChildByName('particle').getComponent(ParticleSystem2D);
+        particle.resetSystem();
 
         /** 当前特效运行时 */
         const effectRuntime: KillingSpreeEffectRuntime = {
             effectNode: effectNode,
+            particle,
         };
         this._activeEffectRuntimeList.push(effectRuntime);
 
-        const hasWaitCompleted = await this.waitForSeconds(duration);
-        if (!hasWaitCompleted) {
-            return;
-        }
+        await this.waitForSeconds(duration);
         this.recycleCastEffectRuntime(effectRuntime);
     }
 
@@ -227,18 +234,7 @@ export class KillingSpree extends BaseHeroPassiveSkillConfig {
             return;
         }
         this._activeEffectRuntimeList.splice(effectIndex, 1);
+        effectRuntime.particle.stopSystem();
         app.objectPoolManager.recycle(KILLING_SPREE_CAST_EFFECT_POOL_KEY, effectRuntime.effectNode);
-    }
-
-    /** 播放触发特效动画 */
-    private playCastEffectAnimation(effectNode: Node) {
-        const animation = effectNode.getComponent(Animation);
-        if (animation === null) {
-            throw new Error('[KillingSpree] 触发特效缺少 Animation 组件');
-        }
-        if (animation.defaultClip === null) {
-            throw new Error('[KillingSpree] 触发特效缺少默认动画');
-        }
-        animation.play();
     }
 }
