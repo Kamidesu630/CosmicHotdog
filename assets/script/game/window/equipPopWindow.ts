@@ -1,4 +1,4 @@
-import { _decorator, Button, Color, instantiate, isValid, Label, Layout, Node, RichText, Sprite, SpriteFrame, UITransform } from 'cc';
+﻿import { _decorator, Button, Color, instantiate, isValid, Label, Layout, Node, RichText, Sprite, SpriteFrame, UITransform } from 'cc';
 import app from '../../app';
 import { AppEventType } from '../../appEventType';
 import { CommonPopupWindow } from './commonPopupWindow';
@@ -513,7 +513,7 @@ export class EquipPopWindow extends CommonPopupWindow {
                     await app.uiMgr.showUniqueWindow(AppEventType.GAME_EQUIP_ENHANCE_POP_WINDOW, data);
                 } else {
                     await app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW,
-                        result === 'MAX_LEVEL' ? '装备已达到最高等级' : result === 'INSUFFICIENT_MATERIAL' ? '强化材料不足' : '金币不足');
+                        result === 'MAX_LEVEL' ? '装备已达到最高等级' : result === 'INSUFFICIENT_MATERIAL' ? '强化材料不足' : '勾玉不足');
                 }
             } catch (error) {
                 console.error('[EquipPopWindow] 装备强化或结果弹窗打开失败', error);

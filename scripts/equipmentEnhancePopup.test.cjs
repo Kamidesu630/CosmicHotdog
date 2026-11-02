@@ -1,4 +1,4 @@
-/** 行为测试入口 */
+﻿/** 行为测试入口 */
 const test = require('node:test');
 /** 行为断言 */
 const assert = require('node:assert/strict');
@@ -254,7 +254,7 @@ test('读取实例副本生成升级前后快照，弹窗加载期间连点不�
 });
 
 test('满级、金币不足和材料不足沿用提示，不打开成功弹窗', async () => {
-    for (const [result, message] of [['MAX_LEVEL', '装备已达到最高等级'], ['INSUFFICIENT_GOLD', '金币不足'], ['INSUFFICIENT_MATERIAL', '强化材料不足']]) {
+    for (const [result, message] of [['MAX_LEVEL', '装备已达到最高等级'], ['INSUFFICIENT_GOLD', '勾玉不足'], ['INSUFFICIENT_MATERIAL', '强化材料不足']]) {
         /** 失败提示记录 */
         const tips = [];
         /** 当前失败场景应用入口 */

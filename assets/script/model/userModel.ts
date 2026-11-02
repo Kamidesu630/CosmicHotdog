@@ -1285,8 +1285,8 @@ export class UserModel{
         return this.buildCacheSnapshot();
     }
 
-    /** 应用云端完整用户存档并统一刷新依赖界面 */
-    public applyCloudCacheSnapshot(cacheSnapshot: UserCacheSnapshot) {
+    /** 写入前校验云端存档，避免异常库存造成进度部分应用 */
+    public validateCloudCacheSnapshot(cacheSnapshot: UserCacheSnapshot) {
         if (cacheSnapshot.version !== UserModel.CACHE_VERSION) {
             throw new Error(
                 `[UserModel] 云端存档版本不匹配: version=${cacheSnapshot.version}, expected=${UserModel.CACHE_VERSION}`,
@@ -1295,7 +1295,12 @@ export class UserModel{
         if (!this.isSnapshotStructValid(cacheSnapshot)) {
             throw new Error('[UserModel] 云端存档结构非法');
         }
+        this.cloneConsumableCounts(cacheSnapshot.progress.consumableCounts);
+    }
 
+    /** 应用云端完整用户存档并统一刷新依赖界面 */
+    public applyCloudCacheSnapshot(cacheSnapshot: UserCacheSnapshot) {
+        this.validateCloudCacheSnapshot(cacheSnapshot);
         this.applySettingCacheData(cacheSnapshot.setting);
         this.applyProgressCacheData(cacheSnapshot.progress);
         this.applyIaaStatisticsCacheData(cacheSnapshot.iaaStatistics);

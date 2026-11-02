@@ -1,4 +1,4 @@
-import { _decorator, Animation, instantiate, isValid, Label, Layout, Node, RichText, UITransform } from 'cc';
+﻿import { _decorator, Animation, instantiate, isValid, Label, Layout, Node, RichText, UITransform } from 'cc';
 import { BaseWindow } from '../../framework/base/baseWindow';
 import app from '../../app';
 import { AppEventType } from '../../appEventType';
@@ -206,7 +206,7 @@ export class ShopWindow extends BaseWindow {
         if (result === 'soldOut') {
             app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW, '今日已售罄');
         } else if (result === 'insufficientGold') {
-            app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW, '金币不足');
+            app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW, '勾玉不足');
         } else if (result === 'refreshed') {
             app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW, '商品已刷新，请重新选择');
         } else {

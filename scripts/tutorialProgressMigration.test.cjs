@@ -6,7 +6,8 @@ const assert = require('node:assert/strict');
 const { extractClass } = require('./phase0TestHelpers.cjs');
 /** 正式存档读取及共用迁移逻辑 */
 const Model = extractClass('assets/script/model/userModel.ts', [
-    'loadFromLocalCache', 'applyCloudCacheSnapshot', 'applyTutorialCacheData', 'hasCompletedTutorial', 'isFirstGameEntry',
+    'loadFromLocalCache', 'applyCloudCacheSnapshot', 'validateCloudCacheSnapshot', 'cloneConsumableCounts',
+    'applyTutorialCacheData', 'hasCompletedTutorial', 'isFirstGameEntry',
 ], { LocalCacheModule: { USER: 'user' }, UserModel: { CACHE_KEY: 'snapshot', CACHE_VERSION: 1 } });
 
 /** 有效存档的最小教程与关卡数据 */

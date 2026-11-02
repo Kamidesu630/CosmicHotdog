@@ -3,6 +3,7 @@ import app from '../../app';
 import { AppEventType } from '../../appEventType';
 import { BaseWindow } from '../../framework/base/baseWindow';
 import { getTalentDescription, TALENT_PRESENTATION, TalentRow } from '../../model/talentData';
+import { RewardAdType } from './rewardAdPopUpWindow';
 
 const { ccclass } = _decorator;
 
@@ -85,6 +86,8 @@ export class TalentWindow extends BaseWindow {
     private _scroll: ScrollView;
     /** 内容容器 */
     private _content: Node;
+    /** 玩家持有金币文本 */
+    private _goldText: Label;
     /** 复用节点池 */
     private _items: TalentItem[] = [];
     /** 当前展开详情的配置下标 */
@@ -115,6 +118,7 @@ export class TalentWindow extends BaseWindow {
         this.views['close'] = null;
         this.views['list'] = null;
         this.views['content'] = null;
+        this.views['userGold'] = null;
     }
 
     public initUI(data?: unknown) {
@@ -125,6 +129,10 @@ export class TalentWindow extends BaseWindow {
     /** 绑定固定节点与事件，按视口容量创建复用项 */
     private addListener() {
         this.uiReady = this.prepareUpgradeEffect();
+        this._goldText = this.views['userGold'].getChildByName('txt').getComponent(Label);
+        this.bindClickEvent(this.views['userGold'].getChildByName('btn'), this.showGoldRewardWindow, true);
+        app.notification.on(AppEventType.GAME_UPDATE_GOLD, this.updateGold, this);
+        this.updateGold();
         this.bindClickEvent(this.views['close'], () => this.closeSelf(), true, 'close');
         this.views['close'].setSiblingIndex(this.node.children.length - 1);
         this._scroll = this.views['list'].getComponent(ScrollView);
@@ -152,6 +160,18 @@ export class TalentWindow extends BaseWindow {
         this._scroll.node.on(ScrollView.EventType.SCROLLING, this.refreshVisible, this);
         app.notification.on(AppEventType.UPDATE_HERO_PROFILE_EVENT, this.refreshState, this);
         this.centerSelected(0);
+    }
+
+    /** 金币变化时更新缓存文本，升级扣费与奖励共用现有通知 */
+    private updateGold() {
+        this._goldText.string = app.userModel.gold.toString();
+    }
+
+    /** 与商城一致，点击金币加号打开金币奖励弹窗 */
+    private showGoldRewardWindow() {
+        app.uiMgr.showUniqueWindow(AppEventType.GAME_GET_GOLD_WINDOW, {
+            rewardType: RewardAdType.GOLD,
+        });
     }
 
     /** 缓存固定子节点；保留预制体现有名称 */
@@ -327,7 +347,7 @@ export class TalentWindow extends BaseWindow {
         /** 本次进化结果 */
         const result = app.userModel.evolveTalent(app.userModel.talent.rows[item.index].level);
         if (result === 'insufficientGold') {
-            app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW, '金币不足');
+            app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW, '勾玉不足');
             return;
         }
         if (result === 'success') {
@@ -411,6 +431,12 @@ export class TalentWindow extends BaseWindow {
             checkRecycle: () => {
                 if (effect.particles.every(particle => !particle.active && particle.particleCount === 0)) {
                     this.recycleUpgradeEffect(item);
+                    // 当前升级的尾效结束后切换下一档，满级保持当前档位。
+                    if (item.index + 1 === app.userModel.talent.level && item.index + 1 < app.userModel.talent.rows.length) {
+                        this._selected = item.index + 1;
+                        this.refreshState();
+                        this.centerSelected(1.5);
+                    }
                 }
             },
         };

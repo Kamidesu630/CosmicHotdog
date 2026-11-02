@@ -20,12 +20,19 @@ const IAA_GUEST_NICKNAME_CACHE_KEY = 'iaaGuestNickname';
 const IAA_RANK_DATA_REPORTED_CACHE_KEY = 'iaaRankDataReported';
 /** 云存档本地同步状态缓存键前缀 */
 const IAA_CLOUD_SAVE_STATE_CACHE_KEY_PREFIX = 'iaaCloudSaveState';
-/** 云存档协议版本 */
+/** 云存档格式版本，仅不兼容的结构变化才升级，新增兼容字段沿用当前版本 */
 const IAA_CLOUD_SAVE_VERSION = 1;
-/** 云存档迁移版本 */
-const IAA_CLOUD_SAVE_MIGRATION_VERSION = 2;
+/** 云存档数据迁移版本，第三版兼容旧库存空数组，不重置玩家进度 */
+const IAA_CLOUD_SAVE_MIGRATION_VERSION = 3;
 /** 本地角色头像标识前缀 */
 export const HERO_AVATAR_PROFILE_PREFIX = 'hero:';
+
+/** 可通过本地完整快照覆盖修复的云存档格式异常 */
+class CloudSaveFormatError extends Error {
+    constructor(message: string, /** 异常云存档中仍可识别的修订号 */ public readonly saveRevision = 0) {
+        super(message);
+    }
+}
 
 /** IAA 登录会话 */
 interface IaaSession {
@@ -225,7 +232,7 @@ export class IaaMgr {
         return this._session.uid;
     }
 
-    /** 启动登录后比较存档，不一致时以本地完整快照覆盖云端一次 */
+    /** 启动登录后按修订号同步存档，并迁移兼容的旧格式 */
     public synchronizeCloudSaveOnStartup() {
         if (!this._isBusinessDataEnabled) {
             return Promise.resolve();
@@ -238,6 +245,17 @@ export class IaaMgr {
                 return;
             }
             await this.synchronizeStartupSave(session, session.ext);
+            /** 云端进度应用后补齐本次登录统计 */
+            const hasLoginStatisticsChanged = this._userModel.updateIaaLoginStatistics(Date.now());
+            if (hasLoginStatisticsChanged) {
+                /** 更新登录统计后的完整本地快照 */
+                const localSnapshot = this._userModel.exportCacheSnapshot();
+                /** 当前本地内容摘要 */
+                const localHash = this.buildContentHash(localSnapshot);
+                /** 当前本地修订状态 */
+                const localState = this.loadCloudSaveState(session.uid, localHash);
+                await this.uploadCloudSave(session, localSnapshot, localState.saveRevision + 1, localHash);
+            }
         });
     }
 
@@ -661,23 +679,46 @@ export class IaaMgr {
         this._localCacheMgr.setObject(LocalCacheModule.USER, IAA_USER_PROFILE_CACHE_KEY, profile);
     }
 
-    /** 启动阶段以本地为准，数据不一致时只上传一次完整快照 */
+    /** 启动阶段按修订号选择进度，旧格式迁移后上传一次 */
     private async synchronizeStartupSave(session: IaaSession, cloudExt: unknown) {
-        /** 登录响应携带的云端存档 */
-        const cloudSave = this.parseCloudSave(cloudExt);
         /** 当前本地完整快照 */
         const localSnapshot = this._userModel.exportCacheSnapshot();
         /** 当前本地内容摘要 */
         const localHash = this.buildContentHash(localSnapshot);
         /** 当前本地修订状态 */
         const localState = this.loadCloudSaveState(session.uid, localHash);
-        if (cloudSave === null
-            || cloudSave.contentHash !== localHash
-            || cloudSave.saveRevision < localState.saveRevision
-            || cloudSave.migrationVersion < IAA_CLOUD_SAVE_MIGRATION_VERSION) {
-            /** 覆盖后的修订号，高于本地与云端现有版本 */
-            const nextRevision = Math.max(localState.saveRevision, cloudSave === null ? 0 : cloudSave.saveRevision) + 1;
+        /** 登录响应携带的云端存档 */
+        let cloudSave: IaaCloudSaveData;
+        try {
+            cloudSave = this.parseCloudSave(cloudExt);
+        } catch (error) {
+            if (!(error instanceof CloudSaveFormatError)) {
+                throw error;
+            }
+            /** 异常云档修复后的修订号，保留当前本地完整进度 */
+            const nextRevision = Math.max(localState.saveRevision, error.saveRevision) + 1;
             await this.uploadCloudSave(session, localSnapshot, nextRevision, localHash);
+            console.log(`[IaaMgr] 异常云存档已用本地完整存档覆盖: revision=${nextRevision}, reason=${error.message}`);
+            return;
+        }
+        if (cloudSave === null) {
+            /** 首次上传使用的修订号 */
+            const nextRevision = Math.max(1, localState.saveRevision);
+            await this.uploadCloudSave(session, localSnapshot, nextRevision, localHash);
+            return;
+        }
+        if (cloudSave.saveRevision < localState.saveRevision) {
+            await this.uploadCloudSave(session, localSnapshot, localState.saveRevision, localHash);
+            return;
+        }
+        if (cloudSave.saveRevision > localState.saveRevision || cloudSave.contentHash !== localHash) {
+            this.applyCloudSave(session.uid, cloudSave);
+        }
+        if (cloudSave.saveVersion < IAA_CLOUD_SAVE_VERSION
+            || cloudSave.migrationVersion < IAA_CLOUD_SAVE_MIGRATION_VERSION) {
+            /** 保留选定进度的迁移后快照 */
+            const migratedSnapshot = this._userModel.exportCacheSnapshot();
+            await this.uploadCloudSave(session, migratedSnapshot, cloudSave.saveRevision + 1, this.buildContentHash(migratedSnapshot));
             return;
         }
         this.saveCloudSaveState(session.uid, cloudSave.saveRevision, cloudSave.contentHash);
@@ -738,6 +779,10 @@ export class IaaMgr {
 
     /** 解析并校验云存档协议 */
     private parseCloudSave(ext: unknown): IaaCloudSaveData | null {
+        /** 格式异常时仍可用于覆盖递增的云端修订号 */
+        let saveRevision = 0;
+        /** 仅将外部存档校验失败标记为可覆盖修复，运行时异常继续暴露 */
+        const invalidFormat = (message: string) => new CloudSaveFormatError(message, saveRevision);
         if (ext === null || ext === undefined) {
             return null;
         }
@@ -752,53 +797,79 @@ export class IaaMgr {
             try {
                 parsedExt = JSON.parse(extText) as unknown;
             } catch (error) {
-                throw new Error(`[IaaMgr] 云端 ext JSON 解析失败: ${String(error)}`);
+                throw invalidFormat(`[IaaMgr] 云端 ext JSON 解析失败: ${String(error)}`);
             }
         }
         if (Array.isArray(parsedExt)) {
             if (parsedExt.length === 0) {
                 return null;
             }
-            throw new Error('[IaaMgr] 云端 ext 非空数组类型非法');
+            throw invalidFormat('[IaaMgr] 云端 ext 非空数组类型非法');
         }
         if (parsedExt === null) {
             return null;
         }
         if (typeof parsedExt !== 'object') {
-            throw new Error('[IaaMgr] 云端 ext 数据类型非法');
+            throw invalidFormat('[IaaMgr] 云端 ext 数据类型非法');
         }
         /** 云端扩展字段记录 */
         const extData = parsedExt as Record<string, unknown>;
+        if (Number.isSafeInteger(extData.saveRevision) && (extData.saveRevision as number) > 0) {
+            saveRevision = extData.saveRevision as number;
+        }
         if (Object.keys(extData).length === 0) {
             return null;
         }
         if (extData.saveVersion === undefined) {
             return null;
         }
-        if (extData.saveVersion !== IAA_CLOUD_SAVE_VERSION) {
-            throw new Error(`[IaaMgr] 云存档协议版本不匹配: version=${String(extData.saveVersion)}`);
+        if (!Number.isInteger(extData.saveVersion) || (extData.saveVersion as number) <= 0) {
+            throw invalidFormat(`[IaaMgr] 云存档格式版本非法: version=${String(extData.saveVersion)}`);
         }
-        if (!Number.isInteger(extData.saveRevision) || (extData.saveRevision as number) <= 0) {
-            throw new Error('[IaaMgr] 云存档修订号非法');
+        if ((extData.saveVersion as number) > IAA_CLOUD_SAVE_VERSION) {
+            throw invalidFormat(`[IaaMgr] 云存档格式不兼容: cloudVersion=${extData.saveVersion}, localVersion=${IAA_CLOUD_SAVE_VERSION}`);
+        }
+        if (!Number.isSafeInteger(extData.saveRevision) || (extData.saveRevision as number) <= 0) {
+            throw invalidFormat('[IaaMgr] 云存档修订号非法');
         }
         if (!Number.isInteger(extData.migrationVersion) || (extData.migrationVersion as number) <= 0) {
-            throw new Error('[IaaMgr] 云存档迁移版本非法');
+            throw invalidFormat('[IaaMgr] 云存档迁移版本非法');
+        }
+        if ((extData.migrationVersion as number) > IAA_CLOUD_SAVE_MIGRATION_VERSION) {
+            throw invalidFormat(`[IaaMgr] 云存档迁移版本不兼容: version=${extData.migrationVersion}`);
         }
         if (!Number.isInteger(extData.updateTime) || (extData.updateTime as number) <= 0) {
-            throw new Error('[IaaMgr] 云存档更新时间非法');
+            throw invalidFormat('[IaaMgr] 云存档更新时间非法');
         }
         if (typeof extData.contentHash !== 'string') {
-            throw new Error('[IaaMgr] 云存档内容摘要非法');
+            throw invalidFormat('[IaaMgr] 云存档内容摘要非法');
         }
         if (typeof extData.data !== 'object' || extData.data === null || Array.isArray(extData.data)) {
-            throw new Error('[IaaMgr] 云存档用户快照非法');
+            throw invalidFormat('[IaaMgr] 云存档用户快照非法');
         }
         /** 云端用户存档快照 */
-        const snapshot = extData.data as UserCacheSnapshot;
+        let snapshot = extData.data as UserCacheSnapshot;
+        if (snapshot.progress === null || typeof snapshot.progress !== 'object' || Array.isArray(snapshot.progress)) {
+            throw invalidFormat('[IaaMgr] 云存档进度数据非法');
+        }
+        /** 外部库存字段，旧格式仅允许缺失字段或空数组进行无损迁移 */
+        const consumableCounts: unknown = snapshot.progress.consumableCounts;
+        if ((extData.migrationVersion as number) < 3
+            && (consumableCounts === undefined || (Array.isArray(consumableCounts) && consumableCounts.length === 0))) {
+            snapshot = { ...snapshot, progress: { ...snapshot.progress, consumableCounts: {} } };
+        } else if (consumableCounts !== undefined
+            && (consumableCounts === null || typeof consumableCounts !== 'object' || Array.isArray(consumableCounts))) {
+            throw invalidFormat(`[IaaMgr] 云存档消耗品库存格式非法: saveVersion=${extData.saveVersion}`);
+        }
+        try {
+            this._userModel.validateCloudCacheSnapshot(snapshot);
+        } catch (error) {
+            throw invalidFormat(String(error));
+        }
         /** 根据服务端实际返回内容重新计算的摘要 */
         const calculatedHash = this.buildContentHash(snapshot);
         return {
-            saveVersion: extData.saveVersion,
+            saveVersion: extData.saveVersion as number,
             saveRevision: extData.saveRevision as number,
             migrationVersion: extData.migrationVersion as number,
             updateTime: extData.updateTime as number,

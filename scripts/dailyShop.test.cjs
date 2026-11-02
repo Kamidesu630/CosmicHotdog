@@ -1,4 +1,4 @@
-/** 测试运行入口 */
+﻿/** 测试运行入口 */
 const test = require('node:test');
 /** 行为断言 */
 const assert = require('node:assert/strict');
@@ -555,7 +555,7 @@ test('确认时重新检查金币和商品轮次，弹窗期间刷新不会购�
     flow.popups[0].onConfirm();
     assert.equal(state.gold(), 0);
     assert.equal(state.shop.getOffers()[0].remainingCount, 1);
-    assert.equal(flow.tips.at(-1), '金币不足');
+    assert.equal(flow.tips.at(-1), '勾玉不足');
     assert.equal(flow.receivedItems.length, 0);
     state.setGold(1000000);
     flow.window.onClickProduct({ slotId: 1 });

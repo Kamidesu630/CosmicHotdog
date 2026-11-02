@@ -17,6 +17,8 @@ function createWindow() {
     const spawned = [];
     /** 音效播放记录 */
     const sounds = [];
+    /** 自动切换时的详情刷新与滚动记录 */
+    const selections = [];
     /** 引擎动画类型标识 */
     class Animation {}
     Animation.EventType = { FINISHED: 'finished' };
@@ -36,6 +38,7 @@ function createWindow() {
     };
     /** 特效节点池及统一音频入口 */
     const app = {
+        userModel: { talent: { level: 1, rows: [{}, {}, {}] } },
         globalObjectPoolManager: {
             spawnImmediately(key, parent) {
                 /** 单次特效的模拟粒子 */
@@ -69,8 +72,11 @@ function createWindow() {
             check: { active: false },
             iconBig: { name: `iconBig_${index + 1}` }, upgradeEffect: null, lineBar: {}, lineBarAnimating: false })),
         schedule: callback => scheduled.add(callback), unschedule: callback => scheduled.delete(callback),
+        _selected: 0,
+        refreshState: () => selections.push({ selected: window._selected }),
+        centerSelected: duration => selections.push({ duration }),
     });
-    return { window, tweens, scheduled, recycled, spawned, sounds };
+    return { window, tweens, scheduled, recycled, spawned, sounds, selections, app };
 }
 
 test('第二级先填充前一级连线，完成后特效与音效只在本次升级图标触发一次', async () => {
@@ -114,9 +120,11 @@ test('第一级升级直接播放；主体结束后等待粒子停止发射并�
     assert.equal(state.scheduled.size, 0);
     effect.animation.finished();
     assert.equal(state.scheduled.size, 1);
+    assert.deepEqual(state.selections, []);
     effect.particles[0].particleCount = 0;
     effect.checkRecycle();
     assert.equal(state.recycled.length, 0);
+    assert.deepEqual(state.selections, []);
     effect.particles[0].active = false;
     effect.particles[0].particleCount = 1;
     effect.checkRecycle();
@@ -126,8 +134,46 @@ test('第一级升级直接播放；主体结束后等待粒子停止发射并�
     assert.deepEqual(state.recycled, [effect.node]);
     assert.equal(item.upgradeEffect, null);
     assert.equal(state.scheduled.size, 0);
+    assert.equal(state.window._selected, 1);
+    assert.deepEqual(state.selections, [{ selected: 1 }, { duration: 1.5 }]);
     state.window.recycleUpgradeEffect(item);
     assert.equal(state.recycled.length, 1);
+});
+
+test('后续档位在连线、主体和尾效全部结束后切换下一档', async () => {
+    /** 本次测试环境 */
+    const state = createWindow();
+    state.app.userModel.talent.level = 2;
+    state.window._selected = 1;
+    state.window.playLineBarAnimation(2, state.window._items[1]);
+    state.tweens.get(state.window._items[0].lineBar).complete();
+    await Promise.resolve();
+    /** 第二档升级特效 */
+    const effect = state.window._items[1].upgradeEffect;
+    effect.animation.finished();
+    assert.deepEqual(state.selections, []);
+    effect.particles[0].active = false;
+    effect.particles[0].particleCount = 0;
+    effect.checkRecycle();
+    assert.deepEqual(state.selections, [{ selected: 2 }, { duration: 1.5 }]);
+});
+
+test('满级或较早升级的尾效结束时不触发档位切换', async () => {
+    /** 本次测试环境 */
+    const state = createWindow();
+    state.app.userModel.talent.level = 3;
+    state.window._selected = 2;
+    for (const item of [state.window._items[0], state.window._items[2]]) {
+        await state.window.playUpgradeEffect(item, item.bindingVersion, 0);
+        /** 已结束的升级特效 */
+        const effect = item.upgradeEffect;
+        effect.animation.finished();
+        effect.particles[0].active = false;
+        effect.particles[0].particleCount = 0;
+        effect.checkRecycle();
+    }
+    assert.equal(state.window._selected, 2);
+    assert.deepEqual(state.selections, []);
 });
 
 test('等待资源期间换绑或关闭窗口，取消旧请求且不播放音效', async () => {
@@ -166,6 +212,7 @@ test('关闭时回收所有活跃特效，取消连线动画和尾效检查，�
     assert.ok(state.window._items.every(item => item.upgradeEffect === null));
     state.window.onDisable();
     assert.equal(state.recycled.length, 2);
+    assert.deepEqual(state.selections, []);
 });
 
 test('升级音效使用现有音量与音效开关，不绕过音频管理器', () => {
