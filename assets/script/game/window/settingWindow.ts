@@ -28,7 +28,7 @@ export class SettingWindow extends CommonPopupWindow {
     private static readonly GM_WINDOW_CLICK_COUNT: number = 5;
 
     /** 是否允许通过点击隐藏入口打开 GM 窗口 */
-    public static isGmEnabled: boolean = true;
+    public static isGmEnabled: boolean = false;
 
     /** 打开来源 */
     private _source: string = '';

@@ -1,4 +1,4 @@
-import { _decorator, Component, Prefab } from 'cc';
+﻿import { _decorator, Component, Prefab } from 'cc';
 import app from '../../app';
 import { AppEventType } from '../../appEventType';
 
@@ -8,6 +8,7 @@ const { ccclass } = _decorator;
 function buildHomeWindowWarmupEventList(): AppEventType[] {
     /** 主页常用窗口预热列表 */
     const eventList: AppEventType[] = [
+        AppEventType.GAME_TASK_WINDOW,
         AppEventType.GAME_RANK_WINDOW,
         AppEventType.GAME_HEAD_SELECT_WINDOW,
         AppEventType.GAME_BATTLE_PREP_WINDOW,
@@ -17,7 +18,6 @@ function buildHomeWindowWarmupEventList(): AppEventType[] {
         AppEventType.GAME_TEMP_BACKPACK_POP_WINDOW,
         AppEventType.GAME_SETTING_WINDOW,
         AppEventType.GAME_TALENT_WINDOW,
-        AppEventType.GAME_TASK_WINDOW,
         AppEventType.GAME_GET_GOLD_WINDOW,
         AppEventType.GAME_GET_PHYSICAL_WINDOW,
         AppEventType.GAME_VICTORY_TRANSITION_WINDOW,

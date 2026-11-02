@@ -629,8 +629,8 @@ export class UserModel{
         return gold;
     }
 
-    /**玩家体力*/
-    private _physical: {physical: number, maxPhysical: number,time:number} = {physical: 30, maxPhysical: 30,time:0};
+    /** 玩家体力，新用户数值在游戏规则加载后按最大体力初始化 */
+    private _physical: {physical: number, maxPhysical: number,time:number} = {physical: 0, maxPhysical: 0,time:0};
     /**设置玩家体力*/
     public set physical(val: {physical: number, maxPhysical: number,time:number}) {
         /** 修改前的体力数量 */
@@ -1171,6 +1171,7 @@ export class UserModel{
         );
 
         if (cacheSnapshot.version !== UserModel.CACHE_VERSION) {
+            this._needInitializeNewUserByGameRules = true;
             console.warn(
                 `[UserModel] 本地缓存版本不匹配，已重置为默认值: version=${cacheSnapshot.version}, expected=${UserModel.CACHE_VERSION}`,
             );
@@ -1178,6 +1179,7 @@ export class UserModel{
             return;
         }
         if (!this.isSnapshotStructValid(cacheSnapshot)) {
+            this._needInitializeNewUserByGameRules = true;
             console.warn('[UserModel] 本地缓存结构非法，已重置为默认值');
             this.saveSnapshotToLocalCache(defaultSnapshot);
             return;
@@ -1379,7 +1381,7 @@ export class UserModel{
             progress: {
                 talentLevel: 0,
                 gold: 0,
-                physical: { physical: 30, time: 0 },
+                physical: { physical: this._physical.maxPhysical, time: 0 },
                 useHeroId: 1,
                 displayHeroId: 1,
                 unlockedExtraAttributeSlotCount: 0,
