@@ -113,6 +113,10 @@ export class ChunkGenerator {
     private _connectivityVisited: Uint8Array = null;
     /** 连通性队列复用缓存 */
     private _connectivityQueue: Int32Array = null;
+    /** 已有障碍占用的连通网格缓存 */
+    private _connectivityBlocked: Uint8Array = null;
+    /** 已写入连通网格缓存的障碍数量 */
+    private _connectivityObstacleCount: number = 0;
     /** 当前分帧生成任务列表 */
     private readonly _generationRuleList: GenerationRuleRuntime[] = [];
     /** 当前分帧生成规则下标 */
@@ -165,6 +169,10 @@ export class ChunkGenerator {
         this._generationRuleList.length = 0;
         this._generationRuleIndex = 0;
         while (!this.processClearItem()) {
+        }
+        this._connectivityObstacleCount = 0;
+        if (this._connectivityBlocked !== null) {
+            this._connectivityBlocked.fill(0);
         }
     }
 
@@ -384,9 +392,12 @@ export class ChunkGenerator {
         if (this._connectivityVisited === null || this._connectivityVisited.length !== cellCount) {
             this._connectivityVisited = new Uint8Array(cellCount);
             this._connectivityQueue = new Int32Array(cellCount);
+            this._connectivityBlocked = new Uint8Array(cellCount);
+            this._connectivityObstacleCount = 0;
         } else {
             this._connectivityVisited.fill(0);
         }
+        this.refreshConnectivityBlockedCells(columns, rows);
         /** 访问标记 */
         const visited = this._connectivityVisited;
         /** 广度优先队列 */
@@ -451,23 +462,44 @@ export class ChunkGenerator {
         return write + 1;
     }
 
-    /** 判断连通网格是否被障碍占用 */
+    /** 增量缓存已有障碍占用，避免每次寻路逐格扫描全部障碍 */
+    private refreshConnectivityBlockedCells(columns: number, rows: number) {
+        if (this._connectivityObstacleCount > this._spawnedObstacleList.length) {
+            this._connectivityBlocked.fill(0);
+            this._connectivityObstacleCount = 0;
+        }
+        for (; this._connectivityObstacleCount < this._spawnedObstacleList.length; this._connectivityObstacleCount++) {
+            /** 当前尚未写入网格的障碍 */
+            const obstacle = this._spawnedObstacleList[this._connectivityObstacleCount];
+            for (let y = 0; y < rows; y++) {
+                /** 当前网格中心纵坐标，与连通性检查保持相同计算顺序 */
+                const worldY = (y + 0.5) * this._config.height / rows - this._config.height * 0.5;
+                for (let x = 0; x < columns; x++) {
+                    /** 当前网格下标 */
+                    const index = y * columns + x;
+                    if (this._connectivityBlocked[index] !== 0) {
+                        continue;
+                    }
+                    /** 当前网格中心横坐标 */
+                    const worldX = (x + 0.5) * this._config.width / columns - this._config.width * 0.5;
+                    if (this.isPointBlocked(worldX, worldY, obstacle.x, obstacle.y, obstacle.spawnRadius)) {
+                        this._connectivityBlocked[index] = 1;
+                    }
+                }
+            }
+        }
+    }
+
+    /** 复用已有障碍占用，仅计算当前候选障碍 */
     private isCellBlocked(x: number, y: number, columns: number, rows: number, candidateX: number, candidateY: number, candidateRadius: number) {
+        if (this._connectivityBlocked[y * columns + x] !== 0) {
+            return true;
+        }
         /** 网格中心世界横坐标 */
         const worldX = (x + 0.5) * this._config.width / columns - this._config.width * 0.5;
         /** 网格中心世界纵坐标 */
         const worldY = (y + 0.5) * this._config.height / rows - this._config.height * 0.5;
-        if (this.isPointBlocked(worldX, worldY, candidateX, candidateY, candidateRadius)) {
-            return true;
-        }
-        for (let index = 0; index < this._spawnedObstacleList.length; index++) {
-            /** 当前已有障碍 */
-            const obstacle = this._spawnedObstacleList[index];
-            if (this.isPointBlocked(worldX, worldY, obstacle.x, obstacle.y, obstacle.spawnRadius)) {
-                return true;
-            }
-        }
-        return false;
+        return this.isPointBlocked(worldX, worldY, candidateX, candidateY, candidateRadius);
     }
 
     /** 判断点是否落入带通行余量的障碍圆 */

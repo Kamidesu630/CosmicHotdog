@@ -13,6 +13,8 @@ import { HeroEffect } from './entity/hero/heroEffect';
 const { ccclass } = _decorator;
 
 interface MapDataRow {
+    /** 当前关卡波次配置表名 */
+    spawnWave: string;
     /** 地图稳定键 */
     mapKey: string;
     /** 进入关卡消耗的体力 */
@@ -373,10 +375,13 @@ export class GameView extends BaseView {
             app.uiMgr.setLoadingGameWindowDescription(`正在加载技能资源 (${completedCount}/${totalCount})...`);
         });
         app.uiMgr.setLoadingGameWindowDescription('正在初始化战斗场景...');
-        const worldNode = await app.loadResMgr.loadAsset<Prefab>(
-            'prefab/battle/world/world',
-            Prefab
-        );
+        /** 当前关卡配置，波次须在地图系统与计时界面初始化前就绪 */
+        const mapData = app.dataConfig.getTable<Record<string, MapDataRow>>('mapData')[String(app.combatData.mapId)];
+        /** 世界预制体与当前关卡波次互不依赖，并行加载 */
+        const [worldNode] = await Promise.all([
+            app.loadResMgr.loadAsset<Prefab>('prefab/battle/world/world', Prefab),
+            app.dataConfig.ensureSpawnWaveLoaded(mapData.spawnWave),
+        ]);
         const world = instantiate(worldNode);
         this.node.addChild(world);
         world.setPosition(0, 0, 0);

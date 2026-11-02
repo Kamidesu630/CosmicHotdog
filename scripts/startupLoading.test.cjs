@@ -37,7 +37,7 @@ function createStorage() {
     };
 }
 
-test('全量配置保持十五路并发，同一CDN地址改表后下次初始化立即生效', async () => {
+test('启动基础配置保持十五路并发，常规波次不阻塞启动且下次启动检查新配置', async () => {
     /** 内存缓存、请求计数与可更新远程表 */
     const storage = createStorage();
     const requested = [];
@@ -70,7 +70,7 @@ test('全量配置保持十五路并发，同一CDN地址改表后下次初始�
     await Promise.all([config.init(), config.init()]);
     assert.equal(peak, 15);
     assert.equal(new Set(requested).size, requested.length);
-    assert.equal(requested.filter(url => /\/spawnWaveData\d+\.json$/.test(url)).length, 201);
+    assert.equal(requested.filter(url => /\/spawnWaveData\d+\.json$/.test(url)).length, 1);
     assert.equal(config.getTable('mapData')['0'].name, '旧配置');
     assert.equal(storage.reads.filter(key => key.includes('__module__')).length, 1);
     assert.equal(storage.writes.filter(key => key.includes('__module__')).length, 1);
@@ -93,6 +93,107 @@ test('全量配置保持十五路并发，同一CDN地址改表后下次初始�
     await unchanged.init();
     assert.equal(requested.length, firstUrls.length);
     assert.equal(storage.writes.length, 0);
+});
+
+test('关卡波次按需加载并复用并发任务，新启动更新缓存，网络异常显式处理并允许重试', async context => {
+    /** 内存存储、波次请求记录及可切换远程响应 */
+    const storage = createStorage();
+    const requested = [];
+    let response = '{"1":{"startTime":10}}';
+    let status = 200;
+    /** 可控波次下载接口 */
+    class Request {
+        open(method, url) { this.url = url; }
+        setRequestHeader() {}
+        send() {
+            requested.push(this.url);
+            queueMicrotask(() => {
+                this.status = /spawnWaveData[1-9]/.test(this.url) ? status : 200;
+                this.responseText = /spawnWaveData[1-9]/.test(this.url) ? response : '{}';
+                this.onload();
+            });
+        }
+    }
+    /** 真实配置与缓存管理器 */
+    const cocos = { sys: { platform: 'web', Platform: { BYTEDANCE_MINI_GAME: 'douyin' }, localStorage: storage } };
+    const { LocalCacheMgr } = loadModule('assets/script/framework/manager/localCacheMgr.ts', cocos);
+    const { DataConfig } = loadModule('assets/script/cfg/dataConfig.ts', cocos, Request);
+    const cache = new LocalCacheMgr();
+    const config = new DataConfig();
+    config.configure(cache);
+    await config.init();
+    assert.throws(() => config.getTable('spawnWaveData200'), /配置分组不存在/);
+    await Promise.all([config.ensureSpawnWaveLoaded('spawnWaveData200'), config.ensureSpawnWaveLoaded('spawnWaveData200')]);
+    await config.ensureSpawnWaveLoaded('spawnWaveData200');
+    assert.equal(requested.filter(url => url.endsWith('/spawnWaveData200.json')).length, 1);
+    assert.equal(config.getTable('spawnWaveData200')['1'].startTime, 10);
+    /** 下一次启动必须读取远程更新，不能永远使用旧波次 */
+    const next = new DataConfig();
+    next.configure(cache);
+    response = '{"1":{"startTime":20}}';
+    await next.ensureSpawnWaveLoaded('spawnWaveData200');
+    assert.equal(next.getTable('spawnWaveData200')['1'].startTime, 20);
+    /** 记录异常告警，确认缓存回退没有静默吞错 */
+    const warnings = [];
+    context.mock.method(console, 'warn', message => warnings.push(message));
+    const offline = new DataConfig();
+    offline.configure(cache);
+    status = 503;
+    await offline.ensureSpawnWaveLoaded('spawnWaveData200');
+    assert.equal(offline.getTable('spawnWaveData200')['1'].startTime, 20);
+    assert.equal(warnings.length, 1);
+    assert.match(warnings[0], /spawnWaveData200.*status=503/);
+    await assert.rejects(offline.ensureSpawnWaveLoaded('spawnWaveData199'), /无有效缓存.*spawnWaveData199/);
+    assert.throws(() => offline.getTable('spawnWaveData199'), /配置分组不存在/);
+    status = 200;
+    response = '非法JSON';
+    await assert.rejects(offline.ensureSpawnWaveLoaded('spawnWaveData199'), /JSON/);
+    response = '{"1":{"startTime":30}}';
+    await offline.ensureSpawnWaveLoaded('spawnWaveData199');
+    assert.equal(offline.getTable('spawnWaveData199')['1'].startTime, 30);
+    await assert.rejects(offline.ensureSpawnWaveLoaded('../非法路径'), /波次表名非法/);
+});
+
+test('关卡波次与世界资源并行加载，地图和计时界面必须等待波次就绪', async () => {
+    /** 尚未完成的两类加载任务及调用顺序 */
+    let finishWorld;
+    let finishWave;
+    let waveReady = false;
+    const calls = [];
+    /** 受控世界节点，只替换本测试涉及的引擎接口 */
+    const world = { setPosition() {}, getComponent: () => ({ updateAlignment() {} }), getChildByName: () => ({ setWorldPosition() {} }),
+        addComponent: () => ({ initUI() { assert.equal(waveReady, true); calls.push('地图'); }, async waitUntilReady() {} }) };
+    /** 正式入场方法所需的最小应用环境 */
+    const app = {
+        battleSaveSystem: { hasPendingResume: false, consumeResumedRewardedAdCount: () => 0 },
+        userModel: { pendingBattleBuffs: [], consumePendingBattleBuffs() {} },
+        combatData: { mapId: 200, battleMode: '普通', initializeAffixRerollRemainCount() {}, initializeEntrySelectAdRemainCount() {} },
+        gameRulesConfig: { defaultAffixRerollCount: 1, refreshCount: 1, rerollCount: 1 },
+        skillRuntimeData: { async ensureInitialized() {} },
+        dataConfig: { getTable: () => ({ 200: { spawnWave: 'spawnWaveData200' } }), ensureSpawnWaveLoaded(name) {
+            assert.equal(name, 'spawnWaveData200');
+            calls.push('波次请求');
+            return new Promise(resolve => { finishWave = () => { waveReady = true; resolve(); }; });
+        } },
+        loadResMgr: { loadAsset() { calls.push('世界请求'); return new Promise(resolve => { finishWorld = () => resolve(world); }); } },
+        uiMgr: { setLoadingGameWindowDescription() {}, async showView() { assert.equal(waveReady, true); calls.push('界面'); } },
+        sdkMgr: { trackLevelEnter() {} },
+    };
+    /** 提取正式入场实现，保留完整依赖等待顺序 */
+    const View = extractClass('assets/script/game/gameView.ts', ['enterCurrentBattle'], {
+        app, Prefab: class {}, Widget: class {}, MapInitSystems: class {}, instantiate: value => value,
+        AppEventType: {}, BattleMode: { NORMAL: '普通' },
+    });
+    const view = Object.assign(new View(), { node: { addChild() {} } });
+    const task = view.enterCurrentBattle();
+    await Promise.resolve();
+    assert.deepEqual(calls, ['世界请求', '波次请求']);
+    finishWorld();
+    await Promise.resolve();
+    assert.equal(calls.length, 2);
+    finishWave();
+    await task;
+    assert.deepEqual(calls, ['世界请求', '波次请求', '地图', '界面', '界面']);
 });
 
 test('批量缓存兼容单条写入、模块清理和禁用，存储异常直接抛出', () => {

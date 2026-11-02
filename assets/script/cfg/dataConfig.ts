@@ -18,7 +18,7 @@ const CONFIG_REQUEST_CONCURRENCY = sys.platform === sys.Platform.BYTEDANCE_MINI_
 const REMOTE_CONFIG_CACHE_MODULE = 'remoteConfig';
 /** 本地配置 JSON 缓存键前缀 */
 const REMOTE_CONFIG_CONTENT_PREFIX = 'content:';
-/** 当前客户端支持的全部远程配置表名称 */
+/** 启动阶段必需的配置表，常规关卡波次在入场时按需加载 */
 const REMOTE_CONFIG_TABLE_NAME_LIST = [
     'treasureHunt', 'spawnWaveData0',
     'armorUpgrade', 'attackUpgrade', 'attributeData', 'buildingData', 'bulletData',
@@ -26,8 +26,6 @@ const REMOTE_CONFIG_TABLE_NAME_LIST = [
     'effectData', 'enemySkillData', 'endlessData', 'equipmentData', 'equipmentEnhanceMaterialData', 'equipmentGrowthData', 'equipmentSetData', 'expData', 'expGainUpgrade', 'gameRules', 'globalDropData', 'gmWhitelist', 'goldGainUpgrade', 'healthRegenUpgrade',
     'monsterEcologyData', 'radialBarrage', 'scatterBarrage', 'selfDestruct', 'summonUnits', 'bell', 'damageResistance', 'heroData', 'heroStarGrowthData', 'mapData', 'maxHpUpgrade', 'moveSpeedUpgrade', 'optionData', 'pickupRangeUpgrade',
     'projectileCountUpgrade', 'shopGoodsPoolData', 'shopUpgradeData', 'talentData', 'skillData', 'skillRangeUpgrade',
-    // 按零开始的关卡索引登记第1～200关独立波次，仅在启动时生成一次。
-    ...Array.from({ length: 200 }, (_, index) => `spawnWaveData${index + 1}`),
     'questData', 'taskData', 'taskActivityRewardData', 'unitData', 'vitalityUpgrade', 'weaponAdvanceData',
     'boomerang', 'chainLightning', 'explodeProjectile', 'extraAmmo', 'fireBow', 'foxRush',
     'goldenShield', 'iceArmor', 'killingSpree', 'orbitalCannon', 'orbitSword', 'pierceProjectile', 'rabbitGun',
@@ -90,6 +88,8 @@ export class DataConfig {
     private _localCacheMgr: LocalCacheMgr = null;
     /** 当前仍在进行的远程配置请求 */
     private _activeRemoteRequestSet: Set<XMLHttpRequest> = new Set();
+    /** 当前按需加载的关卡波次任务，同关卡并发请求共用一次加载 */
+    private readonly _spawnWaveLoadingTaskMap: Map<string, Promise<void>> = new Map();
 
     public static get instance(): DataConfig {
         if (!this._instance) {
@@ -135,7 +135,57 @@ export class DataConfig {
         return this._loadingTask;
     }
 
-    /** 从本地 gameConfig 分包加载并构建全量配置缓存。 */
+    /** 入场前加载当前关卡波次，同次启动重复进入时复用内存缓存 */
+    public async ensureSpawnWaveLoaded(tableName: string) {
+        await this.ensureLoaded();
+        if (this._tableMap[tableName] !== undefined) {
+            return;
+        }
+        if (!/^spawnWaveData\d+$/.test(tableName)) {
+            throw new Error(`[DataConfig] 关卡波次表名非法: table=${tableName}`);
+        }
+        /** 当前波次正在进行的加载任务 */
+        let task = this._spawnWaveLoadingTaskMap.get(tableName);
+        if (task === undefined) {
+            task = this.loadSpawnWaveTable(tableName);
+            this._spawnWaveLoadingTaskMap.set(tableName, task);
+        }
+        try {
+            await task;
+        } finally {
+            this._spawnWaveLoadingTaskMap.delete(tableName);
+        }
+    }
+
+    /** 加载并发布单张波次表，远程不可用时沿用该表已校验的本地缓存 */
+    private async loadSpawnWaveTable(tableName: string) {
+        /** 本次加载并校验的波次表 */
+        let table: RemoteConfigTableData;
+        if (USE_LOCAL_GAME_CONFIG) {
+            /** 本地配置分包 */
+            const bundle = await this.loadLocalConfigBundle();
+            table = await this.loadLocalTable(bundle, tableName);
+        } else {
+            /** 当前波次表的历史缓存 */
+            const cachedTable = this.loadCachedTableList([tableName])[0];
+            try {
+                table = await this.loadRemoteTable(tableName, cachedTable);
+            } catch (error) {
+                if (cachedTable === undefined) {
+                    throw new Error(`[DataConfig] 关卡波次加载失败且无有效缓存: table=${tableName}, error=${this.getErrorMessage(error)}`);
+                }
+                console.warn(`[DataConfig] 关卡波次更新失败，已使用本地缓存: table=${tableName}, error=${this.getErrorMessage(error)}`);
+                table = cachedTable;
+            }
+        }
+        /** 校验完成后再写入缓存，失败不得发布半张配置 */
+        const nextCache = this.buildDataConfigCache([table]);
+        this.persistChangedTableList([table]);
+        this._tableMap[tableName] = nextCache.tableMap[tableName];
+        this._idMapByTable[tableName] = nextCache.idMapByTable[tableName];
+    }
+
+    /** 从本地 gameConfig 分包加载并构建启动配置缓存。 */
     private async loadFromLocalConfig(onProgress?: DataConfigLoadProgressHandler): Promise<void> {
         this.notifyLoadProgress(onProgress, '正在加载本地游戏配置...');
         /** 本地配置资源分包 */
@@ -279,12 +329,12 @@ export class DataConfig {
     }
 
     /** 读取本地所有有效配置表；存在缺失或损坏时不返回该表。 */
-    private loadCachedTableList(): RemoteConfigTableData[] {
+    private loadCachedTableList(tableNameList: readonly string[] = REMOTE_CONFIG_TABLE_NAME_LIST): RemoteConfigTableData[] {
         /** 本地有效配置表列表 */
         const cachedTableList: RemoteConfigTableData[] = [];
-        for (let i = 0; i < REMOTE_CONFIG_TABLE_NAME_LIST.length; i++) {
+        for (let i = 0; i < tableNameList.length; i++) {
             /** 当前表名 */
-            const tableName = REMOTE_CONFIG_TABLE_NAME_LIST[i];
+            const tableName = tableNameList[i];
             /** 本地缓存的 JSON 字符串 */
             const content = this._localCacheMgr.getString(REMOTE_CONFIG_CACHE_MODULE, `${REMOTE_CONFIG_CONTENT_PREFIX}${tableName}`, '');
             if (content.length <= 0) {
