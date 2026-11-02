@@ -273,7 +273,9 @@ test('v2对象池无可用视觉节点时，3000份排队经验和金币仍能�
     /** 只隔离引擎节点和存储介质，奖励ID、聚合、保存与领取均执行正式方法。 */
     class Vec3 { constructor(x = 0, y = 0, z = 0) { Object.assign(this, { x, y, z }); } clone() { return new Vec3(this.x, this.y, this.z); } }
     const granted = [];
-    const app = { itemRuntimeData: { getItemRuntime: id => ({ itemId: id, key: id === 501 ? 'gold' : 'exp', itemType: id === 501 ? 'currency' : 'exp' }) },
+    /** 批量结算成功后请求播放的拾取音效次数 */
+    let pickupSoundCount = 0;
+    const app = { audioMgr: { playPickUpClip() { pickupSoundCount++; } }, itemRuntimeData: { getItemRuntime: id => ({ itemId: id, key: id === 501 ? 'gold' : 'exp', itemType: id === 501 ? 'currency' : 'exp' }) },
         taskSystem: { recordTaskProgressByAdd() {} }, notification: { emit() {} }, objectPoolManager: { spawnAndInit: async () => ({}) },
         combatData: { heroData: { node: {} }, worldRoot: { entityRoot: {} }, battleItemSystem: {
             applyItemRuntime: (item, hero, multiplier, count) => granted.push({ itemId: item.itemId, count, multiplier }),
@@ -290,6 +292,7 @@ test('v2对象池无可用视觉节点时，3000份排队经验和金币仍能�
     registry.collectLogicalRewards(false);
     registry.collectLogicalRewards(false);
     assert.deepEqual(granted, [{ itemId: 502, count: 3000, multiplier: 1.15 }, { itemId: 501, count: 123, multiplier: 1 }]);
+    assert.equal(pickupSoundCount, 2);
     assert.equal(registry.hasLogicalReward(1), false);
     assert.equal(registry.claimLogicalReward(1), false);
     assert.deepEqual(registry.getLogicalRewardSaveData(), []);

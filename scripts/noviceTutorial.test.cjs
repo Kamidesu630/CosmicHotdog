@@ -1,4 +1,4 @@
-/** 测试入口、断言、转译器与正式源码读取 */
+﻿/** 测试入口、断言、转译器与正式源码读取 */
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -359,7 +359,9 @@ test('经验自然落地完成注册后才通知教程，重复注册不会重�
 test('经验全场吸收回调等待最后一份真实拾取动画，不能在入账时提前结算', () => {
     /** 当前经验节点与真实完成计数 */
     const drops = [{ source: 'monster', itemId: 502 }, { source: 'monster', itemId: 502 }];
-    const app = { combatData: { mapId: 0, heroData: { node: {} } },
+    /** 经验拾取动画完成后请求播放的音效次数 */
+    let pickupSoundCount = 0;
+    const app = { audioMgr: { playPickUpClip() { pickupSoundCount++; } }, combatData: { mapId: 0, heroData: { node: {} } },
         itemRuntimeData: { getItemRuntime: () => ({ itemType: 'exp' }) } };
     const Registry = extractClass('assets/script/game/battle/systems/dropRegistrySystem.ts',
         ['pickupAllDropsByHero', 'tryFinishPickupAllDrops', 'finishDropPickup', 'hasPendingBossPickup', 'isBossMagnetEligible', 'isExpDrop'], { app });
@@ -372,9 +374,12 @@ test('经验全场吸收回调等待最后一份真实拾取动画，不能在�
     let completed = false;
     registry.pickupAllDropsByHero(() => { completed = true; });
     assert.equal(completed, false);
+    assert.equal(pickupSoundCount, 0);
     registry.finishDropPickup(drops[0]);
+    assert.equal(pickupSoundCount, 1);
     assert.equal(completed, false);
     registry.finishDropPickup(drops[1]);
+    assert.equal(pickupSoundCount, 2);
     assert.equal(completed, true);
 });
 

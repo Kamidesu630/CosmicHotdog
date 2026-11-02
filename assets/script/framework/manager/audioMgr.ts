@@ -85,6 +85,9 @@ export class AudioMgr extends Component {
     /** 血包回血音效。 */
     @property(AudioClip)
     private healthPackHealClip: AudioClip = null!;
+    /** 通用掉落物拾取成功音效。 */
+    @property(AudioClip)
+    private pickUpClip: AudioClip = null!;
     /** 宝箱开启音效。 */
     @property(AudioClip)
     private treasureBoxClip: AudioClip = null!;
@@ -298,6 +301,11 @@ export class AudioMgr extends Component {
     public playHealthPackHealClip() {
         this.playEffectBurst(this.healthPackHealClip);
     }
+    /** 播放掉落物拾取成功音效，复用并发控制。 */
+    public playPickUpClip() {
+        this.playEffectBurst(this.pickUpClip);
+    }
+
     /** 播放宝箱开启音效。 */
     public playTreasureBoxClip() {
         this.playEffectBurst(this.treasureBoxClip);

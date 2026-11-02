@@ -1,4 +1,4 @@
-/** Node 测试入口与断言工具 */
+﻿/** Node 测试入口与断言工具 */
 const test = require('node:test');
 const assert = require('node:assert/strict');
 /** 正式源码加载与真实方法提取工具 */
@@ -425,7 +425,12 @@ test('宝箱奖励生成使用普通散落参数与光柱，异步退出后回�
     app.objectPoolManager.spawnAndInit = (key, data) => { assert.equal(key, 'treasureEquipmentDrop'); generatedData = data; return new Promise(resolve => { resolveSpawn = resolve; }); };
     app.objectPoolManager.getCachedScript = () => ({ recycleSelf() { recycled++; } });
     const task = system.spawnRewardDrop({ kind: 'equipment', equipmentId: 101 }, new Vec3(10, 20));
-    assert.equal(generatedData.showGoldLine, true);
+    /** 光效由正式掉落组件按物品类型统一决定 */
+    const Drop = extractClass('assets/script/game/battle/common/dropItem.ts', ['initDropAppearance'], { TREASURE_EQUIPMENT_DROP_POOL_KEY: 'treasureEquipmentDrop' });
+    /** 隔离图片节点，验证装备奖励实际开启光效 */
+    const drop = Object.assign(new Drop(), { ensureItemSprite: () => ({}), resetChildLocalPosition() {} });
+    drop.initDropAppearance(generatedData);
+    assert.equal(drop._showGoldLine, true);
     assert.equal(generatedData.isBossDrop, false);
     assert.equal(generatedData.autoRecycleDelaySec, 0);
     assert.equal(generatedData.countsTowardGlobalActiveLimit, false);

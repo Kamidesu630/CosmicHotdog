@@ -1,4 +1,4 @@
-import { _decorator, Animation, Color, Node, Sprite, SpriteFrame, Tween, tween, Vec3 } from 'cc';
+﻿import { _decorator, Animation, Color, Node, Sprite, SpriteFrame, Tween, tween, Vec3 } from 'cc';
 import app from '../../../app';
 import { AppEventType } from '../../../appEventType';
 import { ItemRuntime } from '../../../cfg/itemRuntimeData';
@@ -33,8 +33,6 @@ export interface DropItemInitData {
     source?: 'monster' | 'map' | 'chest';
     /** 装备奖励外观，传入时使用装备拾取流程 */
     equipmentReward?: { itemId: number; spriteFrame: SpriteFrame };
-    /** 是否显示奖励金色光柱 */
-    showGoldLine?: boolean;
     /** 物品编号 */
     itemId: number;
     /** 物品数量 */
@@ -331,7 +329,6 @@ export class DropItem extends BaseWindow {
         }
         this._experienceMultiplier = initData.experienceMultiplier;
         this._isBossDrop = initData.isBossDrop;
-        this._showGoldLine = initData.showGoldLine === true || this._isBossDrop;
         if (!Number.isFinite(initData.autoRecycleDelaySec) || initData.autoRecycleDelaySec < 0) {
             throw new Error(`[DropItem] 自动回收时长非法: itemId=${this._itemId}, delay=${initData.autoRecycleDelaySec}`);
         }
@@ -355,6 +352,7 @@ export class DropItem extends BaseWindow {
     /** 装备奖励共用散落表现，普通物品继续使用物品运行时配置 */
     private initDropAppearance(initData: DropItemInitData) {
         if (initData.equipmentReward !== undefined) {
+            this._showGoldLine = true;
             this._equipmentItemId = initData.equipmentReward.itemId;
             this._poolKey = TREASURE_EQUIPMENT_DROP_POOL_KEY;
             this.ensureItemSprite().spriteFrame = initData.equipmentReward.spriteFrame;
@@ -363,6 +361,8 @@ export class DropItem extends BaseWindow {
         }
         /** 目标物品运行时数据 */
         const itemRuntime = app.itemRuntimeData.getItemRuntime(this._itemId);
+        // 经验和回血包不显示光效，其余物品统一开启，不受来源和数量影响。
+        this._showGoldLine = itemRuntime.itemType !== 'exp' && itemRuntime.itemType !== 'heal';
         if (itemRuntime.dropDuration === -1) {
             this._autoRecycleDelaySec = 0;
             this._countsTowardGlobalActiveLimit = false;
@@ -454,7 +454,7 @@ export class DropItem extends BaseWindow {
         if (onSpawnFinished !== null) onSpawnFinished();
     }
 
-    /** 按掉落来源刷新 Boss 金色光柱特效 */
+    /** 按掉落物类型刷新金色光柱特效 */
     private refreshBossDropGoldLine() {
         this.views['goldLine'].active = this._showGoldLine;
         if (!this._showGoldLine) {

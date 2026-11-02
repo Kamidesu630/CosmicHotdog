@@ -1,4 +1,4 @@
-import { _decorator, Animation, Node, Vec3 } from 'cc';
+﻿import { _decorator, Animation, Node, Vec3 } from 'cc';
 import app from '../../../app';
 import { AppEventType } from '../../../appEventType';
 import { DropItemInitData, getDropItemPoolKey } from '../../battle/common/dropItem';
@@ -13,6 +13,10 @@ const { ccclass } = _decorator;
 
 /** Boss 死亡掉落散布半径 */
 const BOSS_DROP_SCATTER_RADIUS = 250;
+/** 精英金币逐枚掉落的散布半径 */
+const ELITE_GOLD_SCATTER_RADIUS = 180;
+/** Boss 金币逐枚掉落的散布半径 */
+const BOSS_GOLD_SCATTER_RADIUS = 320;
 
 /**
  * UnitStats - 通用单位数值/配置
@@ -441,7 +445,7 @@ export class UnitStats extends BattleAttributeStats {
             const dropResult = dropResultList[i];
             /** 当前散落目标点 */
             const targetWorldPosition = dropResult.itemId === 506
-                ? this._dropSpawnWorldPosition.clone() : this.buildScatterWorldPosition(this._dropSpawnWorldPosition);
+                ? this._dropSpawnWorldPosition.clone() : this.buildScatterWorldPosition(this._dropSpawnWorldPosition, dropResult.itemId === 501);
             /** 当前掉落物实际编号与运行时配置，避免普通掉落重复查询 */
             const itemId = this.resolveDeathDropItemId(dropResult.itemId);
             const itemRuntime = app.itemRuntimeData.getItemRuntime(itemId);
@@ -518,16 +522,27 @@ export class UnitStats extends BattleAttributeStats {
             /** 本次固定掉落数量 */
             const dropCount = selectedEntry.itemId === 501 && (this.isBossUnit() || this.unitController.unitType === 'elites')
                 ? getEnemyJadeReward(app.combatData.mapId, this.isBossUnit()) : selectedEntry.count;
-            // 同一条奖励聚合为一个可追踪节点，数量保持不变，避免金币/经验挤满对象池。
-            dropResultList.push({ itemId: selectedEntry.itemId, count: dropCount });
+            if (selectedEntry.itemId === 501 && (this.isBossUnit() || this.unitController.unitType === 'elites')) {
+                // 精英和 Boss 的金币逐枚生成，每个节点只承载一枚奖励。
+                /** 本次逐枚生成的金币序号 */
+                for (let coinIndex = 0; coinIndex < dropCount; coinIndex++) {
+                    dropResultList.push({ itemId: selectedEntry.itemId, count: 1 });
+                }
+            } else {
+                // 其他奖励继续聚合，减少经验等掉落的节点开销。
+                dropResultList.push({ itemId: selectedEntry.itemId, count: dropCount });
+            }
         }
         return dropResultList;
     }
 
     /** 生成单个掉落的散落目标点 */
-    private buildScatterWorldPosition(originWorldPosition: Vec3) {
+    private buildScatterWorldPosition(originWorldPosition: Vec3, isGold: boolean) {
+        if (isGold && (this.isBossUnit() || this.unitController.unitType === 'elites')) {
+            return this.buildAreaScatterWorldPosition(originWorldPosition, this.isBossUnit() ? BOSS_GOLD_SCATTER_RADIUS : ELITE_GOLD_SCATTER_RADIUS);
+        }
         if (this.isBossUnit()) {
-            return this.buildBossScatterWorldPosition(originWorldPosition);
+            return this.buildAreaScatterWorldPosition(originWorldPosition, BOSS_DROP_SCATTER_RADIUS);
         }
         /** 当前散落角度 */
         const angle = Math.random() * Math.PI * 2;
@@ -544,12 +559,12 @@ export class UnitStats extends BattleAttributeStats {
         );
     }
 
-    /** 在 Boss 死亡位置周围按面积均匀生成散落目标点 */
-    private buildBossScatterWorldPosition(originWorldPosition: Vec3) {
+    /** 在死亡位置周围按指定半径和面积均匀生成散落目标点 */
+    private buildAreaScatterWorldPosition(originWorldPosition: Vec3, scatterRadius: number) {
         /** 当前散落角度 */
         const angle = Math.random() * Math.PI * 2;
         /** 面积均匀分布的散落半径 */
-        const radius = Math.sqrt(Math.random()) * BOSS_DROP_SCATTER_RADIUS;
+        const radius = Math.sqrt(Math.random()) * scatterRadius;
         return new Vec3(
             originWorldPosition.x + Math.cos(angle) * radius,
             originWorldPosition.y + Math.sin(angle) * radius,

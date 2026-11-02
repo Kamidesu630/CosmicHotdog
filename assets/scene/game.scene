@@ -3140,6 +3140,10 @@
       "__uuid__": "60b85a02-5194-4c53-86c9-cd0bae5f11a3",
       "__expectedType__": "cc.AudioClip"
     },
+    "pickUpClip": {
+      "__uuid__": "7f8be360-9673-4a03-83ff-00b739ff3c99",
+      "__expectedType__": "cc.AudioClip"
+    },
     "treasureBoxClip": {
       "__uuid__": "2c20daed-03e6-4ad1-9c39-5adb821005d6",
       "__expectedType__": "cc.AudioClip"

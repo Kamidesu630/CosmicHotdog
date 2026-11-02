@@ -129,6 +129,7 @@ export class DropRegistrySystem extends BaseWindow {
             /** 本批奖励对应的正式物品运行时。 */
             const item = app.itemRuntimeData.getItemRuntime(reward.itemId);
             app.combatData.battleItemSystem.applyItemRuntime(item, app.combatData.heroData.node, reward.experienceMultiplier, reward.count);
+            app.audioMgr.playPickUpClip();
             app.taskSystem.recordTaskProgressByAdd('pickupItem', item.itemType === 'exp' ? 'exp' : item.key, reward.count);
             app.notification.emit(AppEventType.HERO_PICKUP_ITEM_EVENT, reward.itemId, reward.count);
         }
@@ -154,6 +155,7 @@ export class DropRegistrySystem extends BaseWindow {
             /** 缓存正式运行时，逐件应用保留现有取整语义。 */
             const item = app.itemRuntimeData.getItemRuntime(reward.itemId);
             app.combatData.battleItemSystem.applyItemRuntime(item, app.combatData.heroData.node, reward.experienceMultiplier, reward.count);
+            app.audioMgr.playPickUpClip();
             app.taskSystem.recordTaskProgressByAdd('pickupItem', item.itemType === 'exp' ? 'exp' : item.key, reward.count);
             app.notification.emit(AppEventType.HERO_PICKUP_ITEM_EVENT, reward.itemId, reward.count);
             this._reservedRewards.delete(key);
@@ -658,6 +660,7 @@ export class DropRegistrySystem extends BaseWindow {
             throw new Error('[DropRegistrySystem] 掉落拾取完成计数异常');
         }
         this._activePickupCount -= 1;
+        app.audioMgr.playPickUpClip();
         if (app.combatData.mapId === 0 && runtime.itemId === 20011) app.combatData.noviceTutorial.onTutorialItemPicked();
         if (runtime.isBossDrop) {
             app.notification.emit(AppEventType.BOSS_DROP_PICKUP_FINISHED_EVENT);

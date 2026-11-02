@@ -1,4 +1,4 @@
-/** 测试入口和行为断言 */
+﻿/** 测试入口和行为断言 */
 const test = require('node:test');
 const assert = require('node:assert/strict');
 /** 提取正式掉落与配置解析方法 */
@@ -77,4 +77,37 @@ test('当前完整掉落配置通过正式加载器，v2普通怪只产经验', 
     const pools = new Items().buildDropPoolRuntimeMap(readConfig('dropPoolItemData'), itemMap);
     assert.equal(pools.size, Object.keys(readConfig('dropPoolItemData')).length);
     assert.deepEqual(pools.get(101).entryList.map(entry => entry.itemId), [502]);
+});
+
+test('精英和Boss金币逐枚生成，保持各关卡奖励总量与其他掉落数量', () => {
+    /** 本次验证的关卡编号 */
+    let stage = 1;
+    /** 正式奖励数量计算方法 */
+    const getEnemyJadeReward = require('typescript').transpileModule(
+        require('node:fs').readFileSync('assets/script/model/balanceProgression.ts', 'utf8'),
+        { compilerOptions: { module: require('typescript').ModuleKind.CommonJS } }
+    ).outputText;
+    /** 执行正式奖励规则的模块容器 */
+    const rewardModule = { exports: {} };
+    new Function('exports', getEnemyJadeReward)(rewardModule.exports);
+    /** 包含金币和经验的掉落配置 */
+    const entryList = [{ itemId: 501, weight: 100, count: 999 }, { itemId: 502, weight: 100, count: 100 }];
+    /** 执行正式死亡掉落方法 */
+    const Stats = extractClass('assets/script/game/entity/unit/unitStats.ts', ['buildDropResultList'], {
+        app: { itemRuntimeData: { getDropPoolRuntime: () => ({ entryList }) }, combatData: { get mapId() { return stage; } } },
+        getEnemyJadeReward: rewardModule.exports.getEnemyJadeReward,
+    });
+    for (const unitType of ['elites', 'boss']) {
+        /** 当前待验证的怪物 */
+        const stats = Object.assign(new Stats(), { isBossUnit: () => unitType === 'boss', unitController: { unitType } });
+        for (stage of [1, 10, 11, 100, 200]) {
+            /** 本次掉落结果 */
+            const result = stats.buildDropResultList(1);
+            /** 按原规则计算的金币总量 */
+            const expected = Math.ceil(stage / 10) * 5 + (unitType === 'boss' ? 5 : 0);
+            assert.equal(result.filter(item => item.itemId === 501).length, expected);
+            assert.ok(result.filter(item => item.itemId === 501).every(item => item.count === 1));
+            assert.deepEqual(result.filter(item => item.itemId !== 501), [{ itemId: 502, count: 100 }]);
+        }
+    }
 });
