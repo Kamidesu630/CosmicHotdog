@@ -8,7 +8,7 @@ const ts = require('typescript');
 const { extractClass } = require('./phase0TestHelpers.cjs');
 
 /** 转译正式模块，只替换引擎和网络接口 */
-function loadModule(relative, cocos, requestType) {
+function loadModule(relative, cocos, requestType, dependencies = {}) {
     /** 模块源码和导出容器 */
     const source = fs.readFileSync(path.join(__dirname, '..', relative), 'utf8');
     const container = { exports: {} };
@@ -18,6 +18,7 @@ function loadModule(relative, cocos, requestType) {
     }).outputText;
     new Function('require', 'module', 'exports', 'XMLHttpRequest', compiled)(name => {
         if (name === 'cc') return cocos;
+        if (Object.hasOwn(dependencies, name)) return dependencies[name];
         throw new Error(`启动加载测试出现未声明依赖：${name}`);
     }, container, container.exports, requestType);
     return container.exports;
@@ -36,6 +37,86 @@ function createStorage() {
         removeItem(key) { values.delete(key); },
     };
 }
+
+test('新用户立即并行准备四个入场分包，老用户和直玩不额外加载教程包', async () => {
+    for (const [isActive, hasCompletedTutorial, expected] of [
+        [false, false, ['common', 'map_1', 'battleCommon', 'tutorial']],
+        [false, true, ['common']],
+        [true, false, ['common']],
+    ]) {
+        /** 分包调用顺序、加载界面放行回调与未完成的分包任务 */
+        const calls = [];
+        let releaseLoading;
+        let releaseBundles;
+        const pendingBundles = new Promise(resolve => { releaseBundles = resolve; });
+        /** 只替换平台能力，执行正式启动方法 */
+        const app = {
+            initBeforeAgree() {}, init() {}, initRuntimeData: async () => { calls.push('运行时'); },
+            directPlayMgr: { isActive, prepareMapConfig() {} },
+            userModel: { hasCompletedTutorial, highestClearedMapId: 0, normalizeShopUpgradeLevelsByConfig() {}, migrateBalanceV2Rewards() {} },
+            loadResMgr: { loadBundle: name => { calls.push(name); return pendingBundles; } },
+            timeMgr: { tick() {} },
+            dataConfig: { init: async () => { calls.push('配置'); } },
+            uiMgr: {
+                waitLoadingGameWindowReady: () => new Promise(resolve => { releaseLoading = resolve; }),
+                setLoadingGameWindowDescription() {}, completeLoadingGameWindow() {},
+            },
+            iaaMgr: { synchronizeCloudSaveOnStartup: async () => {} },
+            taskSystem: { refreshAfterCloudSaveLoaded() {} },
+            heroDataSystem: { initializeDefaultWeapons() {} },
+        };
+        /** 关闭测试中的正常计时输出 */
+        const Boot = extractClass('assets/script/appBoot.ts', ['initOnce'], { app, AudioMgr: class {}, console: { log() {}, warn() {}, error() {} } });
+        const boot = Object.assign(new Boot(), { schedule() {}, node: { getComponent: () => ({ initSettingControl() {} }) }, initInteract: async () => {} });
+        const task = boot.initOnce();
+        assert.deepEqual(calls, expected);
+        releaseLoading();
+        await task;
+        assert.deepEqual(calls.slice(expected.length), ['配置', '运行时']);
+        releaseBundles();
+        await pendingBundles;
+    }
+});
+
+test('战斗后台同时启动背包与三选一预热，完成后再预热词条和结算窗口', async () => {
+    /** 使用事件名称区分各窗口，等待两个优先窗口的可控任务 */
+    const events = Object.fromEntries([
+        'GAME_TEMP_BACKPACK_POP_WINDOW', 'GAME_REWARD_THREE_WINDOW', 'GAME_OVER_WINDOW',
+        'GAME_VICTORY_WINDOW', 'GAME_VICTORY_TRANSITION_WINDOW', 'GAME_SETTING_WINDOW', 'GAME_HELP_WINDOW',
+    ].map(name => [name, name]));
+    const calls = [];
+    const progress = [];
+    let releaseBackpack;
+    let releaseReward;
+    const backpackTask = new Promise(resolve => { releaseBackpack = resolve; });
+    const rewardTask = new Promise(resolve => { releaseReward = resolve; });
+    /** 只记录资源请求，不提供创建窗口能力，防止预热触发业务逻辑 */
+    const app = {
+        uiMgr: { preloadWindowPrefab: event => {
+            calls.push(event);
+            if (event === events.GAME_TEMP_BACKPACK_POP_WINDOW) return backpackTask;
+            if (event === events.GAME_REWARD_THREE_WINDOW) return rewardTask;
+            return Promise.resolve();
+        } },
+        loadResMgr: { loadAsset: async icon => { calls.push(icon); } },
+        entryRuntimeData: { entryRuntimeList: [{ levelList: [{ bundle: 'common', icon: 'icon/test' }] }] },
+        weaponEntryRuntimeData: { weaponEntryRuntimeList: [] },
+        colorAffixRuntimeData: { runtimeList: [] },
+    };
+    const { BattleWindowWarmupSystem } = loadModule('assets/script/game/globalSystem/battleWindowWarmupSystem.ts', {
+        _decorator: { ccclass: () => target => target }, Component: class {}, SpriteFrame: class {},
+    }, undefined, { '../../app': { default: app }, '../../appEventType': { AppEventType: events } });
+    const task = new BattleWindowWarmupSystem().preloadBeforeBattle((done, total) => progress.push([done, total]));
+    assert.deepEqual(calls, [events.GAME_TEMP_BACKPACK_POP_WINDOW, events.GAME_REWARD_THREE_WINDOW]);
+    releaseReward();
+    await Promise.resolve();
+    assert.equal(calls.length, 2);
+    releaseBackpack();
+    await task;
+    assert.equal(calls[2], 'icon/test/spriteFrame');
+    assert.equal(calls[3], events.GAME_OVER_WINDOW);
+    assert.deepEqual(progress.at(-1), [8, 8]);
+});
 
 test('启动基础配置保持十五路并发，常规波次不阻塞启动且下次启动检查新配置', async () => {
     /** 内存缓存、请求计数与可更新远程表 */

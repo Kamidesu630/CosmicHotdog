@@ -225,3 +225,44 @@ test('同批次兼容迁移保留进度并只升级一次', async () => {
     await env.manager.synchronizeCloudSaveOnStartup();
     assert.equal(env.uploads.length, 1);
 });
+
+test('新版微信云档空库存返回数组时，完成教程清缓存重装仍恢复教程及金币', async () => {
+    /** 首次进入游戏的新号，使用正式同步和上传流程 */
+    const first = createEnvironment();
+    first.snapshot.hasCompletedTutorial = false;
+    first.snapshot.hasCompletedFirstGameEntry = false;
+    await first.manager.synchronizeCloudSaveOnStartup();
+    first.snapshot.hasCompletedTutorial = true;
+    first.snapshot.hasCompletedFirstGameEntry = true;
+    first.snapshot.progress.gold = 2580;
+    await first.manager.reportCloudSave();
+    /** 服务端返回的完整云档，模拟空映射被序列化为空数组 */
+    const savedCloud = JSON.parse(JSON.stringify(first.cloud));
+    savedCloud.data.progress.consumableCounts = [];
+    /** 清理所有本地数据后重新安装的新设备环境 */
+    const reinstalled = createEnvironment();
+    reinstalled.cache.prepareGameSave();
+    reinstalled.snapshot.hasCompletedTutorial = false;
+    reinstalled.snapshot.hasCompletedFirstGameEntry = false;
+    reinstalled.cloud = savedCloud;
+    await reinstalled.manager.synchronizeCloudSaveOnStartup();
+    assert.equal(reinstalled.snapshot.hasCompletedTutorial, true);
+    assert.equal(reinstalled.snapshot.hasCompletedFirstGameEntry, true);
+    assert.equal(reinstalled.snapshot.progress.gold, 2580);
+    assert.equal(Array.isArray(reinstalled.snapshot.progress.consumableCounts), false);
+    assert.equal(reinstalled.uploads.length, 0);
+    await reinstalled.manager.synchronizeCloudSaveOnStartup();
+    assert.equal(reinstalled.uploads.length, 0);
+});
+
+test('新版云端空数组只表示空库存，非空数组和空值仍报错且不覆盖存档', async () => {
+    for (const counts of [[20005], null, '']) {
+        /** 库存协议异常的新批次云档 */
+        const env = createEnvironment();
+        env.setCloud(100, 20);
+        env.cloud.data.progress.consumableCounts = counts;
+        await assert.rejects(env.manager.synchronizeCloudSaveOnStartup(), /消耗品库存格式非法/);
+        assert.equal(env.snapshot.progress.gold, 10);
+        assert.equal(env.uploads.length, 0);
+    }
+});

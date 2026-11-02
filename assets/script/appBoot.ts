@@ -45,6 +45,16 @@ export class AppBoot extends BaseSceneBoot {
 
         //初始化
         app.init();
+        /** 公共包立即加载，新用户同时准备教程入场必需分包 */
+        const startupBundleNameList = ['common'];
+        if (!app.directPlayMgr.isActive && !app.userModel.hasCompletedTutorial) {
+            startupBundleNameList.push('map_1', 'battleCommon', 'tutorial');
+        }
+        for (const bundleName of startupBundleNameList) {
+            app.loadResMgr.loadBundle(bundleName).catch((error) => {
+                console.error(`[AppBoot] 启动分包提前加载失败：${bundleName}`, error);
+            });
+        }
         app.timeMgr.tick();
         this.schedule(this.onTimeTick, 1);
         app.audioMgr = this.node.getComponent(AudioMgr);

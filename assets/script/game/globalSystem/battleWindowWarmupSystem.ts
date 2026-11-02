@@ -4,8 +4,11 @@ import { AppEventType } from '../../appEventType';
 
 const { ccclass } = _decorator;
 
-/** 进入战斗后优先预加载的三选一窗口 */
-const PRIORITY_BATTLE_WINDOW_EVENT = AppEventType.GAME_REWARD_THREE_WINDOW;
+/** 战斗就绪后立即并行预加载背包与三选一窗口，包含新手教程 */
+const PRIORITY_BATTLE_WINDOW_EVENT_LIST: AppEventType[] = [
+    AppEventType.GAME_TEMP_BACKPACK_POP_WINDOW,
+    AppEventType.GAME_REWARD_THREE_WINDOW,
+];
 
 /** 词条相关资源完成后继续预加载的局内窗口 */
 const DEFERRED_BATTLE_WINDOW_PRELOAD_EVENT_LIST: AppEventType[] = [
@@ -32,14 +35,16 @@ export class BattleWindowWarmupSystem extends Component {
         /** 词条选择图标预加载列表 */
         const iconPreloadDataList = this.buildEntrySelectIconPreloadDataList();
         /** 总预加载任务数 */
-        const totalCount = 1 + iconPreloadDataList.length + DEFERRED_BATTLE_WINDOW_PRELOAD_EVENT_LIST.length;
+        const totalCount = PRIORITY_BATTLE_WINDOW_EVENT_LIST.length + iconPreloadDataList.length + DEFERRED_BATTLE_WINDOW_PRELOAD_EVENT_LIST.length;
         /** 已完成预加载任务数 */
         let completedCount = 0;
         this.notifyProgress(onProgress, completedCount, totalCount);
 
-        await app.uiMgr.preloadWindowPrefab(PRIORITY_BATTLE_WINDOW_EVENT);
-        completedCount += 1;
-        this.notifyProgress(onProgress, completedCount, totalCount);
+        await Promise.all(PRIORITY_BATTLE_WINDOW_EVENT_LIST.map(async (eventName) => {
+            await app.uiMgr.preloadWindowPrefab(eventName);
+            completedCount += 1;
+            this.notifyProgress(onProgress, completedCount, totalCount);
+        }));
 
         for (let i = 0; i < iconPreloadDataList.length; i++) {
             /** 当前待预加载图标 */

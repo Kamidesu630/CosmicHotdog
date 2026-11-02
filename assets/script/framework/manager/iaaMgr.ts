@@ -810,14 +810,14 @@ export class IaaMgr {
         if (snapshot.progress === null || typeof snapshot.progress !== 'object' || Array.isArray(snapshot.progress)) {
             throw invalidFormat('[IaaMgr] 云存档进度数据非法');
         }
-        /** 外部库存字段，旧格式仅允许缺失字段或空数组进行无损迁移 */
+        /** 外部库存字段，服务端可能将空映射序列化为空数组，所有迁移版本均按空库存读取 */
         const consumableCounts: unknown = snapshot.progress.consumableCounts;
-        if ((extData.migrationVersion as number) < 3
-            && (consumableCounts === undefined || (Array.isArray(consumableCounts) && consumableCounts.length === 0))) {
+        if ((Array.isArray(consumableCounts) && consumableCounts.length === 0)
+            || ((extData.migrationVersion as number) < 3 && consumableCounts === undefined)) {
             snapshot = { ...snapshot, progress: { ...snapshot.progress, consumableCounts: {} } };
         } else if (consumableCounts !== undefined
             && (consumableCounts === null || typeof consumableCounts !== 'object' || Array.isArray(consumableCounts))) {
-            throw invalidFormat(`[IaaMgr] 云存档消耗品库存格式非法: saveVersion=${extData.saveVersion}`);
+            throw invalidFormat(`[IaaMgr] 云存档消耗品库存格式非法: saveVersion=${extData.saveVersion}, type=${consumableCounts === null ? 'null' : Array.isArray(consumableCounts) ? 'array' : typeof consumableCounts}`);
         }
         try {
             this._userModel.validateCloudCacheSnapshot(snapshot);
