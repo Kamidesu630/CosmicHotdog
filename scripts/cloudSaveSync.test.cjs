@@ -1,4 +1,4 @@
-﻿'use strict';
+'use strict';
 /** 测试入口、断言及正式源码隔离执行依赖 */
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
@@ -53,7 +53,9 @@ function createEnvironment() {
         post: async (url, data) => {
             if (url === '/client/userInfo') return { code: 0, data: { ext: cloud } };
             assert.equal(url, '/client/reportGame');
-            uploads.push(data.ext); cloud = data.ext;
+            assert.equal(typeof data.ext.data, 'string');
+            uploads.push({ ...data.ext, data: JSON.parse(data.ext.data) });
+            cloud = JSON.parse(JSON.stringify(data.ext));
             return { code: 0 };
         },
     });
@@ -66,7 +68,7 @@ function createEnvironment() {
             manager.saveCloudSaveState(1, revision, hash);
         },
         setCloud(gold, revision = 5, epoch = 1) {
-            cloud = { saveEpoch: epoch, saveVersion: 1, migrationVersion: 3, saveRevision: revision,
+            cloud = { saveEpoch: epoch, saveVersion: 1, migrationVersion: 4, saveRevision: revision,
                 updateTime: 1, contentHash: '', data: { ...snapshot, progress: { ...snapshot.progress, gold } } };
         },
     };
@@ -220,7 +222,7 @@ test('同批次兼容迁移保留进度并只升级一次', async () => {
     await env.manager.synchronizeCloudSaveOnStartup();
     assert.equal(env.snapshot.progress.gold, 100);
     assert.equal(Array.isArray(env.snapshot.progress.consumableCounts), false);
-    assert.equal(env.uploads[0].migrationVersion, 3);
+    assert.equal(env.uploads[0].migrationVersion, 4);
     assert.equal(env.uploads[0].saveRevision, 21);
     await env.manager.synchronizeCloudSaveOnStartup();
     assert.equal(env.uploads.length, 1);
@@ -238,6 +240,8 @@ test('新版微信云档空库存返回数组时，完成教程清缓存重装�
     await first.manager.reportCloudSave();
     /** 服务端返回的完整云档，模拟空映射被序列化为空数组 */
     const savedCloud = JSON.parse(JSON.stringify(first.cloud));
+    savedCloud.data = JSON.parse(savedCloud.data);
+    savedCloud.migrationVersion = 3;
     savedCloud.data.progress.consumableCounts = [];
     /** 清理所有本地数据后重新安装的新设备环境 */
     const reinstalled = createEnvironment();
@@ -250,9 +254,9 @@ test('新版微信云档空库存返回数组时，完成教程清缓存重装�
     assert.equal(reinstalled.snapshot.hasCompletedFirstGameEntry, true);
     assert.equal(reinstalled.snapshot.progress.gold, 2580);
     assert.equal(Array.isArray(reinstalled.snapshot.progress.consumableCounts), false);
-    assert.equal(reinstalled.uploads.length, 0);
+    assert.equal(reinstalled.uploads.length, 1);
     await reinstalled.manager.synchronizeCloudSaveOnStartup();
-    assert.equal(reinstalled.uploads.length, 0);
+    assert.equal(reinstalled.uploads.length, 1);
 });
 
 test('新版云端空数组只表示空库存，非空数组和空值仍报错且不覆盖存档', async () => {
@@ -261,7 +265,121 @@ test('新版云端空数组只表示空库存，非空数组和空值仍报错�
         const env = createEnvironment();
         env.setCloud(100, 20);
         env.cloud.data.progress.consumableCounts = counts;
-        await assert.rejects(env.manager.synchronizeCloudSaveOnStartup(), /消耗品库存格式非法/);
+        await assert.rejects(env.manager.synchronizeCloudSaveOnStartup(), /映射格式非法.*consumableCounts/);
+        assert.equal(env.snapshot.progress.gold, 10);
+        assert.equal(env.uploads.length, 0);
+    }
+});
+
+/** 使用正式用户模型及全部存档子模块，避免用简化模型漏掉嵌套装备校验 */
+function createFullEnvironment() {
+    /** 正式数据模型依赖，只隔离配置读取和界面通知 */
+    const modules = {};
+    for (const name of ['talentData', 'equipmentData', 'dailyShopData', 'dailySignData']) {
+        modules['./' + name] = load('assets/script/model/' + name + '.ts', () => ({}));
+    }
+    /** 内存设备与正式用户模型类型 */
+    const env = createEnvironment();
+    const { UserModel } = load('assets/script/model/userModel.ts', name => {
+        if (Object.hasOwn(modules, name)) return modules[name];
+        if (name.endsWith('/localCacheMgr')) return createCache().module;
+        if (name.endsWith('/app')) return { default: { notification: { emit() {} } } };
+        if (name.endsWith('/appEventType')) return { AppEventType: {} };
+        if (name.endsWith('/gameRulesConfig')) return { BATTLE_ENTRY_SLOT_CAPACITY: 6, BATTLE_WEAPON_SLOT_CAPACITY: 6 };
+        return {};
+    });
+    /** 本次设备的正式模型，教程、装备、商城及任务均执行实际恢复逻辑 */
+    const model = new UserModel();
+    env.cache.prepareGameSave();
+    model.loadFromLocalCache(env.cache);
+    // 此处只验证快照传输与恢复，不让日期变化额外触发统计上报。
+    model.updateIaaLoginStatistics = () => false;
+    env.manager._userModel = model;
+    return { ...env, model };
+}
+
+/** 模拟云端将对象中的空映射重新编码为空数组，JSON 文本保持原样 */
+function reencodeEmptyMaps(value) {
+    if (Array.isArray(value)) return value.map(reencodeEmptyMaps);
+    if (value === null || typeof value !== 'object') return value;
+    if (Object.keys(value).length === 0) return [];
+    return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, reencodeEmptyMaps(item)]));
+}
+
+test('正式用户模型恢复历史云档全部空映射，保留教程、仓库实例与角色装备槽', async () => {
+    for (const equipped of [false, true]) {
+        /** 完成教程且持有装备的正式用户 */
+        const first = createFullEnvironment();
+        first.model._gold = 2580;
+        first.model.markTutorialStartReported();
+    first.model.markTutorialHelpClosed();
+    first.model.completeTutorial();
+        first.model.completeFirstGameEntry();
+        first.model.equipment.restore({ version: 2, nextUid: 3,
+            warehouse: [{ uid: 1, itemId: 30031, enhanceLevel: 2 }],
+            heroes: equipped ? { 1: [null, null, null, { uid: 2, itemId: 30031, enhanceLevel: 3 }, null, null] } : {},
+            starterWeaponHeroIds: [],
+        });
+        await first.manager.reportCloudSave();
+        /** 迁移前的对象格式云档，所有空映射均经历服务端重新编码 */
+        const cloud = reencodeEmptyMaps({ ...first.uploads[0], migrationVersion: 3 });
+        /** 清理本地缓存后重新下载，实际执行全部用户数据及装备恢复 */
+        const reinstalled = createFullEnvironment();
+        reinstalled.manager.post = async (url, data) => {
+            if (url === '/client/userInfo') return { code: 0, data: { ext: cloud } };
+            assert.equal(typeof data.ext.data, 'string');
+            reinstalled.uploads.push(data.ext);
+            Object.assign(cloud, reencodeEmptyMaps(data.ext));
+            return { code: 0 };
+        };
+        await reinstalled.manager.synchronizeCloudSaveOnStartup();
+        assert.equal(reinstalled.model.hasCompletedTutorial, true);
+        assert.equal(reinstalled.model.isFirstGameEntry, false);
+        assert.equal(reinstalled.model.gold, 2580);
+        assert.deepEqual(JSON.parse(JSON.stringify(reinstalled.model.equipment.snapshot())), first.uploads[0].data.progress.equipment);
+        assert.equal(Array.isArray(reinstalled.model.exportCacheSnapshot().progress.taskProgressMap), false);
+        assert.equal(Array.isArray(reinstalled.model.exportCacheSnapshot().progress.mapHighestUnlockedLevelRecord), false);
+        assert.equal(reinstalled.uploads.length, 1);
+        await reinstalled.manager.synchronizeCloudSaveOnStartup();
+        assert.equal(reinstalled.uploads.length, 1);
+    }
+});
+
+test('新传输格式经过服务端重编码仍完整保留映射与数组，重装恢复不重复迁移', async () => {
+    /** 已完成教程的本批次账号 */
+    const first = createFullEnvironment();
+    first.model.markTutorialStartReported();
+    first.model.markTutorialHelpClosed();
+    first.model.completeTutorial();
+    first.model.completeFirstGameEntry();
+    await first.manager.reportCloudSave();
+    /** 实际上线格式：外层协议仍为对象，完整用户快照为 JSON 文本 */
+    const cloud = reencodeEmptyMaps({ ...first.uploads[0], migrationVersion: 4,
+        data: JSON.stringify(first.uploads[0].data) });
+    assert.equal(typeof cloud.data, 'string');
+    /** 清除本地后的新设备 */
+    const reinstalled = createFullEnvironment();
+    reinstalled.manager.post = async url => {
+        assert.equal(url, '/client/userInfo');
+        return { code: 0, data: { ext: cloud } };
+    };
+    await reinstalled.manager.synchronizeCloudSaveOnStartup();
+    assert.equal(reinstalled.model.hasCompletedTutorial, true);
+    assert.equal(reinstalled.model.isFirstGameEntry, false);
+    assert.deepEqual(JSON.parse(JSON.stringify(reinstalled.model.exportCacheSnapshot())), first.uploads[0].data);
+    await reinstalled.manager.synchronizeCloudSaveOnStartup();
+});
+
+test('映射非空数组、损坏 JSON 和非法装备结构仍报错，不能静默变为空存档', async () => {
+    for (const field of ['taskProgressMap', 'mapHighestUnlockedLevelRecord', 'heroes', 'equipment', 'json']) {
+        /** 待恢复的异常云档及保留的本地进度 */
+        const env = createEnvironment();
+        env.setCloud(100, 20);
+        if (field === 'json') env.cloud.data = '{invalid';
+        else if (field === 'equipment') env.cloud.data.progress.equipment = [];
+        else if (field === 'heroes') env.cloud.data.progress.equipment = { version: 2, nextUid: 1, warehouse: [], heroes: [null] };
+        else env.cloud.data.progress[field] = [null];
+        await assert.rejects(env.manager.synchronizeCloudSaveOnStartup(), /映射格式非法|快照 JSON 解析失败|装备结构非法/);
         assert.equal(env.snapshot.progress.gold, 10);
         assert.equal(env.uploads.length, 0);
     }

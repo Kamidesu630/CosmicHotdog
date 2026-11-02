@@ -22,8 +22,8 @@ const IAA_RANK_DATA_REPORTED_CACHE_KEY = 'iaaRankDataReported';
 const IAA_CLOUD_SAVE_STATE_CACHE_KEY_PREFIX = 'iaaCloudSaveState';
 /** 云存档格式版本，仅不兼容的结构变化才升级，新增兼容字段沿用当前版本 */
 const IAA_CLOUD_SAVE_VERSION = 1;
-/** 云存档数据迁移版本，第三版兼容旧库存空数组，不重置玩家进度 */
-const IAA_CLOUD_SAVE_MIGRATION_VERSION = 3;
+/** 云存档传输版本，第四版以 JSON 文本保存完整快照，保留映射与数组类型，不重置进度 */
+const IAA_CLOUD_SAVE_MIGRATION_VERSION = 4;
 /** 本地角色头像标识前缀 */
 export const HERO_AVATAR_PROFILE_PREFIX = 'hero:';
 
@@ -704,7 +704,7 @@ export class IaaMgr {
             token: session.token,
             game_id: session.gameId,
             gold: snapshot.progress.gold,
-            ext: cloudSave,
+            ext: { ...cloudSave, data: JSON.stringify(snapshot) },
         });
         if (response.code !== 0) {
             throw new Error(`[IaaMgr] 云存档上报失败: code=${response.code}, message=${response.message}`);
@@ -802,23 +802,41 @@ export class IaaMgr {
         if (typeof extData.contentHash !== 'string') {
             throw invalidFormat('[IaaMgr] 云存档内容摘要非法');
         }
-        if (typeof extData.data !== 'object' || extData.data === null || Array.isArray(extData.data)) {
+        /** 新传输格式保留原始 JSON 类型，旧对象快照继续读取 */
+        let snapshotData = extData.data;
+        if (typeof snapshotData === 'string') {
+            try {
+                snapshotData = JSON.parse(snapshotData) as unknown;
+            } catch (error) {
+                throw invalidFormat(`[IaaMgr] 云端用户快照 JSON 解析失败: ${String(error)}`);
+            }
+        }
+        if (typeof snapshotData !== 'object' || snapshotData === null || Array.isArray(snapshotData)) {
             throw invalidFormat('[IaaMgr] 云存档用户快照非法');
         }
         /** 云端用户存档快照 */
-        let snapshot = extData.data as UserCacheSnapshot;
+        let snapshot = snapshotData as UserCacheSnapshot;
         if (snapshot.progress === null || typeof snapshot.progress !== 'object' || Array.isArray(snapshot.progress)) {
             throw invalidFormat('[IaaMgr] 云存档进度数据非法');
         }
-        /** 外部库存字段，服务端可能将空映射序列化为空数组，所有迁移版本均按空库存读取 */
-        const consumableCounts: unknown = snapshot.progress.consumableCounts;
-        if ((Array.isArray(consumableCounts) && consumableCounts.length === 0)
-            || ((extData.migrationVersion as number) < 3 && consumableCounts === undefined)) {
-            snapshot = { ...snapshot, progress: { ...snapshot.progress, consumableCounts: {} } };
-        } else if (consumableCounts !== undefined
-            && (consumableCounts === null || typeof consumableCounts !== 'object' || Array.isArray(consumableCounts))) {
-            throw invalidFormat(`[IaaMgr] 云存档消耗品库存格式非法: saveVersion=${extData.saveVersion}, type=${consumableCounts === null ? 'null' : Array.isArray(consumableCounts) ? 'array' : typeof consumableCounts}`);
+        /** 仅处理协议中明确声明为映射的字段，列表字段始终保留数组类型 */
+        const progress = { ...snapshot.progress };
+        for (const key of ['consumableCounts', 'taskProgressMap', 'mapHighestUnlockedLevelRecord']) {
+            if (progress[key] !== undefined) progress[key] = this.readCloudMap(progress[key], `progress.${key}`);
         }
+        if ((extData.migrationVersion as number) < 3 && progress.consumableCounts === undefined) {
+            progress.consumableCounts = {};
+        }
+        if (progress.equipment !== undefined) {
+            /** 装备本身必须为结构对象，只有其中的角色映射允许空数组兼容 */
+            const equipment = progress.equipment;
+            if (equipment === null || typeof equipment !== 'object' || Array.isArray(equipment)) {
+                throw invalidFormat('[IaaMgr] 云存档装备结构非法: progress.equipment');
+            }
+            progress.equipment = { ...equipment,
+                heroes: this.readCloudMap(equipment.heroes, 'progress.equipment.heroes') } as typeof equipment;
+        }
+        snapshot = { ...snapshot, progress };
         try {
             this._userModel.validateCloudCacheSnapshot(snapshot);
         } catch (error) {
@@ -835,6 +853,15 @@ export class IaaMgr {
             contentHash: calculatedHash,
             data: snapshot,
         };
+    }
+
+    /** 云端空映射可返回空数组，非空数组及其他非法类型必须明确报错，不能丢弃内容 */
+    private readCloudMap(data: unknown, field: string): Record<string, unknown> {
+        if (Array.isArray(data) && data.length === 0) return {};
+        if (data === null || typeof data !== 'object' || Array.isArray(data)) {
+            throw new Error(`[IaaMgr] 云存档映射格式非法: field=${field}, type=${data === null ? 'null' : Array.isArray(data) ? 'array' : typeof data}`);
+        }
+        return data as Record<string, unknown>;
     }
 
     /** 读取账号对应的本地同步状态，并识别同步后的本地变化 */
@@ -914,7 +941,8 @@ export class IaaMgr {
         for (let i = 0; i < keyList.length; i++) {
             /** 当前字段键 */
             const key = keyList[i];
-            fieldList.push(`${JSON.stringify(key)}:${this.stableSerialize(record[key])}`);
+            // 与 JSON 传输保持一致，未定义的可选字段不进入摘要，避免下载后被误判为本地新进度。
+            if (record[key] !== undefined) fieldList.push(`${JSON.stringify(key)}:${this.stableSerialize(record[key])}`);
         }
         return `{${fieldList.join(',')}}`;
     }
