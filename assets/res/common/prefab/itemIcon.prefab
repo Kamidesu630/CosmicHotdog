@@ -60,7 +60,7 @@
     },
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": 0,
+      "x": 50,
       "y": 0,
       "z": 0
     },
@@ -73,8 +73,8 @@
     },
     "_lscale": {
       "__type__": "cc.Vec3",
-      "x": 1,
-      "y": 1,
+      "x": 0.7,
+      "y": 0.7,
       "z": 1
     },
     "_mobility": 0,
@@ -2173,7 +2173,7 @@
     "_lpos": {
       "__type__": "cc.Vec3",
       "x": 0,
-      "y": 32.621,
+      "y": 51.521,
       "z": 0
     },
     "_lrot": {
@@ -2185,9 +2185,9 @@
     },
     "_lscale": {
       "__type__": "cc.Vec3",
-      "x": 0.531,
-      "y": 0.531,
-      "z": 0.531
+      "x": 1.325,
+      "y": 1.325,
+      "z": 1.325
     },
     "_mobility": 0,
     "_layer": 33554432,
@@ -2235,9 +2235,9 @@
     },
     "_lscale": {
       "__type__": "cc.Vec3",
-      "x": 0.760828625235405,
-      "y": 0.760828625235405,
-      "z": 0.760828625235405
+      "x": 0.638,
+      "y": 0.638,
+      "z": 0.638
     },
     "_mobility": 0,
     "_layer": 33554432,
@@ -2299,7 +2299,7 @@
       "b": 199,
       "a": 255
     },
-    "_string": "首通奖励",
+    "_string": "关卡奖励",
     "_horizontalAlign": 1,
     "_verticalAlign": 1,
     "_actualFontSize": 20,
@@ -2372,7 +2372,7 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 128,
+      "width": 75,
       "height": 34
     },
     "_anchorPoint": {
@@ -2414,7 +2414,7 @@
     },
     "_type": 0,
     "_fillType": 0,
-    "_sizeMode": 1,
+    "_sizeMode": 0,
     "_fillCenter": {
       "__type__": "cc.Vec2",
       "x": 0,
@@ -2540,7 +2540,6 @@
       "__id__": 0
     },
     "fileId": "e0kTe4s5ZABqYdppaVQ0M8",
-    "instance": null,
     "targetOverrides": null
   }
 ]
