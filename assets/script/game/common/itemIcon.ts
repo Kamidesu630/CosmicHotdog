@@ -17,6 +17,8 @@ export interface ItemIconData {
     itemId: number;
     /** 显示数量，不传时隐藏 */
     count?: number;
+    /** 标签文本，不传时隐藏 */
+    tagText?: string;
     /** 装备强化等级，不传时隐藏 */
     enhanceLevel?: number;
     /** 是否允许显示描述，非装备默认允许，装备不显示 */
@@ -68,6 +70,8 @@ export class ItemIcon extends BaseWindow {
     private _levelLabel: Label;
     /** 数量文本组件 */
     private _countLabel: Label;
+    /** 物品标签文本组件 */
+    private _tagLabel: Label;
     /** 装备部位底图组件 */
     private _typeBackground: Sprite;
     /** 装备部位图标组件 */
@@ -86,6 +90,7 @@ export class ItemIcon extends BaseWindow {
         this.views['lock'] = null;
         this.views['scele'] = null;
         this.views['type'] = null;
+        this.views['tag'] = null;
     }
 
     /** 初始化固定组件并显示传入的物品 */
@@ -101,6 +106,7 @@ export class ItemIcon extends BaseWindow {
             this._iconSprite = this.views['iconImage'].getComponent(Sprite);
             this._levelLabel = this.views['levelText'].getComponent(Label);
             this._countLabel = this.views['countText'].getComponent(Label);
+            this._tagLabel = this.views['tag'].getChildByName('bg').getChildByName('txt').getComponent(Label);
             this._typeBackground = this.views['type'].getChildByName('bg').getComponent(Sprite);
             this._typeIcon = this.views['type'].getChildByName('bg').getChildByName('icon').getComponent(Sprite);
             this._itemTransform = this.node.getComponent(UITransform);
@@ -140,6 +146,8 @@ export class ItemIcon extends BaseWindow {
             this.views['level'].active = data.enhanceLevel !== undefined;
             this.views['count'].active = data.count !== undefined;
             this.views['countText'].active = true;
+            this.views['tag'].active = data.tagText !== undefined;
+            this._tagLabel.string = data.tagText === undefined ? '' : data.tagText;
             this._levelLabel.string = data.enhanceLevel === undefined ? '' : `Lv.${data.enhanceLevel}`;
             this._countLabel.string = data.count === undefined ? '' : `x${data.count}`;
             if (this._itemId !== data.itemId || this._grade !== (row.grade === undefined ? 0 : row.grade) || (!this._loading && this._iconSprite.spriteFrame === null)) {
@@ -175,6 +183,8 @@ export class ItemIcon extends BaseWindow {
         this.views['level'].active = false;
         this.views['count'].active = false;
         this.views['type'].active = false;
+        this.views['tag'].active = false;
+        this._tagLabel.string = '';
         this._gradeSprite.spriteFrame = null;
         this._iconSprite.spriteFrame = null;
         this._typeBackground.spriteFrame = null;

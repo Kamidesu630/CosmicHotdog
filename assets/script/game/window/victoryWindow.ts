@@ -143,7 +143,7 @@ export class VictoryWindow extends BaseWindow {
             }
             app.notification.emit(AppEventType.GAME_DOUBLE_MAP_REWARD_EVENT);
             if (app.combatData.settledMapGoldReward > 0) {
-                this._mapGoldRewardIcon.setData({ itemId: GOLD_ITEM_ID, count: app.combatData.settledMapGoldReward });
+                this._mapGoldRewardIcon.setData({ itemId: GOLD_ITEM_ID, count: app.combatData.settledMapGoldReward, tagText: '关卡奖励' });
             }
             hasCompletedDoubleReward = true;
         }
@@ -201,6 +201,7 @@ export class VictoryWindow extends BaseWindow {
             this._mapGoldRewardIcon = this.addRewardItem(rewardList, template, {
                 itemId: GOLD_ITEM_ID,
                 count: app.combatData.settledMapGoldReward,
+                tagText: '关卡奖励',
             });
         }
         if (!app.directPlayMgr.isActive) {

@@ -158,6 +158,21 @@ function createContext(objects = common, index = 1) {
 /** 等待正式异步图片更新完成 */
 const flush = () => new Promise(resolve => setImmediate(resolve));
 
+test('关卡奖励标签在普通物品复用及清空后隐藏', () => {
+    /** 当前通用物品图标 */
+    const { icon } = createContext();
+    icon.setData({ itemId: 501, count: 120, tagText: '关卡奖励' });
+    assert.equal(icon.views.tag.active, true);
+    assert.equal(icon._tagLabel.string, '关卡奖励');
+    icon.setData({ itemId: 501, count: 30 });
+    assert.equal(icon.views.tag.active, false);
+    assert.equal(icon._tagLabel.string, '');
+    icon.setData({ itemId: 501, tagText: '关卡奖励' });
+    icon.showEmpty();
+    assert.equal(icon.views.tag.active, false);
+    assert.equal(icon._tagLabel.string, '');
+});
+
 test('数量和强化等级按需显示，相同物品不重复请求图片', async () => {
     /** 当前图标与图片请求 */
     const { icon, requests } = createContext();

@@ -22,14 +22,14 @@ function displayRewards(mapGold, battleGold, items) {
 }
 
 test('无局内拾取只展示通关金币，不生成零金币图标', () => {
-    assert.deepEqual(displayRewards(120, 0, []), [{ itemId: 501, count: 120 }]);
+    assert.deepEqual(displayRewards(120, 0, []), [{ itemId: 501, count: 120, tagText: '关卡奖励' }]);
 });
 
 test('通关与拾取金币分别展示，装备逐件保留强化等级，道具保留数量', () => {
     /** 本局实际带出的金币、装备和道具 */
     const items = [{ itemId: 501, count: 30 }, { itemId: 601, count: 1, enhanceLevel: 2 },
         { itemId: 601, count: 1, enhanceLevel: 2 }, { itemId: 505, count: 3 }];
-    assert.deepEqual(displayRewards(120, 30, items), [{ itemId: 501, count: 120 }, ...items]);
+    assert.deepEqual(displayRewards(120, 30, items), [{ itemId: 501, count: 120, tagText: '关卡奖励' }, ...items]);
 });
 
 test('撤离只展示带出物品，无金币拾取时也不显示金币', () => {
@@ -62,13 +62,18 @@ test('广告补发分别刷新两项金币，招财猫通关累计三份，撤�
         const Window = extractClass('assets/script/game/window/victoryWindow.ts', ['doubleReward'], {
             app, GOLD_ITEM_ID: 501, AppEventType: {}, RewardedVideoAdPlacement: { GOLD: 'gold' },
         });
+        /** 广告奖励按钮节点 */
+        const button = { active: true };
         /** 两项图标按实际生成条件提供，撤离不提供通关图标 */
-        const window = Object.assign(new Window(), { _isActionProcessing: false, views: { btn_2: { active: true } },
+        const window = Object.assign(new Window(), { _isActionProcessing: false, views: { btnLayout: { getChildByName: () => button } },
             _battleGoldRewardIcon: { setData: data => counts.battle = data.count },
-            _mapGoldRewardIcon: mapGold === 0 ? null : { setData: data => counts.map = data.count } });
+            _mapGoldRewardIcon: mapGold === 0 ? null : { setData(data) {
+                counts.map = data.count;
+                assert.equal(data.tagText, '关卡奖励');
+            } } });
         await window.doubleReward();
         assert.deepEqual(counts, { gained: 30, battle: 60, map: mapGold === 0 ? 0 : mapGold + 120 });
-        assert.equal(window.views.btn_2.active, false);
+        assert.equal(button.active, false);
         assert.equal(window._isActionProcessing, false);
     }
 });
