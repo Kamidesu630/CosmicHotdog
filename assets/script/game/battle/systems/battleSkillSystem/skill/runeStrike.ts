@@ -185,6 +185,12 @@ export class RuneStrike extends BaseWeaponSkillConfig {
                     effectContext,
                     lockedTargetNode,
                 );
+                /** 包含本枚在内的剩余主弹数量 */
+                const remainingProjectileCount = (waveCount - waveIndex) * projectileCount - projectileIndex;
+                // 四级仅最后一枚扩散，五级从倒数第二枚开始扩散。
+                if (skillSource.skillLevel >= 4 && remainingProjectileCount <= (skillSource.skillLevel >= 5 ? 2 : 1)) {
+                    await this.castScatter(skillSource, attributeStats, effectList, effectContext, lockedTargetNode);
+                }
                 if (projectileIndex >= projectileCount - 1) {
                     continue;
                 }
@@ -202,10 +208,9 @@ export class RuneStrike extends BaseWeaponSkillConfig {
                 return;
             }
         }
-        await this.castScatter(skillSource, attributeStats, effectList, effectContext, lockedTargetNode);
     }
 
-    /** 额外扩散使用同一批伤害快照，在常规波次后向两侧发射 */
+    /** 末尾主弹使用同一批伤害快照，按当前等级数量向两侧扩散 */
     private async castScatter(skillSource: BattleSkillSourceRuntime, attributeStats: BattleAttributeStats,
         effectList: EffectRuntime[], context: EffectApplyContext, target: Node | null) {
         /** 当前等级额外扩散数量 */
