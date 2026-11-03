@@ -30,8 +30,8 @@ export class RewardAdPopUpWindow extends BaseWindow {
     /** 每日分享奖励上限 */
     private readonly _dailyShareRewardLimit: number = 3;
 
-    /** 每日广告奖励上限 */
-    private readonly _dailyAdRewardLimit: number = 3;
+    /** 勾玉每日广告奖励上限 */
+    private readonly _dailyAdRewardLimit: number = 5;
 
     /** 金币每日分享奖励业务键 */
     private readonly _goldDailyShareRewardKey: string = 'goldAdShareReward';
