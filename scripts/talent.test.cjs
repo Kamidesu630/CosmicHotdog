@@ -83,7 +83,7 @@ test('累计使用每级新增量，暴击单位转换一致，恢复后缓存�
     /** 三级账号 */
     const state = account();
     state.talent.restore(3);
-    assert.equal(state.talent.totals.attack, 10);
+    assert.equal(state.talent.totals.attack, 4);
     assert.equal(state.talent.totals.maxHp, 100);
     assert.equal(state.talent.totals.armor, 10);
     assert.equal(state.talent.totals, state.talent.totals);
@@ -93,12 +93,19 @@ test('累计使用每级新增量，暴击单位转换一致，恢复后缓存�
     assert.equal(state.talent.totals.moveSpeed, 5);
     assert.equal(state.talent.totals.monsterDamageReduction, 10);
     assert.equal(state.talent.totals.bossDamageReduction, 20);
-    assert.equal(state.talent.totals.monsterDamageBonus, 20);
-    assert.equal(state.talent.totals.bossDamageBonus, 40);
+    assert.equal(state.talent.totals.monsterDamageBonus, 6);
+    assert.equal(state.talent.totals.bossDamageBonus, 12);
     assert.equal(getTalentDescription(state.talent.rows[30]), '暴击率+0.5%');
     assert.equal(getTalentDescription(state.talent.rows[31]), '暴击伤害+10%');
     assert.equal(getTalentDescription(state.talent.rows[14]), '生命恢复+2');
     assert.equal(state.talent.effects.find(effect => effect.key === 'addCritRate').value, 0.5);
+    // 满级攻击与固定附伤遵守本轮预算，生存属性仍使用原来的累计值。
+    state.talent.restore(100);
+    assert.equal(state.talent.totals.attack, 180);
+    assert.equal(state.talent.totals.monsterDamageBonus, 36);
+    assert.equal(state.talent.totals.bossDamageBonus, 63);
+    assert.equal(state.talent.totals.maxHp, 3500);
+    assert.equal(state.talent.totals.armor, 470);
 });
 
 test('实际用户扣费方法一次保存金币和进度，保存失败时两者均回滚', () => {

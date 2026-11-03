@@ -2,7 +2,7 @@
   "1": {
     "level": 1,
     "talentType": "attack",
-    "value": 10,
+    "value": 4,
     "price": 108
   },
   "2": {
@@ -20,7 +20,7 @@
   "4": {
     "level": 4,
     "talentType": "attack",
-    "value": 10,
+    "value": 4,
     "price": 179
   },
   "5": {
@@ -44,7 +44,7 @@
   "8": {
     "level": 8,
     "talentType": "attack",
-    "value": 10,
+    "value": 4,
     "price": 347
   },
   "9": {
@@ -62,7 +62,7 @@
   "11": {
     "level": 11,
     "talentType": "attack",
-    "value": 10,
+    "value": 4,
     "price": 518
   },
   "12": {
@@ -92,7 +92,7 @@
   "16": {
     "level": 16,
     "talentType": "attack",
-    "value": 10,
+    "value": 4,
     "price": 876
   },
   "17": {
@@ -110,7 +110,7 @@
   "19": {
     "level": 19,
     "talentType": "attack",
-    "value": 10,
+    "value": 4,
     "price": 1130
   },
   "20": {
@@ -128,13 +128,13 @@
   "22": {
     "level": 22,
     "talentType": "monsterDamageBonus",
-    "value": 20,
+    "value": 6,
     "price": 1412
   },
   "23": {
     "level": 23,
     "talentType": "attack",
-    "value": 10,
+    "value": 4,
     "price": 1512
   },
   "24": {
@@ -152,7 +152,7 @@
   "26": {
     "level": 26,
     "talentType": "attack",
-    "value": 10,
+    "value": 4,
     "price": 1829
   },
   "27": {
@@ -170,7 +170,7 @@
   "29": {
     "level": 29,
     "talentType": "bossDamageBonus",
-    "value": 40,
+    "value": 12,
     "price": 2170
   },
   "30": {
@@ -200,7 +200,7 @@
   "34": {
     "level": 34,
     "talentType": "attack",
-    "value": 10,
+    "value": 4,
     "price": 2792
   },
   "35": {
@@ -218,7 +218,7 @@
   "37": {
     "level": 37,
     "talentType": "attack",
-    "value": 20,
+    "value": 8,
     "price": 3195
   },
   "38": {
@@ -242,7 +242,7 @@
   "41": {
     "level": 41,
     "talentType": "attack",
-    "value": 20,
+    "value": 8,
     "price": 3766
   },
   "42": {
@@ -260,7 +260,7 @@
   "44": {
     "level": 44,
     "talentType": "attack",
-    "value": 20,
+    "value": 8,
     "price": 4219
   },
   "45": {
@@ -290,7 +290,7 @@
   "49": {
     "level": 49,
     "talentType": "attack",
-    "value": 20,
+    "value": 8,
     "price": 5019
   },
   "50": {
@@ -308,7 +308,7 @@
   "52": {
     "level": 52,
     "talentType": "attack",
-    "value": 20,
+    "value": 8,
     "price": 5526
   },
   "53": {
@@ -326,13 +326,13 @@
   "55": {
     "level": 55,
     "talentType": "monsterDamageBonus",
-    "value": 40,
+    "value": 12,
     "price": 6052
   },
   "56": {
     "level": 56,
     "talentType": "attack",
-    "value": 20,
+    "value": 8,
     "price": 6232
   },
   "57": {
@@ -350,7 +350,7 @@
   "59": {
     "level": 59,
     "talentType": "attack",
-    "value": 20,
+    "value": 8,
     "price": 6783
   },
   "60": {
@@ -368,7 +368,7 @@
   "62": {
     "level": 62,
     "talentType": "bossDamageBonus",
-    "value": 70,
+    "value": 21,
     "price": 7353
   },
   "63": {
@@ -398,7 +398,7 @@
   "67": {
     "level": 67,
     "talentType": "attack",
-    "value": 20,
+    "value": 8,
     "price": 8344
   },
   "68": {
@@ -416,7 +416,7 @@
   "70": {
     "level": 70,
     "talentType": "attack",
-    "value": 20,
+    "value": 8,
     "price": 8961
   },
   "71": {
@@ -440,7 +440,7 @@
   "74": {
     "level": 74,
     "talentType": "attack",
-    "value": 30,
+    "value": 12,
     "price": 9812
   },
   "75": {
@@ -458,7 +458,7 @@
   "77": {
     "level": 77,
     "talentType": "attack",
-    "value": 30,
+    "value": 12,
     "price": 10470
   },
   "78": {
@@ -488,7 +488,7 @@
   "82": {
     "level": 82,
     "talentType": "attack",
-    "value": 30,
+    "value": 12,
     "price": 11605
   },
   "83": {
@@ -506,7 +506,7 @@
   "85": {
     "level": 85,
     "talentType": "attack",
-    "value": 30,
+    "value": 12,
     "price": 12308
   },
   "86": {
@@ -524,13 +524,13 @@
   "88": {
     "level": 88,
     "talentType": "monsterDamageBonus",
-    "value": 60,
+    "value": 18,
     "price": 13027
   },
   "89": {
     "level": 89,
     "talentType": "attack",
-    "value": 30,
+    "value": 12,
     "price": 13270
   },
   "90": {
@@ -548,7 +548,7 @@
   "92": {
     "level": 92,
     "talentType": "attack",
-    "value": 30,
+    "value": 12,
     "price": 14010
   },
   "93": {
@@ -566,7 +566,7 @@
   "95": {
     "level": 95,
     "talentType": "bossDamageBonus",
-    "value": 100,
+    "value": 30,
     "price": 14767
   },
   "96": {

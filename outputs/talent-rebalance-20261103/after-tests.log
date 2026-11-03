@@ -1,0 +1,165 @@
+﻿✔ 套装常驻属性同步进入局外角色预览，卸装恢复原值 (849.6828ms)
+✔ 角色预览与战斗属性在加成汇总后向下取整，小数来源仍可累计生效 (144.0642ms)
+✔ 碎片不足不扣费，恰好够用升一星，连续点击不能重复扣费 (115.2286ms)
+✔ 五星总计消耗385碎片，属性逐星累计，满星不再扣费 (444.5919ms)
+✔ 两个角色碎片独立记录，未解锁角色不能进阶，解锁后保留碎片 (107.4456ms)
+✔ 真实存档克隆保留星级与碎片，旧存档迁移补零，损坏存档显式报错 (24.7317ms)
+✔ 非法或缺失成长配置显式报错，计算失败不消耗碎片 (44.7731ms)
+✔ 碎片使用真实物品拾取入口暂存，胜利或撤离后才入库 (56.5093ms)
+✔ 两个角色每一星均提升三个技能，五星六级并在重新加载后恢复 (598.4812ms)
+✔ 强化数组缺项、长度不一致、重复技能或非法等级直接报错 (1.4385ms)
+✔ 技能等级配置不存在时进阶失败，不扣碎片也不改变星级 (101.8421ms)
+✔ 账号天赋与角色预览属性共用累计值 (104.6802ms)
+✖ 四类套装常驻属性进入真实英雄与技能快照，重入及卸装不残留 (658.1402ms)
+✔ 套装护盾独立累计与吸收，技能护盾到期不清空套装护盾 (231.6282ms)
+✔ 完整英雄入局使用真实商店配置，装备与养成只应用一次，重新初始化不累计 (208.8031ms)
+✔ 换装、卸装及局外养成重新加载后，重新入局只读取当前来源 (281.1399ms)
+✔ 实际复活入口恢复满血并保留本局词条，Buff到期后不会累计或复活旧贡献 (183.047ms)
+✔ 两层属性经实际效果入口聚合，最终向下取整为304 (176.0345ms)
+✔ 普通词条升级只发布最终来源，撤销旧等级时最大生命不中断，GM降级及移除保持比例 (176.4857ms)
+✔ 独立Buff实例分别到期、来源撤销可恢复属性，未到期推进不重算 (173.1379ms)
+✔ 生命Buff到期按比例回落，永久养成和临时百分比属于独立层 (180.7492ms)
+✔ 同一技能效果列表先加生命Buff再治疗，按既有顺序结算且治疗量不随生命比例放大 (180.1503ms)
+✖ 自然回血按战斗整秒结算，局外局内回血百分比乘算并钳制至满血 (179.7424ms)
+✔ 经验与金币以拾取量为基础，双层分别修正，最后只取整一次 (163.6938ms)
+✖ 主要getter统一读取结果，负减益受最终边界保护，不启用暴击或移速软阈值 (212.5192ms)
+✔ 临时效果持续百分比跨层加算；无变更重复getter只读缓存 (168.6619ms)
+✔ 未初始化英雄属性显式报错；怪物原公式及非属性目标效果入口保留 (163.743ms)
+✔ 进阶属性进入局外层，与装备及商店加算，重新入局不重复累计 (149.6885ms)
+✖ 账号天赋进入局外层，重复入局不累计，回血与暴击使用一致单位 (155.7929ms)
+✖ 怪物与首领天赋减伤分别生效，环境伤害正常结算且不会被减为负数 (155.9779ms)
+✔ 真实百级配置连续解锁，越级、重复和满级点击不扣费 (2.9073ms)
+✔ 金币不足无修改，恰好够用只扣一次 (0.8207ms)
+✔ 旧存档迁移、重新打开与无效存档显式报错 (3.5813ms)
+✔ 配置缺级或未知属性直接报错，保存失败回滚进化状态 (0.8383ms)
+✔ 累计使用每级新增量，暴击单位转换一致，恢复后缓存正确失效 (0.7231ms)
+✔ 实际用户扣费方法一次保存金币和进度，保存失败时两者均回滚 (126.3576ms)
+[EquipmentData] 已清理配置中不存在的存档装备 [ 649, 650 ]
+武器启动测试 ===== initOnce =====
+✔ 默认武器每个角色只发一次，重登及主动卸装不会自动补装 (4.3029ms)
+✔ 老账号清理旧武器后获得一次默认武器，已有新武器时保留穿戴 (3.5142ms)
+✔ 启动初始化及后续解锁都发放默认武器，锁定角色不提前领取 (207.1333ms)
+✖ 启动云存档覆盖本地装备后，再按最终存档发放默认武器 (15.1245ms)
+✔ 十把武器准确绑定开局词条，灰色无增伤，绿色只作用于关联武器 (29.8604ms)
+✔ 绿色武器升级进化后仍属于初始武器，相关增伤继续生效 (21.7683ms)
+✔ 配置缺失和未知武器效果直接报错，不把错误当成未装备 (1.9636ms)
+✔ 未装备进入普通模式先确认，取消不扣体力，确认后仅进入一次 (9.2565ms)
+✔ 无尽新局同样确认未装备，取消保留状态，确认不重复进场 (27.0679ms)
+✔ 续局保留原武器绑定并完全恢复保存列表，不额外加入一级武器 (53.5806ms)
+ℹ tests 46
+ℹ suites 0
+ℹ pass 40
+ℹ fail 6
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4354.0324
+
+✖ failing tests:
+
+test at scripts\phase1CharacterAttribute.test.cjs:155:1
+✖ 四类套装常驻属性进入真实英雄与技能快照，重入及卸装不残留 (658.1402ms)
+  AssertionError [ERR_ASSERTION]: 10 != 12
+      at close (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase1CharacterAttribute.test.cjs:153:43)
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase1CharacterAttribute.test.cjs:168:13)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.start (node:internal/test_runner/test:1015:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts\phase1CharacterAttribute.test.cjs:354:1
+✖ 自然回血按战斗整秒结算，局外局内回血百分比乘算并钳制至满血 (179.7424ms)
+  AssertionError [ERR_ASSERTION]: 10 != 18
+      at close (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase1CharacterAttribute.test.cjs:153:43)
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase1CharacterAttribute.test.cjs:360:5)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts\phase1CharacterAttribute.test.cjs:388:1
+✖ 主要getter统一读取结果，负减益受最终边界保护，不启用暴击或移速软阈值 (212.5192ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  10 !== 1
+  
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase1CharacterAttribute.test.cjs:405:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 10,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts\phase1CharacterAttribute.test.cjs:464:1
+✖ 账号天赋进入局外层，重复入局不累计，回血与暴击使用一致单位 (155.7929ms)
+  AssertionError [ERR_ASSERTION]: 10 != 14
+      at close (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase1CharacterAttribute.test.cjs:153:43)
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase1CharacterAttribute.test.cjs:477:5)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts\phase1CharacterAttribute.test.cjs:485:1
+✖ 怪物与首领天赋减伤分别生效，环境伤害正常结算且不会被减为负数 (155.9779ms)
+  AssertionError [ERR_ASSERTION]: 36.199095022624434 != 44.34389140271493
+      at close (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase1CharacterAttribute.test.cjs:153:43)
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase1CharacterAttribute.test.cjs:501:5)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts\weaponEquipment.test.cjs:100:1
+✖ 启动云存档覆盖本地装备后，再按最终存档发放默认武器 (15.1245ms)
+  TypeError: Cannot read properties of undefined (reading 'loadBundle')
+      at SourceMethods.initOnce (eval at extractClass (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0TestHelpers.cjs:54:12), <anonymous>:19:28)
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\weaponEquipment.test.cjs:118:16)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7)

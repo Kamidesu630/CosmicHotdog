@@ -1,0 +1,5 @@
+﻿{"kind":"sheet","id":"ws/puth0x","name":"talentData","index":0,"range":"A1:E103","address":"A1:E103"}
+字段与前五行 [["id","level","talentType","value","price"],["字段","等级","提升类型","加成值","金币需求"],["number","number","string","number","number"],[1,1,"attack",10,108],[2,2,"maxHp",100,125],[3,3,"armor",10,149],[4,4,"attack",10,179],[5,5,"maxHp",100,214]]
+{"kind":"table","sheet":"talentData","address":"A1:E12","rows":12,"cols":5,"values":[["id","level","talentType","value","price"],["字段","等级","提升类型","加成值","金币需求"],["number","number","string","number","number"],[1,1,"attack",4,108],[2,2,"maxHp",100,125],[3,3,"armor",10,149],[4,4,"attack",4,179],[5,5,"maxHp",100,214],[6,6,"armor",10,254],[7,7,"monsterDamageReduction",10,298],[8,8,"attack",4,347],[9,9,"maxHp",100,400]]}
+{"kind":"notice","message":"Cell search matched 0 entries."}
+Inspect result written to file: outputs/talent-rebalance-20261103/天赋加点表.xlsx.inspect.ndjson

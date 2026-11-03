@@ -1,0 +1,182 @@
+[
+  {
+    "level": 1,
+    "type": "attack",
+    "before": 10,
+    "after": 4
+  },
+  {
+    "level": 4,
+    "type": "attack",
+    "before": 10,
+    "after": 4
+  },
+  {
+    "level": 8,
+    "type": "attack",
+    "before": 10,
+    "after": 4
+  },
+  {
+    "level": 11,
+    "type": "attack",
+    "before": 10,
+    "after": 4
+  },
+  {
+    "level": 16,
+    "type": "attack",
+    "before": 10,
+    "after": 4
+  },
+  {
+    "level": 19,
+    "type": "attack",
+    "before": 10,
+    "after": 4
+  },
+  {
+    "level": 22,
+    "type": "monsterDamageBonus",
+    "before": 20,
+    "after": 6
+  },
+  {
+    "level": 23,
+    "type": "attack",
+    "before": 10,
+    "after": 4
+  },
+  {
+    "level": 26,
+    "type": "attack",
+    "before": 10,
+    "after": 4
+  },
+  {
+    "level": 29,
+    "type": "bossDamageBonus",
+    "before": 40,
+    "after": 12
+  },
+  {
+    "level": 34,
+    "type": "attack",
+    "before": 10,
+    "after": 4
+  },
+  {
+    "level": 37,
+    "type": "attack",
+    "before": 20,
+    "after": 8
+  },
+  {
+    "level": 41,
+    "type": "attack",
+    "before": 20,
+    "after": 8
+  },
+  {
+    "level": 44,
+    "type": "attack",
+    "before": 20,
+    "after": 8
+  },
+  {
+    "level": 49,
+    "type": "attack",
+    "before": 20,
+    "after": 8
+  },
+  {
+    "level": 52,
+    "type": "attack",
+    "before": 20,
+    "after": 8
+  },
+  {
+    "level": 55,
+    "type": "monsterDamageBonus",
+    "before": 40,
+    "after": 12
+  },
+  {
+    "level": 56,
+    "type": "attack",
+    "before": 20,
+    "after": 8
+  },
+  {
+    "level": 59,
+    "type": "attack",
+    "before": 20,
+    "after": 8
+  },
+  {
+    "level": 62,
+    "type": "bossDamageBonus",
+    "before": 70,
+    "after": 21
+  },
+  {
+    "level": 67,
+    "type": "attack",
+    "before": 20,
+    "after": 8
+  },
+  {
+    "level": 70,
+    "type": "attack",
+    "before": 20,
+    "after": 8
+  },
+  {
+    "level": 74,
+    "type": "attack",
+    "before": 30,
+    "after": 12
+  },
+  {
+    "level": 77,
+    "type": "attack",
+    "before": 30,
+    "after": 12
+  },
+  {
+    "level": 82,
+    "type": "attack",
+    "before": 30,
+    "after": 12
+  },
+  {
+    "level": 85,
+    "type": "attack",
+    "before": 30,
+    "after": 12
+  },
+  {
+    "level": 88,
+    "type": "monsterDamageBonus",
+    "before": 60,
+    "after": 18
+  },
+  {
+    "level": 89,
+    "type": "attack",
+    "before": 30,
+    "after": 12
+  },
+  {
+    "level": 92,
+    "type": "attack",
+    "before": 30,
+    "after": 12
+  },
+  {
+    "level": 95,
+    "type": "bossDamageBonus",
+    "before": 100,
+    "after": 30
+  }
+]

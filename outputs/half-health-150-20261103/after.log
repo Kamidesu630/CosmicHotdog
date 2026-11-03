@@ -1,0 +1,288 @@
+﻿{
+  "rows": 12800,
+  "mismatches": [
+    {
+      "name": "mapData",
+      "reason": "运行表与导表目录不同",
+      "count": 595,
+      "examples": [
+        {
+          "id": "0",
+          "field": "整行",
+          "runtime": "存在",
+          "exported": "缺失"
+        },
+        {
+          "id": "1",
+          "field": "boxWeights",
+          "runtime": 20,
+          "exported": 5
+        },
+        {
+          "id": "2",
+          "field": "boxWeights",
+          "runtime": 20,
+          "exported": 5
+        },
+        {
+          "id": "3",
+          "field": "boxWeights",
+          "runtime": 20,
+          "exported": 5
+        },
+        {
+          "id": "4",
+          "field": "boxWeights",
+          "runtime": 20,
+          "exported": 5
+        }
+      ]
+    }
+  ],
+  "stageExamples": [
+    {
+      "id": 1,
+      "duration": 240,
+      "counts": {
+        "enemy": 610,
+        "elites": 0,
+        "boss": 0
+      },
+      "estimatedLevel70": 17
+    },
+    {
+      "id": 20,
+      "duration": 615,
+      "counts": {
+        "enemy": 1926,
+        "elites": 4,
+        "boss": 1
+      },
+      "estimatedLevel70": 29
+    },
+    {
+      "id": 50,
+      "duration": 660,
+      "counts": {
+        "enemy": 1680,
+        "elites": 5,
+        "boss": 1
+      },
+      "estimatedLevel70": 28
+    },
+    {
+      "id": 100,
+      "duration": 750,
+      "counts": {
+        "enemy": 2301,
+        "elites": 7,
+        "boss": 1
+      },
+      "estimatedLevel70": 32
+    },
+    {
+      "id": 150,
+      "duration": 850,
+      "counts": {
+        "enemy": 2860,
+        "elites": 7,
+        "boss": 1
+      },
+      "estimatedLevel70": 33
+    },
+    {
+      "id": 200,
+      "duration": 900,
+      "counts": {
+        "enemy": 2923,
+        "elites": 8,
+        "boss": 1
+      },
+      "estimatedLevel70": 34
+    }
+  ],
+  "samples": [
+    {
+      "heroId": 1,
+      "profile": "初始装备零天赋",
+      "build": "预算内火弓五武器",
+      "stage": 200,
+      "choices": 33,
+      "estimatedLevel70": 34,
+      "budgetReachable70": true,
+      "bossSeconds70": 492.5795278080601,
+      "eliteSeconds70": 100.26704379764449,
+      "normalPressure70Targets2_5": 3.0191912560940195,
+      "requiredAverageTargets70": 8.54233760123151,
+      "fullBuildEarliestAt70": 883.3333333333334,
+      "bossHits": 1.794871794871795,
+      "attack": 340,
+      "hp": 5000,
+      "armor": 50
+    },
+    {
+      "heroId": 1,
+      "profile": "仅天赋50",
+      "build": "预算内火弓五武器",
+      "stage": 200,
+      "choices": 33,
+      "estimatedLevel70": 34,
+      "budgetReachable70": true,
+      "bossSeconds70": 387.9365929168874,
+      "eliteSeconds70": 78.96644735885845,
+      "normalPressure70Targets2_5": 2.420809189885336,
+      "requiredAverageTargets70": 6.7448440410430575,
+      "fullBuildEarliestAt70": 883.3333333333334,
+      "bossHits": 2.7356521739130435,
+      "attack": 408,
+      "hp": 6500,
+      "armor": 210
+    },
+    {
+      "heroId": 1,
+      "profile": "仅天赋100",
+      "build": "预算内火弓五武器",
+      "stage": 200,
+      "choices": 33,
+      "estimatedLevel70": 34,
+      "budgetReachable70": true,
+      "bossSeconds70": 258.688349920562,
+      "eliteSeconds70": 52.65731652885991,
+      "normalPressure70Targets2_5": 1.674977721146894,
+      "requiredAverageTargets70": 4.506374078353286,
+      "fullBuildEarliestAt70": 883.3333333333334,
+      "bossHits": 4.557319223985891,
+      "attack": 520,
+      "hp": 8500,
+      "armor": 520
+    },
+    {
+      "heroId": 1,
+      "profile": "仅灰武器强化满",
+      "build": "预算内火弓五武器",
+      "stage": 200,
+      "choices": 33,
+      "estimatedLevel70": 34,
+      "budgetReachable70": true,
+      "bossSeconds70": 479.8769038817777,
+      "eliteSeconds70": 97.68136071976826,
+      "normalPressure70Targets2_5": 2.941332455793599,
+      "requiredAverageTargets70": 8.309348697767234,
+      "fullBuildEarliestAt70": 883.3333333333334,
+      "bossHits": 1.794871794871795,
+      "attack": 349,
+      "hp": 5000,
+      "armor": 50
+    },
+    {
+      "heroId": 1,
+      "profile": "仅三件绿装强化满",
+      "build": "预算内火弓五武器",
+      "stage": 200,
+      "choices": 33,
+      "estimatedLevel70": 34,
+      "budgetReachable70": true,
+      "bossSeconds70": 397.7539486181179,
+      "eliteSeconds70": 80.96481955766387,
+      "normalPressure70Targets2_5": 2.4358330356081406,
+      "requiredAverageTargets70": 6.916509211041802,
+      "fullBuildEarliestAt70": 883.3333333333334,
+      "bossHits": 1.794871794871795,
+      "attack": 380,
+      "hp": 5000,
+      "armor": 50
+    },
+    {
+      "heroId": 1,
+      "profile": "仅三件最高品质攻击装",
+      "build": "预算内火弓五武器",
+      "stage": 200,
+      "choices": 33,
+      "estimatedLevel70": 34,
+      "budgetReachable70": true,
+      "bossSeconds70": 303.2114569340319,
+      "eliteSeconds70": 61.72021920529094,
+      "normalPressure70Targets2_5": 1.8568577034640346,
+      "requiredAverageTargets70": 5.13562673796414,
+      "fullBuildEarliestAt70": 883.3333333333334,
+      "bossHits": 1.794871794871795,
+      "attack": 380,
+      "hp": 5000,
+      "armor": 50
+    },
+    {
+      "heroId": 1,
+      "profile": "仅六件最高品质",
+      "build": "预算内火弓五武器",
+      "stage": 200,
+      "choices": 33,
+      "estimatedLevel70": 34,
+      "budgetReachable70": true,
+      "bossSeconds70": 303.2114569340319,
+      "eliteSeconds70": 61.72021920529094,
+      "normalPressure70Targets2_5": 1.8568577034640346,
+      "requiredAverageTargets70": 5.13562673796414,
+      "fullBuildEarliestAt70": 883.3333333333334,
+      "bossHits": 5.045302564102564,
+      "attack": 380,
+      "hp": 9026,
+      "armor": 635
+    },
+    {
+      "heroId": 1,
+      "profile": "天赋100与六件最高品质",
+      "build": "预算内火弓五武器",
+      "stage": 200,
+      "choices": 33,
+      "estimatedLevel70": 34,
+      "budgetReachable70": true,
+      "bossSeconds70": 167.71512917593205,
+      "eliteSeconds70": 34.13925925310373,
+      "normalPressure70Targets2_5": 1.0639359214807291,
+      "requiredAverageTargets70": 2.695546298900041,
+      "fullBuildEarliestAt70": 883.3333333333334,
+      "bossHits": 9.300610229276897,
+      "attack": 560,
+      "hp": 12526,
+      "armor": 1105
+    }
+  ],
+  "manual": [
+    {
+      "heroId": 2,
+      "profile": "初始装备零天赋",
+      "level": 1,
+      "id": 105,
+      "name": "金光咒",
+      "damage": 826,
+      "critRate": 0,
+      "damageToShieldRatio": 0.5,
+      "shieldPer10Targets": 4130,
+      "cooldown": 10
+    },
+    {
+      "heroId": 2,
+      "profile": "仅天赋50",
+      "level": 1,
+      "id": 105,
+      "name": "金光咒",
+      "damage": 972.42,
+      "critRate": 0,
+      "damageToShieldRatio": 0.5,
+      "shieldPer10Targets": 4862.099999999999,
+      "cooldown": 10
+    },
+    {
+      "heroId": 2,
+      "profile": "仅天赋100",
+      "level": 1,
+      "id": 105,
+      "name": "金光咒",
+      "damage": 1233.7,
+      "critRate": 0,
+      "damageToShieldRatio": 0.5,
+      "shieldPer10Targets": 6168.5,
+      "cooldown": 10
+    }
+  ]
+}

@@ -334,6 +334,12 @@ export class DropRegistrySystem extends BaseWindow {
             throw new Error(`[DropRegistrySystem] 掉落对象池节点缺少 DropItem 组件: node=${oldestActiveNode.name}`);
         }
         if (dropItem.finishActivePickup()) return true;
+        /** 正在交接给 HUD 的地面经验，奖励已由独立飞行任务持有 */
+        const pickingDrop = this._dropMap.get(this._nodeDropIdMap.get(oldestActiveNode.uuid));
+        if (pickingDrop !== undefined && pickingDrop.isPicking && this.isExpDrop(pickingDrop.itemId)) {
+            dropItem.recycleSelf();
+            return true;
+        }
         if (dropItem.logicalRewardId > 0) {
             // 只回收表现，未领取奖励仍由逻辑账本管理。
             dropItem.recycleSelf();
@@ -633,17 +639,16 @@ export class DropRegistrySystem extends BaseWindow {
         // 同一个注册实例只能进入一次拾取流程，经验在 HUD 抵达时领取账本。
         if (runtime.isPicking) return;
         runtime.isPicking = true;
-        this.unregisterDrop(runtime.dropId);
         if (runtime.dropItem.equipmentItemId === 0 && this.isExpDrop(runtime.itemId)) {
             /** 飞行前缓存奖励编号，地面节点回池后不能再读取其载荷 */
             const rewardId = runtime.dropItem.logicalRewardId;
             /** 仅未领取且未进入其他飞行的奖励可以在抵达后入账 */
             const shouldApply = rewardId === 0 || (this.hasLogicalReward(rewardId) && !this._hudPickupRewardIds.has(rewardId));
-            // 先回收地面节点，后续 HUD 飞行只使用独立载荷。
-            runtime.dropItem.recycleSelf();
-            this.startExpHudPickup(runtime, runtime.worldPosition, rewardId > 0 && shouldApply ? [rewardId] : [], runtime.isBossDrop, shouldApply);
+            // 保留地面表现，等 HUD 代理准备完成后在同一帧交接。
+            this.startExpHudPickup(runtime, runtime.worldPosition, rewardId > 0 && shouldApply ? [rewardId] : [], runtime.isBossDrop, shouldApply, runtime);
             return;
         }
+        this.unregisterDrop(runtime.dropId);
         this._activePickupCount += 1;
         if (runtime.dropItem.logicalRewardId > 0 && !this.claimLogicalReward(runtime.dropItem.logicalRewardId)) {
             // 全场磁吸已完成逻辑结算，迟到表现只播放飞行，不再重复发奖。
@@ -764,7 +769,9 @@ export class DropRegistrySystem extends BaseWindow {
     }
 
     /** 地面经验、磁吸及聚合经验共用抵达后入账流程 */
-    private startExpHudPickup(reward: DropRewardPayload, position: Vec3, rewardIds: number[], isBossDrop = false, shouldApply = true) {
+    private startExpHudPickup(reward: DropRewardPayload, position: Vec3, rewardIds: number[], isBossDrop = false, shouldApply = true,
+        /** 存在地面表现时，等代理准备完成再回收 */
+        groundDrop: DropRuntime = null) {
         /** 本次拾取所属的 HUD 生命周期 */
         const version = this._hudPickupVersion;
         /** 本批经验绑定的角色，不能在异步抵达后读取新一局的角色 */
@@ -777,6 +784,7 @@ export class DropRegistrySystem extends BaseWindow {
         /** 动画抵达与 Boss 截止补领共用的幂等完成回调 */
         const onArrive = () => {
             if (!this._hudPickupCompletions.delete(onArrive)) return;
+            this.recycleExpGroundDrop(groundDrop);
             if (shouldApply) {
                 /** 抵达时同步领取本批账本，避免之后磁吸重复发放 */
                 for (const id of rewardIds) {
@@ -792,11 +800,15 @@ export class DropRegistrySystem extends BaseWindow {
             this.finishDropPickup(completion);
         };
         this._hudPickupCompletions.add(onArrive);
-        this.playExpHudPickup(reward, position, onArrive).catch(error => {
+        this.playExpHudPickup(reward, position, onArrive, groundDrop).catch(error => {
             if (version === this._hudPickupVersion && this._hudPickupCompletions.delete(onArrive)) {
+                /** 本次地面表现是否仍可重试，节点可能已被满池回收并复用 */
+                const hasGroundDrop = groundDrop !== null && this._dropMap.get(groundDrop.dropId) === groundDrop;
+                // 代理失败时保留仍属于本次拾取的地面经验，允许再次收取。
+                if (hasGroundDrop) groundDrop.isPicking = false;
                 /** 失败时释放飞行标记，已登记的奖励仍保留在账本中 */
                 for (const id of rewardIds) this._hudPickupRewardIds.delete(id);
-                if (shouldApply && rewardIds.length === 0) {
+                if (shouldApply && rewardIds.length === 0 && !hasGroundDrop) {
                     /** 无逻辑编号的旧掉落或聚合奖励回存，等待下一次收取 */
                     const key = this.rewardKey(reward);
                     /** 已有的同类待收取奖励 */
@@ -810,8 +822,16 @@ export class DropRegistrySystem extends BaseWindow {
         });
     }
 
+    /** 异步交接只回收仍属于本次拾取的地面节点，避免误回收满池复用后的新掉落 */
+    private recycleExpGroundDrop(runtime: DropRuntime) {
+        if (runtime !== null && this._dropMap.get(runtime.dropId) === runtime) {
+            this.unregisterDrop(runtime.dropId);
+            runtime.dropItem.recycleSelf();
+        }
+    }
+
     /** 复用 HUD 代理，从掉落屏幕位置飞往经验条，抵达后执行结算 */
-    private async playExpHudPickup(reward: DropRewardPayload, position: Vec3, onArrive: () => void) {
+    private async playExpHudPickup(reward: DropRewardPayload, position: Vec3, onArrive: () => void, groundDrop: DropRuntime) {
         /** 本次代理生成所属的 HUD 生命周期 */
         const version = this._hudPickupVersion;
         /** HUD 特效父节点 */
@@ -829,6 +849,7 @@ export class DropRegistrySystem extends BaseWindow {
         this._hudPickupNodes.add(hudProxyNode);
         try {
             this.initExpHudProxyNode(hudProxyNode, reward.itemId, position);
+            this.recycleExpGroundDrop(groundDrop);
             this.playHudProxyFlightAnimation(hudProxyNode, () => {
                 // 清场会取消旧代理，迟到回调不再影响拾取计数或复用后的节点。
                 if (version !== this._hudPickupVersion || !this._hudPickupNodes.delete(hudProxyNode)) return;
@@ -848,13 +869,14 @@ export class DropRegistrySystem extends BaseWindow {
         /** 当前物品运行时数据 */
         const itemRuntime = app.itemRuntimeData.getItemRuntime(itemId);
         this.ensureMainCameraReady();
-        hudProxyNode.active = true;
+        hudProxyNode.active = false;
         this.setNodeLayerRecursively(hudProxyNode, Layers.Enum.UI_2D);
         hudProxyNode.setScale(this._hudPickupStartScale);
         hudProxyNode.setRotationFromEuler(0, 0, 0);
         this.convertWorldPositionToHudLocal(startWorldPosition, hudProxyNode.parent, this._hudPickupStartLocalPosition);
         hudProxyNode.setPosition(this._hudPickupStartLocalPosition);
         hudProxyNode.getChildByName('img').getComponent(Sprite).spriteFrame = itemRuntime.spriteFrame;
+        hudProxyNode.active = true;
     }
 
     /** 播放 HUD 代理飞行动画 */
