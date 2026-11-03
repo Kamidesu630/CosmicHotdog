@@ -70,6 +70,10 @@ export class DropRegistrySystem extends BaseWindow {
     }
     /** 迟到的视觉节点只检查已有账本，不重新创建奖励。 */
     public hasLogicalReward(id: number) { return this._logicalRewards.has(id); }
+    /** 已由 HUD 领取的经验不再生成迟到的地面表现，账本仍保留至入账 */
+    public canSpawnLogicalReward(id: number) {
+        return this._logicalRewards.has(id) && !this._hudPickupRewardIds.has(id);
+    }
     /** 单个视觉节点领取时先撤销逻辑账本，重复回调无效。 */
     private claimLogicalReward(id: number) { return this._logicalRewards.delete(id); }
 
@@ -272,6 +276,8 @@ export class DropRegistrySystem extends BaseWindow {
     private _hudPickupNodes = new Set<Node>();
     /** 飞行中仍保留在奖励账本的经验编号，供存档及磁吸去重 */
     private _hudPickupRewardIds = new Set<number>();
+    /** 已启动经验拾取的唯一完成入口，Boss 截止时无需等待动画即可补齐 */
+    private _hudPickupCompletions = new Set<() => void>();
 
     /** 是否正在执行全场掉落收取 */
     private _isPickingAllDrops: boolean = false;
@@ -574,7 +580,7 @@ export class DropRegistrySystem extends BaseWindow {
         this._isPickingAllExperience = false;
     }
 
-    /** 第十秒补收新落地的合资格奖励，经验仍等待 HUD 飞抵 */
+    /** 第十一秒保底补齐磁吸奖励，不再等待仍未完成的经验动画 */
     public finishBossMagnet() {
         this.finishPendingDrops(false);
         this.collectReservedRewards(false);
@@ -585,6 +591,9 @@ export class DropRegistrySystem extends BaseWindow {
         }
         this.collectLogicalRewards(false);
         this.stopPickupAllDrops();
+        /** 截止时同步完成所有经验入账，包括仍在等待对象池的代理 */
+        for (const complete of this._hudPickupCompletions) complete();
+        this.clearHudPickups();
     }
 
     /** 结束全场掉落收取状态，不影响已经开始的拾取动画 */
@@ -751,6 +760,7 @@ export class DropRegistrySystem extends BaseWindow {
         }
         this._hudPickupNodes.clear();
         this._hudPickupRewardIds.clear();
+        this._hudPickupCompletions.clear();
     }
 
     /** 地面经验、磁吸及聚合经验共用抵达后入账流程 */
@@ -764,7 +774,9 @@ export class DropRegistrySystem extends BaseWindow {
         this._activePickupCount++;
         /** 本批飞行绑定的全部逻辑奖励编号 */
         for (const id of rewardIds) this._hudPickupRewardIds.add(id);
-        this.playExpHudPickup(reward, position, () => {
+        /** 动画抵达与 Boss 截止补领共用的幂等完成回调 */
+        const onArrive = () => {
+            if (!this._hudPickupCompletions.delete(onArrive)) return;
             if (shouldApply) {
                 /** 抵达时同步领取本批账本，避免之后磁吸重复发放 */
                 for (const id of rewardIds) {
@@ -778,8 +790,10 @@ export class DropRegistrySystem extends BaseWindow {
                 app.taskSystem.recordTaskProgressByAdd('pickupItem', 'exp', reward.count);
             }
             this.finishDropPickup(completion);
-        }).catch(error => {
-            if (version === this._hudPickupVersion) {
+        };
+        this._hudPickupCompletions.add(onArrive);
+        this.playExpHudPickup(reward, position, onArrive).catch(error => {
+            if (version === this._hudPickupVersion && this._hudPickupCompletions.delete(onArrive)) {
                 /** 失败时释放飞行标记，已登记的奖励仍保留在账本中 */
                 for (const id of rewardIds) this._hudPickupRewardIds.delete(id);
                 if (shouldApply && rewardIds.length === 0) {

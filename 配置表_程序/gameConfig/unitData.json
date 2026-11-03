@@ -62,7 +62,7 @@
     "attack": 280,
     "attackRange": 600,
     "armor": 90,
-    "attackInterval": 1,
+    "attackInterval": 2,
     "chaseRange": 500,
     "health": 1400,
     "size": 25,

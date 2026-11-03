@@ -45,7 +45,7 @@ export interface BattleBossSaveData {
     entries: BattleEnemySaveState[];
     /** 已执行的 Boss 生成数量，避免恢复当前波时重复生成 */
     spawnCounts: { wave: number; entryIndex: number; count: number }[];
-    /** Boss 已死亡后的结算阶段，旧存档没有此字段 */
+    /** Boss 已死亡后的结算阶段，剩余秒数在 0 至 -1 时表示第十至十一秒的收取宽限期 */
     settlement?: { remainingSeconds: number; ready: boolean };
 }
 
@@ -389,7 +389,7 @@ export class EnemySpawnSystems extends BaseWindow {
                 this._isBossDeathSettlementActive = !bosses.settlement.ready;
                 app.combatData.commonBattleHUD.activateNightBossQuest();
                 app.combatData.commonBattleHUD.recordMainQuestBossKilled();
-                app.combatData.commonBattleHUD.refreshBossSettlementCountdown(bosses.settlement.ready ? -1 : bosses.settlement.remainingSeconds);
+                app.combatData.commonBattleHUD.refreshBossSettlementCountdown(bosses.settlement.ready ? -1 : Math.max(0, bosses.settlement.remainingSeconds));
             }
             /** 已恢复过待生成 Boss 的来源波次 */
             const pendingBossWaves = new Set<number>();
@@ -916,8 +916,9 @@ export class EnemySpawnSystems extends BaseWindow {
             this.finishBossDeathSettlementWait(this._bossDeathSettlementVersion);
             return;
         }
-        this._bossDeathSettlementRemainingTime = Math.max(0, this._bossDeathSettlementRemainingTime - deltaTime);
-        app.combatData.commonBattleHUD.refreshBossSettlementCountdown(this._bossDeathSettlementRemainingTime);
+        // 显示归零后继续等待收取，内部 -1 对应死亡后第十一秒的强制结算。
+        this._bossDeathSettlementRemainingTime = Math.max(-1, this._bossDeathSettlementRemainingTime - deltaTime);
+        app.combatData.commonBattleHUD.refreshBossSettlementCountdown(Math.max(0, this._bossDeathSettlementRemainingTime));
         if (!this._hasTriggeredBossDeathPickup
             && this._bossDeathSettlementRemainingTime <= BOSS_DEATH_PICKUP_TRIGGER_REMAINING_TIME) {
             this._hasTriggeredBossDeathPickup = true;
@@ -925,7 +926,7 @@ export class EnemySpawnSystems extends BaseWindow {
             const settlementVersion = this._bossDeathSettlementVersion;
             app.combatData.dropRegistrySystem.pickupAllDropsByHero(() => this.finishBossDeathSettlementWait(settlementVersion));
         }
-        if (this._isBossDeathSettlementActive && this._bossDeathSettlementRemainingTime === 0) {
+        if (this._isBossDeathSettlementActive && this._bossDeathSettlementRemainingTime === -1) {
             app.combatData.dropRegistrySystem.finishBossMagnet();
             this.finishBossDeathSettlementWait(this._bossDeathSettlementVersion);
         }

@@ -152,6 +152,10 @@ test('夜晚Boss击杀后复用10秒拾取窗口，倒计时到日出也不会�
     assert.equal(app.combatData.battleRemainTime, 0.1);
     spawn.updateBossDeathSettlementDelay(1);
     spawn.checkVictoryCondition();
+    assert.equal(finishCount, 0);
+    assert.deepEqual(events, []);
+    spawn.updateBossDeathSettlementDelay(1);
+    spawn.checkVictoryCondition();
     spawn.checkVictoryCondition();
     assert.equal(finishCount, 1);
     assert.deepEqual(events, [['win']]);

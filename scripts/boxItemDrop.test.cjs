@@ -180,7 +180,7 @@ test('Boss宝箱收取等待开箱动画及异步奖励生成，随机宝箱不�
     assert.equal(boxes.hasPendingBossDrops, false);
 });
 
-test('只有宝箱的Boss死亡保留10秒，到点不等待未手拾宝箱', () => {
+test('只有宝箱的Boss等待收取，第11秒保底结束未手拾宝箱的等待', () => {
     /** 全场收取结束回调 */
     let finishPickup;
     /** 当前触发提前结算的次数 */
@@ -200,7 +200,10 @@ test('只有宝箱的Boss死亡保留10秒，到点不等待未手拾宝箱', ()
             finished++;
         } });
     spawn._onBossDead(0);
-    spawn.updateBossDeathSettlementDelay(20);
+    spawn.updateBossDeathSettlementDelay(10);
+    assert.equal(finished, 0);
+    assert.equal(spawn._isBossDeathSettlementActive, true);
+    spawn.updateBossDeathSettlementDelay(1);
     assert.equal(finished, 1);
     assert.equal(spawn._hasTriggeredBossDeathPickup, true);
     finishPickup();

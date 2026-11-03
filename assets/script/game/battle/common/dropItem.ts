@@ -220,7 +220,7 @@ export class DropItem extends BaseWindow {
         this.resetRuntimeState();
         this._onSpawnFinished = data.onSpawnFinished === undefined ? null : data.onSpawnFinished;
         this.initDropData(data);
-        if (this.logicalRewardId > 0 && !app.combatData.dropRegistrySystem.hasLogicalReward(this.logicalRewardId)) {
+        if (this.logicalRewardId > 0 && !app.combatData.dropRegistrySystem.canSpawnLogicalReward(this.logicalRewardId)) {
             this.recycleSelf();
             return;
         }
@@ -441,6 +441,9 @@ export class DropItem extends BaseWindow {
 
     /** 在落点注册掉落物 */
     private registerDropAtTargetPosition() {
+        /** 注册可能立即拾取并回收节点，先保留本次落地回调 */
+        const onSpawnFinished = this._onSpawnFinished;
+        this._onSpawnFinished = null;
         app.combatData.dropRegistrySystem.registerDrop(
             this.node,
             this._itemId,
@@ -448,9 +451,6 @@ export class DropItem extends BaseWindow {
             this,
         );
         app.combatData.sorting2DSystem.markSiblingOrderDirty(this.node);
-        /** 回调前先清空，重复注册不会重复通知落地 */
-        const onSpawnFinished = this._onSpawnFinished;
-        this._onSpawnFinished = null;
         if (onSpawnFinished !== null) onSpawnFinished();
     }
 

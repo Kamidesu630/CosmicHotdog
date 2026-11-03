@@ -27,11 +27,13 @@ function setup() {
     /** 正式拾取、奖励账本和 HUD 生命周期方法 */
     const Registry = extractClass('assets/script/game/battle/systems/dropRegistrySystem.ts', [
         'pickupDrop', 'startExpHudPickup', 'playExpHudPickup', 'clearHudPickups', 'finishDropPickup',
-        'collectLogicalRewards', 'collectReservedRewards', 'getLogicalRewardSaveData', 'rewardKey', 'hasLogicalReward', 'claimLogicalReward', 'isExpDrop',
+        'collectLogicalRewards', 'collectReservedRewards', 'getLogicalRewardSaveData', 'rewardKey', 'hasLogicalReward', 'canSpawnLogicalReward', 'claimLogicalReward', 'isExpDrop',
+        'pickupAllDropsByHero', 'tryFinishPickupAllDrops', 'hasPendingBossPickup', 'hasPendingBossBoxes', 'isBossMagnetEligible',
+        'finishBossMagnet', 'stopPickupAllDrops', 'pickupAllExperienceByHero',
     ], { app, AppEventType: { HERO_PICKUP_ITEM_EVENT: 'pickup' }, Tween: { stopAllByTarget() {} }, console: { error: (...args) => calls.errors.push(args) } });
     /** 引擎表现单独控制，经验入账及去重不替换 */
     const registry = Object.assign(new Registry(), { _logicalRewards: new Map(), _reservedRewards: new Map(),
-        _hudPickupRewardIds: new Set(), _hudPickupNodes: new Set(), _hudPickupVersion: 0, _activePickupCount: 0,
+        _hudPickupRewardIds: new Set(), _hudPickupNodes: new Set(), _hudPickupCompletions: new Set(), _hudPickupVersion: 0, _activePickupCount: 0,
         unregisterDrop() {}, tryFinishPickupAllDrops() {},
         initExpHudProxyNode(node, itemId, position) { Object.assign(node, { itemId, position }); },
         playHudProxyFlightAnimation(node, onArrive) { calls.flights.push({ node, onArrive }); },
@@ -53,6 +55,55 @@ function setup() {
 
 /** 等待对象池异步继续执行 */
 const flush = () => new Promise(resolve => setImmediate(resolve));
+
+test('教程经验落地立即转为 HUD 飞行时，全部落地通知保留，最后一份飞抵才结束教程', async () => {
+    /** 真实 HUD 拾取与教程状态机共用的环境 */
+    const { registry, app, calls, pending, createDrop } = setup();
+    app.combatData.mapId = 0;
+    app.combatData.dropRegistrySystem = registry;
+    app.combatData.sorting2DSystem = { markSiblingOrderDirty() {} };
+    Object.assign(registry, { _dropMap: new Map(), _pendingSpawnDrops: new Set(),
+        _treasureBoxSystem: { hasPendingBossDrops: false }, finishPendingDrops() {},
+        untrackPendingDrop() {}, unregisterDropByNode() {},
+    });
+    delete registry.tryFinishPickupAllDrops;
+    /** 正式教程的落地计数与全场拾取完成回调 */
+    const Tutorial = extractClass('assets/script/game/battle/ui/battleCommon/noviceTutorial.ts', ['onExperienceDropLanded'], {
+        app, NoviceStep: { WaitingExperience: 'waiting', AbsorbingExperience: 'absorbing' },
+    });
+    /** 教程完成次数 */
+    let completed = 0;
+    /** 等待两份狼群经验落地的教程 */
+    const tutorial = Object.assign(new Tutorial(), { isValid: true, _step: 'waiting', _pendingExperienceDrops: 2,
+        finishTutorial() { completed++; },
+    });
+    /** 正式落地注册和回收方法，回收会真实清空落地回调 */
+    const Drop = extractClass('assets/script/game/battle/common/dropItem.ts', ['registerDropAtTargetPosition', 'recycleSelf'], { app });
+    /** 两只教学狼各自生成的一份经验 */
+    for (const rewardId of [1, 2]) {
+        /** 与逻辑奖励绑定的地面掉落数据 */
+        const runtime = createDrop(502, 1, rewardId);
+        /** 完整经过正式落地回调与正式回收方法的组件 */
+        const drop = Object.assign(new Drop(), { node: {}, _itemId: 502, _count: 1, _poolKey: 'dropExp', equipmentItemId: 0,
+            logicalRewardId: rewardId, _onSpawnFinished: tutorial.onExperienceDropLanded.bind(tutorial), recycleBossDropGoldLine() {},
+        });
+        runtime.dropItem = drop;
+        registry.registerDrop = () => registry.pickupDrop(runtime, app.combatData.heroData.node);
+        drop.registerDropAtTargetPosition();
+    }
+    assert.equal(tutorial._pendingExperienceDrops, 0);
+    assert.equal(tutorial._step, 'absorbing');
+    assert.equal(completed, 0);
+    assert.equal(registry._activePickupCount, 2);
+    for (const request of pending.splice(0)) request.resolve({});
+    await flush();
+    calls.flights[0].onArrive();
+    assert.equal(completed, 0);
+    calls.flights[1].onArrive();
+    assert.equal(completed, 1);
+    assert.equal(registry._activePickupCount, 0);
+    assert.equal(calls.granted.length, 2);
+});
 
 test('普通与大经验均在 HUD 飞抵后入账，重复拾取或抵达回调不重复奖励', async () => {
     /** 分别覆盖两种正式经验物品编号 */
@@ -160,4 +211,133 @@ test('HUD 加载失败显式报错并释放计数，未领取经验仍可存档�
     await flush();
     calls.flights[0].onArrive();
     assert.equal(calls.granted.length, 1);
+});
+
+test('Boss 第十秒仍等待真实收取，第十一秒保底补齐排队经验与勾玉，迟到回调不重发', async () => {
+    /** Boss 结算与正式拾取共用同一个奖励账本 */
+    const { registry, app, calls, pending, createDrop } = setup();
+    app.combatData.dropRegistrySystem = registry;
+    app.combatData.battleMode = 'normal';
+    app.combatData.commonBattleHUD.refreshBossSettlementCountdown = () => {};
+    app.itemRuntimeData.getItemRuntime = itemId => ({ itemId, key: itemId === 501 ? 'gold' : 'exp', itemType: itemId === 501 ? 'currency' : 'exp' });
+    Object.assign(registry, { _dropMap: new Map(), _pendingSpawnDrops: new Set(),
+        _treasureBoxSystem: { hasPendingBossDrops: false }, finishPendingDrops() {},
+        unregisterDrop(id) { this._dropMap.delete(id); },
+    });
+    delete registry.tryFinishPickupAllDrops;
+    /** 已落地的经验，尚未生成的经验，尚未生成的勾玉 */
+    const first = createDrop(502, 3, 1);
+    createDrop(504, 8, 2);
+    registry._logicalRewards.set(3, { itemId: 501, count: 17, experienceMultiplier: 1, source: 'monster', position: { x: 10, y: 20, z: 0 } });
+    registry._reservedRewards.set('gold', { itemId: 501, count: 9, experienceMultiplier: 1, source: 'monster', position: { x: 10, y: 20, z: 0 } });
+    registry._dropMap.set(1, first);
+    /** 正式 Boss 倒计时与结束流程 */
+    const Spawn = extractClass('assets/script/game/battle/systems/spawn/enemySpawnSystems.ts', ['updateBossDeathSettlementDelay', 'finishBossDeathSettlementWait'], {
+        app, BattleMode: { ENDLESS: 'endless' }, BOSS_DEATH_PICKUP_TRIGGER_REMAINING_TIME: 1,
+    });
+    /** 仍有掉落待领取的 Boss 死亡阶段 */
+    const spawn = Object.assign(new Spawn(), { _isBossDeathSettlementActive: true, _remainingBossDropCount: 1,
+        _bossDeathSettlementVersion: 1, _bossDeathSettlementRemainingTime: 10, _hasTriggeredBossDeathPickup: false,
+    });
+    spawn.updateBossDeathSettlementDelay(9);
+    assert.equal(spawn._isBossDeathSettlementActive, true);
+    assert.equal(registry._activePickupCount, 2);
+    assert.ok(calls.granted.every(reward => reward.itemId === 501));
+    pending.shift().resolve({});
+    await flush();
+    assert.equal(calls.flights.length, 1);
+    spawn.updateBossDeathSettlementDelay(1);
+    assert.equal(spawn._isBossDeathSettlementActive, true);
+    assert.equal(registry._activePickupCount, 2);
+    assert.ok(calls.granted.every(reward => reward.itemId === 501));
+    spawn.updateBossDeathSettlementDelay(0.5);
+    assert.equal(spawn._isBossDeathSettlementActive, true);
+    spawn.updateBossDeathSettlementDelay(0.5);
+    assert.equal(spawn._isBossDeathSettlementActive, false);
+    assert.equal(spawn._isBossDeathSettlementReady, true);
+    assert.equal(registry._activePickupCount, 0);
+    assert.deepEqual(calls.granted.filter(reward => reward.itemId !== 501), [
+        { itemId: 502, count: 3, multiplier: 1.15 }, { itemId: 504, count: 8, multiplier: 1.15 },
+    ]);
+    assert.equal(calls.granted.filter(reward => reward.itemId === 501).reduce((sum, reward) => sum + reward.count, 0), 26);
+    assert.deepEqual(registry.getLogicalRewardSaveData(), []);
+    calls.flights[0].onArrive();
+    pending.shift().resolve({});
+    await flush();
+    assert.equal(calls.flights.length, 1);
+    assert.equal(calls.granted.length, 4);
+    assert.equal(registry._activePickupCount, 0);
+});
+
+test('Boss 正常等待最后一份 HUD 飞抵才结算，第十秒后收取完成也无需等到第十一秒', async () => {
+    /** 与正式 Boss 共用的收取、账本和动画回调 */
+    const { registry, app, calls, pending, createDrop } = setup();
+    app.combatData.dropRegistrySystem = registry;
+    app.combatData.battleMode = 'normal';
+    app.combatData.commonBattleHUD.refreshBossSettlementCountdown = () => {};
+    Object.assign(registry, { _dropMap: new Map(), _pendingSpawnDrops: new Set(), _treasureBoxSystem: { hasPendingBossDrops: false },
+        finishPendingDrops() {}, unregisterDrop(id) { this._dropMap.delete(id); },
+    });
+    delete registry.tryFinishPickupAllDrops;
+    registry._dropMap.set(1, createDrop(502, 3, 1));
+    registry._dropMap.set(2, createDrop(504, 8, 2));
+    /** 执行真实结束回调，正常收取完成不应进入强制补发 */
+    const Spawn = extractClass('assets/script/game/battle/systems/spawn/enemySpawnSystems.ts', ['updateBossDeathSettlementDelay', 'finishBossDeathSettlementWait'], {
+        app, BattleMode: { ENDLESS: 'endless' }, BOSS_DEATH_PICKUP_TRIGGER_REMAINING_TIME: 1,
+    });
+    /** 本轮 Boss 死亡倒计时 */
+    const spawn = Object.assign(new Spawn(), { _isBossDeathSettlementActive: true, _remainingBossDropCount: 1,
+        _bossDeathSettlementVersion: 1, _bossDeathSettlementRemainingTime: 10, _hasTriggeredBossDeathPickup: false,
+    });
+    spawn.updateBossDeathSettlementDelay(9);
+    spawn.updateBossDeathSettlementDelay(1.25);
+    assert.equal(spawn._isBossDeathSettlementActive, true);
+    assert.equal(calls.granted.length, 0);
+    for (const request of pending.splice(0)) request.resolve({});
+    await flush();
+    calls.flights[0].onArrive();
+    assert.equal(spawn._isBossDeathSettlementActive, true);
+    calls.flights[1].onArrive();
+    assert.equal(spawn._isBossDeathSettlementReady, true);
+    assert.equal(spawn._isBossDeathSettlementActive, false);
+    assert.equal(registry._activePickupCount, 0);
+    assert.equal(calls.granted.length, 2);
+    spawn.updateBossDeathSettlementDelay(1);
+    assert.equal(calls.granted.length, 2);
+});
+
+test('精英磁吸转入 HUD 后，迟到地面节点在初始化时直接回池，不重复飞行或发奖', async () => {
+    /** 本次精英磁吸环境 */
+    const { registry, app, calls, pending, createDrop } = setup();
+    app.combatData.dropRegistrySystem = registry;
+    Object.assign(registry, { _dropMap: new Map(), _pendingSpawnDrops: new Set(), finishPendingDrops() {} });
+    createDrop(502, 20, 1);
+    assert.equal(registry.canSpawnLogicalReward(1), true);
+    registry.pickupAllExperienceByHero();
+    registry.pickupAllExperienceByHero();
+    assert.equal(registry.hasLogicalReward(1), true);
+    assert.equal(registry.canSpawnLogicalReward(1), false);
+    /** 实际掉落初始化入口，不替换迟到节点的准入判定 */
+    const Drop = extractClass('assets/script/game/battle/common/dropItem.ts', ['addListener'], { app });
+    /** 迟到节点是否开始了地面表现 */
+    let groundSpawns = 0;
+    /** 回池次数，用于检查飞行期间和飞抵之后的迟到节点 */
+    let recycled = 0;
+    /** 异步生成结束时才初始化的地面经验组件 */
+    const drop = Object.assign(new Drop(), { node: {}, setVisualCulled() {}, registerPauseListener() {}, resetRuntimeState() {},
+        initDropData(data) { this.logicalRewardId = data.logicalRewardId; },
+        recycleSelf() { recycled++; }, refreshBossDropGoldLine() {}, playSpawnAnimation() { groundSpawns++; },
+    });
+    drop.addListener({ logicalRewardId: 1 });
+    assert.equal(groundSpawns, 0);
+    assert.equal(pending.length, 1);
+    pending.shift().resolve({});
+    await flush();
+    calls.flights[0].onArrive();
+    drop.addListener({ logicalRewardId: 1 });
+    assert.equal(recycled, 2);
+    assert.equal(groundSpawns, 0);
+    assert.equal(calls.granted.length, 1);
+    assert.equal(calls.flights.length, 1);
+    assert.equal(registry._activePickupCount, 0);
 });

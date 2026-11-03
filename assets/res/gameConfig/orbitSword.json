@@ -73,7 +73,7 @@
     ],
     "hitDiameter": 130,
     "rotateSpeedByLevel": [
-      180
+      230
     ],
     "hitDiameterByLevel": [
       130
@@ -115,7 +115,7 @@
     ],
     "hitDiameter": 130,
     "rotateSpeedByLevel": [
-      180
+      230
     ],
     "hitDiameterByLevel": [
       130
@@ -157,7 +157,7 @@
     ],
     "hitDiameter": 130,
     "rotateSpeedByLevel": [
-      180
+      230
     ],
     "hitDiameterByLevel": [
       156
@@ -199,7 +199,7 @@
     ],
     "hitDiameter": 130,
     "rotateSpeedByLevel": [
-      270
+      300
     ],
     "hitDiameterByLevel": [
       156
@@ -241,7 +241,7 @@
     ],
     "hitDiameter": 130,
     "rotateSpeedByLevel": [
-      270
+      300
     ],
     "hitDiameterByLevel": [
       156

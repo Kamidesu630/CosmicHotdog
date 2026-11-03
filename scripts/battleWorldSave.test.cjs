@@ -197,6 +197,23 @@ test('Boss 死亡期间的主动存档恢复结算，不因没有存活 Boss 卡
     assert.deepEqual(displayed, [5]);
 });
 
+test('Boss 第十至十一秒的收取宽限期读档保留剩余时间，HUD 显示零', async () => {
+    /** 进入收取宽限阶段的存档恢复环境 */
+    const { system } = createSpawn();
+    /** 恢复后的倒计时显示 */
+    const displayed = [];
+    app.combatData.commonBattleHUD = { refreshBossSettlementCountdown: seconds => displayed.push(seconds),
+        activateNightBossQuest() {}, recordMainQuestBossKilled() {},
+    };
+    app.combatData.dropRegistrySystem = { hasPendingBossBoxes: false };
+    await system.resumeFromSaveWave(1, true, { entries: [], spawnCounts: [{ wave: 1, entryIndex: 0, count: 2 }],
+        settlement: { remainingSeconds: -0.25, ready: false } });
+    assert.equal(system._isBossDeathSettlementActive, true);
+    assert.equal(system._bossDeathSettlementRemainingTime, -0.25);
+    assert.deepEqual(displayed, [0]);
+    assert.equal(system.getBossSaveData().settlement.remainingSeconds, -0.25);
+});
+
 test('支线精英读档恢复原位置血量，仍绑定原任务实例', async () => {
     /** 正式精英生成方法实例 */
     const system = new Spawn();

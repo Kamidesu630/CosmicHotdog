@@ -111,9 +111,10 @@ test('v2精英与Boss磁吸按类型/来源分流，拾取实例防重入', () =
     const drops = [
         { itemId: 502, source: 'monster' }, { itemId: 501, source: 'monster' },
         { itemId: 502, source: 'map' }, { itemId: 501, source: 'map' }, { itemId: 506, source: 'monster' }, { itemId: 501, source: 'chest' },
-    ];
+    ].map(row => ({ ...row, dropItem: { equipmentItemId: 0 } }));
     const registry = Object.assign(new Methods(), { _dropMap: new Map(drops.map((row, index) => [index, row])),
         _pendingSpawnDrops: new Set(), _reservedRewards: new Map(), _logicalRewards: new Map(),
+        _hudPickupCompletions: new Set(), clearHudPickups() {},
         isExpDrop: id => id === 502 || id === 504, pickupDrop: row => calls.push(row), stopPickupAllDrops() {} });
     registry.pickupAllExperienceByHero();
     assert.deepEqual(calls, [drops[0], drops[2]]);
@@ -122,7 +123,7 @@ test('v2精英与Boss磁吸按类型/来源分流，拾取实例防重入', () =
     assert.deepEqual(calls, [drops[0], drops[1]]);
 });
 
-test('v2Boss仍有未拾奖励时第9秒启动，第10秒补收', () => {
+test('v2Boss第9秒启动磁吸，第10秒继续等待，第11秒保底补收', () => {
     const calls = [];
     const app = { combatData: { commonBattleHUD: { refreshBossSettlementCountdown() {} }, dropRegistrySystem: { hasPendingBossPickup: true, pickupAllDropsByHero: () => calls.push('start'), finishBossMagnet: () => calls.push('flush') } } };
     const Methods = extractClass('assets/script/game/battle/systems/spawn/enemySpawnSystems.ts', ['updateBossDeathSettlementDelay'], { app, BOSS_DEATH_PICKUP_TRIGGER_REMAINING_TIME: 1 });
@@ -130,6 +131,7 @@ test('v2Boss仍有未拾奖励时第9秒启动，第10秒补收', () => {
         _hasTriggeredBossDeathPickup: false, _bossDeathSettlementVersion: 1, finishBossDeathSettlementWait: () => calls.push('finish') });
     spawn.updateBossDeathSettlementDelay(8.9); assert.deepEqual(calls, []);
     spawn.updateBossDeathSettlementDelay(.1); assert.deepEqual(calls, ['start']);
+    spawn.updateBossDeathSettlementDelay(1); assert.deepEqual(calls, ['start']);
     spawn.updateBossDeathSettlementDelay(1); assert.deepEqual(calls, ['start', 'flush', 'finish']);
 });
 
@@ -285,7 +287,7 @@ test('v2对象池无可用视觉节点时，3000份排队经验和金币仍能�
     /** 等待经验代理飞抵的回调，奖励与计数使用正式代码 */
     const arrivals = [];
     const create = () => Object.assign(new Methods(), { _logicalRewards: new Map(), _nextLogicalRewardId: 1,
-        _hudPickupRewardIds: new Set(), _hudPickupVersion: 0, _activePickupCount: 0,
+        _hudPickupRewardIds: new Set(), _hudPickupCompletions: new Set(), _hudPickupVersion: 0, _activePickupCount: 0,
         playExpHudPickup(reward, position, onArrive) { arrivals.push(onArrive); return Promise.resolve(); },
         tryFinishPickupAllDrops() {}, isExpDrop: id => id === 502 || id === 504 });
     const registry = create();

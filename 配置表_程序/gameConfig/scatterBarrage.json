@@ -180,14 +180,14 @@
     "rounds": 1,
     "roundInterval": 1,
     "triggeredAnimationDuration": 0.5,
-    "projectileRange": 800,
-    "projectileAngle": 60,
     "splitCount": 3,
     "splitMode": "distance",
     "splitDistance": 200,
     "splitTime": 1,
     "splitAngle": 60,
     "childSpeedMultiplier": 1.5,
-    "childRange": 700
+    "childRange": 700,
+    "projectileRange": 800,
+    "projectileAngle": 60
   }
 }

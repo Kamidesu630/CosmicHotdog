@@ -534,7 +534,7 @@ export class BattleSaveSystem {
         if (snapshot.bosses !== undefined) {
             if (snapshot.bosses.settlement !== undefined
                 && (!Number.isFinite(snapshot.bosses.settlement.remainingSeconds)
-                    || snapshot.bosses.settlement.remainingSeconds < 0
+                    || snapshot.bosses.settlement.remainingSeconds < -1
                     || typeof snapshot.bosses.settlement.ready !== 'boolean')) {
                 throw new Error('[BattleSaveSystem] Boss 结算状态非法');
             }

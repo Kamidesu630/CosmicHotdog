@@ -280,7 +280,7 @@ test('待领取点击发奖，未开启及已领取点击切换共用描述且�
 
 test('描述渲染器按实际换行增高，重复使用不累计高度', () => {
     /** 描述背景和内容尺寸 */
-    const background = { height: 121 };
+    const background = { height: 119 };
     const contentSize = { height: 28.98 };
     /** 名称文本 */
     const name = { string: '' };
@@ -295,7 +295,7 @@ test('描述渲染器按实际换行增高，重复使用不累计高度', () =>
     class UITransform {}
     /** 正式描述初始化与显示方法 */
     const Tips = extractClass('assets/script/game/common/itemDesc.ts', ['addListener', 'show', 'hide'], {
-        Label, RichText, UITransform, Widget: class {}, Node: { EventType: { TOUCH_END: 'touch-end' } },
+        Label, RichText, UITransform, Node: { EventType: { TOUCH_END: 'touch-end' } },
     });
     /** 当前描述实例 */
     const tips = new Tips();
@@ -304,9 +304,17 @@ test('描述渲染器按实际换行增高，重复使用不累计高度', () =>
         set active(value) { this._active = value; if (value) contentSize.height = contentHeight; },
         get active() { return this._active; },
         getComponent: () => background,
+        setScale(x, y, z) { this.scale = { x, y, z }; },
     };
     tips.views = {
-        itemDescName: { getComponent: type => type === Label ? name : { updateAlignment() {} } },
+        itemDescName: {
+            position: { x: 0, y: 75, z: 0 },
+            setPosition(x, y, z) { this.position = { x, y, z }; },
+            getComponent(type) {
+                assert.equal(type, Label);
+                return name;
+            },
+        },
         itemDescContent: { getComponent: type => type === RichText ? content : contentSize },
     };
     tips.addListener({ name: '角色碎片', desc: '三行物品描述' });
@@ -315,20 +323,35 @@ test('描述渲染器按实际换行增高，重复使用不累计高度', () =>
     assert.equal(tips.node.active, false);
     tips.show();
     assert.equal(tips.node.active, true);
-    assert.equal(background.height, 121);
+    assert.equal(background.height, 119);
+    assert.equal(tips.views.itemDescName.position.y, 75);
+    assert.deepEqual(tips.node.scale, { x: 1, y: 1, z: 1 });
     contentHeight = 51.98;
     tips.show();
-    assert.equal(background.height, 144);
+    assert.equal(background.height, 142);
+    assert.equal(tips.views.itemDescName.position.y, 98);
     contentHeight = 74.98;
     tips.show();
-    assert.equal(background.height, 167);
+    assert.equal(background.height, 165);
+    assert.equal(tips.views.itemDescName.position.y, 121);
+    // 模拟渲染小数差异和旧展示状态，重新展示仍按基准值计算。
+    contentHeight = 75.2;
+    background.height = 999;
+    tips.views.itemDescName.position.y = 999;
+    tips.node.setScale(0.5, 0.5, 1);
     tips.show();
-    assert.equal(background.height, 167);
+    assert.equal(background.height, 165);
+    assert.equal(tips.views.itemDescName.position.y, 121);
+    assert.deepEqual(tips.node.scale, { x: 1, y: 1, z: 1 });
+    tips.show();
+    assert.equal(background.height, 165);
+    assert.equal(tips.views.itemDescName.position.y, 121);
     tips.addListener({ name: '勾玉', desc: '单行描述' });
     assert.equal(content.string, '<color=#1D0D27><b>单行描述</b></color>');
     contentHeight = 28.98;
     tips.show();
-    assert.equal(background.height, 121);
+    assert.equal(background.height, 119);
+    assert.equal(tips.views.itemDescName.position.y, 75);
     tips.hide();
     assert.equal(tips.node.active, false);
     tips.addListener({ name: '增益药剂', desc: '攻击提升12.5%，持续30秒，可使用2次。' });
