@@ -93,19 +93,19 @@ export class EquipmentSetController {
     /** 四件护盾默认上限占最大生命值的百分比 */
     private readonly _baseShieldCap = 20;
     /** 冲击波固定宽度 */
-    private readonly _waveWidth = 60;
+    private readonly _waveWidth = 160;
     /** 冲击波固定长度 */
     private readonly _waveLength = 400;
     /** 冲击波固定速度 */
-    private readonly _waveSpeed = 500;
+    private readonly _waveSpeed = 760;
     /** 玄甲冲击波特效对象池键 */
     private readonly _waveEffectPoolKey = 'equipmentSetShockwave';
     /** 同次多道冲击波共用资源注册任务 */
     private _waveEffectLoading: Promise<void> = null;
     /** 轻度击退距离 */
-    private readonly _waveKnockbackDistance = 30;
+    private readonly _waveKnockbackDistance = 100;
     /** 轻度击退持续秒数 */
-    private readonly _waveKnockbackDuration = 0.12;
+    private readonly _waveKnockbackDuration = 0.5;
 
     constructor(
         /** 所属英雄属性 */
