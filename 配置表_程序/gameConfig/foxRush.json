@@ -17,7 +17,7 @@
     "entryIdList": [
       107
     ],
-    "desc": "冷却16秒，朝瞄准方向释放狐爷，单次命中造成90%攻击力伤害，贯穿路径敌人并削弱血线；在可视区域边缘最多反弹1次。",
+    "desc": "冷却16秒，朝瞄准方向释放狐爷，单次命中造成90%攻击力伤害，贯穿路径敌人；在可视区域边缘最多反弹1次。",
     "effectiveDamageRangeScaleBase": 1,
     "projectileFlySpeed": 750,
     "autoCastSearchRange": 800,
@@ -42,7 +42,7 @@
     "entryIdList": [
       107
     ],
-    "desc": "冷却16秒，朝瞄准方向释放狐爷，单次命中造成90%攻击力伤害，贯穿路径敌人并削弱血线；在可视区域边缘最多反弹3次。",
+    "desc": "冷却16秒，朝瞄准方向释放狐爷，单次命中造成90%攻击力伤害，贯穿路径敌人；在可视区域边缘最多反弹3次。",
     "effectiveDamageRangeScaleBase": 1,
     "projectileFlySpeed": 750,
     "autoCastSearchRange": 800,
@@ -67,7 +67,7 @@
     "entryIdList": [
       107
     ],
-    "desc": "冷却16秒，朝瞄准方向释放狐爷，单次命中造成120%攻击力伤害，贯穿路径敌人并削弱血线；在可视区域边缘最多反弹3次。",
+    "desc": "冷却16秒，朝瞄准方向释放狐爷，单次命中造成120%攻击力伤害，贯穿路径敌人；在可视区域边缘最多反弹3次。",
     "effectiveDamageRangeScaleBase": 1,
     "projectileFlySpeed": 750,
     "autoCastSearchRange": 800,
@@ -92,7 +92,7 @@
     "entryIdList": [
       107
     ],
-    "desc": "冷却16秒，朝瞄准方向释放狐爷，单次命中造成120%攻击力伤害，贯穿路径敌人并削弱血线；在可视区域边缘最多反弹5次。",
+    "desc": "冷却16秒，朝瞄准方向释放狐爷，单次命中造成120%攻击力伤害，贯穿路径敌人；在可视区域边缘最多反弹5次。",
     "effectiveDamageRangeScaleBase": 1,
     "projectileFlySpeed": 750,
     "autoCastSearchRange": 800,
@@ -117,7 +117,7 @@
     "entryIdList": [
       107
     ],
-    "desc": "冷却12秒，朝瞄准方向释放狐爷，单次命中造成120%攻击力伤害，贯穿路径敌人并削弱血线；在可视区域边缘最多反弹5次。",
+    "desc": "冷却12秒，朝瞄准方向释放狐爷，单次命中造成120%攻击力伤害，贯穿路径敌人；在可视区域边缘最多反弹5次。",
     "effectiveDamageRangeScaleBase": 1,
     "projectileFlySpeed": 750,
     "autoCastSearchRange": 800,
@@ -142,7 +142,7 @@
     "entryIdList": [
       107
     ],
-    "desc": "冷却12秒，朝瞄准方向释放狐爷，单次命中造成150%攻击力伤害，贯穿路径敌人并削弱血线；在可视区域边缘最多反弹5次。",
+    "desc": "冷却12秒，朝瞄准方向释放狐爷，单次命中造成150%攻击力伤害，贯穿路径敌人；在可视区域边缘最多反弹5次。",
     "effectiveDamageRangeScaleBase": 1,
     "projectileFlySpeed": 750,
     "autoCastSearchRange": 800,
