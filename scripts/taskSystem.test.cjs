@@ -1,4 +1,4 @@
-﻿'use strict';
+'use strict';
 
 /** 行为断言 */
 const assert = require('node:assert/strict');
@@ -190,7 +190,7 @@ test('完成任务不增加活跃值，领取只增加一次，奖励仅在达�
     assert.equal(world.user.taskCycleData.daily.point, 30);
     assert.equal(world.system.claimTaskActivityReward('daily', 1), true);
     assert.equal(world.system.claimTaskActivityReward('daily', 1), false);
-    assert.deepEqual(world.grants, [{ itemId: 501, count: 20 }]);
+    assert.deepEqual(world.grants, [{ itemId: 501, count: 80 }]);
     assert.deepEqual(world.user.taskCycleData.daily.claimedTierList, [1]);
     assert.equal(world.system.getTaskDisplayDataList('daily').at(-1).isFinished, true);
 });
@@ -306,8 +306,8 @@ test('每日190每周220全部可领取，五档门槛及经济奖励准确，�
     assert.equal(world.user.taskCycleData.weekly.point, 220);
     /** 活跃门槛和道具保留，金币与本轮经济配置一致。 */
     const expected = {
-        daily: [[[501], [20]], [[20005], [1]], [[501, 20004], [40, 1]], [[501, 20005], [60, 1]], [[20007], [1]]],
-        weekly: [[[501], [60]], [[501, 20005], [120, 1]], [[501, 20007], [180, 1]], [[20004, 20007], [1, 1]], [[501, 20007], [240, 3]]],
+        daily: [[[501], [80]], [[501, 20005], [100, 1]], [[501, 20004], [120, 1]], [[501, 20005], [140, 1]], [[501, 20007], [160, 1]]],
+        weekly: [[[501], [300]], [[501, 20005], [450, 1]], [[501, 20007], [600, 1]], [[501, 20004, 20007], [750, 1, 1]], [[501, 20007], [900, 3]]],
     };
     for (const type of ['daily', 'weekly']) {
         const rewards = world.system.getTaskActivityData(type).rewards;
@@ -753,7 +753,7 @@ test('真实窗口初始化三页互斥，五档图标按条目复用，溢出�
     assert.equal(window._dailyVirtualList.data.length, 7);
     assert.equal(window._achievementPanel.active, false);
     assert.equal(window._tabs.filter(tab => tab.pressed.active).length, 1);
-    assert.deepEqual(window._activityPoints.map(point => point.items.length), [1, 1, 2, 2, 1]);
+    assert.deepEqual(window._activityPoints.map(point => point.items.length), [1, 2, 2, 2, 2]);
     window.views.btnLayout.getChildByName('weekly').getChildByName('btn').click();
     assert.deepEqual(window._tabs.map(tab => tab.pressed.active), [false, true, false]);
     assert.deepEqual(window._tabs.map(tab => tab.normal.active), [true, false, true]);
@@ -762,7 +762,7 @@ test('真实窗口初始化三页互斥，五档图标按条目复用，溢出�
     world.user.taskCycleData.weekly.point = 120;
     window.refreshTaskList();
     assert.equal(window._activityBar.fillRange, 1);
-    assert.deepEqual(window._activityPoints.map(point => point.items.length), [1, 2, 2, 2, 2]);
+    assert.deepEqual(window._activityPoints.map(point => point.items.length), [1, 2, 2, 3, 2]);
     assert.equal(window._activityPoints.every(point => point.light.active), true);
     window.views.btnLayout.getChildByName('achievement').getChildByName('btn').click();
     assert.deepEqual(window._tabs.map(tab => tab.pressed.active), [false, false, true]);
