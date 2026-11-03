@@ -444,10 +444,10 @@ export class EquipPopWindow extends CommonPopupWindow {
             }
         }
         this._consumeContainer.getComponent(Layout).updateLayout();
-        /** 强化按钮达到当前品质最高等级后隐藏 */
-        const enhanceButton = this.views['main_3'].getChildByName('btnRoot').getChildByName('intensify').getChildByName('btn_1');
-        enhanceButton.active = costs !== null;
-        enhanceButton.getComponent(Button).interactable = costs !== null;
+        /** 达到当前品质最高等级后隐藏强化容器，释放按钮布局占位 */
+        const intensify = this.views['main_3'].getChildByName('btnRoot').getChildByName('intensify');
+        intensify.active = costs !== null;
+        intensify.getChildByName('btn_1').getComponent(Button).interactable = costs !== null;
     }
 
     /** 分解前展示回收金币，确认前保留装备和金币 */

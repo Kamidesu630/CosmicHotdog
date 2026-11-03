@@ -1,4 +1,5 @@
-import { _decorator, Label } from 'cc';
+import { _decorator, isValid, Label, Sprite, SpriteFrame } from 'cc';
+import app from '../../app';
 import { BaseWindow } from '../../framework/base/baseWindow';
 const { ccclass } = _decorator;
 
@@ -56,6 +57,12 @@ export class TipsPopUpWindow extends BaseWindow {
     private addListener(data: TipsPopUpWindowData) {
         this._data = data;
         this.initWindow(data);
+        if (data.salvageGold !== undefined) {
+            this.uiReady = this.loadSalvageIcon().catch(error => {
+                console.error('[TipsPopUpWindow] 分解奖励货币图标加载失败', error);
+                return false;
+            });
+        }
         this.bindClickEvent(this.views['close'].getChildByName('btn'), this.onClickClose, true);
         this.bindClickEvent(this.views['touch'], this.onClickClose, true);
         this.bindClickEvent(this.views['btn_1'], this.onClickCancel, true);
@@ -74,6 +81,20 @@ export class TipsPopUpWindow extends BaseWindow {
         }
         this.views['btn_2'].active = data.confirmType === TipsPopUpConfirmType.NORMAL;
         this.views['btn_3'].active = data.confirmType === TipsPopUpConfirmType.REWARDED_AD;
+    }
+
+    /** 分解实际发放勾玉，图标沿用货币配置及资源管理器缓存 */
+    private async loadSalvageIcon() {
+        /** 分解回收货币的图片配置 */
+        const row = app.dataConfig.getTable<Record<string, { itemPath: string }>>('dropItemData')['501'];
+        /** 第二内容区的奖励货币图标组件 */
+        const icon = this.views['content_2'].getChildByName('txt_2').getChildByName('icon').getComponent(Sprite);
+        icon.spriteFrame = null;
+        /** 分解回收货币对应的图片资源 */
+        const frame = await app.loadResMgr.loadAsset<SpriteFrame>(`${row.itemPath}/spriteFrame`, SpriteFrame, 'common');
+        // 加载期间弹窗可能已关闭，仅在节点仍有效时更新图标。
+        if (isValid(this.node, true)) icon.spriteFrame = frame;
+        return true;
     }
 
     /** 点击确认 */
