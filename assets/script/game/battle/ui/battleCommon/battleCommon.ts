@@ -35,8 +35,6 @@ interface TargetIndicatorData {
     targetNode: Node;
     /** 对应目标类型的图标路径 */
     iconPath: string;
-    /** 入镜后是否在目标血条锚点上方保留指示 */
-    showAboveTarget?: boolean;
     /** 资源加载后确认目标仍属于本次生命周期 */
     isCurrent: () => boolean;
 }
@@ -540,7 +538,6 @@ export class BattleCommon extends BaseWindow {
                 {
                     targetNode: targetNode,
                     iconSpriteFrame: iconSpriteFrame,
-                    showAboveTarget: data.showAboveTarget,
                     onRecycled: () => this._targetIndicatorMap.delete(targetNode),
                 },
             );

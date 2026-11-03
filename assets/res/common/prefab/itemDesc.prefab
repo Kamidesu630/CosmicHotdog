@@ -234,7 +234,7 @@
     "_target": null,
     "_left": 0,
     "_right": 0,
-    "_top": 17.14,
+    "_top": 28.14,
     "_bottom": 0,
     "_horizontalCenter": 0,
     "_verticalCenter": 0,
@@ -411,7 +411,7 @@
     "_contentSize": {
       "__type__": "cc.Size",
       "width": 256,
-      "height": 108
+      "height": 119
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",

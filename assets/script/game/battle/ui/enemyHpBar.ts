@@ -18,6 +18,8 @@ interface EnemyHpBarData {
     curHp: number;
     /** 是否只显示 Boss 标识 */
     isBoss: boolean;
+    /** 精英是否属于随机支线任务，仅任务精英显示标识 */
+    showMarking: boolean;
 }
 
 /** 常驻精英血条与 Boss 标识，随单位死亡或回收释放 */
@@ -57,7 +59,7 @@ export class EnemyHpBar extends BaseWindow {
         if (!data.isBoss) {
             this._hpFillSprite = this.views['hpFill'].getComponent(Sprite);
             this._hpFillSprite.color = new Color(255, 0, 0, 255);
-            this.views['marking'].active = true;
+            this.views['marking'].active = data.showMarking;
             this.refreshHp(data.curHp, data.maxHp);
         }
         this.updatePos();

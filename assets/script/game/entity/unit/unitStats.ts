@@ -359,6 +359,7 @@ export class UnitStats extends BattleAttributeStats {
             maxHp: this.maxHealth,
             curHp: this.currentHp,
             isBoss: this.isBossUnit(),
+            showMarking: this.unitController.unitData.battleQuestInstanceId !== undefined,
         };
         try {
             /** 精英使用血条，Boss 使用独立常驻标识 */

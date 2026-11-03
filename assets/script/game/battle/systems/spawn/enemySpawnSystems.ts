@@ -1264,7 +1264,6 @@ export class EnemySpawnSystems extends BaseWindow {
         await app.combatData.commonBattleHUD.showTargetIndicator({
             targetNode: enemyNode,
             iconPath: ELITE_INDICATOR_ICON_PATH,
-            showAboveTarget: true,
             isCurrent: () => {
                 /** 加载返回后仍对应本任务的单位运行时 */
                 const runtime = registry.getUnitByNode(enemyNode);

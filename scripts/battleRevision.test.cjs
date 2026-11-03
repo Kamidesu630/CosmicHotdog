@@ -166,7 +166,7 @@ function unitDisplay() {
     stats._baseMaxHealth = 100;
     stats._currentHealth = 100;
     stats._hpPosNode = {getWorldPosition(position) {position.x = 25;}};
-    stats.unitController = {unitType: 'enemy'};
+    stats.unitController = {unitType: 'enemy', unitData: {}};
     return {stats, app, calls};
 }
 
@@ -200,7 +200,7 @@ test('异步创建期间怪物被回收时，旧血条不会附着到新生命�
     assert.equal(battle.stats.hpUiNode, null);
     assert.deepEqual(battle.calls.recycled, ['stale']);
 });
-test('精英血条常驻标识、按比例更新生命，并归还精英池', () => {
+test('支线精英血条显示标识、按比例更新生命，并归还精英池', () => {
     /** 正式场景服务与血条组件 */
     const battle = unitDisplay();
     const {EnemyHpBar} = load('assets/script/game/battle/ui/enemyHpBar.ts', battle.app, {cc, '../../../framework/base/baseWindow': {BaseWindow}});
@@ -210,7 +210,7 @@ test('精英血条常驻标识、按比例更新生命，并归还精英池', ()
     bar.views.hpFill = {getComponent: () => fill};
     bar.views.marking = {active: false};
     bar.node = {setWorldPosition() {}};
-    bar.initUI({target: battle.stats._hpPosNode, ownerStats: battle.stats, maxHp: 100, curHp: 60, isBoss: false});
+    bar.initUI({target: battle.stats._hpPosNode, ownerStats: battle.stats, maxHp: 100, curHp: 60, isBoss: false, showMarking: true});
     assert.equal(fill.fillRange, 0.6);
     assert.equal(bar.views.marking.active, true);
     for (let frame = 0; frame < 300; frame++) bar.lateUpdate();
@@ -232,5 +232,27 @@ test('Boss 标识不依赖血条子节点，持续跟随并归还标识池', () 
     assert.equal(battle.calls.recycled.length, 0);
     bar.recycleSelf();
     assert.deepEqual(battle.calls.recycled, ['marking']);
+});
+
+test('波次精英不显示标识，支线精英显示；血条复用后正确重置显隐', async () => {
+    /** 正式单位与血条组件 */
+    const battle = unitDisplay();
+    const {EnemyHpBar} = load('assets/script/game/battle/ui/enemyHpBar.ts', battle.app, {cc, '../../../framework/base/baseWindow': {BaseWindow}});
+    /** 连续复用的精英血条 */
+    const bar = new EnemyHpBar();
+    bar.views.hpFill = {getComponent: () => ({})};
+    bar.views.marking = {active: true};
+    bar.node = {setWorldPosition() {}};
+    battle.stats.unitController.unitType = 'elites';
+    for (const isQuestElite of [false, true, false]) {
+        battle.stats.unitController.unitData = isQuestElite ? {battleQuestInstanceId: 7} : {};
+        await battle.stats.showHpUi();
+        /** 本次正式血条创建参数 */
+        const data = battle.calls.spawns.at(-1).data;
+        assert.equal(data.showMarking, isQuestElite);
+        bar.initUI(data);
+        assert.equal(bar.views.marking.active, isQuestElite);
+        battle.stats.recycleHpUi();
+    }
 });
 

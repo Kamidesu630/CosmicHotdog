@@ -20,8 +20,9 @@ function createLifecycle() {
         const target = {};
         const indicator = Object.assign(new Indicator(), {
             node: {}, _animation: { stop() { events.push('stop'); } },
-            _targetNode: target, _headAnchor: {}, _showAboveTarget: true,
-            _pointerNode: { active: true }, views: { img: { active: true } },
+            _targetNode: target,
+            _pointerNode: { active: true }, views: { img: { active: true }, ring: { active: true } },
+            unschedule() {},
             _onRecycled: () => { events.push('removeTarget'); hud._targetIndicatorMap.delete(target); },
         });
         hud._targetIndicatorMap.set(target, indicator);

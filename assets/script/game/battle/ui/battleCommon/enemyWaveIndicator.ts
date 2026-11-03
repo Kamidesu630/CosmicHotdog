@@ -31,8 +31,6 @@ export type EnemyWaveIndicatorInitData = {
     targetNode: Node;
     /** 当前指示图标 */
     iconSpriteFrame: SpriteFrame;
-    /** 入镜后是否在目标血条锚点上方保留指示 */
-    showAboveTarget?: boolean;
     /** 回收时移除界面中的目标记录 */
     onRecycled: () => void;
 };
@@ -55,6 +53,9 @@ export class EnemyWaveIndicator extends BaseWindow {
     /** 根节点动画 */
     private _animation: Animation = null;
 
+    /** 提醒动画的播放间隔，单位秒 */
+    private readonly _warningAnimationInterval = 5;
+
     /** 战斗主相机 */
     private _mainCamera: Camera = null;
 
@@ -66,13 +67,6 @@ export class EnemyWaveIndicator extends BaseWindow {
 
     /** 当前持续跟踪的目标节点 */
     private _targetNode: Node = null;
-
-    /** 当前目标是否启用屏内头顶指示 */
-    private _showAboveTarget = false;
-    /** 支线精英血条的固定锚点 */
-    private _headAnchor: Node = null;
-    /** 头顶指示高于血条锚点的世界坐标偏移 */
-    private readonly _headOffsetY = 150;
 
     /** 当前目标回收通知 */
     private _onRecycled: () => void = null;
@@ -119,6 +113,7 @@ export class EnemyWaveIndicator extends BaseWindow {
         this.views['img2'] = null;
         this.views['img'] = null;
         this.views['icon'] = null;
+        this.views['ring'] = null;
     }
 
     public initUI(data: EnemyWaveIndicatorInitData) {
@@ -143,11 +138,18 @@ export class EnemyWaveIndicator extends BaseWindow {
         this._iconSprite.spriteFrame = data.iconSpriteFrame;
         this.node.active = true;
         this._targetNode = data.targetNode;
-        this._showAboveTarget = data.showAboveTarget === true;
-        this._headAnchor = this._showAboveTarget ? this._targetNode.getChildByName('hpPos') : null;
         this._onRecycled = data.onRecycled;
         this._targetNode.getWorldPosition(this._targetWorldPosition);
         this.refreshIndicator(this._targetWorldPosition);
+        this.unschedule(this.playWarningAnimation);
+        this.schedule(this.playWarningAnimation, this._warningAnimationInterval);
+    }
+
+    /** 指示器可见时播放一次根节点提醒动画 */
+    private playWarningAnimation() {
+        if (this._pointerNode.active) {
+            this._animation.play('waringIndicatorAnim_2');
+        }
     }
 
     protected lateUpdate() {
@@ -165,14 +167,14 @@ export class EnemyWaveIndicator extends BaseWindow {
 
     /** 回收当前指示器 */
     public recycleSelf() {
+        this.unschedule(this.playWarningAnimation);
         this._animation.stop();
         this._targetNode = null;
-        this._headAnchor = null;
-        this._showAboveTarget = false;
         this._onRecycled();
         this._onRecycled = null;
         this._pointerNode.active = false;
         this.views['img'].active = false;
+        this.views['ring'].active = false;
         app.objectPoolManager.recycle(ENEMY_WAVE_INDICATOR_POOL_KEY, this.node);
     }
 
@@ -220,16 +222,10 @@ export class EnemyWaveIndicator extends BaseWindow {
             || targetX > this._rawRight
             || targetY < this._rawBottom
             || targetY > this._rawTop;
-        this._pointerNode.active = isOutsideScreen || this._showAboveTarget;
-        this.views['img'].active = isOutsideScreen || this._showAboveTarget;
+        this._pointerNode.active = isOutsideScreen;
+        this.views['img'].active = isOutsideScreen;
+        this.views['ring'].active = isOutsideScreen;
         if (!isOutsideScreen) {
-            if (this._showAboveTarget) {
-                this._headAnchor.getWorldPosition(this._targetWorldPosition);
-                this._targetWorldPosition.y += this._headOffsetY;
-                this._mainCamera.convertToUINode(this._targetWorldPosition, this.node.parent, this._targetHudPosition);
-                this.node.setPosition(this._targetHudPosition.x, this._targetHudPosition.y, 0);
-                this._pointerNode.setRotationFromEuler(0, 0, -90);
-            }
             return;
         }
 
