@@ -92,7 +92,7 @@
     "itemType": "battleBuff",
     "useCount": 1,
     "currencyType": "gold",
-    "price": 27000
+    "price": 1000
   },
   "20009": {
     "key": "bossDamage",

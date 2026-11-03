@@ -214,7 +214,7 @@
     "waveInterval": 0.01,
     "spawnRadius": 200,
     "explosionRadiusByLevel": [
-      112.5
+      85
     ]
   }
 }

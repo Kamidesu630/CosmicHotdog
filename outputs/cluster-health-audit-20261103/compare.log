@@ -1,0 +1,294 @@
+﻿200关固定构筑压力 1 仅天赋100 1.3958147676224157 1.744006730483019
+200关固定构筑压力 1 天赋100与六件最高品质 0.8866132679006102 1.107782739100873
+200关固定构筑压力 2 仅天赋100 1.2611605872385894 1.5757624889658708
+200关固定构筑压力 2 天赋100与六件最高品质 0.8045041368944453 1.0051911342328548
+[
+  {
+    "stage": 4,
+    "scenario": "当前",
+    "level70": 25,
+    "fullBuildAt70": null,
+    "meanLoadRatio": 1,
+    "peakLoadRatio": 1,
+    "currentClusterEhpShare": 0.1517273576097108
+  },
+  {
+    "stage": 4,
+    "scenario": "全部生命2倍",
+    "level70": 25,
+    "fullBuildAt70": null,
+    "meanLoadRatio": 1.600000000000003,
+    "peakLoadRatio": 1.5999999999999974,
+    "currentClusterEhpShare": 0.1517273576097108
+  },
+  {
+    "stage": 4,
+    "scenario": "常规1.5集群2",
+    "level70": 25,
+    "fullBuildAt70": null,
+    "meanLoadRatio": 1.2606909430438835,
+    "peakLoadRatio": 1.3383161512027408,
+    "currentClusterEhpShare": 0.1517273576097108
+  },
+  {
+    "stage": 4,
+    "scenario": "常规1.5集群2经验1.3",
+    "level70": 26,
+    "fullBuildAt70": null,
+    "meanLoadRatio": 1.2606909430438835,
+    "peakLoadRatio": 1.3383161512027408,
+    "currentClusterEhpShare": 0.1517273576097108
+  },
+  {
+    "stage": 4,
+    "scenario": "常规1.5集群2经验1.5",
+    "level70": 27,
+    "fullBuildAt70": null,
+    "meanLoadRatio": 1.2606909430438835,
+    "peakLoadRatio": 1.3383161512027408,
+    "currentClusterEhpShare": 0.1517273576097108
+  },
+  {
+    "stage": 4,
+    "scenario": "常规1.5集群2经验2",
+    "level70": 30,
+    "fullBuildAt70": null,
+    "meanLoadRatio": 1.2606909430438835,
+    "peakLoadRatio": 1.3383161512027408,
+    "currentClusterEhpShare": 0.1517273576097108
+  },
+  {
+    "stage": 4,
+    "scenario": "常规1.5集群2仅集群经验1.5",
+    "level70": 25,
+    "fullBuildAt70": null,
+    "meanLoadRatio": 1.2606909430438835,
+    "peakLoadRatio": 1.3383161512027408,
+    "currentClusterEhpShare": 0.1517273576097108
+  },
+  {
+    "stage": 4,
+    "scenario": "常规1.5集群2仅集群经验2",
+    "level70": 26,
+    "fullBuildAt70": null,
+    "meanLoadRatio": 1.2606909430438835,
+    "peakLoadRatio": 1.3383161512027408,
+    "currentClusterEhpShare": 0.1517273576097108
+  },
+  {
+    "stage": 20,
+    "scenario": "当前",
+    "level70": 29,
+    "fullBuildAt70": null,
+    "meanLoadRatio": 1,
+    "peakLoadRatio": 1,
+    "currentClusterEhpShare": 0.08405097353408741
+  },
+  {
+    "stage": 20,
+    "scenario": "全部生命2倍",
+    "level70": 29,
+    "fullBuildAt70": null,
+    "meanLoadRatio": 1.6000000000000014,
+    "peakLoadRatio": 1.6000000000000023,
+    "currentClusterEhpShare": 0.08405097353408741
+  },
+  {
+    "stage": 20,
+    "scenario": "常规1.5集群2",
+    "level70": 29,
+    "fullBuildAt70": null,
+    "meanLoadRatio": 1.2336203894136344,
+    "peakLoadRatio": 1.2741941216981747,
+    "currentClusterEhpShare": 0.08405097353408741
+  },
+  {
+    "stage": 20,
+    "scenario": "常规1.5集群2经验1.3",
+    "level70": 30,
+    "fullBuildAt70": null,
+    "meanLoadRatio": 1.2336203894136344,
+    "peakLoadRatio": 1.2741941216981747,
+    "currentClusterEhpShare": 0.08405097353408741
+  },
+  {
+    "stage": 20,
+    "scenario": "常规1.5集群2经验1.5",
+    "level70": 31,
+    "fullBuildAt70": null,
+    "meanLoadRatio": 1.2336203894136344,
+    "peakLoadRatio": 1.2741941216981747,
+    "currentClusterEhpShare": 0.08405097353408741
+  },
+  {
+    "stage": 20,
+    "scenario": "常规1.5集群2经验2",
+    "level70": 33,
+    "fullBuildAt70": null,
+    "meanLoadRatio": 1.2336203894136344,
+    "peakLoadRatio": 1.2741941216981747,
+    "currentClusterEhpShare": 0.08405097353408741
+  },
+  {
+    "stage": 20,
+    "scenario": "常规1.5集群2仅集群经验1.5",
+    "level70": 30,
+    "fullBuildAt70": null,
+    "meanLoadRatio": 1.2336203894136344,
+    "peakLoadRatio": 1.2741941216981747,
+    "currentClusterEhpShare": 0.08405097353408741
+  },
+  {
+    "stage": 20,
+    "scenario": "常规1.5集群2仅集群经验2",
+    "level70": 30,
+    "fullBuildAt70": null,
+    "meanLoadRatio": 1.2336203894136344,
+    "peakLoadRatio": 1.2741941216981747,
+    "currentClusterEhpShare": 0.08405097353408741
+  },
+  {
+    "stage": 100,
+    "scenario": "当前",
+    "level70": 32,
+    "fullBuildAt70": null,
+    "meanLoadRatio": 1,
+    "peakLoadRatio": 1,
+    "currentClusterEhpShare": 0.08609189252257923
+  },
+  {
+    "stage": 100,
+    "scenario": "全部生命2倍",
+    "level70": 32,
+    "fullBuildAt70": null,
+    "meanLoadRatio": 1.6000000000000008,
+    "peakLoadRatio": 1.6000000000000025,
+    "currentClusterEhpShare": 0.08609189252257923
+  },
+  {
+    "stage": 100,
+    "scenario": "常规1.5集群2",
+    "level70": 32,
+    "fullBuildAt70": null,
+    "meanLoadRatio": 1.2344367570090324,
+    "peakLoadRatio": 1.2000000000000013,
+    "currentClusterEhpShare": 0.08609189252257923
+  },
+  {
+    "stage": 100,
+    "scenario": "常规1.5集群2经验1.3",
+    "level70": 32,
+    "fullBuildAt70": null,
+    "meanLoadRatio": 1.2344367570090324,
+    "peakLoadRatio": 1.2000000000000013,
+    "currentClusterEhpShare": 0.08609189252257923
+  },
+  {
+    "stage": 100,
+    "scenario": "常规1.5集群2经验1.5",
+    "level70": 33,
+    "fullBuildAt70": null,
+    "meanLoadRatio": 1.2344367570090324,
+    "peakLoadRatio": 1.2000000000000013,
+    "currentClusterEhpShare": 0.08609189252257923
+  },
+  {
+    "stage": 100,
+    "scenario": "常规1.5集群2经验2",
+    "level70": 34,
+    "fullBuildAt70": 688.9473684210526,
+    "meanLoadRatio": 1.2344367570090324,
+    "peakLoadRatio": 1.2000000000000013,
+    "currentClusterEhpShare": 0.08609189252257923
+  },
+  {
+    "stage": 100,
+    "scenario": "常规1.5集群2仅集群经验1.5",
+    "level70": 32,
+    "fullBuildAt70": null,
+    "meanLoadRatio": 1.2344367570090324,
+    "peakLoadRatio": 1.2000000000000013,
+    "currentClusterEhpShare": 0.08609189252257923
+  },
+  {
+    "stage": 100,
+    "scenario": "常规1.5集群2仅集群经验2",
+    "level70": 32,
+    "fullBuildAt70": null,
+    "meanLoadRatio": 1.2344367570090324,
+    "peakLoadRatio": 1.2000000000000013,
+    "currentClusterEhpShare": 0.08609189252257923
+  },
+  {
+    "stage": 200,
+    "scenario": "当前",
+    "level70": 34,
+    "fullBuildAt70": 883.3333333333334,
+    "meanLoadRatio": 1,
+    "peakLoadRatio": 1,
+    "currentClusterEhpShare": 0.10269873468039084
+  },
+  {
+    "stage": 200,
+    "scenario": "全部生命2倍",
+    "level70": 34,
+    "fullBuildAt70": 883.3333333333334,
+    "meanLoadRatio": 1.6000000000000039,
+    "peakLoadRatio": 1.6000000000000052,
+    "currentClusterEhpShare": 0.10269873468039084
+  },
+  {
+    "stage": 200,
+    "scenario": "常规1.5集群2",
+    "level70": 34,
+    "fullBuildAt70": 883.3333333333334,
+    "meanLoadRatio": 1.2410794938721548,
+    "peakLoadRatio": 1.2494542764106886,
+    "currentClusterEhpShare": 0.10269873468039084
+  },
+  {
+    "stage": 200,
+    "scenario": "常规1.5集群2经验1.3",
+    "level70": 34,
+    "fullBuildAt70": 829.2857142857143,
+    "meanLoadRatio": 1.2410794938721548,
+    "peakLoadRatio": 1.2494542764106886,
+    "currentClusterEhpShare": 0.10269873468039084
+  },
+  {
+    "stage": 200,
+    "scenario": "常规1.5集群2经验1.5",
+    "level70": 35,
+    "fullBuildAt70": 772,
+    "meanLoadRatio": 1.2410794938721548,
+    "peakLoadRatio": 1.2494542764106886,
+    "currentClusterEhpShare": 0.10269873468039084
+  },
+  {
+    "stage": 200,
+    "scenario": "常规1.5集群2经验2",
+    "level70": 36,
+    "fullBuildAt70": 683.6538461538462,
+    "meanLoadRatio": 1.2410794938721548,
+    "peakLoadRatio": 1.2494542764106886,
+    "currentClusterEhpShare": 0.10269873468039084
+  },
+  {
+    "stage": 200,
+    "scenario": "常规1.5集群2仅集群经验1.5",
+    "level70": 34,
+    "fullBuildAt70": 853.3333333333334,
+    "meanLoadRatio": 1.2410794938721548,
+    "peakLoadRatio": 1.2494542764106886,
+    "currentClusterEhpShare": 0.10269873468039084
+  },
+  {
+    "stage": 200,
+    "scenario": "常规1.5集群2仅集群经验2",
+    "level70": 34,
+    "fullBuildAt70": 810,
+    "meanLoadRatio": 1.2410794938721548,
+    "peakLoadRatio": 1.2494542764106886,
+    "currentClusterEhpShare": 0.10269873468039084
+  }
+]
