@@ -190,27 +190,36 @@ export class EntrySelectWindow extends BaseWindow {
         const takeAllTipsNode = takeAllButtonNode.getChildByName('img').getChildByName('tips');
         /** 当前是否还有免费刷新次数 */
         const hasFreeReroll = app.combatData.affixRerollRemainCount > 0;
-        /** 当前是否还有广告刷新次数 */
-        const hasAdReroll = app.combatData.affixAdRerollRemainCount > 0;
+        // 暂时取消广告刷新次数限制，保留原判断便于恢复。
+        // const hasAdReroll = app.combatData.affixAdRerollRemainCount > 0;
         /** GM 无广告模式是否开启 */
         const isGmNoAdMode = app.sdkMgr.isGmNoAdMode;
-        refreshButtonNode.active = hasFreeReroll || hasAdReroll;
-        takeAllButtonNode.active = app.combatData.takeAllAdRemainCount > 0;
-        takeAllTipsNode.active = app.combatData.takeAllAdRemainCount > 0;
+        // 暂时取消广告次数对按钮显示的限制，并隐藏剩余次数提示。
+        // refreshButtonNode.active = hasFreeReroll || hasAdReroll;
+        // takeAllButtonNode.active = app.combatData.takeAllAdRemainCount > 0;
+        // takeAllTipsNode.active = app.combatData.takeAllAdRemainCount > 0;
+        refreshButtonNode.active = true;
+        takeAllButtonNode.active = true;
+        takeAllTipsNode.active = false;
         if (hasFreeReroll) {
             refreshFreeTextNode.active = true;
             refreshAdTextNode.active = false;
             refreshTipsNode.active = false;
         }
         else {
-            refreshFreeTextNode.active = isGmNoAdMode && hasAdReroll;
-            refreshAdTextNode.active = !isGmNoAdMode && hasAdReroll;
-            refreshTipsNode.active = hasAdReroll;
+            // 暂时取消广告刷新次数对文本和提示的限制。
+            // refreshFreeTextNode.active = isGmNoAdMode && hasAdReroll;
+            // refreshAdTextNode.active = !isGmNoAdMode && hasAdReroll;
+            // refreshTipsNode.active = hasAdReroll;
+            refreshFreeTextNode.active = isGmNoAdMode;
+            refreshAdTextNode.active = !isGmNoAdMode;
+            refreshTipsNode.active = false;
         }
         takeAllTextNode.active = !isGmNoAdMode;
         takeAllFreeTextNode.active = isGmNoAdMode;
-        refreshTipsNode.getComponent(RichText).string = this.buildRemainCountRichText(app.combatData.affixAdRerollRemainCount);
-        takeAllTipsNode.getComponent(RichText).string = this.buildRemainCountRichText(app.combatData.takeAllAdRemainCount);
+        // 暂时隐藏广告剩余次数，保留原文本更新逻辑便于恢复。
+        // refreshTipsNode.getComponent(RichText).string = this.buildRemainCountRichText(app.combatData.affixAdRerollRemainCount);
+        // takeAllTipsNode.getComponent(RichText).string = this.buildRemainCountRichText(app.combatData.takeAllAdRemainCount);
         refreshButton.interactable = !this._isProcessing;
         takeAllButton.interactable = !this._isProcessing && this.hasDisplayedCandidate();
     }
@@ -346,9 +355,10 @@ export class EntrySelectWindow extends BaseWindow {
         for (let i = 0; i < this._displayedCardRuntimeList.length; i++) {
             this._displayedCardRuntimeList[i].card.enableSelect();
         }
-        if (app.combatData.takeAllAdRemainCount > 0) {
-            app.sdkMgr.trackRewardedVideoAdPlacementShow(RewardedVideoAdPlacement.MULTIPLIER_RECEIVE);
-        }
+        // 暂时取消全都要广告次数对曝光统计的限制，保留原判断便于恢复。
+        // if (app.combatData.takeAllAdRemainCount > 0) {
+        app.sdkMgr.trackRewardedVideoAdPlacementShow(RewardedVideoAdPlacement.MULTIPLIER_RECEIVE);
+        // }
         if (this.model === entryWindowModel.colorAffix) {
             app.sdkMgr.trackRewardedVideoAdPlacementShow(RewardedVideoAdPlacement.OTHER);
         }
@@ -528,7 +538,8 @@ export class EntrySelectWindow extends BaseWindow {
                 }
                 this._isProcessing = false;
                 await this.reloadCurrentCandidates(true);
-                app.combatData.consumeAffixAdReroll();
+                // 暂时取消广告刷新次数消耗，保留原逻辑便于恢复。
+                // app.combatData.consumeAffixAdReroll();
                 this.refreshActionButtonState();
                 hasCompletedRefresh = true;
             }
@@ -568,7 +579,8 @@ export class EntrySelectWindow extends BaseWindow {
             }
             this.refreshActionButtonState();
             this.applyAllDisplayedCandidateReward();
-            app.combatData.consumeTakeAllAd();
+            // 暂时取消全都要广告次数消耗，保留原逻辑便于恢复。
+            // app.combatData.consumeTakeAllAd();
             this.refreshActionButtonState();
             for (let i = 0; i < this._displayedCardRuntimeList.length; i++) {
                 this._displayedCardRuntimeList[i].card.playSelectAnimation();
