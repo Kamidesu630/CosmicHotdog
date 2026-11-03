@@ -611,9 +611,29 @@ export class UserModel{
         return result;
     }
 
-    /** 读取确认分解弹窗展示的回收金币 */
+    /** 累计强化材料按勾玉定价折算，与基础价值及强化勾玉统一折现 */
     public getEquipmentSalvageGold(uid: number) {
-        return this.equipment.getSalvageGold(uid, app.gameRulesConfig.salvageMultiplier);
+        /** 待分解装备实例 */
+        const item = this.equipment.getInstance(uid);
+        /** 装备的初始强化等级配置 */
+        const row = this.equipment.getRow(item.itemId);
+        /** 强化材料的勾玉定价 */
+        const materials = app.dataConfig.getTable<Record<string, { currencyType: string; price: number }>>('consumableData');
+        /** 已消耗强化材料折算的勾玉总额 */
+        let materialGold = 0;
+        /** 每个已完成强化的目标等级 */
+        for (let level = row.initEnhanceLevel + 1; level <= item.enhanceLevel; level++) {
+            /** 当前目标等级消耗的材料费用 */
+            for (const cost of app.equipmentGrowthData.getEnhanceMaterialCosts(level)) {
+                /** 当前材料的物品定价 */
+                const material = materials[String(cost.itemId)];
+                if (material.currencyType !== 'gold' || !Number.isSafeInteger(material.price) || material.price < 0) {
+                    throw new Error(`[UserModel] 强化材料回收定价非法: itemId=${cost.itemId}, price=${material.price}`);
+                }
+                materialGold += material.price * cost.count;
+            }
+        }
+        return this.equipment.getSalvageGold(uid, app.gameRulesConfig.salvageMultiplier, materialGold);
     }
 
     /** 装备删除与回收金币同步保存，再统一通知金币变化 */

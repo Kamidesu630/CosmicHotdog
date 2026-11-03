@@ -25,8 +25,16 @@ function createUser() {
     const listeners = new Map();
     /** 是否模拟本地保存失败 */
     let failSave = false;
+    /** 正式材料费用计算，使用已初始化的配置快照 */
+    const MaterialCosts = extractClass('assets/script/cfg/equipmentGrowthData.ts', ['getEnhanceMaterialCosts']);
+    /** 与实际强化扣料共用的规则 */
+    const materialCosts = Object.assign(new MaterialCosts(), {
+        _isReady: true, _materialRules: Object.values(readConfig('equipmentEnhanceMaterialData')),
+    });
     /** 当前测试依赖 */
     const app = {
+        dataConfig: { getTable: readConfig },
+        equipmentGrowthData: materialCosts,
         gameRulesConfig: { salvageMultiplier: readConfig('gameRules')[1].salvageMultiplier },
         notification: {
             on(type, handler, target) { listeners.set(target, { type, handler }); },
@@ -109,21 +117,55 @@ test('报价不改数据，分解仓库实例与金币一起保存，同配置�
     const [item, other] = user.equipment.getWarehouseInstances();
     /** 确认前完整存档 */
     const before = user.equipment.snapshot();
-    assert.equal(user.getEquipmentSalvageGold(item.uid), 22);
+    assert.equal(user.getEquipmentSalvageGold(item.uid), 550);
     assert.deepEqual(user.equipment.snapshot(), before);
     /** 分解前保存次数 */
     const saveCount = saves.length;
-    assert.equal(user.decomposeEquipment(item.uid), 22);
-    assert.equal(user._gold, 10022);
+    assert.equal(user.decomposeEquipment(item.uid), 550);
+    assert.equal(user._gold, 10550);
     assert.equal(saves.length, saveCount + 1);
-    assert.equal(saves.at(-1).gold, 10022);
+    assert.equal(saves.at(-1).gold, 10550);
     assert.deepEqual(saves.at(-1).equipment.warehouse, [other]);
     assert.throws(() => user.decomposeEquipment(item.uid), /装备实例不存在/);
-    assert.equal(user._gold, 10022);
+    assert.equal(user._gold, 10550);
     /** 重新读取存档后的装备数据 */
     const reloaded = createUser().user.equipment;
     reloaded.restore(saves.at(-1).equipment);
     assert.deepEqual(reloaded.getWarehouseInstances(), [other]);
+});
+
+test('累计逐级强化勾玉和材料定价后统一折现，免费初始等级不计费，重载后报价一致', () => {
+    /** 本次强化与分解上下文 */
+    const { user, app, table } = createUser();
+    table['605'].initEnhanceLevel = 3;
+    user.equipment.addItem(605);
+    /** 本次待强化装备 */
+    const item = user.equipment.getWarehouseInstances()[0];
+    /** 按真实强化扣费入口累计的勾玉 */
+    let goldSpent = 0;
+    /** 按真实材料规则累计的材料数量 */
+    let materialSpent = 0;
+    /** 未强化时仅回收装备基础价格 */
+    assert.equal(user.getEquipmentSalvageGold(item.uid), Math.floor(table['605'].price * 0.5));
+    while (user.equipment.getInstance(item.uid).enhanceLevel < 8) {
+        /** 当前实际强化的目标等级 */
+        const targetLevel = user.equipment.getInstance(item.uid).enhanceLevel + 1;
+        materialSpent += app.equipmentGrowthData.getEnhanceMaterialCosts(targetLevel).reduce((sum, cost) => sum + cost.count, 0);
+        assert.equal(user.equipment.enhance(item.uid, 1000000, cost => goldSpent += cost), 'SUCCESS');
+    }
+    /** 累计基础价格、强化勾玉和材料价值后的预期回收量 */
+    const expected = Math.floor((table['605'].price + goldSpent + materialSpent * readConfig('consumableData')['20004'].price) * 0.5);
+    /** 报价前的完整装备快照 */
+    const snapshot = user.equipment.snapshot();
+    assert.equal(user.getEquipmentSalvageGold(item.uid), expected);
+    assert.deepEqual(user.equipment.snapshot(), snapshot);
+    /** 重载后的独立用户，沿用相同装备初始等级配置 */
+    const reloaded = createUser();
+    reloaded.table['605'].initEnhanceLevel = 3;
+    reloaded.user.equipment.restore(snapshot);
+    assert.equal(reloaded.user.getEquipmentSalvageGold(item.uid), expected);
+    assert.equal(user.decomposeEquipment(item.uid), expected);
+    assert.equal(user._gold, 10000 + expected);
 });
 
 test('分解已穿戴装备清空所属槽位，百分比支持小数和零，非法配置不删除物品', () => {
@@ -194,7 +236,7 @@ async function openConfirmation() {
     await Promise.all([detail.onDecompose(), detail.onDecompose()]);
     assert.equal(openCount, 1);
     assert.equal(confirmData.title, '确认分解');
-    assert.equal(confirmData.salvageGold, 22);
+    assert.equal(confirmData.salvageGold, 550);
     /** 使用正式确认与取消方法的弹窗类 */
     const Tips = extractClass('assets/script/game/window/tipsPopUpWindow.ts', ['initWindow', 'onClickConfirm', 'onClickCancel', 'onClickClose'], { Label: 'Label', TipsPopUpConfirmType });
     /** 当前确认弹窗 */
@@ -207,7 +249,7 @@ async function openConfirmation() {
     tips.initWindow(confirmData);
     assert.equal(tips.views.content.active, false);
     assert.equal(tips.views.content_2.active, true);
-    assert.equal(tips.views.txt_2.string, 'x22');
+    assert.equal(tips.views.txt_2.string, 'x550');
     return { ...context, tips, detail, uid };
 }
 
@@ -228,7 +270,7 @@ test('确认只分解一次，删除前解除详情刷新监听，原有普通�
     /** 当前确认流程 */
     const { user, tips, detail, uid } = await openConfirmation();
     await Promise.all([tips.onClickConfirm(), tips.onClickConfirm()]);
-    assert.equal(user._gold, 10022);
+    assert.equal(user._gold, 10550);
     assert.throws(() => user.equipment.getInstance(uid), /装备实例不存在/);
     assert.equal(detail.closed, true);
     tips.initWindow({ title: '提示', content: '原有内容', confirmType: 0 });

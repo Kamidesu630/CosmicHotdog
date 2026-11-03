@@ -380,15 +380,30 @@ export class EquipmentData {
         return changed;
     }
 
-    /** 按基础物品价值和百分比计算回收金币，零碎金币向下取整 */
-    public getSalvageGold(uid: number, multiplier: number) {
+    /** 基础价值与累计强化勾玉、材料折价合计后按百分比回收，最终向下取整 */
+    public getSalvageGold(uid: number, multiplier: number,
+        /** 累计强化材料按物品定价折算的勾玉 */
+        materialGold = 0) {
+        /** 待回收的独立装备实例 */
+        const item = this.findInstance(uid);
         /** 待回收装备的静态配置 */
-        const row = this.getRow(this.findInstance(uid).itemId);
+        const row = this.getRow(item.itemId);
         if (row.currencyType !== 'gold' || !Number.isSafeInteger(row.price) || row.price < 0 ||
             !Number.isFinite(multiplier) || multiplier < 0 || multiplier > 100) {
             throw new Error(`[EquipmentData] 装备回收价格或比例非法: uid=${uid}, price=${row.price}, multiplier=${multiplier}`);
         }
-        return Math.floor(row.price * multiplier / 100);
+        /** 当前品质强化费用配置 */
+        const growth = this._getGrowth(row.grade);
+        /** 尚未折现的装备基础价值及累计强化价值 */
+        let value = row.price + materialGold;
+        /** 逐级累计从初始等级实际提升的勾玉费用 */
+        for (let level = row.initEnhanceLevel; level < item.enhanceLevel; level++) {
+            value += Math.ceil(growth.costBase * Math.pow(growth.costRate, level - 1));
+        }
+        if (!Number.isSafeInteger(materialGold) || materialGold < 0 || !Number.isSafeInteger(value) || value < 0) {
+            throw new Error(`[EquipmentData] 装备累计回收价值非法: uid=${uid}, materialGold=${materialGold}, value=${value}`);
+        }
+        return Math.floor(value * multiplier / 100);
     }
 
     /** 删除指定独立实例，仓库和任意角色已穿戴装备均可定位 */

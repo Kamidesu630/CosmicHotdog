@@ -198,8 +198,10 @@ test('费用行随强化门槛扩容并复用，缺材料标红，满级隐藏�
     const layout = { active: true, addChild() {}, getComponent() { return this; }, updateLayout() {} };
     /** 强化按钮节点 */
     const button = { active: true, getComponent() { return this; } };
+    /** 满级时整体隐藏的强化容器 */
+    const intensify = { active: true, getChildByName: () => button };
     /** 固定按钮层级 */
-    const buttonRoot = { getChildByName: () => ({ getChildByName: () => button }) };
+    const buttonRoot = { getChildByName: () => intensify };
     /** 正式界面费用刷新方法 */
     const Detail = extractClass('assets/script/game/window/equipPopWindow.ts', ['refreshEnhanceCosts'], {
         app: { userModel: Object.assign(user, { gold: user._gold }) },
@@ -227,7 +229,7 @@ test('费用行随强化门槛扩容并复用，缺材料标红，满级隐藏�
     for (let level = 5; level < 10; level++) assert.equal(user.enhanceEquipment(1), 'SUCCESS');
     detail.refreshEnhanceCosts();
     assert.equal(layout.active, false);
-    assert.equal(button.active, false);
+    assert.equal(intensify.active, false);
     assert.equal(button.interactable, false);
     assert.ok(detail._consumeLabels.every(label => !label.node.active));
 });
