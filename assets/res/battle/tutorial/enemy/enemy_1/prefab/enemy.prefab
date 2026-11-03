@@ -1003,7 +1003,10 @@
         "__expectedType__": "cc.AnimationClip"
       }
     ],
-    "_defaultClip": null,
+    "_defaultClip": {
+      "__uuid__": "7e4270f6-c834-41fe-84ae-a50e4c98a6cc",
+      "__expectedType__": "cc.AnimationClip"
+    },
     "_id": ""
   },
   {

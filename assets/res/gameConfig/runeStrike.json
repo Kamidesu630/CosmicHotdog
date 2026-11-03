@@ -223,9 +223,9 @@
     "projectileFlyDistance": 700,
     "projectileHitRadius": 20,
     "scatterCountByLevel": [
-      2
+      4
     ],
     "scatterAngle": 30,
-    "piercing": true
+    "piercing": false
   }
 }

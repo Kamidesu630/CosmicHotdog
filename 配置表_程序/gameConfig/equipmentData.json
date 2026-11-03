@@ -434,7 +434,7 @@
   "631": {
     "key": "equipment_clothing_15",
     "name": "玄甲镇魔铠",
-    "itemPath": "item/icon_item_clothing_15",
+    "itemPath": "item/icon_item_clothing_13",
     "itemType": "clothing",
     "desc": "古代镇魔军玄甲可抵御妖邪，护持周身。",
     "grade": 4,
@@ -450,7 +450,7 @@
   "632": {
     "key": "equipment_clothing_16",
     "name": "钟馗伏魔袍",
-    "itemPath": "item/icon_item_clothing_16",
+    "itemPath": "item/icon_item_clothing_14",
     "itemType": "clothing",
     "desc": "钟馗伏魔法器承载斩鬼镇邪之威，护持周身。",
     "grade": 5,
@@ -1421,7 +1421,7 @@
   "35002": {
     "key": "equipment_clothing_tianshiSet",
     "name": "天师敕令袍",
-    "itemPath": "item/icon_item_clothing_13",
+    "itemPath": "item/icon_item_clothing_16",
     "itemType": "clothing",
     "desc": "天师门人披衣踏罡，衣襟间犹存龙虎山的晨露。",
     "grade": 4,
@@ -1458,7 +1458,7 @@
   "40002": {
     "key": "underworldGrowth_clothing",
     "name": "阴司拘魂衣",
-    "itemPath": "item/icon_item_clothing_14",
+    "itemPath": "item/icon_item_clothing_15",
     "itemType": "clothing",
     "desc": "阴司鬼差执灯踏过黄泉渡口，引领迷途的亡魂。",
     "grade": 4,
