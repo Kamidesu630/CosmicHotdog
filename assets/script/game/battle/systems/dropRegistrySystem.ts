@@ -111,21 +111,30 @@ export class DropRegistrySystem extends BaseWindow {
         }));
     }
 
-    /** 对象池队列中尚无视觉节点的奖励也必须在磁吸截止前入账。 */
+    /** 磁吸补收对象池队列中的奖励，经验仍等待 HUD 飞抵后入账 */
     private collectLogicalRewards(experienceOnly: boolean) {
         /** 同来源、同倍率成批发奖，保持原单件取整语义。 */
-        const groups = new Map<string, DropRewardPayload>();
+        const groups = new Map<string, DropRewardPayload & { position: Vec3; rewardIds: number[] }>();
         for (const [id, reward] of this._logicalRewards) {
+            // 已有 HUD 代理的经验等待飞抵结算，磁吸不能提前重复入账。
+            if (this._hudPickupRewardIds.has(id)) continue;
             if (experienceOnly ? !this.isExpDrop(reward.itemId) : reward.source !== 'monster' || (reward.itemId !== 501 && !this.isExpDrop(reward.itemId))) continue;
             /** 保留来源与倍率的奖励聚合键。 */
             const key = this.rewardKey(reward);
             /** 已有的同类奖励批次。 */
             const previous = groups.get(key);
-            if (previous === undefined) groups.set(key, { ...reward });
-            else previous.count += reward.count;
-            this._logicalRewards.delete(id);
+            if (previous === undefined) groups.set(key, { ...reward, rewardIds: [id] });
+            else {
+                previous.count += reward.count;
+                previous.rewardIds.push(id);
+            }
+            if (!this.isExpDrop(reward.itemId)) this._logicalRewards.delete(id);
         }
         for (const reward of groups.values()) {
+            if (this.isExpDrop(reward.itemId)) {
+                this.startExpHudPickup(reward, reward.position, reward.rewardIds);
+                continue;
+            }
             /** 本批奖励对应的正式物品运行时。 */
             const item = app.itemRuntimeData.getItemRuntime(reward.itemId);
             app.combatData.battleItemSystem.applyItemRuntime(item, app.combatData.heroData.node, reward.experienceMultiplier, reward.count);
@@ -137,7 +146,7 @@ export class DropRegistrySystem extends BaseWindow {
     /** 正在播放出生动画的掉落，结算不能漏掉尚未落地节点。 */
     private _pendingSpawnDrops = new Set<DropItem>();
     /** 同物品、同来源、同倍率聚合的未拾取奖励，容量与奖励种类相关。 */
-    private _reservedRewards = new Map<string, DropRewardPayload>();
+    private _reservedRewards = new Map<string, DropRewardPayload & { position: Vec3 }>();
     /** 精英磁吸仅在事件处理期间生效，不影响后续普通拾取。 */
     private _isPickingAllExperience = false;
 
@@ -148,10 +157,15 @@ export class DropRegistrySystem extends BaseWindow {
     /** 聚合键完整保留来源与经验倍率，不能混入地图自然金币。 */
     private rewardKey(reward: DropRewardPayload) { return `${reward.itemId}:${reward.source}:${reward.experienceMultiplier}`; }
 
-    /** 结算聚合奖励；视觉仍由本轮保留的节点成批播放。 */
+    /** 补收满池回收的聚合奖励，经验仍通过 HUD 抵达后结算 */
     private collectReservedRewards(experienceOnly: boolean) {
         for (const [key, reward] of this._reservedRewards) {
             if (experienceOnly ? !this.isExpDrop(reward.itemId) : reward.source !== 'monster' || (reward.itemId !== 501 && !this.isExpDrop(reward.itemId))) continue;
+            if (this.isExpDrop(reward.itemId)) {
+                this._reservedRewards.delete(key);
+                this.startExpHudPickup(reward, reward.position, []);
+                continue;
+            }
             /** 缓存正式运行时，逐件应用保留现有取整语义。 */
             const item = app.itemRuntimeData.getItemRuntime(reward.itemId);
             app.combatData.battleItemSystem.applyItemRuntime(item, app.combatData.heroData.node, reward.experienceMultiplier, reward.count);
@@ -252,6 +266,12 @@ export class DropRegistrySystem extends BaseWindow {
 
     /** 当前正在播放完成流程的掉落物数量 */
     private _activePickupCount: number = 0;
+    /** HUD 拾取生命周期，清场后禁止旧异步任务更新新一局 */
+    private _hudPickupVersion = 0;
+    /** 正在飞行的经验代理节点，清场时统一停止并回收 */
+    private _hudPickupNodes = new Set<Node>();
+    /** 飞行中仍保留在奖励账本的经验编号，供存档及磁吸去重 */
+    private _hudPickupRewardIds = new Set<number>();
 
     /** 是否正在执行全场掉落收取 */
     private _isPickingAllDrops: boolean = false;
@@ -319,7 +339,7 @@ export class DropRegistrySystem extends BaseWindow {
         const key = this.rewardKey(reward);
         /** 已有的同类奖励批次。 */
         const previous = this._reservedRewards.get(key);
-        if (previous === undefined) this._reservedRewards.set(key, reward);
+        if (previous === undefined) this._reservedRewards.set(key, { ...reward, position: oldestActiveNode.worldPosition.clone() });
         else previous.count += reward.count;
         dropItem.recycleSelf();
         return true;
@@ -554,7 +574,7 @@ export class DropRegistrySystem extends BaseWindow {
         this._isPickingAllExperience = false;
     }
 
-    /** 第十秒补收新落地的合资格奖励，记账不等待视觉动画。 */
+    /** 第十秒补收新落地的合资格奖励，经验仍等待 HUD 飞抵 */
     public finishBossMagnet() {
         this.finishPendingDrops(false);
         this.collectReservedRewards(false);
@@ -575,6 +595,7 @@ export class DropRegistrySystem extends BaseWindow {
 
     /** 清空整局掉落缓存 */
     public clearAllDrops(shouldClearSpatialHash: boolean = true) {
+        this.clearHudPickups();
         this._pendingSpawnDrops.clear();
         this._logicalRewards.clear();
         this._reservedRewards.clear();
@@ -594,16 +615,27 @@ export class DropRegistrySystem extends BaseWindow {
     }
 
     protected onDestroy() {
+        this.clearHudPickups();
         app.objectPoolManager.unregisterFullPoolRecycleHandler(this._fullPoolRecycleHandler);
     }
 
     /** 执行一次掉落拾取 */
     private pickupDrop(runtime: DropRuntime, heroNode: Node) {
-        // 同一个注册实例只能发放一次，异步动画回调不再拥有奖励记账权。
+        // 同一个注册实例只能进入一次拾取流程，经验在 HUD 抵达时领取账本。
         if (runtime.isPicking) return;
         runtime.isPicking = true;
-        this._activePickupCount += 1;
         this.unregisterDrop(runtime.dropId);
+        if (runtime.dropItem.equipmentItemId === 0 && this.isExpDrop(runtime.itemId)) {
+            /** 飞行前缓存奖励编号，地面节点回池后不能再读取其载荷 */
+            const rewardId = runtime.dropItem.logicalRewardId;
+            /** 仅未领取且未进入其他飞行的奖励可以在抵达后入账 */
+            const shouldApply = rewardId === 0 || (this.hasLogicalReward(rewardId) && !this._hudPickupRewardIds.has(rewardId));
+            // 先回收地面节点，后续 HUD 飞行只使用独立载荷。
+            runtime.dropItem.recycleSelf();
+            this.startExpHudPickup(runtime, runtime.worldPosition, rewardId > 0 && shouldApply ? [rewardId] : [], runtime.isBossDrop, shouldApply);
+            return;
+        }
+        this._activePickupCount += 1;
         if (runtime.dropItem.logicalRewardId > 0 && !this.claimLogicalReward(runtime.dropItem.logicalRewardId)) {
             // 全场磁吸已完成逻辑结算，迟到表现只播放飞行，不再重复发奖。
             runtime.dropItem.playPickupAnimation(heroNode, () => {}, () => {
@@ -629,14 +661,6 @@ export class DropRegistrySystem extends BaseWindow {
         /** 任务拾取分类键，普通与大经验共用经验灵魂进度 */
         const taskPickupKey = itemRuntime.itemType === 'exp' ? 'exp' : itemRuntime.key;
         app.taskSystem.recordTaskProgressByAdd('pickupItem', taskPickupKey, runtime.count);
-        if (this.isExpDrop(runtime.itemId)) {
-            app.combatData.battleItemSystem.applyItemRuntime(itemRuntime, heroNode, runtime.experienceMultiplier, runtime.count);
-            runtime.dropItem.playPickupAnimation(heroNode, () => {}, () => {
-                runtime.dropItem.recycleSelf();
-                this.finishDropPickup(runtime);
-            });
-            return;
-        }
         if (runtime.dropItem.isSpecialHealDrop) {
             app.audioMgr.playHealthPackHealClip();
             app.combatData.battleItemSystem.applyItemRuntime(itemRuntime, heroNode, runtime.experienceMultiplier, runtime.count);
@@ -655,7 +679,7 @@ export class DropRegistrySystem extends BaseWindow {
     }
 
     /** 记录单个掉落物完成拾取动画与效果结算 */
-    private finishDropPickup(runtime: DropRuntime) {
+    private finishDropPickup(runtime: Pick<DropRuntime, 'itemId' | 'isBossDrop'>) {
         if (this._activePickupCount <= 0) {
             throw new Error('[DropRegistrySystem] 掉落拾取完成计数异常');
         }
@@ -718,8 +742,64 @@ export class DropRegistrySystem extends BaseWindow {
     }
 
 
-    /** 经验掉落播放 HUD 代理飞行动画并在到达后结算 */
-    private async playExpHudPickupAndApply(runtime: DropRuntime, heroNode: Node) {
+    /** 停止并回收当前 HUD 代理，跨帧取池任务由生命周期校验取消 */
+    private clearHudPickups() {
+        ++this._hudPickupVersion;
+        for (const node of this._hudPickupNodes) {
+            Tween.stopAllByTarget(node);
+            app.objectPoolManager.recycle('dropItemHud', node);
+        }
+        this._hudPickupNodes.clear();
+        this._hudPickupRewardIds.clear();
+    }
+
+    /** 地面经验、磁吸及聚合经验共用抵达后入账流程 */
+    private startExpHudPickup(reward: DropRewardPayload, position: Vec3, rewardIds: number[], isBossDrop = false, shouldApply = true) {
+        /** 本次拾取所属的 HUD 生命周期 */
+        const version = this._hudPickupVersion;
+        /** 本批经验绑定的角色，不能在异步抵达后读取新一局的角色 */
+        const heroNode = app.combatData.heroData.node;
+        /** 完成计数所需的独立信息 */
+        const completion = { itemId: reward.itemId, isBossDrop };
+        this._activePickupCount++;
+        /** 本批飞行绑定的全部逻辑奖励编号 */
+        for (const id of rewardIds) this._hudPickupRewardIds.add(id);
+        this.playExpHudPickup(reward, position, () => {
+            if (shouldApply) {
+                /** 抵达时同步领取本批账本，避免之后磁吸重复发放 */
+                for (const id of rewardIds) {
+                    this.claimLogicalReward(id);
+                    this._hudPickupRewardIds.delete(id);
+                }
+                /** 本批经验对应的正式物品运行时 */
+                const itemRuntime = app.itemRuntimeData.getItemRuntime(reward.itemId);
+                app.combatData.battleItemSystem.applyItemRuntime(itemRuntime, heroNode, reward.experienceMultiplier, reward.count);
+                app.notification.emit(AppEventType.HERO_PICKUP_ITEM_EVENT, reward.itemId, reward.count);
+                app.taskSystem.recordTaskProgressByAdd('pickupItem', 'exp', reward.count);
+            }
+            this.finishDropPickup(completion);
+        }).catch(error => {
+            if (version === this._hudPickupVersion) {
+                /** 失败时释放飞行标记，已登记的奖励仍保留在账本中 */
+                for (const id of rewardIds) this._hudPickupRewardIds.delete(id);
+                if (shouldApply && rewardIds.length === 0) {
+                    /** 无逻辑编号的旧掉落或聚合奖励回存，等待下一次收取 */
+                    const key = this.rewardKey(reward);
+                    /** 已有的同类待收取奖励 */
+                    const previous = this._reservedRewards.get(key);
+                    if (previous === undefined) this._reservedRewards.set(key, { ...reward, position });
+                    else previous.count += reward.count;
+                }
+                this.finishDropPickup(completion);
+            }
+            console.error(`[DropRegistrySystem] 经验 HUD 拾取动画失败: itemId=${reward.itemId}`, error);
+        });
+    }
+
+    /** 复用 HUD 代理，从掉落屏幕位置飞往经验条，抵达后执行结算 */
+    private async playExpHudPickup(reward: DropRewardPayload, position: Vec3, onArrive: () => void) {
+        /** 本次代理生成所属的 HUD 生命周期 */
+        const version = this._hudPickupVersion;
         /** HUD 特效父节点 */
         const hudEffectParent = app.combatData.commonBattleHUD.getHudEffectParent;
         /** HUD 经验飞行代理节点 */
@@ -728,16 +808,25 @@ export class DropRegistrySystem extends BaseWindow {
             undefined,
             hudEffectParent,
         );
-        this.initExpHudProxyNode(hudProxyNode, runtime.itemId, runtime.worldPosition);
-        runtime.dropItem.recycleSelf();
-        this.playHudProxyFlightAnimation(hudProxyNode, () => {
-            app.combatData.commonBattleHUD.playExpArriveEffect();
-            for (let i = 0; i < runtime.count; i++) {
-                app.combatData.battleItemSystem.applyItemById(runtime.itemId, heroNode, runtime.experienceMultiplier);
-            }
+        if (version !== this._hudPickupVersion) {
             app.objectPoolManager.recycle('dropItemHud', hudProxyNode);
-            this.finishDropPickup(runtime);
-        });
+            return;
+        }
+        this._hudPickupNodes.add(hudProxyNode);
+        try {
+            this.initExpHudProxyNode(hudProxyNode, reward.itemId, position);
+            this.playHudProxyFlightAnimation(hudProxyNode, () => {
+                // 清场会取消旧代理，迟到回调不再影响拾取计数或复用后的节点。
+                if (version !== this._hudPickupVersion || !this._hudPickupNodes.delete(hudProxyNode)) return;
+                app.objectPoolManager.recycle('dropItemHud', hudProxyNode);
+                onArrive();
+                app.combatData.commonBattleHUD.playExpArriveEffect();
+            });
+        } catch (error) {
+            this._hudPickupNodes.delete(hudProxyNode);
+            app.objectPoolManager.recycle('dropItemHud', hudProxyNode);
+            throw error;
+        }
     }
 
     /** 初始化经验 HUD 飞行代理节点 */

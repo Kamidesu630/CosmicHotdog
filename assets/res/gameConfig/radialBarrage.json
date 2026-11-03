@@ -111,23 +111,6 @@
     "roundInterval": 1,
     "triggeredAnimationDuration": 0.5
   },
-  "9": {
-    "skillId": 212,
-    "level": 1,
-    "name": "弱化散弹齐射",
-    "reaction": 1,
-    "damage": 300,
-    "cooldown": 10,
-    "searchRange": 800,
-    "projectileCount": 3,
-    "projectileSpeed": 200,
-    "rounds": 1,
-    "roundInterval": 1,
-    "triggeredAnimationDuration": 0.5,
-    "projectileRange": 800,
-    "projectileAngle": 60,
-    "bulletId": 3
-  },
   "10": {
     "skillId": 216,
     "level": 1,

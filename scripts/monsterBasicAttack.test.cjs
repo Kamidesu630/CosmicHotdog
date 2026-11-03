@@ -71,7 +71,7 @@ test('远程怪物射程接近且低于符箓，怪物类型保留差异且追�
 });
 
 test('技能就绪时优先施法，冷却时普攻；已有普攻完成后再放就绪技能',()=>{
-    for(const id of [103,104,152,203]){
+    for(const id of [103,104,152,203,221,222,223]){
         /** 同时处于普攻与技能范围内，技能不能被普攻抢占。 */
         const ready=createMonster(id,20);
         ready.brain.processFrameTask(0.1);
@@ -122,12 +122,12 @@ test('普攻组件按配置选择近战或远程，巫婆弹丸数量与散射�
         const controller=Object.assign(new Controller(),{unitData:readConfig('unitData')[id],_rangedAttackComponent:null,_meleeAttackComponent:null,
             getComponent:()=>null,node:{addComponent:Type=>new Type()}});
         const component=controller._resolveUnitAttackComponent();
-        assert.ok(component instanceof ([104,203].includes(id)?UnitRangedAttack:UnitMeleeAttack));
+        assert.ok(component instanceof ([104,203,221,222,223].includes(id)?UnitRangedAttack:UnitMeleeAttack));
         if(component instanceof UnitRangedAttack){
             const ranged=Object.assign(new Ranged(),{unitController:controller});
             ranged._initializeRangedConfig();
-            assert.equal(ranged._baseBulletNum,1);
-            assert.equal(ranged._angle,0);
+            assert.equal(ranged._baseBulletNum,3);
+            assert.equal(ranged._angle,30);
             assert.equal(ranged._bulletData.scriptName,'PrimaryBullet');
         }
     }

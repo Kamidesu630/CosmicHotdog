@@ -62,7 +62,7 @@
     "attack": 280,
     "attackRange": 600,
     "armor": 90,
-    "attackInterval": 1,
+    "attackInterval": 2,
     "chaseRange": 500,
     "health": 1400,
     "size": 25,
@@ -72,8 +72,8 @@
     "useSkill": [
       302
     ],
-    "bulletNum": 1,
-    "angle": 0,
+    "bulletNum": 3,
+    "angle": 30,
     "canBeExecuted": true,
     "animation": true,
     "behaviorType": "normal",
@@ -311,8 +311,8 @@
     "useSkill": [
       306
     ],
-    "bulletNum": 1,
-    "angle": 0,
+    "bulletNum": 3,
+    "angle": 30,
     "canBeExecuted": false,
     "animation": true,
     "behaviorType": "normal",
@@ -476,8 +476,8 @@
     "useSkill": [
       221
     ],
-    "bulletNum": 1,
-    "angle": 0,
+    "bulletNum": 3,
+    "angle": 30,
     "canBeExecuted": false,
     "animation": true,
     "behaviorType": "normal",
@@ -506,8 +506,8 @@
     "useSkill": [
       222
     ],
-    "bulletNum": 1,
-    "angle": 0,
+    "bulletNum": 3,
+    "angle": 30,
     "canBeExecuted": false,
     "animation": true,
     "behaviorType": "normal",
@@ -536,8 +536,8 @@
     "useSkill": [
       223
     ],
-    "bulletNum": 1,
-    "angle": 0,
+    "bulletNum": 3,
+    "angle": 30,
     "canBeExecuted": false,
     "animation": true,
     "behaviorType": "normal",

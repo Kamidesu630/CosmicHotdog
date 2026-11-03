@@ -74,13 +74,20 @@ test('随机召唤每次6到10只且只选择本关已开放常规怪物',()=>{
         for(const id of call[2])assert(pool.includes(id));
     }
 });
-test('弱化大弹幕以瞄准方向为中心发射三颗，速度200且左右各30度',async()=>{
+test('弱化大弹幕三颗母弹各分裂三发，母弹与子弹均左右各30度',async()=>{
     /** 复用真实弹幕发射器，只隔离对象池。 */
-    const battle=createSkillContext({},false,true),directions=[],keys=[];
+    const battle=createSkillContext({},false,true),directions=[],keys=[],bullets=[];
     battle.app.combatData.worldRoot.bulletRoot={};
     battle.app.objectPoolManager.spawnAndInit=async key=>{keys.push(key);return {};};
-    battle.app.objectPoolManager.getCachedScript=()=>({initBullet:direction=>directions.push(direction)});
-    const row=Object.values(table('radialBarrage')).find(row=>row.skillId===212);
+    battle.app.objectPoolManager.getCachedScript=()=>{
+        /** 保留真实发射器设置的母弹回调与飞行参数。 */
+        const bullet={initBullet:direction=>directions.push(direction)};
+        bullets.push(bullet);
+        return bullet;
+    };
+    const row=Object.values(table('scatterBarrage')).find(row=>row.skillId===212);
+    assert.equal(table('enemySkillData')[212].skillType,'scatterBarrage');
+    assert.equal(table('enemySkillData')[212].table,'scatterBarrage');
     const {emitEnemyBarrage}=battle.load(skillRoot+'enemyBarrageEmitter.ts');
     const origin=new battle.cc.Vec3();
     await emitEnemyBarrage({},origin,2,100,row,()=>true,1,Math.PI/2);
@@ -88,6 +95,38 @@ test('弱化大弹幕以瞄准方向为中心发射三颗，速度200且左右�
     for(let i=0;i<3;i++)assert(Math.abs(Math.atan2(directions[i].y,directions[i].x)-(60+i*30)*Math.PI/180)<1e-10);
     assert(keys.every(key=>key===table('bulletData')[3].key));
     assert.equal(row.projectileSpeed,200);
+    for(let index=0;index<3;index++){
+        assert.equal(bullets[index].flyDistance,200);
+        bullets[index].onFlightEnd(origin,directions[index]);
+    }
+    await new Promise(resolve=>setImmediate(resolve));
+    assert.equal(bullets.length,12);
+    assert(keys.slice(3).every(key=>key===table('bulletData')[2].key));
+    for(let index=3;index<12;index++){
+        assert.equal(bullets[index].flySpeed,300);
+        assert.equal(bullets[index].flyDistance,700);
+        assert.equal(bullets[index].onFlightEnd,undefined);
+        /** 三颗母弹的同一侧子弹按异步发射顺序依次出池。 */
+        const expected=(60+(index-3)%3*30+(Math.floor((index-3)/3)-1)*30)*Math.PI/180;
+        assert(Math.abs(Math.atan2(directions[index].y,directions[index].x)-expected)<1e-10);
+    }
+});
+
+test('狙击鬼卷轴取消两层冷却，其余精英保留施法间隔',()=>{
+    /** 正式精英收尾方法及狙击配置。 */
+    const Elite=extractClass('assets/script/game/entity/unit/eliteBrain.ts',['onSkillFinished']);
+    const row=Object.values(table('waveBarrage')).find(row=>row.skillId===215);
+    assert.equal(row.cooldown,0);
+    for(const id of [212,215,221]){
+        /** 各精英使用实际单位配置。 */
+        const brain=Object.assign(new Elite(),{unitController:{unitData:table('unitData')[id]},_isSkillCastPending:true});
+        brain.onSkillFinished(true);
+        assert.equal(brain._isSkillCastPending,false);
+        if(id===215) assert.equal(brain._skillCastIntervalRemaining,0);
+        else assert(brain._skillCastIntervalRemaining>=3&&brain._skillCastIntervalRemaining<6);
+        brain.onSkillFinished(false);
+        assert.equal(brain._skillCastIntervalRemaining,0);
+    }
 });
 test('波纹亚种三道居中及单道狙击，预警射程与索敌范围一致',()=>{
     /** 正式波纹方向方法，排除渲染资源边界。 */

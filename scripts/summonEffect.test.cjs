@@ -18,7 +18,7 @@ function createEffect() {
         static EventType = { FINISHED: 'finished' };
         on(name, callback, target) { animationListeners.set(name, () => callback.call(target)); }
         off(name) { animationListeners.delete(name); }
-        play() { events.push('play'); }
+        play() { assert.equal(node.active, true, '播放召唤动画前必须激活出池节点'); events.push('play'); }
         stop() { events.push('stop'); }
         pause() { events.push('pause'); }
         resume() { events.push('resume'); }
@@ -29,14 +29,14 @@ function createEffect() {
     const container = { exports: {} };
     const animation = new Animation();
     /** 特效所在节点与战斗上下文 */
-    const node = { getComponent: () => animation };
+    const node = { active: false, getComponent: () => animation };
     const app = { commonModel: { gameStatus: true }, combatData: { worldRoot: { effectRoot: {} } },
         notification: {
             on(name, callback, target) { listeners.set(name, () => callback.call(target)); },
             off(name) { listeners.delete(name); },
         },
         objectPoolManager: {
-            recycle(key, recycledNode) { assert.equal(key, 'summonEffect'); assert.equal(recycledNode, node); events.push('recycle'); effect.onDisable(); },
+            recycle(key, recycledNode) { assert.equal(key, 'summonEffect'); assert.equal(recycledNode, node); events.push('recycle'); node.active = false; effect.onDisable(); },
             async spawnAndInit(key, data, parent, position) {
                 assert.equal(key, 'summonEffect');
                 assert.equal(parent, app.combatData.worldRoot.effectRoot);
@@ -114,9 +114,25 @@ test('动画遗漏召唤事件时明确报错，禁止在结束时补生成', as
     assert.ok(state.events.includes('recycle'));
 });
 
+test('特效正常回收后再次出池会重新激活并在事件帧召唤', async () => {
+    /** 复用同一个节点验证连续两次完整召唤。 */
+    const state = createEffect();
+    /** 动画事件实际生成次数。 */
+    let summons = 0;
+    for (let index = 0; index < 2; index++) {
+        await state.SummonEffect.play({}, async () => { summons++; });
+        assert.equal(state.node.active, true);
+        state.effect.summonStart();
+        state.finish();
+        assert.equal(state.node.active, false);
+        assert.equal(state.listeners.size, 0);
+    }
+    assert.equal(summons, 2);
+});
+
 test('召唤资源绑定正确，动画单次播放且保留唯一summonStart事件', () => {
     /** 动画、预制体及资源标识 */
-    const root = path.join(__dirname, '../assets/res/battle/entity/enemy/common');
+    const root = path.join(__dirname, '../assets/res/battle/battleCommon/commonEnemy');
     const clip = JSON.parse(fs.readFileSync(path.join(root, 'anim/rampageAnim_2.anim'), 'utf8'))[0];
     const meta = JSON.parse(fs.readFileSync(path.join(root, 'anim/rampageAnim_2.anim.meta'), 'utf8'));
     const prefab = JSON.parse(fs.readFileSync(path.join(root, 'prefab/rampage_2.prefab'), 'utf8'));

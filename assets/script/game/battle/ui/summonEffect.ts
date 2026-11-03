@@ -33,6 +33,8 @@ export class SummonEffect extends BaseWindow {
     }
 
     private addListener(data: SummonEffectData) {
+        // 对象池回收会禁用节点，每次出池先激活再播放动画。
+        this.node.active = true;
         this._onSummon = data.onSummon;
         this._animation = this.node.getComponent(Animation);
         this._animation.off(Animation.EventType.FINISHED, this.onFinished, this);

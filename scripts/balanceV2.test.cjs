@@ -281,8 +281,13 @@ test('v2对象池无可用视觉节点时，3000份排队经验和金币仍能�
             applyItemRuntime: (item, hero, multiplier, count) => granted.push({ itemId: item.itemId, count, multiplier }),
         } } };
     const Methods = extractClass('assets/script/game/battle/systems/dropRegistrySystem.ts', ['trackLogicalReward', 'hasLogicalReward', 'claimLogicalReward',
-        'collectLogicalRewards', 'getLogicalRewardSaveData', 'restoreLogicalRewards', 'rewardKey'], { app, Vec3, AppEventType: {}, getDropItemPoolKey: () => 'dropExp' });
-    const create = () => Object.assign(new Methods(), { _logicalRewards: new Map(), _nextLogicalRewardId: 1, isExpDrop: id => id === 502 || id === 504 });
+        'collectLogicalRewards', 'getLogicalRewardSaveData', 'restoreLogicalRewards', 'rewardKey', 'startExpHudPickup', 'finishDropPickup'], { app, Vec3, AppEventType: {}, getDropItemPoolKey: () => 'dropExp' });
+    /** 等待经验代理飞抵的回调，奖励与计数使用正式代码 */
+    const arrivals = [];
+    const create = () => Object.assign(new Methods(), { _logicalRewards: new Map(), _nextLogicalRewardId: 1,
+        _hudPickupRewardIds: new Set(), _hudPickupVersion: 0, _activePickupCount: 0,
+        playExpHudPickup(reward, position, onArrive) { arrivals.push(onArrive); return Promise.resolve(); },
+        tryFinishPickupAllDrops() {}, isExpDrop: id => id === 502 || id === 504 });
     const registry = create();
     for (let index = 0; index < 3000; index++) registry.trackLogicalReward({ itemId: 502, count: 1, experienceMultiplier: 1.15, source: 'monster' }, new Vec3(100, 200));
     registry.trackLogicalReward({ itemId: 501, count: 123, experienceMultiplier: 1, source: 'monster' }, new Vec3(300, 400));
@@ -291,7 +296,11 @@ test('v2对象池无可用视觉节点时，3000份排队经验和金币仍能�
     assert.equal(save[0].count, 3000);
     registry.collectLogicalRewards(false);
     registry.collectLogicalRewards(false);
-    assert.deepEqual(granted, [{ itemId: 502, count: 3000, multiplier: 1.15 }, { itemId: 501, count: 123, multiplier: 1 }]);
+    assert.deepEqual(granted, [{ itemId: 501, count: 123, multiplier: 1 }]);
+    assert.equal(arrivals.length, 1);
+    assert.equal(registry.getLogicalRewardSaveData()[0].count, 3000);
+    arrivals.shift()();
+    assert.deepEqual(granted, [{ itemId: 501, count: 123, multiplier: 1 }, { itemId: 502, count: 3000, multiplier: 1.15 }]);
     assert.equal(pickupSoundCount, 2);
     assert.equal(registry.hasLogicalReward(1), false);
     assert.equal(registry.claimLogicalReward(1), false);

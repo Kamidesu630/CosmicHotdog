@@ -95,7 +95,7 @@
     "skillId": 215,
     "name": "狙击波纹齐射",
     "damage": 360,
-    "cooldown": 14,
+    "cooldown": 0,
     "reaction": 2.5,
     "searchRange": 6000,
     "triggeredAnimationDuration": 0.5,

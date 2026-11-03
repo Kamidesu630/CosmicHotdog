@@ -62,10 +62,11 @@ export class EliteBrain extends EnemyBrain {
         return true;
     }
 
-    /** 完成后保留随机间隔，被打断时立即恢复选技资格。 */
+    /** 狙击鬼卷轴连续瞄准，其余精英完成后保留随机间隔。 */
     protected onSkillFinished(completed: boolean) {
         this._isSkillCastPending = false;
-        this._skillCastIntervalRemaining = completed ? 3 + Math.random() * 3 : 0;
+        this._skillCastIntervalRemaining = completed && this.unitController.unitData.key !== 'enemy_elite_215'
+            ? 3 + Math.random() * 3 : 0;
     }
 
     /** 精英与首领只注册战斗分帧任务，不重复注册普通AI任务。 */
