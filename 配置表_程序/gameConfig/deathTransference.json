@@ -7,7 +7,9 @@
     "cooldown": 15,
     "searchRange": 0,
     "triggeredAnimationDuration": 1.5,
-    "triggerDistance": 1000,
-    "guaranteedDistance": 2000
+    "triggerDistance": 200,
+    "guaranteedDistance": 1000,
+    "triggerProbability": 0,
+    "maxTriggerProbability": 100
   }
 }

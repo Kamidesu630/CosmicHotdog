@@ -12,10 +12,14 @@ const EFFECT_POOL_KEY = 'bossDeathTransference';
 /** 死亡传送：待机前摇、贴近玩家传送、待机后摇，完成后由首领大脑刷新其他技能。 */
 @ccclass('DeathTransference')
 export class DeathTransference extends BaseEnemySkill {
-    /** 超过该距离才参与传送概率判定 */
+    /** 概率开始增长的距离 */
     public configTriggerDistance = 0;
-    /** 达到该距离时必定选择传送 */
+    /** 概率增长到上限的距离 */
     public configGuaranteedDistance = 0;
+    /** 起始触发概率，使用零至一百的百分数 */
+    public configTriggerProbability = -1;
+    /** 上限触发概率，使用零至一百的百分数 */
+    public configMaxTriggerProbability = -1;
     /** 当前是否处于传送流程 */
     private _casting = false;
     /** 当前是否已传送并进入后摇 */
@@ -67,7 +71,12 @@ export class DeathTransference extends BaseEnemySkill {
         super.addListener();
         if (!Number.isFinite(this.configTriggerDistance) || this.configTriggerDistance < 0
             || !Number.isFinite(this.configGuaranteedDistance) || this.configGuaranteedDistance <= this.configTriggerDistance) {
-            throw new Error('[DeathTransference] 传送距离阈值配置非法，必定触发距离必须大于起始距离');
+            throw new Error('[DeathTransference] 传送距离阈值配置非法，上限距离必须大于起始距离');
+        }
+        if (!Number.isFinite(this.configTriggerProbability) || this.configTriggerProbability < 0
+            || !Number.isFinite(this.configMaxTriggerProbability) || this.configMaxTriggerProbability > 100
+            || this.configMaxTriggerProbability < this.configTriggerProbability) {
+            throw new Error('[DeathTransference] 传送概率配置非法，概率须在零至一百之间且上限不得低于起始值');
         }
         this._animation = this.node.getComponent(Animation);
         this._skeleton = this.caster.views['enemyAnim'].getComponent(sp.Skeleton);
@@ -80,11 +89,14 @@ export class DeathTransference extends BaseEnemySkill {
         return this._casting;
     }
 
-    /** 按配置距离从百分之五十线性增长至必定触发，仅在选技时计算 */
+    /** 按配置的距离和概率端点线性增长，仅在选技时计算 */
     public getSelectionProbability(distanceSq: number) {
-        if (distanceSq <= this.configTriggerDistance * this.configTriggerDistance) return 0;
-        return Math.min(1, 0.5 + 0.5 * (Math.sqrt(distanceSq) - this.configTriggerDistance)
+        if (distanceSq < this.configTriggerDistance * this.configTriggerDistance) return 0;
+        /** 达到上限距离后保持上限概率 */
+        const progress = Math.min(1, (Math.sqrt(distanceSq) - this.configTriggerDistance)
             / (this.configGuaranteedDistance - this.configTriggerDistance));
+        return (this.configTriggerProbability
+            + (this.configMaxTriggerProbability - this.configTriggerProbability) * progress) / 100;
     }
 
     /** 白天无仇恨及过场期间不推进首次冷却 */

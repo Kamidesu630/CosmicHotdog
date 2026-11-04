@@ -237,17 +237,20 @@ test('没有有效摇杆输入时沿用圆内随机落点，不使用历史移�
     }
 });
 
-test('配置起始距离内排除传送，中点概率百分之七十五，上限必选，冷却期间不选', context => {
+test('距离两百至一千对应零至百分百线性概率，冷却期间不选', context => {
     /** 固定抽样值以验证各距离概率边界 */
     const battle = createBattle();
     const { brain, skill, app } = battle;
     skill.update(15);
-    context.mock.method(Math, 'random', () => 0.749);
+    for (const [distance, probability] of [[0, 0], [199, 0], [200, 0], [400, 0.25], [600, 0.5], [800, 0.75], [1000, 1], [1200, 1]]) {
+        assert.equal(skill.getSelectionProbability(distance * distance), probability);
+    }
+    context.mock.method(Math, 'random', () => 0.499);
     app.combatData.heroData.node.worldPosition.x = skill.configTriggerDistance;
     assert.equal(brain.selectReadySkill(0), null);
     app.combatData.heroData.node.worldPosition.x = (skill.configTriggerDistance + skill.configGuaranteedDistance) / 2;
     assert.equal(brain.selectReadySkill(0), skill);
-    context.mock.method(Math, 'random', () => 0.75);
+    context.mock.method(Math, 'random', () => 0.5);
     assert.equal(brain.selectReadySkill(0), null);
     app.combatData.heroData.node.worldPosition.x = skill.configGuaranteedDistance;
     context.mock.method(Math, 'random', () => 0.99999);
@@ -256,22 +259,32 @@ test('配置起始距离内排除传送，中点概率百分之七十五，上�
     assert.equal(brain.selectReadySkill(0), null);
 });
 
-test('修改配置距离后按新阈值选择传送，非法阈值明确报错', context => {
-    /** 使用正式分表结构，仅修改距离参数 */
+test('修改距离与概率端点后使用新增长曲线，非法参数明确报错', context => {
+    /** 使用正式分表结构修改距离及概率端点 */
     const { readConfig } = require('./phase0TestHelpers.cjs');
     const row = readConfig('deathTransference')[1];
-    const battle = createBattle({ deathTransference: { 1: { ...row, triggerDistance: 400, guaranteedDistance: 800 } } });
+    const battle = createBattle({ deathTransference: { 1: { ...row, triggerDistance: 400, guaranteedDistance: 800,
+        triggerProbability: 20, maxTriggerProbability: 80 } } });
     battle.skill.update(15);
-    context.mock.method(Math, 'random', () => 0.74);
+    context.mock.method(Math, 'random', () => 0.199);
     battle.app.combatData.heroData.node.worldPosition.x = 400;
-    assert.equal(battle.brain.selectReadySkill(0), null);
-    battle.app.combatData.heroData.node.worldPosition.x = 600;
     assert.equal(battle.brain.selectReadySkill(0), battle.skill);
-    context.mock.method(Math, 'random', () => 0.99);
+    battle.app.combatData.heroData.node.worldPosition.x = 600;
+    context.mock.method(Math, 'random', () => 0.499);
+    assert.equal(battle.brain.selectReadySkill(0), battle.skill);
+    context.mock.method(Math, 'random', () => 0.5);
     assert.equal(battle.brain.selectReadySkill(0), null);
     battle.app.combatData.heroData.node.worldPosition.x = 800;
+    context.mock.method(Math, 'random', () => 0.799);
     assert.equal(battle.brain.selectReadySkill(0), battle.skill);
+    context.mock.method(Math, 'random', () => 0.8);
+    assert.equal(battle.brain.selectReadySkill(0), null);
+    assert.equal(battle.skill.getSelectionProbability(399 * 399), 0);
+    assert.equal(battle.skill.getSelectionProbability(1000 * 1000), 0.8);
     assert.throws(() => createBattle({ deathTransference: { 1: { ...row, triggerDistance: 800, guaranteedDistance: 400 } } }), /阈值配置非法/);
+    for (const [triggerProbability, maxTriggerProbability] of [[-1, 100], [0, 101], [80, 20]]) {
+        assert.throws(() => createBattle({ deathTransference: { 1: { ...row, triggerProbability, maxTriggerProbability } } }), /概率配置非法/);
+    }
 });
 
 test('前摇及后摇死亡立即回收粒子、恢复颜色和行为锁，不刷新其他技能', async () => {

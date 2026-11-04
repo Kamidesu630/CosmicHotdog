@@ -58,6 +58,8 @@ interface EnemySkillDefinition {
 const ENEMY_SKILL_CONFIG_FIELD_MAP: Record<string, string> = {
     triggerDistance: 'configTriggerDistance',
     guaranteedDistance: 'configGuaranteedDistance',
+    triggerProbability: 'configTriggerProbability',
+    maxTriggerProbability: 'configMaxTriggerProbability',
     chargeCount: 'configChargeCount',
     followupReactionScale: 'configFollowupReactionScale',
     extraBarrageId: 'configExtraBarrageId',
