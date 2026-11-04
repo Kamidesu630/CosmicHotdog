@@ -1,0 +1,10 @@
+﻿✔ 咒灵力升级说明按各级数量、范围及伤害变化生成，不再宣称射速提升 (79.7726ms)
+✔ 咒灵力初始发数和辟邪剑升级刀数随技能配置动态变化 (9.7083ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 345.6325

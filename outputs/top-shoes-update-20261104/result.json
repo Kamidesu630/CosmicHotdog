@@ -1,0 +1,329 @@
+{
+  "maxGrade": 5,
+  "topShoes": [
+    {
+      "id": "648",
+      "name": "钟馗踏煞靴",
+      "grade": 5,
+      "maxLevel": 25,
+      "initial": [
+        {
+          "key": "moveSpeed",
+          "value": 18
+        }
+      ],
+      "maximum": [
+        {
+          "key": "moveSpeed",
+          "value": 45
+        }
+      ]
+    }
+  ],
+  "shoes": [
+    {
+      "id": "633",
+      "name": "草编履",
+      "grade": 1,
+      "maxLevel": 5,
+      "initial": [
+        {
+          "key": "moveSpeed",
+          "value": 5
+        }
+      ],
+      "maximum": [
+        {
+          "key": "moveSpeed",
+          "value": 6
+        }
+      ]
+    },
+    {
+      "id": "634",
+      "name": "行云履",
+      "grade": 1,
+      "maxLevel": 5,
+      "initial": [
+        {
+          "key": "moveSpeed",
+          "value": 5
+        }
+      ],
+      "maximum": [
+        {
+          "key": "moveSpeed",
+          "value": 6
+        }
+      ]
+    },
+    {
+      "id": "635",
+      "name": "巡夜布靴",
+      "grade": 1,
+      "maxLevel": 5,
+      "initial": [
+        {
+          "key": "moveSpeed",
+          "value": 5
+        }
+      ],
+      "maximum": [
+        {
+          "key": "moveSpeed",
+          "value": 6
+        }
+      ]
+    },
+    {
+      "id": "636",
+      "name": "踏阴履",
+      "grade": 1,
+      "maxLevel": 5,
+      "initial": [
+        {
+          "key": "moveSpeed",
+          "value": 5
+        }
+      ],
+      "maximum": [
+        {
+          "key": "moveSpeed",
+          "value": 6
+        }
+      ]
+    },
+    {
+      "id": "637",
+      "name": "厚底行靴",
+      "grade": 2,
+      "maxLevel": 10,
+      "initial": [
+        {
+          "key": "moveSpeed",
+          "value": 6
+        }
+      ],
+      "maximum": [
+        {
+          "key": "moveSpeed",
+          "value": 10
+        }
+      ]
+    },
+    {
+      "id": "638",
+      "name": "开光云履",
+      "grade": 2,
+      "maxLevel": 10,
+      "initial": [
+        {
+          "key": "moveSpeed",
+          "value": 6
+        }
+      ],
+      "maximum": [
+        {
+          "key": "moveSpeed",
+          "value": 10
+        }
+      ]
+    },
+    {
+      "id": "639",
+      "name": "守夜战靴",
+      "grade": 2,
+      "maxLevel": 10,
+      "initial": [
+        {
+          "key": "moveSpeed",
+          "value": 6
+        }
+      ],
+      "maximum": [
+        {
+          "key": "moveSpeed",
+          "value": 10
+        }
+      ]
+    },
+    {
+      "id": "640",
+      "name": "通幽鬼履",
+      "grade": 2,
+      "maxLevel": 10,
+      "initial": [
+        {
+          "key": "moveSpeed",
+          "value": 6
+        }
+      ],
+      "maximum": [
+        {
+          "key": "moveSpeed",
+          "value": 10
+        }
+      ]
+    },
+    {
+      "id": "641",
+      "name": "百炼行履",
+      "grade": 3,
+      "maxLevel": 15,
+      "initial": [
+        {
+          "key": "moveSpeed",
+          "value": 8
+        }
+      ],
+      "maximum": [
+        {
+          "key": "moveSpeed",
+          "value": 15
+        }
+      ]
+    },
+    {
+      "id": "642",
+      "name": "玄门踏风履",
+      "grade": 3,
+      "maxLevel": 15,
+      "initial": [
+        {
+          "key": "moveSpeed",
+          "value": 8
+        }
+      ],
+      "maximum": [
+        {
+          "key": "moveSpeed",
+          "value": 15
+        }
+      ]
+    },
+    {
+      "id": "643",
+      "name": "镇夜疾风靴",
+      "grade": 3,
+      "maxLevel": 15,
+      "initial": [
+        {
+          "key": "moveSpeed",
+          "value": 8
+        }
+      ],
+      "maximum": [
+        {
+          "key": "moveSpeed",
+          "value": 15
+        }
+      ]
+    },
+    {
+      "id": "644",
+      "name": "摄魂影履",
+      "grade": 3,
+      "maxLevel": 15,
+      "initial": [
+        {
+          "key": "moveSpeed",
+          "value": 8
+        }
+      ],
+      "maximum": [
+        {
+          "key": "moveSpeed",
+          "value": 15
+        }
+      ]
+    },
+    {
+      "id": "645",
+      "name": "天师追云履",
+      "grade": 4,
+      "maxLevel": 20,
+      "initial": [
+        {
+          "key": "moveSpeed",
+          "value": 11
+        }
+      ],
+      "maximum": [
+        {
+          "key": "moveSpeed",
+          "value": 24
+        }
+      ]
+    },
+    {
+      "id": "647",
+      "name": "玄甲镇魔靴",
+      "grade": 4,
+      "maxLevel": 20,
+      "initial": [
+        {
+          "key": "moveSpeed",
+          "value": 11
+        }
+      ],
+      "maximum": [
+        {
+          "key": "moveSpeed",
+          "value": 24
+        }
+      ]
+    },
+    {
+      "id": "648",
+      "name": "钟馗踏煞靴",
+      "grade": 5,
+      "maxLevel": 25,
+      "initial": [
+        {
+          "key": "moveSpeed",
+          "value": 18
+        }
+      ],
+      "maximum": [
+        {
+          "key": "moveSpeed",
+          "value": 45
+        }
+      ]
+    },
+    {
+      "id": "40003",
+      "name": "阴司追魂靴",
+      "grade": 4,
+      "maxLevel": 20,
+      "initial": [
+        {
+          "key": "moveSpeed",
+          "value": 7
+        }
+      ],
+      "maximum": [
+        {
+          "key": "moveSpeed",
+          "value": 22
+        }
+      ]
+    }
+  ],
+  "results": [
+    {
+      "hero": "姜世梅",
+      "naked": 150,
+      "contribution": 45,
+      "equipped": 195,
+      "increasePercent": 30.000000000000004
+    },
+    {
+      "hero": "霍燃燃",
+      "naked": 150,
+      "contribution": 45,
+      "equipped": 195,
+      "increasePercent": 30.000000000000004
+    }
+  ]
+}

@@ -18,7 +18,7 @@ class Node {
     destroy() { this.isValid = false; }
 }
 
-test('辟邪剑正式施放及命中：仅五级附加10%减速2秒，各级无击退', async () => {
+test('辟邪剑正式施放及命中：各级33%伤害，无减速及击退', async () => {
     for (let level = 1; level <= 5; level++) {
         /** 当前等级真实配置及命中效果记录 */
         const row = Object.values(readConfig('orbitSword')).find(row => row.skillId === 1005 && row.level === level);
@@ -48,7 +48,7 @@ test('辟邪剑正式施放及命中：仅五级附加10%减速2秒，各级无�
             configSwordCountByLevel: row.swordCountByLevel, configDurationByLevel: row.durationByLevel,
             configDamageByLevel: row.damage, configHitDiameterByLevel: row.hitDiameterByLevel,
             readLevelNumberConfigValue: values => values[0], getAttributeStats: () => ({
-                buildSkillDamageEffect: () => ({ effectKey: 'damage', value: 66 }),
+                buildSkillDamageEffect: (config, percent) => ({ effectKey: 'damage', value: percent }),
             }), buildSwordCount: () => row.swordCountByLevel[0], buildDuration: () => 10,
             createSwordInstanceList: () => [sword], applyOrbitRadius() {}, buildHitDiameter: () => 156,
             applySwordHitDiameter() {}, buildSpawnInterval: () => 1, spawnSingleSword() {},
@@ -60,14 +60,14 @@ test('辟邪剑正式施放及命中：仅五级附加10%减速2秒，各级无�
         await skill.castWeaponSkill({ skillId: 1005, skillLevel: level, casterNode: {}, campId: 1, skillRuntimeConfig: {} }, {});
         assert.equal(hits.length, 1);
         assert.equal(hits[0][0].effectKey, 'damage');
-        assert.deepEqual(hits[0].slice(1), level === 5
-            ? [{ effectId: 0, name: '飞剑减速', effectKey: 'slow', value: 10, duration: 2 }] : []);
+        assert.equal(hits[0][0].value, 33);
+        assert.deepEqual(hits[0].slice(1), []);
         assert.equal(knockbacks, 0);
-        if (level === 5) assert.match(row.desc, /10%减速.*2秒.*刷新/);
+        assert.doesNotMatch(row.desc, /减速/);
     }
 });
 
-test('五级飞剑持续时间沿用四级，二级无击退且不再描述持续时间提升', () => {
+test('辟邪剑升级只增加刀数，伤害、转速、持续时间和范围保持一级配置', () => {
     /** 使用正式持续时间计算，确认四五级使用相同配置及属性加成 */
     const rows = Object.values(readConfig('orbitSword')).filter(row => row.skillId === 1005);
     /** 保留正式持续时间构建方法 */
@@ -77,13 +77,23 @@ test('五级飞剑持续时间沿用四级，二级无击退且不再描述持�
     const skill = new Skill();
     /** 持续时间属性加成 */
     const attributes = { buildSkillDurationValue: (config, duration) => duration * 1.2 };
-    assert.deepEqual(rows[3].durationByLevel, [9]);
+    for (const row of rows) {
+        assert.deepEqual(row.damage, [33]);
+        assert.deepEqual(row.swordCountByLevel, [row.level + 1]);
+        assert.deepEqual(row.rotateSpeedByLevel, [230]);
+        assert.deepEqual(row.durationByLevel, [7]);
+        assert.deepEqual(row.cooldown, [3]);
+        assert.deepEqual(row.hitDiameterByLevel, [130]);
+        assert.equal(row.slowPercent, 0);
+    }
+    assert.deepEqual(rows[3].durationByLevel, [7]);
     assert.deepEqual(rows[4].durationByLevel, rows[3].durationByLevel);
     assert.equal(skill.buildDuration({ skillRuntimeConfig: {} }, attributes, rows[4].durationByLevel[0]),
         skill.buildDuration({ skillRuntimeConfig: {} }, attributes, rows[3].durationByLevel[0]));
     assert.equal(rows[1].knockbackDistance, 0);
     /** 正式升级说明不再承诺已取消的效果 */
     const options = Object.values(readConfig('optionData')).filter(row => row.optionId === 1005);
-    assert.doesNotMatch(options.find(row => row.level === 2).desc, /击退/);
-    assert.doesNotMatch(options.find(row => row.level === 5).desc, /持续时间/);
+    for (const row of options.filter(row => row.level >= 2)) {
+        assert.equal(row.desc, '增加{swordCountByLevel:delta}把剑');
+    }
 });

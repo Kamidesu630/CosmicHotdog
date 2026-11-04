@@ -490,7 +490,7 @@ export class EquipmentData {
         const growth = this._getGrowth(row.grade);
         /** 属性键列表 */
         const keys = typeof row.effectKey === 'string' ? [row.effectKey] : row.effectKey;
-        /** 特殊紫装使用独立初始倍率与线性增量，不修改普通紫装。 */
+        /** 特殊套装使用独立初始倍率与线性增量，不修改普通装备。 */
         const multiplier = row.growthRates !== undefined && row.growthRates.length > 0
             ? row.growthRates[0] + (enhanceLevel - 1) * row.growthRates[1]
             : growth.attributeRate * (1 + (enhanceLevel - 1) * growth.enhanceRate);
@@ -642,6 +642,9 @@ export class EquipmentData {
             // 已领取的旧套装武器改为同为紫色、强化上限相同的普通符卷，保留实例编号和等级。
             for (const slots of [this._state.warehouse, ...Object.values(this._state.heroes)]) {
                 for (const item of slots) if (item !== null && item.itemId === 40006) item.itemId = 30031;
+                // 阴司五件套由紫色改为绿色，旧版11至20级迁移为新的满级10级。
+                for (const item of slots) if (item !== null && item.itemId >= 40001 && item.itemId <= 40005
+                    && item.enhanceLevel > 10 && item.enhanceLevel <= 20) item.enhanceLevel = 10;
             }
             this._legacy = null;
         } else {

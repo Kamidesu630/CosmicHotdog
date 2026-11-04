@@ -1,0 +1,484 @@
+﻿[Excel Plugin] Converting files: {
+  files: [
+    'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\词条系统.xlsx',
+    'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\效果表.xlsx',
+    'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\技能系统\\玩家技能\\1001_咒灵力.xlsx',
+    'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\技能系统\\玩家技能\\1002_五雷法.xlsx',
+    'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\技能系统\\玩家技能\\1003_灵车漂移.xlsx',
+    'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\技能系统\\玩家技能\\1004_穿风刺.xlsx',
+    'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\技能系统\\玩家技能\\1005_辟邪剑.xlsx',
+    'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\技能系统\\玩家技能\\1006_符箓.xlsx',
+    'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\技能系统\\玩家技能\\1007_火弓.xlsx',
+    'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\技能系统\\玩家技能\\1008_冰甲.xlsx',
+    'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\技能系统\\玩家技能\\1009_血滴子.xlsx',
+    'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\技能系统\\玩家技能\\1010_跟你爆了！.xlsx',
+    'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\技能系统\\玩家技能\\1011_炎炎焰.xlsx'
+  ],
+  outputPath: 'C:\\Users\\Administrator\\AppData\\Local\\Temp\\entry-description-GPHqOC',
+  generateTypes: false
+}
+[Excel Plugin] Files: [
+  'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\词条系统.xlsx',
+  'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\效果表.xlsx',
+  'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\技能系统\\玩家技能\\1001_咒灵力.xlsx',
+  'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\技能系统\\玩家技能\\1002_五雷法.xlsx',
+  'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\技能系统\\玩家技能\\1003_灵车漂移.xlsx',
+  'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\技能系统\\玩家技能\\1004_穿风刺.xlsx',
+  'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\技能系统\\玩家技能\\1005_辟邪剑.xlsx',
+  'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\技能系统\\玩家技能\\1006_符箓.xlsx',
+  'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\技能系统\\玩家技能\\1007_火弓.xlsx',
+  'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\技能系统\\玩家技能\\1008_冰甲.xlsx',
+  'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\技能系统\\玩家技能\\1009_血滴子.xlsx',
+  'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\技能系统\\玩家技能\\1010_跟你爆了！.xlsx',
+  'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\配置表_程序\\技能系统\\玩家技能\\1011_炎炎焰.xlsx'
+]
+[Excel Plugin] Output path: C:\Users\Administrator\AppData\Local\Temp\entry-description-GPHqOC
+[Excel Plugin] Generate types: false
+[Excel Plugin] Processing file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\配置表_程序\词条系统.xlsx
+[Excel Plugin] Processing raw data: 119 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 117
+[Excel Plugin] Generated object with keys: [
+  '1',   '2',   '3',   '4',   '5',   '6',   '7',   '8',   '9',
+  '10',  '11',  '12',  '13',  '14',  '15',  '16',  '17',  '18',
+  '25',  '26',  '27',  '28',  '29',  '30',  '31',  '32',  '33',
+  '34',  '35',  '36',  '37',  '38',  '39',  '40',  '41',  '42',
+  '43',  '44',  '45',  '46',  '47',  '48',  '55',  '56',  '57',
+  '58',  '59',  '60',  '61',  '62',  '63',  '64',  '65',  '66',
+  '73',  '74',  '75',  '76',  '77',  '78',  '79',  '80',  '81',
+  '82',  '83',  '84',  '85',  '86',  '87',  '88',  '89',  '90',
+  '91',  '92',  '93',  '99',  '100', '101', '102', '103', '104',
+  '105', '106', '107', '108', '109', '110', '111', '112', '113',
+  '114', '115', '116', '117', '118', '119', '120', '121', '122',
+  '123',
+  ... 17 more items
+]
+[Excel Plugin] Generated JSON file: C:\Users\Administrator\AppData\Local\Temp\entry-description-GPHqOC\optionData.json
+[Excel Plugin] Processing raw data: 9 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 7
+[Excel Plugin] Generated object with keys: [
+  '10001', '10002',
+  '10005', '10006',
+  '10008', '10009',
+  '10010'
+]
+[Excel Plugin] Generated JSON file: C:\Users\Administrator\AppData\Local\Temp\entry-description-GPHqOC\weaponAdvanceData.json
+[Excel Plugin] Processing file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\配置表_程序\效果表.xlsx
+[Excel Plugin] Processing raw data: 54 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 49
+[Excel Plugin] Generated object with keys: [
+  '1',  '2',  '3',  '4',  '5',  '6',  '7',
+  '8',  '9',  '10', '11', '12', '13', '14',
+  '15', '16', '17', '18', '19', '20', '21',
+  '22', '23', '24', '25', '26', '27', '28',
+  '29', '30', '31', '32', '33', '34', '35',
+  '36', '37', '38', '39', '40', '41', '42',
+  '43', '44', '45', '46', '47', '48', '49'
+]
+[Excel Plugin] Generated JSON file: C:\Users\Administrator\AppData\Local\Temp\entry-description-GPHqOC\effectData.json
+[Excel Plugin] Processing file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\配置表_程序\技能系统\玩家技能\1001_咒灵力.xlsx
+[Excel Plugin] Processing raw data: 8 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 6
+[Excel Plugin] Generated object with keys: [ '2', '10011', '10012', '10013', '10014', '10015' ]
+[Excel Plugin] Generated JSON file: C:\Users\Administrator\AppData\Local\Temp\entry-description-GPHqOC\rocketStorm.json
+[Excel Plugin] Processing file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\配置表_程序\技能系统\玩家技能\1002_五雷法.xlsx
+[Excel Plugin] Processing raw data: 8 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 6
+[Excel Plugin] Generated object with keys: [ '2', '10021', '10022', '10023', '10024', '10025' ]
+[Excel Plugin] Generated JSON file: C:\Users\Administrator\AppData\Local\Temp\entry-description-GPHqOC\chainLightning.json
+[Excel Plugin] Processing file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\配置表_程序\技能系统\玩家技能\1003_灵车漂移.xlsx
+[Excel Plugin] Processing raw data: 7 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 5
+[Excel Plugin] Generated object with keys: [ '10031', '10032', '10033', '10034', '10035' ]
+[Excel Plugin] Generated JSON file: C:\Users\Administrator\AppData\Local\Temp\entry-description-GPHqOC\trainCharge.json
+[Excel Plugin] Processing file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\配置表_程序\技能系统\玩家技能\1004_穿风刺.xlsx
+[Excel Plugin] Processing raw data: 8 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 6
+[Excel Plugin] Generated object with keys: [ '2', '10041', '10042', '10043', '10044', '10045' ]
+[Excel Plugin] Generated JSON file: C:\Users\Administrator\AppData\Local\Temp\entry-description-GPHqOC\rabbitGun.json
+[Excel Plugin] Processing file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\配置表_程序\技能系统\玩家技能\1005_辟邪剑.xlsx
+[Excel Plugin] Processing raw data: 8 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 6
+[Excel Plugin] Generated object with keys: [ '2', '10051', '10052', '10053', '10054', '10055' ]
+[Excel Plugin] Generated JSON file: C:\Users\Administrator\AppData\Local\Temp\entry-description-GPHqOC\orbitSword.json
+[Excel Plugin] Processing file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\配置表_程序\技能系统\玩家技能\1006_符箓.xlsx
+[Excel Plugin] Processing raw data: 8 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 6
+[Excel Plugin] Generated object with keys: [ '2', '10061', '10062', '10063', '10064', '10065' ]
+[Excel Plugin] Generated JSON file: C:\Users\Administrator\AppData\Local\Temp\entry-description-GPHqOC\runeStrike.json
+[Excel Plugin] Processing file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\配置表_程序\技能系统\玩家技能\1007_火弓.xlsx
+[Excel Plugin] Processing raw data: 7 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 5
+[Excel Plugin] Generated object with keys: [ '10071', '10072', '10073', '10074', '10075' ]
+[Excel Plugin] Generated JSON file: C:\Users\Administrator\AppData\Local\Temp\entry-description-GPHqOC\fireBow.json
+[Excel Plugin] Processing file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\配置表_程序\技能系统\玩家技能\1008_冰甲.xlsx
+[Excel Plugin] Processing raw data: 8 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 6
+[Excel Plugin] Generated object with keys: [ '2', '10081', '10082', '10083', '10084', '10085' ]
+[Excel Plugin] Generated JSON file: C:\Users\Administrator\AppData\Local\Temp\entry-description-GPHqOC\iceArmor.json
+[Excel Plugin] Processing file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\配置表_程序\技能系统\玩家技能\1009_血滴子.xlsx
+[Excel Plugin] Processing raw data: 8 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 6
+[Excel Plugin] Generated object with keys: [ '2', '10091', '10092', '10093', '10094', '10095' ]
+[Excel Plugin] Generated JSON file: C:\Users\Administrator\AppData\Local\Temp\entry-description-GPHqOC\boomerang.json
+[Excel Plugin] Processing file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\配置表_程序\技能系统\玩家技能\1010_跟你爆了！.xlsx
+[Excel Plugin] Processing raw data: 8 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 6
+[Excel Plugin] Generated object with keys: [ '2', '10101', '10102', '10103', '10104', '10105' ]
+[Excel Plugin] Generated JSON file: C:\Users\Administrator\AppData\Local\Temp\entry-description-GPHqOC\orbitalCannon.json
+[Excel Plugin] Processing file: F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\配置表_程序\技能系统\玩家技能\1011_炎炎焰.xlsx
+[Excel Plugin] Processing raw data: 7 rows
+[Excel Plugin] Using KEY field: id
+[Excel Plugin] Found data rows: 5
+[Excel Plugin] Generated object with keys: [ '10111', '10112', '10113', '10114', '10115' ]
+[Excel Plugin] Generated JSON file: C:\Users\Administrator\AppData\Local\Temp\entry-description-GPHqOC\shotgunPierce.json
+✖ 全部六级属性与五级普通武器描述读取真实配置，无残留占位符 (82.9442ms)
+✖ 咒灵力升级说明按各级数量、范围及伤害变化生成，不再宣称射速提升 (17.22ms)
+✖ 拆行后升级说明比较前后两行，调整一个等级不会改变相邻等级 (0.4096ms)
+✔ 咒灵力初始发数和辟邪剑升级刀数随技能配置动态变化 (9.9806ms)
+✔ 短数组延续末项、比例转百分数与属性新值遵循配置语义 (8.5567ms)
+✔ 描述缺字段、空数组、非法数值与格式直接暴露错误 (51.0098ms)
+✔ 进化描述继续沿用原技能说明，不参与普通模板解析 (12.8154ms)
+✖ 原始 Excel 经现有导表器导出与两份 JSON 一致，进化配置保持一致 (252.6211ms)
+✔ 辟邪剑正式施放及命中：各级33%伤害，无减速及击退 (109.1313ms)
+✔ 辟邪剑升级只增加刀数，伤害、转速、持续时间和范围保持一级配置 (7.7848ms)
+✖ 四类套装常驻属性进入真实英雄与技能快照，重入及卸装不残留 (396.5621ms)
+✔ 套装护盾独立累计与吸收，技能护盾到期不清空套装护盾 (164.6092ms)
+✔ 完整英雄入局使用真实商店配置，装备与养成只应用一次，重新初始化不累计 (147.7781ms)
+✔ 换装、卸装及局外养成重新加载后，重新入局只读取当前来源 (151.3216ms)
+✔ 实际复活入口恢复满血并保留本局词条，Buff到期后不会累计或复活旧贡献 (145.0519ms)
+✔ 两层属性经实际效果入口聚合，最终向下取整为304 (126.9291ms)
+✔ 普通词条升级只发布最终来源，撤销旧等级时最大生命不中断，GM降级及移除保持比例 (143.8112ms)
+✔ 独立Buff实例分别到期、来源撤销可恢复属性，未到期推进不重算 (161.9268ms)
+✔ 生命Buff到期按比例回落，永久养成和临时百分比属于独立层 (145.1262ms)
+✔ 同一技能效果列表先加生命Buff再治疗，按既有顺序结算且治疗量不随生命比例放大 (137.9336ms)
+✖ 自然回血按战斗整秒结算，局外局内回血百分比乘算并钳制至满血 (117.5822ms)
+✔ 经验与金币以拾取量为基础，双层分别修正，最后只取整一次 (154.1529ms)
+✖ 主要getter统一读取结果，负减益受最终边界保护，不启用暴击或移速软阈值 (149.074ms)
+✔ 临时效果持续百分比跨层加算；无变更重复getter只读缓存 (122.3775ms)
+✔ 未初始化英雄属性显式报错；怪物原公式及非属性目标效果入口保留 (127.1175ms)
+✔ 进阶属性进入局外层，与装备及商店加算，重新入局不重复累计 (131.4367ms)
+✖ 账号天赋进入局外层，重复入局不累计，回血与暴击使用一致单位 (115.677ms)
+✖ 怪物与首领天赋减伤分别生效，环境伤害正常结算且不会被减为负数 (120.9267ms)
+✖ 全部普通武器具有五行完整配置，数值数组只保存当前等级 (1.4047ms)
+✖ 所有普通与进化技能的完整组件接受当前配置，字段类型与实际运行时一致 (102.3931ms)
+✔ 红轿五级实际生成两辆，三级后使用加长的真实碰撞距离 (130.1323ms)
+✖ 符箓仅五级主弹和扩散弹穿透，各级均不携带爆炸范围 (120.0207ms)
+✔ 普通辟邪剑各级无击退，进化一级保留击退 (6.2647ms)
+✔ 符箓普通与穿透对象池分别绑定对应组件，重复注册不增加对象池 (13.7843ms)
+✖ 点燃通过实际效果系统按秒结算、同来源刷新、暂停不推进 (114.2073ms)
+✖ 火圈五级的真实施放效果包含减速，并进入控制效果系统 (134.0536ms)
+✖ 离火弹五级在实际弹丸上绑定点燃，低等级弹丸没有点燃回调 (130.7332ms)
+✔ 普通替身符实际储存两层，逐次挡伤且三级起触发消耗爆发 (137.8279ms)
+✖ 血参提供固定回血、更漏直接减间隔、桃木剑增伤覆盖攻击伤害 (123.8733ms)
+ℹ tests 39
+ℹ suites 0
+ℹ pass 23
+ℹ fail 16
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4283.5696
+
+✖ failing tests:
+
+test at scripts\entryDescription.test.cjs:56:1
+✖ 全部六级属性与五级普通武器描述读取真实配置，无残留占位符 (82.9442ms)
+  SyntaxError: Unexpected token '﻿', "﻿{
+    "2": "... is not valid JSON
+      at JSON.parse (<anonymous>)
+      at readConfig (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\entryDescription.test.cjs:11:33)
+      at Object.getSkillRuntimeConfig (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\entryDescription.test.cjs:26:35)
+      at EntrySelectDescBuilder.buildWeaponDescription (eval at createBuilder (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\entryDescription.test.cjs:41:5), <anonymous>:33:50)
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\entryDescription.test.cjs:64:23)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.start (node:internal/test_runner/test:1015:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17)
+
+test at scripts\entryDescription.test.cjs:71:1
+✖ 咒灵力升级说明按各级数量、范围及伤害变化生成，不再宣称射速提升 (17.22ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /范围提升100%/. Input:
+  
+  '飞弹爆炸范围提升50%'
+  
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\entryDescription.test.cjs:92:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '飞弹爆炸范围提升50%',
+    expected: /范围提升100%/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at scripts\entryDescription.test.cjs:114:1
+✖ 拆行后升级说明比较前后两行，调整一个等级不会改变相邻等级 (0.4096ms)
+  SyntaxError: Unexpected token '﻿', "﻿{
+    "2": "... is not valid JSON
+      at JSON.parse (<anonymous>)
+      at readConfig (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\entryDescription.test.cjs:11:33)
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\entryDescription.test.cjs:117:32)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+
+test at scripts\entryDescription.test.cjs:175:1
+✖ 原始 Excel 经现有导表器导出与两份 JSON 一致，进化配置保持一致 (252.6211ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  ... Skipped lines
+  
+    {
+      '1': {
+        defaultUnlocked: true,
+        desc: '所有攻击伤害提升{value}%',
+        effectId: 49,
+  ...
+        defaultUnlocked: true,
+  +     desc: '飞弹爆炸范围提升{explosionRadiusByLevel:changePercent}%',
+  -     desc: '飞弹爆炸范围提升50%',
+        entryKey: 'weapon_skill_1',
+        icon: 'icon_common_weapon_4',
+        level: 3,
+        name: '咒灵力',
+        optionId: 1001,
+  
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\entryDescription.test.cjs:196:20)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { '1': { optionId: 101, name: '桃木剑', optionType: 'attribute', entryKey: 'attack', icon: 'icon_common_attack', level: 1, desc: '所有攻击伤害提升{value}%', weight: 100, effectId: 49, value: 6, defaultUnlocked: true }, '2': { optionId: 101, name: '桃木剑', optionType: 'attribute', entryKey: 'attack', icon: 'icon_common_attack', level: 2, desc: '所有攻击伤害提升{value}%', weight: 100, effectId: 49, value: 12, defaultUnlocked: true }, '3': { optionId: 101, name: '桃木剑', optionType: 'attribute', entryKey: 'attack', icon: 'icon_common_attack', level: 3, desc: '所有攻击伤害提升{value}%', weight: 100, effectId: 49, value: 18, defaultUnlocked: true }, '4': { optionId: 101, name: '桃木剑', optionType: 'attribute', entryKey: 'attack', icon: 'icon_common_attack', level: 4, desc: '所有攻击伤害提升{value}%', weight: 100, effectId: 49, value: 24, defaultUnlocked: true }, '5': { optionId: 101, name: '桃木剑', optionType: 'attribute', entryKey: 'attack', icon: 'icon_common_attack', level: 5, desc: '所有攻击伤害提升{value}%', weight: 100, effectId: 49, value: 30, defaultUnlocked: true }, '6': { optionId: 101, name: '桃木剑', optionType: 'attribute', entryKey: 'attack', icon: 'icon_common_attack', level: 6, desc: '所有攻击伤害提升{value}%', weight: 100, effectId: 49, value: 36, defaultUnlocked: true }, '7': { optionId: 102, name: '护心镜', optionType: 'attribute', entryKey: 'damageReduction', icon: 'icon_common_armor', level: 1, desc: '受到的伤害减少{value}%', weight: 100, effectId: 48, value: 3, defaultUnlocked: true }, '8': { optionId: 102, name: '护心镜', optionType: 'attribute', entryKey: 'damageReduction', icon: 'icon_common_armor', level: 2, desc: '受到的伤害减少{value}%', weight: 100, effectId: 48, value: 6, defaultUnlocked: true }, '9': { optionId: 102, name: '护心镜', optionType: 'attribute', entryKey: 'damageReduction', icon: 'icon_common_armor', level: 3, desc: '受到的伤害减少{value}%', weight: 100, effectId: 48, value: 9, defaultUnlocked: true }, '10': { optionId: 102, name: '护心镜', optionType: 'attribute', entryKey: 'damageReduction', icon: 'icon_common_armor', level: 4, desc: '受到的伤害减少{value}%', weight: 100, effectId: 48, value: 12, defaultUnlocked: true }, '11': { optionId: 102, name: '护心镜', optionType: 'attribute', entryKey: 'damageReduction', icon: 'icon_common_armor', level: 5, desc: '受到的伤害减少{value}%', weight: 100, effectId: 48, value: 15, defaultUnlocked: true }, '12': { optionId: 102, name: '护心镜', optionType: 'attribute', entryKey: 'damageReduction', icon: 'icon_common_armor', level: 6, desc: '受到的伤害减少{value}%', weight: 100, effectId: 48, value: 18, defaultUnlocked: true }, '13': { optionId: 103, name: '五帝钱', optionType: 'attribute', entryKey: 'critRate', icon: 'icon_common_critRate', level: 1, desc: '所有武器暴击率提升{value}%', weight: 100, effectId: 25, value: 5, defaultUnlocked: true }, '14': { optionId: 103, name: '五帝钱', optionType: 'attribute', entryKey: 'critRate', icon: 'icon_common_critRate', level: 2, desc: '所有武器暴击率提升{value}%', weight: 100, effectId: 25, value: 10, defaultUnlocked: true }, '15': { optionId: 103, name: '五帝钱', optionType: 'attribute', entryKey: 'critRate', icon: 'icon_common_critRate', level: 3, desc: '所有武器暴击率提升{value}%', weight: 100, effectId: 25, value: 15, defaultUnlocked: true }, '16': { optionId: 103, name: '五帝钱', optionType: 'attribute', entryKey: 'critRate', icon: 'icon_common_critRate', level: 4, desc: '所有武器暴击率提升{value}%', weight: 100, effectId: 25, value: 20, defaultUnlocked: true }, '17': { optionId: 103, name: '五帝钱', optionType: 'attribute', entryKey: 'critRate', icon: 'icon_common_critRate', level: 5, desc: '所有武器暴击率提升{value}%', weight: 100, effectId: 25, value: 25, defaultUnlocked: true }, '18': { optionId: 103, name: '五帝钱', optionType: 'attribute', entryKey: 'critRate', icon: 'icon_common_critRate', level: 6, desc: '所有武器暴击率提升{value}%', weight: 100, effectId: 25, value: 30, defaultUnlocked: true }, '25': { optionId: 105, name: '避煞草鞋', optionType: 'attribute', entryKey: 'moveSpeed', icon: 'icon_common_moveSpeed', level: 1, desc: '移动速度提升{value}%', weight: 100, effectId: 29, value: 5, defaultUnlocked: true }, '26': { optionId: 105, name: '避煞草鞋', optionType: 'attribute', entryKey: 'moveSpeed', icon: 'icon_common_moveSpeed', level: 2, desc: '移动速度提升{value}%', weight: 100, effectId: 29, value: 10, defaultUnlocked: true }, '27': { optionId: 105, name: '避煞草鞋', optionType: 'attribute', entryKey: 'moveSpeed', icon: 'icon_common_moveSpeed', level: 3, desc: '移动速度提升{value}%', weight: 100, effectId: 29, value: 15, defaultUnlocked: true }, '28': { optionId: 105, name: '避煞草鞋', optionType: 'attribute', entryKey: 'moveSpeed', icon: 'icon_common_moveSpeed', level: 4, desc: '移动速度提升{value}%', weight: 100, effectId: 29, value: 20, defaultUnlocked: true }, '29': { optionId: 105, name: '避煞草鞋', optionType: 'attribute', entryKey: 'moveSpeed', icon: 'icon_common_moveSpeed', level: 5, desc: '移动速度提升{value}%', weight: 100, effectId: 29, value: 25, defaultUnlocked: true }, '30': { optionId: 105, name: '避煞草鞋', optionType: 'attribute', entryKey: 'moveSpeed', icon: 'icon_common_moveSpeed', level: 6, desc: '移动速度提升{value}%', weight: 100, effectId: 29, value: 30, defaultUnlocked: true }, '31': { optionId: 106, name: '八卦罗盘', optionType: 'attribute', entryKey: 'skillRange', icon: 'icon_common_skillRange', level: 1, desc: '武器爆炸范围提升{value}%', weight: 100, effectId: 32, value: 4, defaultUnlocked: true }, '32': { optionId: 106, name: '八卦罗盘', optionType: 'attribute', entryKey: 'skillRange', icon: 'icon_common_skillRange', level: 2, desc: '武器爆炸范围提升{value}%', weight: 100, effectId: 32, value: 8, defaultUnlocked: true }, '33': { optionId: 106, name: '八卦罗盘', optionType: 'attribute', entryKey: 'skillRange', icon: 'icon_common_skillRange', level: 3, desc: '武器爆炸范围提升{value}%', weight: 100, effectId: 32, value: 12, defaultUnlocked: true }, '34': { optionId: 106, name: '八卦罗盘', optionType: 'attribute', entryKey: 'skillRange', icon: 'icon_common_skillRange', level: 4, desc: '武器爆炸范围提升{value}%', weight: 100, effectId: 32, value: 16, defaultUnlocked: true }, '35': { optionId: 106, name: '八卦罗盘', optionType: 'attribute', entryKey: 'skillRange', icon: 'icon_common_skillRange', level: 5, desc: '武器爆炸范围提升{value}%', weight: 100, effectId: 32, value: 20, defaultUnlocked: true }, '36': { optionId: 106, name: '八卦罗盘', optionType: 'attribute', entryKey: 'skillRange', icon: 'icon_common_skillRange', level: 6, desc: '武器爆炸范围提升{value}%', weight: 100, effectId: 32, value: 24, defaultUnlocked: true }, '37': { optionId: 107, name: '长明炉', optionType: 'attribute', entryKey: 'duration', icon: 'icon_common_duration', level: 1, desc: '武器技能持续时间提升{value}%', weight: 100, effectId: 33, value: 4, defaultUnlocked: true }, '38': { optionId: 107, name: '长明炉', optionType: 'attribute', entryKey: 'duration', icon: 'icon_common_duration', level: 2, desc: '武器技能持续时间提升{value}%', weight: 100, effectId: 33, value: 8, defaultUnlocked: true }, '39': { optionId: 107, name: '长明炉', optionType: 'attribute', entryKey: 'duration', icon: 'icon_common_duration', level: 3, desc: '武器技能持续时间提升{value}%', weight: 100, effectId: 33, value: 12, defaultUnlocked: true }, '40': { optionId: 107, name: '长明炉', optionType: 'attribute', entryKey: 'duration', icon: 'icon_common_duration', level: 4, desc: '武器技能持续时间提升{value}%', weight: 100, effectId: 33, value: 16, defaultUnlocked: true }, '41': { optionId: 107, name: '长明炉', optionType: 'attribute', entryKey: 'duration', icon: 'icon_common_duration', level: 5, desc: '武器技能持续时间提升{value}%', weight: 100, effectId: 33, value: 20, defaultUnlocked: true }, '42': { optionId: 107, name: '长明炉', optionType: 'attribute', entryKey: 'duration', icon: 'icon_common_duration', level: 6, desc: '武器技能持续时间提升{value}%', weight: 100, effectId: 33, value: 24, defaultUnlocked: true }, '43': { optionId: 108, name: '更漏', optionType: 'attribute', entryKey: 'cooldownReduce', icon: 'icon_common_cooldownReduce', level: 1, desc: '武器攻击间隔降低{value}%', weight: 100, effectId: 34, value: 4, defaultUnlocked: true }, '44': { optionId: 108, name: '更漏', optionType: 'attribute', entryKey: 'cooldownReduce', icon: 'icon_common_cooldownReduce', level: 2, desc: '武器攻击间隔降低{value}%', weight: 100, effectId: 34, value: 8, defaultUnlocked: true }, '45': { optionId: 108, name: '更漏', optionType: 'attribute', entryKey: 'cooldownReduce', icon: 'icon_common_cooldownReduce', level: 3, desc: '武器攻击间隔降低{value}%', weight: 100, effectId: 34, value: 12, defaultUnlocked: true }, '46': { optionId: 108, name: '更漏', optionType: 'attribute', entryKey: 'cooldownReduce', icon: 'icon_common_cooldownReduce', level: 4, desc: '武器攻击间隔降低{value}%', weight: 100, effectId: 34, value: 16, defaultUnlocked: true }, '47': { optionId: 108, name: '更漏', optionType: 'attribute', entryKey: 'cooldownReduce', icon: 'icon_common_cooldownReduce', level: 5, desc: '武器攻击间隔降低{value}%', weight: 100, effectId: 34, value: 20, defaultUnlocked: true }, '48': { optionId: 108, name: '更漏', optionType: 'attribute', entryKey: 'cooldownReduce', icon: 'icon_common_cooldownReduce', level: 6, desc: '武器攻击间隔降低{value}%', weight: 100, effectId: 34, value: 24, defaultUnlocked: true }, '55': { optionId: 110, name: '道经', optionType: 'attribute', entryKey: 'expGain', icon: 'icon_common_expGain', level: 1, desc: '拾取的鬼火经验提升{value}%', weight: 100, effectId: 39, value: 8, defaultUnlocked: true }, '56': { optionId: 110, name: '道经', optionType: 'attribute', entryKey: 'expGain', icon: 'icon_common_expGain', level: 2, desc: '拾取的鬼火经验提升{value}%', weight: 100, effectId: 39, value: 16, defaultUnlocked: true }, '57': { optionId: 110, name: '道经', optionType: 'attribute', entryKey: 'expGain', icon: 'icon_common_expGain', level: 3, desc: '拾取的鬼火经验提升{value}%', weight: 100, effectId: 39, value: 24, defaultUnlocked: true }, '58': { optionId: 110, name: '道经', optionType: 'attribute', entryKey: 'expGain', icon: 'icon_common_expGain', level: 4, desc: '拾取的鬼火经验提升{value}%', weight: 100, effectId: 39, value: 32, defaultUnlocked: true }, '59': { optionId: 110, name: '道经', optionType: 'attribute', entryKey: 'expGain', icon: 'icon_common_expGain', level: 5, desc: '拾取的鬼火经验提升{value}%', weight: 100, effectId: 39, value: 40, defaultUnlocked: true }, '60': { optionId: 110, name: '道经', optionType: 'attribute', entryKey: 'expGain', icon: 'icon_common_expGain', level: 6, desc: '拾取的鬼火经验提升{value}%', weight: 100, effectId: 39, value: 48, defaultUnlocked: true }, '61': { optionId: 111, name: '招魂铃', optionType: 'attribute', entryKey: 'pickupRange', icon: 'icon_common_pickupRange', level: 1, desc: '鬼火吸收范围提升{value}%', weight: 100, effectId: 40, value: 12, defaultUnlocked: true }, '62': { optionId: 111, name: '招魂铃', optionType: 'attribute', entryKey: 'pickupRange', icon: 'icon_common_pickupRange', level: 2, desc: '鬼火吸收范围提升{value}%', weight: 100, effectId: 40, value: 24, defaultUnlocked: true }, '63': { optionId: 111, name: '招魂铃', optionType: 'attribute', entryKey: 'pickupRange', icon: 'icon_common_pickupRange', level: 3, desc: '鬼火吸收范围提升{value}%', weight: 100, effectId: 40, value: 36, defaultUnlocked: true }, '64': { optionId: 111, name: '招魂铃', optionType: 'attribute', entryKey: 'pickupRange', icon: 'icon_common_pickupRange', level: 4, desc: '鬼火吸收范围提升{value}%', weight: 100, effectId: 40, value: 48, defaultUnlocked: true }, '65': { optionId: 111, name: '招魂铃', optionType: 'attribute', entryKey: 'pickupRange', icon: 'icon_common_pickupRange', level: 5, desc: '鬼火吸收范围提升{value}%', weight: 100, effectId: 40, value: 60, defaultUnlocked: true }, '66': { optionId: 111, name: '招魂铃', optionType: 'attribute', entryKey: 'pickupRange', icon: 'icon_common_pickupRange', level: 6, desc: '鬼火吸收范围提升{value}%', weight: 100, effectId: 40, value: 72, defaultUnlocked: true }, '73': { optionId: 113, name: '血参', optionType: 'attribute', entryKey: 'healthRegen', icon: 'icon_common_healthRegen', level: 1, desc: '每秒额外恢复{value}生命值', weight: 100, effectId: 46, value: 10, defaultUnlocked: true }, '74': { optionId: 113, name: '血参', optionType: 'attribute', entryKey: 'healthRegen', icon: 'icon_common_healthRegen', level: 2, desc: '每秒额外恢复{value}生命值', weight: 100, effectId: 46, value: 20, defaultUnlocked: true }, '75': { optionId: 113, name: '血参', optionType: 'attribute', entryKey: 'healthRegen', icon: 'icon_common_healthRegen', level: 3, desc: '每秒额外恢复{value}生命值', weight: 100, effectId: 46, value: 30, defaultUnlocked: true }, '76': { optionId: 113, name: '血参', optionType: 'attribute', entryKey: 'healthRegen', icon: 'icon_common_healthRegen', level: 4, desc: '每秒额外恢复{value}生命值', weight: 100, effectId: 46, value: 40, defaultUnlocked: true }, '77': { optionId: 113, name: '血参', optionType: 'attribute', entryKey: 'healthRegen', icon: 'icon_common_healthRegen', level: 5, desc: '每秒额外恢复{value}生命值', weight: 100, effectId: 46, value: 50, defaultUnlocked: true }, '78': { optionId: 113, name: '血参', optionType: 'attribute', entryKey: 'healthRegen', icon: 'icon_common_healthRegen', level: 6, desc: '每秒额外恢复{value}生命值', weight: 100, effectId: 46, value: 60, defaultUnlocked: true }, '79': { optionId: 1001, name: '咒灵力', optionType: 'weapon', entryKey: 'weapon_skill_1', icon: 'icon_common_weapon_4', level: 1, desc: '连续发射{projectileCount*waveCountByLevel}发咒力飞弹，全部发射完毕后进入冷却', weight: 100, skillId: 1001, defaultUnlocked: true }, '80': { optionId: 1001, name: '咒灵力', optionType: 'weapon', entryKey: 'weapon_skill_1', icon: 'icon_common_weapon_4', level: 2, desc: '飞弹数量提升{projectileCount*waveCountByLevel:changePercent}%', weight: 100, skillId: 1001, defaultUnlocked: true }, '81': { optionId: 1001, name: '咒灵力', optionType: 'weapon', entryKey: 'weapon_skill_1', icon: 'icon_common_weapon_4', level: 3, desc: '飞弹爆炸范围提升{explosionRadiusByLevel:changePercent}%', weight: 100, skillId: 1001, defaultUnlocked: true }, '82': { optionId: 1001, name: '咒灵力', optionType: 'weapon', entryKey: 'weapon_skill_1', icon: 'icon_common_weapon_4', level: 4, desc: '飞弹伤害提升{damageByLevel:changePercent}%', weight: 100, skillId: 1001, defaultUnlocked: true }, '83': { optionId: 1001, name: '咒灵力', optionType: 'weapon', entryKey: 'weapon_skill_1', icon: 'icon_common_weapon_4', level: 5, desc: '飞弹数量额外提升{projectileCount*waveCountByLevel:changePercent}%', weight: 100, skillId: 1001, defaultUnlocked: true }, '84': { optionId: 1002, name: '五雷法', optionType: 'weapon', entryKey: 'weapon_skill_2', icon: 'icon_common_weapon_3', level: 1, desc: '释放连锁闪电并在敌人间跳跃', weight: 100, skillId: 1002, defaultUnlocked: true }, '85': { optionId: 1002, name: '五雷法', optionType: 'weapon', entryKey: 'weapon_skill_2', icon: 'icon_common_weapon_3', level: 2, desc: '闪电跳跃目标数量增加{jumpCountByLevel:delta}个', weight: 100, skillId: 1002, defaultUnlocked: true }, '86': { optionId: 1002, name: '五雷法', optionType: 'weapon', entryKey: 'weapon_skill_2', icon: 'icon_common_weapon_3', level: 3, desc: '闪电伤害提升{damageByLevel:changePercent}%', weight: 100, skillId: 1002, defaultUnlocked: true }, '87': { optionId: 1002, name: '五雷法', optionType: 'weapon', entryKey: 'weapon_skill_2', icon: 'icon_common_weapon_3', level: 4, desc: '闪电攻击间隔缩短{cooldownByLevel:reducePercent}%', weight: 100, skillId: 1002, defaultUnlocked: true }, '88': { optionId: 1002, name: '五雷法', optionType: 'weapon', entryKey: 'weapon_skill_2', icon: 'icon_common_weapon_3', level: 5, desc: '跳跃目标数量增加{jumpCountByLevel:delta}个', weight: 100, skillId: 1002, defaultUnlocked: true }, '89': { optionId: 1003, name: '红煞借道', optionType: 'weapon', entryKey: 'weapon_skill_3', icon: 'icon_common_weapon_2', level: 1, desc: '召唤红煞随机冲撞敌人', weight: 100, skillId: 1003, defaultUnlocked: true }, '90': { optionId: 1003, name: '红煞借道', optionType: 'weapon', entryKey: 'weapon_skill_3', icon: 'icon_common_weapon_2', level: 2, desc: '红煞基础攻击间隔缩短至{cooldownByLevel}秒', weight: 100, skillId: 1003, defaultUnlocked: true }, '91': { optionId: 1003, name: '红煞借道', optionType: 'weapon', entryKey: 'weapon_skill_3', icon: 'icon_common_weapon_2', level: 3, desc: '红煞冲击距离提升至{hitLength}', weight: 100, skillId: 1003, defaultUnlocked: true }, '92': { optionId: 1003, name: '红煞借道', optionType: 'weapon', entryKey: 'weapon_skill_3', icon: 'icon_common_weapon_2', level: 4, desc: '红煞伤害提升至{damageByLevel}%攻击力', weight: 100, skillId: 1003, defaultUnlocked: true }, '93': { optionId: 1003, name: '红煞借道', optionType: 'weapon', entryKey: 'weapon_skill_3', icon: 'icon_common_weapon_2', level: 5, desc: '红煞数量增加{projectileCountByLevel:delta}辆', weight: 100, skillId: 1003, defaultUnlocked: true }, '99': { optionId: 1005, name: '辟邪剑', optionType: 'weapon', entryKey: 'weapon_skill_5', icon: 'icon_common_weapon_5', level: 1, desc: '召唤{swordCountByLevel}把剑环绕', weight: 100, skillId: 1005, defaultUnlocked: true }, '100': { optionId: 1005, name: '辟邪剑', optionType: 'weapon', entryKey: 'weapon_skill_5', icon: 'icon_common_weapon_5', level: 2, desc: '增加{swordCountByLevel:delta}把剑', weight: 100, skillId: 1005, defaultUnlocked: true }, '101': { optionId: 1005, name: '辟邪剑', optionType: 'weapon', entryKey: 'weapon_skill_5', icon: 'icon_common_weapon_5', level: 3, desc: '增加{swordCountByLevel:delta}把剑', weight: 100, skillId: 1005, defaultUnlocked: true }, '102': { optionId: 1005, name: '辟邪剑', optionType: 'weapon', entryKey: 'weapon_skill_5', icon: 'icon_common_weapon_5', level: 4, desc: '增加{swordCountByLevel:delta}把剑', weight: 100, skillId: 1005, defaultUnlocked: true }, '103': { optionId: 1005, name: '辟邪剑', optionType: 'weapon', entryKey: 'weapon_skill_5', icon: 'icon_common_weapon_5', level: 5, desc: '增加{swordCountByLevel:delta}把剑', weight: 100, skillId: 1005, defaultUnlocked: true }, '104': { optionId: 1006, name: '符箓', optionType: 'weapon', entryKey: 'weapon_skill_6', icon: 'icon_common_weapon_1', level: 1, desc: '发射{projectileCount*waveCountByLevel}枚符箓攻击敌人', weight: 100, skillId: 1006, defaultUnlocked: true }, '105': { optionId: 1006, name: '符箓', optionType: 'weapon', entryKey: 'weapon_skill_6', icon: 'icon_common_weapon_1', level: 2, desc: '额外增加{projectileCount*waveCountByLevel:delta}枚符箓，基础攻击间隔缩短{cooldownByLevel:reducePercent}%', weight: 100, skillId: 1006, defaultUnlocked: true }, '106': { optionId: 1006, name: '符箓', optionType: 'weapon', entryKey: 'weapon_skill_6', icon: 'icon_common_weapon_1', level: 3, desc: '额外增加{projectileCount*waveCountByLevel:delta}枚符箓，伤害提升{damageByLevel:changePercent}%', weight: 100, skillId: 1006, defaultUnlocked: true }, '107': { optionId: 1006, name: '符箓', optionType: 'weapon', entryKey: 'weapon_skill_6', icon: 'icon_common_weapon_1', level: 4, desc: '额外扩散{scatterCountByLevel}枚符箓', weight: 100, skillId: 1006, defaultUnlocked: true }, '108': { optionId: 1006, name: '符箓', optionType: 'weapon', entryKey: 'weapon_skill_6', icon: 'icon_common_weapon_1', level: 5, desc: '扩散弹幕提高{scatterCountByLevel}枚符箓', weight: 100, skillId: 1006, defaultUnlocked: true }, '109': { optionId: 1007, name: '离火符阵', optionType: 'weapon', entryKey: 'weapon_skill_7', icon: 'icon_common_weapon_7', level: 1, desc: '发射{projectileCount*waveCountByLevel}枚火符咒，生成火圈持续造成伤害', weight: 100, skillId: 1007, defaultUnlocked: true }, '110': { optionId: 1007, name: '离火符阵', optionType: 'weapon', entryKey: 'weapon_skill_7', icon: 'icon_common_weapon_7', level: 2, desc: '额外发射{projectileCount*waveCountByLevel:delta}枚火符咒', weight: 100, skillId: 1007, defaultUnlocked: true }, '111': { optionId: 1007, name: '离火符阵', optionType: 'weapon', entryKey: 'weapon_skill_7', icon: 'icon_common_weapon_7', level: 3, desc: '火符咒基础攻击间隔缩短至{cooldownByLevel}秒', weight: 100, skillId: 1007, defaultUnlocked: true }, '112': { optionId: 1007, name: '离火符阵', optionType: 'weapon', entryKey: 'weapon_skill_7', icon: 'icon_common_weapon_7', level: 4, desc: '火圈持续时间提升至{dotDuration}秒', weight: 100, skillId: 1007, defaultUnlocked: true }, '113': { optionId: 1007, name: '离火符阵', optionType: 'weapon', entryKey: 'weapon_skill_7', icon: 'icon_common_weapon_7', level: 5, desc: '火圈伤害提升至{dotDamageByLevel}%攻击力/次，并减速{slowPercentByLevel}%', weight: 100, skillId: 1007, defaultUnlocked: true }, '114': { optionId: 1008, name: '挡煞符', optionType: 'weapon', entryKey: 'weapon_skill_8', icon: 'icon_common_weapon_8', level: 1, desc: '每{cooldownByLevel}秒获得替身符，可抵挡一次伤害', weight: 100, skillId: 1008, defaultUnlocked: true }, '115': { optionId: 1008, name: '挡煞符', optionType: 'weapon', entryKey: 'weapon_skill_8', icon: 'icon_common_weapon_8', level: 2, desc: '替身符补充间隔缩短至{cooldownByLevel}秒', weight: 100, skillId: 1008, defaultUnlocked: true }, '116': { optionId: 1008, name: '挡煞符', optionType: 'weapon', entryKey: 'weapon_skill_8', icon: 'icon_common_weapon_8', level: 3, desc: '替身符消耗时击退敌人并造成{damageByLevel}%攻击力基础伤害', weight: 100, skillId: 1008, defaultUnlocked: true }, '117': { optionId: 1008, name: '挡煞符', optionType: 'weapon', entryKey: 'weapon_skill_8', icon: 'icon_common_weapon_8', level: 4, desc: '替身符补充间隔缩短至{cooldownByLevel}秒', weight: 100, skillId: 1008, defaultUnlocked: true }, '118': { optionId: 1008, name: '挡煞符', optionType: 'weapon', entryKey: 'weapon_skill_8', icon: 'icon_common_weapon_8', level: 5, desc: '可储存{maxShieldStacksByLevel}层替身符', weight: 100, skillId: 1008, defaultUnlocked: true }, '119': { optionId: 1009, name: '八卦飞镜', optionType: 'weapon', entryKey: 'weapon_skill_9', icon: 'icon_common_weapon_9', level: 1, desc: '发射{projectileCountByLevel}枚八卦飞镜，到达最远距离后折返，伤害沿途敌人', weight: 100, skillId: 1009, defaultUnlocked: true }, '120': { optionId: 1009, name: '八卦飞镜', optionType: 'weapon', entryKey: 'weapon_skill_9', icon: 'icon_common_weapon_9', level: 2, desc: '八卦飞镜数量增加{projectileCountByLevel:delta}枚', weight: 100, skillId: 1009, defaultUnlocked: true }, '121': { optionId: 1009, name: '八卦飞镜', optionType: 'weapon', entryKey: 'weapon_skill_9', icon: 'icon_common_weapon_9', level: 3, desc: '八卦飞镜体积提升{projectileHitRadiusByLevel:changePercent}%', weight: 100, skillId: 1009, defaultUnlocked: true }, '122': { optionId: 1009, name: '八卦飞镜', optionType: 'weapon', entryKey: 'weapon_skill_9', icon: 'icon_common_weapon_9', level: 4, desc: '八卦飞镜数量增加{projectileCountByLevel:delta}枚', weight: 100, skillId: 1009, defaultUnlocked: true }, '123': { optionId: 1009, name: '八卦飞镜', optionType: 'weapon', entryKey: 'weapon_skill_9', icon: 'icon_common_weapon_9', level: 5, desc: '八卦飞镜飞行速度提升{projectileFlySpeedByLevel:changePercent}%', weight: 100, skillId: 1009, defaultUnlocked: true }, '124': { optionId: 1010, name: '引雷符', optionType: 'weapon', entryKey: 'weapon_skill_10', icon: 'icon_common_weapon_10', level: 1, desc: '每{cooldownByLevel}秒召唤一次天雷轰击地面', weight: 100, skillId: 1010, defaultUnlocked: true }, '125': { optionId: 1010, name: '引雷符', optionType: 'weapon', entryKey: 'weapon_skill_10', icon: 'icon_common_weapon_10', level: 2, desc: '召唤基础间隔缩短至{cooldownByLevel}秒', weight: 100, skillId: 1010, defaultUnlocked: true }, '126': { optionId: 1010, name: '引雷符', optionType: 'weapon', entryKey: 'weapon_skill_10', icon: 'icon_common_weapon_10', level: 3, desc: '轰击范围提升{explosionRadiusByLevel:changePercent}%', weight: 100, skillId: 1010, defaultUnlocked: true }, '127': { optionId: 1010, name: '引雷符', optionType: 'weapon', entryKey: 'weapon_skill_10', icon: 'icon_common_weapon_10', level: 4, desc: '召唤基础间隔缩短至{cooldownByLevel}秒', weight: 100, skillId: 1010, defaultUnlocked: true }, '128': { optionId: 1010, name: '引雷符', optionType: 'weapon', entryKey: 'weapon_skill_10', icon: 'icon_common_weapon_10', level: 5, desc: '每次触发天雷数量增加{explosionCountByLevel:delta}道', weight: 100, skillId: 1010, defaultUnlocked: true }, '129': { optionId: 1011, name: '离火破煞', optionType: 'weapon', entryKey: 'weapon_skill_11', icon: 'icon_common_weapon_11', level: 1, desc: '发射{projectileCountByLevel}枚离火弹，穿透沿途所有敌人', weight: 100, skillId: 1011, defaultUnlocked: true }, '130': { optionId: 1011, name: '离火破煞', optionType: 'weapon', entryKey: 'weapon_skill_11', icon: 'icon_common_weapon_11', level: 2, desc: '离火弹数量增加{projectileCountByLevel:delta}枚', weight: 100, skillId: 1011, defaultUnlocked: true }, '131': { optionId: 1011, name: '离火破煞', optionType: 'weapon', entryKey: 'weapon_skill_11', icon: 'icon_common_weapon_11', level: 3, desc: '离火弹体积提升{projectileHitRadius:changePercent}%', weight: 100, skillId: 1011, defaultUnlocked: true }, '132': { optionId: 1011, name: '离火破煞', optionType: 'weapon', entryKey: 'weapon_skill_11', icon: 'icon_common_weapon_11', level: 4, desc: '离火弹数量增加{projectileCountByLevel:delta}枚', weight: 100, skillId: 1011, defaultUnlocked: true }, '133': { optionId: 1011, name: '离火破煞', optionType: 'weapon', entryKey: 'weapon_skill_11', icon: 'icon_common_weapon_11', level: 5, desc: '命中附加{burnDuration}秒点燃', weight: 100, skillId: 1011, defaultUnlocked: true }, '134': { optionId: 114, name: '回春丹', optionType: 'instant', entryKey: 'instantHeal', icon: 'icon_common_attribute_1', desc: '立即恢复最大生命值的{value}%生命', weight: 100, effectId: 5, value: 50, defaultUnlocked: true, healthBelowPercent: 80, duration: 0, requiresMaxLevel: false }, '135': { optionId: 115, name: '赤阳丹', optionType: 'instant', entryKey: 'instantArmor', icon: 'icon_common_attribute_2', desc: '防御力提升{value}%，持续60秒', weight: 10, effectId: 10, value: 20, defaultUnlocked: true, healthBelowPercent: 0, duration: 60, requiresMaxLevel: true }, '136': { optionId: 116, name: '玄甲丹', optionType: 'instant', entryKey: 'instantAttack', icon: 'icon_common_attribute_3', desc: '攻击力提升{value}%，持续60秒', weight: 10, effectId: 6, value: 20, defaultUnlocked: true, healthBelowPercent: 0, duration: 60, requiresMaxLevel: true }, '137': { optionId: 117, name: '御风丹', optionType: 'instant', entryKey: 'instantMoveSpeed', icon: 'icon_common_attribute_4', desc: '移动速度提升{value}%，持续60秒', weight: 10, effectId: 11, value: 20, defaultUnlocked: true, healthBelowPercent: 0, duration: 60, requiresMaxLevel: true }, '138': { optionId: 118, name: '凝神丹', optionType: 'instant', entryKey: 'instantCooldownSpeed', icon: 'icon_common_attribute_5', desc: '技能冷却速度提升{value}%，持续60秒', weight: 10, effectId: 34, value: 50, defaultUnlocked: true, healthBelowPercent: 0, duration: 60, requiresMaxLevel: true }, '139': { optionId: 119, name: '破煞丹', optionType: 'instant', entryKey: 'instantCritDamage', icon: 'icon_common_attribute_6', desc: '暴击伤害提升{value}%，持续60秒', weight: 10, effectId: 8, value: 50, defaultUnlocked: true, healthBelowPercent: 0, duration: 60, requiresMaxLevel: true }, '140': { optionId: 120, name: '锐目丹', optionType: 'instant', entryKey: 'instantCritRate', icon: 'icon_common_attribute_7', desc: '暴击率提升{value}%，持续60秒', weight: 10, effectId: 7, value: 20, defaultUnlocked: true, healthBelowPercent: 0, duration: 60, requiresMaxLevel: true } },
+    expected: { '1': { optionId: 101, name: '桃木剑', optionType: 'attribute', entryKey: 'attack', icon: 'icon_common_attack', level: 1, desc: '所有攻击伤害提升{value}%', weight: 100, effectId: 49, value: 6, defaultUnlocked: true }, '2': { optionId: 101, name: '桃木剑', optionType: 'attribute', entryKey: 'attack', icon: 'icon_common_attack', level: 2, desc: '所有攻击伤害提升{value}%', weight: 100, effectId: 49, value: 12, defaultUnlocked: true }, '3': { optionId: 101, name: '桃木剑', optionType: 'attribute', entryKey: 'attack', icon: 'icon_common_attack', level: 3, desc: '所有攻击伤害提升{value}%', weight: 100, effectId: 49, value: 18, defaultUnlocked: true }, '4': { optionId: 101, name: '桃木剑', optionType: 'attribute', entryKey: 'attack', icon: 'icon_common_attack', level: 4, desc: '所有攻击伤害提升{value}%', weight: 100, effectId: 49, value: 24, defaultUnlocked: true }, '5': { optionId: 101, name: '桃木剑', optionType: 'attribute', entryKey: 'attack', icon: 'icon_common_attack', level: 5, desc: '所有攻击伤害提升{value}%', weight: 100, effectId: 49, value: 30, defaultUnlocked: true }, '6': { optionId: 101, name: '桃木剑', optionType: 'attribute', entryKey: 'attack', icon: 'icon_common_attack', level: 6, desc: '所有攻击伤害提升{value}%', weight: 100, effectId: 49, value: 36, defaultUnlocked: true }, '7': { optionId: 102, name: '护心镜', optionType: 'attribute', entryKey: 'damageReduction', icon: 'icon_common_armor', level: 1, desc: '受到的伤害减少{value}%', weight: 100, effectId: 48, value: 3, defaultUnlocked: true }, '8': { optionId: 102, name: '护心镜', optionType: 'attribute', entryKey: 'damageReduction', icon: 'icon_common_armor', level: 2, desc: '受到的伤害减少{value}%', weight: 100, effectId: 48, value: 6, defaultUnlocked: true }, '9': { optionId: 102, name: '护心镜', optionType: 'attribute', entryKey: 'damageReduction', icon: 'icon_common_armor', level: 3, desc: '受到的伤害减少{value}%', weight: 100, effectId: 48, value: 9, defaultUnlocked: true }, '10': { optionId: 102, name: '护心镜', optionType: 'attribute', entryKey: 'damageReduction', icon: 'icon_common_armor', level: 4, desc: '受到的伤害减少{value}%', weight: 100, effectId: 48, value: 12, defaultUnlocked: true }, '11': { optionId: 102, name: '护心镜', optionType: 'attribute', entryKey: 'damageReduction', icon: 'icon_common_armor', level: 5, desc: '受到的伤害减少{value}%', weight: 100, effectId: 48, value: 15, defaultUnlocked: true }, '12': { optionId: 102, name: '护心镜', optionType: 'attribute', entryKey: 'damageReduction', icon: 'icon_common_armor', level: 6, desc: '受到的伤害减少{value}%', weight: 100, effectId: 48, value: 18, defaultUnlocked: true }, '13': { optionId: 103, name: '五帝钱', optionType: 'attribute', entryKey: 'critRate', icon: 'icon_common_critRate', level: 1, desc: '所有武器暴击率提升{value}%', weight: 100, effectId: 25, value: 5, defaultUnlocked: true }, '14': { optionId: 103, name: '五帝钱', optionType: 'attribute', entryKey: 'critRate', icon: 'icon_common_critRate', level: 2, desc: '所有武器暴击率提升{value}%', weight: 100, effectId: 25, value: 10, defaultUnlocked: true }, '15': { optionId: 103, name: '五帝钱', optionType: 'attribute', entryKey: 'critRate', icon: 'icon_common_critRate', level: 3, desc: '所有武器暴击率提升{value}%', weight: 100, effectId: 25, value: 15, defaultUnlocked: true }, '16': { optionId: 103, name: '五帝钱', optionType: 'attribute', entryKey: 'critRate', icon: 'icon_common_critRate', level: 4, desc: '所有武器暴击率提升{value}%', weight: 100, effectId: 25, value: 20, defaultUnlocked: true }, '17': { optionId: 103, name: '五帝钱', optionType: 'attribute', entryKey: 'critRate', icon: 'icon_common_critRate', level: 5, desc: '所有武器暴击率提升{value}%', weight: 100, effectId: 25, value: 25, defaultUnlocked: true }, '18': { optionId: 103, name: '五帝钱', optionType: 'attribute', entryKey: 'critRate', icon: 'icon_common_critRate', level: 6, desc: '所有武器暴击率提升{value}%', weight: 100, effectId: 25, value: 30, defaultUnlocked: true }, '25': { optionId: 105, name: '避煞草鞋', optionType: 'attribute', entryKey: 'moveSpeed', icon: 'icon_common_moveSpeed', level: 1, desc: '移动速度提升{value}%', weight: 100, effectId: 29, value: 5, defaultUnlocked: true }, '26': { optionId: 105, name: '避煞草鞋', optionType: 'attribute', entryKey: 'moveSpeed', icon: 'icon_common_moveSpeed', level: 2, desc: '移动速度提升{value}%', weight: 100, effectId: 29, value: 10, defaultUnlocked: true }, '27': { optionId: 105, name: '避煞草鞋', optionType: 'attribute', entryKey: 'moveSpeed', icon: 'icon_common_moveSpeed', level: 3, desc: '移动速度提升{value}%', weight: 100, effectId: 29, value: 15, defaultUnlocked: true }, '28': { optionId: 105, name: '避煞草鞋', optionType: 'attribute', entryKey: 'moveSpeed', icon: 'icon_common_moveSpeed', level: 4, desc: '移动速度提升{value}%', weight: 100, effectId: 29, value: 20, defaultUnlocked: true }, '29': { optionId: 105, name: '避煞草鞋', optionType: 'attribute', entryKey: 'moveSpeed', icon: 'icon_common_moveSpeed', level: 5, desc: '移动速度提升{value}%', weight: 100, effectId: 29, value: 25, defaultUnlocked: true }, '30': { optionId: 105, name: '避煞草鞋', optionType: 'attribute', entryKey: 'moveSpeed', icon: 'icon_common_moveSpeed', level: 6, desc: '移动速度提升{value}%', weight: 100, effectId: 29, value: 30, defaultUnlocked: true }, '31': { optionId: 106, name: '八卦罗盘', optionType: 'attribute', entryKey: 'skillRange', icon: 'icon_common_skillRange', level: 1, desc: '武器爆炸范围提升{value}%', weight: 100, effectId: 32, value: 4, defaultUnlocked: true }, '32': { optionId: 106, name: '八卦罗盘', optionType: 'attribute', entryKey: 'skillRange', icon: 'icon_common_skillRange', level: 2, desc: '武器爆炸范围提升{value}%', weight: 100, effectId: 32, value: 8, defaultUnlocked: true }, '33': { optionId: 106, name: '八卦罗盘', optionType: 'attribute', entryKey: 'skillRange', icon: 'icon_common_skillRange', level: 3, desc: '武器爆炸范围提升{value}%', weight: 100, effectId: 32, value: 12, defaultUnlocked: true }, '34': { optionId: 106, name: '八卦罗盘', optionType: 'attribute', entryKey: 'skillRange', icon: 'icon_common_skillRange', level: 4, desc: '武器爆炸范围提升{value}%', weight: 100, effectId: 32, value: 16, defaultUnlocked: true }, '35': { optionId: 106, name: '八卦罗盘', optionType: 'attribute', entryKey: 'skillRange', icon: 'icon_common_skillRange', level: 5, desc: '武器爆炸范围提升{value}%', weight: 100, effectId: 32, value: 20, defaultUnlocked: true }, '36': { optionId: 106, name: '八卦罗盘', optionType: 'attribute', entryKey: 'skillRange', icon: 'icon_common_skillRange', level: 6, desc: '武器爆炸范围提升{value}%', weight: 100, effectId: 32, value: 24, defaultUnlocked: true }, '37': { optionId: 107, name: '长明炉', optionType: 'attribute', entryKey: 'duration', icon: 'icon_common_duration', level: 1, desc: '武器技能持续时间提升{value}%', weight: 100, effectId: 33, value: 4, defaultUnlocked: true }, '38': { optionId: 107, name: '长明炉', optionType: 'attribute', entryKey: 'duration', icon: 'icon_common_duration', level: 2, desc: '武器技能持续时间提升{value}%', weight: 100, effectId: 33, value: 8, defaultUnlocked: true }, '39': { optionId: 107, name: '长明炉', optionType: 'attribute', entryKey: 'duration', icon: 'icon_common_duration', level: 3, desc: '武器技能持续时间提升{value}%', weight: 100, effectId: 33, value: 12, defaultUnlocked: true }, '40': { optionId: 107, name: '长明炉', optionType: 'attribute', entryKey: 'duration', icon: 'icon_common_duration', level: 4, desc: '武器技能持续时间提升{value}%', weight: 100, effectId: 33, value: 16, defaultUnlocked: true }, '41': { optionId: 107, name: '长明炉', optionType: 'attribute', entryKey: 'duration', icon: 'icon_common_duration', level: 5, desc: '武器技能持续时间提升{value}%', weight: 100, effectId: 33, value: 20, defaultUnlocked: true }, '42': { optionId: 107, name: '长明炉', optionType: 'attribute', entryKey: 'duration', icon: 'icon_common_duration', level: 6, desc: '武器技能持续时间提升{value}%', weight: 100, effectId: 33, value: 24, defaultUnlocked: true }, '43': { optionId: 108, name: '更漏', optionType: 'attribute', entryKey: 'cooldownReduce', icon: 'icon_common_cooldownReduce', level: 1, desc: '武器攻击间隔降低{value}%', weight: 100, effectId: 34, value: 4, defaultUnlocked: true }, '44': { optionId: 108, name: '更漏', optionType: 'attribute', entryKey: 'cooldownReduce', icon: 'icon_common_cooldownReduce', level: 2, desc: '武器攻击间隔降低{value}%', weight: 100, effectId: 34, value: 8, defaultUnlocked: true }, '45': { optionId: 108, name: '更漏', optionType: 'attribute', entryKey: 'cooldownReduce', icon: 'icon_common_cooldownReduce', level: 3, desc: '武器攻击间隔降低{value}%', weight: 100, effectId: 34, value: 12, defaultUnlocked: true }, '46': { optionId: 108, name: '更漏', optionType: 'attribute', entryKey: 'cooldownReduce', icon: 'icon_common_cooldownReduce', level: 4, desc: '武器攻击间隔降低{value}%', weight: 100, effectId: 34, value: 16, defaultUnlocked: true }, '47': { optionId: 108, name: '更漏', optionType: 'attribute', entryKey: 'cooldownReduce', icon: 'icon_common_cooldownReduce', level: 5, desc: '武器攻击间隔降低{value}%', weight: 100, effectId: 34, value: 20, defaultUnlocked: true }, '48': { optionId: 108, name: '更漏', optionType: 'attribute', entryKey: 'cooldownReduce', icon: 'icon_common_cooldownReduce', level: 6, desc: '武器攻击间隔降低{value}%', weight: 100, effectId: 34, value: 24, defaultUnlocked: true }, '55': { optionId: 110, name: '道经', optionType: 'attribute', entryKey: 'expGain', icon: 'icon_common_expGain', level: 1, desc: '拾取的鬼火经验提升{value}%', weight: 100, effectId: 39, value: 8, defaultUnlocked: true }, '56': { optionId: 110, name: '道经', optionType: 'attribute', entryKey: 'expGain', icon: 'icon_common_expGain', level: 2, desc: '拾取的鬼火经验提升{value}%', weight: 100, effectId: 39, value: 16, defaultUnlocked: true }, '57': { optionId: 110, name: '道经', optionType: 'attribute', entryKey: 'expGain', icon: 'icon_common_expGain', level: 3, desc: '拾取的鬼火经验提升{value}%', weight: 100, effectId: 39, value: 24, defaultUnlocked: true }, '58': { optionId: 110, name: '道经', optionType: 'attribute', entryKey: 'expGain', icon: 'icon_common_expGain', level: 4, desc: '拾取的鬼火经验提升{value}%', weight: 100, effectId: 39, value: 32, defaultUnlocked: true }, '59': { optionId: 110, name: '道经', optionType: 'attribute', entryKey: 'expGain', icon: 'icon_common_expGain', level: 5, desc: '拾取的鬼火经验提升{value}%', weight: 100, effectId: 39, value: 40, defaultUnlocked: true }, '60': { optionId: 110, name: '道经', optionType: 'attribute', entryKey: 'expGain', icon: 'icon_common_expGain', level: 6, desc: '拾取的鬼火经验提升{value}%', weight: 100, effectId: 39, value: 48, defaultUnlocked: true }, '61': { optionId: 111, name: '招魂铃', optionType: 'attribute', entryKey: 'pickupRange', icon: 'icon_common_pickupRange', level: 1, desc: '鬼火吸收范围提升{value}%', weight: 100, effectId: 40, value: 12, defaultUnlocked: true }, '62': { optionId: 111, name: '招魂铃', optionType: 'attribute', entryKey: 'pickupRange', icon: 'icon_common_pickupRange', level: 2, desc: '鬼火吸收范围提升{value}%', weight: 100, effectId: 40, value: 24, defaultUnlocked: true }, '63': { optionId: 111, name: '招魂铃', optionType: 'attribute', entryKey: 'pickupRange', icon: 'icon_common_pickupRange', level: 3, desc: '鬼火吸收范围提升{value}%', weight: 100, effectId: 40, value: 36, defaultUnlocked: true }, '64': { optionId: 111, name: '招魂铃', optionType: 'attribute', entryKey: 'pickupRange', icon: 'icon_common_pickupRange', level: 4, desc: '鬼火吸收范围提升{value}%', weight: 100, effectId: 40, value: 48, defaultUnlocked: true }, '65': { optionId: 111, name: '招魂铃', optionType: 'attribute', entryKey: 'pickupRange', icon: 'icon_common_pickupRange', level: 5, desc: '鬼火吸收范围提升{value}%', weight: 100, effectId: 40, value: 60, defaultUnlocked: true }, '66': { optionId: 111, name: '招魂铃', optionType: 'attribute', entryKey: 'pickupRange', icon: 'icon_common_pickupRange', level: 6, desc: '鬼火吸收范围提升{value}%', weight: 100, effectId: 40, value: 72, defaultUnlocked: true }, '73': { optionId: 113, name: '血参', optionType: 'attribute', entryKey: 'healthRegen', icon: 'icon_common_healthRegen', level: 1, desc: '每秒额外恢复{value}生命值', weight: 100, effectId: 46, value: 10, defaultUnlocked: true }, '74': { optionId: 113, name: '血参', optionType: 'attribute', entryKey: 'healthRegen', icon: 'icon_common_healthRegen', level: 2, desc: '每秒额外恢复{value}生命值', weight: 100, effectId: 46, value: 20, defaultUnlocked: true }, '75': { optionId: 113, name: '血参', optionType: 'attribute', entryKey: 'healthRegen', icon: 'icon_common_healthRegen', level: 3, desc: '每秒额外恢复{value}生命值', weight: 100, effectId: 46, value: 30, defaultUnlocked: true }, '76': { optionId: 113, name: '血参', optionType: 'attribute', entryKey: 'healthRegen', icon: 'icon_common_healthRegen', level: 4, desc: '每秒额外恢复{value}生命值', weight: 100, effectId: 46, value: 40, defaultUnlocked: true }, '77': { optionId: 113, name: '血参', optionType: 'attribute', entryKey: 'healthRegen', icon: 'icon_common_healthRegen', level: 5, desc: '每秒额外恢复{value}生命值', weight: 100, effectId: 46, value: 50, defaultUnlocked: true }, '78': { optionId: 113, name: '血参', optionType: 'attribute', entryKey: 'healthRegen', icon: 'icon_common_healthRegen', level: 6, desc: '每秒额外恢复{value}生命值', weight: 100, effectId: 46, value: 60, defaultUnlocked: true }, '79': { optionId: 1001, name: '咒灵力', optionType: 'weapon', entryKey: 'weapon_skill_1', icon: 'icon_common_weapon_4', level: 1, desc: '连续发射{projectileCount*waveCountByLevel}发咒力飞弹，全部发射完毕后进入冷却', weight: 100, skillId: 1001, defaultUnlocked: true }, '80': { optionId: 1001, name: '咒灵力', optionType: 'weapon', entryKey: 'weapon_skill_1', icon: 'icon_common_weapon_4', level: 2, desc: '飞弹数量提升{projectileCount*waveCountByLevel:changePercent}%', weight: 100, skillId: 1001, defaultUnlocked: true }, '81': { optionId: 1001, name: '咒灵力', optionType: 'weapon', entryKey: 'weapon_skill_1', icon: 'icon_common_weapon_4', level: 3, desc: '飞弹爆炸范围提升50%', weight: 100, skillId: 1001, defaultUnlocked: true }, '82': { optionId: 1001, name: '咒灵力', optionType: 'weapon', entryKey: 'weapon_skill_1', icon: 'icon_common_weapon_4', level: 4, desc: '飞弹伤害提升{damageByLevel:changePercent}%', weight: 100, skillId: 1001, defaultUnlocked: true }, '83': { optionId: 1001, name: '咒灵力', optionType: 'weapon', entryKey: 'weapon_skill_1', icon: 'icon_common_weapon_4', level: 5, desc: '飞弹数量额外提升{projectileCount*waveCountByLevel:changePercent}%', weight: 100, skillId: 1001, defaultUnlocked: true }, '84': { optionId: 1002, name: '五雷法', optionType: 'weapon', entryKey: 'weapon_skill_2', icon: 'icon_common_weapon_3', level: 1, desc: '释放连锁闪电并在敌人间跳跃', weight: 100, skillId: 1002, defaultUnlocked: true }, '85': { optionId: 1002, name: '五雷法', optionType: 'weapon', entryKey: 'weapon_skill_2', icon: 'icon_common_weapon_3', level: 2, desc: '闪电跳跃目标数量增加{jumpCountByLevel:delta}个', weight: 100, skillId: 1002, defaultUnlocked: true }, '86': { optionId: 1002, name: '五雷法', optionType: 'weapon', entryKey: 'weapon_skill_2', icon: 'icon_common_weapon_3', level: 3, desc: '闪电伤害提升{damageByLevel:changePercent}%', weight: 100, skillId: 1002, defaultUnlocked: true }, '87': { optionId: 1002, name: '五雷法', optionType: 'weapon', entryKey: 'weapon_skill_2', icon: 'icon_common_weapon_3', level: 4, desc: '闪电攻击间隔缩短{cooldownByLevel:reducePercent}%', weight: 100, skillId: 1002, defaultUnlocked: true }, '88': { optionId: 1002, name: '五雷法', optionType: 'weapon', entryKey: 'weapon_skill_2', icon: 'icon_common_weapon_3', level: 5, desc: '跳跃目标数量增加{jumpCountByLevel:delta}个', weight: 100, skillId: 1002, defaultUnlocked: true }, '89': { optionId: 1003, name: '红煞借道', optionType: 'weapon', entryKey: 'weapon_skill_3', icon: 'icon_common_weapon_2', level: 1, desc: '召唤红煞随机冲撞敌人', weight: 100, skillId: 1003, defaultUnlocked: true }, '90': { optionId: 1003, name: '红煞借道', optionType: 'weapon', entryKey: 'weapon_skill_3', icon: 'icon_common_weapon_2', level: 2, desc: '红煞基础攻击间隔缩短至{cooldownByLevel}秒', weight: 100, skillId: 1003, defaultUnlocked: true }, '91': { optionId: 1003, name: '红煞借道', optionType: 'weapon', entryKey: 'weapon_skill_3', icon: 'icon_common_weapon_2', level: 3, desc: '红煞冲击距离提升至{hitLength}', weight: 100, skillId: 1003, defaultUnlocked: true }, '92': { optionId: 1003, name: '红煞借道', optionType: 'weapon', entryKey: 'weapon_skill_3', icon: 'icon_common_weapon_2', level: 4, desc: '红煞伤害提升至{damageByLevel}%攻击力', weight: 100, skillId: 1003, defaultUnlocked: true }, '93': { optionId: 1003, name: '红煞借道', optionType: 'weapon', entryKey: 'weapon_skill_3', icon: 'icon_common_weapon_2', level: 5, desc: '红煞数量增加{projectileCountByLevel:delta}辆', weight: 100, skillId: 1003, defaultUnlocked: true }, '99': { optionId: 1005, name: '辟邪剑', optionType: 'weapon', entryKey: 'weapon_skill_5', icon: 'icon_common_weapon_5', level: 1, desc: '召唤{swordCountByLevel}把剑环绕', weight: 100, skillId: 1005, defaultUnlocked: true }, '100': { optionId: 1005, name: '辟邪剑', optionType: 'weapon', entryKey: 'weapon_skill_5', icon: 'icon_common_weapon_5', level: 2, desc: '增加{swordCountByLevel:delta}把剑', weight: 100, skillId: 1005, defaultUnlocked: true }, '101': { optionId: 1005, name: '辟邪剑', optionType: 'weapon', entryKey: 'weapon_skill_5', icon: 'icon_common_weapon_5', level: 3, desc: '增加{swordCountByLevel:delta}把剑', weight: 100, skillId: 1005, defaultUnlocked: true }, '102': { optionId: 1005, name: '辟邪剑', optionType: 'weapon', entryKey: 'weapon_skill_5', icon: 'icon_common_weapon_5', level: 4, desc: '增加{swordCountByLevel:delta}把剑', weight: 100, skillId: 1005, defaultUnlocked: true }, '103': { optionId: 1005, name: '辟邪剑', optionType: 'weapon', entryKey: 'weapon_skill_5', icon: 'icon_common_weapon_5', level: 5, desc: '增加{swordCountByLevel:delta}把剑', weight: 100, skillId: 1005, defaultUnlocked: true }, '104': { optionId: 1006, name: '符箓', optionType: 'weapon', entryKey: 'weapon_skill_6', icon: 'icon_common_weapon_1', level: 1, desc: '发射{projectileCount*waveCountByLevel}枚符箓攻击敌人', weight: 100, skillId: 1006, defaultUnlocked: true }, '105': { optionId: 1006, name: '符箓', optionType: 'weapon', entryKey: 'weapon_skill_6', icon: 'icon_common_weapon_1', level: 2, desc: '额外增加{projectileCount*waveCountByLevel:delta}枚符箓，基础攻击间隔缩短{cooldownByLevel:reducePercent}%', weight: 100, skillId: 1006, defaultUnlocked: true }, '106': { optionId: 1006, name: '符箓', optionType: 'weapon', entryKey: 'weapon_skill_6', icon: 'icon_common_weapon_1', level: 3, desc: '额外增加{projectileCount*waveCountByLevel:delta}枚符箓，伤害提升{damageByLevel:changePercent}%', weight: 100, skillId: 1006, defaultUnlocked: true }, '107': { optionId: 1006, name: '符箓', optionType: 'weapon', entryKey: 'weapon_skill_6', icon: 'icon_common_weapon_1', level: 4, desc: '额外扩散{scatterCountByLevel}枚符箓', weight: 100, skillId: 1006, defaultUnlocked: true }, '108': { optionId: 1006, name: '符箓', optionType: 'weapon', entryKey: 'weapon_skill_6', icon: 'icon_common_weapon_1', level: 5, desc: '扩散弹幕提高{scatterCountByLevel}枚符箓', weight: 100, skillId: 1006, defaultUnlocked: true }, '109': { optionId: 1007, name: '离火符阵', optionType: 'weapon', entryKey: 'weapon_skill_7', icon: 'icon_common_weapon_7', level: 1, desc: '发射{projectileCount*waveCountByLevel}枚火符咒，生成火圈持续造成伤害', weight: 100, skillId: 1007, defaultUnlocked: true }, '110': { optionId: 1007, name: '离火符阵', optionType: 'weapon', entryKey: 'weapon_skill_7', icon: 'icon_common_weapon_7', level: 2, desc: '额外发射{projectileCount*waveCountByLevel:delta}枚火符咒', weight: 100, skillId: 1007, defaultUnlocked: true }, '111': { optionId: 1007, name: '离火符阵', optionType: 'weapon', entryKey: 'weapon_skill_7', icon: 'icon_common_weapon_7', level: 3, desc: '火符咒基础攻击间隔缩短至{cooldownByLevel}秒', weight: 100, skillId: 1007, defaultUnlocked: true }, '112': { optionId: 1007, name: '离火符阵', optionType: 'weapon', entryKey: 'weapon_skill_7', icon: 'icon_common_weapon_7', level: 4, desc: '火圈持续时间提升至{dotDuration}秒', weight: 100, skillId: 1007, defaultUnlocked: true }, '113': { optionId: 1007, name: '离火符阵', optionType: 'weapon', entryKey: 'weapon_skill_7', icon: 'icon_common_weapon_7', level: 5, desc: '火圈伤害提升至{dotDamageByLevel}%攻击力/次，并减速{slowPercentByLevel}%', weight: 100, skillId: 1007, defaultUnlocked: true }, '114': { optionId: 1008, name: '挡煞符', optionType: 'weapon', entryKey: 'weapon_skill_8', icon: 'icon_common_weapon_8', level: 1, desc: '每{cooldownByLevel}秒获得替身符，可抵挡一次伤害', weight: 100, skillId: 1008, defaultUnlocked: true }, '115': { optionId: 1008, name: '挡煞符', optionType: 'weapon', entryKey: 'weapon_skill_8', icon: 'icon_common_weapon_8', level: 2, desc: '替身符补充间隔缩短至{cooldownByLevel}秒', weight: 100, skillId: 1008, defaultUnlocked: true }, '116': { optionId: 1008, name: '挡煞符', optionType: 'weapon', entryKey: 'weapon_skill_8', icon: 'icon_common_weapon_8', level: 3, desc: '替身符消耗时击退敌人并造成{damageByLevel}%攻击力基础伤害', weight: 100, skillId: 1008, defaultUnlocked: true }, '117': { optionId: 1008, name: '挡煞符', optionType: 'weapon', entryKey: 'weapon_skill_8', icon: 'icon_common_weapon_8', level: 4, desc: '替身符补充间隔缩短至{cooldownByLevel}秒', weight: 100, skillId: 1008, defaultUnlocked: true }, '118': { optionId: 1008, name: '挡煞符', optionType: 'weapon', entryKey: 'weapon_skill_8', icon: 'icon_common_weapon_8', level: 5, desc: '可储存{maxShieldStacksByLevel}层替身符', weight: 100, skillId: 1008, defaultUnlocked: true }, '119': { optionId: 1009, name: '八卦飞镜', optionType: 'weapon', entryKey: 'weapon_skill_9', icon: 'icon_common_weapon_9', level: 1, desc: '发射{projectileCountByLevel}枚八卦飞镜，到达最远距离后折返，伤害沿途敌人', weight: 100, skillId: 1009, defaultUnlocked: true }, '120': { optionId: 1009, name: '八卦飞镜', optionType: 'weapon', entryKey: 'weapon_skill_9', icon: 'icon_common_weapon_9', level: 2, desc: '八卦飞镜数量增加{projectileCountByLevel:delta}枚', weight: 100, skillId: 1009, defaultUnlocked: true }, '121': { optionId: 1009, name: '八卦飞镜', optionType: 'weapon', entryKey: 'weapon_skill_9', icon: 'icon_common_weapon_9', level: 3, desc: '八卦飞镜体积提升{projectileHitRadiusByLevel:changePercent}%', weight: 100, skillId: 1009, defaultUnlocked: true }, '122': { optionId: 1009, name: '八卦飞镜', optionType: 'weapon', entryKey: 'weapon_skill_9', icon: 'icon_common_weapon_9', level: 4, desc: '八卦飞镜数量增加{projectileCountByLevel:delta}枚', weight: 100, skillId: 1009, defaultUnlocked: true }, '123': { optionId: 1009, name: '八卦飞镜', optionType: 'weapon', entryKey: 'weapon_skill_9', icon: 'icon_common_weapon_9', level: 5, desc: '八卦飞镜飞行速度提升{projectileFlySpeedByLevel:changePercent}%', weight: 100, skillId: 1009, defaultUnlocked: true }, '124': { optionId: 1010, name: '引雷符', optionType: 'weapon', entryKey: 'weapon_skill_10', icon: 'icon_common_weapon_10', level: 1, desc: '每{cooldownByLevel}秒召唤一次天雷轰击地面', weight: 100, skillId: 1010, defaultUnlocked: true }, '125': { optionId: 1010, name: '引雷符', optionType: 'weapon', entryKey: 'weapon_skill_10', icon: 'icon_common_weapon_10', level: 2, desc: '召唤基础间隔缩短至{cooldownByLevel}秒', weight: 100, skillId: 1010, defaultUnlocked: true }, '126': { optionId: 1010, name: '引雷符', optionType: 'weapon', entryKey: 'weapon_skill_10', icon: 'icon_common_weapon_10', level: 3, desc: '轰击范围提升{explosionRadiusByLevel:changePercent}%', weight: 100, skillId: 1010, defaultUnlocked: true }, '127': { optionId: 1010, name: '引雷符', optionType: 'weapon', entryKey: 'weapon_skill_10', icon: 'icon_common_weapon_10', level: 4, desc: '召唤基础间隔缩短至{cooldownByLevel}秒', weight: 100, skillId: 1010, defaultUnlocked: true }, '128': { optionId: 1010, name: '引雷符', optionType: 'weapon', entryKey: 'weapon_skill_10', icon: 'icon_common_weapon_10', level: 5, desc: '每次触发天雷数量增加{explosionCountByLevel:delta}道', weight: 100, skillId: 1010, defaultUnlocked: true }, '129': { optionId: 1011, name: '离火破煞', optionType: 'weapon', entryKey: 'weapon_skill_11', icon: 'icon_common_weapon_11', level: 1, desc: '发射{projectileCountByLevel}枚离火弹，穿透沿途所有敌人', weight: 100, skillId: 1011, defaultUnlocked: true }, '130': { optionId: 1011, name: '离火破煞', optionType: 'weapon', entryKey: 'weapon_skill_11', icon: 'icon_common_weapon_11', level: 2, desc: '离火弹数量增加{projectileCountByLevel:delta}枚', weight: 100, skillId: 1011, defaultUnlocked: true }, '131': { optionId: 1011, name: '离火破煞', optionType: 'weapon', entryKey: 'weapon_skill_11', icon: 'icon_common_weapon_11', level: 3, desc: '离火弹体积提升{projectileHitRadius:changePercent}%', weight: 100, skillId: 1011, defaultUnlocked: true }, '132': { optionId: 1011, name: '离火破煞', optionType: 'weapon', entryKey: 'weapon_skill_11', icon: 'icon_common_weapon_11', level: 4, desc: '离火弹数量增加{projectileCountByLevel:delta}枚', weight: 100, skillId: 1011, defaultUnlocked: true }, '133': { optionId: 1011, name: '离火破煞', optionType: 'weapon', entryKey: 'weapon_skill_11', icon: 'icon_common_weapon_11', level: 5, desc: '命中附加{burnDuration}秒点燃', weight: 100, skillId: 1011, defaultUnlocked: true }, '134': { optionId: 114, name: '回春丹', optionType: 'instant', entryKey: 'instantHeal', icon: 'icon_common_attribute_1', desc: '立即恢复最大生命值的{value}%生命', weight: 100, effectId: 5, value: 50, defaultUnlocked: true, healthBelowPercent: 80, duration: 0, requiresMaxLevel: false }, '135': { optionId: 115, name: '赤阳丹', optionType: 'instant', entryKey: 'instantArmor', icon: 'icon_common_attribute_2', desc: '防御力提升{value}%，持续60秒', weight: 10, effectId: 10, value: 20, defaultUnlocked: true, healthBelowPercent: 0, duration: 60, requiresMaxLevel: true }, '136': { optionId: 116, name: '玄甲丹', optionType: 'instant', entryKey: 'instantAttack', icon: 'icon_common_attribute_3', desc: '攻击力提升{value}%，持续60秒', weight: 10, effectId: 6, value: 20, defaultUnlocked: true, healthBelowPercent: 0, duration: 60, requiresMaxLevel: true }, '137': { optionId: 117, name: '御风丹', optionType: 'instant', entryKey: 'instantMoveSpeed', icon: 'icon_common_attribute_4', desc: '移动速度提升{value}%，持续60秒', weight: 10, effectId: 11, value: 20, defaultUnlocked: true, healthBelowPercent: 0, duration: 60, requiresMaxLevel: true }, '138': { optionId: 118, name: '凝神丹', optionType: 'instant', entryKey: 'instantCooldownSpeed', icon: 'icon_common_attribute_5', desc: '技能冷却速度提升{value}%，持续60秒', weight: 10, effectId: 34, value: 50, defaultUnlocked: true, healthBelowPercent: 0, duration: 60, requiresMaxLevel: true }, '139': { optionId: 119, name: '破煞丹', optionType: 'instant', entryKey: 'instantCritDamage', icon: 'icon_common_attribute_6', desc: '暴击伤害提升{value}%，持续60秒', weight: 10, effectId: 8, value: 50, defaultUnlocked: true, healthBelowPercent: 0, duration: 60, requiresMaxLevel: true }, '140': { optionId: 120, name: '锐目丹', optionType: 'instant', entryKey: 'instantCritRate', icon: 'icon_common_attribute_7', desc: '暴击率提升{value}%，持续60秒', weight: 10, effectId: 7, value: 20, defaultUnlocked: true, healthBelowPercent: 0, duration: 60, requiresMaxLevel: true } },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts\phase1CharacterAttribute.test.cjs:155:1
+✖ 四类套装常驻属性进入真实英雄与技能快照，重入及卸装不残留 (396.5621ms)
+  AssertionError [ERR_ASSERTION]: 10 != 12
+      at close (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase1CharacterAttribute.test.cjs:153:43)
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase1CharacterAttribute.test.cjs:168:13)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.start (node:internal/test_runner/test:1015:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts\phase1CharacterAttribute.test.cjs:354:1
+✖ 自然回血按战斗整秒结算，局外局内回血百分比乘算并钳制至满血 (117.5822ms)
+  AssertionError [ERR_ASSERTION]: 10 != 18
+      at close (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase1CharacterAttribute.test.cjs:153:43)
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase1CharacterAttribute.test.cjs:360:5)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts\phase1CharacterAttribute.test.cjs:388:1
+✖ 主要getter统一读取结果，负减益受最终边界保护，不启用暴击或移速软阈值 (149.074ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  10 !== 1
+  
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase1CharacterAttribute.test.cjs:405:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 10,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts\phase1CharacterAttribute.test.cjs:464:1
+✖ 账号天赋进入局外层，重复入局不累计，回血与暴击使用一致单位 (115.677ms)
+  AssertionError [ERR_ASSERTION]: 10 != 14
+      at close (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase1CharacterAttribute.test.cjs:153:43)
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase1CharacterAttribute.test.cjs:477:5)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts\phase1CharacterAttribute.test.cjs:485:1
+✖ 怪物与首领天赋减伤分别生效，环境伤害正常结算且不会被减为负数 (120.9267ms)
+  AssertionError [ERR_ASSERTION]: 36.199095022624434 != 44.34389140271493
+      at close (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase1CharacterAttribute.test.cjs:153:43)
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase1CharacterAttribute.test.cjs:501:5)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts\weaponEntryEffects.test.cjs:64:1
+✖ 全部普通武器具有五行完整配置，数值数组只保存当前等级 (1.4047ms)
+  SyntaxError: Unexpected token '﻿', "﻿{
+    "2": "... is not valid JSON
+      at JSON.parse (<anonymous>)
+      at readConfig (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0TestHelpers.cjs:58:41)
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\weaponEntryEffects.test.cjs:68:36)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+
+test at scripts\weaponEntryEffects.test.cjs:82:1
+✖ 所有普通与进化技能的完整组件接受当前配置，字段类型与实际运行时一致 (102.3931ms)
+  SyntaxError: Unexpected token '﻿', "﻿{
+    "2": "... is not valid JSON
+      at JSON.parse (<anonymous>)
+      at readConfig (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0TestHelpers.cjs:58:41)
+      at skillConfig (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\weaponEntryEffects.test.cjs:45:31)
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\weaponEntryEffects.test.cjs:118:28)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+
+test at scripts\weaponEntryEffects.test.cjs:145:1
+✖ 符箓仅五级主弹和扩散弹穿透，各级均不携带爆炸范围 (120.0207ms)
+  SyntaxError: Unexpected token '﻿', "﻿{
+    "2": "... is not valid JSON
+      at JSON.parse (<anonymous>)
+      at readConfig (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0TestHelpers.cjs:58:41)
+      at skillConfig (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\weaponEntryEffects.test.cjs:45:31)
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\weaponEntryEffects.test.cjs:150:20)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+
+test at scripts\weaponEntryEffects.test.cjs:236:1
+✖ 点燃通过实际效果系统按秒结算、同来源刷新、暂停不推进 (114.2073ms)
+  AssertionError [ERR_ASSERTION]: 964 != 928
+      at close (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase1CharacterAttribute.test.cjs:153:43)
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\weaponEntryEffects.test.cjs:257:5)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts\weaponEntryEffects.test.cjs:261:1
+✖ 火圈五级的真实施放效果包含减速，并进入控制效果系统 (134.0536ms)
+  TypeError: Right-hand side of 'instanceof' is not an object
+      at BattleEffectSystem.applyControlEffect (eval at loadActual (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase1CharacterAttribute.test.cjs:103:9), <anonymous>:218:53)
+      at BattleEffectSystem.applySingleEffect (eval at loadActual (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase1CharacterAttribute.test.cjs:103:9), <anonymous>:448:18)
+      at BattleEffectSystem.applyEffectList (eval at loadActual (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase1CharacterAttribute.test.cjs:103:9), <anonymous>:171:22)
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\weaponEntryEffects.test.cjs:288:46)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+
+test at scripts\weaponEntryEffects.test.cjs:294:1
+✖ 离火弹五级在实际弹丸上绑定点燃，低等级弹丸没有点燃回调 (130.7332ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  10 !== 20
+  
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\weaponEntryEffects.test.cjs:319:12)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 10,
+    expected: 20,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts\weaponEntryEffects.test.cjs:356:1
+✖ 血参提供固定回血、更漏直接减间隔、桃木剑增伤覆盖攻击伤害 (123.8733ms)
+  AssertionError [ERR_ASSERTION]: 20 != 12
+      at close (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase1CharacterAttribute.test.cjs:153:43)
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\weaponEntryEffects.test.cjs:369:25)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

@@ -1,0 +1,216 @@
+[
+  {
+    "table": "fireBow",
+    "id": "10071",
+    "field": "dotRadius",
+    "before": 56,
+    "after": 48
+  },
+  {
+    "table": "fireBow",
+    "id": "10071",
+    "field": "dotDamageByLevel",
+    "before": [
+      35
+    ],
+    "after": [
+      25
+    ]
+  },
+  {
+    "table": "fireBow",
+    "id": "10072",
+    "field": "waveCountByLevel",
+    "before": [
+      3
+    ],
+    "after": [
+      2
+    ]
+  },
+  {
+    "table": "fireBow",
+    "id": "10072",
+    "field": "dotRadius",
+    "before": 56,
+    "after": 48
+  },
+  {
+    "table": "fireBow",
+    "id": "10072",
+    "field": "dotDamageByLevel",
+    "before": [
+      35
+    ],
+    "after": [
+      25
+    ]
+  },
+  {
+    "table": "fireBow",
+    "id": "10073",
+    "field": "damage",
+    "before": [
+      48
+    ],
+    "after": [
+      40
+    ]
+  },
+  {
+    "table": "fireBow",
+    "id": "10073",
+    "field": "cooldown",
+    "before": [
+      2
+    ],
+    "after": [
+      2.5
+    ]
+  },
+  {
+    "table": "fireBow",
+    "id": "10073",
+    "field": "waveCountByLevel",
+    "before": [
+      3
+    ],
+    "after": [
+      2
+    ]
+  },
+  {
+    "table": "fireBow",
+    "id": "10073",
+    "field": "dotRadius",
+    "before": 56,
+    "after": 48
+  },
+  {
+    "table": "fireBow",
+    "id": "10073",
+    "field": "dotDamageByLevel",
+    "before": [
+      42
+    ],
+    "after": [
+      35
+    ]
+  },
+  {
+    "table": "fireBow",
+    "id": "10074",
+    "field": "damage",
+    "before": [
+      48
+    ],
+    "after": [
+      40
+    ]
+  },
+  {
+    "table": "fireBow",
+    "id": "10074",
+    "field": "cooldown",
+    "before": [
+      2
+    ],
+    "after": [
+      2.5
+    ]
+  },
+  {
+    "table": "fireBow",
+    "id": "10074",
+    "field": "waveCountByLevel",
+    "before": [
+      3
+    ],
+    "after": [
+      2
+    ]
+  },
+  {
+    "table": "fireBow",
+    "id": "10074",
+    "field": "dotRadius",
+    "before": 56,
+    "after": 48
+  },
+  {
+    "table": "fireBow",
+    "id": "10074",
+    "field": "dotDamageByLevel",
+    "before": [
+      42
+    ],
+    "after": [
+      35
+    ]
+  },
+  {
+    "table": "fireBow",
+    "id": "10075",
+    "field": "cooldown",
+    "before": [
+      2
+    ],
+    "after": [
+      2.5
+    ]
+  },
+  {
+    "table": "fireBow",
+    "id": "10075",
+    "field": "waveCountByLevel",
+    "before": [
+      3
+    ],
+    "after": [
+      2
+    ]
+  },
+  {
+    "table": "fireBow",
+    "id": "10075",
+    "field": "dotRadius",
+    "before": 56,
+    "after": 48
+  },
+  {
+    "table": "fireBow",
+    "id": "10075",
+    "field": "dotDamageByLevel",
+    "before": [
+      50
+    ],
+    "after": [
+      42
+    ]
+  },
+  {
+    "table": "fireBow",
+    "id": "10075",
+    "field": "slowPercentByLevel",
+    "before": [
+      30
+    ],
+    "after": [
+      15
+    ]
+  },
+  {
+    "table": "optionData",
+    "id": "111",
+    "field": "desc",
+    "before": "火符咒基础攻击间隔缩短至{cooldownByLevel}秒",
+    "after": "火圈伤害提升至{dotDamageByLevel}%攻击力/次"
+  },
+  {
+    "table": "optionData",
+    "id": "113",
+    "field": "desc",
+    "before": "火圈伤害提升至{dotDamageByLevel}%攻击力/次，并减速{slowPercentByLevel}%",
+    "after": "火符咒伤害提升至{damageByLevel}%攻击力，火圈伤害提升至{dotDamageByLevel}%攻击力/次，并减速{slowPercentByLevel}%"
+  }
+]

@@ -1,0 +1,47 @@
+[
+  {
+    "level": 1,
+    "damage": 40,
+    "dotDamage": 25,
+    "count": 1,
+    "ticks": 5,
+    "oneSecondDps": 660,
+    "fullDps": 960
+  },
+  {
+    "level": 2,
+    "damage": 40,
+    "dotDamage": 25,
+    "count": 2,
+    "ticks": 10,
+    "oneSecondDps": 1269.2307692307693,
+    "fullDps": 1846.1538461538462
+  },
+  {
+    "level": 3,
+    "damage": 40,
+    "dotDamage": 35,
+    "count": 2,
+    "ticks": 10,
+    "oneSecondDps": 1653.8461538461538,
+    "fullDps": 2461.5384615384614
+  },
+  {
+    "level": 4,
+    "damage": 40,
+    "dotDamage": 35,
+    "count": 2,
+    "ticks": 10,
+    "oneSecondDps": 1653.8461538461538,
+    "fullDps": 3000
+  },
+  {
+    "level": 5,
+    "damage": 58,
+    "dotDamage": 42,
+    "count": 2,
+    "ticks": 10,
+    "oneSecondDps": 2061.5384615384614,
+    "fullDps": 3676.9230769230767
+  }
+]

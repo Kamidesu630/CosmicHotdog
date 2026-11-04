@@ -1,0 +1,102 @@
+[
+  {
+    "table": "equipmentData",
+    "id": "40001",
+    "field": "grade",
+    "before": 4,
+    "after": 2
+  },
+  {
+    "table": "equipmentData",
+    "id": "40001",
+    "field": "growthRates",
+    "before": [
+      1.5,
+      0.15419999999999998
+    ],
+    "after": [
+      1.24,
+      0.05
+    ]
+  },
+  {
+    "table": "equipmentData",
+    "id": "40002",
+    "field": "grade",
+    "before": 4,
+    "after": 2
+  },
+  {
+    "table": "equipmentData",
+    "id": "40002",
+    "field": "growthRates",
+    "before": [
+      1.5,
+      0.15419999999999998
+    ],
+    "after": [
+      1.24,
+      0.05
+    ]
+  },
+  {
+    "table": "equipmentData",
+    "id": "40003",
+    "field": "grade",
+    "before": 4,
+    "after": 2
+  },
+  {
+    "table": "equipmentData",
+    "id": "40003",
+    "field": "growthRates",
+    "before": [
+      1.5,
+      0.15419999999999998
+    ],
+    "after": [
+      1.24,
+      0.05
+    ]
+  },
+  {
+    "table": "equipmentData",
+    "id": "40004",
+    "field": "grade",
+    "before": 4,
+    "after": 2
+  },
+  {
+    "table": "equipmentData",
+    "id": "40004",
+    "field": "growthRates",
+    "before": [
+      1.5,
+      0.15419999999999998
+    ],
+    "after": [
+      1.24,
+      0.05
+    ]
+  },
+  {
+    "table": "equipmentData",
+    "id": "40005",
+    "field": "grade",
+    "before": 4,
+    "after": 2
+  },
+  {
+    "table": "equipmentData",
+    "id": "40005",
+    "field": "growthRates",
+    "before": [
+      1.5,
+      0.15419999999999998
+    ],
+    "after": [
+      1.24,
+      0.05
+    ]
+  }
+]

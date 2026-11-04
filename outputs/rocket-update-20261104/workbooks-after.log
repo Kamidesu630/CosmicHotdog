@@ -1,0 +1,9 @@
+﻿rocketStorm ["id","level","skillId","name","iconPath","defaultCooldown","damage","cooldown","attrId","entryIdList","desc","effectiveDamageRangeScaleBase","projectileFlySpeed","explosionRadius","searchRange","projectileCount","waveCountByLevel","waveInterval","spawnRadius","explosionRadiusByLevel"] {"kind":"sheet","id":"ws/0a5ji7","name":"rocketStorm","index":0,"range":"A1:T9","address":"A1:T9"}
+目标行 [[10013,3,1001,"咒灵力","icon_common_weapon_4",false,30,3,"1","101,108,103,109,106","连续向当前目标发射咒力飞弹，目标死亡后切换目标，打完本轮全部波次后进入冷却。",1,660,52.5,700,1,24,0.05,175,75],[10014,4,1001,"咒灵力","icon_common_weapon_4",false,45,3,"1","101,108,103,109,106","连续向当前目标发射咒力飞弹，目标死亡后切换目标，打完本轮全部波次后进入冷却。",1,660,52.5,700,1,24,0.025,175,75],[10015,5,1001,"咒灵力","icon_common_weapon_4",false,45,3,"1","101,108,103,109,106","连续向当前目标发射咒力飞弹，目标死亡后切换目标，打完本轮全部波次后进入冷却。",1,660,52.5,700,1,36,0.01,200,85]]
+{"kind":"notice","message":"Cell search matched 0 entries."}
+Inspect result written to file: outputs/rocket-update-20261104/1001_咒灵力.xlsx.inspect.ndjson
+optionData ["id","optionId","name","optionType","entryKey","icon","level","desc","weight","effectId","value","skillId","defaultUnlocked","healthBelowPercent","duration","requiresMaxLevel"] {"kind":"sheet","id":"ws/cx8kr0","name":"optionData","index":0,"range":"A1:P121","address":"A1:P121"}
+{"kind":"sheet","id":"ws/ddfklz","name":"weaponAdvanceData","index":1,"range":"A1:I10","address":"A1:I10"}
+目标行 [[82,1001,"咒灵力","weapon","weapon_skill_1","icon_common_weapon_4",4,"射击间隔缩短{waveInterval:reducePercent}%",100,null,null,1001,true,null,null,null]]
+{"kind":"notice","message":"Cell search matched 0 entries."}
+Inspect result written to file: outputs/rocket-update-20261104/词条系统.xlsx.inspect.ndjson

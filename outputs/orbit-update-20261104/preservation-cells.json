@@ -1,0 +1,32 @@
+[
+  {
+    "file": "1005_辟邪剑.xlsx",
+    "cells": {
+      "G4": 33,
+      "G5": 33,
+      "P5": 7,
+      "G6": 33,
+      "P6": 7,
+      "S6": 130,
+      "G7": 33,
+      "P7": 7,
+      "R7": 230,
+      "S7": 130,
+      "G8": 33,
+      "P8": 7,
+      "R8": 230,
+      "S8": 130,
+      "T8": 0,
+      "K8": "在自身周围召唤环绕飞剑，对靠近的目标造成伤害。"
+    }
+  },
+  {
+    "file": "词条系统.xlsx",
+    "cells": {
+      "H81": "增加{swordCountByLevel:delta}把剑",
+      "H82": "增加{swordCountByLevel:delta}把剑",
+      "H83": "增加{swordCountByLevel:delta}把剑",
+      "H84": "增加{swordCountByLevel:delta}把剑"
+    }
+  }
+]

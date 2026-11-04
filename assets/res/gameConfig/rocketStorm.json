@@ -138,9 +138,9 @@
       24
     ],
     "waveInterval": 0.05,
-    "spawnRadius": 175,
+    "spawnRadius": 150,
     "explosionRadiusByLevel": [
-      75
+      50
     ]
   },
   "10014": {
@@ -174,10 +174,10 @@
     "waveCountByLevel": [
       24
     ],
-    "waveInterval": 0.025,
-    "spawnRadius": 175,
+    "waveInterval": 0.05,
+    "spawnRadius": 150,
     "explosionRadiusByLevel": [
-      75
+      50
     ]
   },
   "10015": {
@@ -211,10 +211,10 @@
     "waveCountByLevel": [
       36
     ],
-    "waveInterval": 0.01,
-    "spawnRadius": 200,
+    "waveInterval": 0.05,
+    "spawnRadius": 150,
     "explosionRadiusByLevel": [
-      85
+      50
     ]
   }
 }

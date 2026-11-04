@@ -1,0 +1,42 @@
+[
+  {
+    "id": 40001,
+    "name": "阴司鬼面",
+    "initial": 682,
+    "white": 682,
+    "maximum": 929,
+    "blue": 935
+  },
+  {
+    "id": 40002,
+    "name": "阴司拘魂衣",
+    "initial": 99,
+    "white": 99,
+    "maximum": 135,
+    "blue": 136
+  },
+  {
+    "id": 40003,
+    "name": "阴司追魂靴",
+    "initial": 6,
+    "white": 6,
+    "maximum": 8,
+    "blue": 8
+  },
+  {
+    "id": 40004,
+    "name": "阴司勾魂链",
+    "initial": 3,
+    "white": 3,
+    "maximum": 5,
+    "blue": 5
+  },
+  {
+    "id": 40005,
+    "name": "阴司拘魂令",
+    "initial": 12,
+    "white": 12,
+    "maximum": 16,
+    "blue": 17
+  }
+]

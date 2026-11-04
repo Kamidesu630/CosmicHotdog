@@ -72,7 +72,7 @@ test('v2初期商店橙装可攒钱购买，余额不足不扣款不消耗购买
     assert.equal(shop.buy(1, shop.revision), 'soldOut');
 });
 
-test('v2紫装五件成套、武器独立，普通紫装不受影响', () => {
+test('阴司绿装五件成套，初始对齐白装满级、满级接近蓝装初始，普通紫装不受影响', () => {
     /** 正式装备实例和配置，不替代属性成长。 */
     const gear = new EquipmentData(() => readConfig('equipmentData'), () => {}, grade => readConfig('equipmentGrowthData')[grade], () => ({ attributePower: 0, specialEffectPower: 0, totalPower: 0, breakdown: {} }));
     for (let id = 40001; id <= 40005; id++) {
@@ -88,8 +88,11 @@ test('v2紫装五件成套、武器独立，普通紫装不受影响', () => {
     assert.equal(readConfig('equipmentData')[40006], undefined);
     assert.equal(readConfig('taskData')[9003], undefined);
     const row = readConfig('equipmentData')[40001];
-    assert.ok(row.growthRates[0] < 1.7 * (1 + 7 * .06));
-    assert.ok(Math.abs((row.growthRates[0] + row.growthRates[1] * 19) / (2.3 * (1 + 19 * .06)) - .9) < 1e-8);
+    assert.equal(row.grade, 2);
+    assert.deepEqual(row.growthRates, [1.24, .05]);
+    assert.equal(readConfig('equipmentGrowthData')[row.grade].maxLevel, 10);
+    assert.ok(Math.abs(row.growthRates[0] - (1 + 4 * .06)) < 1e-8);
+    assert.ok(Math.abs(row.growthRates[0] + row.growthRates[1] * 9 - 1.7) < .011);
     assert.equal(readConfig('equipmentGrowthData')[4].attributeRate, 2.3);
 });
 

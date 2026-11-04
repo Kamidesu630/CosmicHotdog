@@ -68,7 +68,7 @@ test('全部六级属性与五级普通武器描述读取真实配置，无残�
     }
 });
 
-test('咒灵力现有描述的数量、范围、伤害及波次间隔随配置更新', () => {
+test('咒灵力升级说明按各级数量、范围及伤害变化生成，不再宣称射速提升', () => {
     /** 使用当前正式模板，数值来自变更后的技能配置。 */
     const row = options.find(row => row.optionId === 1001 && row.level === 2);
     const config = { waveCountByLevel: [1, 4], projectileCount: 8,
@@ -79,25 +79,36 @@ test('咒灵力现有描述的数量、范围、伤害及波次间隔随配置�
         '飞弹数量提升300%');
     config.waveCountByLevel[1] = 2;
     assert.equal(plain(builder.buildWeaponDescription(candidate(row))), '飞弹数量提升100%');
-    /** 同一批配置的伤害、范围和射击间隔也由相邻等级计算。 */
+    /** 四级只展示伤害，三级范围仍由相邻等级计算。 */
     const damageRow = options.find(row => row.optionId === 1001 && row.level === 4);
     const rangeRow = options.find(row => row.optionId === 1001 && row.level === 3);
     assert.match(plain(builder.buildWeaponDescription(candidate(damageRow))), /提升50%/);
     assert.match(plain(builder.buildWeaponDescription(candidate(rangeRow))), /范围提升50%/);
-    assert.match(plain(builder.buildWeaponDescription(candidate(damageRow))), /间隔缩短50%/);
+    assert.doesNotMatch(plain(builder.buildWeaponDescription(candidate(damageRow))), /间隔|射速/);
     config.damageByLevel[3] = 200;
     config.explosionRadiusByLevel[2] = 100;
     config.waveInterval[3] = 0.0125;
     assert.match(plain(builder.buildWeaponDescription(candidate(damageRow))), /提升100%/);
     assert.match(plain(builder.buildWeaponDescription(candidate(rangeRow))), /范围提升100%/);
-    assert.match(plain(builder.buildWeaponDescription(candidate(damageRow))), /间隔缩短75%/);
-    /** 五级只展示用户原本描述的数量与范围，不增加波次间隔说明。 */
+    assert.doesNotMatch(plain(builder.buildWeaponDescription(candidate(damageRow))), /间隔|射速/);
+    /** 五级只增加数量，不宣称范围或射速成长。 */
     const fifthRow = options.find(row => row.optionId === 1001 && row.level === 5);
     const { builder: fifthBuilder } = createBuilder(new Map([
         ['1001:4', { projectileCount: 1, waveCountByLevel: [20], explosionRadiusByLevel: [50] }],
         ['1001:5', { projectileCount: 1, waveCountByLevel: [30], explosionRadiusByLevel: [75] }],
     ]));
-    assert.equal(plain(fifthBuilder.buildWeaponDescription(candidate(fifthRow))), '飞弹数量额外提升50%，爆炸范围提升50%');
+    assert.equal(plain(fifthBuilder.buildWeaponDescription(candidate(fifthRow))), '飞弹数量额外提升50%');
+    /** 当前正式配置必须保持每次升级只提升已确认的属性。 */
+    const rockets = Object.values(readConfig('rocketStorm')).filter(row => row.skillId === 1001);
+    assert.equal(rockets.length, 5);
+    for (const rocket of rockets) {
+        assert.equal(rocket.spawnRadius, 150);
+        assert.equal(rocket.waveInterval, 0.05);
+        assert.deepEqual(rocket.cooldown, [3]);
+        assert.deepEqual(rocket.explosionRadiusByLevel, [rocket.level >= 3 ? 50 : 37.5]);
+        assert.deepEqual(rocket.damage, [rocket.level >= 4 ? 45 : 30]);
+        assert.deepEqual(rocket.waveCountByLevel, [rocket.level === 1 ? 12 : rocket.level === 5 ? 36 : 24]);
+    }
 });
 
 test('拆行后升级说明比较前后两行，调整一个等级不会改变相邻等级', () => {
@@ -112,16 +123,16 @@ test('拆行后升级说明比较前后两行，调整一个等级不会改变�
     assert.equal(plain(changed.buildWeaponDescription(candidate(row))), '额外增加6枚符箓，基础攻击间隔缩短50%');
 });
 
-test('咒灵力初始发数和辟邪剑五级减速随技能配置动态变化', () => {
+test('咒灵力初始发数和辟邪剑升级刀数随技能配置动态变化', () => {
     /** 使用正式模板，修改技能参数验证显示跟随变化 */
     const rocket = options.find(row => row.optionId === 1001 && row.level === 1);
     const sword = options.find(row => row.optionId === 1005 && row.level === 5);
     const { builder } = createBuilder(new Map([
         [1001, { projectileCount: 4, waveCountByLevel: [2] }],
-        [1005, { swordCountByLevel: [2, 3, 4, 5, 6], slowPercent: 18 }],
+        [1005, { swordCountByLevel: [2, 3, 4, 5, 8] }],
     ]));
     assert.equal(plain(builder.buildWeaponDescription(candidate(rocket))), '连续发射8发咒力飞弹，全部发射完毕后进入冷却');
-    assert.equal(plain(builder.buildWeaponDescription(candidate(sword))), '增加1把剑，对命中敌人施加18%减速');
+    assert.equal(plain(builder.buildWeaponDescription(candidate(sword))), '增加3把剑');
 });
 
 test('短数组延续末项、比例转百分数与属性新值遵循配置语义', () => {

@@ -239,8 +239,9 @@ function equipmentReport() {
             const start = gear.getItemAttributes({ itemId: Number(id), enhanceLevel: 1 });
             const end = gear.getItemAttributes({ itemId: Number(id), enhanceLevel: max });
             special.push({ id: Number(id), part: row.itemType, start, end, minimumUpgradePower: minimum });
-            assert.ok(row.growthRates[0] < 1.7 * (1 + 7 * .06));
-            assert.ok(Math.abs((row.growthRates[0] + 19 * row.growthRates[1]) / (2.3 * (1 + 19 * .06)) - .9) < 1e-8);
+            assert.equal(row.grade, 2);
+            assert.ok(Math.abs(row.growthRates[0] - (1 + 4 * .06)) < 1e-8);
+            assert.ok(Math.abs(row.growthRates[0] + (max - 1) * row.growthRates[1] - 1.7) < .011);
         }
     }
     return { special, stagnant };

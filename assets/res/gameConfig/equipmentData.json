@@ -696,7 +696,7 @@
     "grade": 5,
     "effectKey": "moveSpeed",
     "effectValue": [
-      5
+      6.2
     ],
     "setKey": "zhongkuiSet",
     "initEnhanceLevel": 1,
@@ -1440,7 +1440,7 @@
     "itemPath": "item/icon_item_head_14",
     "itemType": "head",
     "desc": "阴司鬼差执灯踏过黄泉渡口，引领迷途的亡魂。",
-    "grade": 4,
+    "grade": 2,
     "effectKey": "maxHp",
     "effectValue": [
       550
@@ -1451,8 +1451,8 @@
     "price": 300,
     "systemOnly": true,
     "growthRates": [
-      1.5,
-      0.15419999999999998
+      1.24,
+      0.05
     ]
   },
   "40002": {
@@ -1461,7 +1461,7 @@
     "itemPath": "item/icon_item_clothing_15",
     "itemType": "clothing",
     "desc": "阴司鬼差执灯踏过黄泉渡口，引领迷途的亡魂。",
-    "grade": 4,
+    "grade": 2,
     "effectKey": "armor",
     "effectValue": [
       80
@@ -1472,8 +1472,8 @@
     "price": 300,
     "systemOnly": true,
     "growthRates": [
-      1.5,
-      0.15419999999999998
+      1.24,
+      0.05
     ]
   },
   "40003": {
@@ -1482,7 +1482,7 @@
     "itemPath": "item/icon_item_legs_14",
     "itemType": "legs",
     "desc": "阴司鬼差执灯踏过黄泉渡口，引领迷途的亡魂。",
-    "grade": 4,
+    "grade": 2,
     "effectKey": "moveSpeed",
     "effectValue": [
       5
@@ -1493,8 +1493,8 @@
     "price": 300,
     "systemOnly": true,
     "growthRates": [
-      1.5,
-      0.15419999999999998
+      1.24,
+      0.05
     ]
   },
   "40004": {
@@ -1503,7 +1503,7 @@
     "itemPath": "item/icon_item_necklace_14",
     "itemType": "necklace",
     "desc": "阴司鬼差执灯踏过黄泉渡口，引领迷途的亡魂。",
-    "grade": 4,
+    "grade": 2,
     "effectKey": "critRate",
     "effectValue": [
       3
@@ -1514,8 +1514,8 @@
     "price": 300,
     "systemOnly": true,
     "growthRates": [
-      1.5,
-      0.15419999999999998
+      1.24,
+      0.05
     ]
   },
   "40005": {
@@ -1524,7 +1524,7 @@
     "itemPath": "item/icon_item_amulet_14",
     "itemType": "amulet",
     "desc": "阴司鬼差执灯踏过黄泉渡口，引领迷途的亡魂。",
-    "grade": 4,
+    "grade": 2,
     "effectKey": "critDamage",
     "effectValue": [
       10
@@ -1535,8 +1535,8 @@
     "price": 300,
     "systemOnly": true,
     "growthRates": [
-      1.5,
-      0.15419999999999998
+      1.24,
+      0.05
     ]
   }
 }

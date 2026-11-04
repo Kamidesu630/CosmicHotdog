@@ -1,0 +1,77 @@
+[
+  {
+    "table": "rocketStorm",
+    "id": "10013",
+    "field": "spawnRadius",
+    "before": 175,
+    "after": 150
+  },
+  {
+    "table": "rocketStorm",
+    "id": "10013",
+    "field": "explosionRadiusByLevel",
+    "before": [
+      75
+    ],
+    "after": [
+      50
+    ]
+  },
+  {
+    "table": "rocketStorm",
+    "id": "10014",
+    "field": "spawnRadius",
+    "before": 175,
+    "after": 150
+  },
+  {
+    "table": "rocketStorm",
+    "id": "10014",
+    "field": "waveInterval",
+    "before": 0.025,
+    "after": 0.05
+  },
+  {
+    "table": "rocketStorm",
+    "id": "10014",
+    "field": "explosionRadiusByLevel",
+    "before": [
+      75
+    ],
+    "after": [
+      50
+    ]
+  },
+  {
+    "table": "rocketStorm",
+    "id": "10015",
+    "field": "spawnRadius",
+    "before": 200,
+    "after": 150
+  },
+  {
+    "table": "rocketStorm",
+    "id": "10015",
+    "field": "waveInterval",
+    "before": 0.01,
+    "after": 0.05
+  },
+  {
+    "table": "rocketStorm",
+    "id": "10015",
+    "field": "explosionRadiusByLevel",
+    "before": [
+      85
+    ],
+    "after": [
+      50
+    ]
+  },
+  {
+    "table": "optionData",
+    "id": "82",
+    "field": "desc",
+    "before": "射击间隔缩短{waveInterval:reducePercent}%",
+    "after": "飞弹伤害提升{damageByLevel:changePercent}%"
+  }
+]

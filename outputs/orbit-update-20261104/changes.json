@@ -1,0 +1,198 @@
+[
+  {
+    "table": "orbitSword",
+    "id": "10051",
+    "field": "damage",
+    "before": [
+      50
+    ],
+    "after": [
+      33
+    ]
+  },
+  {
+    "table": "orbitSword",
+    "id": "10052",
+    "field": "damage",
+    "before": [
+      60
+    ],
+    "after": [
+      33
+    ]
+  },
+  {
+    "table": "orbitSword",
+    "id": "10052",
+    "field": "durationByLevel",
+    "before": [
+      8
+    ],
+    "after": [
+      7
+    ]
+  },
+  {
+    "table": "orbitSword",
+    "id": "10053",
+    "field": "damage",
+    "before": [
+      66
+    ],
+    "after": [
+      33
+    ]
+  },
+  {
+    "table": "orbitSword",
+    "id": "10053",
+    "field": "durationByLevel",
+    "before": [
+      8
+    ],
+    "after": [
+      7
+    ]
+  },
+  {
+    "table": "orbitSword",
+    "id": "10053",
+    "field": "hitDiameterByLevel",
+    "before": [
+      156
+    ],
+    "after": [
+      130
+    ]
+  },
+  {
+    "table": "orbitSword",
+    "id": "10054",
+    "field": "damage",
+    "before": [
+      66
+    ],
+    "after": [
+      33
+    ]
+  },
+  {
+    "table": "orbitSword",
+    "id": "10054",
+    "field": "durationByLevel",
+    "before": [
+      9
+    ],
+    "after": [
+      7
+    ]
+  },
+  {
+    "table": "orbitSword",
+    "id": "10054",
+    "field": "rotateSpeedByLevel",
+    "before": [
+      300
+    ],
+    "after": [
+      230
+    ]
+  },
+  {
+    "table": "orbitSword",
+    "id": "10054",
+    "field": "hitDiameterByLevel",
+    "before": [
+      156
+    ],
+    "after": [
+      130
+    ]
+  },
+  {
+    "table": "orbitSword",
+    "id": "10055",
+    "field": "damage",
+    "before": [
+      66
+    ],
+    "after": [
+      33
+    ]
+  },
+  {
+    "table": "orbitSword",
+    "id": "10055",
+    "field": "durationByLevel",
+    "before": [
+      9
+    ],
+    "after": [
+      7
+    ]
+  },
+  {
+    "table": "orbitSword",
+    "id": "10055",
+    "field": "rotateSpeedByLevel",
+    "before": [
+      300
+    ],
+    "after": [
+      230
+    ]
+  },
+  {
+    "table": "orbitSword",
+    "id": "10055",
+    "field": "hitDiameterByLevel",
+    "before": [
+      156
+    ],
+    "after": [
+      130
+    ]
+  },
+  {
+    "table": "orbitSword",
+    "id": "10055",
+    "field": "slowPercent",
+    "before": 10,
+    "after": 0
+  },
+  {
+    "table": "orbitSword",
+    "id": "10055",
+    "field": "desc",
+    "before": "在自身周围召唤环绕飞剑，对靠近的目标造成伤害，并施加10%减速，持续2秒；再次命中刷新持续时间，同来源不叠加。",
+    "after": "在自身周围召唤环绕飞剑，对靠近的目标造成伤害。"
+  },
+  {
+    "table": "optionData",
+    "id": "100",
+    "field": "desc",
+    "before": "增加{swordCountByLevel:delta}把剑，伤害提升{damageByLevel:changePercent}%",
+    "after": "增加{swordCountByLevel:delta}把剑"
+  },
+  {
+    "table": "optionData",
+    "id": "101",
+    "field": "desc",
+    "before": "增加{swordCountByLevel:delta}把剑，命中范围提升{hitDiameterByLevel:changePercent}%",
+    "after": "增加{swordCountByLevel:delta}把剑"
+  },
+  {
+    "table": "optionData",
+    "id": "102",
+    "field": "desc",
+    "before": "增加{swordCountByLevel:delta}把剑，旋转速度提升{rotateSpeedByLevel:changePercent}%",
+    "after": "增加{swordCountByLevel:delta}把剑"
+  },
+  {
+    "table": "optionData",
+    "id": "103",
+    "field": "desc",
+    "before": "增加{swordCountByLevel:delta}把剑，对命中敌人施加{slowPercent}%减速",
+    "after": "增加{swordCountByLevel:delta}把剑"
+  }
+]

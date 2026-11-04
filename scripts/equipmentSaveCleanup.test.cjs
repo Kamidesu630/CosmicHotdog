@@ -2,7 +2,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 /** 加载正式装备模块并提取局内存档方法 */
-const { load, extractClass } = require('./phase0TestHelpers.cjs');
+const { load, extractClass, readConfig } = require('./phase0TestHelpers.cjs');
 /** 正式装备存档类 */
 const { EquipmentData } = load('assets/script/model/equipmentData.ts');
 /** 当前有效装备配置 */
@@ -10,6 +10,27 @@ const table = { '601': { key: 'head', name: '头部装备', desc: '测试装备'
     grade: 1, initEnhanceLevel: 1, effectKey: 'maxHp', effectValue: [30] },
     '616': { key: 'weapon', name: '武器', desc: '测试武器', itemType: 'weapon', itemPath: 'item/weapon',
         grade: 1, initEnhanceLevel: 1, effectKey: 'attack', effectValue: [3] } };
+
+test('阴司降为绿色后旧超限等级迁移为10级，保留普通装备及穿戴位置', () => {
+    /** 使用当前配置验证迁移后的实例确实可读取，避免只检查存档表面值。 */
+    const data = new EquipmentData(() => readConfig('equipmentData'), () => {},
+        grade => readConfig('equipmentGrowthData')[grade], () => ({ totalPower: 0 }));
+    data.restore({ version: 2, nextUid: 7, warehouse: [
+        { uid: 1, itemId: 40002, enhanceLevel: 11 },
+        { uid: 2, itemId: 40003, enhanceLevel: 10 },
+        { uid: 3, itemId: 40004, enhanceLevel: 1 },
+        { uid: 4, itemId: 40005, enhanceLevel: 19 },
+        { uid: 5, itemId: 645, enhanceLevel: 20 },
+    ], heroes: { '1': [{ uid: 6, itemId: 40001, enhanceLevel: 20 }, null, null, null, null, null] } });
+    assert.deepEqual(data.getWarehouseInstances().map(item => [item.uid, item.itemId, item.enhanceLevel]),
+        [[1, 40002, 10], [2, 40003, 10], [3, 40004, 1], [4, 40005, 10], [5, 645, 20]]);
+    assert.deepEqual(data.getSlotInstances(1)[0], { uid: 6, itemId: 40001, enhanceLevel: 10 });
+    assert.equal(data.snapshot().nextUid, 7);
+    /** 重复加载不会再次改动合法等级或普通装备。 */
+    const snapshot = data.snapshot();
+    data.restore(snapshot);
+    assert.deepEqual(data.snapshot(), snapshot);
+});
 
 test('旧编号存档清理仓库和角色装备槽，保留有效装备并保存一次', () => {
     /** 触发保存的次数 */

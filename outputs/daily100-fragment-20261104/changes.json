@@ -1,0 +1,15 @@
+[
+  {
+    "table": "taskActivityRewardData",
+    "id": "4",
+    "field": "rewardIds",
+    "before": [
+      501,
+      20005
+    ],
+    "after": [
+      501,
+      20007
+    ]
+  }
+]

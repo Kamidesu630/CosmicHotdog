@@ -1,0 +1,124 @@
+﻿✖ v2前10关正式加载器、时长、生态预算及通关奖励一致 (16.2665ms)
+✔ v2宝箱只抽一种奖励，前4关无装备，正常池类型概率与子池有效 (36.1054ms)
+✔ v2商店12槽，初期即可刷新所有普通品质，4个道具专槽不出现装备 (1451.1464ms)
+✔ v2初期商店橙装可攒钱购买，余额不足不扣款不消耗购买次数 (1.3273ms)
+✔ v2紫装五件成套、武器独立，普通紫装不受影响 (34.8733ms)
+✖ v2签到与日周活跃采用新结构，第7天恰好满足首次进阶 (0.8653ms)
+✔ v2精英与Boss磁吸按类型/来源分流，拾取实例防重入 (18.9177ms)
+✔ v2Boss第9秒启动磁吸，第10秒继续等待，第11秒保底补收 (17.0516ms)
+✖ v2满体力10局、多次登录约12局、补给额外约4局，允许浮动 (43.2432ms)
+✔ 体力广告每次15点且可超过120，每日三次，取消不扣次数 (19.5591ms)
+✔ 广告超出自然上限时不截断余额，消耗到120以下才重新计时恢复 (18.7354ms)
+✔ v2下场增益重复使用扣件但不叠加，持久化失败回滚 (20.7858ms)
+✔ v2旧8槽存档迁移为12槽，保留购买与广告额度且只迁移一次 (262.7429ms)
+✔ v2旧签到补发专属紫装只执行一次，保留旧签到天数 (15.9318ms)
+✔ v2怪物技能伤害复用出生攻击半场倍率，旧入口倍率保持1 (3.2337ms)
+✔ v2全200关生态、独立普通波倍率和阶段预算合法 (462.6015ms)
+✖ v2对象池无可用视觉节点时，3000份排队经验和金币仍能幂等结算与续局恢复 (21.7415ms)
+✔ v2聚合经验先逐件取整再累加，只触发一次经验刷新 (11.0494ms)
+✔ v2满池强制结束拾取后，旧动画完成回调不会重发或影响下一次复用 (7.118ms)
+✔ v2传送按局内时钟蓄力3秒，带出战利品并播放离场特效，不发通关奖励 (9.5297ms)
+✔ v2招财猫只增加基础通关勾玉，不接触局内战利品 (7.4156ms)
+✔ 五件套装备名称与背景不混入成长及功能说明，取消武器成就 (1.9505ms)
+✔ 已领取套装武器迁移为普通紫色符卷，保留强化、编号、位置且重复恢复不重复发放 (0.5965ms)
+✔ Boss掉落拾完即可提前结束，排队奖励和未手拾宝箱未完成时继续等待 (11.734ms)
+✔ Boss无掉落下一帧即可结束，旧的结束回调不能结束新一轮 (12.7435ms)
+✔ 第9秒磁吸完成允许提前结束，旧磁吸回调不能结束新一轮 (12.4105ms)
+✔ Boss提前结束检查包含待生成、待落地和回收奖励，野生资源不会阻塞 (6.5141ms)
+[EquipmentData] 已清理配置中不存在的存档装备 [ 507, 522 ]
+[EquipmentData] 已清理配置中不存在的存档装备 [ 507, 522 ]
+[CombatData] 已清理局内存档中配置不存在的装备 [ 522 ]
+✔ 旧编号存档清理仓库和角色装备槽，保留有效装备并保存一次 (3.2661ms)
+✔ 实例存档只删除缺失装备，保留有效实例编号、强化等级和下次编号 (1.0235ms)
+✔ 局内暂存背包仅删除配置缺失装备，保留有效装备与体力 (20.8321ms)
+ℹ tests 30
+ℹ suites 0
+ℹ pass 26
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3207.4949
+
+✖ failing tests:
+
+test at scripts\balanceV2.test.cjs:10:1
+✖ v2前10关正式加载器、时长、生态预算及通关奖励一致 (16.2665ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  15 !== 12
+  
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\balanceV2.test.cjs:17:16)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.start (node:internal/test_runner/test:1015:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 15,
+    expected: 12,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts\balanceV2.test.cjs:96:1
+✖ v2签到与日周活跃采用新结构，第7天恰好满足首次进阶 (0.8653ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      20005,
+      1,
+  +   501,
+  +   600
+  -   20005,
+  -   2
+    ]
+  
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\balanceV2.test.cjs:98:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 20005, 1, 501, 600 ],
+    expected: [ 20005, 1, 20005, 2 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts\balanceV2.test.cjs:138:1
+✖ v2满体力10局、多次登录约12局、补给额外约4局，允许浮动 (43.2432ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  15 !== 12
+  
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\balanceV2.test.cjs:145:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 15,
+    expected: 12,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts\balanceV2.test.cjs:274:1
+✖ v2对象池无可用视觉节点时，3000份排队经验和金币仍能幂等结算与续局恢复 (21.7415ms)
+  TypeError: this.recycleExpGroundDrop is not a function
+      at onArrive (eval at extractClass (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0TestHelpers.cjs:54:12), <anonymous>:116:18)
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\balanceV2.test.cjs:304:21)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7)

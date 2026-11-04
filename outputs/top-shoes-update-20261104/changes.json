@@ -1,0 +1,13 @@
+[
+  {
+    "table": "equipmentData",
+    "id": "648",
+    "field": "effectValue",
+    "before": [
+      5
+    ],
+    "after": [
+      6.2
+    ]
+  }
+]
