@@ -897,7 +897,7 @@ export class BattleCommon extends BaseWindow {
     public async startNoviceTutorial() {
         await this._skillPanel.waitUntilReady();
         /** 当前教程预制体 */
-        const prefab = await app.loadResMgr.loadAsset<Prefab>('prefab/window/noviceTipsWindow', Prefab, 'battleCommon');
+        const prefab = await app.loadResMgr.loadAsset<Prefab>('prefab/noviceTipsWindow', Prefab, 'commonWindow');
         if (!this.isValid) return;
         /** 本局独立教程节点 */
         const node = instantiate(prefab);

@@ -1,4 +1,4 @@
-import { _decorator, Color, instantiate, isValid, Label, Node, Prefab, Sprite, SpriteFrame, tween, Vec3 } from 'cc';
+import { _decorator, BlockInputEvents, Color, instantiate, isValid, Label, Node, Prefab, Sprite, SpriteFrame, tween, Vec3 } from 'cc';
 import { BaseWindow } from '../../framework/base/baseWindow';
 import app from '../../app';
 import { AppEventType } from '../../appEventType';
@@ -6,10 +6,11 @@ import { TipsPopUpConfirmType, TipsPopUpWindowData } from './tipsPopUpWindow';
 import { PhyscialUpdate } from '../common/physcialUpdate';
 import { RewardAdType } from './rewardAdPopUpWindow';
 import { BattleMode } from '../../model/combatData';
+import { HomeNoviceTutorial, HomeTutorialStep } from './homeNoviceTutorial';
 const { ccclass } = _decorator;
 
 /** 启动页功能入口的通关解锁编号 */
-const FEATURE_UNLOCK_MAP_IDS = { hero: 3, equip: 5, stats: 3 };
+const FEATURE_UNLOCK_MAP_IDS = { hero: 3, equip: 5, stats: 2 };
 /** 功能锁定时按钮、图标和文字的颜色 */
 const FEATURE_LOCKED_COLOR = new Color(87, 87, 87, 255);
 
@@ -95,6 +96,7 @@ export class StartWindow extends BaseWindow {
         this.views['dailyCheckIn'] = null;
 
         this.views['headIcon'] = null;
+        this.views['novice'] = null;
 
     }
 
@@ -139,6 +141,43 @@ export class StartWindow extends BaseWindow {
         this.refreshHeroBigSpine();
         this.refreshHeroHeadIcon();
         this.playBgm();
+        // 等本帧布局适配完成后，再使用功能按钮的实际世界坐标。
+        this.scheduleOnce(() => {
+            this.showFeatureTutorials().catch(error => {
+                console.error('[StartWindow] 功能解锁引导展示失败', error);
+            });
+        });
+    }
+
+    /** 每次进入启动界面检查存档，包含重启后首次进入及战斗结束后的进入 */
+    private async showFeatureTutorials() {
+        /** 按天赋、角色、装备依次检查，连续通关时补齐未展示的引导 */
+        const candidates: HomeTutorialStep[] = [
+            { flag: 1, target: this.views['stats'], text: '解锁新的天赋系统了，可以使用勾玉升级并强化角色属性',
+                open: () => app.uiMgr.showWindow(AppEventType.GAME_TALENT_WINDOW) },
+            { flag: 2, target: this.views['hero'], text: '解锁新角色了，快去切换角色体验下新角色的技能效果吧',
+                open: () => app.uiMgr.showWindow(AppEventType.GAME_HERO_WINDOW) },
+            { flag: 4, target: this.views['equip'], text: '解锁装备系统了，快将刚刚收获的装备换上试试',
+                open: () => app.uiMgr.showWindow(AppEventType.GAME_EQUIP_WINDOW) },
+        ];
+        /** 仅保留达到解锁关卡且从未展示的教程 */
+        const steps = candidates.filter(step => app.userModel.highestClearedMapId >= FEATURE_UNLOCK_MAP_IDS[step.target.name]
+            && !app.userModel.hasShownHomeTutorial(step.flag));
+        if (steps.length === 0) return;
+        /** 加载期间阻止先打开其他界面，避免教程在遮挡状态下被记为已展示 */
+        const inputBlocker = this.views['novice'].addComponent(BlockInputEvents);
+        try {
+            /** 按需加载公共分包的启动界面引导预制体 */
+            const prefab = await app.loadResMgr.loadAsset<Prefab>('prefab/noviceTipsWindow_2', Prefab, 'commonWindow');
+            // 异步加载期间可能因外部流程切换而销毁启动界面。
+            if (!isValid(this.node, true)) return;
+            /** 本次进入启动界面共用的引导实例 */
+            const tutorial = instantiate(prefab);
+            this.views['novice'].addChild(tutorial);
+            tutorial.addComponent(HomeNoviceTutorial).initUI({ steps, homeMain: this.views['main'] });
+        } finally {
+            if (isValid(inputBlocker, true)) inputBlocker.destroy();
+        }
     }
 
     /** 初始化抖音专属礼物入口 */

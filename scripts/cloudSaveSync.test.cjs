@@ -305,6 +305,64 @@ function createFullEnvironment(tables = {}) {
     return { ...env, model, app };
 }
 
+test('启动界面功能教程分别持久化，本地重启及云端恢复只保留已展示项', () => {
+    /** 首次进入启动界面的正式账号 */
+    const first = createFullEnvironment();
+    for (const flag of [1, 2, 4]) assert.equal(first.model.hasShownHomeTutorial(flag), false);
+    first.model.markHomeTutorialShown(1);
+    first.model.markHomeTutorialShown(4);
+    first.model.loadFromLocalCache(first.cache);
+    assert.equal(first.model.hasShownHomeTutorial(1), true);
+    assert.equal(first.model.hasShownHomeTutorial(2), false);
+    assert.equal(first.model.hasShownHomeTutorial(4), true);
+    /** 从云端恢复完整快照的新设备 */
+    const restored = createFullEnvironment();
+    restored.model.applyCloudCacheSnapshot(first.model.exportCacheSnapshot());
+    assert.equal(restored.model.hasShownHomeTutorial(1), true);
+    assert.equal(restored.model.hasShownHomeTutorial(2), false);
+    assert.equal(restored.model.hasShownHomeTutorial(4), true);
+    /** 缺少新版字段的历史存档需要补弹全部已解锁引导 */
+    const legacy = first.model.exportCacheSnapshot();
+    delete legacy.homeTutorialCompletedMask;
+    restored.model.applyCloudCacheSnapshot(legacy);
+    for (const flag of [1, 2, 4]) assert.equal(restored.model.hasShownHomeTutorial(flag), false);
+    /** 损坏记录必须显式报错，不能覆盖当前存档 */
+    assert.throws(() => restored.model.applyCloudCacheSnapshot({ ...legacy, homeTutorialShownMask: 8 }), /教程展示记录非法/);
+    assert.throws(() => restored.model.applyCloudCacheSnapshot({ ...legacy, homeTutorialCompletedMask: 8 }), /教程完成记录非法/);
+    /** 本地写入失败不能错误地将教程记录为已经展示 */
+    restored.model.saveToLocalCache = () => { throw new Error('模拟存储失败'); };
+    assert.throws(() => restored.model.markHomeTutorialShown(2), /模拟存储失败/);
+    assert.equal(restored.model.hasShownHomeTutorial(2), false);
+});
+
+test('旧版关闭天赋后直接退出，重启迁移保留天赋完成并补弹角色和装备', () => {
+    /** 旧版已通关到装备解锁关卡，天赋关闭后角色刚切入就退出 */
+    const previous = createFullEnvironment();
+    previous.model.recordMapClear(5);
+    /** 旧版同时记录了天赋和刚弹出的角色，无法证明角色已主动关闭 */
+    const legacy = previous.model.exportCacheSnapshot();
+    delete legacy.homeTutorialCompletedMask;
+    legacy.homeTutorialShownMask = 3;
+    /** 新版启动先恢复旧存档，再按独立完成记录决定补弹 */
+    const restarted = createFullEnvironment();
+    restarted.cache.setObject('user', 'snapshot', legacy);
+    restarted.model.loadFromLocalCache(restarted.cache);
+    assert.equal(restarted.model.highestClearedMapId, 5);
+    assert.equal(restarted.model.hasShownHomeTutorial(1), true);
+    assert.equal(restarted.model.hasShownHomeTutorial(2), false);
+    assert.equal(restarted.model.hasShownHomeTutorial(4), false);
+    assert.equal(restarted.model.exportCacheSnapshot().homeTutorialCompletedMask, 1);
+    assert.equal(restarted.cache.getObject('user', 'snapshot', {}).homeTutorialCompletedMask, 1);
+    restarted.model.loadFromLocalCache(restarted.cache);
+    assert.equal(restarted.model.hasShownHomeTutorial(1), true);
+    assert.equal(restarted.model.hasShownHomeTutorial(2), false);
+    restarted.model.markHomeTutorialShown(2);
+    restarted.model.loadFromLocalCache(restarted.cache);
+    assert.equal(restarted.model.hasShownHomeTutorial(1), true);
+    assert.equal(restarted.model.hasShownHomeTutorial(2), true);
+    assert.equal(restarted.model.hasShownHomeTutorial(4), false);
+});
+
 /** 模拟云端将对象中的空映射重新编码为空数组，JSON 文本保持原样 */
 function reencodeEmptyMaps(value) {
     if (Array.isArray(value)) return value.map(reencodeEmptyMaps);

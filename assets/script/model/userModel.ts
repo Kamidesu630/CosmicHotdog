@@ -138,6 +138,10 @@ interface UserProgressCacheData {
 
 /** 用户本地缓存快照 */
 export interface UserCacheSnapshot {
+    /** 旧版在教程弹出时立即写入的展示位，仅供兼容迁移 */
+    homeTutorialShownMask?: number;
+    /** 启动界面天赋、角色、装备教程主动关闭后的独立完成位 */
+    homeTutorialCompletedMask?: number;
     /** 玩法清档批次，历史存档缺失时视为零 */
     saveEpoch?: number;
     /**缓存版本*/
@@ -462,6 +466,27 @@ export class UserModel{
 
     /** 是否已经上报过新手教程开始 */
     private _hasReportedTutorialStart: boolean = false;
+
+    /** 启动界面三个功能教程已展示的位标记 */
+    private _homeTutorialShownMask = 0;
+
+    /** 查询指定功能教程是否已经展示 */
+    public hasShownHomeTutorial(flag: 1 | 2 | 4) {
+        return (this._homeTutorialShownMask & flag) !== 0;
+    }
+
+    /** 玩家点击高亮入口，或展示满三秒后点击空白处关闭时持久化完成记录 */
+    public markHomeTutorialShown(flag: 1 | 2 | 4) {
+        /** 保存失败时恢复本次展示前的记录 */
+        const previousMask = this._homeTutorialShownMask;
+        this._homeTutorialShownMask |= flag;
+        try {
+            this.saveToLocalCache();
+        } catch (error) {
+            this._homeTutorialShownMask = previousMask;
+            throw error;
+        }
+    }
 
     /** 是否需要按游戏基础规则初始化新用户 */
     private _needInitializeNewUserByGameRules: boolean = false;
@@ -1224,13 +1249,22 @@ export class UserModel{
 
     /** 本地与云存档共用教程迁移，已进入正式流程的历史用户不重跑第0关 */
     private applyTutorialCacheData(cacheSnapshot: UserCacheSnapshot) {
+        if (cacheSnapshot.homeTutorialCompletedMask !== undefined) {
+            this._homeTutorialShownMask = cacheSnapshot.homeTutorialCompletedMask;
+        } else {
+            /** 旧版最后弹出的教程可能在玩家关闭游戏前尚未看完 */
+            const shownMask = cacheSnapshot.homeTutorialShownMask === undefined ? 0 : cacheSnapshot.homeTutorialShownMask;
+            // 教程按顺序展示，保留前面已关闭的项目，将最后弹出的一项恢复为待完成。
+            this._homeTutorialShownMask = shownMask >= 4 ? shownMask & 3 : shownMask >= 2 ? shownMask & 1 : 0;
+        }
         this._hasCompletedTutorial = cacheSnapshot.hasCompletedTutorial !== false
             || cacheSnapshot.hasCompletedFirstGameEntry === true || this._level > 1
             || this._clearedMapIdSet.size > 0 || this._mapHighestUnlockedLevelMap.size > 0;
         this._isFirstGameEntry = cacheSnapshot.hasCompletedFirstGameEntry === false && !this._hasCompletedTutorial;
         this._hasClosedTutorialHelp = cacheSnapshot.hasClosedTutorialHelp === true || this._hasCompletedTutorial;
         this._hasReportedTutorialStart = cacheSnapshot.hasReportedTutorialStart !== false || this._hasCompletedTutorial;
-        return cacheSnapshot.hasCompletedTutorial === false && this._hasCompletedTutorial;
+        return (cacheSnapshot.hasCompletedTutorial === false && this._hasCompletedTutorial)
+            || (cacheSnapshot.homeTutorialCompletedMask === undefined && cacheSnapshot.homeTutorialShownMask !== undefined);
     }
 
     /** 按游戏基础规则同步全局体力阈值，并初始化新用户默认数值 */
@@ -1414,6 +1448,7 @@ export class UserModel{
             hasCompletedTutorial: false,
             hasClosedTutorialHelp: false,
             hasReportedTutorialStart: false,
+            homeTutorialCompletedMask: 0,
             setting: {
                 isMusic: true,
                 isSound: true,
@@ -1461,6 +1496,7 @@ export class UserModel{
             hasCompletedTutorial: this._hasCompletedTutorial,
             hasClosedTutorialHelp: this._hasClosedTutorialHelp,
             hasReportedTutorialStart: this._hasReportedTutorialStart,
+            homeTutorialCompletedMask: this._homeTutorialShownMask,
             setting: {
                 isMusic: this._isMusic,
                 isSound: this._isSound,
@@ -1611,6 +1647,16 @@ export class UserModel{
 
     /** 校验缓存结构是否可用 */
     private isSnapshotStructValid(cacheSnapshot: UserCacheSnapshot) {
+        if (cacheSnapshot.homeTutorialCompletedMask !== undefined
+            && (!Number.isInteger(cacheSnapshot.homeTutorialCompletedMask)
+                || cacheSnapshot.homeTutorialCompletedMask < 0 || cacheSnapshot.homeTutorialCompletedMask > 7)) {
+            throw new Error('[UserModel] 启动界面教程完成记录非法');
+        }
+        if (cacheSnapshot.homeTutorialShownMask !== undefined
+            && (!Number.isInteger(cacheSnapshot.homeTutorialShownMask)
+                || cacheSnapshot.homeTutorialShownMask < 0 || cacheSnapshot.homeTutorialShownMask > 7)) {
+            throw new Error('[UserModel] 启动界面教程展示记录非法');
+        }
         if (cacheSnapshot.hasCompletedFirstGameEntry !== undefined) {
             if (typeof cacheSnapshot.hasCompletedFirstGameEntry !== 'boolean') {
                 return false;

@@ -8,11 +8,11 @@ const { extractClass } = require('./phase0TestHelpers.cjs');
 const Model = extractClass('assets/script/model/userModel.ts', [
     'loadFromLocalCache', 'applyCloudCacheSnapshot', 'validateCloudCacheSnapshot', 'cloneConsumableCounts',
     'applyTutorialCacheData', 'hasCompletedTutorial', 'isFirstGameEntry',
-], { LocalCacheModule: { USER: 'user' }, UserModel: { CACHE_KEY: 'snapshot', CACHE_VERSION: 1 } });
+], { GAME_SAVE_EPOCH: 1, LocalCacheModule: { USER: 'user' }, UserModel: { CACHE_KEY: 'snapshot', CACHE_VERSION: 1 } });
 
 /** 有效存档的最小教程与关卡数据 */
 function snapshot(overrides = {}) {
-    return { version: 1, hasCompletedFirstGameEntry: false, hasCompletedTutorial: false,
+    return { saveEpoch: 1, version: 1, hasCompletedFirstGameEntry: false, hasCompletedTutorial: false,
         hasClosedTutorialHelp: false, hasReportedTutorialStart: false, setting: {}, iaaStatistics: {},
         progress: { level: 1, clearedMapIdList: [], mapHighestUnlockedLevelRecord: {}, gold: 2580 }, ...overrides };
 }
