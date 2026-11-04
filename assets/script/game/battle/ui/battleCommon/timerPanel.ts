@@ -311,7 +311,8 @@ export class TimerPanel {
     /** 重置失败预警显示状态 */
     private resetWarningDisplayState() {
         app.combatData.resetGameOverWarningRequested = false;
-        this._isWarningArmed = false;
+        // 复活后仍按剩余时间显示预警，避免最后一分钟内无法再次开启。
+        this._isWarningArmed = true;
         this.hideWarningCountDown();
     }
 

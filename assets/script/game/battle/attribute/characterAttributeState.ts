@@ -92,9 +92,7 @@ export class CharacterAttributeState {
     /** 所有角色 getter 只检查版本，不重复序列化或遍历来源。 */
     public get(key: AttributeKey) {
         if (this.snapshot.statsVersion !== this.runtime.statsVersion) this.snapshot = this.runtime.getSnapshot(this.query);
-        /** 自然回血保持换算前的每秒取整粒度，避免低值恢复因精度提高而成倍增强 */
-        const value = this.snapshot.values[key] as number;
-        return key === 'hpRegen' ? Math.floor(value / 10) * 10 : value;
+        return this.snapshot.values[key] as number;
     }
 
     /** 经验与金币以本次拾取数量作为基础值，保持固定值加成的量纲。 */

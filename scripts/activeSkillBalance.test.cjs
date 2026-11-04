@@ -32,7 +32,7 @@ test('惊涛骇浪在无养成首关即可清掉上下半场所有常规生态�
     const wave = model.build(102, player);
     const runtime = stage(1);
     const units = readConfig('unitData');
-    assert.equal(wave.config.cooldownByLevel[0], 20);
+    assert.equal(wave.config.cooldownByLevel[0], 30);
     assert.equal(wave.config.explosionRadius, 350);
     assert.equal(wave.damage, 850);
     for (const spawnWave of runtime.waveList) {

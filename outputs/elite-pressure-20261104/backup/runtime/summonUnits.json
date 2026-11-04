@@ -1,0 +1,95 @@
+{
+  "1": {
+    "level": 1,
+    "skillId": 302,
+    "name": "巫婆召唤",
+    "reaction": 0,
+    "cooldown": 12,
+    "searchRange": 600,
+    "radius": 80,
+    "summonUnitIds": [
+      101
+    ],
+    "summonCounts": [
+      2
+    ],
+    "spawnRadius": 40,
+    "triggeredAnimationDuration": 0.5
+  },
+  "2": {
+    "level": 1,
+    "skillId": 306,
+    "name": "多眼巫婆召唤",
+    "reaction": 0,
+    "cooldown": 12,
+    "searchRange": 600,
+    "radius": 80,
+    "summonUnitIds": [
+      110,
+      101
+    ],
+    "summonCounts": [
+      3,
+      2
+    ],
+    "spawnRadius": 40,
+    "triggeredAnimationDuration": 0.5
+  },
+  "3": {
+    "level": 1,
+    "skillId": 221,
+    "name": "强化鬼婆召唤",
+    "reaction": 0,
+    "cooldown": 14,
+    "searchRange": 600,
+    "radius": 80,
+    "summonUnitIds": [
+      101,
+      152
+    ],
+    "summonCounts": [
+      3,
+      2
+    ],
+    "spawnRadius": 40,
+    "triggeredAnimationDuration": 0.5
+  },
+  "4": {
+    "level": 1,
+    "skillId": 222,
+    "name": "定点自爆召唤",
+    "reaction": 3,
+    "cooldown": 18,
+    "searchRange": 900,
+    "radius": 100,
+    "summonUnitIds": [
+      152
+    ],
+    "summonCounts": [
+      6
+    ],
+    "spawnRadius": 85,
+    "triggeredAnimationDuration": 0.5,
+    "anchorTarget": 1
+  },
+  "5": {
+    "level": 1,
+    "skillId": 223,
+    "name": "随机定点召唤",
+    "reaction": 3,
+    "cooldown": 18,
+    "searchRange": 900,
+    "radius": 100,
+    "summonUnitIds": [
+      152
+    ],
+    "summonCounts": [
+      6
+    ],
+    "spawnRadius": 85,
+    "triggeredAnimationDuration": 0.5,
+    "anchorTarget": 1,
+    "randomSummonMin": 6,
+    "randomSummonMax": 10
+  }
+}

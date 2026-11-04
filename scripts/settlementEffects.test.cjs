@@ -328,3 +328,64 @@ test('昼夜预警在剩余60秒进入，逐秒刷新且不重复播放入场', 
     }
     assert.deepEqual(displayed, ['show', 60, 59]);
 });
+
+/** 验证昼夜共用预警的暂停、连续复活及一分钟边界 */
+function verifyReviveWarning(daytime) {
+    /** 当前昼夜战斗及预警已出现时的剩余时间 */
+    const battle = timerBattle(daytime);
+    battle.app.combatData.battleRemainTime = 45;
+    /** 使用正式更新、重置及预警显示方法 */
+    const Timer = sourceMethods('assets/script/game/battle/ui/battleCommon/timerPanel.ts',
+        ['tick', 'resetWarningDisplayState', 'updateWarningCountDown', 'showWarningCountDown',
+            'hideWarningCountDown', 'refreshWarningTimeText', 'formatTimeNumber'], {
+            app: battle.app, BattleMode: { NORMAL: 'normal', ENDLESS: 'endless' },
+        });
+    /** 预警入场音效播放次数 */
+    let warningCount = 0;
+    battle.app.audioMgr.playWaringClip = () => { warningCount++; };
+    /** 预警界面与动画组件 */
+    const panel = Object.assign(new Timer(), {
+        _isDaytime: daytime,
+        _recordedBattleElapsedSecond: 1, _warningThresholdSecond: 60,
+        _isWarningArmed: true, _isWarningShowing: true, _isWarningInPlaying: false,
+        _displayWarningRemainSecond: 45, _warningRoot: { active: true },
+        _warningTimeText: { string: '00:45' }, _warningAnimation: { stop() {}, play() {} },
+    });
+    for (let reviveIndex = 0; reviveIndex < 2; reviveIndex++) {
+        battle.app.commonModel.gameStatus = false;
+        panel.tick();
+        assert.equal(battle.app.combatData.battleRemainTime, 45 - reviveIndex);
+
+        battle.app.combatData.resetGameOverWarningRequested = true;
+        battle.app.commonModel.gameStatus = true;
+        panel.tick();
+        assert.equal(battle.app.combatData.resetGameOverWarningRequested, false);
+        assert.equal(panel._warningRoot.active, true);
+        assert.equal(panel._warningTimeText.string, reviveIndex === 0 ? '00:45' : '00:44');
+        assert.equal(warningCount, reviveIndex + 1);
+
+        panel.tick();
+        assert.equal(battle.app.combatData.battleRemainTime, 44 - reviveIndex);
+        assert.equal(panel._warningTimeText.string, reviveIndex === 0 ? '00:44' : '00:43');
+        assert.equal(warningCount, reviveIndex + 1);
+    }
+
+    // 一分钟前复活不提前显示，进入最后一分钟时正常显示。
+    battle.app.combatData.battleRemainTime = 61;
+    battle.app.combatData.resetGameOverWarningRequested = true;
+    panel.tick();
+    assert.equal(panel._warningRoot.active, false);
+    assert.equal(warningCount, 2);
+    panel.tick();
+    assert.equal(panel._warningRoot.active, true);
+    assert.equal(panel._warningTimeText.string, '01:00');
+    assert.equal(warningCount, 3);
+}
+
+test('夜晚预警出现后死亡暂停，连续复活均恢复日出倒计时', () => {
+    verifyReviveWarning(false);
+});
+
+test('白天预警出现后死亡暂停，连续复活均恢复日落倒计时', () => {
+    verifyReviveWarning(true);
+});

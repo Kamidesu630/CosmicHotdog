@@ -1,0 +1,176 @@
+{
+  "1": {
+    "level": 1,
+    "skillId": 102,
+    "name": "惊涛骇浪",
+    "iconPath": "icon_common_skill_2",
+    "defaultCooldown": true,
+    "damage": [
+      250
+    ],
+    "cooldown": [
+      30
+    ],
+    "attrId": [
+      1001,
+      1013
+    ],
+    "entryIdList": [
+      101
+    ],
+    "desc": "冷却30秒，朝瞄准方向发射水灵弹，命中后在350范围内爆炸，造成250%攻击力伤害。",
+    "effectiveDamageRangeScaleBase": 1,
+    "projectileFlySpeed": 900,
+    "autoCastSearchRange": 800,
+    "needManualAim": true,
+    "indicatorShape": "rect",
+    "flyDistance": 900,
+    "explosionRadius": 350,
+    "touchHitRadius": 100
+  },
+  "2": {
+    "level": 2,
+    "skillId": 102,
+    "name": "惊涛骇浪",
+    "iconPath": "icon_common_skill_2",
+    "defaultCooldown": true,
+    "damage": [
+      325
+    ],
+    "cooldown": [
+      30
+    ],
+    "attrId": [
+      1001,
+      1013
+    ],
+    "entryIdList": [
+      101
+    ],
+    "desc": "冷却30秒，朝瞄准方向发射水灵弹，命中后在350范围内爆炸，造成325%攻击力伤害。",
+    "effectiveDamageRangeScaleBase": 1,
+    "projectileFlySpeed": 900,
+    "autoCastSearchRange": 800,
+    "needManualAim": true,
+    "indicatorShape": "rect",
+    "flyDistance": 900,
+    "explosionRadius": 350,
+    "touchHitRadius": 100
+  },
+  "3": {
+    "level": 3,
+    "skillId": 102,
+    "name": "惊涛骇浪",
+    "iconPath": "icon_common_skill_2",
+    "defaultCooldown": true,
+    "damage": [
+      325
+    ],
+    "cooldown": [
+      30
+    ],
+    "attrId": [
+      1001,
+      1013
+    ],
+    "entryIdList": [
+      101
+    ],
+    "desc": "冷却30秒，朝瞄准方向发射水灵弹，命中后在450范围内爆炸，造成325%攻击力伤害。",
+    "effectiveDamageRangeScaleBase": 1,
+    "projectileFlySpeed": 900,
+    "autoCastSearchRange": 800,
+    "needManualAim": true,
+    "indicatorShape": "rect",
+    "flyDistance": 900,
+    "explosionRadius": 450,
+    "touchHitRadius": 100
+  },
+  "4": {
+    "level": 4,
+    "skillId": 102,
+    "name": "惊涛骇浪",
+    "iconPath": "icon_common_skill_2",
+    "defaultCooldown": true,
+    "damage": [
+      400
+    ],
+    "cooldown": [
+      30
+    ],
+    "attrId": [
+      1001,
+      1013
+    ],
+    "entryIdList": [
+      101
+    ],
+    "desc": "冷却30秒，朝瞄准方向发射水灵弹，命中后在450范围内爆炸，造成400%攻击力伤害。",
+    "effectiveDamageRangeScaleBase": 1,
+    "projectileFlySpeed": 900,
+    "autoCastSearchRange": 800,
+    "needManualAim": true,
+    "indicatorShape": "rect",
+    "flyDistance": 900,
+    "explosionRadius": 450,
+    "touchHitRadius": 100
+  },
+  "5": {
+    "level": 5,
+    "skillId": 102,
+    "name": "惊涛骇浪",
+    "iconPath": "icon_common_skill_2",
+    "defaultCooldown": true,
+    "damage": [
+      400
+    ],
+    "cooldown": [
+      30
+    ],
+    "attrId": [
+      1001,
+      1013
+    ],
+    "entryIdList": [
+      101
+    ],
+    "desc": "冷却30秒，朝瞄准方向发射水灵弹，命中后在600范围内爆炸，造成400%攻击力伤害。",
+    "effectiveDamageRangeScaleBase": 1,
+    "projectileFlySpeed": 900,
+    "autoCastSearchRange": 800,
+    "needManualAim": true,
+    "indicatorShape": "rect",
+    "flyDistance": 900,
+    "explosionRadius": 600,
+    "touchHitRadius": 100
+  },
+  "6": {
+    "level": 6,
+    "skillId": 102,
+    "name": "惊涛骇浪",
+    "iconPath": "icon_common_skill_2",
+    "defaultCooldown": true,
+    "damage": [
+      475
+    ],
+    "cooldown": [
+      30
+    ],
+    "attrId": [
+      1001,
+      1013
+    ],
+    "entryIdList": [
+      101
+    ],
+    "desc": "冷却30秒，朝瞄准方向发射水灵弹，命中后在600范围内爆炸，造成475%攻击力伤害。",
+    "effectiveDamageRangeScaleBase": 1,
+    "projectileFlySpeed": 900,
+    "autoCastSearchRange": 800,
+    "needManualAim": true,
+    "indicatorShape": "rect",
+    "flyDistance": 900,
+    "explosionRadius": 600,
+    "touchHitRadius": 100
+  }
+}

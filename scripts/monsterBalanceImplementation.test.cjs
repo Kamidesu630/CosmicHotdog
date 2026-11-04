@@ -41,7 +41,7 @@ test('精英随机抽取有多种结果，同一关卡重复加载与读档预�
     }
     assert(selected.size>=5);
 });
-test('定点召唤三秒预警锁定施法时的玩家位置，取消时不生成',async()=>{
+test('定点召唤缩短预警后仍锁定施法时的位置，取消时不生成',async()=>{
     /** 正式召唤组件和可移动玩家。 */
     const battle=createSkillContext(),hero=battle.app.combatData.heroData.node;
     hero.worldPosition.set(100,200,0);
@@ -50,7 +50,7 @@ test('定点召唤三秒预警锁定施法时的玩家位置，取消时不生�
     await Promise.resolve();
     assert.equal(skill.configRadius,100);
     hero.worldPosition.set(600,700,0);
-    skill.update(2.9);
+    skill.update(2.3);
     assert(!battle.events.some(row=>row[0]==='summon'));
     skill.update(.1+1e-8);
     const summon=battle.events.find(row=>row[0]==='summon');

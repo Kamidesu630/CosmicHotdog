@@ -6,14 +6,14 @@
     "name": "灵符爆发",
     "level": 1,
     "damagePercent": 85,
-    "count": 15,
+    "count": 9,
     "damagePerHit": 850,
-    "damagePerCast": 12750,
+    "damagePerCast": 7650,
     "cooldown": 8,
-    "dps": 1593.75,
+    "dps": 956.25,
     "nativeAttack": 300,
     "nativeCritRate": 20,
-    "nativeExpectedDps": 525.9375
+    "nativeExpectedDps": 315.5625
   },
   {
     "heroId": 1,
@@ -22,14 +22,14 @@
     "name": "灵符爆发",
     "level": 2,
     "damagePercent": 97.75,
-    "count": 15,
+    "count": 9,
     "damagePerHit": 977.5,
-    "damagePerCast": 14662.5,
+    "damagePerCast": 8797.5,
     "cooldown": 8,
-    "dps": 1832.8125,
+    "dps": 1099.6875,
     "nativeAttack": 300,
     "nativeCritRate": 20,
-    "nativeExpectedDps": 604.828125
+    "nativeExpectedDps": 362.896875
   },
   {
     "heroId": 1,
@@ -38,14 +38,14 @@
     "name": "灵符爆发",
     "level": 3,
     "damagePercent": 97.75,
-    "count": 18,
+    "count": 12,
     "damagePerHit": 977.5,
-    "damagePerCast": 17595,
+    "damagePerCast": 11730,
     "cooldown": 8,
-    "dps": 2199.375,
+    "dps": 1466.25,
     "nativeAttack": 300,
     "nativeCritRate": 20,
-    "nativeExpectedDps": 725.79375
+    "nativeExpectedDps": 483.8625
   },
   {
     "heroId": 1,
@@ -54,14 +54,14 @@
     "name": "灵符爆发",
     "level": 4,
     "damagePercent": 110.5,
-    "count": 18,
+    "count": 12,
     "damagePerHit": 1105,
-    "damagePerCast": 19890,
+    "damagePerCast": 13260,
     "cooldown": 8,
-    "dps": 2486.25,
+    "dps": 1657.5,
     "nativeAttack": 300,
     "nativeCritRate": 20,
-    "nativeExpectedDps": 820.4625000000001
+    "nativeExpectedDps": 546.975
   },
   {
     "heroId": 1,
@@ -70,14 +70,14 @@
     "name": "灵符爆发",
     "level": 5,
     "damagePercent": 110.5,
-    "count": 21,
+    "count": 15,
     "damagePerHit": 1105,
-    "damagePerCast": 23205,
+    "damagePerCast": 16575,
     "cooldown": 8,
-    "dps": 2900.625,
+    "dps": 2071.875,
     "nativeAttack": 300,
     "nativeCritRate": 20,
-    "nativeExpectedDps": 957.2062500000001
+    "nativeExpectedDps": 683.71875
   },
   {
     "heroId": 1,
@@ -86,14 +86,14 @@
     "name": "灵符爆发",
     "level": 6,
     "damagePercent": 127.5,
-    "count": 21,
+    "count": 15,
     "damagePerHit": 1275,
-    "damagePerCast": 26775,
+    "damagePerCast": 19125,
     "cooldown": 8,
-    "dps": 3346.875,
+    "dps": 2390.625,
     "nativeAttack": 300,
     "nativeCritRate": 20,
-    "nativeExpectedDps": 1104.46875
+    "nativeExpectedDps": 788.9062500000001
   },
   {
     "heroId": 1,
@@ -105,11 +105,11 @@
     "count": 1,
     "damagePerHit": 2500,
     "damagePerCast": 2500,
-    "cooldown": 20,
-    "dps": 125,
+    "cooldown": 30,
+    "dps": 83.33333333333333,
     "nativeAttack": 300,
     "nativeCritRate": 0,
-    "nativeExpectedDps": 37.5
+    "nativeExpectedDps": 25
   },
   {
     "heroId": 1,
@@ -121,11 +121,11 @@
     "count": 1,
     "damagePerHit": 3250,
     "damagePerCast": 3250,
-    "cooldown": 20,
-    "dps": 162.5,
+    "cooldown": 30,
+    "dps": 108.33333333333333,
     "nativeAttack": 300,
     "nativeCritRate": 0,
-    "nativeExpectedDps": 48.75
+    "nativeExpectedDps": 32.5
   },
   {
     "heroId": 1,
@@ -137,11 +137,11 @@
     "count": 1,
     "damagePerHit": 3250,
     "damagePerCast": 3250,
-    "cooldown": 20,
-    "dps": 162.5,
+    "cooldown": 30,
+    "dps": 108.33333333333333,
     "nativeAttack": 300,
     "nativeCritRate": 0,
-    "nativeExpectedDps": 48.75
+    "nativeExpectedDps": 32.5
   },
   {
     "heroId": 1,
@@ -153,11 +153,11 @@
     "count": 1,
     "damagePerHit": 4000,
     "damagePerCast": 4000,
-    "cooldown": 20,
-    "dps": 200,
+    "cooldown": 30,
+    "dps": 133.33333333333334,
     "nativeAttack": 300,
     "nativeCritRate": 0,
-    "nativeExpectedDps": 60
+    "nativeExpectedDps": 40
   },
   {
     "heroId": 1,
@@ -169,11 +169,11 @@
     "count": 1,
     "damagePerHit": 4000,
     "damagePerCast": 4000,
-    "cooldown": 20,
-    "dps": 200,
+    "cooldown": 30,
+    "dps": 133.33333333333334,
     "nativeAttack": 300,
     "nativeCritRate": 0,
-    "nativeExpectedDps": 60
+    "nativeExpectedDps": 40
   },
   {
     "heroId": 1,
@@ -185,11 +185,11 @@
     "count": 1,
     "damagePerHit": 4750,
     "damagePerCast": 4750,
-    "cooldown": 20,
-    "dps": 237.5,
+    "cooldown": 30,
+    "dps": 158.33333333333334,
     "nativeAttack": 300,
     "nativeCritRate": 0,
-    "nativeExpectedDps": 71.25
+    "nativeExpectedDps": 47.5
   },
   {
     "heroId": 2,

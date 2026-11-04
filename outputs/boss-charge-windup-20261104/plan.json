@@ -1,0 +1,49 @@
+{
+  "tables": {
+    "deathCharge": "技能系统/怪物技能/101_死亡冲撞.xlsx"
+  },
+  "changes": [
+    {
+      "table": "deathCharge",
+      "book": "技能系统/怪物技能/101_死亡冲撞.xlsx",
+      "id": "1",
+      "skillId": 101,
+      "field": "reaction",
+      "before": 1.5,
+      "after": 1.2
+    },
+    {
+      "table": "deathCharge",
+      "book": "技能系统/怪物技能/101_死亡冲撞.xlsx",
+      "id": "3",
+      "skillId": 101,
+      "field": "reaction",
+      "before": 1.5,
+      "after": 1.2
+    },
+    {
+      "table": "deathCharge",
+      "book": "技能系统/怪物技能/101_死亡冲撞.xlsx",
+      "id": "4",
+      "skillId": 101,
+      "field": "reaction",
+      "before": 1.5,
+      "after": 1.2
+    },
+    {
+      "table": "deathCharge",
+      "book": "技能系统/怪物技能/101_死亡冲撞.xlsx",
+      "id": "5",
+      "skillId": 101,
+      "field": "reaction",
+      "before": 1.5,
+      "after": 1.2
+    }
+  ],
+  "hashes": {
+    "配置表_程序/技能系统/怪物技能/101_死亡冲撞.xlsx": "e770c52935bde917e3475e3ce51a44a2a39b129332668a21bafbaec5bdb76b5e",
+    "配置表_程序/gameConfig/deathCharge.json": "4c3631b5b95e33c36f1bf1f39260f6251d44fbc6f5f08c81ddbe5b0d478c75ee",
+    "assets/res/gameConfig/deathCharge.json": "4c3631b5b95e33c36f1bf1f39260f6251d44fbc6f5f08c81ddbe5b0d478c75ee",
+    "scripts/bossSkillUpgrade.test.cjs": "0f78b9fef16dea7afcf773949286dfba09f131e39a302f91890e25cac32cafad"
+  }
+}

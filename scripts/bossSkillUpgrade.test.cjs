@@ -213,12 +213,12 @@ test('施法完成后仍可分裂，取消、死亡和战斗切换后不再追�
     }
 });
 
-test('死亡冲撞二至四级段数、后续半前摇与每段终点固定一级环形弹幕', async () => {
+test('死亡冲撞二至四级段数、缩短前摇及后续倍率与每段终点固定一级环形弹幕', async () => {
     for (const [level, rounds] of [[2, 2], [3, 3], [4, 3]]) {
         const battle = createBattle();
         const skill = await battle.create(101, level);
         const result = skill.triggerByTargetNode(battle.hero.node);
-        assert.equal(skill._reactionRemaining, 1.5);
+        assert.equal(skill._reactionRemaining, 1.2);
         for (let index = 0; index < rounds; index++) {
             skill.hideIndicator();
             skill._isCharging = true;
@@ -227,7 +227,7 @@ test('死亡冲撞二至四级段数、后续半前摇与每段终点固定一�
             skill.requestFinishSkill(true);
             if (index < rounds - 1) {
                 assert.equal(skill.isCasting, true);
-                assert.equal(skill._reactionRemaining, 0.75);
+                assert.equal(skill._reactionRemaining, 1.2 * skill.configFollowupReactionScale);
                 assert.ok(Math.abs(skill._lockedDirection.y - 1) < 1e-10);
             }
             await flush();

@@ -54,7 +54,7 @@ test('套装常驻属性同步进入局外角色预览，卸装恢复原值', ()
         const after = state.heroes.getHeroPreviewAttributes(1);
         if (id === 1) {
             assert.equal(after.powerAttributes.armor, Math.floor(before.powerAttributes.armor * 1.1));
-            assert.equal(after.displayAttributes.hpRegen, Math.floor(before.displayAttributes.hpRegen / 10 * 1.2) * 10);
+            assert.equal(after.displayAttributes.hpRegen, Math.floor(before.displayAttributes.hpRegen * 1.2));
         }
         if (id === 2) {
             assert.equal(after.attack, Math.floor(before.attack * 1.08));
@@ -99,6 +99,14 @@ test('角色预览与战斗属性在加成汇总后向下取整，小数来源�
     assert.equal(preview.displayAttributes.critDamage, 31);
 });
 
+test('局外回血面板保留整数点，10点基础提升30%显示13点', () => {
+    /** 使用正式角色面板汇总入口，避免局外仍按十点取整。 */
+    const state = createHeroes();
+    state.heroes._heroRuntimeData.getHeroRuntime(1).hpRegen = 10;
+    state.user.talent.effects = [{ key: 'addHealthRegenPct', value: 30 }];
+    assert.equal(state.heroes.getHeroPreviewAttributes(1).displayAttributes.hpRegen, 13);
+});
+
 test('碎片不足不扣费，恰好够用升一星，连续点击不能重复扣费', () => {
     /** 测试存档与服务 */
     const state = createHeroes();
@@ -130,7 +138,7 @@ test('五星总计消耗385碎片，属性逐星累计，满星不再扣费', ()
     assert.equal(preview.displayAttributes.armor, 112);
     assert.equal(preview.displayAttributes.critRate, 23);
     assert.equal(preview.displayAttributes.critDamage, 58);
-    assert.equal(preview.displayAttributes.hpRegen, 10);
+    assert.equal(preview.displayAttributes.hpRegen, 11);
     assert.ok(state.heroes.getHeroPower(1).totalPower > calculatePower(state.heroes.getHeroPreviewAttributes(1, 0).powerAttributes).totalPower);
 });
 
@@ -256,7 +264,7 @@ test('账号天赋与角色预览属性共用累计值', () => {
     const after = state.heroes.getHeroPreviewAttributes(1);
     assert.equal(after.attack - before.attack, state.user.talent.totals.attack);
     assert.equal(after.health - before.health, state.user.talent.totals.maxHp);
-    assert.equal(after.displayAttributes.hpRegen - before.displayAttributes.hpRegen, 0);
+    assert.equal(after.displayAttributes.hpRegen - before.displayAttributes.hpRegen, 4);
     assert.equal(after.displayAttributes.critRate - before.displayAttributes.critRate, 0);
     assert.equal(after.displayAttributes.critDamage - before.displayAttributes.critDamage, 10);
 });

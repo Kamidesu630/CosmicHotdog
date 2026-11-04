@@ -69,7 +69,7 @@ export class EliteBrain extends EnemyBrain {
         return selected;
     }
 
-    /** 狙击鬼卷轴连续瞄准，其余精英完成后保留随机间隔。 */
+    /** 狙击鬼卷轴连续瞄准，其余精英完成后保留三至六秒随机间隔。 */
     protected onSkillFinished(completed: boolean) {
         this._isSkillCastPending = false;
         this._skillCastIntervalRemaining = completed && this.unitController.unitData.key !== 'enemy_elite_215'

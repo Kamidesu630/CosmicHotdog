@@ -53,7 +53,7 @@ function createBrain(name = 'EnemyBrain', hatred = true) {
     brain.node = node;
     brain.unitStats = { attackInterval: 1, attackRange: 50, chaseRange: 1000, isDead: false };
     brain.unitController = {
-        unitData: { hatred, useHeroFallback: true },
+        unitData: { hatred, useHeroFallback: true, unitType: name === 'BossBrain' ? 'boss' : name === 'EliteBrain' ? 'elites' : 'enemy' },
         getCurrentStatus: () => status,
         isBusy: () => busy,
         setStatus: value => { status = value; events.push(['status', value]); },

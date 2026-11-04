@@ -1,0 +1,28 @@
+﻿✖ 全部运行表符合十倍换算与技能成长调整清单，其他配置保持基线 (10.7182ms)
+✔ 五把灰武器逐级实际增加攻击，预览、穿戴、保存恢复与费用一致 (4.5661ms)
+✔ 护甲常数与最低有效伤害同步换算，免伤与护盾只结算一次 (38.091ms)
+✔ 技能取消跨属性转伤，伤害随攻击量纲同步换算 (0.7927ms)
+✔ 自然回血保留旧取整粒度，天赋与星级不会因尺度换算额外增强续航 (1.8897ms)
+✔ 旧续局按剩余生命换算一次，Boss、支线精英与普通/无尽模式均不改经济和出生倍率 (26.6422ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 5
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 644.6809
+
+✖ failing tests:
+
+test at scripts\combatScale.test.cjs:13:1
+✖ 全部运行表符合十倍换算与技能成长调整清单，其他配置保持基线 (10.7182ms)
+  SyntaxError: Unexpected token '﻿', "﻿{
+    "2": "... is not valid JSON
+      at JSON.parse (<anonymous>)
+      at readConfig (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\combatPowerTestHelpers.cjs:32:17)
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\combatScale.test.cjs:16:140)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.start (node:internal/test_runner/test:1015:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17)

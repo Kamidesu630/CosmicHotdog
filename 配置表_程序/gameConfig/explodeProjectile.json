@@ -9,7 +9,7 @@
       250
     ],
     "cooldown": [
-      20
+      30
     ],
     "attrId": [
       1001,
@@ -18,7 +18,7 @@
     "entryIdList": [
       101
     ],
-    "desc": "冷却20秒，朝瞄准方向发射水灵弹，命中后在350范围内爆炸，造成250%攻击力伤害。",
+    "desc": "冷却30秒，朝瞄准方向发射水灵弹，命中后在350范围内爆炸，造成250%攻击力伤害。",
     "effectiveDamageRangeScaleBase": 1,
     "projectileFlySpeed": 900,
     "autoCastSearchRange": 800,
@@ -38,7 +38,7 @@
       325
     ],
     "cooldown": [
-      20
+      30
     ],
     "attrId": [
       1001,
@@ -47,7 +47,7 @@
     "entryIdList": [
       101
     ],
-    "desc": "冷却20秒，朝瞄准方向发射水灵弹，命中后在350范围内爆炸，造成325%攻击力伤害。",
+    "desc": "冷却30秒，朝瞄准方向发射水灵弹，命中后在350范围内爆炸，造成325%攻击力伤害。",
     "effectiveDamageRangeScaleBase": 1,
     "projectileFlySpeed": 900,
     "autoCastSearchRange": 800,
@@ -67,7 +67,7 @@
       325
     ],
     "cooldown": [
-      20
+      30
     ],
     "attrId": [
       1001,
@@ -76,7 +76,7 @@
     "entryIdList": [
       101
     ],
-    "desc": "冷却20秒，朝瞄准方向发射水灵弹，命中后在450范围内爆炸，造成325%攻击力伤害。",
+    "desc": "冷却30秒，朝瞄准方向发射水灵弹，命中后在450范围内爆炸，造成325%攻击力伤害。",
     "effectiveDamageRangeScaleBase": 1,
     "projectileFlySpeed": 900,
     "autoCastSearchRange": 800,
@@ -96,7 +96,7 @@
       400
     ],
     "cooldown": [
-      20
+      30
     ],
     "attrId": [
       1001,
@@ -105,7 +105,7 @@
     "entryIdList": [
       101
     ],
-    "desc": "冷却20秒，朝瞄准方向发射水灵弹，命中后在450范围内爆炸，造成400%攻击力伤害。",
+    "desc": "冷却30秒，朝瞄准方向发射水灵弹，命中后在450范围内爆炸，造成400%攻击力伤害。",
     "effectiveDamageRangeScaleBase": 1,
     "projectileFlySpeed": 900,
     "autoCastSearchRange": 800,
@@ -125,7 +125,7 @@
       400
     ],
     "cooldown": [
-      20
+      30
     ],
     "attrId": [
       1001,
@@ -134,7 +134,7 @@
     "entryIdList": [
       101
     ],
-    "desc": "冷却20秒，朝瞄准方向发射水灵弹，命中后在600范围内爆炸，造成400%攻击力伤害。",
+    "desc": "冷却30秒，朝瞄准方向发射水灵弹，命中后在600范围内爆炸，造成400%攻击力伤害。",
     "effectiveDamageRangeScaleBase": 1,
     "projectileFlySpeed": 900,
     "autoCastSearchRange": 800,
@@ -154,7 +154,7 @@
       475
     ],
     "cooldown": [
-      20
+      30
     ],
     "attrId": [
       1001,
@@ -163,7 +163,7 @@
     "entryIdList": [
       101
     ],
-    "desc": "冷却20秒，朝瞄准方向发射水灵弹，命中后在600范围内爆炸，造成475%攻击力伤害。",
+    "desc": "冷却30秒，朝瞄准方向发射水灵弹，命中后在600范围内爆炸，造成475%攻击力伤害。",
     "effectiveDamageRangeScaleBase": 1,
     "projectileFlySpeed": 900,
     "autoCastSearchRange": 800,

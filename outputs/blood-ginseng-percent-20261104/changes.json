@@ -1,0 +1,128 @@
+[
+  {
+    "table": "optionData",
+    "id": "73",
+    "field": "effectId",
+    "before": 46,
+    "after": 44
+  },
+  {
+    "table": "optionData",
+    "id": "73",
+    "field": "value",
+    "before": 10,
+    "after": 30
+  },
+  {
+    "table": "optionData",
+    "id": "73",
+    "field": "desc",
+    "before": "每秒额外恢复{value}生命值",
+    "after": "自然回血量提升{value}%"
+  },
+  {
+    "table": "optionData",
+    "id": "74",
+    "field": "effectId",
+    "before": 46,
+    "after": 44
+  },
+  {
+    "table": "optionData",
+    "id": "74",
+    "field": "value",
+    "before": 20,
+    "after": 60
+  },
+  {
+    "table": "optionData",
+    "id": "74",
+    "field": "desc",
+    "before": "每秒额外恢复{value}生命值",
+    "after": "自然回血量提升{value}%"
+  },
+  {
+    "table": "optionData",
+    "id": "75",
+    "field": "effectId",
+    "before": 46,
+    "after": 44
+  },
+  {
+    "table": "optionData",
+    "id": "75",
+    "field": "value",
+    "before": 30,
+    "after": 90
+  },
+  {
+    "table": "optionData",
+    "id": "75",
+    "field": "desc",
+    "before": "每秒额外恢复{value}生命值",
+    "after": "自然回血量提升{value}%"
+  },
+  {
+    "table": "optionData",
+    "id": "76",
+    "field": "effectId",
+    "before": 46,
+    "after": 44
+  },
+  {
+    "table": "optionData",
+    "id": "76",
+    "field": "value",
+    "before": 40,
+    "after": 120
+  },
+  {
+    "table": "optionData",
+    "id": "76",
+    "field": "desc",
+    "before": "每秒额外恢复{value}生命值",
+    "after": "自然回血量提升{value}%"
+  },
+  {
+    "table": "optionData",
+    "id": "77",
+    "field": "effectId",
+    "before": 46,
+    "after": 44
+  },
+  {
+    "table": "optionData",
+    "id": "77",
+    "field": "value",
+    "before": 50,
+    "after": 160
+  },
+  {
+    "table": "optionData",
+    "id": "77",
+    "field": "desc",
+    "before": "每秒额外恢复{value}生命值",
+    "after": "自然回血量提升{value}%"
+  },
+  {
+    "table": "optionData",
+    "id": "78",
+    "field": "effectId",
+    "before": 46,
+    "after": 44
+  },
+  {
+    "table": "optionData",
+    "id": "78",
+    "field": "value",
+    "before": 60,
+    "after": 200
+  },
+  {
+    "table": "optionData",
+    "id": "78",
+    "field": "desc",
+    "before": "每秒额外恢复{value}生命值",
+    "after": "自然回血量提升{value}%"
+  }
+]

@@ -15,12 +15,20 @@ export class AudioMgr extends Component {
     private recentRequests: { clip: AudioClip; time: number; pos?: Vec3 }[] = [];
     /** 全局起播时间，用于同帧限流。 */
     private globalStartTimes: number[] = [];
+    /** 等待专用音源播放的关键提示，避免不同提示互相截断。 */
+    private criticalEffectQueue: AudioClip[] = [];
+    /** 当前关键音效，包含等待底层加载的播放请求。 */
+    private currentCriticalEffect: AudioClip | null = null;
 
     @property(AudioSource)
     private audioSource: AudioSource = null!;
 
     @property(AudioSource)
     private audioSource2: AudioSource = null!;
+
+    /** 编辑器绑定的关键警告与结算专用音源。 */
+    @property(AudioSource)
+    private audioSource3: AudioSource = null!;
 
     /** 背景音乐资源。 */
     @property(AudioClip)
@@ -223,12 +231,20 @@ export class AudioMgr extends Component {
     private _isBattleIntroLoop: boolean = true;
 
     onLoad() {
+        this.audioSource3.playOnAwake = false;
+        this.audioSource3.loop = false;
+        this.audioSource3.volume = this.userVolume01 * this.userVolume01;
+        this.audioSource3.node.on(AudioSource.EventType.ENDED, this.onCriticalEffectEnded, this);
         if (this.audioSource) {
             this.audioSource.volume = this.userVolume01;
         }
         if (this.audioSource2) {
             this.audioSource2.volume = this.userVolume01;
         }
+    }
+
+    onDestroy() {
+        this.audioSource3.node.off(AudioSource.EventType.ENDED, this.onCriticalEffectEnded, this);
     }
 
     /** 初始化设置联动（在 app.init 后调用）。 */
@@ -342,7 +358,7 @@ export class AudioMgr extends Component {
     }
     /** 播放倒计时警告音效。 */
     public playWaringClip() {
-        this.playEffect(this.waringClip);
+        this.playCriticalEffect(this.waringClip);
     }
     /** 播放怪物攻击音效。 */
     public playEnemyAttackClip() {
@@ -382,11 +398,11 @@ export class AudioMgr extends Component {
     }
     /** 播放失败结算音效。 */
     public playDefeatClip() {
-        this.playEffect(this.defeatClip);
+        this.playCriticalEffect(this.defeatClip);
     }
     /** 播放胜利结算音效。 */
     public playVictoryClip() {
-        this.playEffect(this.victoryClip);
+        this.playCriticalEffect(this.victoryClip);
     }
 
     /** 传送符箓开始蓄力时播放一次 */
@@ -401,17 +417,17 @@ export class AudioMgr extends Component {
 
     /** 日出退散开始时播放胜利提示 */
     public playSunriseVictoryClip() {
-        this.playEffect(this.sunriseVictoryClip);
+        this.playCriticalEffect(this.sunriseVictoryClip);
     }
 
     /** 怪物统一进入狂暴时播放一次音效 */
     public playEnemyRampageClip() {
-        this.playEffect(this.enemyRampageClip);
+        this.playCriticalEffect(this.enemyRampageClip);
     }
 
     /** Boss 游荡传送、死亡传送施法及夜晚入场时播放笑声 */
     public playBossLaughClip() {
-        this.playEffect(this.bossLaughClip);
+        this.playCriticalEffect(this.bossLaughClip);
     }
     /** 播放轨道炮释放音效。 */
     public playOrbitalCannonCastClip() {
@@ -451,7 +467,7 @@ export class AudioMgr extends Component {
     }
     /** 播放玩家死亡收尾特效音效。 */
     public playDefeatClip2() {
-        this.playEffectBurst(this.defeatClip2);
+        this.playCriticalEffect(this.defeatClip2);
     }
     /** 播放启动页背景音乐开场片段。 */
     public playStartAudio() {
@@ -728,6 +744,8 @@ export class AudioMgr extends Component {
         if (this.audioSource2) {
             this.audioSource2.volume = this.userVolume01;
         }
+        // 与现有单次音效的音源音量乘播放音量保持一致。
+        this.audioSource3.volume = this.userVolume01 * this.userVolume01;
     }
 
     /** 绑定设置变更事件。 */
@@ -768,6 +786,9 @@ export class AudioMgr extends Component {
         this.syncSwitchStateFromUserModel();
         if (!this._isEffectEnabled) {
             this.stopLowHealthClip();
+            this.audioSource3.stop();
+            this.currentCriticalEffect = null;
+            this.criticalEffectQueue.length = 0;
         }
     }
 
@@ -817,6 +838,39 @@ export class AudioMgr extends Component {
         this.audioSource.clip = clip;
         this.audioSource.loop = true;
         this.audioSource.play();
+    }
+
+    /** 关键音效使用普通播放器，声道紧张时由引擎优先淘汰单次音效。 */
+    private playCriticalEffect(clip: AudioClip) {
+        if (!this._isEffectEnabled || this.userVolume01 <= 0) {
+            return;
+        }
+        if (clip === null) {
+            throw new Error('[AudioMgr] 关键音效资源未配置或尚未加载');
+        }
+        if (this.currentCriticalEffect === clip || this.criticalEffectQueue.includes(clip)) {
+            return;
+        }
+        if (this.currentCriticalEffect !== null) {
+            this.criticalEffectQueue.push(clip);
+            return;
+        }
+        // 与现有单次音效的音源音量乘播放音量保持一致。
+        this.audioSource3.volume = this.userVolume01 * this.userVolume01;
+        this.currentCriticalEffect = clip;
+        this.audioSource3.clip = clip;
+        this.audioSource3.play();
+    }
+
+    /** 同节点的其他音源结束不推进队列，关键音效结束后再播放下一条。 */
+    private onCriticalEffectEnded(source: AudioSource) {
+        if (source !== this.audioSource3) {
+            return;
+        }
+        this.currentCriticalEffect = null;
+        if (this.criticalEffectQueue.length > 0) {
+            this.playCriticalEffect(this.criticalEffectQueue.shift());
+        }
     }
 
     /** 单次音效播放。 */

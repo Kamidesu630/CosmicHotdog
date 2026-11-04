@@ -1,0 +1,26 @@
+[
+  {
+    "book": "技能系统/怪物技能/101_死亡冲撞.xlsx",
+    "sheet": "deathCharge",
+    "address": "G4",
+    "value": 1.2
+  },
+  {
+    "book": "技能系统/怪物技能/101_死亡冲撞.xlsx",
+    "sheet": "deathCharge",
+    "address": "G6",
+    "value": 1.2
+  },
+  {
+    "book": "技能系统/怪物技能/101_死亡冲撞.xlsx",
+    "sheet": "deathCharge",
+    "address": "G7",
+    "value": 1.2
+  },
+  {
+    "book": "技能系统/怪物技能/101_死亡冲撞.xlsx",
+    "sheet": "deathCharge",
+    "address": "G8",
+    "value": 1.2
+  }
+]

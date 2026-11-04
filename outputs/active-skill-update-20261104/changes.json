@@ -1,0 +1,218 @@
+[
+  {
+    "table": "explodeProjectile",
+    "id": "1",
+    "field": "cooldown",
+    "before": [
+      20
+    ],
+    "after": [
+      30
+    ]
+  },
+  {
+    "table": "explodeProjectile",
+    "id": "1",
+    "field": "desc",
+    "before": "冷却20秒，朝瞄准方向发射水灵弹，命中后在350范围内爆炸，造成250%攻击力伤害。",
+    "after": "冷却30秒，朝瞄准方向发射水灵弹，命中后在350范围内爆炸，造成250%攻击力伤害。"
+  },
+  {
+    "table": "explodeProjectile",
+    "id": "2",
+    "field": "cooldown",
+    "before": [
+      20
+    ],
+    "after": [
+      30
+    ]
+  },
+  {
+    "table": "explodeProjectile",
+    "id": "2",
+    "field": "desc",
+    "before": "冷却20秒，朝瞄准方向发射水灵弹，命中后在350范围内爆炸，造成325%攻击力伤害。",
+    "after": "冷却30秒，朝瞄准方向发射水灵弹，命中后在350范围内爆炸，造成325%攻击力伤害。"
+  },
+  {
+    "table": "explodeProjectile",
+    "id": "3",
+    "field": "cooldown",
+    "before": [
+      20
+    ],
+    "after": [
+      30
+    ]
+  },
+  {
+    "table": "explodeProjectile",
+    "id": "3",
+    "field": "desc",
+    "before": "冷却20秒，朝瞄准方向发射水灵弹，命中后在450范围内爆炸，造成325%攻击力伤害。",
+    "after": "冷却30秒，朝瞄准方向发射水灵弹，命中后在450范围内爆炸，造成325%攻击力伤害。"
+  },
+  {
+    "table": "explodeProjectile",
+    "id": "4",
+    "field": "cooldown",
+    "before": [
+      20
+    ],
+    "after": [
+      30
+    ]
+  },
+  {
+    "table": "explodeProjectile",
+    "id": "4",
+    "field": "desc",
+    "before": "冷却20秒，朝瞄准方向发射水灵弹，命中后在450范围内爆炸，造成400%攻击力伤害。",
+    "after": "冷却30秒，朝瞄准方向发射水灵弹，命中后在450范围内爆炸，造成400%攻击力伤害。"
+  },
+  {
+    "table": "explodeProjectile",
+    "id": "5",
+    "field": "cooldown",
+    "before": [
+      20
+    ],
+    "after": [
+      30
+    ]
+  },
+  {
+    "table": "explodeProjectile",
+    "id": "5",
+    "field": "desc",
+    "before": "冷却20秒，朝瞄准方向发射水灵弹，命中后在600范围内爆炸，造成400%攻击力伤害。",
+    "after": "冷却30秒，朝瞄准方向发射水灵弹，命中后在600范围内爆炸，造成400%攻击力伤害。"
+  },
+  {
+    "table": "explodeProjectile",
+    "id": "6",
+    "field": "cooldown",
+    "before": [
+      20
+    ],
+    "after": [
+      30
+    ]
+  },
+  {
+    "table": "explodeProjectile",
+    "id": "6",
+    "field": "desc",
+    "before": "冷却20秒，朝瞄准方向发射水灵弹，命中后在600范围内爆炸，造成475%攻击力伤害。",
+    "after": "冷却30秒，朝瞄准方向发射水灵弹，命中后在600范围内爆炸，造成475%攻击力伤害。"
+  },
+  {
+    "table": "shotgunBurst",
+    "id": "1",
+    "field": "projectileCountByLevel",
+    "before": [
+      5
+    ],
+    "after": [
+      3
+    ]
+  },
+  {
+    "table": "shotgunBurst",
+    "id": "1",
+    "field": "desc",
+    "before": "冷却8秒，朝瞄准方向连续释放3波、每波5枚符箓，每枚造成85%攻击力伤害，可暴击。",
+    "after": "冷却8秒，朝瞄准方向连续释放3波、每波3枚符箓，每枚造成85%攻击力伤害，可暴击。"
+  },
+  {
+    "table": "shotgunBurst",
+    "id": "2",
+    "field": "projectileCountByLevel",
+    "before": [
+      5
+    ],
+    "after": [
+      3
+    ]
+  },
+  {
+    "table": "shotgunBurst",
+    "id": "2",
+    "field": "desc",
+    "before": "冷却8秒，朝瞄准方向连续释放3波、每波5枚符箓，每枚造成97.75%攻击力伤害，可暴击。",
+    "after": "冷却8秒，朝瞄准方向连续释放3波、每波3枚符箓，每枚造成97.75%攻击力伤害，可暴击。"
+  },
+  {
+    "table": "shotgunBurst",
+    "id": "3",
+    "field": "projectileCountByLevel",
+    "before": [
+      6
+    ],
+    "after": [
+      4
+    ]
+  },
+  {
+    "table": "shotgunBurst",
+    "id": "3",
+    "field": "desc",
+    "before": "冷却8秒，朝瞄准方向连续释放3波、每波6枚符箓，每枚造成97.75%攻击力伤害，可暴击。",
+    "after": "冷却8秒，朝瞄准方向连续释放3波、每波4枚符箓，每枚造成97.75%攻击力伤害，可暴击。"
+  },
+  {
+    "table": "shotgunBurst",
+    "id": "4",
+    "field": "projectileCountByLevel",
+    "before": [
+      6
+    ],
+    "after": [
+      4
+    ]
+  },
+  {
+    "table": "shotgunBurst",
+    "id": "4",
+    "field": "desc",
+    "before": "冷却8秒，朝瞄准方向连续释放3波、每波6枚符箓，每枚造成110.5%攻击力伤害，可暴击。",
+    "after": "冷却8秒，朝瞄准方向连续释放3波、每波4枚符箓，每枚造成110.5%攻击力伤害，可暴击。"
+  },
+  {
+    "table": "shotgunBurst",
+    "id": "5",
+    "field": "projectileCountByLevel",
+    "before": [
+      7
+    ],
+    "after": [
+      5
+    ]
+  },
+  {
+    "table": "shotgunBurst",
+    "id": "5",
+    "field": "desc",
+    "before": "冷却8秒，朝瞄准方向连续释放3波、每波7枚符箓，每枚造成110.5%攻击力伤害，可暴击。",
+    "after": "冷却8秒，朝瞄准方向连续释放3波、每波5枚符箓，每枚造成110.5%攻击力伤害，可暴击。"
+  },
+  {
+    "table": "shotgunBurst",
+    "id": "6",
+    "field": "projectileCountByLevel",
+    "before": [
+      7
+    ],
+    "after": [
+      5
+    ]
+  },
+  {
+    "table": "shotgunBurst",
+    "id": "6",
+    "field": "desc",
+    "before": "冷却8秒，朝瞄准方向连续释放3波、每波7枚符箓，每枚造成127.5%攻击力伤害，可暴击。",
+    "after": "冷却8秒，朝瞄准方向连续释放3波、每波5枚符箓，每枚造成127.5%攻击力伤害，可暴击。"
+  }
+]

@@ -143,10 +143,10 @@ test('短数组延续末项、比例转百分数与属性新值遵循配置语�
         damageDecay: 0.35, cooldownByLevel: [0.7] }]]));
     assert.equal(plain(builder.buildWeaponDescription(candidate(row))),
         '最多连锁12个目标，首击333%攻击力，衰减35%，冷却0.7秒');
-    /** 血参保持原词条的每秒固定回血语义。 */
+    /** 血参展示自然回血量百分比，不再宣称每秒固定回血。 */
     const regen = options.find(row => row.optionId === 113);
     assert.equal(plain(builder.buildStatsDescription({ ...regen, entryId: 113, effectValue: 7.25 })),
-        '每秒额外恢复7.25生命值');
+        '自然回血量提升7.25%');
 });
 
 test('描述缺字段、空数组、非法数值与格式直接暴露错误', () => {

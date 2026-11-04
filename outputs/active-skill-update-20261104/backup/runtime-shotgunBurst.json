@@ -1,0 +1,254 @@
+{
+  "1": {
+    "level": 1,
+    "skillId": 104,
+    "name": "灵符爆发",
+    "iconPath": "icon_common_skill_1",
+    "defaultCooldown": false,
+    "damage": [
+      85
+    ],
+    "cooldown": [
+      8
+    ],
+    "attrId": [
+      1001,
+      1003,
+      1004,
+      1013
+    ],
+    "entryIdList": [
+      101,
+      103
+    ],
+    "desc": "冷却8秒，朝瞄准方向连续释放3波、每波5枚符箓，每枚造成85%攻击力伤害，可暴击。",
+    "effectiveDamageRangeScaleBase": 1,
+    "projectileFlySpeed": 500,
+    "autoCastSearchRange": 800,
+    "waveCountByLevel": [
+      3
+    ],
+    "projectileCountByLevel": [
+      5
+    ],
+    "waveEmitDuration": 0.12,
+    "waveInterval": 0.14,
+    "projectileFlyDistance": 700,
+    "projectileHitRadius": 25,
+    "snakeAmplitude": 10,
+    "snakeWaveCount": 6,
+    "spreadAngle": 40,
+    "channelStepAngle": 5,
+    "randomOffsetAngle": 1.5
+  },
+  "2": {
+    "level": 2,
+    "skillId": 104,
+    "name": "灵符爆发",
+    "iconPath": "icon_common_skill_1",
+    "defaultCooldown": false,
+    "damage": [
+      97.75
+    ],
+    "cooldown": [
+      8
+    ],
+    "attrId": [
+      1001,
+      1003,
+      1004,
+      1013
+    ],
+    "entryIdList": [
+      101,
+      103
+    ],
+    "desc": "冷却8秒，朝瞄准方向连续释放3波、每波5枚符箓，每枚造成97.75%攻击力伤害，可暴击。",
+    "effectiveDamageRangeScaleBase": 1,
+    "projectileFlySpeed": 500,
+    "autoCastSearchRange": 800,
+    "waveCountByLevel": [
+      3
+    ],
+    "projectileCountByLevel": [
+      5
+    ],
+    "waveEmitDuration": 0.12,
+    "waveInterval": 0.14,
+    "projectileFlyDistance": 700,
+    "projectileHitRadius": 25,
+    "snakeAmplitude": 10,
+    "snakeWaveCount": 6,
+    "spreadAngle": 40,
+    "channelStepAngle": 5,
+    "randomOffsetAngle": 1.5
+  },
+  "3": {
+    "level": 3,
+    "skillId": 104,
+    "name": "灵符爆发",
+    "iconPath": "icon_common_skill_1",
+    "defaultCooldown": false,
+    "damage": [
+      97.75
+    ],
+    "cooldown": [
+      8
+    ],
+    "attrId": [
+      1001,
+      1003,
+      1004,
+      1013
+    ],
+    "entryIdList": [
+      101,
+      103
+    ],
+    "desc": "冷却8秒，朝瞄准方向连续释放3波、每波6枚符箓，每枚造成97.75%攻击力伤害，可暴击。",
+    "effectiveDamageRangeScaleBase": 1,
+    "projectileFlySpeed": 500,
+    "autoCastSearchRange": 800,
+    "waveCountByLevel": [
+      3
+    ],
+    "projectileCountByLevel": [
+      6
+    ],
+    "waveEmitDuration": 0.12,
+    "waveInterval": 0.14,
+    "projectileFlyDistance": 700,
+    "projectileHitRadius": 25,
+    "snakeAmplitude": 10,
+    "snakeWaveCount": 6,
+    "spreadAngle": 40,
+    "channelStepAngle": 5,
+    "randomOffsetAngle": 1.5
+  },
+  "4": {
+    "level": 4,
+    "skillId": 104,
+    "name": "灵符爆发",
+    "iconPath": "icon_common_skill_1",
+    "defaultCooldown": false,
+    "damage": [
+      110.5
+    ],
+    "cooldown": [
+      8
+    ],
+    "attrId": [
+      1001,
+      1003,
+      1004,
+      1013
+    ],
+    "entryIdList": [
+      101,
+      103
+    ],
+    "desc": "冷却8秒，朝瞄准方向连续释放3波、每波6枚符箓，每枚造成110.5%攻击力伤害，可暴击。",
+    "effectiveDamageRangeScaleBase": 1,
+    "projectileFlySpeed": 500,
+    "autoCastSearchRange": 800,
+    "waveCountByLevel": [
+      3
+    ],
+    "projectileCountByLevel": [
+      6
+    ],
+    "waveEmitDuration": 0.12,
+    "waveInterval": 0.14,
+    "projectileFlyDistance": 700,
+    "projectileHitRadius": 25,
+    "snakeAmplitude": 10,
+    "snakeWaveCount": 6,
+    "spreadAngle": 40,
+    "channelStepAngle": 5,
+    "randomOffsetAngle": 1.5
+  },
+  "5": {
+    "level": 5,
+    "skillId": 104,
+    "name": "灵符爆发",
+    "iconPath": "icon_common_skill_1",
+    "defaultCooldown": false,
+    "damage": [
+      110.5
+    ],
+    "cooldown": [
+      8
+    ],
+    "attrId": [
+      1001,
+      1003,
+      1004,
+      1013
+    ],
+    "entryIdList": [
+      101,
+      103
+    ],
+    "desc": "冷却8秒，朝瞄准方向连续释放3波、每波7枚符箓，每枚造成110.5%攻击力伤害，可暴击。",
+    "effectiveDamageRangeScaleBase": 1,
+    "projectileFlySpeed": 500,
+    "autoCastSearchRange": 800,
+    "waveCountByLevel": [
+      3
+    ],
+    "projectileCountByLevel": [
+      7
+    ],
+    "waveEmitDuration": 0.12,
+    "waveInterval": 0.14,
+    "projectileFlyDistance": 700,
+    "projectileHitRadius": 25,
+    "snakeAmplitude": 10,
+    "snakeWaveCount": 6,
+    "spreadAngle": 40,
+    "channelStepAngle": 5,
+    "randomOffsetAngle": 1.5
+  },
+  "6": {
+    "level": 6,
+    "skillId": 104,
+    "name": "灵符爆发",
+    "iconPath": "icon_common_skill_1",
+    "defaultCooldown": false,
+    "damage": [
+      127.5
+    ],
+    "cooldown": [
+      8
+    ],
+    "attrId": [
+      1001,
+      1003,
+      1004,
+      1013
+    ],
+    "entryIdList": [
+      101,
+      103
+    ],
+    "desc": "冷却8秒，朝瞄准方向连续释放3波、每波7枚符箓，每枚造成127.5%攻击力伤害，可暴击。",
+    "effectiveDamageRangeScaleBase": 1,
+    "projectileFlySpeed": 500,
+    "autoCastSearchRange": 800,
+    "waveCountByLevel": [
+      3
+    ],
+    "projectileCountByLevel": [
+      7
+    ],
+    "waveEmitDuration": 0.12,
+    "waveInterval": 0.14,
+    "projectileFlyDistance": 700,
+    "projectileHitRadius": 25,
+    "snakeAmplitude": 10,
+    "snakeWaveCount": 6,
+    "spreadAngle": 40,
+    "channelStepAngle": 5,
+    "randomOffsetAngle": 1.5
+  }
+}

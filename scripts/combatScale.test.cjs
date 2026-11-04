@@ -91,16 +91,18 @@ test('技能取消跨属性转伤，伤害随攻击量纲同步换算', () => {
         - calculateSkillSnapshotDamage(snapshot, 150, 0) * 10) < 1e-9);
 });
 
-test('自然回血保留旧取整粒度，天赋与星级不会因尺度换算额外增强续航', () => {
+test('自然回血保留整数精度，小额固定及百分比收益不再被十点粒度吞掉', () => {
     /** 扩大后的英雄基础值及小额固定恢复来源。 */
     const state = new CharacterAttributeState({ attack: 300, armor: 50, maxHp: 5000, moveSpeed: 150, critRate: 20, critDamage: 50,
         pickupRange: 250, hpRegen: 10, attackInterval: 0, attackRange: 0, skillRange: 0 });
     state.begin('outGameUpgrade', 1);
     state.add('hpRegen', 'FLAT', 8);
     state.end();
-    assert.equal(state.get('hpRegen'), 10);
+    assert.equal(state.get('hpRegen'), 18);
     state.add('hpRegen', 'FLAT', 2);
     assert.equal(state.get('hpRegen'), 20);
+    state.add('hpRegen', 'ADD_PERCENT', 30);
+    assert.equal(state.get('hpRegen'), 26);
 });
 
 test('旧续局按剩余生命换算一次，Boss、支线精英与普通/无尽模式均不改经济和出生倍率', async () => {

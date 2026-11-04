@@ -9,7 +9,7 @@
     "desc": "所有攻击伤害提升{value}%",
     "weight": 100,
     "effectId": 49,
-    "value": 6,
+    "value": 4,
     "defaultUnlocked": true
   },
   "2": {
@@ -22,7 +22,7 @@
     "desc": "所有攻击伤害提升{value}%",
     "weight": 100,
     "effectId": 49,
-    "value": 12,
+    "value": 8,
     "defaultUnlocked": true
   },
   "3": {
@@ -35,7 +35,7 @@
     "desc": "所有攻击伤害提升{value}%",
     "weight": 100,
     "effectId": 49,
-    "value": 18,
+    "value": 12,
     "defaultUnlocked": true
   },
   "4": {
@@ -48,7 +48,7 @@
     "desc": "所有攻击伤害提升{value}%",
     "weight": 100,
     "effectId": 49,
-    "value": 24,
+    "value": 16,
     "defaultUnlocked": true
   },
   "5": {
@@ -61,7 +61,7 @@
     "desc": "所有攻击伤害提升{value}%",
     "weight": 100,
     "effectId": 49,
-    "value": 30,
+    "value": 20,
     "defaultUnlocked": true
   },
   "6": {
@@ -74,7 +74,7 @@
     "desc": "所有攻击伤害提升{value}%",
     "weight": 100,
     "effectId": 49,
-    "value": 36,
+    "value": 24,
     "defaultUnlocked": true
   },
   "7": {
@@ -708,10 +708,10 @@
     "entryKey": "healthRegen",
     "icon": "icon_common_healthRegen",
     "level": 1,
-    "desc": "每秒额外恢复{value}生命值",
+    "desc": "自然回血量提升{value}%",
     "weight": 100,
-    "effectId": 46,
-    "value": 10,
+    "effectId": 44,
+    "value": 30,
     "defaultUnlocked": true
   },
   "74": {
@@ -721,10 +721,10 @@
     "entryKey": "healthRegen",
     "icon": "icon_common_healthRegen",
     "level": 2,
-    "desc": "每秒额外恢复{value}生命值",
+    "desc": "自然回血量提升{value}%",
     "weight": 100,
-    "effectId": 46,
-    "value": 20,
+    "effectId": 44,
+    "value": 60,
     "defaultUnlocked": true
   },
   "75": {
@@ -734,10 +734,10 @@
     "entryKey": "healthRegen",
     "icon": "icon_common_healthRegen",
     "level": 3,
-    "desc": "每秒额外恢复{value}生命值",
+    "desc": "自然回血量提升{value}%",
     "weight": 100,
-    "effectId": 46,
-    "value": 30,
+    "effectId": 44,
+    "value": 90,
     "defaultUnlocked": true
   },
   "76": {
@@ -747,10 +747,10 @@
     "entryKey": "healthRegen",
     "icon": "icon_common_healthRegen",
     "level": 4,
-    "desc": "每秒额外恢复{value}生命值",
+    "desc": "自然回血量提升{value}%",
     "weight": 100,
-    "effectId": 46,
-    "value": 40,
+    "effectId": 44,
+    "value": 120,
     "defaultUnlocked": true
   },
   "77": {
@@ -760,10 +760,10 @@
     "entryKey": "healthRegen",
     "icon": "icon_common_healthRegen",
     "level": 5,
-    "desc": "每秒额外恢复{value}生命值",
+    "desc": "自然回血量提升{value}%",
     "weight": 100,
-    "effectId": 46,
-    "value": 50,
+    "effectId": 44,
+    "value": 160,
     "defaultUnlocked": true
   },
   "78": {
@@ -773,10 +773,10 @@
     "entryKey": "healthRegen",
     "icon": "icon_common_healthRegen",
     "level": 6,
-    "desc": "每秒额外恢复{value}生命值",
+    "desc": "自然回血量提升{value}%",
     "weight": 100,
-    "effectId": 46,
-    "value": 60,
+    "effectId": 44,
+    "value": 200,
     "defaultUnlocked": true
   },
   "79": {

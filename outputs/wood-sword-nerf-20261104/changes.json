@@ -1,0 +1,44 @@
+[
+  {
+    "table": "optionData",
+    "id": "1",
+    "field": "value",
+    "before": 6,
+    "after": 4
+  },
+  {
+    "table": "optionData",
+    "id": "2",
+    "field": "value",
+    "before": 12,
+    "after": 8
+  },
+  {
+    "table": "optionData",
+    "id": "3",
+    "field": "value",
+    "before": 18,
+    "after": 12
+  },
+  {
+    "table": "optionData",
+    "id": "4",
+    "field": "value",
+    "before": 24,
+    "after": 16
+  },
+  {
+    "table": "optionData",
+    "id": "5",
+    "field": "value",
+    "before": 30,
+    "after": 20
+  },
+  {
+    "table": "optionData",
+    "id": "6",
+    "field": "value",
+    "before": 36,
+    "after": 24
+  }
+]

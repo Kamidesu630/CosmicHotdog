@@ -21,7 +21,7 @@
       101,
       103
     ],
-    "desc": "冷却8秒，朝瞄准方向连续释放3波、每波5枚符箓，每枚造成85%攻击力伤害，可暴击。",
+    "desc": "冷却8秒，朝瞄准方向连续释放3波、每波3枚符箓，每枚造成85%攻击力伤害，可暴击。",
     "effectiveDamageRangeScaleBase": 1,
     "projectileFlySpeed": 500,
     "autoCastSearchRange": 800,
@@ -29,7 +29,7 @@
       3
     ],
     "projectileCountByLevel": [
-      5
+      3
     ],
     "waveEmitDuration": 0.12,
     "waveInterval": 0.14,
@@ -63,7 +63,7 @@
       101,
       103
     ],
-    "desc": "冷却8秒，朝瞄准方向连续释放3波、每波5枚符箓，每枚造成97.75%攻击力伤害，可暴击。",
+    "desc": "冷却8秒，朝瞄准方向连续释放3波、每波3枚符箓，每枚造成97.75%攻击力伤害，可暴击。",
     "effectiveDamageRangeScaleBase": 1,
     "projectileFlySpeed": 500,
     "autoCastSearchRange": 800,
@@ -71,7 +71,7 @@
       3
     ],
     "projectileCountByLevel": [
-      5
+      3
     ],
     "waveEmitDuration": 0.12,
     "waveInterval": 0.14,
@@ -105,7 +105,7 @@
       101,
       103
     ],
-    "desc": "冷却8秒，朝瞄准方向连续释放3波、每波6枚符箓，每枚造成97.75%攻击力伤害，可暴击。",
+    "desc": "冷却8秒，朝瞄准方向连续释放3波、每波4枚符箓，每枚造成97.75%攻击力伤害，可暴击。",
     "effectiveDamageRangeScaleBase": 1,
     "projectileFlySpeed": 500,
     "autoCastSearchRange": 800,
@@ -113,7 +113,7 @@
       3
     ],
     "projectileCountByLevel": [
-      6
+      4
     ],
     "waveEmitDuration": 0.12,
     "waveInterval": 0.14,
@@ -147,7 +147,7 @@
       101,
       103
     ],
-    "desc": "冷却8秒，朝瞄准方向连续释放3波、每波6枚符箓，每枚造成110.5%攻击力伤害，可暴击。",
+    "desc": "冷却8秒，朝瞄准方向连续释放3波、每波4枚符箓，每枚造成110.5%攻击力伤害，可暴击。",
     "effectiveDamageRangeScaleBase": 1,
     "projectileFlySpeed": 500,
     "autoCastSearchRange": 800,
@@ -155,7 +155,7 @@
       3
     ],
     "projectileCountByLevel": [
-      6
+      4
     ],
     "waveEmitDuration": 0.12,
     "waveInterval": 0.14,
@@ -189,7 +189,7 @@
       101,
       103
     ],
-    "desc": "冷却8秒，朝瞄准方向连续释放3波、每波7枚符箓，每枚造成110.5%攻击力伤害，可暴击。",
+    "desc": "冷却8秒，朝瞄准方向连续释放3波、每波5枚符箓，每枚造成110.5%攻击力伤害，可暴击。",
     "effectiveDamageRangeScaleBase": 1,
     "projectileFlySpeed": 500,
     "autoCastSearchRange": 800,
@@ -197,7 +197,7 @@
       3
     ],
     "projectileCountByLevel": [
-      7
+      5
     ],
     "waveEmitDuration": 0.12,
     "waveInterval": 0.14,
@@ -231,7 +231,7 @@
       101,
       103
     ],
-    "desc": "冷却8秒，朝瞄准方向连续释放3波、每波7枚符箓，每枚造成127.5%攻击力伤害，可暴击。",
+    "desc": "冷却8秒，朝瞄准方向连续释放3波、每波5枚符箓，每枚造成127.5%攻击力伤害，可暴击。",
     "effectiveDamageRangeScaleBase": 1,
     "projectileFlySpeed": 500,
     "autoCastSearchRange": 800,
@@ -239,7 +239,7 @@
       3
     ],
     "projectileCountByLevel": [
-      7
+      5
     ],
     "waveEmitDuration": 0.12,
     "waveInterval": 0.14,

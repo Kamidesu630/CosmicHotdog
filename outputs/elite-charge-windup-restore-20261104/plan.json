@@ -1,0 +1,30 @@
+{
+  "tables": {
+    "deathCharge": "技能系统/怪物技能/101_死亡冲撞.xlsx"
+  },
+  "changes": [
+    {
+      "table": "deathCharge",
+      "book": "技能系统/怪物技能/101_死亡冲撞.xlsx",
+      "id": "2",
+      "skillId": 201,
+      "field": "reaction",
+      "before": 0.4,
+      "after": 0.5
+    },
+    {
+      "table": "deathCharge",
+      "book": "技能系统/怪物技能/101_死亡冲撞.xlsx",
+      "id": "6",
+      "skillId": 213,
+      "field": "reaction",
+      "before": 0.4,
+      "after": 0.5
+    }
+  ],
+  "hashes": {
+    "配置表_程序/技能系统/怪物技能/101_死亡冲撞.xlsx": "fb6b022d21bca9bf1d6341b6ce76647d822a1954f310384c7dcfe8bb415c5574",
+    "配置表_程序/gameConfig/deathCharge.json": "21b4ba6f350c4b2875c22c4fd59cf36c47ebc9f1425cbd101ed8f966480cf3e1",
+    "assets/res/gameConfig/deathCharge.json": "21b4ba6f350c4b2875c22c4fd59cf36c47ebc9f1425cbd101ed8f966480cf3e1"
+  }
+}
