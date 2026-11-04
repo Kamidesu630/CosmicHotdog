@@ -1,0 +1,23 @@
+{
+  "tables": {
+    "deathCharge": "技能系统/怪物技能/101_死亡冲撞.xlsx"
+  },
+  "changes": [
+    {
+      "table": "deathCharge",
+      "book": "技能系统/怪物技能/101_死亡冲撞.xlsx",
+      "id": "2",
+      "field": "reaction",
+      "before": 0.5,
+      "after": 1
+    },
+    {
+      "table": "deathCharge",
+      "book": "技能系统/怪物技能/101_死亡冲撞.xlsx",
+      "id": "6",
+      "field": "reaction",
+      "before": 0.5,
+      "after": 1
+    }
+  ]
+}

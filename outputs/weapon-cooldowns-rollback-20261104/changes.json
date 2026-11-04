@@ -1,0 +1,167 @@
+[
+  {
+    "table": "orbitSword",
+    "id": "10051",
+    "field": "cooldown",
+    "before": [
+      5
+    ],
+    "after": [
+      3
+    ]
+  },
+  {
+    "table": "orbitSword",
+    "id": "10052",
+    "field": "cooldown",
+    "before": [
+      5
+    ],
+    "after": [
+      3
+    ]
+  },
+  {
+    "table": "orbitSword",
+    "id": "10053",
+    "field": "cooldown",
+    "before": [
+      5
+    ],
+    "after": [
+      3
+    ]
+  },
+  {
+    "table": "orbitSword",
+    "id": "10054",
+    "field": "cooldown",
+    "before": [
+      5
+    ],
+    "after": [
+      3
+    ]
+  },
+  {
+    "table": "orbitSword",
+    "id": "10055",
+    "field": "cooldown",
+    "before": [
+      5
+    ],
+    "after": [
+      3
+    ]
+  },
+  {
+    "table": "fireBow",
+    "id": "10071",
+    "field": "cooldown",
+    "before": [
+      3.5
+    ],
+    "after": [
+      2.5
+    ]
+  },
+  {
+    "table": "fireBow",
+    "id": "10072",
+    "field": "cooldown",
+    "before": [
+      3.5
+    ],
+    "after": [
+      2.5
+    ]
+  },
+  {
+    "table": "fireBow",
+    "id": "10073",
+    "field": "cooldown",
+    "before": [
+      3.5
+    ],
+    "after": [
+      2.5
+    ]
+  },
+  {
+    "table": "fireBow",
+    "id": "10074",
+    "field": "cooldown",
+    "before": [
+      3.5
+    ],
+    "after": [
+      2.5
+    ]
+  },
+  {
+    "table": "fireBow",
+    "id": "10075",
+    "field": "cooldown",
+    "before": [
+      3.5
+    ],
+    "after": [
+      2.5
+    ]
+  },
+  {
+    "table": "rocketStorm",
+    "id": "10011",
+    "field": "cooldown",
+    "before": [
+      4.5
+    ],
+    "after": [
+      3
+    ]
+  },
+  {
+    "table": "rocketStorm",
+    "id": "10012",
+    "field": "cooldown",
+    "before": [
+      4.5
+    ],
+    "after": [
+      3
+    ]
+  },
+  {
+    "table": "rocketStorm",
+    "id": "10013",
+    "field": "cooldown",
+    "before": [
+      4.5
+    ],
+    "after": [
+      3
+    ]
+  },
+  {
+    "table": "rocketStorm",
+    "id": "10014",
+    "field": "cooldown",
+    "before": [
+      4.5
+    ],
+    "after": [
+      3
+    ]
+  },
+  {
+    "table": "rocketStorm",
+    "id": "10015",
+    "field": "cooldown",
+    "before": [
+      4.5
+    ],
+    "after": [
+      3
+    ]
+  }
+]

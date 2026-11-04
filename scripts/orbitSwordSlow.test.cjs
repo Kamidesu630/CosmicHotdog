@@ -82,7 +82,7 @@ test('辟邪剑升级只增加刀数，伤害、转速、持续时间和范围�
         assert.deepEqual(row.swordCountByLevel, [row.level + 1]);
         assert.deepEqual(row.rotateSpeedByLevel, [230]);
         assert.deepEqual(row.durationByLevel, [7]);
-        assert.deepEqual(row.cooldown, [5]);
+        assert.deepEqual(row.cooldown, [3]);
         assert.deepEqual(row.hitDiameterByLevel, [130]);
         assert.equal(row.slowPercent, 0);
     }

@@ -1,0 +1,242 @@
+{
+  "10071": {
+    "level": 1,
+    "skillId": 1007,
+    "name": "火弓",
+    "iconPath": "icon_common_weapon_7",
+    "defaultCooldown": false,
+    "damage": [
+      40
+    ],
+    "cooldown": [
+      3.5
+    ],
+    "attrId": [
+      1
+    ],
+    "entryIdList": [
+      101,
+      109,
+      108,
+      107,
+      106,
+      103
+    ],
+    "desc": "对敌人发射火焰箭，命中后在落点生成持续伤害火圈。",
+    "effectiveDamageRangeScaleBase": 1,
+    "projectileFlySpeed": 750,
+    "searchRange": 600,
+    "projectileCount": 1,
+    "waveCountByLevel": [
+      1
+    ],
+    "projectileInterval": 0.08,
+    "waveInterval": 0.1,
+    "projectileFlyDistance": 1500,
+    "projectileHitRadius": 20,
+    "dotRadius": 48,
+    "dotDuration": [
+      1.6
+    ],
+    "dotTickInterval": 0.2,
+    "dotDamageByLevel": [
+      25
+    ],
+    "slowPercentByLevel": [
+      0
+    ],
+    "slowDuration": 0.5
+  },
+  "10072": {
+    "level": 2,
+    "skillId": 1007,
+    "name": "火弓",
+    "iconPath": "icon_common_weapon_7",
+    "defaultCooldown": false,
+    "damage": [
+      40
+    ],
+    "cooldown": [
+      3.5
+    ],
+    "attrId": [
+      1
+    ],
+    "entryIdList": [
+      101,
+      109,
+      108,
+      107,
+      106,
+      103
+    ],
+    "desc": "对敌人发射火焰箭，命中后在落点生成持续伤害火圈。",
+    "effectiveDamageRangeScaleBase": 1,
+    "projectileFlySpeed": 750,
+    "searchRange": 600,
+    "projectileCount": 1,
+    "waveCountByLevel": [
+      2
+    ],
+    "projectileInterval": 0.08,
+    "waveInterval": 0.1,
+    "projectileFlyDistance": 1500,
+    "projectileHitRadius": 20,
+    "dotRadius": 48,
+    "dotDuration": [
+      1.6
+    ],
+    "dotTickInterval": 0.2,
+    "dotDamageByLevel": [
+      25
+    ],
+    "slowPercentByLevel": [
+      0
+    ],
+    "slowDuration": 0.5
+  },
+  "10073": {
+    "level": 3,
+    "skillId": 1007,
+    "name": "火弓",
+    "iconPath": "icon_common_weapon_7",
+    "defaultCooldown": false,
+    "damage": [
+      40
+    ],
+    "cooldown": [
+      3.5
+    ],
+    "attrId": [
+      1
+    ],
+    "entryIdList": [
+      101,
+      109,
+      108,
+      107,
+      106,
+      103
+    ],
+    "desc": "对敌人发射火焰箭，命中后在落点生成持续伤害火圈。",
+    "effectiveDamageRangeScaleBase": 1,
+    "projectileFlySpeed": 750,
+    "searchRange": 600,
+    "projectileCount": 1,
+    "waveCountByLevel": [
+      2
+    ],
+    "projectileInterval": 0.08,
+    "waveInterval": 0.1,
+    "projectileFlyDistance": 1500,
+    "projectileHitRadius": 20,
+    "dotRadius": 48,
+    "dotDuration": [
+      1.6
+    ],
+    "dotTickInterval": 0.2,
+    "dotDamageByLevel": [
+      35
+    ],
+    "slowPercentByLevel": [
+      0
+    ],
+    "slowDuration": 0.5
+  },
+  "10074": {
+    "level": 4,
+    "skillId": 1007,
+    "name": "火弓",
+    "iconPath": "icon_common_weapon_7",
+    "defaultCooldown": false,
+    "damage": [
+      40
+    ],
+    "cooldown": [
+      3.5
+    ],
+    "attrId": [
+      1
+    ],
+    "entryIdList": [
+      101,
+      109,
+      108,
+      107,
+      106,
+      103
+    ],
+    "desc": "对敌人发射火焰箭，命中后在落点生成持续伤害火圈。",
+    "effectiveDamageRangeScaleBase": 1,
+    "projectileFlySpeed": 750,
+    "searchRange": 600,
+    "projectileCount": 1,
+    "waveCountByLevel": [
+      2
+    ],
+    "projectileInterval": 0.08,
+    "waveInterval": 0.1,
+    "projectileFlyDistance": 1500,
+    "projectileHitRadius": 20,
+    "dotRadius": 48,
+    "dotDuration": [
+      2
+    ],
+    "dotTickInterval": 0.2,
+    "dotDamageByLevel": [
+      35
+    ],
+    "slowPercentByLevel": [
+      0
+    ],
+    "slowDuration": 0.5
+  },
+  "10075": {
+    "level": 5,
+    "skillId": 1007,
+    "name": "火弓",
+    "iconPath": "icon_common_weapon_7",
+    "defaultCooldown": false,
+    "damage": [
+      58
+    ],
+    "cooldown": [
+      3.5
+    ],
+    "attrId": [
+      1
+    ],
+    "entryIdList": [
+      101,
+      109,
+      108,
+      107,
+      106,
+      103
+    ],
+    "desc": "对敌人发射火焰箭，命中后在落点生成持续伤害火圈。",
+    "effectiveDamageRangeScaleBase": 1,
+    "projectileFlySpeed": 750,
+    "searchRange": 600,
+    "projectileCount": 1,
+    "waveCountByLevel": [
+      2
+    ],
+    "projectileInterval": 0.08,
+    "waveInterval": 0.1,
+    "projectileFlyDistance": 1500,
+    "projectileHitRadius": 20,
+    "dotRadius": 48,
+    "dotDuration": [
+      2
+    ],
+    "dotTickInterval": 0.2,
+    "dotDamageByLevel": [
+      42
+    ],
+    "slowPercentByLevel": [
+      15
+    ],
+    "slowDuration": 0.5
+  }
+}
