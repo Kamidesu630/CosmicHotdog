@@ -1,0 +1,172 @@
+'use strict';
+/** 文件读写与配置断言。 */
+const fs = require('node:fs'), assert = require('node:assert/strict');
+/** 复用当前正式关卡解析器，读取运行目录配置。 */
+const { stage, table } = require('../../scripts/balanceV2.cjs');
+/** 报告输出目录。 */
+const out = __dirname;
+/** 当前地图、单位、源目录地图及上次曲线调整结果。 */
+const maps = table('mapData'), units = table('unitData');
+const source = JSON.parse(fs.readFileSync('配置表_程序/gameConfig/mapData.json', 'utf8'));
+const previous = JSON.parse(fs.readFileSync('outputs/enemy-curve-20261031/mapData.json', 'utf8'));
+/** 类型对应中文及独立属性字段。 */
+const kinds = [['enemy', '普通怪', 'normalAttributeMultiplier'], ['elites', '精英', 'eliteAttributeMultiplier'], ['boss', 'Boss', 'bossAttributeMultiplier']];
+/** 相邻关百分比；前值为零时保留不可比较状态。 */
+const change = (now, before) => before === 0 ? null : (now / before - 1) * 100;
+/** 逐关核验结果，以及源配置与历史配置的差异。 */
+const rows = [], sourceDifferences = [], historyDifferences = [];
+for (let id = 1; id <= 200; id++) {
+    /** 正式解析结果及本关分类型预算。 */
+    const runtime = stage(id), map = maps[id];
+    const groups = Object.fromEntries(kinds.map(([type]) => [type, { count: 0, health: 0, ehp: 0, attack: 0, maxHealth: 0, maxEhp: 0 }]));
+    /** 每十分之一局的普通怪等效生命预算。 */
+    const phases = Array(10).fill(0);
+    /** 本关大型目标明细。 */
+    const targets = [];
+    for (const wave of runtime.waveList) for (const entry of wave.enemySpawnList) {
+        /** 当前单位及其所属预算。 */
+        const unit = units[entry.enemyId], group = groups[unit.unitType];
+        group.count += entry.count;
+        for (let index = 0; index < entry.count; index++) {
+            /** 按无满场阻塞、无延迟的计划时刻计算出生属性。 */
+            const at = wave.startTime + index * entry.spawnInterval;
+            const late = at >= runtime.plannedDuration / 2;
+            /** 当前类型和半场合成倍率。 */
+            const scaling = unit.unitType === 'boss' ? (late ? runtime.secondHalfBossScaling : runtime.firstHalfBossScaling)
+                : unit.unitType === 'elites' ? (late ? runtime.secondHalfEliteScaling : runtime.firstHalfEliteScaling)
+                    : (late ? runtime.secondHalfScaling : runtime.firstHalfScaling);
+            /** 出生生命、护甲、攻击及按当前护甲公式计算的等效生命。 */
+            const health = unit.health * wave.baseMultiplier * scaling.health;
+            const armor = unit.armor * wave.baseMultiplier * scaling.armor;
+            const attack = unit.attack * wave.baseMultiplier * scaling.attack;
+            const ehp = health * (1 + armor / 1000);
+            assert(Number.isFinite(ehp) && health > 0 && armor >= 0);
+            group.health += health; group.ehp += ehp; group.attack += attack;
+            group.maxHealth = Math.max(group.maxHealth, health); group.maxEhp = Math.max(group.maxEhp, ehp);
+            if (unit.unitType === 'enemy') phases[Math.min(9, Math.floor(at / runtime.plannedDuration * 10))] += ehp;
+            else targets.push({ enemyId: entry.enemyId, name: unit.name, type: unit.unitType, at, health, armor, attack, ehp });
+        }
+    }
+    /** 全关和后半场的普通怪清理预算，单位为等效生命每秒。 */
+    const normalLoad = groups.enemy.ehp / runtime.plannedDuration;
+    const latePeakLoad = Math.max(...phases.slice(5)) / (runtime.plannedDuration / 10);
+    /** 当前关卡完整计算数据。 */
+    const row = { id, daytime: map.daytime, seconds: runtime.plannedDuration, bossLevel: map.bossLevel,
+        normal: map.normalAttributeMultiplier, elite: map.eliteAttributeMultiplier, boss: map.bossAttributeMultiplier,
+        secondHalf: map.secondHalfMultiplier, secondHalfBoss: map.secondHalfBossMultiplier,
+        groups, normalLoad, latePeakLoad, phases, targets, delta: null };
+    if (id > 1) {
+        /** 上一关对应数据。 */
+        const before = rows[id - 2];
+        row.delta = { normal: row.normal.map((value, index) => change(value, before.normal[index])),
+            elite: row.elite.map((value, index) => change(value, before.elite[index])),
+            boss: row.boss.map((value, index) => change(value, before.boss[index])),
+            normalLoad: change(normalLoad, before.normalLoad), latePeakLoad: change(latePeakLoad, before.latePeakLoad),
+            normalCount: change(groups.enemy.count, before.groups.enemy.count), seconds: change(row.seconds, before.seconds),
+            maxBossHealth: change(groups.boss.maxHealth, before.groups.boss.maxHealth) };
+    }
+    rows.push(row);
+    for (const [, , field] of kinds) {
+        if (JSON.stringify(map[field]) !== JSON.stringify(source[id][field])) sourceDifferences.push({ id, field });
+        if (JSON.stringify(map[field]) !== JSON.stringify(previous[id][field])) historyDifferences.push({ id, field });
+    }
+}
+/** 汇总指定区间的实际逐关增幅，不把区间累计增长当单关增长。 */
+function ranges(from, to, type, index) {
+    /** 区间内相邻关增幅。 */
+    const values = rows.filter(row => row.id >= from && row.id <= to).map(row => row.delta[type][index]);
+    return { min: Math.min(...values), max: Math.max(...values), mean: values.reduce((sum, value) => sum + value, 0) / values.length };
+}
+/** 六段关卡曲线与三类单位的生命、攻击增幅。 */
+const segments = [[2, 10], [11, 20], [21, 50], [51, 100], [101, 150], [151, 200]].map(([from, to]) => ({ from, to,
+    normalHp: ranges(from, to, 'normal', 0), normalAttack: ranges(from, to, 'normal', 1),
+    eliteHp: ranges(from, to, 'elite', 0), eliteAttack: ranges(from, to, 'elite', 1),
+    bossHp: ranges(from, to, 'boss', 0), bossAttack: ranges(from, to, 'boss', 1) }));
+/** 预算涨跌最大的相邻关。 */
+const loadChanges = rows.slice(1).toSorted((left, right) => right.delta.normalLoad - left.delta.normalLoad);
+/** 本轮汇总结果。 */
+const result = { date: '2026-11-04', sourceDifferences, historyDifferences, segments,
+    biggestLoadRises: loadChanges.slice(0, 10).map(row => ({ id: row.id, percent: row.delta.normalLoad })),
+    biggestLoadFalls: loadChanges.slice(-10).reverse().map(row => ({ id: row.id, percent: row.delta.normalLoad })), rows };
+assert.equal(rows.length, 200);
+assert.equal(rows[199].targets.find(target => target.type === 'boss').health, units[301].health * maps[200].bossAttributeMultiplier[0]);
+for (const row of rows.slice(1)) for (const key of ['normal', 'elite', 'boss']) assert(row.delta[key][0] >= 0);
+/** 中文报告的数值、百分比和范围显示。 */
+const num = value => value.toFixed(2);
+const pct = value => value === null ? '无前值' : `${value >= 0 ? '+' : ''}${num(value)}%`;
+const span = value => `${num(value.min)}%～${num(value.max)}%`;
+/** 完整逐关核验报告。 */
+const lines = ['# 关卡数值模型验算', '', '更新日期：2026-11-04。范围：当前运行配置第1—200关；已更新为本轮曲线提升后的现值，本次报告刷新不修改业务逻辑或配置。', '',
+    '## 当前生效曲线', '',
+    '- 普通怪与Boss沿用本轮已提升的属性曲线；精英第1—20关生命在该曲线基础上乘2，第21—39关平滑过渡，第40关起回到该曲线，避免第21关生命下降。',
+    '- 第1—149关中已有夜晚Boss的117关，统一在距离天亮180秒登场；第1—3关仍无Boss，白天与150关以后安排保持原配置。',
+    '- 第21关以后，普通怪每关生命约增加5.3667%，Boss约增加4.6481%；精英第21—40关过渡期间约增加3.91%，第41关起恢复约7.5691%；三类攻击每关约增加2.8321%。四位小数舍入会产生微小差异。',
+    '- 精英主动技能前后摇缩短20%，其中死亡冲锋201、213的前摇按最新要求恢复0.5秒，后摇仍为0.4秒；自身冷却减少2秒且不低于0，额外随机间隔恢复原版3—6秒，狙击无额外间隔，Boss间隔和玩家主动技能保持原值。',
+    '- Boss死亡冲锋技能101的1—4级前摇由1.5秒缩短20%至1.2秒；连续冲锋后续段沿用原倍率同步缩短，精英冲锋保持现值。',
+    '- 源Excel、源JSON与运行JSON的本轮目标字段已同步。下文全部逐关数值按调整后的运行JSON刷新，不进行玩家养成、装备补强或通关平衡核算。',
+    '- 调整前报告和结果已归档到outputs/curve-growth-20261104/backup；调整实施记录位于outputs/curve-growth-20261104/实施记录.md。', '',
+    '## 计算口径', '',
+    '- 单关提升百分比＝（本关数值÷上一关数值－1）×100%。第1关没有上一关。',
+    '- 同种怪、同波次倍率、同半场下，独立属性倍率涨幅等于对应实际属性涨幅。护甲的涨幅不等于减伤率涨幅。',
+    '- 出生属性＝单位基础属性×正式波次合成倍率×类别及半场倍率；等效生命＝生命×（1＋护甲÷1000），不含额外减伤、护盾及技能机制。',
+    '- 清怪负荷＝普通怪计划总等效生命÷计划时长；后半场峰值是后五个十分之一时间段的最大预算每秒。两者表示理论供给量，不是胜率或统一难度评分。',
+    '- 波次使用当前EnemySpawnData正式解析结果，逐只按计划出生时刻计算。未计满场250人口阻塞、跨半场排队、随机事件、召唤、狂暴、走位、Boss技能变化及玩家成长。',
+    '- 攻击列是属性涨幅，不能直接代表技能伤害涨幅。Boss关卡等级、技能解锁和升档需结合机制判断。狼的动态追速也不能只看配置速度倍率。', '',
+    '## 版本核对', '',
+    `当前运行地图与源目录地图的三类属性数组差异：${sourceDifferences.length}项。`,
+    `当前运行地图与outputs/enemy-curve-20261031/mapData.json的三类属性数组差异：${historyDifferences.length}项。此项只核对属性数组，不能据此认定历史波次、生态、技能及完整难度未改变。`, '',
+    '## 相邻关生命与攻击增幅', '',
+    '以下包含配置倍率；尚未实际投放精英或Boss的前期关卡，其倍率不代表当关存在对应单位。', '',
+    '| 本关范围 | 普通生命 | 普通攻击 | 精英生命 | 精英攻击 | Boss生命 | Boss攻击 |',
+    '|---|---:|---:|---:|---:|---:|---:|'];
+for (const segment of segments) lines.push(`| ${segment.from}—${segment.to} | ${span(segment.normalHp)} | ${span(segment.normalAttack)} | ${span(segment.eliteHp)} | ${span(segment.eliteAttack)} | ${span(segment.bossHp)} | ${span(segment.bossAttack)} |`);
+lines.push('', '## 第1关至第200关累计属性成长', '',
+    '| 类别 | 生命倍率 | 生命累计增长 | 攻击倍率 | 护甲倍率 |',
+    '|---|---|---:|---|---|');
+for (const [key, label] of [['normal', '普通怪'], ['elite', '精英'], ['boss', 'Boss']]) {
+    /** 首末关的配置属性数组。 */
+    const first = rows[0][key], last = rows[199][key];
+    lines.push(`| ${label} | ${first[0]}→${last[0]} | ${pct(change(last[0], first[0]))} | ${first[1]}→${last[1]} | ${first[2]}→${last[2]} |`);
+}
+lines.push('', '第1—200关三类单位的配置速度倍率始终为1，未随关卡递增；实际速度仍受追速、技能等机制影响。', '',
+    '## 全部关卡逐关属性涨幅', '', '护甲列依次为普通怪／精英／Boss；本表均比较上半场独立倍率。', '',
+    '| 关卡 | 普通生命 | 普通攻击 | 精英生命 | 精英攻击 | Boss生命 | Boss攻击 | 护甲 |',
+    '|---|---:|---:|---:|---:|---:|---:|---|');
+for (const row of rows) lines.push(row.delta === null ? '| 1 | 基准 | 基准 | 基准 | 基准 | 基准 | 基准 | 基准 |'
+    : `| ${row.id} | ${pct(row.delta.normal[0])} | ${pct(row.delta.normal[1])} | ${pct(row.delta.elite[0])} | ${pct(row.delta.elite[1])} | ${pct(row.delta.boss[0])} | ${pct(row.delta.boss[1])} | ${[row.delta.normal[2], row.delta.elite[2], row.delta.boss[2]].map(pct).join('／')} |`);
+lines.push('', '## 全部关卡波次与实际出生预算', '',
+    '精英与Boss生命列为本关计划出生目标的最大单只生命；因类型、数量、出生半场不同，其涨跌不一定等于属性倍率涨幅。白天与黑夜通关条件不同。', '',
+    '| 关卡 | 日夜 | 秒 | 普通数 | 精英数 | Boss数 | 普通等效生命/秒 | 较前关 | 后半场峰值/秒 | 较前关 | 最大精英生命 | 最大Boss生命 |',
+    '|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|');
+for (const row of rows) lines.push(`| ${row.id} | ${row.daytime ? '白天' : '黑夜'} | ${row.seconds} | ${row.groups.enemy.count} | ${row.groups.elites.count} | ${row.groups.boss.count} | ${num(row.normalLoad)} | ${row.delta === null ? '基准' : pct(row.delta.normalLoad)} | ${num(row.latePeakLoad)} | ${row.delta === null ? '基准' : pct(row.delta.latePeakLoad)} | ${num(row.groups.elites.maxHealth)} | ${num(row.groups.boss.maxHealth)} |`);
+lines.push('', '## 当前精英技能时序', '',
+    '以下为全部关卡共用的精英独立技能参数；前后摇单位为秒，额外随机间隔不包含在技能冷却中。', '',
+    '| 技能编号 | 名称 | 前摇秒 | 后摇秒 | 技能冷却秒 |', '|---:|---|---:|---:|---:|');
+for (const tableName of ['deathCharge', 'waveBarrage', 'scatterBarrage', 'summonUnits']) {
+    for (const skill of Object.values(table(tableName))) if ([201, 211, 212, 213, 214, 215, 221, 222, 223, 306].includes(skill.skillId)) {
+        lines.push(`| ${skill.skillId} | ${skill.name} | ${skill.reaction} | ${skill.triggeredAnimationDuration} | ${skill.cooldown} |`);
+    }
+}
+lines.push('', '## 夜晚Boss出场时间', '',
+    '时间单位为开局后的秒数；前149关已有夜晚Boss的关卡统一在天亮前180秒登场。', '',
+    '| 关卡 | 总时长秒 | Boss出场秒 | 距离天亮秒 |', '|---|---:|---|---|');
+for (const row of rows.filter(value => !value.daytime)) {
+    /** 本关配置的全部Boss目标。 */
+    const bosses = row.targets.filter(target => target.type === 'boss');
+    lines.push(`| ${row.id} | ${row.seconds} | ${bosses.length === 0 ? '无Boss' : bosses.map(target => target.at).join('／')} | ${bosses.length === 0 ? '—' : bosses.map(target => row.seconds - target.at).join('／')} |`);
+}
+lines.push('', '## 半场与结论边界', '',
+    `当前第200关普通怪／精英半场数组：${JSON.stringify(rows[199].secondHalf)}；Boss半场数组：${JSON.stringify(rows[199].secondHalfBoss)}。数组顺序为生命、攻击、护甲、速度、经验。`,
+    '半场涨幅只对下半场新出生单位生效，不是全场存活怪物统一加血；开场Boss不应叠加下半场倍率。',
+    `普通清怪预算上涨最大的关卡：${result.biggestLoadRises.slice(0, 5).map(row => `${row.id - 1}→${row.id}（${pct(row.percent)}）`).join('、')}。`,
+    `普通清怪预算下降最大的关卡：${result.biggestLoadFalls.slice(0, 5).map(row => `${row.id - 1}→${row.id}（${pct(row.percent)}）`).join('、')}。`,
+    '因此当前属性生命曲线单调增长，但整体难度不能认定为每关固定上涨，更不能用一个血量增长百分比代替实际难度。', '',
+    '## 复算与来源', '',
+    '- 执行：node outputs/level-audit-20261104/audit.cjs。',
+    '- 运行表：assets/res/gameConfig/mapData.json、unitData.json、monsterEcologyData.json和spawnWaveData1—200.json。',
+    '- 正式逻辑：assets/script/game/battle/systems/spawn/enemySpawnData.ts、enemySpawnSystems.ts；assets/script/game/entity/unit/unitController.ts、unitStats.ts；assets/script/game/entity/common/battleAttributeStats.ts。',
+    '- 历史差距表：outputs/enemy-stage-gap-20261030/第1至200关敌人数值差距.xlsx；调整后版本位于outputs/enemy-curve-20261031/调整后差距表。',
+    '- result.json保存未四舍五入的全部结果及大型目标出生明细。', '');
+fs.writeFileSync(`${out}/result.json`, JSON.stringify(result, null, 2), 'utf8');
+fs.writeFileSync(`${out}/关卡数值模型验算.md`, lines.join('\n'), 'utf8');
+console.log(JSON.stringify({ sourceDifferences, historyDifferences, segments, biggestLoadRises: result.biggestLoadRises, biggestLoadFalls: result.biggestLoadFalls }, null, 2));

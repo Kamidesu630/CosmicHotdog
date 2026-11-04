@@ -1,0 +1,11639 @@
+{
+  "fields": {
+    "secondHalfMultiplier": [
+      1.35,
+      1.25,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfBossMultiplier": [
+      1.3,
+      1.2,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
+    ]
+  },
+  "changes": [
+    {
+      "id": "1",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "1",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "1",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "1",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "2",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "2",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "2",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "2",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "3",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "3",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "3",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "3",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "4",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "4",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "4",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "4",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "5",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "5",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "5",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "5",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "6",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "6",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "6",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "6",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "7",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "7",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "7",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "7",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "8",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "8",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "8",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "8",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "9",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "9",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "9",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "9",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "10",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "10",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "10",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "10",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "11",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "11",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "11",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "11",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "12",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "12",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "12",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "12",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "13",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "13",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "13",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "13",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "14",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "14",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "14",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "14",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "15",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "15",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "15",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "15",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "16",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "16",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "16",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "16",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "17",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "17",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "17",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "17",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "18",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "18",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "18",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "18",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "19",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "19",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "19",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "19",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "20",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "20",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "20",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "20",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "21",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "21",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "21",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "21",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "22",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "22",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "22",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "22",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "23",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "23",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "23",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "23",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "24",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "24",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "24",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "24",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "25",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "25",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "25",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "25",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "26",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "26",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "26",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "26",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "27",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "27",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "27",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "27",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "28",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "28",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "28",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "28",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "29",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "29",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "29",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "29",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "30",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "30",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "30",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "30",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "31",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "31",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "31",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "31",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "32",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "32",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "32",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "32",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "33",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "33",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "33",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "33",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "34",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "34",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "34",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "34",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "35",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "35",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "35",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "35",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "36",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "36",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "36",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "36",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "37",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "37",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "37",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "37",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "38",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "38",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "38",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "38",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "39",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "39",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "39",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "39",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "40",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "40",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "40",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "40",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "41",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "41",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "41",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "41",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "42",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "42",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "42",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "42",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "43",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "43",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "43",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "43",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "44",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "44",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "44",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "44",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "45",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "45",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "45",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "45",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "46",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "46",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "46",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "46",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "47",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "47",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "47",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "47",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "48",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "48",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "48",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "48",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "49",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "49",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "49",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "49",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "50",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "50",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "50",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "50",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "51",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "51",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "51",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "51",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "52",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "52",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "52",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "52",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "53",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "53",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "53",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "53",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "54",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "54",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "54",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "54",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "55",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "55",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "55",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "55",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "56",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "56",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "56",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "56",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "57",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "57",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "57",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "57",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "58",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "58",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "58",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "58",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "59",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "59",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "59",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "59",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "60",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "60",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "60",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "60",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "61",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "61",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "61",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "61",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "62",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "62",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "62",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "62",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "63",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "63",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "63",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "63",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "64",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "64",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "64",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "64",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "65",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "65",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "65",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "65",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "66",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "66",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "66",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "66",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "67",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "67",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "67",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "67",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "68",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "68",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "68",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "68",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "69",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "69",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "69",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "69",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "70",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "70",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "70",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "70",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "71",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "71",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "71",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "71",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "72",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "72",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "72",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "72",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "73",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "73",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "73",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "73",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "74",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "74",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "74",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "74",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "75",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "75",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "75",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "75",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "76",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "76",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "76",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "76",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "77",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "77",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "77",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "77",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "78",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "78",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "78",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "78",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "79",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "79",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "79",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "79",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "80",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "80",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "80",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "80",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "81",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "81",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "81",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "81",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "82",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "82",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "82",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "82",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "83",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "83",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "83",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "83",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "84",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "84",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "84",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "84",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "85",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "85",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "85",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "85",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "86",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "86",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "86",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "86",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "87",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "87",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "87",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "87",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "88",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "88",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "88",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "88",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "89",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "89",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "89",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "89",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "90",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "90",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "90",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "90",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "91",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "91",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "91",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "91",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "92",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "92",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "92",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "92",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "93",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "93",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "93",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "93",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "94",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "94",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "94",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "94",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "95",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "95",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "95",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "95",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "96",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "96",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "96",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "96",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "97",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "97",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "97",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "97",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "98",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "98",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "98",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "98",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "99",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "99",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "99",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "99",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "100",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "100",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "100",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "100",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "101",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "101",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "101",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "101",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "102",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "102",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "102",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "102",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "103",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "103",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "103",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "103",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "104",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "104",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "104",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "104",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "105",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "105",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "105",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "105",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "106",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "106",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "106",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "106",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "107",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "107",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "107",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "107",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "108",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "108",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "108",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "108",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "109",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "109",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "109",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "109",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "110",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "110",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "110",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "110",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "111",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "111",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "111",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "111",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "112",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "112",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "112",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "112",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "113",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "113",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "113",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "113",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "114",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "114",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "114",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "114",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "115",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "115",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "115",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "115",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "116",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "116",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "116",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "116",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "117",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "117",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "117",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "117",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "118",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "118",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "118",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "118",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "119",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "119",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "119",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "119",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "120",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "120",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "120",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "120",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "121",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "121",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "121",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "121",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "122",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "122",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "122",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "122",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "123",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "123",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "123",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "123",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "124",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "124",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "124",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "124",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "125",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "125",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "125",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "125",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "126",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "126",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "126",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "126",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "127",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "127",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "127",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "127",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "128",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "128",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "128",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "128",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "129",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "129",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "129",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "129",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "130",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "130",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "130",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "130",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "131",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "131",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "131",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "131",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "132",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "132",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "132",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "132",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "133",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "133",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "133",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "133",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "134",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "134",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "134",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "134",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "135",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "135",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "135",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "135",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "136",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "136",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "136",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "136",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "137",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "137",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "137",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "137",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "138",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "138",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "138",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "138",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "139",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "139",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "139",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "139",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "140",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "140",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "140",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "140",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "141",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "141",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "141",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "141",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "142",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "142",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "142",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "142",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "143",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "143",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "143",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "143",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "144",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "144",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "144",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "144",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "145",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "145",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "145",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "145",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "146",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "146",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "146",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "146",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "147",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "147",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "147",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "147",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "148",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "148",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "148",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "148",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "149",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "149",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "149",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "149",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "150",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "150",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "150",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "150",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "151",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "151",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "151",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "151",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "152",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "152",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "152",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "152",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "153",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "153",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "153",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "153",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "154",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "154",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "154",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "154",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "155",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "155",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "155",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "155",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "156",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "156",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "156",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "156",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "157",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "157",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "157",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "157",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "158",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "158",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "158",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "158",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "159",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "159",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "159",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "159",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "160",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "160",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "160",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "160",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "161",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "161",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "161",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "161",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "162",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "162",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "162",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "162",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "163",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "163",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "163",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "163",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "164",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "164",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "164",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "164",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "165",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "165",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "165",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "165",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "166",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "166",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "166",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "166",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "167",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "167",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "167",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "167",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "168",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "168",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "168",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "168",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "169",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "169",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "169",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "169",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "170",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "170",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "170",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "170",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "171",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "171",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "171",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "171",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "172",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "172",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "172",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "172",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "173",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "173",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "173",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "173",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "174",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "174",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "174",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "174",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "175",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "175",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "175",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "175",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "176",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "176",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "176",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "176",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "177",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "177",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "177",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "177",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "178",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "178",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "178",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "178",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "179",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "179",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "179",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "179",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "180",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "180",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "180",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "180",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "181",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "181",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "181",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "181",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "182",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "182",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "182",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "182",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "183",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "183",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "183",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "183",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "184",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "184",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "184",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "184",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "185",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "185",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "185",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "185",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "186",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "186",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "186",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "186",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "187",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "187",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "187",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "187",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "188",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "188",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "188",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "188",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "189",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "189",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "189",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "189",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "190",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "190",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "190",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "190",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "191",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "191",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "191",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "191",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "192",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "192",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "192",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "192",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "193",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "193",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "193",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "193",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "194",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "194",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "194",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "194",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "195",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "195",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "195",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "195",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "196",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "196",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "196",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "196",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "197",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "197",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "197",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "197",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "198",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "198",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "198",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "198",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "199",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "199",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "199",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "199",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "200",
+      "field": "secondHalfMultiplier",
+      "before": [
+        1.25,
+        1.15,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.35,
+        1.25,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "200",
+      "field": "secondHalfBossMultiplier",
+      "before": [
+        1.1,
+        1.1,
+        1,
+        1,
+        1.15
+      ],
+      "after": [
+        1.3,
+        1.2,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "200",
+      "field": "secondHalfEliteMultiplier",
+      "after": [
+        1.5,
+        1.3,
+        1,
+        1,
+        1.15
+      ]
+    },
+    {
+      "id": "200",
+      "field": "secondHalfClusterWolfMultiplier",
+      "after": [
+        1.5,
+        1.5,
+        1,
+        1,
+        1.15
+      ]
+    }
+  ],
+  "hashes": {
+    "配置表_程序/地图关卡表2.xlsx": "b65fa52abd1c6713eff272463fff0ea8780419f9961eda1c03293a5261eea5c3",
+    "配置表_程序/gameConfig/mapData.json": "beee15d91fdd2308f8f542612e13af934aa0723c967586f025ee7d52bb310812",
+    "assets/res/gameConfig/mapData.json": "296f588439e439e579cb6a3a5b19a8eaf09bfce0cf89d1990aa9b6f2cba5220a"
+  }
+}

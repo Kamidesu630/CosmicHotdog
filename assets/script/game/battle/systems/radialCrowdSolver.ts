@@ -2,6 +2,8 @@
 export interface RadialCrowdAgent {
     /** 本次出生的单位编号 */
     id: number;
+    /** 避让组：零为普通单位，一为狼，二为飞龙；仅同组互相避让。 */
+    group: number;
     /** 快照世界横坐标 */
     x: number;
     /** 快照世界纵坐标 */
@@ -134,7 +136,7 @@ export class RadialCrowdSolver {
                 this._isScanning = true;
             }
             if (!this._isCellLoaded) {
-                this._currentBucket = this._grid.get(`${this._cellX}:${this._cellY}`);
+                this._currentBucket = this._grid.get(`${outer.group}:${this._cellX}:${this._cellY}`);
                 this._isCellLoaded = true;
             }
             /** 仅含已处理单位的空间格，不会产生反向重复配对 */
@@ -185,7 +187,7 @@ export class RadialCrowdSolver {
     /** 将完成扫描的单位加入空间格，供后面的单位查询 */
     private insertAgent(agent: RadialCrowdAgent) {
         /** 单位所在空间格键 */
-        const key = `${Math.floor(agent.x / this._cellSize)}:${Math.floor(agent.y / this._cellSize)}`;
+        const key = `${agent.group}:${Math.floor(agent.x / this._cellSize)}:${Math.floor(agent.y / this._cellSize)}`;
         /** 本轮复用的空间格 */
         let bucket = this._grid.get(key);
         if (bucket === undefined) {

@@ -20,7 +20,8 @@ const Unit = extractClass('assets/script/game/entity/unit/unitController.ts', ['
 /** 仅在内存覆盖当前地图，正式配置文件全程不变。 */
 function stage(mapId, changes = {}) {
     const maps = readConfig('mapData');
-    app.dataConfig = { getTable: name => name === 'mapData' ? { ...maps, [mapId]: { ...maps[mapId], ...changes } } : readConfig(name) };
+    app.dataConfig = { getTable: name => name === 'mapData' ? { ...maps, [mapId]: { ...maps[mapId],
+        secondHalfEliteMultiplier: undefined, secondHalfClusterWolfMultiplier: undefined, ...changes } } : readConfig(name) };
     const loader = Object.assign(new Stage(), { _mapId: mapId, _battleMode: 0 });
     loader.buildSpawnRuntime();
     return loader._currentStageRuntime;
@@ -35,7 +36,7 @@ function spawnFor(runtime, elapsed) {
     return spawn;
 }
 
-test('当前全部关卡未配置覆盖时，常规和集群倍率均严格沿用旧值', () => {
+test('全部关卡未配置独立字段和覆盖时，常规和集群倍率均严格沿用旧协议', () => {
     for (const key of Object.keys(readConfig('mapData'))) {
         const runtime = stage(Number(key));
         assert.equal(runtime.secondHalfNormalScaling, runtime.secondHalfScaling);
@@ -43,6 +44,66 @@ test('当前全部关卡未配置覆盖时，常规和集群倍率均严格沿�
         const spawn = spawnFor(runtime, runtime.plannedDuration * .5);
         assert.equal(spawn.getSpawnScaling('enemy', 'normal'), runtime.secondHalfScaling);
         assert.equal(spawn.getSpawnScaling('enemy', 'cluster'), runtime.secondHalfScaling);
+    }
+});
+
+test('当前200关集群狼与飞龙同档强化，普通波同种怪和其他集群保持普通倍率', () => {
+    /** 当前实际地图及各类单位的预期生命、攻击半场增幅。 */
+    const maps = readConfig('mapData');
+    for (let id = 1; id <= 200; id++) {
+        /** 执行真实地图独立字段和正式倍率选择入口。 */
+        const runtime = stage(id, { secondHalfEliteMultiplier: maps[id].secondHalfEliteMultiplier,
+            secondHalfClusterWolfMultiplier: maps[id].secondHalfClusterWolfMultiplier });
+        const spawn = spawnFor(runtime, runtime.plannedDuration * .5);
+        for (const [type, kind, enemyId, base, health, attack] of [
+            ['enemy', 'normal', 101, runtime.firstHalfScaling, 1.35, 1.25],
+            ['enemy', 'cluster', 110, runtime.firstHalfScaling, 1.35, 1.25],
+            ['enemy', 'cluster', 101, runtime.firstHalfScaling, 1.5, 1.5],
+            ['enemy', 'normal', 108, runtime.firstHalfScaling, 1.35, 1.25],
+            ['enemy', 'cluster', 108, runtime.firstHalfScaling, 1.5, 1.5],
+            ['elites', undefined, 201, runtime.firstHalfEliteScaling, 1.5, 1.3],
+            ['boss', undefined, 301, runtime.firstHalfBossScaling, 1.3, 1.2],
+        ]) {
+            /** 实际出生倍率，不把集群狼倍率重复叠加普通怪强化。 */
+            const scaling = spawn.getSpawnScaling(type, kind, enemyId);
+            assert(Math.abs(scaling.health / base.health - health) < 1e-10, `${id}/${type}/${kind}/${enemyId}/生命`);
+            assert(Math.abs(scaling.attack / base.attack - attack) < 1e-10, `${id}/${type}/${kind}/${enemyId}/攻击`);
+            assert.equal(scaling.armor, base.armor);
+            assert.equal(scaling.speed, base.speed);
+            assert.equal(scaling.experience / base.experience, 1.15);
+        }
+        assert.equal(spawn.getSpawnScaling('enemy', undefined, 101), runtime.secondHalfScaling);
+    }
+});
+
+test('集群狼与飞龙跨中场锁定独立属性，恢复存档不受新配置覆盖', () => {
+    /** 第四关实际独立字段与两类配表集群初始化请求。 */
+    const maps = readConfig('mapData');
+    const runtime = stage(4, { secondHalfEliteMultiplier: maps[4].secondHalfEliteMultiplier,
+        secondHalfClusterWolfMultiplier: maps[4].secondHalfClusterWolfMultiplier });
+    for (const enemyId of [101, 108]) {
+        /** 两类集群单位均执行正式出生入口，普通波来源单独核对。 */
+        const spawn = spawnFor(runtime, runtime.plannedDuration * .5 - .001);
+        const request = { ...readConfig('unitData')[enemyId], battleEnemyId: enemyId, normalWaveKind: 'cluster' };
+        const before = new Unit().buildSpawnData(request);
+        app.combatData.battleTimeSystem.elapsedSeconds = runtime.plannedDuration * .5;
+        const after = new Unit().buildSpawnData(request);
+        assert.equal(before.spawnScaling, runtime.firstHalfScaling);
+        assert.equal(after.spawnScaling, runtime.secondHalfClusterWolfScaling);
+        assert.equal(after.health, request.health * runtime.secondHalfClusterWolfScaling.health);
+        assert.equal(after.attack, request.attack * runtime.secondHalfClusterWolfScaling.attack);
+        assert.equal(spawn.getSpawnScaling('enemy', 'normal', enemyId), runtime.secondHalfNormalScaling);
+        spawnFor(stage(4, { secondHalfClusterWolfMultiplier: [3, 3, 1, 1, 1.15] }), 0);
+        assert.equal(new Unit().buildSpawnData({ ...request, spawnScaling: after.spawnScaling }).health, after.health);
+        assert.equal(new Unit().buildSpawnData({ ...request, spawnScaling: after.spawnScaling }).attack, after.attack);
+    }
+});
+
+test('精英与集群狼独立配置必须是五个正数，不接受不完整或非法倍率', () => {
+    for (const field of ['secondHalfEliteMultiplier', 'secondHalfClusterWolfMultiplier']) {
+        for (const value of [null, [], [1, 1], [1, 0, 1, 1, 1], [1, -1, 1, 1, 1], [1, Infinity, 1, 1, 1]]) {
+            assert.throws(() => stage(4, { [field]: value }), /倍率/);
+        }
     }
 });
 

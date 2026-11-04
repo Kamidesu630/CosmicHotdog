@@ -30,6 +30,10 @@ interface MapRow {
     globalMultiplier?: number;
     /** 下半场新怪的生命、攻击、护甲、移速、经验倍率 */
     secondHalfMultiplier?: number[];
+    /** 下半场精英独立五项倍率，旧表未配置时沿用普通半场倍率。 */
+    secondHalfEliteMultiplier?: number[];
+    /** 下半场配表集群狼与飞龙共用五项倍率，不叠乘普通怪半场倍率。 */
+    secondHalfClusterWolfMultiplier?: number[];
     /** 下半场常规普通怪的生命、经验覆盖倍率；缺失或空数组表示不启用覆盖。 */
     secondHalfNormalHealthExpMultiplier?: number[];
     /** 下半场集群普通怪的生命、经验覆盖倍率；相对上半场基础，不叠乘常规波。 */
@@ -128,6 +132,8 @@ export interface SpawnStageRuntime {
     secondHalfNormalScaling: Readonly<EnemySpawnScaling>;
     /** 下半场配表集群波普通怪出生倍率 */
     secondHalfClusterScaling: Readonly<EnemySpawnScaling>;
+    /** 下半场配表集群狼与飞龙共用出生倍率 */
+    secondHalfClusterWolfScaling: Readonly<EnemySpawnScaling>;
     /** 下半场 Boss 出生倍率 */
     secondHalfBossScaling: Readonly<EnemySpawnScaling>;
     /** 地图编号 */
@@ -209,6 +215,8 @@ export class EnemySpawnData {
             return Object.freeze({ ...secondHalfScaling,
                 health: normalScaling.health * values[0], experience: normalScaling.experience * values[1] });
         };
+        /** 独立缓存集群与狼群快照，旧表继续沿用既有集群规则。 */
+        const secondHalfClusterScaling = overrideNormalScaling(mapRow.secondHalfClusterHealthExpMultiplier, 'secondHalfClusterHealthExpMultiplier');
         /** 当前地图怪物波次运行时数据 */
         const stageRuntime: SpawnStageRuntime = {
             plannedDuration: 0,
@@ -217,8 +225,11 @@ export class EnemySpawnData {
             firstHalfBossScaling: bossScaling,
             secondHalfScaling,
             secondHalfNormalScaling: overrideNormalScaling(mapRow.secondHalfNormalHealthExpMultiplier, 'secondHalfNormalHealthExpMultiplier'),
-            secondHalfClusterScaling: overrideNormalScaling(mapRow.secondHalfClusterHealthExpMultiplier, 'secondHalfClusterHealthExpMultiplier'),
-            secondHalfEliteScaling: combine(eliteScaling, readEnemySpawnScaling(mapRow.secondHalfMultiplier)),
+            secondHalfClusterScaling,
+            secondHalfClusterWolfScaling: mapRow.secondHalfClusterWolfMultiplier === undefined
+                ? secondHalfClusterScaling : combine(normalScaling, readEnemySpawnScaling(mapRow.secondHalfClusterWolfMultiplier)),
+            secondHalfEliteScaling: combine(eliteScaling, readEnemySpawnScaling(mapRow.secondHalfEliteMultiplier === undefined
+                ? mapRow.secondHalfMultiplier : mapRow.secondHalfEliteMultiplier)),
             secondHalfBossScaling: combine(bossScaling, readEnemySpawnScaling(mapRow.secondHalfBossMultiplier)),
             mapId: this._mapId,
             name: String(mapRow.name),

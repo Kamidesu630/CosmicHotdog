@@ -1,0 +1,561 @@
+import app from '../../../../app';
+import { buildEcologyCounts, MonsterEcologyRow } from './monsterEcology';
+import { BattleMode } from '../../../../model/combatData';
+import { BATTLE_CLEAR_EXTEND_SECOND, EnemySpawnScaling, readEnemySpawnScaling } from './enemyStageBalance';
+
+/** 无尽模式波次配置表名称 */
+export const ENDLESS_SPAWN_WAVE_TABLE_NAME = 'endlessData';
+
+/** 地图配置 */
+interface MapRow {
+    /** 普通怪独立属性倍率，顺序为生命、攻击、护甲、移速、经验 */
+    normalAttributeMultiplier?: number[];
+    /** 精英独立属性倍率 */
+    eliteAttributeMultiplier?: number[];
+    /** 首领独立属性倍率 */
+    bossAttributeMultiplier?: number[];
+    /** 普通常规波的属性倍率；精英和Boss独立波次保持原倍率。 */
+    normalWaveMultiplier?: number;
+    /** 十阶段普通怪数量倍率，空数组或旧表缺失时沿用原波次预算。 */
+    phaseCountMultipliers?: number[];
+    /** 独立的普通怪生态编号，缺失表示沿用旧表。 */
+    monsterEcologyId?: number;
+    /** 地图名称 */
+    name: string;
+    /** 刷怪与掉落波次配置表名称 */
+    spawnWave: string;
+    /** 场上敌人最大数量 */
+    enemyMaxCount: number;
+    /** 关卡全局怪物系数，未配置时默认为 1 */
+    globalMultiplier?: number;
+    /** 下半场新怪的生命、攻击、护甲、移速、经验倍率 */
+    secondHalfMultiplier?: number[];
+    /** 下半场常规普通怪的生命、经验覆盖倍率；缺失或空数组表示不启用覆盖。 */
+    secondHalfNormalHealthExpMultiplier?: number[];
+    /** 下半场集群普通怪的生命、经验覆盖倍率；相对上半场基础，不叠乘常规波。 */
+    secondHalfClusterHealthExpMultiplier?: number[];
+    /** 下半场新生 Boss 的独立倍率 */
+    secondHalfBossMultiplier?: number[];
+}
+
+/** 波次配置 */
+interface SpawnWaveRow {
+    /** 开局后开始刷新的绝对时间 */
+    startTime?: number;
+    /** 本波怪物编号列表 */
+    enemyId: number[];
+    /** 对应怪物数量列表；集群波中为每个集群各自的数量 */
+    count: number[];
+    /** 本波怪物共享持续时间 */
+    duration: number;
+    /** 本波怪物共享基础倍率 */
+    baseMultiplier: number;
+    /** 是否为 Boss 波次 */
+    bossWave?: boolean;
+    /** Boss 是否出生即激活仇恨；未配置时沿用主动追击 */
+    hatred?: boolean;
+    /** 是否需要清空前置敌人后才触发 */
+    clearPrevEnemy?: boolean;
+    /** 是否为集群冲锋波 */
+    isClusterWave?: boolean;
+    /** 本波集群数量，未配置时沿用单集群设置 */
+    clusterWave?: number;
+}
+
+/** 单种怪物的波次运行时数据 */
+export interface SpawnEnemyRuntime {
+    /** 怪物编号 */
+    enemyId: number;
+    /** 本波该怪物总数量 */
+    count: number;
+    /** 单只怪物生成间隔 */
+    spawnInterval: number;
+}
+
+/** 单波运行时数据 */
+export interface SpawnWaveRuntime {
+    /** 波次编号 */
+    wave: number;
+    /** 开局后开始刷新的绝对时间 */
+    startTime: number;
+    /** 本波怪物共享持续时间 */
+    duration: number;
+    /** 本波怪物共享基础倍率 */
+    baseMultiplier: number;
+    /** 当前波次的全部怪物配置 */
+    enemySpawnList: SpawnEnemyRuntime[];
+    /** 当前波次怪物总量 */
+    totalCount: number;
+    /** 是否为 Boss 波次 */
+    bossWave: boolean;
+    /** Boss 是否出生即激活仇恨 */
+    hatred: boolean;
+    /** 是否需要清空前置敌人后才触发 */
+    clearPrevEnemy: boolean;
+    /** 是否为集群冲锋波 */
+    isClusterWave: boolean;
+    /** 本波集群数量 */
+    clusterCount: number;
+}
+
+/** 对象池预热统计 */
+export interface SpawnWarmupSummary {
+    /** 本关涉及的怪物编号列表 */
+    enemyIdList: number[];
+    /** 每种怪物的建议预热上限 */
+    maxCountByEnemyId: Map<number, number>;
+    /** 单波最高刷怪数 */
+    maxWaveCount: number;
+    /** 全关总刷怪数 */
+    totalSpawnCount: number;
+}
+
+/** 关卡运行时数据 */
+export interface SpawnStageRuntime {
+    /** 上半场普通怪出生倍率 */
+    firstHalfScaling: Readonly<EnemySpawnScaling>;
+    /** 上半场精英出生倍率 */
+    firstHalfEliteScaling: Readonly<EnemySpawnScaling>;
+    /** 上半场首领出生倍率 */
+    firstHalfBossScaling: Readonly<EnemySpawnScaling>;
+    /** 下半场精英出生倍率 */
+    secondHalfEliteScaling: Readonly<EnemySpawnScaling>;
+    /** 与倒计时一致的预定总时长 */
+    plannedDuration: number;
+    /** 下半场普通怪默认出生倍率，召唤与事件追加单位继续使用。 */
+    secondHalfScaling: Readonly<EnemySpawnScaling>;
+    /** 下半场配表常规波普通怪出生倍率 */
+    secondHalfNormalScaling: Readonly<EnemySpawnScaling>;
+    /** 下半场配表集群波普通怪出生倍率 */
+    secondHalfClusterScaling: Readonly<EnemySpawnScaling>;
+    /** 下半场 Boss 出生倍率 */
+    secondHalfBossScaling: Readonly<EnemySpawnScaling>;
+    /** 地图编号 */
+    mapId: number;
+    /** 关卡名称 */
+    name: string;
+    /** 场上敌人最大数量 */
+    enemyMaxCount: number;
+    /** 波次列表 */
+    waveList: SpawnWaveRuntime[];
+    /** 波次索引 */
+    waveMap: Map<number, SpawnWaveRuntime>;
+    /** 本关对象池预热统计 */
+    warmupSummary: SpawnWarmupSummary;
+}
+
+export class EnemySpawnData {
+    /** 当前地图编号 */
+    private _mapId: number = 1;
+
+    /** 当前构建使用的战斗模式 */
+    private _battleMode: BattleMode = BattleMode.NORMAL;
+
+    /** 当前关卡运行时数据 */
+    private _currentStageRuntime: SpawnStageRuntime = null;
+
+    constructor() {
+    }
+
+    public initUI(data?: unknown, battleMode: BattleMode = app.combatData.battleMode) {
+        this._mapId = Number(data);
+        this._battleMode = battleMode;
+        this.addListener();
+    }
+
+    public addListener() {
+        this.buildSpawnRuntime();
+    }
+
+    /** 整理刷怪配置并构建当前关卡缓存 */
+    private buildSpawnRuntime() {
+        const mapTable = app.dataConfig.getTable<Record<string, MapRow>>('mapData');
+        /** 当前地图配置键 */
+        const mapKey = String(this._mapId);
+        /** 当前地图配置 */
+        const mapRow = mapTable[mapKey];
+        if (!mapRow) {
+            throw new Error(`[EnemySpawnData] 地图配置不存在: mapId=${this._mapId}`);
+        }
+        /** 当前地图统一波次配置表名称 */
+        const spawnWaveTableName = this._battleMode === BattleMode.ENDLESS
+            ? ENDLESS_SPAWN_WAVE_TABLE_NAME
+            : String(mapRow.spawnWave);
+        /** 当前地图统一波次配置表 */
+        const spawnWaveTable = app.dataConfig.getTable<Record<string, SpawnWaveRow>>(spawnWaveTableName);
+        /** 当前关卡全局怪物系数 */
+        const globalMultiplier = this._battleMode === BattleMode.ENDLESS
+            ? 1
+            : this.parseOptionalPositiveNumber(mapRow.globalMultiplier, 'mapData', mapKey, 'globalMultiplier', 1);
+        /** 各类单位独立约束攻击与护甲，不再用攻击上限压低生命。 */
+        const normalScaling = readEnemySpawnScaling(mapRow.normalAttributeMultiplier);
+        const eliteScaling = readEnemySpawnScaling(mapRow.eliteAttributeMultiplier);
+        const bossScaling = readEnemySpawnScaling(mapRow.bossAttributeMultiplier);
+        /** 加载阶段一次合成，单位出生和读档继续复用既有倍率快照。 */
+        const combine = (base: Readonly<EnemySpawnScaling>, half: Readonly<EnemySpawnScaling>) => Object.freeze({
+            health: base.health * half.health, attack: base.attack * half.attack,
+            armor: base.armor * half.armor, speed: base.speed * half.speed, experience: base.experience * half.experience,
+        });
+        /** 保留既有半场倍率，新字段仅覆盖生命和经验。 */
+        const secondHalfScaling = combine(normalScaling, readEnemySpawnScaling(mapRow.secondHalfMultiplier));
+        /** 可选调参开关明确兼容当前远端表；配置后必须完整提供两个正数。 */
+        const overrideNormalScaling = (values: number[], field: string) => {
+            if (values === undefined) return secondHalfScaling;
+            if (!Array.isArray(values) || (values.length !== 0 && (values.length !== 2
+                || values.some(value => !Number.isFinite(value) || value <= 0)))) {
+                throw new Error(`[EnemySpawnData] 普通波次生命经验倍率非法: mapId=${this._mapId}, field=${field}`);
+            }
+            if (values.length === 0) return secondHalfScaling;
+            return Object.freeze({ ...secondHalfScaling,
+                health: normalScaling.health * values[0], experience: normalScaling.experience * values[1] });
+        };
+        /** 当前地图怪物波次运行时数据 */
+        const stageRuntime: SpawnStageRuntime = {
+            plannedDuration: 0,
+            firstHalfScaling: normalScaling,
+            firstHalfEliteScaling: eliteScaling,
+            firstHalfBossScaling: bossScaling,
+            secondHalfScaling,
+            secondHalfNormalScaling: overrideNormalScaling(mapRow.secondHalfNormalHealthExpMultiplier, 'secondHalfNormalHealthExpMultiplier'),
+            secondHalfClusterScaling: overrideNormalScaling(mapRow.secondHalfClusterHealthExpMultiplier, 'secondHalfClusterHealthExpMultiplier'),
+            secondHalfEliteScaling: combine(eliteScaling, readEnemySpawnScaling(mapRow.secondHalfMultiplier)),
+            secondHalfBossScaling: combine(bossScaling, readEnemySpawnScaling(mapRow.secondHalfBossMultiplier)),
+            mapId: this._mapId,
+            name: String(mapRow.name),
+            enemyMaxCount: this.parseRequiredPositiveNumber(mapRow.enemyMaxCount, 'mapData', mapKey, 'enemyMaxCount'),
+            waveList: [],
+            waveMap: new Map(),
+            warmupSummary: {
+                enemyIdList: [],
+                maxCountByEnemyId: new Map(),
+                maxWaveCount: 0,
+                totalSpawnCount: 0,
+            },
+        };
+
+        const waveKeyList = Object.keys(spawnWaveTable);
+        waveKeyList.sort((left, right) => Number(left) - Number(right));
+        for (let i = 0; i < waveKeyList.length; i++) {
+            const waveKey = waveKeyList[i];
+            const waveRow = spawnWaveTable[waveKey];
+            const waveRuntime = this.buildWaveRuntime(waveKey, waveRow, globalMultiplier);
+            if (this._battleMode === BattleMode.NORMAL && mapRow.normalWaveMultiplier !== undefined) {
+                /** 精英/Boss与杂兵使用已分开的波次，不混改大型目标数值。 */
+                const units = app.dataConfig.getTable<Record<string, { unitType: string }>>('unitData');
+                if (!Number.isFinite(mapRow.normalWaveMultiplier) || mapRow.normalWaveMultiplier <= 0) throw new Error('[EnemySpawnData] 普通波次倍率非法');
+                if (waveRuntime.enemySpawnList.every(entry => units[entry.enemyId].unitType === 'enemy')) waveRuntime.baseMultiplier *= mapRow.normalWaveMultiplier;
+            }
+            if (this._battleMode === BattleMode.NORMAL && mapRow.phaseCountMultipliers !== undefined && mapRow.phaseCountMultipliers.length > 0) {
+                this.applyPhaseBudget(waveRuntime, mapRow.phaseCountMultipliers, spawnWaveTable);
+            }
+            if (this._battleMode === BattleMode.NORMAL && mapRow.monsterEcologyId !== undefined) {
+                this.applyMonsterEcology(waveRuntime, mapRow.monsterEcologyId);
+            }
+            if (stageRuntime.waveMap.has(waveRuntime.wave)) {
+                throw new Error(`[EnemySpawnData] 波次编号重复: table=${spawnWaveTableName}, wave=${waveRuntime.wave}`);
+            }
+
+            stageRuntime.waveMap.set(waveRuntime.wave, waveRuntime);
+            stageRuntime.waveList.push(waveRuntime);
+        }
+
+        if (this._battleMode === BattleMode.ENDLESS) {
+            stageRuntime.waveList.sort(this.sortEndlessWaveRuntime);
+        } else {
+            stageRuntime.waveList.sort(this.sortWaveRuntime);
+        }
+        this.buildStageWarmupSummary(stageRuntime);
+        /** 常规波结束判定与计时面板使用相同规则，不随加时改变半场边界。 */
+        const normalWaves = stageRuntime.waveList.filter(wave => !wave.bossWave);
+        if (normalWaves.length === 0) throw new Error('[EnemySpawnData] 关卡缺少常规波次');
+        stageRuntime.plannedDuration = Math.max(...normalWaves.map(wave => wave.startTime)) + BATTLE_CLEAR_EXTEND_SECOND;
+        this._currentStageRuntime = stageRuntime;
+    }
+
+    /** 只在加载阶段按十阶段预算调整普通怪，不增加逐帧调度开销。 */
+    private applyPhaseBudget(wave: SpawnWaveRuntime, multipliers: number[], rows: Record<string, SpawnWaveRow>) {
+        if (multipliers.length !== 10 || multipliers.some(value => !Number.isFinite(value) || value <= 0)) {
+            throw new Error(`[EnemySpawnData] 十阶段数量倍率非法: mapId=${this._mapId}`);
+        }
+        /** 波次模板的实际预定总时长，不依赖玩家实时属性。 */
+        const duration = Math.max(...Object.values(rows).filter(row => row.bossWave !== true).map(row => row.startTime)) + BATTLE_CLEAR_EXTEND_SECOND;
+        /** 当前波次所属的十段节奏索引。 */
+        const phase = Math.min(9, Math.floor(wave.startTime / duration * 10));
+        /** 单位类型配置，用于仅调整普通怪预算。 */
+        const units = app.dataConfig.getTable<Record<string, { unitType: string }>>('unitData');
+        for (const entry of wave.enemySpawnList) {
+            if (units[entry.enemyId].unitType === 'enemy') {
+                entry.count = Math.max(1, Math.round(entry.count * multipliers[phase]));
+                entry.spawnInterval = wave.duration > 0 ? wave.duration / entry.count : 0;
+            }
+        }
+        wave.totalCount = wave.enemySpawnList.reduce((sum, entry) => sum + entry.count, 0);
+    }
+
+    /** 构建单波运行时数据 */
+    private buildWaveRuntime(waveKey: string, waveRow: SpawnWaveRow, globalMultiplier: number) {
+        const wave = Number(waveKey);
+        if (!Number.isFinite(wave) || wave <= 0) {
+            throw new Error(`[EnemySpawnData] 波次编号非法: wave=${waveKey}`);
+        }
+
+        /** 是否为 Boss 波次 */
+        const bossWave = waveRow.bossWave === true;
+        if (waveRow.hatred !== undefined && typeof waveRow.hatred !== 'boolean') {
+            throw new Error(`[EnemySpawnData] Boss 仇恨配置必须为布尔值: row=${waveKey}, hatred=${waveRow.hatred}`);
+        }
+        /** 波次运行时起始时间 */
+        const startTime = Number(waveRow.startTime);
+        if (!Number.isFinite(startTime) || startTime < 0) {
+            throw new Error(`[EnemySpawnData] 波次开始时间非法: row=${waveKey}, startTime=${waveRow.startTime}`);
+        }
+
+        const enemyIdList = this.parseRequiredIntegerArray(waveRow.enemyId, 'spawnWave', waveKey, 'enemyId', true);
+        const countList = this.parseRequiredIntegerArray(waveRow.count, 'spawnWave', waveKey, 'count', true);
+        const duration = this.parseRequiredNumber(waveRow.duration, 'spawnWave', waveKey, 'duration', false);
+        /** 波次系数占关卡全局系数的比例 */
+        const waveMultiplier = this.parseRequiredNumber(waveRow.baseMultiplier, 'spawnWave', waveKey, 'baseMultiplier', true);
+        /** 最终怪物系数 */
+        const baseMultiplier = globalMultiplier * waveMultiplier;
+        this.assertSameArrayLength(waveKey, 'enemyId', enemyIdList.length, 'count', countList.length);
+
+        /** 配置的集群数量 */
+        const configuredClusterCount = waveRow.clusterWave;
+        if (configuredClusterCount !== undefined
+            && (!Number.isInteger(configuredClusterCount) || configuredClusterCount < 0)) {
+            throw new Error(`[EnemySpawnData] 集群数量非法: row=${waveKey}, clusterWave=${configuredClusterCount}`);
+        }
+        /** 旧配置仅标记集群时保持单集群行为 */
+        const clusterCount = configuredClusterCount > 0 ? configuredClusterCount : waveRow.isClusterWave === true ? 1 : 0;
+
+        const enemySpawnList: SpawnEnemyRuntime[] = [];
+        let totalCount = 0;
+        for (let i = 0; i < enemyIdList.length; i++) {
+            const enemyId = enemyIdList[i];
+            /** 当前怪物在全部集群中的生成总量 */
+            const count = countList[i] * Math.max(1, clusterCount);
+            if (!Number.isSafeInteger(count)) {
+                throw new Error(`[EnemySpawnData] 集群怪物总量非法: row=${waveKey}, enemyId=${enemyId}, count=${count}`);
+            }
+            const spawnInterval = count > 0 && duration > 0 ? duration / count : 0;
+            enemySpawnList.push({
+                enemyId: enemyId,
+                count: count,
+                spawnInterval: spawnInterval,
+            });
+            totalCount += count;
+        }
+
+        return {
+            wave: wave,
+            startTime: startTime,
+            duration: duration,
+            baseMultiplier: baseMultiplier,
+            enemySpawnList: enemySpawnList,
+            totalCount: totalCount,
+            bossWave: bossWave,
+            hatred: waveRow.hatred !== false,
+            clearPrevEnemy: waveRow.clearPrevEnemy === true,
+            isClusterWave: clusterCount > 0,
+            clusterCount: clusterCount,
+        };
+    }
+
+    /** 生态抽样发生在加载阶段，生成阶段继续使用原波次和总预算。 */
+    private applyMonsterEcology(wave: SpawnWaveRuntime, ecologyId: number) {
+        /** 单位分类只来自怪物表，不复用支线精英池。 */
+        const units = app.dataConfig.getTable<Record<string, { unitType: string; canCluster: boolean }>>('unitData');
+        /** 本关普通生态配置 */
+        const ecology = app.dataConfig.getTable<Record<string, MonsterEcologyRow>>('monsterEcologyData')[String(ecologyId)];
+        /** 波次内独立随机状态，重试与读档保留同一精英构成。 */
+        let eliteSeed = (Math.imul(this._mapId, 65537) + wave.wave) >>> 0;
+        for (const entry of wave.enemySpawnList) {
+            if (units[String(entry.enemyId)].unitType === 'elites') {
+                if (ecology.eliteIds.length === 0) throw new Error('[EnemySpawnData] 精英随机池为空');
+                eliteSeed = Math.imul(eliteSeed ^ (eliteSeed >>> 16), 0x45d9f3b) >>> 0;
+                eliteSeed = (Math.imul(eliteSeed, 1664525) + 1013904223) >>> 0;
+                entry.enemyId = ecology.eliteIds[Math.floor(eliteSeed / 4294967296 * ecology.eliteIds.length)];
+            }
+        }
+        /** 保留精英与首领，普通名额汇总后在同一波次内分配。 */
+        const fixedEntries = wave.enemySpawnList.filter(entry => units[String(entry.enemyId)].unitType !== 'enemy');
+        /** 本波普通怪总预算 */
+        const count = wave.enemySpawnList.reduce((total, entry) => total + (units[String(entry.enemyId)].unitType === 'enemy' ? entry.count : 0), 0);
+        if (count === 0) return;
+        /** 显式飞龙集群占用既有集群预算，其余波次按生态抽样。 */
+        const fixedDragonCluster = wave.isClusterWave && wave.enemySpawnList.length === 1 && wave.enemySpawnList[0].enemyId === 108;
+        /** 开局两次蜘蛛集群沿用新手节奏。 */
+        const counts = wave.startTime < 50
+            ? new Map([[110, count]])
+            : fixedDragonCluster ? new Map([[108, count]])
+                : buildEcologyCounts(ecology, count, wave.isClusterWave, Math.imul(this._mapId, 65537) + wave.wave);
+        wave.enemySpawnList = [];
+        for (const [enemyId, amount] of counts) {
+            if (units[String(enemyId)].unitType !== 'enemy' || (wave.isClusterWave && !units[String(enemyId)].canCluster)) {
+                throw new Error('[EnemySpawnData] 普通生态包含错误单位类型或禁用集群怪: ' + enemyId);
+            }
+            wave.enemySpawnList.push({ enemyId, count: amount, spawnInterval: wave.duration > 0 ? wave.duration / amount : 0 });
+        }
+        // 精英和首领保持本波归属；当前首领使用独立波次，其来源索引不变。
+        if (fixedEntries.length > 0) {
+            if (wave.bossWave) wave.enemySpawnList = [...fixedEntries, ...wave.enemySpawnList];
+            else wave.enemySpawnList.push(...fixedEntries);
+        }
+    }
+
+    /** 构建单关预热统计 */
+    private buildStageWarmupSummary(stageRuntime: SpawnStageRuntime) {
+        const warmupSummary = stageRuntime.warmupSummary;
+        const enemyIdSet: Set<number> = new Set();
+        const maxCountByEnemyId: Map<number, number> = new Map();
+
+        for (let i = 0; i < stageRuntime.waveList.length; i++) {
+            const waveRuntime = stageRuntime.waveList[i];
+            warmupSummary.totalSpawnCount += waveRuntime.totalCount;
+            if (waveRuntime.totalCount > warmupSummary.maxWaveCount) {
+                warmupSummary.maxWaveCount = waveRuntime.totalCount;
+            }
+
+            for (let j = 0; j < waveRuntime.enemySpawnList.length; j++) {
+                const enemySpawnRuntime = waveRuntime.enemySpawnList[j];
+                enemyIdSet.add(enemySpawnRuntime.enemyId);
+
+                const oldMaxCount = maxCountByEnemyId.get(enemySpawnRuntime.enemyId);
+                if (oldMaxCount === undefined || enemySpawnRuntime.count > oldMaxCount) {
+                    maxCountByEnemyId.set(enemySpawnRuntime.enemyId, enemySpawnRuntime.count);
+                }
+            }
+        }
+
+        warmupSummary.enemyIdList = Array.from(enemyIdSet.values()).sort(this.sortNumber);
+        warmupSummary.maxCountByEnemyId = maxCountByEnemyId;
+    }
+
+    /** 波次按配置时间排列 */
+    private sortWaveRuntime(left: SpawnWaveRuntime, right: SpawnWaveRuntime) {
+        if (left.startTime !== right.startTime) {
+            return left.startTime - right.startTime;
+        }
+        return left.wave - right.wave;
+    }
+
+    /** 无尽模式严格按波次编号推进 */
+    private sortEndlessWaveRuntime(left: SpawnWaveRuntime, right: SpawnWaveRuntime) {
+        return left.wave - right.wave;
+    }
+
+    /** 数字升序 */
+    private sortNumber(left: number, right: number) {
+        return left - right;
+    }
+
+    /** 解析必填整数数组 */
+    private parseRequiredIntegerArray(
+        rawValue: unknown,
+        tableName: string,
+        rowKey: string,
+        fieldName: string,
+        mustBePositive: boolean,
+    ) {
+        if (!Array.isArray(rawValue)) {
+            throw new Error(`[EnemySpawnData] 配置字段不是数组: table=${tableName}, row=${rowKey}, field=${fieldName}, value=${rawValue}`);
+        }
+        const numberList: number[] = [];
+        for (let i = 0; i < rawValue.length; i++) {
+            const currentValue = Number(rawValue[i]);
+            if (!Number.isFinite(currentValue)) {
+                throw new Error(`[EnemySpawnData] 配置数组存在非法数字: table=${tableName}, row=${rowKey}, field=${fieldName}, index=${i}, value=${rawValue[i]}`);
+            }
+            if (mustBePositive && currentValue <= 0) {
+                throw new Error(`[EnemySpawnData] 配置数组项必须大于0: table=${tableName}, row=${rowKey}, field=${fieldName}, index=${i}, value=${currentValue}`);
+            }
+            numberList.push(currentValue | 0);
+        }
+        return numberList;
+    }
+
+    /** 解析必填数字配置 */
+    private parseRequiredNumber(
+        rawValue: unknown,
+        tableName: string,
+        rowKey: string,
+        fieldName: string,
+        mustBePositive: boolean,
+    ) {
+        const numberValue = Number(rawValue);
+        if (!Number.isFinite(numberValue)) {
+            throw new Error(`[EnemySpawnData] 配置字段不是有效数字: table=${tableName}, row=${rowKey}, field=${fieldName}, value=${rawValue}`);
+        }
+        if (mustBePositive && numberValue <= 0) {
+            throw new Error(`[EnemySpawnData] 配置字段必须大于0: table=${tableName}, row=${rowKey}, field=${fieldName}, value=${numberValue}`);
+        }
+        return numberValue;
+    }
+
+    /** 解析可选正数配置，字段缺失时使用默认值 */
+    private parseOptionalPositiveNumber(
+        rawValue: unknown,
+        tableName: string,
+        rowKey: string,
+        fieldName: string,
+        defaultValue: number,
+    ) {
+        if (rawValue === undefined) {
+            return defaultValue;
+        }
+        return this.parseRequiredNumber(rawValue, tableName, rowKey, fieldName, true);
+    }
+
+    /** 校验两个配置数组长度一致 */
+    private assertSameArrayLength(
+        rowKey: string,
+        leftFieldName: string,
+        leftLength: number,
+        rightFieldName: string,
+        rightLength: number,
+    ) {
+        if (leftLength === rightLength) {
+            return;
+        }
+        throw new Error(`[EnemySpawnData] 配置数组长度不一致: row=${rowKey}, ${leftFieldName}.length=${leftLength}, ${rightFieldName}.length=${rightLength}`);
+    }
+
+    /** 解析必填正整数配置 */
+    private parseRequiredPositiveNumber(
+        rawValue: unknown,
+        tableName: string,
+        rowKey: string,
+        fieldName: string,
+    ) {
+        const numberValue = Number(rawValue);
+        if (!Number.isFinite(numberValue) || numberValue <= 0) {
+            throw new Error(`[EnemySpawnData] 配置字段必须大于0: table=${tableName}, row=${rowKey}, field=${fieldName}, value=${rawValue}`);
+        }
+        return numberValue | 0;
+    }
+
+    /** 获取当前关卡运行时数据 */
+    public getCurrentStageRuntime() {
+        return this._currentStageRuntime;
+    }
+
+    /** 获取当前关卡会出现的怪物编号列表 */
+    public getCurrentStageEnemyIdList() {
+        return this.getCurrentStageRuntime().warmupSummary.enemyIdList;
+    }
+
+    /** 获取当前关卡单波最高刷怪数量 */
+    public getCurrentStageMaxWaveCount() {
+        return this.getCurrentStageRuntime().warmupSummary.maxWaveCount;
+    }
+
+    /** 获取当前关卡总刷怪数量 */
+    public getCurrentStageTotalSpawnCount() {
+        return this.getCurrentStageRuntime().warmupSummary.totalSpawnCount;
+    }
+
+    /** 获取当前关卡每种怪物的建议预热上限 */
+    public getCurrentStageWarmupCountByEnemyId() {
+        return this.getCurrentStageRuntime().warmupSummary.maxCountByEnemyId;
+    }
+}

@@ -170,8 +170,8 @@ test('独立生命攻击倍率只应用一次，旧出生快照恢复不被新�
     assert.equal(first.attack,request.attack*run.firstHalfScaling.attack);
     app.combatData.battleTimeSystem.elapsedSeconds=run.plannedDuration/2;
     const second=new Unit().buildSpawnData(request);
-    assert.equal(second.health,first.health*1.25);
-    assert.equal(second.attack,first.attack*1.15);
+    assert.equal(second.health,request.health*run.secondHalfScaling.health);
+    assert.equal(second.attack,request.attack*run.secondHalfScaling.attack);
     assert.equal(new Unit().buildSpawnData({...request,spawnScaling:first.spawnScaling}).health,first.health);
     const Damage=extractClass(skillRoot+'baseEnemySkill.ts',['buildScaledSkillDamage']);
     const damage=Object.assign(new Damage(),{_unitController:{baseMultiplier:1,unitData:{spawnScaling:run.secondHalfEliteScaling}}});

@@ -125,6 +125,8 @@ test('启动基础配置保持十五路并发，常规波次不阻塞启动且�
     let active = 0;
     let peak = 0;
     let mapContent = '{"0":{"name":"旧配置"}}';
+    /** 同一个远端地址可直接更新移动倍率，无需更换客户端代码。 */
+    let rulesContent = '{"1":{"wolfPlayerSpeedMultiplier":1.25}}';
     /** 可控异步请求，确保测到实际同时发出的请求数量 */
     class Request {
         open(method, url) { this.url = url; }
@@ -136,7 +138,8 @@ test('启动基础配置保持十五路并发，常规波次不阻塞启动且�
             queueMicrotask(() => {
                 active--;
                 this.status = 200;
-                this.responseText = this.url.endsWith('/mapData.json') ? mapContent : '{}';
+                this.responseText = this.url.endsWith('/mapData.json') ? mapContent
+                    : this.url.endsWith('/gameRules.json') ? rulesContent : '{}';
                 this.onload();
             });
         }
@@ -153,19 +156,22 @@ test('启动基础配置保持十五路并发，常规波次不阻塞启动且�
     assert.equal(new Set(requested).size, requested.length);
     assert.equal(requested.filter(url => /\/spawnWaveData\d+\.json$/.test(url)).length, 1);
     assert.equal(config.getTable('mapData')['0'].name, '旧配置');
+    assert.equal(config.getTable('gameRules')[1].wolfPlayerSpeedMultiplier, 1.25);
     assert.equal(storage.reads.filter(key => key.includes('__module__')).length, 1);
     assert.equal(storage.writes.filter(key => key.includes('__module__')).length, 1);
-    /** 模拟下一次启动，同版本目录中只有地图表发生变化 */
+    /** 模拟下一次启动，同版本目录中的地图与移动倍率发生变化。 */
     const firstUrls = [...requested];
     requested.length = 0;
     storage.writes.length = 0;
     mapContent = '{"0":{"name":"新配置"}}';
+    rulesContent = '{"1":{"wolfPlayerSpeedMultiplier":1.6}}';
     const next = new DataConfig();
     next.configure(cache);
     await next.init();
     assert.deepEqual(new Set(requested), new Set(firstUrls));
     assert.equal(next.getTable('mapData')['0'].name, '新配置');
-    assert.equal(storage.writes.length, 2);
+    assert.equal(next.getTable('gameRules')[1].wolfPlayerSpeedMultiplier, 1.6);
+    assert.equal(storage.writes.length, 3);
     /** 配置不变时继续全量检查，避免重复落盘 */
     storage.writes.length = 0;
     requested.length = 0;

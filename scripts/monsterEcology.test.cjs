@@ -125,11 +125,15 @@ test('每经过一场白天首领战仅提高后续关卡一级，源配置与�
     assert.equal(completedDayBosses,40);
 });
 
-test('狼出生速度跟随正常玩家移速，超高速构筑仍保留收益',()=>{
-    assert.equal(resolveWolfSpeed(165,150,150),165);
-    assert.equal(resolveWolfSpeed(165,200,150),216);
-    assert.equal(resolveWolfSpeed(165,50,150),165);
-    assert.equal(resolveWolfSpeed(165,500,150),300);
+test('狼和飞龙出生按玩家移速一点二五倍追速，保留基础下限和两倍上限',()=>{
+    /** 追速倍率直接取当前配置，不使用函数内固定默认值。 */
+    const rules = readConfig('gameRules')[1];
+    assert.equal(resolveWolfSpeed(165,150,150,rules.wolfPlayerSpeedMultiplier,rules.chasePlayerBaseSpeedLimitMultiplier),187.5);
+    assert.equal(resolveWolfSpeed(165,200,150,rules.wolfPlayerSpeedMultiplier,rules.chasePlayerBaseSpeedLimitMultiplier),250);
+    assert.equal(resolveWolfSpeed(165,50,150,rules.wolfPlayerSpeedMultiplier,rules.chasePlayerBaseSpeedLimitMultiplier),165);
+    assert.equal(resolveWolfSpeed(165,500,150,rules.wolfPlayerSpeedMultiplier,rules.chasePlayerBaseSpeedLimitMultiplier),300);
+    assert.equal(resolveWolfSpeed(175,150,150,rules.dragonPlayerSpeedMultiplier,rules.chasePlayerBaseSpeedLimitMultiplier),187.5);
+    assert.equal(resolveWolfSpeed(175,50,150,rules.dragonPlayerSpeedMultiplier,rules.chasePlayerBaseSpeedLimitMultiplier),175);
 });
 
 test('辟邪剑和进化是唯一近战技能，分类减伤与护甲及天赋正确相乘',()=>{

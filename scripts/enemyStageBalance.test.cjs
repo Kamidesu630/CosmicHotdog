@@ -53,7 +53,7 @@ test('全部关卡精确50%强化新怪，独立属性快照和无尽模式保�
         /** 当前关卡倍率缓存。 */
         const spawn = Object.assign(new Spawn(), { currentStageRuntime: { firstHalfScaling: BASE_ENEMY_SPAWN_SCALING,
         firstHalfEliteScaling: BASE_ENEMY_SPAWN_SCALING, firstHalfBossScaling: BASE_ENEMY_SPAWN_SCALING,
-        secondHalfEliteScaling: readEnemySpawnScaling([1.25, 1.15, 1, 1, 1.15]), plannedDuration: duration,
+        secondHalfEliteScaling: readEnemySpawnScaling(map.secondHalfEliteMultiplier === undefined ? map.secondHalfMultiplier : map.secondHalfEliteMultiplier), plannedDuration: duration,
             secondHalfScaling: readEnemySpawnScaling(map.secondHalfMultiplier),
             secondHalfBossScaling: readEnemySpawnScaling(map.secondHalfBossMultiplier) } });
         app.combatData.enemySpawnSystems = spawn;
@@ -61,13 +61,13 @@ test('全部关卡精确50%强化新怪，独立属性快照和无尽模式保�
         app.combatData.battleTimeSystem.elapsedSeconds = duration / 2 - 0.001;
         assert.equal(spawn.getSpawnScaling('enemy').health, 1);
         app.combatData.battleTimeSystem.elapsedSeconds = duration / 2;
-        assert.equal(spawn.getSpawnScaling('enemy').health, 1.25);
-        assert.equal(spawn.getSpawnScaling('elites').attack, 1.15);
-        assert.equal(spawn.getSpawnScaling('boss').health, 1.1);
+        assert.equal(spawn.getSpawnScaling('enemy').health, map.secondHalfMultiplier[0]);
+        assert.equal(spawn.getSpawnScaling('elites').attack, (map.secondHalfEliteMultiplier === undefined ? map.secondHalfMultiplier : map.secondHalfEliteMultiplier)[1]);
+        assert.equal(spawn.getSpawnScaling('boss').health, map.secondHalfBossMultiplier[0]);
         // 暂停期间读数不变，延后结算也不会重新计算半场边界。
-        assert.equal(spawn.getSpawnScaling('enemy').health, 1.25);
+        assert.equal(spawn.getSpawnScaling('enemy').health, map.secondHalfMultiplier[0]);
         app.combatData.battleTimeSystem.elapsedSeconds = duration + 60;
-        assert.equal(spawn.getSpawnScaling('enemy').health, 1.25);
+        assert.equal(spawn.getSpawnScaling('enemy').health, map.secondHalfMultiplier[0]);
         app.combatData.battleMode = 1;
         assert.equal(spawn.getSpawnScaling('boss').health, 1);
     }

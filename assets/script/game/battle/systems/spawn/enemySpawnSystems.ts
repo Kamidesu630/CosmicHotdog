@@ -1285,12 +1285,16 @@ export class EnemySpawnSystems extends BaseWindow {
     }
 
     /** 按实际初始化时刻读取半场倍率，排队跨中场的单位使用出生时强度。 */
-    public getSpawnScaling(unitType: string, normalWaveKind?: 'normal' | 'cluster'): Readonly<EnemySpawnScaling> {
+    public getSpawnScaling(unitType: string, normalWaveKind?: 'normal' | 'cluster', enemyId?: number): Readonly<EnemySpawnScaling> {
         if (app.combatData.battleMode === BattleMode.ENDLESS) return BASE_ENEMY_SPAWN_SCALING;
         /** 根据实际出生时刻选择预先合成的属性快照。 */
         const firstHalf = app.combatData.battleTimeSystem.elapsedSeconds < this.currentStageRuntime.plannedDuration * 0.5;
         if (unitType === 'boss') return firstHalf ? this.currentStageRuntime.firstHalfBossScaling : this.currentStageRuntime.secondHalfBossScaling;
         if (unitType === 'elites') return firstHalf ? this.currentStageRuntime.firstHalfEliteScaling : this.currentStageRuntime.secondHalfEliteScaling;
+        /** 配表集群中的101狼与108飞龙共用强化倍率；特殊事件不携带配表来源。 */
+        if (!firstHalf && unitType === 'enemy' && normalWaveKind === 'cluster' && (enemyId === 101 || enemyId === 108)) {
+            return this.currentStageRuntime.secondHalfClusterWolfScaling;
+        }
         if (!firstHalf && unitType === 'enemy' && this.currentStageRuntime.mapId >= 4) {
             if (normalWaveKind === 'normal') return this.currentStageRuntime.secondHalfNormalScaling;
             if (normalWaveKind === 'cluster') return this.currentStageRuntime.secondHalfClusterScaling;

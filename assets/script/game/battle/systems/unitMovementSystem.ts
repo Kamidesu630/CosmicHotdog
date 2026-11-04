@@ -123,7 +123,7 @@ export class UnitMovementSystem extends Component {
             const index = this._crowdAgents.length;
             if (index === this._crowdAgentPool.length) {
                 this._crowdAgentPool.push({
-                    id: 0, x: 0, y: 0, radius: 0, speed: 0, mobility: 0,
+                    id: 0, group: 0, x: 0, y: 0, radius: 0, speed: 0, mobility: 0,
                     preferredX: 0, preferredY: 0, distanceSq: 0, ring: 0,
                     correctionX: 0, correctionY: 0, velocityX: 0, velocityY: 0, runtime,
                 });

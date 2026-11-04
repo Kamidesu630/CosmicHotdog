@@ -1,0 +1,6 @@
+{
+  "wolfPlayerSpeedMultiplier": 1.25,
+  "dragonPlayerSpeedMultiplier": 1.25,
+  "moonriseWolfPlayerSpeedMultiplier": 1.35,
+  "chasePlayerBaseSpeedLimitMultiplier": 2
+}

@@ -104,7 +104,7 @@ test('咒灵力升级说明按各级数量、范围及伤害变化生成，不�
     for (const rocket of rockets) {
         assert.equal(rocket.spawnRadius, 150);
         assert.equal(rocket.waveInterval, 0.05);
-        assert.deepEqual(rocket.cooldown, [3]);
+        assert.deepEqual(rocket.cooldown, [4.5]);
         assert.deepEqual(rocket.explosionRadiusByLevel, [rocket.level >= 3 ? 50 : 37.5]);
         assert.deepEqual(rocket.damage, [rocket.level >= 4 ? 45 : 30]);
         assert.deepEqual(rocket.waveCountByLevel, [rocket.level === 1 ? 12 : rocket.level === 5 ? 36 : 24]);

@@ -20,6 +20,7 @@ class Vec3 {
     lengthSqr() { return this.x * this.x + this.y * this.y + this.z * this.z; }
     length() { return Math.sqrt(this.lengthSqr()); }
     multiplyScalar(scale) { this.x *= scale; this.y *= scale; this.z *= scale; return this; }
+    add(other) { this.x += other.x; this.y += other.y; this.z += other.z; return this; }
 }
 
 /** 界面依赖不参与本次运动测试 */
@@ -84,7 +85,7 @@ function createWorld() {
             while (!solver.isComplete) solver.process(4096);
             for (const agent of agents) agent.runtime.move.acceptRadialCrowdResult(agent);
         },
-        add(x, y) {
+        add(x, y, data = {}) {
             /** 当前实例及其注册缓存 */
             const move = new UnitMove();
             const position = new Vec3(x, y, 0);
@@ -95,9 +96,9 @@ function createWorld() {
                     parent: null, setPosition(value) { position.set(value); } },
             };
             move.node = runtime.node;
-            move.unitStats = { size: 10, speed: 100, isDead: false, unitController: { unitType: 'enemy', campId: 2, isEnemySkillBehaviorLocked: false } };
+            move.unitStats = { size: 10, speed: 100, isDead: false, unitController: { unitType: 'enemy', campId: 2, unitData: data, isEnemySkillBehaviorLocked: false } };
             move.bindUnitRuntime(runtime);
-            move.setLocalFlowNavigationEnabled(true);
+            move.setLocalFlowNavigationEnabled(data.flying !== true);
             move.setPlayerFlowTargetActive(true);
             units.push(runtime);
             return move;
@@ -125,6 +126,68 @@ test('两个攻击中完全重叠的怪物逐步分离，位移受限且不登�
     assert.equal(first.isMoving, false);
     assert.equal(second.isMoving, false);
     assert.equal(first._currentVelocity.lengthSqr(), 0);
+});
+
+test('飞龙不依赖地面流场即可避让，同类分离而异类不会阻挡狼和飞龙', () => {
+    /** 三类单位互相重叠，只有同类加入后才允许产生分离。 */
+    const world = createWorld();
+    const normal = world.add(100, 0);
+    const wolf = world.add(100, 0, { behaviorType: 'wolf' });
+    const dragon = world.add(100, 0, { flying: true });
+    for (const [move, group] of [[normal, 0], [wolf, 1], [dragon, 2]]) {
+        /** 真实快照写入必须包含飞龙，不能通过跳过飞龙伪造组间无阻挡。 */
+        const snapshot = {};
+        assert.equal(move.writeRadialCrowdAgent(snapshot), true);
+        assert.equal(snapshot.group, group);
+    }
+    assert.equal(dragon._localFlowNavigationEnabled, false);
+    world.solve();
+    for (const move of [normal, wolf, dragon]) assert.equal(move._crowdCorrection.lengthSqr(), 0);
+    world.add(100, 0, { behaviorType: 'wolf' });
+    world.add(100, 0, { flying: true });
+    world.solve();
+    assert.equal(normal._crowdCorrection.lengthSqr(), 0);
+    assert(wolf._crowdCorrection.lengthSqr() > 0);
+    assert(dragon._crowdCorrection.lengthSqr() > 0);
+    world.app.combatData.playerCollisionSystem.isDirectPathClear = () => false;
+    wolf.processStationarySeparation(.1);
+    dragon.processStationarySeparation(.1);
+    assert.equal(wolf._unitRuntime.worldPosition.x, 100);
+    assert.equal(wolf._unitRuntime.worldPosition.y, 0);
+    assert(Math.hypot(dragon._unitRuntime.worldPosition.x - 100, dragon._unitRuntime.worldPosition.y) > 0);
+});
+
+test('飞龙主动移动应用本组修正，不启用地面流场或地面障碍检查', () => {
+    /** 飞龙直接追击玩家，地面障碍模拟为完全阻塞。 */
+    const world = createWorld();
+    const move = world.add(100, 0, { flying: true });
+    move._isMoving = true;
+    move._targetWorldPosition.set(0, 0, 0);
+    move.acceptRadialCrowdResult({ correctionX: 0, correctionY: 30 });
+    /** 美术朝向不参与本次移动验证。 */
+    move.updateFacingByX = () => {};
+    /** 飞龙不应查询地面直通或流场。 */
+    let wallQueries = 0;
+    world.app.combatData.playerCollisionSystem.isDirectPathClear = () => { wallQueries++; return false; };
+    move.processMovement(.1);
+    assert.equal(move._localFlowNavigationEnabled, false);
+    assert.equal(wallQueries, 0);
+    assert(move._unitRuntime.worldPosition.x < 100);
+    assert(move._unitRuntime.worldPosition.y > 0);
+    assert(move._currentVelocity.length() <= 100.000001);
+});
+
+test('对象池复用重新缓存避让分组，飞龙与狼身份不会泄漏到普通单位', () => {
+    /** 同一移动组件依次绑定狼、飞龙和普通单位。 */
+    const world = createWorld();
+    const move = world.add(100, 0, { behaviorType: 'wolf' });
+    for (const [data, group] of [[{ behaviorType: 'wolf' }, 1], [{ flying: true }, 2], [{}, 0]]) {
+        move.unitStats.unitController.unitData = data;
+        move.bindUnitRuntime(move._unitRuntime);
+        const snapshot = {};
+        assert.equal(move.writeRadialCrowdAgent(snapshot), true);
+        assert.equal(snapshot.group, group);
+    }
 });
 
 test('统一避让收集入口跳过Boss，不写入快照且不参与普通怪与精英的邻居配对', () => {

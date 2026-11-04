@@ -23,15 +23,15 @@
     "levelName": "1-1",
     "eliteStartTime": -1,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -73,6 +73,20 @@
       1,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "2": {
@@ -99,15 +113,15 @@
     "levelName": "1-2",
     "eliteStartTime": -1,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -149,6 +163,20 @@
       1.03,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "3": {
@@ -175,15 +203,15 @@
     "levelName": "1-3",
     "eliteStartTime": 180,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -225,6 +253,20 @@
       1.05,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "4": {
@@ -251,15 +293,15 @@
     "levelName": "1-4",
     "eliteStartTime": 180,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -301,6 +343,20 @@
       1.08,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "5": {
@@ -327,15 +383,15 @@
     "levelName": "1-5",
     "eliteStartTime": 180,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -377,6 +433,20 @@
       1.11,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "6": {
@@ -405,15 +475,15 @@
     "levelName": "1-6",
     "eliteStartTime": 180,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -455,6 +525,20 @@
       1.13,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "7": {
@@ -483,15 +567,15 @@
     "levelName": "1-7",
     "eliteStartTime": 180,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -533,6 +617,20 @@
       1.16,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "8": {
@@ -561,15 +659,15 @@
     "levelName": "1-8",
     "eliteStartTime": 180,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -611,6 +709,20 @@
       1.18,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "9": {
@@ -639,15 +751,15 @@
     "levelName": "1-9",
     "eliteStartTime": 180,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -689,6 +801,20 @@
       1.21,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "10": {
@@ -717,15 +843,15 @@
     "levelName": "1-10",
     "eliteStartTime": 180,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -767,6 +893,20 @@
       1.24,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "11": {
@@ -798,15 +938,15 @@
     "levelName": "1-11",
     "eliteStartTime": 240,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -848,6 +988,20 @@
       1.26,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "12": {
@@ -879,15 +1033,15 @@
     "levelName": "1-12",
     "eliteStartTime": 280,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -929,6 +1083,20 @@
       1.29,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "13": {
@@ -960,15 +1128,15 @@
     "levelName": "1-13",
     "eliteStartTime": 195,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -1010,6 +1178,20 @@
       1.32,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "14": {
@@ -1041,15 +1223,15 @@
     "levelName": "1-14",
     "eliteStartTime": 210,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -1091,6 +1273,20 @@
       1.34,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "15": {
@@ -1122,15 +1318,15 @@
     "levelName": "1-15",
     "eliteStartTime": 185,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -1172,6 +1368,20 @@
       1.37,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "16": {
@@ -1205,15 +1415,15 @@
     "levelName": "1-16",
     "eliteStartTime": 225,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -1255,6 +1465,20 @@
       1.39,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "17": {
@@ -1288,15 +1512,15 @@
     "levelName": "1-17",
     "eliteStartTime": 260,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -1338,6 +1562,20 @@
       1.42,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "18": {
@@ -1371,15 +1609,15 @@
     "levelName": "1-18",
     "eliteStartTime": 175,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -1421,6 +1659,20 @@
       1.45,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "19": {
@@ -1454,15 +1706,15 @@
     "levelName": "1-19",
     "eliteStartTime": 220,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -1504,6 +1756,20 @@
       1.47,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "20": {
@@ -1537,15 +1803,15 @@
     "levelName": "1-20",
     "eliteStartTime": 210,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -1587,6 +1853,20 @@
       1.5,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "21": {
@@ -1621,15 +1901,15 @@
     "levelName": "1-21",
     "eliteStartTime": 245,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -1671,6 +1951,20 @@
       1.5324,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "22": {
@@ -1705,15 +1999,15 @@
     "levelName": "1-22",
     "eliteStartTime": 285,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -1755,6 +2049,20 @@
       1.5654,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "23": {
@@ -1789,15 +2097,15 @@
     "levelName": "1-23",
     "eliteStartTime": 200,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -1839,6 +2147,20 @@
       1.5992,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "24": {
@@ -1873,15 +2195,15 @@
     "levelName": "1-24",
     "eliteStartTime": 215,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -1923,6 +2245,20 @@
       1.6337,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "25": {
@@ -1957,15 +2293,15 @@
     "levelName": "1-25",
     "eliteStartTime": 190,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -2007,6 +2343,20 @@
       1.6689,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "26": {
@@ -2042,15 +2392,15 @@
     "levelName": "1-26",
     "eliteStartTime": 230,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -2092,6 +2442,20 @@
       1.7049,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "27": {
@@ -2127,15 +2491,15 @@
     "levelName": "1-27",
     "eliteStartTime": 270,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -2177,6 +2541,20 @@
       1.7417,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "28": {
@@ -2212,15 +2590,15 @@
     "levelName": "1-28",
     "eliteStartTime": 180,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -2262,6 +2640,20 @@
       1.7792,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "29": {
@@ -2297,15 +2689,15 @@
     "levelName": "1-29",
     "eliteStartTime": 225,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -2347,6 +2739,20 @@
       1.8176,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "30": {
@@ -2382,15 +2788,15 @@
     "levelName": "1-30",
     "eliteStartTime": 215,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -2432,6 +2838,20 @@
       1.8568,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "31": {
@@ -2467,15 +2887,15 @@
     "levelName": "1-31",
     "eliteStartTime": 250,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -2517,6 +2937,20 @@
       1.8969,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "32": {
@@ -2552,15 +2986,15 @@
     "levelName": "1-32",
     "eliteStartTime": 290,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -2602,6 +3036,20 @@
       1.9378,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "33": {
@@ -2637,15 +3085,15 @@
     "levelName": "1-33",
     "eliteStartTime": 205,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -2687,6 +3135,20 @@
       1.9796,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "34": {
@@ -2722,15 +3184,15 @@
     "levelName": "1-34",
     "eliteStartTime": 220,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -2772,6 +3234,20 @@
       2.0223,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "35": {
@@ -2807,15 +3283,15 @@
     "levelName": "1-35",
     "eliteStartTime": 190,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -2857,6 +3333,20 @@
       2.0659,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "36": {
@@ -2892,15 +3382,15 @@
     "levelName": "1-36",
     "eliteStartTime": 235,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -2942,6 +3432,20 @@
       2.1105,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "37": {
@@ -2977,15 +3481,15 @@
     "levelName": "1-37",
     "eliteStartTime": 275,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -3027,6 +3531,20 @@
       2.156,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "38": {
@@ -3062,15 +3580,15 @@
     "levelName": "1-38",
     "eliteStartTime": 185,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -3112,6 +3630,20 @@
       2.2025,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "39": {
@@ -3147,15 +3679,15 @@
     "levelName": "1-39",
     "eliteStartTime": 230,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -3197,6 +3729,20 @@
       2.25,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "40": {
@@ -3232,15 +3778,15 @@
     "levelName": "1-40",
     "eliteStartTime": 220,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -3282,6 +3828,20 @@
       2.2985,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "41": {
@@ -3317,15 +3877,15 @@
     "levelName": "1-41",
     "eliteStartTime": 260,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -3367,6 +3927,20 @@
       2.3481,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "42": {
@@ -3402,15 +3976,15 @@
     "levelName": "1-42",
     "eliteStartTime": 300,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -3452,6 +4026,20 @@
       2.3988,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "43": {
@@ -3487,15 +4075,15 @@
     "levelName": "1-43",
     "eliteStartTime": 210,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -3537,6 +4125,20 @@
       2.4505,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "44": {
@@ -3572,15 +4174,15 @@
     "levelName": "1-44",
     "eliteStartTime": 225,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -3622,6 +4224,20 @@
       2.5034,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "45": {
@@ -3657,15 +4273,15 @@
     "levelName": "1-45",
     "eliteStartTime": 195,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -3707,6 +4323,20 @@
       2.5574,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "46": {
@@ -3742,15 +4372,15 @@
     "levelName": "1-46",
     "eliteStartTime": 240,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -3792,6 +4422,20 @@
       2.6125,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "47": {
@@ -3827,15 +4471,15 @@
     "levelName": "1-47",
     "eliteStartTime": 280,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -3877,6 +4521,20 @@
       2.6689,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "48": {
@@ -3912,15 +4570,15 @@
     "levelName": "1-48",
     "eliteStartTime": 190,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -3962,6 +4620,20 @@
       2.7264,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "49": {
@@ -3997,15 +4669,15 @@
     "levelName": "1-49",
     "eliteStartTime": 240,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -4047,6 +4719,20 @@
       2.7852,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "50": {
@@ -4082,15 +4768,15 @@
     "levelName": "1-50",
     "eliteStartTime": 225,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -4132,6 +4818,20 @@
       2.8453,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "51": {
@@ -4167,15 +4867,15 @@
     "levelName": "1-51",
     "eliteStartTime": 265,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -4217,6 +4917,20 @@
       2.9067,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "52": {
@@ -4252,15 +4966,15 @@
     "levelName": "1-52",
     "eliteStartTime": 305,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -4302,6 +5016,20 @@
       2.9694,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "53": {
@@ -4337,15 +5065,15 @@
     "levelName": "1-53",
     "eliteStartTime": 215,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -4387,6 +5115,20 @@
       3.0334,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "54": {
@@ -4422,15 +5164,15 @@
     "levelName": "1-54",
     "eliteStartTime": 235,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -4472,6 +5214,20 @@
       3.0989,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "55": {
@@ -4507,15 +5263,15 @@
     "levelName": "1-55",
     "eliteStartTime": 200,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -4557,6 +5313,20 @@
       3.1657,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "56": {
@@ -4592,15 +5362,15 @@
     "levelName": "1-56",
     "eliteStartTime": 250,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -4642,6 +5412,20 @@
       3.234,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "57": {
@@ -4677,15 +5461,15 @@
     "levelName": "1-57",
     "eliteStartTime": 290,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -4727,6 +5511,20 @@
       3.3037,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "58": {
@@ -4762,15 +5560,15 @@
     "levelName": "1-58",
     "eliteStartTime": 195,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -4812,6 +5610,20 @@
       3.375,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "59": {
@@ -4847,15 +5659,15 @@
     "levelName": "1-59",
     "eliteStartTime": 245,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -4897,6 +5709,20 @@
       3.4478,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "60": {
@@ -4932,15 +5758,15 @@
     "levelName": "1-60",
     "eliteStartTime": 230,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -4982,6 +5808,20 @@
       3.5222,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "61": {
@@ -5017,15 +5857,15 @@
     "levelName": "1-61",
     "eliteStartTime": 270,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -5067,6 +5907,20 @@
       3.5981,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "62": {
@@ -5102,15 +5956,15 @@
     "levelName": "1-62",
     "eliteStartTime": 315,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -5152,6 +6006,20 @@
       3.6757,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "63": {
@@ -5187,15 +6055,15 @@
     "levelName": "1-63",
     "eliteStartTime": 220,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -5237,6 +6105,20 @@
       3.755,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "64": {
@@ -5272,15 +6154,15 @@
     "levelName": "1-64",
     "eliteStartTime": 240,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -5322,6 +6204,20 @@
       3.836,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "65": {
@@ -5357,15 +6253,15 @@
     "levelName": "1-65",
     "eliteStartTime": 205,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -5407,6 +6303,20 @@
       3.9188,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "66": {
@@ -5442,15 +6352,15 @@
     "levelName": "1-66",
     "eliteStartTime": 255,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -5492,6 +6402,20 @@
       4.0033,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "67": {
@@ -5527,15 +6451,15 @@
     "levelName": "1-67",
     "eliteStartTime": 300,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -5577,6 +6501,20 @@
       4.0896,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "68": {
@@ -5612,15 +6550,15 @@
     "levelName": "1-68",
     "eliteStartTime": 200,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -5662,6 +6600,20 @@
       4.1779,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "69": {
@@ -5697,15 +6649,15 @@
     "levelName": "1-69",
     "eliteStartTime": 250,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -5747,6 +6699,20 @@
       4.268,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "70": {
@@ -5782,15 +6748,15 @@
     "levelName": "1-70",
     "eliteStartTime": 240,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -5832,6 +6798,20 @@
       4.36,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "71": {
@@ -5867,15 +6847,15 @@
     "levelName": "1-71",
     "eliteStartTime": 280,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -5917,6 +6897,20 @@
       4.4541,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "72": {
@@ -5952,15 +6946,15 @@
     "levelName": "1-72",
     "eliteStartTime": 325,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -6002,6 +6996,20 @@
       4.5501,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "73": {
@@ -6037,15 +7045,15 @@
     "levelName": "1-73",
     "eliteStartTime": 225,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -6087,6 +7095,20 @@
       4.6483,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "74": {
@@ -6122,15 +7144,15 @@
     "levelName": "1-74",
     "eliteStartTime": 250,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -6172,6 +7194,20 @@
       4.7486,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "75": {
@@ -6207,15 +7243,15 @@
     "levelName": "1-75",
     "eliteStartTime": 215,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -6257,6 +7293,20 @@
       4.851,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "76": {
@@ -6292,15 +7342,15 @@
     "levelName": "1-76",
     "eliteStartTime": 265,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -6342,6 +7392,20 @@
       4.9556,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "77": {
@@ -6377,15 +7441,15 @@
     "levelName": "1-77",
     "eliteStartTime": 305,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -6427,6 +7491,20 @@
       5.0625,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "78": {
@@ -6462,15 +7540,15 @@
     "levelName": "1-78",
     "eliteStartTime": 205,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -6512,6 +7590,20 @@
       5.1717,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "79": {
@@ -6547,15 +7639,15 @@
     "levelName": "1-79",
     "eliteStartTime": 260,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -6597,6 +7689,20 @@
       5.2832,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "80": {
@@ -6632,15 +7738,15 @@
     "levelName": "1-80",
     "eliteStartTime": 245,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -6682,6 +7788,20 @@
       5.3972,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "81": {
@@ -6717,15 +7837,15 @@
     "levelName": "1-81",
     "eliteStartTime": 290,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -6767,6 +7887,20 @@
       5.5136,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "82": {
@@ -6802,15 +7936,15 @@
     "levelName": "1-82",
     "eliteStartTime": 335,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -6852,6 +7986,20 @@
       5.6325,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "83": {
@@ -6887,15 +8035,15 @@
     "levelName": "1-83",
     "eliteStartTime": 230,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -6937,6 +8085,20 @@
       5.754,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "84": {
@@ -6972,15 +8134,15 @@
     "levelName": "1-84",
     "eliteStartTime": 255,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -7022,6 +8184,20 @@
       5.8782,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "85": {
@@ -7057,15 +8233,15 @@
     "levelName": "1-85",
     "eliteStartTime": 220,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -7107,6 +8283,20 @@
       6.0049,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "86": {
@@ -7142,15 +8332,15 @@
     "levelName": "1-86",
     "eliteStartTime": 270,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -7192,6 +8382,20 @@
       6.1345,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "87": {
@@ -7227,15 +8431,15 @@
     "levelName": "1-87",
     "eliteStartTime": 315,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -7277,6 +8481,20 @@
       6.2668,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "88": {
@@ -7312,15 +8530,15 @@
     "levelName": "1-88",
     "eliteStartTime": 210,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -7362,6 +8580,20 @@
       6.402,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "89": {
@@ -7397,15 +8629,15 @@
     "levelName": "1-89",
     "eliteStartTime": 265,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -7447,6 +8679,20 @@
       6.54,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "90": {
@@ -7482,15 +8728,15 @@
     "levelName": "1-90",
     "eliteStartTime": 250,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -7532,6 +8778,20 @@
       6.6811,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "91": {
@@ -7567,15 +8827,15 @@
     "levelName": "1-91",
     "eliteStartTime": 295,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -7617,6 +8877,20 @@
       6.8252,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "92": {
@@ -7652,15 +8926,15 @@
     "levelName": "1-92",
     "eliteStartTime": 340,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -7702,6 +8976,20 @@
       6.9724,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "93": {
@@ -7737,15 +9025,15 @@
     "levelName": "1-93",
     "eliteStartTime": 235,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -7787,6 +9075,20 @@
       7.1228,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "94": {
@@ -7822,15 +9124,15 @@
     "levelName": "1-94",
     "eliteStartTime": 260,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -7872,6 +9174,20 @@
       7.2765,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "95": {
@@ -7907,15 +9223,15 @@
     "levelName": "1-95",
     "eliteStartTime": 225,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -7957,6 +9273,20 @@
       7.4334,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "96": {
@@ -7992,15 +9322,15 @@
     "levelName": "1-96",
     "eliteStartTime": 275,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -8042,6 +9372,20 @@
       7.5938,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "97": {
@@ -8077,15 +9421,15 @@
     "levelName": "1-97",
     "eliteStartTime": 320,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -8127,6 +9471,20 @@
       7.7575,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "98": {
@@ -8162,15 +9520,15 @@
     "levelName": "1-98",
     "eliteStartTime": 215,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -8212,6 +9570,20 @@
       7.9249,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "99": {
@@ -8247,15 +9619,15 @@
     "levelName": "1-99",
     "eliteStartTime": 270,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -8297,6 +9669,20 @@
       8.0958,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "100": {
@@ -8332,15 +9718,15 @@
     "levelName": "1-100",
     "eliteStartTime": 255,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -8382,6 +9768,20 @@
       8.2704,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "101": {
@@ -8417,15 +9817,15 @@
     "levelName": "1-101",
     "eliteStartTime": 300,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -8467,6 +9867,20 @@
       8.4488,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "102": {
@@ -8502,15 +9916,15 @@
     "levelName": "1-102",
     "eliteStartTime": 345,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -8552,6 +9966,20 @@
       8.6311,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "103": {
@@ -8587,15 +10015,15 @@
     "levelName": "1-103",
     "eliteStartTime": 240,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -8637,6 +10065,20 @@
       8.8172,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "104": {
@@ -8672,15 +10114,15 @@
     "levelName": "1-104",
     "eliteStartTime": 265,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -8722,6 +10164,20 @@
       9.0074,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "105": {
@@ -8757,15 +10213,15 @@
     "levelName": "1-105",
     "eliteStartTime": 230,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -8807,6 +10263,20 @@
       9.2017,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "106": {
@@ -8842,15 +10312,15 @@
     "levelName": "1-106",
     "eliteStartTime": 280,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -8892,6 +10362,20 @@
       9.4002,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "107": {
@@ -8927,15 +10411,15 @@
     "levelName": "1-107",
     "eliteStartTime": 330,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -8977,6 +10461,20 @@
       9.6029,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "108": {
@@ -9012,15 +10510,15 @@
     "levelName": "1-108",
     "eliteStartTime": 220,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -9062,6 +10560,20 @@
       9.8101,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "109": {
@@ -9097,15 +10609,15 @@
     "levelName": "1-109",
     "eliteStartTime": 275,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -9147,6 +10659,20 @@
       10.0217,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "110": {
@@ -9182,15 +10708,15 @@
     "levelName": "1-110",
     "eliteStartTime": 260,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -9232,6 +10758,20 @@
       10.2378,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "111": {
@@ -9267,15 +10807,15 @@
     "levelName": "1-111",
     "eliteStartTime": 310,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -9317,6 +10857,20 @@
       10.4587,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "112": {
@@ -9352,15 +10906,15 @@
     "levelName": "1-112",
     "eliteStartTime": 355,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -9402,6 +10956,20 @@
       10.6842,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "113": {
@@ -9437,15 +11005,15 @@
     "levelName": "1-113",
     "eliteStartTime": 250,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -9487,6 +11055,20 @@
       10.9147,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "114": {
@@ -9522,15 +11104,15 @@
     "levelName": "1-114",
     "eliteStartTime": 275,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -9572,6 +11154,20 @@
       11.1501,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "115": {
@@ -9607,15 +11203,15 @@
     "levelName": "1-115",
     "eliteStartTime": 235,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -9657,6 +11253,20 @@
       11.3906,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "116": {
@@ -9692,15 +11302,15 @@
     "levelName": "1-116",
     "eliteStartTime": 290,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -9742,6 +11352,20 @@
       11.6363,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "117": {
@@ -9777,15 +11401,15 @@
     "levelName": "1-117",
     "eliteStartTime": 340,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -9827,6 +11451,20 @@
       11.8873,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "118": {
@@ -9862,15 +11500,15 @@
     "levelName": "1-118",
     "eliteStartTime": 230,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -9912,6 +11550,20 @@
       12.1437,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "119": {
@@ -9947,15 +11599,15 @@
     "levelName": "1-119",
     "eliteStartTime": 285,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -9997,6 +11649,20 @@
       12.4056,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "120": {
@@ -10032,15 +11698,15 @@
     "levelName": "1-120",
     "eliteStartTime": 270,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -10082,6 +11748,20 @@
       12.6732,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "121": {
@@ -10117,15 +11797,15 @@
     "levelName": "1-121",
     "eliteStartTime": 315,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -10167,6 +11847,20 @@
       12.9466,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "122": {
@@ -10202,15 +11896,15 @@
     "levelName": "1-122",
     "eliteStartTime": 365,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -10252,6 +11946,20 @@
       13.2258,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "123": {
@@ -10287,15 +11995,15 @@
     "levelName": "1-123",
     "eliteStartTime": 255,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -10337,6 +12045,20 @@
       13.5111,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "124": {
@@ -10372,15 +12094,15 @@
     "levelName": "1-124",
     "eliteStartTime": 280,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -10422,6 +12144,20 @@
       13.8025,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "125": {
@@ -10457,15 +12193,15 @@
     "levelName": "1-125",
     "eliteStartTime": 240,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -10507,6 +12243,20 @@
       14.1003,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "126": {
@@ -10542,15 +12292,15 @@
     "levelName": "1-126",
     "eliteStartTime": 295,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -10592,6 +12342,20 @@
       14.4044,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "127": {
@@ -10627,15 +12391,15 @@
     "levelName": "1-127",
     "eliteStartTime": 345,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -10677,6 +12441,20 @@
       14.7151,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "128": {
@@ -10712,15 +12490,15 @@
     "levelName": "1-128",
     "eliteStartTime": 235,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -10762,6 +12540,20 @@
       15.0325,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "129": {
@@ -10797,15 +12589,15 @@
     "levelName": "1-129",
     "eliteStartTime": 290,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -10847,6 +12639,20 @@
       15.3567,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "130": {
@@ -10882,15 +12688,15 @@
     "levelName": "1-130",
     "eliteStartTime": 275,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -10932,6 +12738,20 @@
       15.688,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "131": {
@@ -10967,15 +12787,15 @@
     "levelName": "1-131",
     "eliteStartTime": 325,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -11017,6 +12837,20 @@
       16.0264,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "132": {
@@ -11052,15 +12886,15 @@
     "levelName": "1-132",
     "eliteStartTime": 375,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -11102,6 +12936,20 @@
       16.372,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "133": {
@@ -11137,15 +12985,15 @@
     "levelName": "1-133",
     "eliteStartTime": 260,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -11187,6 +13035,20 @@
       16.7252,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "134": {
@@ -11222,15 +13084,15 @@
     "levelName": "1-134",
     "eliteStartTime": 285,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -11272,6 +13134,20 @@
       17.0859,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "135": {
@@ -11307,15 +13183,15 @@
     "levelName": "1-135",
     "eliteStartTime": 245,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -11357,6 +13233,20 @@
       17.4545,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "136": {
@@ -11392,15 +13282,15 @@
     "levelName": "1-136",
     "eliteStartTime": 305,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -11442,6 +13332,20 @@
       17.831,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "137": {
@@ -11477,15 +13381,15 @@
     "levelName": "1-137",
     "eliteStartTime": 355,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -11527,6 +13431,20 @@
       18.2156,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "138": {
@@ -11562,15 +13480,15 @@
     "levelName": "1-138",
     "eliteStartTime": 240,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -11612,6 +13530,20 @@
       18.6085,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "139": {
@@ -11647,15 +13579,15 @@
     "levelName": "1-139",
     "eliteStartTime": 300,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -11697,6 +13629,20 @@
       19.0098,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "140": {
@@ -11732,15 +13678,15 @@
     "levelName": "1-140",
     "eliteStartTime": 280,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -11782,6 +13728,20 @@
       19.4199,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "141": {
@@ -11817,15 +13777,15 @@
     "levelName": "1-141",
     "eliteStartTime": 330,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -11867,6 +13827,20 @@
       19.8388,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "142": {
@@ -11902,15 +13876,15 @@
     "levelName": "1-142",
     "eliteStartTime": 385,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -11952,6 +13926,20 @@
       20.2667,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "143": {
@@ -11987,15 +13975,15 @@
     "levelName": "1-143",
     "eliteStartTime": 265,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -12037,6 +14025,20 @@
       20.7038,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "144": {
@@ -12072,15 +14074,15 @@
     "levelName": "1-144",
     "eliteStartTime": 295,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -12122,6 +14124,20 @@
       21.1504,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "145": {
@@ -12157,15 +14173,15 @@
     "levelName": "1-145",
     "eliteStartTime": 250,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -12207,6 +14223,20 @@
       21.6066,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "146": {
@@ -12242,15 +14272,15 @@
     "levelName": "1-146",
     "eliteStartTime": 310,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -12292,6 +14322,20 @@
       22.0726,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "147": {
@@ -12327,15 +14371,15 @@
     "levelName": "1-147",
     "eliteStartTime": 365,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -12377,6 +14421,20 @@
       22.5487,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "148": {
@@ -12412,15 +14470,15 @@
     "levelName": "1-148",
     "eliteStartTime": 245,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -12462,6 +14520,20 @@
       23.0351,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "149": {
@@ -12497,15 +14569,15 @@
     "levelName": "1-149",
     "eliteStartTime": 305,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -12547,6 +14619,20 @@
       23.532,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "150": {
@@ -12582,15 +14668,15 @@
     "levelName": "1-150",
     "eliteStartTime": 290,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -12632,6 +14718,20 @@
       24.0395,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "151": {
@@ -12667,15 +14767,15 @@
     "levelName": "1-151",
     "eliteStartTime": 340,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -12717,6 +14817,20 @@
       24.5581,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "152": {
@@ -12752,15 +14866,15 @@
     "levelName": "1-152",
     "eliteStartTime": 395,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -12802,6 +14916,20 @@
       25.0878,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "153": {
@@ -12837,15 +14965,15 @@
     "levelName": "1-153",
     "eliteStartTime": 275,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -12887,6 +15015,20 @@
       25.6289,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "154": {
@@ -12922,15 +15064,15 @@
     "levelName": "1-154",
     "eliteStartTime": 300,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -12972,6 +15114,20 @@
       26.1817,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "155": {
@@ -13007,15 +15163,15 @@
     "levelName": "1-155",
     "eliteStartTime": 260,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -13057,6 +15213,20 @@
       26.7464,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "156": {
@@ -13092,15 +15262,15 @@
     "levelName": "1-156",
     "eliteStartTime": 320,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -13142,6 +15312,20 @@
       27.3234,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "157": {
@@ -13177,15 +15361,15 @@
     "levelName": "1-157",
     "eliteStartTime": 370,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -13227,6 +15411,20 @@
       27.9127,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "158": {
@@ -13262,15 +15460,15 @@
     "levelName": "1-158",
     "eliteStartTime": 250,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -13312,6 +15510,20 @@
       28.5148,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "159": {
@@ -13347,15 +15559,15 @@
     "levelName": "1-159",
     "eliteStartTime": 315,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -13397,6 +15609,20 @@
       29.1298,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "160": {
@@ -13432,15 +15658,15 @@
     "levelName": "1-160",
     "eliteStartTime": 295,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -13482,6 +15708,20 @@
       29.7581,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "161": {
@@ -13517,15 +15757,15 @@
     "levelName": "1-161",
     "eliteStartTime": 350,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -13567,6 +15807,20 @@
       30.4,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "162": {
@@ -13602,15 +15856,15 @@
     "levelName": "1-162",
     "eliteStartTime": 405,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -13652,6 +15906,20 @@
       31.0557,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "163": {
@@ -13687,15 +15955,15 @@
     "levelName": "1-163",
     "eliteStartTime": 280,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -13737,6 +16005,20 @@
       31.7256,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "164": {
@@ -13772,15 +16054,15 @@
     "levelName": "1-164",
     "eliteStartTime": 305,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -13822,6 +16104,20 @@
       32.4099,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "165": {
@@ -13857,15 +16153,15 @@
     "levelName": "1-165",
     "eliteStartTime": 265,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -13907,6 +16203,20 @@
       33.109,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "166": {
@@ -13942,15 +16252,15 @@
     "levelName": "1-166",
     "eliteStartTime": 325,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -13992,6 +16302,20 @@
       33.8231,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "167": {
@@ -14027,15 +16351,15 @@
     "levelName": "1-167",
     "eliteStartTime": 380,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -14077,6 +16401,20 @@
       34.5527,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "168": {
@@ -14112,15 +16450,15 @@
     "levelName": "1-168",
     "eliteStartTime": 255,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -14162,6 +16500,20 @@
       35.298,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "169": {
@@ -14197,15 +16549,15 @@
     "levelName": "1-169",
     "eliteStartTime": 320,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -14247,6 +16599,20 @@
       36.0593,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "170": {
@@ -14282,15 +16648,15 @@
     "levelName": "1-170",
     "eliteStartTime": 300,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -14332,6 +16698,20 @@
       36.8371,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "171": {
@@ -14367,15 +16747,15 @@
     "levelName": "1-171",
     "eliteStartTime": 355,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -14417,6 +16797,20 @@
       37.6317,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "172": {
@@ -14452,15 +16846,15 @@
     "levelName": "1-172",
     "eliteStartTime": 410,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -14502,6 +16896,20 @@
       38.4434,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "173": {
@@ -14537,15 +16945,15 @@
     "levelName": "1-173",
     "eliteStartTime": 285,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -14587,6 +16995,20 @@
       39.2726,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "174": {
@@ -14622,15 +17044,15 @@
     "levelName": "1-174",
     "eliteStartTime": 310,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -14672,6 +17094,20 @@
       40.1197,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "175": {
@@ -14707,15 +17143,15 @@
     "levelName": "1-175",
     "eliteStartTime": 270,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -14757,6 +17193,20 @@
       40.985,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "176": {
@@ -14792,15 +17242,15 @@
     "levelName": "1-176",
     "eliteStartTime": 330,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -14842,6 +17292,20 @@
       41.8691,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "177": {
@@ -14877,15 +17341,15 @@
     "levelName": "1-177",
     "eliteStartTime": 385,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -14927,6 +17391,20 @@
       42.7722,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "178": {
@@ -14962,15 +17440,15 @@
     "levelName": "1-178",
     "eliteStartTime": 260,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -15012,6 +17490,20 @@
       43.6947,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "179": {
@@ -15047,15 +17539,15 @@
     "levelName": "1-179",
     "eliteStartTime": 325,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -15097,6 +17589,20 @@
       44.6372,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "180": {
@@ -15132,15 +17638,15 @@
     "levelName": "1-180",
     "eliteStartTime": 305,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -15182,6 +17688,20 @@
       45.6,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "181": {
@@ -15217,15 +17737,15 @@
     "levelName": "1-181",
     "eliteStartTime": 360,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -15267,6 +17787,20 @@
       46.5836,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "182": {
@@ -15302,15 +17836,15 @@
     "levelName": "1-182",
     "eliteStartTime": 415,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -15352,6 +17886,20 @@
       47.5884,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "183": {
@@ -15387,15 +17935,15 @@
     "levelName": "1-183",
     "eliteStartTime": 290,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -15437,6 +17985,20 @@
       48.6148,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "184": {
@@ -15472,15 +18034,15 @@
     "levelName": "1-184",
     "eliteStartTime": 315,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -15522,6 +18084,20 @@
       49.6634,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "185": {
@@ -15557,15 +18133,15 @@
     "levelName": "1-185",
     "eliteStartTime": 270,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -15607,6 +18183,20 @@
       50.7347,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "186": {
@@ -15642,15 +18232,15 @@
     "levelName": "1-186",
     "eliteStartTime": 335,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -15692,6 +18282,20 @@
       51.829,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "187": {
@@ -15727,15 +18331,15 @@
     "levelName": "1-187",
     "eliteStartTime": 385,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -15777,6 +18381,20 @@
       52.9469,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "188": {
@@ -15812,15 +18430,15 @@
     "levelName": "1-188",
     "eliteStartTime": 260,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -15862,6 +18480,20 @@
       54.089,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "189": {
@@ -15897,15 +18529,15 @@
     "levelName": "1-189",
     "eliteStartTime": 325,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -15947,6 +18579,20 @@
       55.2556,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "190": {
@@ -15982,15 +18628,15 @@
     "levelName": "1-190",
     "eliteStartTime": 305,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -16032,6 +18678,20 @@
       56.4475,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "191": {
@@ -16067,15 +18727,15 @@
     "levelName": "1-191",
     "eliteStartTime": 360,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -16117,6 +18777,20 @@
       57.665,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "192": {
@@ -16152,15 +18826,15 @@
     "levelName": "1-192",
     "eliteStartTime": 415,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -16202,6 +18876,20 @@
       58.9089,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "193": {
@@ -16237,15 +18925,15 @@
     "levelName": "1-193",
     "eliteStartTime": 290,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -16287,6 +18975,20 @@
       60.1795,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "194": {
@@ -16322,15 +19024,15 @@
     "levelName": "1-194",
     "eliteStartTime": 315,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -16372,6 +19074,20 @@
       61.4775,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "195": {
@@ -16407,15 +19123,15 @@
     "levelName": "1-195",
     "eliteStartTime": 270,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -16457,6 +19173,20 @@
       62.8036,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "196": {
@@ -16492,15 +19222,15 @@
     "levelName": "1-196",
     "eliteStartTime": 335,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -16542,6 +19272,20 @@
       64.1582,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "197": {
@@ -16577,15 +19321,15 @@
     "levelName": "1-197",
     "eliteStartTime": 385,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -16627,6 +19371,20 @@
       65.5421,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "198": {
@@ -16662,15 +19420,15 @@
     "levelName": "1-198",
     "eliteStartTime": 260,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -16712,6 +19470,20 @@
       66.9558,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "199": {
@@ -16747,15 +19519,15 @@
     "levelName": "1-199",
     "eliteStartTime": 325,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -16797,6 +19569,20 @@
       68.4,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   },
   "200": {
@@ -16832,15 +19618,15 @@
     "levelName": "1-200",
     "eliteStartTime": 305,
     "secondHalfMultiplier": [
+      1.35,
       1.25,
-      1.15,
       1,
       1,
       1.15
     ],
     "secondHalfBossMultiplier": [
-      1.1,
-      1.1,
+      1.3,
+      1.2,
       1,
       1,
       1.15
@@ -16882,6 +19668,20 @@
       69.8754,
       1,
       1
+    ],
+    "secondHalfEliteMultiplier": [
+      1.5,
+      1.3,
+      1,
+      1,
+      1.15
+    ],
+    "secondHalfClusterWolfMultiplier": [
+      1.5,
+      1.5,
+      1,
+      1,
+      1.15
     ]
   }
 }

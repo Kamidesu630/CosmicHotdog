@@ -7,6 +7,8 @@ const { stage, table } = require('../../scripts/balanceV2.cjs');
 const out = __dirname;
 /** 当前地图、单位、源目录地图及上次曲线调整结果。 */
 const maps = table('mapData'), units = table('unitData');
+/** 当前远端游戏规则表对应的四个动态移动倍率。 */
+const movementRules = table('gameRules')[1];
 const source = JSON.parse(fs.readFileSync('配置表_程序/gameConfig/mapData.json', 'utf8'));
 const previous = JSON.parse(fs.readFileSync('outputs/enemy-curve-20261031/mapData.json', 'utf8'));
 /** 类型对应中文及独立属性字段。 */
@@ -34,7 +36,10 @@ for (let id = 1; id <= 200; id++) {
             /** 当前类型和半场合成倍率。 */
             const scaling = unit.unitType === 'boss' ? (late ? runtime.secondHalfBossScaling : runtime.firstHalfBossScaling)
                 : unit.unitType === 'elites' ? (late ? runtime.secondHalfEliteScaling : runtime.firstHalfEliteScaling)
-                    : (late ? runtime.secondHalfScaling : runtime.firstHalfScaling);
+                    : !late ? runtime.firstHalfScaling
+                        : wave.isClusterWave && (entry.enemyId === 101 || entry.enemyId === 108) ? runtime.secondHalfClusterWolfScaling
+                            : id >= 4 ? (wave.isClusterWave ? runtime.secondHalfClusterScaling : runtime.secondHalfNormalScaling)
+                                : runtime.secondHalfScaling;
             /** 出生生命、护甲、攻击及按当前护甲公式计算的等效生命。 */
             const health = unit.health * wave.baseMultiplier * scaling.health;
             const armor = unit.armor * wave.baseMultiplier * scaling.armor;
@@ -53,7 +58,8 @@ for (let id = 1; id <= 200; id++) {
     /** 当前关卡完整计算数据。 */
     const row = { id, daytime: map.daytime, seconds: runtime.plannedDuration, bossLevel: map.bossLevel,
         normal: map.normalAttributeMultiplier, elite: map.eliteAttributeMultiplier, boss: map.bossAttributeMultiplier,
-        secondHalf: map.secondHalfMultiplier, secondHalfBoss: map.secondHalfBossMultiplier,
+        secondHalf: map.secondHalfMultiplier, secondHalfElite: map.secondHalfEliteMultiplier,
+        secondHalfClusterWolf: map.secondHalfClusterWolfMultiplier, secondHalfBoss: map.secondHalfBossMultiplier,
         groups, normalLoad, latePeakLoad, phases, targets, delta: null };
     if (id > 1) {
         /** 上一关对应数据。 */
@@ -86,6 +92,8 @@ const segments = [[2, 10], [11, 20], [21, 50], [51, 100], [101, 150], [151, 200]
 const loadChanges = rows.slice(1).toSorted((left, right) => right.delta.normalLoad - left.delta.normalLoad);
 /** 本轮汇总结果。 */
 const result = { date: '2026-11-04', sourceDifferences, historyDifferences, segments,
+    movementMultipliers: { wolf: movementRules.wolfPlayerSpeedMultiplier, dragon: movementRules.dragonPlayerSpeedMultiplier,
+        moonriseWolf: movementRules.moonriseWolfPlayerSpeedMultiplier, limit: movementRules.chasePlayerBaseSpeedLimitMultiplier },
     biggestLoadRises: loadChanges.slice(0, 10).map(row => ({ id: row.id, percent: row.delta.normalLoad })),
     biggestLoadFalls: loadChanges.slice(-10).reverse().map(row => ({ id: row.id, percent: row.delta.normalLoad })), rows };
 assert.equal(rows.length, 200);
@@ -103,6 +111,8 @@ const lines = ['# 关卡数值模型验算', '', '更新日期：2026-11-04。�
     '- 第21关以后，普通怪每关生命约增加5.3667%，Boss约增加4.6481%；精英第21—40关过渡期间约增加3.91%，第41关起恢复约7.5691%；三类攻击每关约增加2.8321%。四位小数舍入会产生微小差异。',
     '- 精英主动技能前后摇缩短20%，其中死亡冲锋201、213的前摇按最新要求恢复0.5秒，后摇仍为0.4秒；自身冷却减少2秒且不低于0，额外随机间隔恢复原版3—6秒，狙击无额外间隔，Boss间隔和玩家主动技能保持原值。',
     '- Boss死亡冲锋技能101的1—4级前摇由1.5秒缩短20%至1.2秒；连续冲锋后续段沿用原倍率同步缩短，精英冲锋保持现值。',
+    '- 下半场普通怪及其他集群生命+35%、攻击+25%；精英生命+50%、攻击+30%；Boss生命+30%、攻击+20%；配表集群狼与飞龙生命和攻击均+50%。各自相对本关上半场，不重复叠乘。',
+    `- 移动倍率已接入gameRules动态配置：狼追速${movementRules.wolfPlayerSpeedMultiplier}，飞龙追速${movementRules.dragonPlayerSpeedMultiplier}，月升狼追速${movementRules.moonriseWolfPlayerSpeedMultiplier}，常规追速上限为玩家基础移速的${movementRules.chasePlayerBaseSpeedLimitMultiplier}倍。常规出生速度=max(各自基础移速,min(玩家当前移速×对应追速倍率,玩家基础移速×上限倍率))；月升狼仅乘对应追速倍率。狼、飞龙、其他单位仅同组避让，飞龙不启用地面流场。`,
     '- 源Excel、源JSON与运行JSON的本轮目标字段已同步。下文全部逐关数值按调整后的运行JSON刷新，不进行玩家养成、装备补强或通关平衡核算。',
     '- 调整前报告和结果已归档到outputs/curve-growth-20261104/backup；调整实施记录位于outputs/curve-growth-20261104/实施记录.md。', '',
     '## 计算口径', '',
@@ -156,7 +166,8 @@ for (const row of rows.filter(value => !value.daytime)) {
     lines.push(`| ${row.id} | ${row.seconds} | ${bosses.length === 0 ? '无Boss' : bosses.map(target => target.at).join('／')} | ${bosses.length === 0 ? '—' : bosses.map(target => row.seconds - target.at).join('／')} |`);
 }
 lines.push('', '## 半场与结论边界', '',
-    `当前第200关普通怪／精英半场数组：${JSON.stringify(rows[199].secondHalf)}；Boss半场数组：${JSON.stringify(rows[199].secondHalfBoss)}。数组顺序为生命、攻击、护甲、速度、经验。`,
+    `当前第200关普通怪半场数组：${JSON.stringify(rows[199].secondHalf)}；精英：${JSON.stringify(rows[199].secondHalfElite)}；Boss：${JSON.stringify(rows[199].secondHalfBoss)}；配表集群狼与飞龙：${JSON.stringify(rows[199].secondHalfClusterWolf)}。数组顺序为生命、攻击、护甲、速度、经验。`,
+    '普通波狼、飞龙与其他集群采用普通怪倍率；下半场配表狼及飞龙集群从第1关起共用独立生命与攻击倍率。月升、方尖碑及召唤沿用各自事件规则，不自动套用该集群强化。经验仍增加15%，护甲与移速不变。',
     '半场涨幅只对下半场新出生单位生效，不是全场存活怪物统一加血；开场Boss不应叠加下半场倍率。',
     `普通清怪预算上涨最大的关卡：${result.biggestLoadRises.slice(0, 5).map(row => `${row.id - 1}→${row.id}（${pct(row.percent)}）`).join('、')}。`,
     `普通清怪预算下降最大的关卡：${result.biggestLoadFalls.slice(0, 5).map(row => `${row.id - 1}→${row.id}（${pct(row.percent)}）`).join('、')}。`,

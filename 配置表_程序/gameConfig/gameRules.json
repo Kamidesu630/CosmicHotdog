@@ -16,6 +16,10 @@
     "salvageMultiplier": 50,
     "physicalAdDailyLimit": 3,
     "shopRefreshLimit": 3,
-    "itemPickupRadius": 75
+    "itemPickupRadius": 75,
+    "wolfPlayerSpeedMultiplier": 1.25,
+    "dragonPlayerSpeedMultiplier": 1.25,
+    "moonriseWolfPlayerSpeedMultiplier": 1.35,
+    "chasePlayerBaseSpeedLimitMultiplier": 2
   }
 }

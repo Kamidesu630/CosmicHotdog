@@ -1,0 +1,66 @@
+[
+  {
+    "address": "T1",
+    "value": "wolfPlayerSpeedMultiplier"
+  },
+  {
+    "address": "T2",
+    "value": "常规狼追速倍率"
+  },
+  {
+    "address": "T3",
+    "value": "number"
+  },
+  {
+    "address": "T4",
+    "value": 1.25
+  },
+  {
+    "address": "U1",
+    "value": "dragonPlayerSpeedMultiplier"
+  },
+  {
+    "address": "U2",
+    "value": "飞龙追速倍率"
+  },
+  {
+    "address": "U3",
+    "value": "number"
+  },
+  {
+    "address": "U4",
+    "value": 1.25
+  },
+  {
+    "address": "V1",
+    "value": "moonriseWolfPlayerSpeedMultiplier"
+  },
+  {
+    "address": "V2",
+    "value": "月升狼追速倍率"
+  },
+  {
+    "address": "V3",
+    "value": "number"
+  },
+  {
+    "address": "V4",
+    "value": 1.35
+  },
+  {
+    "address": "W1",
+    "value": "chasePlayerBaseSpeedLimitMultiplier"
+  },
+  {
+    "address": "W2",
+    "value": "追速上限相对玩家基础移速倍率"
+  },
+  {
+    "address": "W3",
+    "value": "number"
+  },
+  {
+    "address": "W4",
+    "value": 2
+  }
+]

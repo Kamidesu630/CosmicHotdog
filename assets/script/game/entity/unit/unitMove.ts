@@ -21,6 +21,8 @@ export class UnitMove extends BaseWindow {
     private readonly _crowdCorrection = new Vec3();
     /** 最近一次圈层结果对应的移动系统时间 */
     private _crowdResultTime = Number.NEGATIVE_INFINITY;
+    /** 本次出生的避让组：普通单位零、狼一、飞龙二。 */
+    private _crowdGroup = 0;
     /** 最长拦截预判时间 */
     private readonly _maxInterceptSeconds: number = 2;
     /** 最远拦截预判距离 */
@@ -102,6 +104,9 @@ export class UnitMove extends BaseWindow {
     /** 绑定本次对象池取出后新注册的单位运行时 */
     public bindUnitRuntime(runtime: BattleUnitRuntime) {
         this._unitRuntime = runtime;
+        /** 出生时缓存分组，避免每帧重复读取配置。 */
+        const data = this.unitStats.unitController.unitData;
+        this._crowdGroup = data.behaviorType === 'wolf' ? 1 : data.flying === true ? 2 : 0;
     }
 
     /** 由统一调度器推进一次活跃移动 */
@@ -170,7 +175,7 @@ export class UnitMove extends BaseWindow {
 
         const moveSpeed = this.unitStats.speed;
         this._moveDirection.set(this._flowDirection).multiplyScalar(moveSpeed);
-        if (this._localFlowNavigationEnabled
+        if ((this._localFlowNavigationEnabled || this._crowdGroup === 2)
             && this._playerFlowTargetActive) {
             this._isInsideRvoCameraRange = app.combatData.battleVisualCullingSystem.isWorldPositionInsideRvoRange(
                 this._worldPosition,
@@ -512,8 +517,8 @@ export class UnitMove extends BaseWindow {
             this._worldPosition.z,
         );
         if (this._crowdCorrection.lengthSqr() > 0.0001
-            && app.combatData.playerCollisionSystem.isDirectPathClear(
-                this._worldPosition, this._nextWorldPosition, this.unitStats.size)) {
+            && (this._crowdGroup === 2 || app.combatData.playerCollisionSystem.isDirectPathClear(
+                this._worldPosition, this._nextWorldPosition, this.unitStats.size))) {
             this.applyWorldPosition(this._nextWorldPosition);
         }
     }
@@ -581,6 +586,7 @@ export class UnitMove extends BaseWindow {
     /** 重置对象池复用时的导航状态 */
     private resetNavigationRuntime() {
         this.unregisterMovement();
+        this._crowdGroup = 0;
         this._isMoving = false;
         this._offscreenMovementElapsed = 0;
         this._faceTargetWhileMoving = false;
@@ -626,13 +632,14 @@ export class UnitMove extends BaseWindow {
 
     /** 为玩家中心分帧避让写入当前出生的快照，施法与强控单位作为不可推动障碍 */
     public writeRadialCrowdAgent(agent: RadialCrowdAgent) {
-        if (!this._localFlowNavigationEnabled || this.unitStats.unitController.unitType !== 'enemy'
+        if ((!this._localFlowNavigationEnabled && this._crowdGroup !== 2) || this.unitStats.unitController.unitType !== 'enemy'
             || this.unitStats.unitController.campId !== 2 || this.unitStats.isDead || !this.node.activeInHierarchy) return false;
         this.node.getWorldPosition(this._worldPosition);
         this._isInsideRvoCameraRange = app.combatData.battleVisualCullingSystem.isWorldPositionInsideRvoRange(
             this._worldPosition, this._isInsideRvoCameraRange);
         if (!this._isInsideRvoCameraRange) return false;
         agent.id = this._unitRuntime.unitId;
+        agent.group = this._crowdGroup;
         agent.x = this._worldPosition.x;
         agent.y = this._worldPosition.y;
         agent.radius = this.unitStats.size * this._crowdRadiusScale;
@@ -655,7 +662,7 @@ export class UnitMove extends BaseWindow {
 
     /** 仅对仍在普通追击或待机的单位应用有效修正，强制移动不受影响 */
     private canApplyCrowdCorrection() {
-        return this._localFlowNavigationEnabled
+        return (this._localFlowNavigationEnabled || this._crowdGroup === 2)
             && app.combatData.unitMovementSystem.elapsedSeconds - this._crowdResultTime <= this._crowdResultLifetime
             && !this.unitStats.unitController.isEnemySkillBehaviorLocked
             && !app.combatData.battleEffectSystem.isUnitHardControlled(this.node)
@@ -671,10 +678,10 @@ export class UnitMove extends BaseWindow {
         if (speedSq > this.unitStats.speed * this.unitStats.speed) {
             preferredVelocity.multiplyScalar(this.unitStats.speed / Math.sqrt(speedSq));
         }
-        // 绕行与分离仍须验证地图障碍，禁止直接穿过建筑或墙体。
+        // 地面单位的绕行与分离仍验证地图障碍，飞龙保留原有飞行通行规则。
         this._nextWorldPosition.set(this._worldPosition).add(
             this._recoveryWorldPosition.set(preferredVelocity).multiplyScalar(deltaTime));
-        if (!app.combatData.playerCollisionSystem.isDirectPathClear(
+        if (this._crowdGroup !== 2 && !app.combatData.playerCollisionSystem.isDirectPathClear(
             this._worldPosition, this._nextWorldPosition, this.unitStats.size)) {
             preferredVelocity.set(0, 0, 0);
         }

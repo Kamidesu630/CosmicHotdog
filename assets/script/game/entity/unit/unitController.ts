@@ -338,7 +338,7 @@ export class UnitController extends BaseWindow {
         if (data.battleEnemyId !== undefined) {
             /** 对象池排队结束后才锁定倍率，恢复目标保留存档中的出生倍率。 */
             const scaling = data.spawnScaling === undefined
-                ? app.combatData.enemySpawnSystems.getSpawnScaling(data.unitType, data.normalWaveKind) : data.spawnScaling;
+                ? app.combatData.enemySpawnSystems.getSpawnScaling(data.unitType, data.normalWaveKind, data.battleEnemyId) : data.spawnScaling;
             data = { ...data, spawnScaling: scaling,
                 health: Number(data.health) * scaling.health, attack: Number(data.attack) * scaling.attack,
                 armor: Number(data.armor) * scaling.armor, speed: Number(data.speed) * scaling.speed,
@@ -382,11 +382,16 @@ export class UnitController extends BaseWindow {
             }
             data = { ...data, useSkill: skills, bossSkillLevels: levels };
         }
-        if (data.behaviorType === 'wolf' && data.runtimeCampId === 2) {
+        if ((data.behaviorType === 'wolf' || data.flying === true) && data.runtimeCampId === 2) {
             /** 出生帧玩家当前移速，避免对象池排队时读取过时数值。 */
             const hero = app.combatData.heroData.stats;
+            /** 启动时已校验和缓存的远端游戏规则。 */
+            const rules = app.gameRulesConfig;
             data = { ...data, speed: data.isMoonriseWolf
-                ? hero.speed * 1.25 : resolveWolfSpeed(Number(data.speed), hero.speed, hero.baseSpeed) };
+                ? hero.speed * rules.moonriseWolfPlayerSpeedMultiplier
+                : resolveWolfSpeed(Number(data.speed), hero.speed, hero.baseSpeed,
+                    data.flying === true ? rules.dragonPlayerSpeedMultiplier : rules.wolfPlayerSpeedMultiplier,
+                    rules.chasePlayerBaseSpeedLimitMultiplier) };
         }
         return data;
     }

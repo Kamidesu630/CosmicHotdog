@@ -71,10 +71,10 @@ function movementBattle() {
         const move = new UnitMove();
         move.node = { activeInHierarchy: true, getWorldPosition: out => out.set(x, y, 0) };
         move.unitStats = { size: 15, speed: 100, isDead: false,
-            unitController: { unitType: 'enemy', campId: 2, isEnemySkillBehaviorLocked: false } };
+            unitController: { unitType: 'enemy', campId: 2, unitData: {}, isEnemySkillBehaviorLocked: false } };
         move._localFlowNavigationEnabled = true;
         /** 当前出生身份 */
-        const runtime = { unitId: id, move };
+        const runtime = { unitId: id, move, controller: move.unitStats.unitController };
         move.bindUnitRuntime(runtime);
         units.set(id, runtime);
         return move;
@@ -84,7 +84,7 @@ function movementBattle() {
 
 /** 创建固定初始状态的怪物快照 */
 function agent(id, x, y, overrides = {}) {
-    return { id, x, y, radius: 22.5, speed: 100, mobility: 1,
+    return { id, group: 0, x, y, radius: 22.5, speed: 100, mobility: 1,
         preferredX: 0, preferredY: 0, distanceSq: 0, ring: 0,
         correctionX: 0, correctionY: 0, velocityX: 0, velocityY: 0, ...overrides };
 }
@@ -116,6 +116,27 @@ test('十三只密集怪每对只处理一次，单步分帧与一次算完的�
     solve(other);
     assert.equal(solver.pairCount, 13 * 12 / 2);
     assert.deepEqual(agents, other);
+});
+
+test('狼、飞龙和普通单位的空间格隔离，仅同组配对且分帧结果保持一致', () => {
+    /** 三类单位位于相同位置，组间完全重叠也不产生跨组配对。 */
+    const agents = [0, 1, 2].flatMap(group => [
+        agent(group * 2 + 1, 100, -10, { group }),
+        agent(group * 2 + 2, 100, 10, { group }),
+    ]);
+    const { solver } = solve(agents, 1);
+    assert.equal(solver.pairCount, 3);
+    for (const group of [0, 1, 2]) {
+        /** 单独求解的同组结果应与混合人群中完全相同。 */
+        const alone = [agent(group * 2 + 1, 100, -10, { group }), agent(group * 2 + 2, 100, 10, { group })];
+        solve(alone);
+        for (const expected of alone) {
+            const actual = agents.find(value => value.id === expected.id);
+            assert.equal(actual.correctionX, expected.correctionX);
+            assert.equal(actual.correctionY, expected.correctionY);
+            assert(Math.abs(actual.correctionY) > 0);
+        }
+    }
 });
 
 test('跨圈只让外圈避开内圈，完成的内圈不会被后面的计算改写', () => {
@@ -212,7 +233,7 @@ test('跨帧回收后复用同一组件，旧出生结果不会污染新单位',
     assert.equal(battle.system._crowdAgents.length, 2);
     battle.units.delete(2);
     /** 对象池复用后的新出生登记 */
-    const newRuntime = { unitId: 99, move: reused };
+    const newRuntime = { unitId: 99, move: reused, controller: reused.unitStats.unitController };
     reused.bindUnitRuntime(newRuntime);
     battle.units.set(99, newRuntime);
     /** 限制测试循环次数，避免错误实现无限执行 */

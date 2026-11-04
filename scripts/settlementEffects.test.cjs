@@ -174,9 +174,10 @@ test('普通怪不强化，精英和首领各自只强化一次且不改变移�
     }
 });
 
-test('月升狼出生移速为当前玩家的1.25倍，不叠加普通狼移速规则或十倍狂暴', () => {
+test('月升狼出生移速为当前玩家的1.35倍，不叠加普通狼移速规则或十倍狂暴', () => {
     /** 本次出生时玩家移速 */
-    const app = { combatData: { heroData: { stats: { speed: 240, baseSpeed: 100 } } } };
+    const app = { gameRulesConfig: require('./phase0TestHelpers.cjs').readConfig('gameRules')[1],
+        combatData: { heroData: { stats: { speed: 240, baseSpeed: 100 } } } };
     /** 当前正式生成数据构造及狂暴入口 */
     const Controller = sourceMethods('assets/script/game/entity/unit/unitController.ts', ['buildSpawnData', 'enterRampage'], {
         app, resolveWolfSpeed: () => 180,
@@ -186,12 +187,34 @@ test('月升狼出生移速为当前玩家的1.25倍，不叠加普通狼移速�
     Object.assign(controller, { unitType: 'enemy', baseMultiplier: 30 });
     /** 追加狼的明确生成标记 */
     const wolfData = { behaviorType: 'wolf', runtimeCampId: 2, unitType: 'enemy', speed: 165, isMoonriseWolf: true };
-    assert.equal(controller.buildSpawnData(wolfData).speed, 300);
+    assert.equal(controller.buildSpawnData(wolfData).speed, 324);
     app.combatData.heroData.stats.speed = 320;
-    assert.equal(controller.buildSpawnData(wolfData).speed, 400);
+    assert.equal(controller.buildSpawnData(wolfData).speed, 432);
     assert.equal(controller.buildSpawnData({ ...wolfData, isMoonriseWolf: false }).speed, 180);
     controller.enterRampage();
     assert.equal(controller.baseMultiplier, 30);
+});
+
+test('普通狼和飞龙在实际出生时共用追速，玩家后续加速不会改写已出生数据', () => {
+    /** 当前正式追速函数与可变的玩家移速。 */
+    const { resolveWolfSpeed } = require('./phase0TestHelpers.cjs').load('assets/script/game/battle/systems/spawn/monsterEcology.ts');
+    const app = { gameRulesConfig: require('./phase0TestHelpers.cjs').readConfig('gameRules')[1],
+        combatData: { heroData: { stats: { speed: 150, baseSpeed: 150 } } } };
+    const Controller = sourceMethods('assets/script/game/entity/unit/unitController.ts', ['buildSpawnData'], { app, resolveWolfSpeed });
+    for (const data of [{ behaviorType: 'wolf', speed: 165 }, { behaviorType: 'normal', flying: true, speed: 175 }]) {
+        /** 同一单位重复请求仍按出生时玩家属性独立生成。 */
+        const request = { ...data, runtimeCampId: 2, unitType: 'enemy' };
+        const controller = new Controller();
+        app.combatData.heroData.stats.speed = 150;
+        const first = controller.buildSpawnData(request);
+        assert.equal(first.speed, 187.5);
+        app.combatData.heroData.stats.speed = 200;
+        assert.equal(controller.buildSpawnData(request).speed, 250);
+        app.combatData.heroData.stats.speed = 500;
+        assert.equal(controller.buildSpawnData(request).speed, 300);
+        assert.equal(first.speed, 187.5);
+        assert.equal(request.speed, data.speed);
+    }
 });
 
 test('月升集群可分批追加，每批分帧生成30只十倍狼并独立警告，遵守常规人口上限', async () => {

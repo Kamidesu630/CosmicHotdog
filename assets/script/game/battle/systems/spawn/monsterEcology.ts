@@ -66,9 +66,10 @@ export function buildEcologyCounts(row: MonsterEcologyRow, count: number, cluste
     return counts;
 }
 
-/** 狼出生时参考玩家移速；超过两倍初始速度的构筑仍保留移速收益。 */
-export function resolveWolfSpeed(baseSpeed: number, playerSpeed: number, playerBaseSpeed: number) {
-    return Math.max(baseSpeed, Math.min(playerSpeed * 1.08, playerBaseSpeed * 2));
+/** 狼和飞龙按已校验的动态倍率追速，保留各自基础下限。 */
+export function resolveWolfSpeed(baseSpeed: number, playerSpeed: number, playerBaseSpeed: number,
+    speedMultiplier: number, limitMultiplier: number) {
+    return Math.max(baseSpeed, Math.min(playerSpeed * speedMultiplier, playerBaseSpeed * limitMultiplier));
 }
 
 /** Boss 按地图显式等级解锁，重复挑战不改变技能阶段。 */

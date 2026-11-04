@@ -40,6 +40,14 @@ interface GameRulesRow {
     salvageMultiplier: number;
     /** 非经验物品和宝箱共用的拾取半径 */
     itemPickupRadius: number;
+    /** 常规狼相对玩家当前移速的追速倍率 */
+    wolfPlayerSpeedMultiplier: number;
+    /** 飞龙相对玩家当前移速的追速倍率 */
+    dragonPlayerSpeedMultiplier: number;
+    /** 月升追加狼相对玩家当前移速的倍率 */
+    moonriseWolfPlayerSpeedMultiplier: number;
+    /** 常规追速上限相对玩家基础移速的倍率 */
+    chasePlayerBaseSpeedLimitMultiplier: number;
 }
 
 /** 游戏基础规则配置表 */
@@ -101,6 +109,14 @@ export class GameRulesConfig {
     private _salvageMultiplier = 0;
     /** 非经验物品和宝箱共用的拾取半径 */
     private _itemPickupRadius = 0;
+    /** 常规狼的动态追速倍率 */
+    private _wolfPlayerSpeedMultiplier = 0;
+    /** 飞龙的动态追速倍率 */
+    private _dragonPlayerSpeedMultiplier = 0;
+    /** 月升追加狼的动态追速倍率 */
+    private _moonriseWolfPlayerSpeedMultiplier = 0;
+    /** 常规追速上限相对玩家基础移速的倍率 */
+    private _chasePlayerBaseSpeedLimitMultiplier = 0;
 
     constructor(dataConfig: DataConfig) {
         this._dataConfig = dataConfig;
@@ -137,7 +153,39 @@ export class GameRulesConfig {
         }
         this._salvageMultiplier = gameRules.salvageMultiplier;
         this._itemPickupRadius = this.readIntegerRule(gameRules.itemPickupRadius, 'itemPickupRadius', 0);
+        /** 远端调参必须完整提供正数，字段缺失或非法直接暴露配置错误。 */
+        for (const field of ['wolfPlayerSpeedMultiplier', 'dragonPlayerSpeedMultiplier',
+            'moonriseWolfPlayerSpeedMultiplier', 'chasePlayerBaseSpeedLimitMultiplier'] as const) {
+            const value = gameRules[field];
+            if (!Number.isFinite(value) || value <= 0) {
+                throw new Error(`[GameRulesConfig] 移动倍率非法: field=${field}, value=${value}`);
+            }
+        }
+        this._wolfPlayerSpeedMultiplier = gameRules.wolfPlayerSpeedMultiplier;
+        this._dragonPlayerSpeedMultiplier = gameRules.dragonPlayerSpeedMultiplier;
+        this._moonriseWolfPlayerSpeedMultiplier = gameRules.moonriseWolfPlayerSpeedMultiplier;
+        this._chasePlayerBaseSpeedLimitMultiplier = gameRules.chasePlayerBaseSpeedLimitMultiplier;
         this._isReady = true;
+    }
+
+    /** 常规狼追速倍率 */
+    public get wolfPlayerSpeedMultiplier() {
+        return this._wolfPlayerSpeedMultiplier;
+    }
+
+    /** 飞龙追速倍率 */
+    public get dragonPlayerSpeedMultiplier() {
+        return this._dragonPlayerSpeedMultiplier;
+    }
+
+    /** 月升追加狼追速倍率 */
+    public get moonriseWolfPlayerSpeedMultiplier() {
+        return this._moonriseWolfPlayerSpeedMultiplier;
+    }
+
+    /** 常规追速上限倍率 */
+    public get chasePlayerBaseSpeedLimitMultiplier() {
+        return this._chasePlayerBaseSpeedLimitMultiplier;
     }
 
     /** 获取装备分解回收基础价值的百分比 */

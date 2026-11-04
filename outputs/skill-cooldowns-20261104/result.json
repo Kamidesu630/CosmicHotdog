@@ -1,0 +1,1269 @@
+{
+  "weapons": [
+    {
+      "id": 1001,
+      "table": "rocketStorm",
+      "name": "咒灵力",
+      "levels": [
+        {
+          "level": 1,
+          "cooldown": [
+            4.5
+          ],
+          "desc": "连续向当前目标发射咒力飞弹，目标死亡后切换目标，打完本轮全部波次后进入冷却。"
+        },
+        {
+          "level": 2,
+          "cooldown": [
+            4.5
+          ],
+          "desc": "连续向当前目标发射咒力飞弹，目标死亡后切换目标，打完本轮全部波次后进入冷却。"
+        },
+        {
+          "level": 3,
+          "cooldown": [
+            4.5
+          ],
+          "desc": "连续向当前目标发射咒力飞弹，目标死亡后切换目标，打完本轮全部波次后进入冷却。"
+        },
+        {
+          "level": 4,
+          "cooldown": [
+            4.5
+          ],
+          "desc": "连续向当前目标发射咒力飞弹，目标死亡后切换目标，打完本轮全部波次后进入冷却。"
+        },
+        {
+          "level": 5,
+          "cooldown": [
+            4.5
+          ],
+          "desc": "连续向当前目标发射咒力飞弹，目标死亡后切换目标，打完本轮全部波次后进入冷却。"
+        }
+      ]
+    },
+    {
+      "id": 1002,
+      "table": "chainLightning",
+      "name": "五雷法",
+      "levels": [
+        {
+          "level": 1,
+          "cooldown": [
+            5.5
+          ],
+          "desc": "对目标释放闪电，并在附近敌人间连锁弹射。"
+        },
+        {
+          "level": 2,
+          "cooldown": [
+            5.5
+          ],
+          "desc": "对目标释放闪电，并在附近敌人间连锁弹射。"
+        },
+        {
+          "level": 3,
+          "cooldown": [
+            5.5
+          ],
+          "desc": "对目标释放闪电，并在附近敌人间连锁弹射。"
+        },
+        {
+          "level": 4,
+          "cooldown": [
+            4.4
+          ],
+          "desc": "对目标释放闪电，并在附近敌人间连锁弹射。"
+        },
+        {
+          "level": 5,
+          "cooldown": [
+            4.4
+          ],
+          "desc": "对目标释放闪电，并在附近敌人间连锁弹射。"
+        }
+      ]
+    },
+    {
+      "id": 1003,
+      "table": "trainCharge",
+      "name": "灵车漂移",
+      "levels": [
+        {
+          "level": 1,
+          "cooldown": [
+            6
+          ],
+          "desc": "对目标，召唤灵车穿过，对沿途敌人造成伤害。"
+        },
+        {
+          "level": 2,
+          "cooldown": [
+            6
+          ],
+          "desc": "对目标，召唤灵车穿过，对沿途敌人造成伤害。"
+        },
+        {
+          "level": 3,
+          "cooldown": [
+            6
+          ],
+          "desc": "对目标，召唤灵车穿过，对沿途敌人造成伤害。"
+        },
+        {
+          "level": 4,
+          "cooldown": [
+            5
+          ],
+          "desc": "对目标，召唤灵车穿过，对沿途敌人造成伤害。"
+        },
+        {
+          "level": 5,
+          "cooldown": [
+            5
+          ],
+          "desc": "对目标，召唤灵车穿过，对沿途敌人造成伤害。"
+        }
+      ]
+    },
+    {
+      "id": 1005,
+      "table": "orbitSword",
+      "name": "辟邪剑",
+      "levels": [
+        {
+          "level": 1,
+          "cooldown": [
+            5
+          ],
+          "desc": "在自身周围召唤环绕飞剑，对靠近的目标造成伤害。"
+        },
+        {
+          "level": 2,
+          "cooldown": [
+            5
+          ],
+          "desc": "在自身周围召唤环绕飞剑，对靠近的目标造成伤害。"
+        },
+        {
+          "level": 3,
+          "cooldown": [
+            5
+          ],
+          "desc": "在自身周围召唤环绕飞剑，对靠近的目标造成伤害。"
+        },
+        {
+          "level": 4,
+          "cooldown": [
+            5
+          ],
+          "desc": "在自身周围召唤环绕飞剑，对靠近的目标造成伤害。"
+        },
+        {
+          "level": 5,
+          "cooldown": [
+            5
+          ],
+          "desc": "在自身周围召唤环绕飞剑，对靠近的目标造成伤害。"
+        }
+      ]
+    },
+    {
+      "id": 1006,
+      "table": "runeStrike",
+      "name": "符箓",
+      "levels": [
+        {
+          "level": 1,
+          "cooldown": [
+            2.5
+          ],
+          "desc": "对最近敌人，连续发射符箓飞弹。命中时造成伤害。"
+        },
+        {
+          "level": 2,
+          "cooldown": [
+            2
+          ],
+          "desc": "对最近敌人，连续发射符箓飞弹。命中时造成伤害。"
+        },
+        {
+          "level": 3,
+          "cooldown": [
+            2
+          ],
+          "desc": "对最近敌人，连续发射符箓飞弹。命中时造成伤害。"
+        },
+        {
+          "level": 4,
+          "cooldown": [
+            2
+          ],
+          "desc": "对最近敌人，连续发射符箓飞弹。命中时造成伤害。"
+        },
+        {
+          "level": 5,
+          "cooldown": [
+            2
+          ],
+          "desc": "对最近敌人，连续发射符箓飞弹。命中时造成伤害。"
+        }
+      ]
+    },
+    {
+      "id": 1007,
+      "table": "fireBow",
+      "name": "火弓",
+      "levels": [
+        {
+          "level": 1,
+          "cooldown": [
+            3.5
+          ],
+          "desc": "对敌人发射火焰箭，命中后在落点生成持续伤害火圈。"
+        },
+        {
+          "level": 2,
+          "cooldown": [
+            3.5
+          ],
+          "desc": "对敌人发射火焰箭，命中后在落点生成持续伤害火圈。"
+        },
+        {
+          "level": 3,
+          "cooldown": [
+            3.5
+          ],
+          "desc": "对敌人发射火焰箭，命中后在落点生成持续伤害火圈。"
+        },
+        {
+          "level": 4,
+          "cooldown": [
+            3.5
+          ],
+          "desc": "对敌人发射火焰箭，命中后在落点生成持续伤害火圈。"
+        },
+        {
+          "level": 5,
+          "cooldown": [
+            3.5
+          ],
+          "desc": "对敌人发射火焰箭，命中后在落点生成持续伤害火圈。"
+        }
+      ]
+    },
+    {
+      "id": 1008,
+      "table": "iceArmor",
+      "name": "冰甲",
+      "levels": [
+        {
+          "level": 1,
+          "cooldown": [
+            15
+          ],
+          "desc": "定期补充可抵挡伤害的替身符，升级后解锁消耗爆发、击退及多层储存。"
+        },
+        {
+          "level": 2,
+          "cooldown": [
+            14
+          ],
+          "desc": "定期补充可抵挡伤害的替身符，升级后解锁消耗爆发、击退及多层储存。"
+        },
+        {
+          "level": 3,
+          "cooldown": [
+            14
+          ],
+          "desc": "定期补充可抵挡伤害的替身符，升级后解锁消耗爆发、击退及多层储存。"
+        },
+        {
+          "level": 4,
+          "cooldown": [
+            13
+          ],
+          "desc": "定期补充可抵挡伤害的替身符，升级后解锁消耗爆发、击退及多层储存。"
+        },
+        {
+          "level": 5,
+          "cooldown": [
+            13
+          ],
+          "desc": "定期补充可抵挡伤害的替身符，升级后解锁消耗爆发、击退及多层储存。"
+        }
+      ]
+    },
+    {
+      "id": 1009,
+      "table": "boomerang",
+      "name": "血滴子",
+      "levels": [
+        {
+          "level": 1,
+          "cooldown": [
+            4
+          ],
+          "desc": "发射血滴子，命中去程与回程沿途敌人各一次。"
+        },
+        {
+          "level": 2,
+          "cooldown": [
+            4
+          ],
+          "desc": "发射血滴子，命中去程与回程沿途敌人各一次。"
+        },
+        {
+          "level": 3,
+          "cooldown": [
+            4
+          ],
+          "desc": "发射血滴子，命中去程与回程沿途敌人各一次。"
+        },
+        {
+          "level": 4,
+          "cooldown": [
+            3.5
+          ],
+          "desc": "发射血滴子，命中去程与回程沿途敌人各一次。"
+        },
+        {
+          "level": 5,
+          "cooldown": [
+            3.5
+          ],
+          "desc": "发射血滴子，命中去程与回程沿途敌人各一次。"
+        }
+      ]
+    },
+    {
+      "id": 1010,
+      "table": "orbitalCannon",
+      "name": "跟你爆了！",
+      "levels": [
+        {
+          "level": 1,
+          "cooldown": [
+            30
+          ],
+          "desc": "在自身周围随机区域引发轰击，对范围内敌人造成高额伤害。"
+        },
+        {
+          "level": 2,
+          "cooldown": [
+            25
+          ],
+          "desc": "在自身周围随机区域引发轰击，对范围内敌人造成高额伤害。"
+        },
+        {
+          "level": 3,
+          "cooldown": [
+            25
+          ],
+          "desc": "在自身周围随机区域引发轰击，对范围内敌人造成高额伤害。"
+        },
+        {
+          "level": 4,
+          "cooldown": [
+            20
+          ],
+          "desc": "在自身周围随机区域引发轰击，对范围内敌人造成高额伤害。"
+        },
+        {
+          "level": 5,
+          "cooldown": [
+            20
+          ],
+          "desc": "在自身周围随机区域引发轰击，对范围内敌人造成高额伤害。"
+        }
+      ]
+    },
+    {
+      "id": 1011,
+      "table": "shotgunPierce",
+      "name": "炎炎焰",
+      "levels": [
+        {
+          "level": 1,
+          "cooldown": [
+            2.5
+          ],
+          "desc": "锁定最近敌人，分波发射扇形火焰，对沿途敌人造成伤害。"
+        },
+        {
+          "level": 2,
+          "cooldown": [
+            2.5
+          ],
+          "desc": "锁定最近敌人，分波发射扇形火焰，对沿途敌人造成伤害。"
+        },
+        {
+          "level": 3,
+          "cooldown": [
+            2.5
+          ],
+          "desc": "锁定最近敌人，分波发射扇形火焰，对沿途敌人造成伤害。"
+        },
+        {
+          "level": 4,
+          "cooldown": [
+            2
+          ],
+          "desc": "锁定最近敌人，分波发射扇形火焰，对沿途敌人造成伤害。"
+        },
+        {
+          "level": 5,
+          "cooldown": [
+            2
+          ],
+          "desc": "锁定最近敌人，分波发射扇形火焰，对沿途敌人造成伤害。"
+        }
+      ]
+    }
+  ],
+  "advanced": [
+    {
+      "id": 10001,
+      "table": "rocketStorm",
+      "name": "超级咒术娃",
+      "levels": [
+        {
+          "level": 1,
+          "cooldown": [
+            0
+          ],
+          "desc": "发射巨量咒力弹，自动锁定玩家范围内最近敌人。"
+        }
+      ]
+    },
+    {
+      "id": 10002,
+      "table": "chainLightning",
+      "name": "奔雷决",
+      "levels": [
+        {
+          "level": 1,
+          "cooldown": [
+            2.5
+          ],
+          "desc": "对玩家周围敌人落下雷霆，造成范围伤害。"
+        }
+      ]
+    },
+    {
+      "id": 10005,
+      "table": "orbitSword",
+      "name": "黄金回旋",
+      "levels": [
+        {
+          "level": 1,
+          "cooldown": [
+            3
+          ],
+          "desc": "永久环绕飞剑旋转切割，对命中目标造成伤害并击退。"
+        }
+      ]
+    },
+    {
+      "id": 10006,
+      "table": "runeStrike",
+      "name": "通天箓",
+      "levels": [
+        {
+          "level": 1,
+          "cooldown": [
+            1.25
+          ],
+          "desc": "发射巨量可穿透的符箓，对沿途敌人造成伤害。"
+        }
+      ]
+    },
+    {
+      "id": 10008,
+      "table": "iceArmor",
+      "name": "永续冰甲",
+      "levels": [
+        {
+          "level": 1,
+          "cooldown": [
+            13
+          ],
+          "desc": "获得永久冰甲，消耗时对范围内敌人造成伤害并冻结。"
+        }
+      ]
+    },
+    {
+      "id": 10009,
+      "table": "boomerang",
+      "name": "子母回旋刃",
+      "levels": [
+        {
+          "level": 1,
+          "cooldown": [
+            4
+          ],
+          "desc": "血滴子对首个命中的敌人造成弹丸散射效果。"
+        }
+      ]
+    },
+    {
+      "id": 10010,
+      "table": "orbitalCannon",
+      "name": "超级大爆",
+      "levels": [
+        {
+          "level": 1,
+          "cooldown": [
+            25
+          ],
+          "desc": "轰炸秒杀全图普通怪物，其经验掉落提升至1.5倍。"
+        }
+      ]
+    }
+  ],
+  "hero": [
+    {
+      "id": 102,
+      "table": "explodeProjectile",
+      "name": "惊涛骇浪",
+      "levels": [
+        {
+          "level": 1,
+          "cooldown": [
+            30
+          ],
+          "desc": "冷却30秒，朝瞄准方向发射水灵弹，命中后在350范围内爆炸，造成250%攻击力伤害。"
+        },
+        {
+          "level": 2,
+          "cooldown": [
+            30
+          ],
+          "desc": "冷却30秒，朝瞄准方向发射水灵弹，命中后在350范围内爆炸，造成325%攻击力伤害。"
+        },
+        {
+          "level": 3,
+          "cooldown": [
+            30
+          ],
+          "desc": "冷却30秒，朝瞄准方向发射水灵弹，命中后在450范围内爆炸，造成325%攻击力伤害。"
+        },
+        {
+          "level": 4,
+          "cooldown": [
+            30
+          ],
+          "desc": "冷却30秒，朝瞄准方向发射水灵弹，命中后在450范围内爆炸，造成400%攻击力伤害。"
+        },
+        {
+          "level": 5,
+          "cooldown": [
+            30
+          ],
+          "desc": "冷却30秒，朝瞄准方向发射水灵弹，命中后在600范围内爆炸，造成400%攻击力伤害。"
+        },
+        {
+          "level": 6,
+          "cooldown": [
+            30
+          ],
+          "desc": "冷却30秒，朝瞄准方向发射水灵弹，命中后在600范围内爆炸，造成475%攻击力伤害。"
+        }
+      ]
+    },
+    {
+      "id": 103,
+      "table": "killingSpree",
+      "name": "杀戮加速",
+      "levels": [
+        {
+          "level": 1,
+          "cooldown": null,
+          "desc": "每击杀20个敌人，自身获得持续2秒的增益效果，主动冷却速度提升200%。"
+        },
+        {
+          "level": 2,
+          "cooldown": null,
+          "desc": "每击杀20个敌人，自身获得持续2秒的增益效果，主动冷却速度提升250%。"
+        },
+        {
+          "level": 3,
+          "cooldown": null,
+          "desc": "每击杀20个敌人，自身获得持续2.5秒的增益效果，主动冷却速度提升250%。"
+        },
+        {
+          "level": 4,
+          "cooldown": null,
+          "desc": "每击杀20个敌人，自身获得持续2.5秒的增益效果，主动冷却速度提升300%。"
+        },
+        {
+          "level": 5,
+          "cooldown": null,
+          "desc": "每击杀20个敌人，自身获得持续3秒的增益效果，主动冷却速度提升300%。"
+        },
+        {
+          "level": 6,
+          "cooldown": null,
+          "desc": "每击杀20个敌人，自身获得持续3秒的增益效果，主动冷却速度提升350%。"
+        }
+      ]
+    },
+    {
+      "id": 104,
+      "table": "shotgunBurst",
+      "name": "灵符爆发",
+      "levels": [
+        {
+          "level": 1,
+          "cooldown": [
+            8
+          ],
+          "desc": "冷却8秒，朝瞄准方向连续释放3波、每波3枚符箓，每枚造成85%攻击力伤害，可暴击。"
+        },
+        {
+          "level": 2,
+          "cooldown": [
+            8
+          ],
+          "desc": "冷却8秒，朝瞄准方向连续释放3波、每波3枚符箓，每枚造成97.75%攻击力伤害，可暴击。"
+        },
+        {
+          "level": 3,
+          "cooldown": [
+            8
+          ],
+          "desc": "冷却8秒，朝瞄准方向连续释放3波、每波4枚符箓，每枚造成97.75%攻击力伤害，可暴击。"
+        },
+        {
+          "level": 4,
+          "cooldown": [
+            8
+          ],
+          "desc": "冷却8秒，朝瞄准方向连续释放3波、每波4枚符箓，每枚造成110.5%攻击力伤害，可暴击。"
+        },
+        {
+          "level": 5,
+          "cooldown": [
+            8
+          ],
+          "desc": "冷却8秒，朝瞄准方向连续释放3波、每波5枚符箓，每枚造成110.5%攻击力伤害，可暴击。"
+        },
+        {
+          "level": 6,
+          "cooldown": [
+            8
+          ],
+          "desc": "冷却8秒，朝瞄准方向连续释放3波、每波5枚符箓，每枚造成127.5%攻击力伤害，可暴击。"
+        }
+      ]
+    },
+    {
+      "id": 105,
+      "table": "goldenShield",
+      "name": "金光咒",
+      "levels": [
+        {
+          "level": 1,
+          "cooldown": [
+            10
+          ],
+          "desc": "冷却10秒，对自身周围150范围内敌人造成175%攻击力伤害，获得1.5秒无敌，将本次造成总实际伤害的50%转化为永久护盾；重复释放保留较高护盾。"
+        },
+        {
+          "level": 2,
+          "cooldown": [
+            8
+          ],
+          "desc": "冷却8秒，对自身周围150范围内敌人造成175%攻击力伤害，获得1.5秒无敌，将本次造成总实际伤害的50%转化为永久护盾；重复释放保留较高护盾。"
+        },
+        {
+          "level": 3,
+          "cooldown": [
+            8
+          ],
+          "desc": "冷却8秒，对自身周围150范围内敌人造成225%攻击力伤害，获得1.5秒无敌，将本次造成总实际伤害的50%转化为永久护盾；重复释放保留较高护盾。"
+        },
+        {
+          "level": 4,
+          "cooldown": [
+            8
+          ],
+          "desc": "冷却8秒，对自身周围150范围内敌人造成225%攻击力伤害，获得1.5秒无敌，将本次造成总实际伤害的65%转化为永久护盾；重复释放保留较高护盾。"
+        },
+        {
+          "level": 5,
+          "cooldown": [
+            8
+          ],
+          "desc": "冷却8秒，对自身周围150范围内敌人造成275%攻击力伤害，获得1.5秒无敌，将本次造成总实际伤害的65%转化为永久护盾；重复释放保留较高护盾。"
+        },
+        {
+          "level": 6,
+          "cooldown": [
+            8
+          ],
+          "desc": "冷却8秒，对自身周围150范围内敌人造成275%攻击力伤害，获得1.5秒无敌，将本次造成总实际伤害的75%转化为永久护盾；重复释放保留较高护盾。"
+        }
+      ]
+    },
+    {
+      "id": 107,
+      "table": "foxRush",
+      "name": "狐爷冲击",
+      "levels": [
+        {
+          "level": 1,
+          "cooldown": [
+            16
+          ],
+          "desc": "冷却16秒，朝瞄准方向释放狐爷，单次命中造成90%攻击力伤害，贯穿路径敌人；在可视区域边缘最多反弹1次。"
+        },
+        {
+          "level": 2,
+          "cooldown": [
+            16
+          ],
+          "desc": "冷却16秒，朝瞄准方向释放狐爷，单次命中造成90%攻击力伤害，贯穿路径敌人；在可视区域边缘最多反弹3次。"
+        },
+        {
+          "level": 3,
+          "cooldown": [
+            16
+          ],
+          "desc": "冷却16秒，朝瞄准方向释放狐爷，单次命中造成120%攻击力伤害，贯穿路径敌人；在可视区域边缘最多反弹3次。"
+        },
+        {
+          "level": 4,
+          "cooldown": [
+            16
+          ],
+          "desc": "冷却16秒，朝瞄准方向释放狐爷，单次命中造成120%攻击力伤害，贯穿路径敌人；在可视区域边缘最多反弹5次。"
+        },
+        {
+          "level": 5,
+          "cooldown": [
+            12
+          ],
+          "desc": "冷却12秒，朝瞄准方向释放狐爷，单次命中造成120%攻击力伤害，贯穿路径敌人；在可视区域边缘最多反弹5次。"
+        },
+        {
+          "level": 6,
+          "cooldown": [
+            12
+          ],
+          "desc": "冷却12秒，朝瞄准方向释放狐爷，单次命中造成150%攻击力伤害，贯穿路径敌人；在可视区域边缘最多反弹5次。"
+        }
+      ]
+    },
+    {
+      "id": 108,
+      "table": "treasureHunt",
+      "name": "寻龙诀",
+      "levels": [
+        {
+          "level": 1,
+          "cooldown": [
+            7
+          ],
+          "desc": "每隔7秒定位一次6000范围内距离角色最近的1个未开启宝箱，距离越近指示越精确。"
+        },
+        {
+          "level": 2,
+          "cooldown": [
+            7
+          ],
+          "desc": "每隔7秒定位一次6000范围内距离角色最近的2个未开启宝箱，距离越近指示越精确。"
+        },
+        {
+          "level": 3,
+          "cooldown": [
+            7
+          ],
+          "desc": "每隔7秒定位一次10000范围内距离角色最近的2个未开启宝箱，距离越近指示越精确。"
+        },
+        {
+          "level": 4,
+          "cooldown": [
+            5
+          ],
+          "desc": "每隔5秒定位一次10000范围内距离角色最近的2个未开启宝箱，距离越近指示越精确。"
+        },
+        {
+          "level": 5,
+          "cooldown": [
+            5
+          ],
+          "desc": "每隔5秒定位一次10000范围内距离角色最近的3个未开启宝箱，距离越近指示越精确。"
+        },
+        {
+          "level": 6,
+          "cooldown": [
+            5
+          ],
+          "desc": "每隔5秒定位一次12000范围内距离角色最近的3个未开启宝箱，距离越近指示越精确。"
+        }
+      ]
+    }
+  ],
+  "unused": [
+    {
+      "id": 101,
+      "table": "pierceProjectile",
+      "name": "贯穿攻击",
+      "levels": [
+        {
+          "level": 1,
+          "cooldown": [
+            7
+          ],
+          "desc": "每7秒，朝当前瞄准方向发射1枚贯穿弹，对路径上的敌人造成100点伤害。"
+        }
+      ]
+    },
+    {
+      "id": 106,
+      "table": "extraAmmo",
+      "name": "双生火焰",
+      "levels": [
+        {
+          "level": 1,
+          "cooldown": null,
+          "desc": "任意武器完成一次施放后，有30%概率为下一次霰弹穿透额外积累1颗子弹。"
+        }
+      ]
+    },
+    {
+      "id": 1004,
+      "table": "rabbitGun",
+      "name": "穿风刺",
+      "levels": [
+        {
+          "level": 1,
+          "cooldown": [
+            3
+          ],
+          "desc": "对前方扇形范围内的敌人持续造成伤害。"
+        },
+        {
+          "level": 2,
+          "cooldown": [
+            3
+          ],
+          "desc": "对前方扇形范围内的敌人持续造成伤害。"
+        },
+        {
+          "level": 3,
+          "cooldown": [
+            3
+          ],
+          "desc": "对前方扇形范围内的敌人持续造成伤害。"
+        },
+        {
+          "level": 4,
+          "cooldown": [
+            3
+          ],
+          "desc": "对前方扇形范围内的敌人持续造成伤害。"
+        },
+        {
+          "level": 5,
+          "cooldown": [
+            3
+          ],
+          "desc": "对前方扇形范围内的敌人持续造成伤害。"
+        }
+      ]
+    },
+    {
+      "id": 10004,
+      "table": "rabbitGun",
+      "name": "狂暴扎",
+      "levels": [
+        {
+          "level": 1,
+          "cooldown": [
+            3
+          ],
+          "desc": "对前方扇形范围内的敌人持续造成伤害。"
+        }
+      ]
+    }
+  ],
+  "enemy": [
+    {
+      "id": 101,
+      "table": "deathCharge",
+      "name": "死亡冲撞",
+      "levels": [
+        {
+          "level": 1,
+          "cooldown": 5
+        },
+        {
+          "level": 2,
+          "cooldown": 5
+        },
+        {
+          "level": 3,
+          "cooldown": 5
+        },
+        {
+          "level": 4,
+          "cooldown": 5
+        }
+      ]
+    },
+    {
+      "id": 103,
+      "table": "shockwave",
+      "name": "钢铁冲击",
+      "levels": [
+        {
+          "level": 1,
+          "cooldown": 5
+        },
+        {
+          "level": 2,
+          "cooldown": 5
+        }
+      ]
+    },
+    {
+      "id": 104,
+      "table": "donutBlast",
+      "name": "月环冲击",
+      "levels": [
+        {
+          "level": 1,
+          "cooldown": 5
+        },
+        {
+          "level": 2,
+          "cooldown": 5
+        }
+      ]
+    },
+    {
+      "id": 105,
+      "table": "waveBarrage",
+      "name": "波纹齐射",
+      "levels": [
+        {
+          "level": 1,
+          "cooldown": 5
+        },
+        {
+          "level": 2,
+          "cooldown": 5
+        },
+        {
+          "level": 3,
+          "cooldown": 5
+        },
+        {
+          "level": 4,
+          "cooldown": 5
+        }
+      ]
+    },
+    {
+      "id": 106,
+      "table": "groundFire",
+      "name": "地火",
+      "levels": [
+        {
+          "level": 1,
+          "cooldown": 10
+        },
+        {
+          "level": 2,
+          "cooldown": 10
+        },
+        {
+          "level": 3,
+          "cooldown": 10
+        },
+        {
+          "level": 4,
+          "cooldown": 10
+        }
+      ]
+    },
+    {
+      "id": 107,
+      "table": "halfSlash",
+      "name": "半场刀",
+      "levels": [
+        {
+          "level": 1,
+          "cooldown": 10
+        }
+      ]
+    },
+    {
+      "id": 108,
+      "table": "radialBarrage",
+      "name": "环形低速弹幕",
+      "levels": [
+        {
+          "level": 1,
+          "cooldown": 9
+        },
+        {
+          "level": 2,
+          "cooldown": 9
+        },
+        {
+          "level": 3,
+          "cooldown": 9
+        },
+        {
+          "level": 4,
+          "cooldown": 9
+        },
+        {
+          "level": 5,
+          "cooldown": 9
+        },
+        {
+          "level": 6,
+          "cooldown": 9
+        },
+        {
+          "level": 7,
+          "cooldown": 9
+        },
+        {
+          "level": 8,
+          "cooldown": 9
+        }
+      ]
+    },
+    {
+      "id": 109,
+      "table": "scatterBarrage",
+      "name": "散弹弹幕",
+      "levels": [
+        {
+          "level": 1,
+          "cooldown": 9
+        },
+        {
+          "level": 2,
+          "cooldown": 9
+        },
+        {
+          "level": 3,
+          "cooldown": 9
+        },
+        {
+          "level": 4,
+          "cooldown": 9
+        },
+        {
+          "level": 5,
+          "cooldown": 9
+        },
+        {
+          "level": 6,
+          "cooldown": 9
+        },
+        {
+          "level": 7,
+          "cooldown": 9
+        },
+        {
+          "level": 8,
+          "cooldown": 9
+        }
+      ]
+    },
+    {
+      "id": 110,
+      "table": "deathTransference",
+      "name": "死亡传送",
+      "levels": [
+        {
+          "level": 1,
+          "cooldown": 15
+        }
+      ]
+    },
+    {
+      "id": 201,
+      "table": "deathCharge",
+      "name": "鬼卷轴冲撞",
+      "levels": [
+        {
+          "level": 1,
+          "cooldown": 5
+        }
+      ]
+    },
+    {
+      "id": 211,
+      "table": "waveBarrage",
+      "name": "弱化波纹齐射",
+      "levels": [
+        {
+          "level": 1,
+          "cooldown": 7
+        }
+      ]
+    },
+    {
+      "id": 212,
+      "table": "scatterBarrage",
+      "name": "弱化散弹齐射",
+      "levels": [
+        {
+          "level": 1,
+          "cooldown": 8
+        }
+      ]
+    },
+    {
+      "id": 213,
+      "table": "deathCharge",
+      "name": "强化鬼卷轴冲撞",
+      "levels": [
+        {
+          "level": 1,
+          "cooldown": 5
+        }
+      ]
+    },
+    {
+      "id": 214,
+      "table": "waveBarrage",
+      "name": "强化波纹齐射",
+      "levels": [
+        {
+          "level": 1,
+          "cooldown": 7
+        }
+      ]
+    },
+    {
+      "id": 215,
+      "table": "waveBarrage",
+      "name": "狙击波纹齐射",
+      "levels": [
+        {
+          "level": 1,
+          "cooldown": 0
+        }
+      ]
+    },
+    {
+      "id": 216,
+      "table": "radialBarrage",
+      "name": "冲锋附加环形弹幕",
+      "levels": [
+        {
+          "level": 1,
+          "cooldown": 1
+        }
+      ]
+    },
+    {
+      "id": 221,
+      "table": "summonUnits",
+      "name": "强化鬼婆召唤",
+      "levels": [
+        {
+          "level": 1,
+          "cooldown": 12
+        }
+      ]
+    },
+    {
+      "id": 222,
+      "table": "summonUnits",
+      "name": "定点自爆召唤",
+      "levels": [
+        {
+          "level": 1,
+          "cooldown": 16
+        }
+      ]
+    },
+    {
+      "id": 223,
+      "table": "summonUnits",
+      "name": "随机定点召唤",
+      "levels": [
+        {
+          "level": 1,
+          "cooldown": 16
+        }
+      ]
+    },
+    {
+      "id": 301,
+      "table": "selfDestruct",
+      "name": "灯笼自爆",
+      "levels": [
+        {
+          "level": 1,
+          "cooldown": 0
+        }
+      ]
+    },
+    {
+      "id": 302,
+      "table": "summonUnits",
+      "name": "巫婆召唤",
+      "levels": [
+        {
+          "level": 1,
+          "cooldown": 12
+        }
+      ]
+    },
+    {
+      "id": 303,
+      "table": "bell",
+      "name": "钟声减速",
+      "levels": [
+        {
+          "level": 1,
+          "cooldown": 8
+        }
+      ]
+    },
+    {
+      "id": 304,
+      "table": "damageResistance",
+      "name": "近战减伤",
+      "levels": [
+        {
+          "level": 1,
+          "cooldown": null
+        }
+      ]
+    },
+    {
+      "id": 305,
+      "table": "damageResistance",
+      "name": "远程减伤",
+      "levels": [
+        {
+          "level": 1,
+          "cooldown": null
+        }
+      ]
+    },
+    {
+      "id": 306,
+      "table": "summonUnits",
+      "name": "多眼巫婆召唤",
+      "levels": [
+        {
+          "level": 1,
+          "cooldown": 10
+        }
+      ]
+    }
+  ]
+}
