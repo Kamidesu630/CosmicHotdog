@@ -565,7 +565,8 @@
     "useBulletId": 0,
     "useSkill": [
       101,
-      108
+      108,
+      110
     ],
     "canBeExecuted": false,
     "animation": false,

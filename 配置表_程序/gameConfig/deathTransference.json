@@ -1,0 +1,13 @@
+{
+  "1": {
+    "skillId": 110,
+    "level": 1,
+    "name": "死亡传送",
+    "reaction": 1.5,
+    "cooldown": 15,
+    "searchRange": 0,
+    "triggeredAnimationDuration": 1.5,
+    "triggerDistance": 1000,
+    "guaranteedDistance": 2000
+  }
+}

@@ -1060,6 +1060,14 @@
       {
         "__uuid__": "10cd3468-3781-43b4-8811-796147e986e5",
         "__expectedType__": "cc.AnimationClip"
+      },
+      {
+        "__uuid__": "9a2f6834-974d-4205-8317-eb8023296742",
+        "__expectedType__": "cc.AnimationClip"
+      },
+      {
+        "__uuid__": "ed9bea59-c4ac-4b40-a708-98e6041ed919",
+        "__expectedType__": "cc.AnimationClip"
       }
     ],
     "_defaultClip": {

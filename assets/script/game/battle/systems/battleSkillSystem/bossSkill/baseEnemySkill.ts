@@ -229,6 +229,11 @@ export abstract class BaseEnemySkill extends BaseWindow {
         this._cooldownRemaining = 0;
     }
 
+    /** 由首领技能联动清零独立冷却，不改变施法运行状态 */
+    public resetSkillCooldown() {
+        this.resetCooldownState();
+    }
+
     /** 播放反应阶段动画 */
     protected playCastStageAnimation() {
         if (!this.enableCastAnimationName) {

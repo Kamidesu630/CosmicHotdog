@@ -76,7 +76,7 @@ test('地图显式首领等级控制解锁与弹幕，非法配置直接报错',
     for(let count=1;count<=30;count++) {
         /** 当前首领技能组合。 */
         const skills=getBrideSkillProgress(count);
-        assert.deepEqual(skills.skills,[101,108,...[103,104,105,106].slice(0,Math.min(4,count-1))]);
+        assert.deepEqual(skills.skills,[101,108,110,...[103,104,105,106].slice(0,Math.min(4,count-1))]);
         assert.equal(skills.barrageLevel,Math.min(8,1+Math.floor((count-1)/2)));
         assert.ok(!skills.skills.includes(102));
     }
@@ -103,12 +103,12 @@ test('首领普通生成、重试、读档及GM均读取当前地图配置，不
     const unit=new Unit();
     for(const data of generated) {
         assert.equal(data.bossLevel,1);
-        assert.deepEqual(unit.buildSpawnData(data).useSkill,[101,108]);
+        assert.deepEqual(unit.buildSpawnData(data).useSkill,[101,108,110]);
     }
     app.combatData.mapId=10;
     await spawn.getEnemyObject(301,{},1,{spawnScaling:scaling});
     assert.equal(generated.at(-1).bossLevel,2);
-    assert.deepEqual(unit.buildSpawnData(generated.at(-1)).useSkill,[101,108,103]);
+    assert.deepEqual(unit.buildSpawnData(generated.at(-1)).useSkill,[101,108,110,103]);
 });
 
 test('每经过一场白天首领战仅提高后续关卡一级，源配置与运行配置一致',()=>{

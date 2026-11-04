@@ -13,6 +13,7 @@ import '../../battle/systems/battleSkillSystem/bossSkill/selfDestruct';
 import '../../battle/systems/battleSkillSystem/bossSkill/summonUnits';
 import '../../battle/systems/battleSkillSystem/bossSkill/bell';
 import '../../battle/systems/battleSkillSystem/bossSkill/damageResistance';
+import '../../battle/systems/battleSkillSystem/bossSkill/deathTransference';
 
 /** 支持统一配置初始化及可选资源准备的敌方技能 */
 type ConfigurableEnemySkill = BaseEnemySkill & {
@@ -55,6 +56,8 @@ interface EnemySkillDefinition {
 
 /** 拆分表字段对应的技能组件配置字段 */
 const ENEMY_SKILL_CONFIG_FIELD_MAP: Record<string, string> = {
+    triggerDistance: 'configTriggerDistance',
+    guaranteedDistance: 'configGuaranteedDistance',
     chargeCount: 'configChargeCount',
     followupReactionScale: 'configFollowupReactionScale',
     extraBarrageId: 'configExtraBarrageId',
@@ -119,6 +122,7 @@ const ENEMY_SKILL_SCRIPT_REGISTRATION_MAP: Map<string, { scriptName: string; ini
     ['summoner', { scriptName: 'SummonUnits', initializationSkillId: 302 }],
     ['bell', { scriptName: 'Bell', initializationSkillId: 303 }],
     ['damageResistance', { scriptName: 'DamageResistance', initializationSkillId: 304 }],
+    ['deathTransference', { scriptName: 'DeathTransference', initializationSkillId: 110 }],
 ]);
 
 /** 统一普通怪、精英和首领的技能脚本注册、参数应用与创建入口。 */

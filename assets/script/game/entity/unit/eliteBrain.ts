@@ -45,21 +45,28 @@ export class EliteBrain extends EnemyBrain {
             || this._attackTarget === null) return false;
         /** 当前目标受击锚点到施法者的距离平方，只计算一次 */
         const distanceSq = Vec3.squaredDistance(this.node.worldPosition, this.readTargetWorldPosition(this._attackTarget));
-        /** 蓄水池抽样选出的技能，不分配候选数组 */
-        let selected: BaseEnemySkill = null;
-        /** 满足释放条件的技能数 */
-        let readyCount = 0;
-        for (const skill of this._skills) {
-            if (skill.isCasting || !skill.isSkillReady()
-                || (skill.configSearchRange > 0 && distanceSq > skill.configSearchRange * skill.configSearchRange)) continue;
-            readyCount += 1;
-            if (Math.random() < 1 / readyCount) selected = skill;
-        }
+        /** 首领可先判定特殊技能，其余单位继续等概率抽样 */
+        const selected = this.selectReadySkill(distanceSq);
         if (selected === null) return false;
         this.unitController.unitMove.faceTarget(this.readTargetWorldPosition(this._attackTarget));
         this._isSkillCastPending = true;
         this.castSkill(selected, this._attackTarget);
         return true;
+    }
+
+    /** 从就绪技能中等概率选取，允许首领排除单独判定的技能 */
+    protected selectReadySkill(distanceSq: number, excludedSkill: BaseEnemySkill = null) {
+        /** 蓄水池抽样选出的技能，不分配候选数组 */
+        let selected: BaseEnemySkill = null;
+        /** 满足释放条件的技能数 */
+        let readyCount = 0;
+        for (const skill of this._skills) {
+            if (skill === excludedSkill || skill.isCasting || !skill.isSkillReady()
+                || (skill.configSearchRange > 0 && distanceSq > skill.configSearchRange * skill.configSearchRange)) continue;
+            readyCount += 1;
+            if (Math.random() < 1 / readyCount) selected = skill;
+        }
+        return selected;
     }
 
     /** 狙击鬼卷轴连续瞄准，其余精英完成后保留随机间隔。 */

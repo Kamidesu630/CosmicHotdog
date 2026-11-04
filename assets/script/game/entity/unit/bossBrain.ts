@@ -3,15 +3,38 @@ import app from '../../../app';
 import { BattleFrameTaskCategory } from '../../battle/systems/battleFrameScheduler';
 import { EliteBrain } from './eliteBrain';
 import { UnitStatus } from './unitStatus';
+import type { BaseEnemySkill } from '../../battle/systems/battleSkillSystem/bossSkill/baseEnemySkill';
+import type { DeathTransference } from '../../battle/systems/battleSkillSystem/bossSkill/deathTransference';
 
 const { ccclass } = _decorator;
 
 /** Boss 复用精英怪的技能冷却、索敌、随机选技与施法间隔逻辑。 */
 @ccclass('BossBrain')
 export class BossBrain extends EliteBrain {
+    /** 传送按玩家距离单独判定，不参与普通技能的等概率池 */
+    protected selectReadySkill(distanceSq: number) {
+        /** 本次出生持有的传送技能 */
+        const teleport = this._skills.find(skill => skill.configSkillId === 110) as DeathTransference | undefined;
+        if (teleport !== undefined && teleport.isSkillReady()) {
+            /** 只在技能决策时计算一次玩家距离 */
+            const heroDistanceSq = Vec3.squaredDistance(this.node.worldPosition, this._heroNode.worldPosition);
+            /** 当前配置距离对应的传送概率 */
+            const probability = teleport.getSelectionProbability(heroDistanceSq);
+            if (probability > 0 && Math.random() < probability) return teleport;
+        }
+        return super.selectReadySkill(distanceSq, teleport === undefined ? null : teleport);
+    }
+
     /** 仅缩短两次主技能的间隔，独立冷却和前摇继续由技能维护。 */
-    protected onSkillFinished(completed: boolean) {
+    protected onSkillFinished(completed: boolean, skill?: BaseEnemySkill) {
         super.onSkillFinished(completed);
+        if (completed && skill !== undefined && skill.configSkillId === 110) {
+            for (const other of this._skills) {
+                if (other !== skill) other.resetSkillCooldown();
+            }
+            this._skillCastIntervalRemaining = 0;
+            return;
+        }
         /** 未配置时保留旧版三至六秒随机间隔 */
         const config = this.unitController.unitData;
         if (!completed || config.bossSkillIntervalMultipliers === undefined) return;

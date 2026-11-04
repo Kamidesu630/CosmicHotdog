@@ -383,8 +383,8 @@ test('正式关卡从Boss一级到四十级按独立节点解锁升级，全部�
             assert.ok(data.useSkill.includes(Number(skillId)));
             previous.set(skillId, skillLevel);
         }
-        if (level === 1) assert.deepEqual(data.useSkill, [101, 108]);
-        if (level === 5) assert.deepEqual(data.useSkill, [101, 108, 103, 104, 105, 106]);
+        if (level === 1) assert.deepEqual(data.useSkill, [101, 108, 110]);
+        if (level === 5) assert.deepEqual(data.useSkill, [101, 108, 110, 103, 104, 105, 106]);
         if (level === 8) assert.ok(!data.useSkill.includes(109));
         if (level === 9) assert.ok(data.useSkill.includes(109));
         if (level === 40) assert.deepEqual(data.bossSkillLevels, { 101: 4, 103: 2, 104: 2, 105: 4, 106: 4, 108: 8, 109: 8 });
@@ -407,7 +407,7 @@ test('难度倍率只改变全局间隔，旧配置保留三至六秒且倍率�
     assert.throws(()=>boss.onSkillFinished(true),/配置非法/);
 });
 
-test('本次七张技能表经正式Excel导表后与资源、发布JSON逐字段一致', () => {
+test('Boss技能源表经正式Excel导表后与资源、发布JSON逐字段一致', () => {
     /** 源表读取和正式导表工具 */
     const fs = require('node:fs');
     const ts = require('typescript');
@@ -417,7 +417,8 @@ test('本次七张技能表经正式Excel导表后与资源、发布JSON逐字�
     const convert = new Function('require','exports','console',compiled+'\nreturn processExcelData;')(
         name=>name==='xlsx'?XLSX:require(name),{}, {log(){},error:console.error});
     for (const [file,name] of [['!怪物技能索引表','enemySkillData'],['101_死亡冲撞','deathCharge'],['103_钢铁冲击','shockwave'],
-        ['104_月环冲击','donutBlast'],['105_波纹齐射','waveBarrage'],['106_地火','groundFire'],['109_散弹弹幕','scatterBarrage'],['../../子弹表','bulletData']]) {
+        ['104_月环冲击','donutBlast'],['105_波纹齐射','waveBarrage'],['106_地火','groundFire'],['109_散弹弹幕','scatterBarrage'],
+        ['110_死亡传送','deathTransference'],['../../子弹表','bulletData']]) {
         /** 当前技能源表 */
         const book = XLSX.readFile(`配置表_程序/技能系统/怪物技能/${file}.xlsx`);
         const sheet = book.Sheets[name];

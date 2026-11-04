@@ -75,7 +75,7 @@ export function resolveWolfSpeed(baseSpeed: number, playerSpeed: number, playerB
 export function getBrideSkillProgress(bossLevel: number) {
     if (!Number.isSafeInteger(bossLevel) || bossLevel < 1) throw new Error('[MonsterEcology] 地图Boss等级必须为正整数');
     return {
-        skills: [101, 108, ...[103, 104, 105, 106].slice(0, Math.min(4, bossLevel - 1))],
+        skills: [101, 108, 110, ...[103, 104, 105, 106].slice(0, Math.min(4, bossLevel - 1))],
         barrageLevel: Math.min(8, 1 + Math.floor((bossLevel - 1) / 2)),
     };
 }

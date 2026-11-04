@@ -47,6 +47,12 @@
     "damageType": "RANGED",
     "activationType": "ACTIVE"
   },
+  "110": {
+    "skillType": "deathTransference",
+    "table": "deathTransference",
+    "damageType": "RANGED",
+    "activationType": "ACTIVE"
+  },
   "201": {
     "skillType": "deathCharge",
     "table": "deathCharge",

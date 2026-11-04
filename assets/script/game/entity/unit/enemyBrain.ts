@@ -176,7 +176,7 @@ export class EnemyBrain extends UnitBrainBase {
         /** 本次施法所属出生版本 */
         const version = this._runtimeVersion;
         skill.triggerByTargetNode(target).then(completed => {
-            if (version === this._runtimeVersion && !this.unitStats.isDead) this.onSkillFinished(completed);
+            if (version === this._runtimeVersion && !this.unitStats.isDead) this.onSkillFinished(completed, skill);
         }).catch(error => {
             if (version === this._runtimeVersion && !this.unitStats.isDead) this.onSkillFinished(false);
             console.error('[EnemyBrain] 释放怪物技能失败: skillId=' + skill.configSkillId, error);
@@ -184,7 +184,7 @@ export class EnemyBrain extends UnitBrainBase {
     }
 
     /** 普通技能依赖自身冷却；精英在此增加既有施法间隔。 */
-    protected onSkillFinished(completed: boolean) {
+    protected onSkillFinished(completed: boolean, skill?: BaseEnemySkill) {
     }
 
     /** 获取当前锁定目标 */

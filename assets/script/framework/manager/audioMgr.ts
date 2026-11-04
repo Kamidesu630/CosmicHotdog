@@ -409,7 +409,7 @@ export class AudioMgr extends Component {
         this.playEffect(this.enemyRampageClip);
     }
 
-    /** Boss 无仇恨游荡传送时播放笑声 */
+    /** Boss 游荡传送、死亡传送施法及夜晚入场时播放笑声 */
     public playBossLaughClip() {
         this.playEffect(this.bossLaughClip);
     }

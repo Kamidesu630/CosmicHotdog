@@ -1329,6 +1329,11 @@ export class EnemySpawnSystems extends BaseWindow {
                 String(unitData.key), spawnEnemyData, app.combatData.worldRoot.entityRoot, spawnWorldPosition,
             );
             enemyNode.active = true;
+            // 夜晚首领实际入场即播放笑声，不依赖仇恨激活或血条显示。
+            if (spawnEnemyData.unitType === 'boss'
+                && app.dataConfig.getTable('mapData')[String(app.combatData.mapId)].daytime === false) {
+                app.audioMgr.playBossLaughClip();
+            }
             if (spawnEnemyData.unitType === 'boss' && spawnEnemyData.skipBossDeathSettlement !== true
                 && spawnEnemyData.excludeFromVictoryCondition !== true) {
                 app.combatData.commonBattleHUD.activateNightBossQuest();
