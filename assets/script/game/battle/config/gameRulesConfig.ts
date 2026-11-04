@@ -38,6 +38,8 @@ interface GameRulesRow {
     templateId: string;
     /** 装备分解回收基础价值的百分比 */
     salvageMultiplier: number;
+    /** 非经验物品和宝箱共用的拾取半径 */
+    itemPickupRadius: number;
 }
 
 /** 游戏基础规则配置表 */
@@ -97,6 +99,8 @@ export class GameRulesConfig {
     private _templateId: string = '';
     /** 装备分解回收基础价值的百分比 */
     private _salvageMultiplier = 0;
+    /** 非经验物品和宝箱共用的拾取半径 */
+    private _itemPickupRadius = 0;
 
     constructor(dataConfig: DataConfig) {
         this._dataConfig = dataConfig;
@@ -132,12 +136,18 @@ export class GameRulesConfig {
             throw new Error(`[GameRulesConfig] 装备分解回收百分比非法: salvageMultiplier=${gameRules.salvageMultiplier}`);
         }
         this._salvageMultiplier = gameRules.salvageMultiplier;
+        this._itemPickupRadius = this.readIntegerRule(gameRules.itemPickupRadius, 'itemPickupRadius', 0);
         this._isReady = true;
     }
 
     /** 获取装备分解回收基础价值的百分比 */
     public get salvageMultiplier() {
         return this._salvageMultiplier;
+    }
+
+    /** 获取非经验物品和宝箱共用的拾取半径 */
+    public get itemPickupRadius() {
+        return this._itemPickupRadius;
     }
 
     /** 按当前配置表重新读取游戏规则 */

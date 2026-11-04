@@ -4,7 +4,6 @@ import { AppEventType } from '../../../appEventType';
 import type { EquipmentRow } from '../../../model/equipmentData';
 import { BattleMode } from '../../../model/combatData';
 import { DropItem, DropItemInitData, getDropItemPoolKey, TREASURE_EQUIPMENT_DROP_POOL_KEY } from '../common/dropItem';
-import { CLOSE_PICKUP_RADIUS } from '../common/dropPickupRules';
 import { TreasureBox, TREASURE_BOX_POOL_KEY, TreasureBoxInitData } from '../common/treasureBox';
 import { BattleSpatialHashChannel } from './battleSpatialHashSystem';
 import type { ChunkCoordinate, ChunkStreamingWorld } from './mapGeneration/chunkStreamingWorld';
@@ -395,14 +394,16 @@ export class TreasureBoxSystem {
 
     /** 玩家移动时使用空间哈希检测近身宝箱 */
     public tryPickupNearby(worldPosition: Vec3) {
+        /** 与非经验掉落物共用游戏基础参数的拾取范围 */
+        const itemPickupRadius = app.gameRulesConfig.itemPickupRadius;
         app.combatData.battleSpatialHashSystem.queryWorldBounds(
             BattleSpatialHashChannel.TREASURE_BOX,
-            worldPosition.x - CLOSE_PICKUP_RADIUS, worldPosition.y - CLOSE_PICKUP_RADIUS,
-            worldPosition.x + CLOSE_PICKUP_RADIUS, worldPosition.y + CLOSE_PICKUP_RADIUS,
+            worldPosition.x - itemPickupRadius, worldPosition.y - itemPickupRadius,
+            worldPosition.x + itemPickupRadius, worldPosition.y + itemPickupRadius,
             this._candidateBoxes,
         );
         for (const runtime of this._candidateBoxes) {
-            if (Vec3.squaredDistance(worldPosition, runtime.worldPosition) <= CLOSE_PICKUP_RADIUS * CLOSE_PICKUP_RADIUS) {
+            if (Vec3.squaredDistance(worldPosition, runtime.worldPosition) <= itemPickupRadius * itemPickupRadius) {
                 runtime.box.pickup();
             }
         }

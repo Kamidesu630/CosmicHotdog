@@ -15,6 +15,7 @@
     "rerollCount": 2,
     "salvageMultiplier": 50,
     "physicalAdDailyLimit": 3,
-    "shopRefreshLimit": 3
+    "shopRefreshLimit": 3,
+    "itemPickupRadius": 75
   }
 }

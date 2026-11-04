@@ -4,7 +4,6 @@ import { AppEventType } from '../../../appEventType';
 import { BaseWindow } from '../../../framework/base/baseWindow';
 import { DropItem, DropRewardPayload, DropItemInitData, getDropItemPoolKey } from '../common/dropItem';
 import { BattleSpatialHashChannel, BattleSpatialHashSystem } from './battleSpatialHashSystem';
-import { CLOSE_PICKUP_RADIUS } from '../common/dropPickupRules';
 import type { TreasureBoxSystem } from './treasureBoxSystem';
 import { TreasureLocationSystem } from './treasureLocationSystem';
 
@@ -521,8 +520,10 @@ export class DropRegistrySystem extends BaseWindow {
         }
         /** 玩家当前拾取半径 */
         const heroPickupRadius = app.combatData.heroData.stats.pickupRadius;
+        /** 非经验掉落物统一读取游戏基础参数的拾取范围 */
+        const itemPickupRadius = app.gameRulesConfig.itemPickupRadius;
 
-        const maxPickupRadius = Math.max(heroPickupRadius, CLOSE_PICKUP_RADIUS);
+        const maxPickupRadius = Math.max(heroPickupRadius, itemPickupRadius);
         this._battleSpatialHashSystem.queryWorldBounds(
             BattleSpatialHashChannel.DROP,
             this._heroWorldPosition.x - maxPickupRadius,
@@ -537,7 +538,7 @@ export class DropRegistrySystem extends BaseWindow {
                 continue;
             }
             /** 仅经验掉落使用角色吸收范围，其余掉落保持近身拾取 */
-            const pickupRadius = runtime.dropItem.equipmentItemId === 0 && this.isExpDrop(runtime.itemId) ? heroPickupRadius : CLOSE_PICKUP_RADIUS;
+            const pickupRadius = runtime.dropItem.equipmentItemId === 0 && this.isExpDrop(runtime.itemId) ? heroPickupRadius : itemPickupRadius;
             const distance = Vec3.distance(this._heroWorldPosition, runtime.worldPosition);
             if (distance > pickupRadius) {
                 continue;

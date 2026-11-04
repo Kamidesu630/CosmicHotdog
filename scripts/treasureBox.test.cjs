@@ -132,6 +132,7 @@ test('正式关卡配置均可构建宝箱奖励，引用物品和装备有效',
 
 /** 宝箱系统方法测试所需的最小应用依赖 */
 const app = {
+    gameRulesConfig: readConfig('gameRules')[1],
     combatData: { worldRoot: { entityRoot: {} }, battleSpatialHashSystem: { register() {}, unregister() {} } },
     objectPoolManager: {}, notification: { emit() {} },
     taskSystem: { recordTaskProgressByAdd() {} },
@@ -144,7 +145,7 @@ class Vec3 {
 /** 正式宝箱系统中负责地块与拾取的真实方法 */
 const BoxMethods = extractClass('assets/script/game/battle/systems/treasureBoxSystem.ts', ['onChunkGenerated', 'onChunkUnloading', 'pickupBox', 'unregisterBox', 'tryPickupNearby', 'spawnBox', 'removeChunkBox', 'spawnByGm', 'addExtraBoxRecord'], {
     BattleMode: { NORMAL: 'normal' },
-    app, Vec3, TREASURE_BOX_POOL_KEY: 'treasureBox', BattleSpatialHashChannel: { TREASURE_BOX: 'treasureBox' }, CLOSE_PICKUP_RADIUS: 50, AppEventType: { TRIGGER_REWARD_THREE_EVENT: 'entryReward' },
+    app, Vec3, TREASURE_BOX_POOL_KEY: 'treasureBox', BattleSpatialHashChannel: { TREASURE_BOX: 'treasureBox' }, AppEventType: { TRIGGER_REWARD_THREE_EVENT: 'entryReward' },
 });
 
 /** 准备地块生命周期验证载体 */
@@ -264,7 +265,7 @@ test('非原点出生地块必出限定奖励宝箱，原点恢复普通概率',
     assert.equal(calls.spawns, 1);
 });
 
-test('未抽中宝箱的地块重载后不会再次抽取，近身拾取边界为50', () => {
+test('未抽中宝箱的地块重载后不会再次抽取，近身拾取边界为配置的75', () => {
     /** 未命中宝箱概率的地块 */
     const absent = createBoxSystem(false);
     absent.system.onChunkGenerated({ x: 1, y: 0 }, 1);
@@ -278,9 +279,9 @@ test('未抽中宝箱的地块重载后不会再次抽取，近身拾取边界�
         output.length = 0;
         output.push(...present.system._runtimeByBox.values());
     };
-    present.system.tryPickupNearby(new Vec3(50.1, 0));
+    present.system.tryPickupNearby(new Vec3(75.1, 0));
     assert.equal(present.calls.pickups, 0);
-    present.system.tryPickupNearby(new Vec3(50, 0));
+    present.system.tryPickupNearby(new Vec3(75, 0));
     assert.equal(present.calls.pickups, 1);
 });
 

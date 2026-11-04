@@ -1,25 +1,25 @@
 /** 拾取范围行为验证，直接执行正式拾取方法 */
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { extractClass } = require('./phase0TestHelpers.cjs');
+const { extractClass, readConfig } = require('./phase0TestHelpers.cjs');
 
 test('招魂铃仅扩大经验吸收范围，勾玉、血包和其他物品保持近身拾取', () => {
     /** 使用同一批远近掉落物比较角色吸收范围改变前后 */
-    const drops = ['exp', 'jade', 'heal', 'equipment'].flatMap((itemType, index) => [40, 150].map(distance => ({
+    const drops = ['exp', 'jade', 'heal', 'equipment'].flatMap((itemType, index) => [75, 150].map(distance => ({
         itemId: index, itemType, worldPosition: { x: distance }, isPicking: false,
         dropItem: { equipmentItemId: itemType === 'equipment' ? 645 : 0 },
     })));
     /** 实际触发拾取的掉落物 */
     const picked = [];
     /** 当前角色属性与物品类型入口 */
-    const app = { commonModel: { gameStatus: true }, combatData: { heroData: { node: {}, stats: { pickupRadius: 100 } } },
+    const app = { gameRulesConfig: readConfig('gameRules')[1], commonModel: { gameStatus: true }, combatData: { heroData: { node: {}, stats: { pickupRadius: 100 } } },
         itemRuntimeData: { getItemRuntime: itemId => {
             assert.notEqual(itemId, 3, '装备不能查询普通物品运行时');
             return { itemType: ['exp', 'jade', 'heal'][itemId] };
         } } };
     /** 提取正式拾取及经验分类方法 */
     const Registry = extractClass('assets/script/game/battle/systems/dropRegistrySystem.ts',
-        ['tryPickupNearbyByHero', 'isExpDrop'], { app, CLOSE_PICKUP_RADIUS: 50,
+        ['tryPickupNearbyByHero', 'isExpDrop'], { app,
             Vec3: { distance: (left, right) => Math.abs(left.x - right.x) }, BattleSpatialHashChannel: { DROP: 'drop' } }, true);
     /** 以固定空间候选驱动正式拾取流程 */
     const registry = Object.assign(new Registry(), {
@@ -29,7 +29,7 @@ test('招魂铃仅扩大经验吸收范围，勾玉、血包和其他物品保�
     });
     registry.tryPickupNearbyByHero(app.combatData.heroData.node, { x: 0 });
     assert.equal(picked.length, 4);
-    assert.ok(picked.every(drop => drop.worldPosition.x === 40));
+    assert.ok(picked.every(drop => drop.worldPosition.x === 75));
     picked.length = 0;
     app.combatData.heroData.stats.pickupRadius = 200;
     registry.tryPickupNearbyByHero(app.combatData.heroData.node, { x: 0 });
