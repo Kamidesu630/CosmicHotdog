@@ -1,0 +1,697 @@
+import app from '../../app';
+import { AppEventType } from '../../appEventType';
+import { ColorAffixRuntime } from '../../cfg/colorAffixRuntimeData';
+import { EntryLevelRuntime } from '../../cfg/entryRuntimeData';
+import { WeaponEntryLevelRuntime } from '../../cfg/weaponEntryRuntimeData';
+import { LocalCacheMgr, LocalCacheModule } from '../../framework/manager/localCacheMgr';
+import { EnemySpawnData } from '../battle/systems/spawn/enemySpawnData';
+import { HeroController } from '../entity/hero/heroController';
+import { BattleMode, BattleBackpackItem } from '../../model/combatData';
+import type { SideQuestSaveData } from '../battle/systems/battleSideQuestSystem';
+import type { BattleBossSaveData, BattleEnemySaveState } from '../battle/systems/spawn/enemySpawnSystems';
+import type { TreasureBoxSaveEntry } from '../battle/systems/treasureBoxSystem';
+import type { TreasureLocationSaveData } from '../battle/systems/treasureLocationData';
+import type { WeaponLoadout } from '../../model/equipmentData';
+import type { LogicalDropSave } from '../battle/systems/dropRegistrySystem';
+import { validateEnemySpawnScaling } from '../battle/systems/spawn/enemyStageBalance';
+
+/** 局内词条存档数据 */
+interface BattleSaveEntryData {
+    /** 词条编号 */
+    entryId: number;
+    /** 词条等级 */
+    level: number;
+    /** 词条状态栏槽位 */
+    slotIndex: number;
+}
+
+/** 局内武器存档数据 */
+interface BattleSaveWeaponData {
+    /** 武器词条编号 */
+    entryId: number;
+    /** 武器等级 */
+    level: number;
+    /** 武器栏槽位 */
+    slotIndex: number;
+}
+
+/** 局内战斗存档数据 */
+export interface BattleSaveSnapshot {
+    /** 保存时的战斗固定数值尺度，旧存档缺失时按原始尺度换算 */
+    combatValueScale?: number;
+    /** 未领取的怪物经验/勾玉账本，旧版本没有。 */
+    logicalDrops?: LogicalDropSave[];
+    /** 本场已经锁定的增益，旧存档缺失时不补吃下场道具。 */
+    battleBuffs?: number[];
+    /** 本局定位来源与剩余冷却，旧存档没有 */
+    treasureLocation?: TreasureLocationSaveData;
+    /** 本局初始武器绑定及增伤，旧存档没有此字段 */
+    initialWeaponLoadout?: WeaponLoadout;
+    /** 存档结构版本 */
+    version: number;
+    /** 战斗模式 */
+    battleMode: BattleMode;
+    /** 地图编号 */
+    mapId: number;
+    /** 地图生成种子，旧存档使用开发阶段固定种子 */
+    worldSeed?: number;
+    /** 本局最初的出生地块，旧存档固定为原点地块 */
+    spawnChunk?: { x: number; y: number };
+    /** 英雄编号 */
+    heroId: number;
+    /** 需要重开的波次编号 */
+    wave: number;
+    /** 是否重开 Boss 波 */
+    isBossWave: boolean;
+    /** 场上 Boss 及生成进度，旧存档没有此字段 */
+    bosses?: BattleBossSaveData;
+    /** 已知地块的宝箱记录，旧存档没有此字段 */
+    treasureBoxes?: TreasureBoxSaveEntry[];
+    /** 局内累计战斗时间 */
+    battleElapsedSeconds: number;
+    /** 局内剩余倒计时 */
+    battleRemainTime: number;
+    /** 白天超时后的狂暴状态，旧存档没有此字段 */
+    isEnemyRampage?: boolean;
+    /** 随机奖励任务存档，旧版本没有此字段 */
+    sideQuests?: SideQuestSaveData;
+    /** 英雄当前生命值 */
+    heroHp: number;
+    /** 英雄世界坐标，旧存档没有此字段 */
+    heroWorldPosition?: {
+        /** 世界横坐标 */
+        x: number;
+        /** 世界纵坐标 */
+        y: number;
+        /** 世界深度坐标 */
+        z: number;
+    };
+    /** 英雄当前等级 */
+    heroLevel: number;
+    /** 当前等级经验 */
+    heroExperience: number;
+    /** 本局累计获得经验 */
+    totalBattleExperience: number;
+    /** 保存时普通鬼火的经验单位，旧存档使用一；用于配置换算后的续局兼容。 */
+    experienceUnit?: number;
+    /** 本局暂存金币 */
+    battleGoldGain: number;
+    /** 局内暂存背包，旧版八号存档没有该字段且装备已入库 */
+    battleBackpack?: BattleBackpackItem[];
+    /** 本局完整观看的激励广告次数 */
+    rewardedAdCount: number;
+    /** 本局剩余免费刷新词条次数 */
+    affixRerollRemainCount: number;
+    /** 本局剩余广告刷新词条次数 */
+    affixAdRerollRemainCount: number;
+    /** 本局剩余全都要广告次数 */
+    takeAllAdRemainCount: number;
+    /** 已选属性词条 */
+    entryList: BattleSaveEntryData[];
+    /** 已选武器 */
+    weaponList: BattleSaveWeaponData[];
+    /** 已选彩词条编号，0 表示未选择 */
+    colorAffixId: number;
+}
+
+/** 局内战斗存档系统 */
+export class BattleSaveSystem {
+    /** 普通关卡存档缓存键 */
+    private readonly _normalCacheKey: string = 'battle_save';
+    /** 无尽模式存档缓存键 */
+    private readonly _endlessCacheKey: string = 'endless_battle_save';
+    /** 当前支持的存档结构版本 */
+    private readonly _saveVersion: number = 8;
+    /** 本地缓存管理器 */
+    private _localCacheMgr: LocalCacheMgr;
+    /** 当前会话是否允许读写局内战斗存档 */
+    private _isEnabled: boolean;
+    /** 本次进入战斗待恢复的存档 */
+    private _pendingSnapshot: BattleSaveSnapshot = null;
+    /** 本次恢复战斗需要继承的完整观看广告次数 */
+    private _resumedRewardedAdCount: number = 0;
+
+    constructor(localCacheMgr: LocalCacheMgr, isEnabled: boolean = true) {
+        this._localCacheMgr = localCacheMgr;
+        this._isEnabled = isEnabled;
+    }
+
+    /** 恢复当前会话的局内战斗存档能力 */
+    public enable() {
+        this._isEnabled = true;
+    }
+
+    /** 保存当前局内战斗进度 */
+    public saveCurrentBattle() {
+        // 教程退出后从头开始，不生成常规续局快照。
+        if (app.combatData.mapId === 0) return;
+        // 日出退散已确定胜利，避免切后台时重新写入待结算战斗。
+        if (app.combatData.isSunriseVictoryPending) return;
+        if (!this._isEnabled) {
+            return;
+        }
+        if (!app.combatData.isBattleFlowActive) {
+            return;
+        }
+        const heroStats = app.combatData.heroData.stats;
+        const enemySpawnSystems = app.combatData.enemySpawnSystems;
+        if (heroStats === null || enemySpawnSystems === null) {
+            throw new Error('[BattleSaveSystem] 战斗运行时尚未初始化，无法保存局内进度');
+        }
+        const waveProgress = enemySpawnSystems.getSaveWaveProgress();
+        const entryList: BattleSaveEntryData[] = [];
+        heroStats.entryLevelMap.forEach((level, entryId) => {
+            const slotIndex = heroStats.entryStatusSlotMap.get(entryId);
+            if (slotIndex === undefined) {
+                throw new Error(`[BattleSaveSystem] 词条缺少状态栏槽位: entryId=${entryId}`);
+            }
+            entryList.push({ entryId, level, slotIndex });
+        });
+        entryList.sort((leftEntry, rightEntry) => leftEntry.slotIndex - rightEntry.slotIndex);
+
+        const weaponList: BattleSaveWeaponData[] = [];
+        const ownedWeaponList = app.combatData.heroData.weapon.ownedWeaponList;
+        for (let i = 0; i < ownedWeaponList.length; i++) {
+            const weaponData = ownedWeaponList[i];
+            weaponList.push({
+                entryId: weaponData.entryId,
+                level: weaponData.level,
+                slotIndex: weaponData.slotIndex,
+            });
+        }
+
+        /** 保存时英雄所在的世界坐标 */
+        const heroWorldPosition = app.combatData.heroData.node.worldPosition;
+        const snapshot: BattleSaveSnapshot = {
+            combatValueScale: 10,
+            logicalDrops: app.combatData.dropRegistrySystem.getLogicalRewardSaveData(),
+            battleBuffs: app.combatData.battleBuffs.slice(),
+            experienceUnit: app.dataConfig.getTable('dropItemData')['502'].effectValue[0],
+            version: this._saveVersion,
+            battleMode: app.combatData.battleMode,
+            mapId: app.combatData.mapId,
+            worldSeed: app.combatData.worldSeed,
+            spawnChunk: { ...app.combatData.spawnChunk },
+            heroId: app.userModel.useHeroId,
+            initialWeaponLoadout: { ...app.combatData.heroData.weapon.initialWeaponLoadout },
+            wave: waveProgress.wave,
+            isBossWave: waveProgress.isBossWave,
+            bosses: enemySpawnSystems.getBossSaveData(),
+            treasureBoxes: app.combatData.dropRegistrySystem.getTreasureBoxSaveData(),
+            treasureLocation: app.combatData.dropRegistrySystem.treasureLocation.getSaveData(),
+            battleElapsedSeconds: app.combatData.battleTimeSystem.elapsedSeconds,
+            battleRemainTime: app.combatData.battleRemainTime,
+            isEnemyRampage: app.combatData.isEnemyRampage,
+            sideQuests: app.combatData.commonBattleHUD.getSideQuestSaveData(),
+            heroHp: heroStats.currentHp,
+            heroWorldPosition: {
+                x: heroWorldPosition.x,
+                y: heroWorldPosition.y,
+                z: heroWorldPosition.z,
+            },
+            heroLevel: heroStats.currentLevel,
+            heroExperience: heroStats.currentExperience,
+            totalBattleExperience: heroStats.currentTotalBattleExperience,
+            battleGoldGain: app.combatData.battleGoldGain,
+            battleBackpack: app.combatData.getBattleBackpackSaveData(),
+            rewardedAdCount: app.sdkMgr.currentLevelRewardedAdCount,
+            affixRerollRemainCount: app.combatData.affixRerollRemainCount,
+            affixAdRerollRemainCount: app.combatData.affixAdRerollRemainCount,
+            takeAllAdRemainCount: app.combatData.takeAllAdRemainCount,
+            entryList,
+            weaponList,
+            colorAffixId: app.combatData.colorAffixId,
+        };
+        this._localCacheMgr.setObject(LocalCacheModule.BATTLE, this.getCacheKey(snapshot.battleMode), snapshot);
+    }
+
+    /** 判断是否存在可继续的局内存档 */
+    public async hasUsableSave(battleMode: BattleMode = BattleMode.NORMAL) {
+        const snapshot = this.readSnapshot(battleMode);
+        if (snapshot === null) {
+            return false;
+        }
+        if (snapshot.version !== this._saveVersion) {
+            this.clearSave(battleMode);
+            return false;
+        }
+        try {
+            await this.validateSnapshot(snapshot, battleMode);
+            return true;
+        }
+        catch (error) {
+            console.warn('[BattleSaveSystem] 局内存档不可用，已删除', error);
+            this.clearSave(battleMode);
+            return false;
+        }
+    }
+
+    /** 是否存在当前局内存档 */
+    public get hasCurrentSave() {
+        if (!this._isEnabled) {
+            return false;
+        }
+        return this._localCacheMgr.has(LocalCacheModule.BATTLE, this.getCacheKey(app.combatData.battleMode));
+    }
+
+    /** 读取并设置本次战斗待恢复的存档 */
+    public async prepareResume(battleMode: BattleMode = BattleMode.NORMAL) {
+        const snapshot = this.readSnapshot(battleMode);
+        if (snapshot === null) {
+            throw new Error('[BattleSaveSystem] 不存在可继续的局内存档');
+        }
+        try {
+            await this.validateSnapshot(snapshot, battleMode);
+        }
+        catch (error) {
+            this.clearSave(battleMode);
+            throw new Error(`[BattleSaveSystem] 局内存档校验失败: ${error}`);
+        }
+        this._pendingSnapshot = snapshot;
+        this._resumedRewardedAdCount = snapshot.rewardedAdCount;
+        app.combatData.mapId = snapshot.mapId;
+        app.combatData.battleMode = snapshot.battleMode;
+        app.userModel.useHeroId = snapshot.heroId;
+    }
+
+    /** 是否存在待恢复存档 */
+    public get hasPendingResume() {
+        return this._pendingSnapshot !== null;
+    }
+
+    /** 恢复本局增益，永不读取当前账号待生效道具。 */
+    public get pendingBattleBuffs() {
+        /** 已通过版本和关卡校验的快照。 */
+        const buffs = this._pendingSnapshot.battleBuffs;
+        if (buffs !== undefined && (!Array.isArray(buffs) || new Set(buffs).size !== buffs.length
+            || buffs.some(id => ![20008, 20009, 20010, 20011].includes(id)))) throw new Error('[BattleSaveSystem] 本局增益存档非法');
+        return buffs === undefined ? [] : buffs.slice();
+    }
+
+    /** 待恢复的英雄世界坐标，新开战斗或旧存档没有坐标 */
+    public get pendingHeroWorldPosition() {
+        if (this._pendingSnapshot === null) {
+            return undefined;
+        }
+        return this._pendingSnapshot.heroWorldPosition;
+    }
+
+    /** 恢复原局地形，旧存档必须保留当时使用的固定种子 */
+    public get pendingWorldSeed() {
+        if (this._pendingSnapshot === null) {
+            throw new Error('[BattleSaveSystem] 没有待恢复的地图种子');
+        }
+        return this._pendingSnapshot.worldSeed === undefined ? 9527 : this._pendingSnapshot.worldSeed;
+    }
+
+    /** 出生地块独立于英雄当前坐标，旧存档保留原点规则 */
+    public get pendingSpawnChunk() {
+        if (this._pendingSnapshot === null) {
+            throw new Error('[BattleSaveSystem] 没有待恢复的出生地块');
+        }
+        return this._pendingSnapshot.spawnChunk === undefined ? { x: 0, y: 0 } : this._pendingSnapshot.spawnChunk;
+    }
+
+    /** 旧局内存档不凭当前装备额外增加武器或增伤 */
+    public get pendingWeaponLoadout(): WeaponLoadout {
+        if (this._pendingSnapshot === null) throw new Error('[BattleSaveSystem] 没有待恢复的武器绑定');
+        return this._pendingSnapshot.initialWeaponLoadout === undefined
+            ? { entryId: 0, skillDamageBonusPercent: 0 }
+            : { ...this._pendingSnapshot.initialWeaponLoadout };
+    }
+
+    /** 待恢复的已知宝箱记录，新开战斗及旧存档没有此字段 */
+    public get pendingTreasureBoxes() {
+        if (this._pendingSnapshot === null) {
+            return undefined;
+        }
+        return this._pendingSnapshot.treasureBoxes;
+    }
+
+    /** 读取并清空本次恢复战斗需要继承的完整观看广告次数 */
+    public consumeResumedRewardedAdCount() {
+        const rewardedAdCount = this._resumedRewardedAdCount;
+        this._resumedRewardedAdCount = 0;
+        return rewardedAdCount;
+    }
+
+    /** 放弃局内存档并按存档进度上报关卡退出 */
+    public abandonSave(battleMode: BattleMode = BattleMode.NORMAL) {
+        const snapshot = this.readSnapshot(battleMode);
+        if (snapshot === null) {
+            throw new Error('[BattleSaveSystem] 局内存档不存在，无法放弃');
+        }
+        if (battleMode === BattleMode.NORMAL) {
+            app.sdkMgr.trackSavedLevelExit(
+                snapshot.mapId,
+                snapshot.battleElapsedSeconds,
+                snapshot.wave,
+                snapshot.battleGoldGain,
+                snapshot.rewardedAdCount,
+            );
+        }
+        this.clearSave(battleMode);
+    }
+
+    /** 在英雄与刷怪系统初始化完成后恢复战斗 */
+    public async restorePendingBattle() {
+        const snapshot = this._pendingSnapshot;
+        if (snapshot === null) {
+            return;
+        }
+        try {
+            this.restoreHeroBuild(snapshot);
+            app.combatData.battleTimeSystem.restoreElapsedSeconds(snapshot.battleElapsedSeconds);
+            app.combatData.dropRegistrySystem.treasureLocation.rebaseRestoredTime(snapshot.battleElapsedSeconds);
+            app.combatData.battleRemainTime = snapshot.battleRemainTime;
+            app.combatData.isEnemyRampage = snapshot.isEnemyRampage === true;
+            app.combatData.setBattleGoldGain(snapshot.battleGoldGain);
+            // 旧存档的装备已发放，不能再次补发，只恢复新增字段内的暂存物品。
+            if (snapshot.battleBackpack !== undefined) app.combatData.restoreBattleBackpack(snapshot.battleBackpack);
+            if (snapshot.logicalDrops !== undefined) await app.combatData.dropRegistrySystem.restoreLogicalRewards(snapshot.logicalDrops);
+            app.combatData.initializeAffixRerollRemainCount(snapshot.affixRerollRemainCount);
+            app.combatData.initializeEntrySelectAdRemainCount(
+                snapshot.affixAdRerollRemainCount,
+                snapshot.takeAllAdRemainCount,
+            );
+            app.notification.emit(AppEventType.GAME_UPDATE_GOLD);
+            await app.combatData.enemySpawnSystems.resumeFromSaveWave(snapshot.wave, snapshot.isBossWave, snapshot.bosses);
+            await app.combatData.commonBattleHUD.restoreSideQuests(snapshot.sideQuests, snapshot.battleElapsedSeconds);
+            // 普通怪沿用原有读档重刷规则，狂暴阶段恢复时重新追加本阶段狼群。
+            if (app.combatData.isEnemyRampage) app.combatData.enemySpawnSystems.spawnMoonriseWolfCluster();
+            this._pendingSnapshot = null;
+        }
+        catch (error) {
+            this.clearSave();
+            throw error;
+        }
+    }
+
+    /** 地图初始化前只读取当前存档的本局定位快照 */
+    public get pendingTreasureLocation() {
+        return this._pendingSnapshot === null ? undefined : this._pendingSnapshot.treasureLocation;
+    }
+
+    /** 删除局内存档 */
+    public clearSave(battleMode: BattleMode = app.combatData.battleMode) {
+        this._pendingSnapshot = null;
+        this._resumedRewardedAdCount = 0;
+        if (!this._isEnabled) {
+            return;
+        }
+        this._localCacheMgr.remove(LocalCacheModule.BATTLE, this.getCacheKey(battleMode));
+    }
+
+    /** 读取原始存档 */
+    private readSnapshot(battleMode: BattleMode) {
+        if (!this._isEnabled) {
+            return null;
+        }
+        const cacheKey = this.getCacheKey(battleMode);
+        if (!this._localCacheMgr.has(LocalCacheModule.BATTLE, cacheKey)) {
+            return null;
+        }
+        const snapshot = this._localCacheMgr.getObject<BattleSaveSnapshot>(
+            LocalCacheModule.BATTLE,
+            cacheKey,
+            null,
+        );
+        if (snapshot === null) {
+            return null;
+        }
+        return snapshot;
+    }
+
+    /** 校验局内存档与当前配置是否匹配 */
+    private async validateSnapshot(snapshot: BattleSaveSnapshot, expectedBattleMode: BattleMode) {
+        if (snapshot.combatValueScale !== undefined && snapshot.combatValueScale !== 10) {
+            throw new Error(`[BattleSaveSystem] 战斗数值尺度不兼容: scale=${snapshot.combatValueScale}`);
+        }
+        /** 校验前的局内背包条目数，用于持久化已删除装备的清理结果 */
+        const backpackCount = snapshot.battleBackpack === undefined ? 0 : snapshot.battleBackpack.length;
+        if (snapshot.battleBackpack !== undefined) app.combatData.validateBattleBackpack(snapshot.battleBackpack);
+        if (snapshot.version !== this._saveVersion) {
+            throw new Error(`[BattleSaveSystem] 存档版本不兼容: version=${snapshot.version}`);
+        }
+        if (snapshot.battleMode !== BattleMode.NORMAL && snapshot.battleMode !== BattleMode.ENDLESS) {
+            throw new Error(`[BattleSaveSystem] 存档战斗模式非法: battleMode=${snapshot.battleMode}`);
+        }
+        if (snapshot.battleMode !== expectedBattleMode) {
+            throw new Error(`[BattleSaveSystem] 存档战斗模式不匹配: expected=${expectedBattleMode}, actual=${snapshot.battleMode}`);
+        }
+        if (!Number.isInteger(snapshot.mapId) || !Number.isInteger(snapshot.heroId)) {
+            throw new Error('[BattleSaveSystem] 地图或英雄编号非法');
+        }
+        if (snapshot.worldSeed !== undefined && (!Number.isInteger(snapshot.worldSeed)
+            || snapshot.worldSeed < 0 || snapshot.worldSeed > 4294967295)) {
+            throw new Error('[BattleSaveSystem] 地图种子非法');
+        }
+        if (snapshot.spawnChunk !== undefined && (snapshot.spawnChunk === null
+            || !Number.isSafeInteger(snapshot.spawnChunk.x) || !Number.isSafeInteger(snapshot.spawnChunk.y))) {
+            throw new Error('[BattleSaveSystem] 出生地块坐标非法');
+        }
+        if (!Number.isFinite(snapshot.battleElapsedSeconds) || snapshot.battleElapsedSeconds < 0) {
+            throw new Error(`[BattleSaveSystem] 局内累计战斗时间非法: battleElapsedSeconds=${snapshot.battleElapsedSeconds}`);
+        }
+        if (!Number.isFinite(snapshot.battleRemainTime) || snapshot.battleRemainTime < 0) {
+            throw new Error(`[BattleSaveSystem] 局内剩余倒计时非法: battleRemainTime=${snapshot.battleRemainTime}`);
+        }
+        if (snapshot.isEnemyRampage !== undefined && typeof snapshot.isEnemyRampage !== 'boolean') {
+            throw new Error('[BattleSaveSystem] 怪物狂暴状态非法');
+        }
+        if (!Number.isFinite(snapshot.heroHp) || snapshot.heroHp <= 0) {
+            throw new Error(`[BattleSaveSystem] 英雄生命值非法: heroHp=${snapshot.heroHp}`);
+        }
+        if (snapshot.heroWorldPosition !== undefined) {
+            /** 存档提供的英雄世界坐标 */
+            const heroWorldPosition = snapshot.heroWorldPosition;
+            if (heroWorldPosition === null || !Number.isFinite(heroWorldPosition.x)
+                || !Number.isFinite(heroWorldPosition.y) || !Number.isFinite(heroWorldPosition.z)) {
+                throw new Error('[BattleSaveSystem] 英雄世界坐标非法');
+            }
+        }
+        if (!Number.isInteger(snapshot.heroLevel) || snapshot.heroLevel <= 0) {
+            throw new Error(`[BattleSaveSystem] 英雄等级非法: heroLevel=${snapshot.heroLevel}`);
+        }
+        if (!Number.isFinite(snapshot.heroExperience) || snapshot.heroExperience < 0) {
+            throw new Error(`[BattleSaveSystem] 英雄经验非法: heroExperience=${snapshot.heroExperience}`);
+        }
+        if (!Number.isFinite(snapshot.totalBattleExperience) || snapshot.totalBattleExperience < 0) {
+            throw new Error(`[BattleSaveSystem] 本局累计经验非法: totalBattleExperience=${snapshot.totalBattleExperience}`);
+        }
+        if (snapshot.experienceUnit !== undefined && (!Number.isFinite(snapshot.experienceUnit) || snapshot.experienceUnit <= 0)) {
+            throw new Error('[BattleSaveSystem] 存档经验单位非法');
+        }
+        if (!Number.isInteger(snapshot.battleGoldGain) || snapshot.battleGoldGain < 0) {
+            throw new Error(`[BattleSaveSystem] 本局暂存金币非法: battleGoldGain=${snapshot.battleGoldGain}`);
+        }
+        if (!Number.isInteger(snapshot.rewardedAdCount) || snapshot.rewardedAdCount < 0) {
+            throw new Error(`[BattleSaveSystem] 本局完整观看广告次数非法: rewardedAdCount=${snapshot.rewardedAdCount}`);
+        }
+        if (!Number.isInteger(snapshot.affixRerollRemainCount) || snapshot.affixRerollRemainCount < 0) {
+            throw new Error(`[BattleSaveSystem] 本局免费刷新词条次数非法: affixRerollRemainCount=${snapshot.affixRerollRemainCount}`);
+        }
+        if (!Number.isInteger(snapshot.affixAdRerollRemainCount) || snapshot.affixAdRerollRemainCount < 0) {
+            throw new Error(`[BattleSaveSystem] 本局广告刷新词条次数非法: affixAdRerollRemainCount=${snapshot.affixAdRerollRemainCount}`);
+        }
+        if (!Number.isInteger(snapshot.takeAllAdRemainCount) || snapshot.takeAllAdRemainCount < 0) {
+            throw new Error(`[BattleSaveSystem] 本局全都要广告次数非法: takeAllAdRemainCount=${snapshot.takeAllAdRemainCount}`);
+        }
+        if (!Array.isArray(snapshot.entryList) || !Array.isArray(snapshot.weaponList)) {
+            throw new Error('[BattleSaveSystem] 词条或武器存档列表非法');
+        }
+        const mapDataTable = app.dataConfig.getTable<Record<string, unknown>>('mapData');
+        if (mapDataTable[String(snapshot.mapId)] === undefined) {
+            throw new Error(`[BattleSaveSystem] 存档地图不存在: mapId=${snapshot.mapId}`);
+        }
+
+        await app.heroRuntimeData.ensureInitialized();
+        await app.entryRuntimeData.ensureInitialized();
+        await app.weaponEntryRuntimeData.ensureInitialized();
+        await app.colorAffixRuntimeData.ensureInitialized();
+        app.heroRuntimeData.getHeroRuntime(snapshot.heroId);
+        if (snapshot.initialWeaponLoadout !== undefined) {
+            /** 外部存档提供的开局武器绑定 */
+            const loadout = snapshot.initialWeaponLoadout;
+            if (loadout === null || !Number.isSafeInteger(loadout.entryId) || loadout.entryId < 0 ||
+                !Number.isFinite(loadout.skillDamageBonusPercent) || loadout.skillDamageBonusPercent < 0 ||
+                (loadout.entryId === 0 && loadout.skillDamageBonusPercent !== 0)) {
+                throw new Error('[BattleSaveSystem] 初始武器绑定存档非法');
+            }
+            if (loadout.entryId > 0 && app.weaponEntryRuntimeData.getWeaponEntryRuntime(loadout.entryId).isAdvance) {
+                throw new Error('[BattleSaveSystem] 初始武器绑定必须为基础词条');
+            }
+        }
+
+        const enemySpawnData = new EnemySpawnData();
+        enemySpawnData.initUI(snapshot.mapId, snapshot.battleMode);
+        const saveWaveRuntime = enemySpawnData.getCurrentStageRuntime().waveMap.get(snapshot.wave);
+        if (saveWaveRuntime === undefined || saveWaveRuntime.bossWave !== snapshot.isBossWave) {
+            throw new Error(`[BattleSaveSystem] 存档波次不存在或类型不匹配: wave=${snapshot.wave}`);
+        }
+        /** 怪物配置，用于校验外部存档目标 */
+        const unitTable = app.dataConfig.getTable<Record<string, { unitType: string }>>('unitData');
+        if (snapshot.bosses !== undefined) {
+            if (snapshot.bosses.settlement !== undefined
+                && (!Number.isFinite(snapshot.bosses.settlement.remainingSeconds)
+                    || snapshot.bosses.settlement.remainingSeconds < -1
+                    || typeof snapshot.bosses.settlement.ready !== 'boolean')) {
+                throw new Error('[BattleSaveSystem] Boss 结算状态非法');
+            }
+            /** 本次地图的波次配置 */
+            const stage = enemySpawnData.getCurrentStageRuntime();
+            /** 防止同一生成条目重复记录 */
+            const progressKeys = new Set<string>();
+            for (const progress of snapshot.bosses.spawnCounts) {
+                /** 生成条目的来源波次 */
+                const waveRuntime = stage.waveMap.get(progress.wave);
+                if (waveRuntime === undefined || !Number.isInteger(progress.entryIndex)
+                    || progress.entryIndex < 0 || progress.entryIndex >= waveRuntime.enemySpawnList.length
+                    || !Number.isInteger(progress.count) || progress.count < 0
+                    || progress.count > waveRuntime.enemySpawnList[progress.entryIndex].count
+                    || waveRuntime.startTime > saveWaveRuntime.startTime
+                    || unitTable[String(waveRuntime.enemySpawnList[progress.entryIndex].enemyId)].unitType !== 'boss'
+                    || progressKeys.has(`${progress.wave}:${progress.entryIndex}`)) {
+                    throw new Error('[BattleSaveSystem] Boss 生成进度非法');
+                }
+                progressKeys.add(`${progress.wave}:${progress.entryIndex}`);
+            }
+            for (const entry of snapshot.bosses.entries) {
+                this.validateEnemyState(entry, 'boss', unitTable);
+                if (entry.wave !== undefined) {
+                    /** 存档 Boss 的来源波次 */
+                    const waveRuntime = stage.waveMap.get(entry.wave);
+                    if (waveRuntime === undefined || !Number.isInteger(entry.entryIndex)
+                        || entry.entryIndex < 0 || entry.entryIndex >= waveRuntime.enemySpawnList.length
+                        || waveRuntime.enemySpawnList[entry.entryIndex].enemyId !== entry.enemyId
+                        || !progressKeys.has(`${entry.wave}:${entry.entryIndex}`)) {
+                        throw new Error('[BattleSaveSystem] Boss 来源波次非法');
+                    }
+                }
+            }
+        }
+        if (snapshot.sideQuests !== undefined) {
+            for (const entry of snapshot.sideQuests.entries) {
+                if (entry.targetState !== undefined) {
+                    this.validateEnemyState(entry.targetState, 'elites', unitTable);
+                    if (entry.targetState.enemyId !== entry.enemyId) {
+                        throw new Error('[BattleSaveSystem] 支线精英存档目标不匹配');
+                    }
+                }
+            }
+        }
+        for (let i = 0; i < snapshot.entryList.length; i++) {
+            const entryData = snapshot.entryList[i];
+            const entryRuntime = app.entryRuntimeData.getEntryRuntime(entryData.entryId);
+            if (entryRuntime.levelMap.get(entryData.level) === undefined) {
+                throw new Error(`[BattleSaveSystem] 词条等级不存在: entryId=${entryData.entryId}, level=${entryData.level}`);
+            }
+        }
+        for (let i = 0; i < snapshot.weaponList.length; i++) {
+            const weaponData = snapshot.weaponList[i];
+            const weaponEntryRuntime = app.weaponEntryRuntimeData.getWeaponEntryRuntime(weaponData.entryId);
+            if (weaponEntryRuntime.levelMap.get(weaponData.level) === undefined) {
+                throw new Error(`[BattleSaveSystem] 武器等级不存在: entryId=${weaponData.entryId}, level=${weaponData.level}`);
+            }
+        }
+        if (snapshot.colorAffixId !== 0) {
+            app.colorAffixRuntimeData.getRuntime(snapshot.colorAffixId);
+        }
+        /** 完整校验后才换算旧战斗的剩余生命，并与背包清理共用一次保存 */
+        const combatValuesMigrated = this.migrateCombatValues(snapshot);
+        if (combatValuesMigrated || snapshot.battleBackpack !== undefined && snapshot.battleBackpack.length !== backpackCount) {
+            this._localCacheMgr.setObject(LocalCacheModule.BATTLE, this.getCacheKey(snapshot.battleMode), snapshot);
+        }
+    }
+
+    /** 只换算存档中的绝对生命，角色养成与敌方基础属性会从新配置重建 */
+    private migrateCombatValues(snapshot: BattleSaveSnapshot) {
+        if (snapshot.combatValueScale === 10) return false;
+        snapshot.heroHp *= 10;
+        if (snapshot.bosses !== undefined) {
+            for (const enemy of snapshot.bosses.entries) enemy.hp *= 10;
+        }
+        if (snapshot.sideQuests !== undefined) {
+            for (const quest of snapshot.sideQuests.entries) {
+                if (quest.targetState !== undefined) quest.targetState.hp *= 10;
+            }
+        }
+        snapshot.combatValueScale = 10;
+        return true;
+    }
+
+    /** 校验需要恢复的 Boss 与支线精英必要状态 */
+    private validateEnemyState(entry: BattleEnemySaveState, unitType: string, table: Record<string, { unitType: string }>) {
+        if (entry.spawnScaling !== undefined) validateEnemySpawnScaling(entry.spawnScaling);
+        if (!Number.isInteger(entry.enemyId) || table[String(entry.enemyId)] === undefined
+            || table[String(entry.enemyId)].unitType !== unitType
+            || !Number.isFinite(entry.hp) || entry.hp <= 0
+            || !Number.isFinite(entry.baseMultiplier) || entry.baseMultiplier <= 0
+            || typeof entry.hatred !== 'boolean' || typeof entry.skipBossDeathSettlement !== 'boolean'
+            || !Number.isFinite(entry.position.x) || !Number.isFinite(entry.position.y) || !Number.isFinite(entry.position.z)) {
+            throw new Error('[BattleSaveSystem] Boss 或支线精英状态非法');
+        }
+    }
+
+    /** 获取指定战斗模式的独立存档键 */
+    private getCacheKey(battleMode: BattleMode) {
+        if (battleMode === BattleMode.NORMAL) {
+            return this._normalCacheKey;
+        }
+        if (battleMode === BattleMode.ENDLESS) {
+            return this._endlessCacheKey;
+        }
+        throw new Error(`[BattleSaveSystem] 不支持的战斗模式: battleMode=${battleMode}`);
+    }
+
+    /** 恢复英雄构筑与生命值 */
+    private restoreHeroBuild(snapshot: BattleSaveSnapshot) {
+        const heroStats = app.combatData.heroData.stats;
+        const heroWeapon = app.combatData.heroData.weapon;
+        const heroController = app.combatData.heroData.node.getComponent(HeroController);
+        if (heroController === null) {
+            throw new Error('[BattleSaveSystem] 英雄控制器不存在，无法恢复局内存档');
+        }
+        // 续局完全按保存的武器列表恢复，不能残留初始化时加入的一级武器。
+        heroWeapon.ownedWeaponList.length = 0;
+
+        for (let i = 0; i < snapshot.entryList.length; i++) {
+            const entryData = snapshot.entryList[i];
+            const entryLevelRuntime = app.entryRuntimeData.getEntryRuntime(entryData.entryId).levelMap.get(entryData.level) as EntryLevelRuntime;
+            const hasApplied = heroStats.applyEntryLevelByGm(entryLevelRuntime, entryData.slotIndex);
+            if (!hasApplied) {
+                throw new Error(`[BattleSaveSystem] 词条恢复失败: entryId=${entryData.entryId}`);
+            }
+        }
+        for (let i = 0; i < snapshot.weaponList.length; i++) {
+            const weaponData = snapshot.weaponList[i];
+            const weaponEntryLevelRuntime = app.weaponEntryRuntimeData.getWeaponEntryRuntime(weaponData.entryId).levelMap.get(weaponData.level) as WeaponEntryLevelRuntime;
+            const hasApplied = heroWeapon.applyWeaponEntryLevelByGm(
+                weaponEntryLevelRuntime,
+                heroStats.weaponEntryTypeLimit,
+                weaponData.slotIndex,
+            );
+            if (!hasApplied) {
+                throw new Error(`[BattleSaveSystem] 武器恢复失败: entryId=${weaponData.entryId}`);
+            }
+        }
+        if (snapshot.colorAffixId !== 0) {
+            const colorAffixRuntime = app.colorAffixRuntimeData.getRuntime(snapshot.colorAffixId) as ColorAffixRuntime;
+            app.combatData.colorAffixId = colorAffixRuntime.affixId;
+            heroStats.applyColorAffix(colorAffixRuntime);
+        }
+        heroController.refreshHeroSkillBySources();
+        /** 普通鬼火单位变化时同比换算累计经验，经验曲线变更保留等级并限制本级余量。 */
+        const experienceUnit = app.dataConfig.getTable('dropItemData')['502'].effectValue[0];
+        /** 旧存档没有经验单位，按旧版本一经验单位换算。 */
+        const experienceRatio = experienceUnit / (snapshot.experienceUnit === undefined ? 1 : snapshot.experienceUnit);
+        /** 当前角色该等级的升级需求。 */
+        const needExp = app.heroRuntimeData.getHeroLevelRuntimeList(heroStats.heroData.expGroupId)[snapshot.heroLevel - 1].needExp;
+        heroStats.restoreBattleExperience(
+            snapshot.heroLevel,
+            Math.min(snapshot.heroExperience * experienceRatio, needExp - 1),
+            snapshot.totalBattleExperience * experienceRatio,
+        );
+        heroStats.currentHp = snapshot.heroHp;
+    }
+}

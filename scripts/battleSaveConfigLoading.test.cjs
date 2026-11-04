@@ -1,0 +1,200 @@
+'use strict';
+/** 测试、断言以及正式方法提取入口。 */
+const test = require('node:test'), assert = require('node:assert/strict');
+/** 配置加载器转译与本地资源文件边界。 */
+const fs = require('node:fs'), path = require('node:path'), ts = require('typescript');
+const { extractClass, load, readConfig } = require('./phase0TestHelpers.cjs');
+/** 正式波次整理和倍率解析，不复制关卡加载逻辑。 */
+const { buildEcologyCounts } = load('assets/script/game/battle/systems/spawn/monsterEcology.ts');
+const { readEnemySpawnScaling } = load('assets/script/game/battle/systems/spawn/enemyStageBalance.ts');
+const BattleMode = { NORMAL: 0, ENDLESS: 1 };
+const LocalCacheModule = { BATTLE: 'battle' };
+
+/** 执行真实DataConfig本地分包分支，仅替代引擎资源下载接口。 */
+function createLocalConfig() {
+    /** 本次实际请求的本地表与可切换的第五关资源失败状态。 */
+    const requested = [], state = { failWave: false };
+    const cocos = { sys: { platform: 'web', Platform: { BYTEDANCE_MINI_GAME: 'douyin' } }, JsonAsset: class {},
+        assetManager: { loadBundle(name, done) {
+            assert.equal(name, 'gameConfig');
+            done(null, { load(tableName, type, callback) {
+                requested.push(tableName);
+                if (tableName === 'spawnWaveData5' && state.failWave) {
+                    callback(new Error('本地第五关波次加载失败'));
+                } else {
+                    /** 源文件允许UTF-8 BOM，JsonAsset测试边界仅移除编码标记。 */
+                    const content = fs.readFileSync(path.resolve(__dirname, '../assets/res/gameConfig', `${tableName}.json`), 'utf8').replace(/^\uFEFF/, '');
+                    callback(null, { json: JSON.parse(content) });
+                }
+            } });
+        } },
+    };
+    const source = fs.readFileSync(path.resolve(__dirname, '../assets/script/cfg/dataConfig.ts'), 'utf8')
+        .replace(/const USE_LOCAL_GAME_CONFIG = (?:true|false);/, 'const USE_LOCAL_GAME_CONFIG = true;');
+    const compiled = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 } }).outputText;
+    const module = { exports: {} };
+    new Function('require', 'module', 'exports', compiled)(name => {
+        if (name === 'cc') return cocos;
+        throw new Error(`本地读档测试出现未声明依赖：${name}`);
+    }, module, module.exports);
+    return { config: new module.exports.DataConfig(), requested, state };
+}
+
+/** 创建仅加载启动表、尚未加载第五关波次的冷启动上下文。 */
+function createColdStart(options = {}) {
+    /** 模拟本地存档、警告和资源加载事件。 */
+    const values = new Map(), warnings = [], events = [], loadedWaves = new Set(['spawnWaveData0']);
+    const app = { combatData: { mapId: 1, battleMode: BattleMode.NORMAL }, userModel: { useHeroId: 1 } };
+    const maps = readConfig('mapData');
+    const waveName = maps[5].spawnWave;
+    /** 只有正式按需加载完成后才允许访问关卡波次。 */
+    app.dataConfig = {
+        async ensureLoaded() { events.push('startup'); },
+        async ensureSpawnWaveLoaded(name) {
+            events.push(`load:${name}`);
+            if (options.loadError) throw new Error('波次网络加载失败');
+            if (options.wait) await options.wait;
+            loadedWaves.add(name);
+            events.push(`ready:${name}`);
+        },
+        getTable(name) {
+            if (/^spawnWaveData\d+$/.test(name) && !loadedWaves.has(name)) {
+                throw new Error(`[DataConfig] 配置分组不存在: section=${name}`);
+            }
+            return readConfig(name);
+        },
+    };
+    /** 英雄及词条运行时边界，空构筑仍走完整正式存档校验。 */
+    app.heroRuntimeData = { async ensureInitialized() {}, getHeroRuntime() {} };
+    app.entryRuntimeData = { async ensureInitialized() {} };
+    app.weaponEntryRuntimeData = { async ensureInitialized() {} };
+    app.colorAffixRuntimeData = { async ensureInitialized() {} };
+    const Stage = extractClass('assets/script/game/battle/systems/spawn/enemySpawnData.ts', [
+        'initUI', 'addListener', 'getCurrentStageRuntime', 'buildSpawnRuntime', 'buildWaveRuntime',
+        'buildStageWarmupSummary', 'sortWaveRuntime', 'sortEndlessWaveRuntime', 'sortNumber',
+        'parseRequiredIntegerArray', 'parseRequiredNumber', 'parseOptionalPositiveNumber',
+        'assertSameArrayLength', 'parseRequiredPositiveNumber', 'applyMonsterEcology', 'applyPhaseBudget',
+    ], { app, BattleMode, ENDLESS_SPAWN_WAVE_TABLE_NAME: 'endlessData', BATTLE_CLEAR_EXTEND_SECOND: 30, readEnemySpawnScaling, buildEcologyCounts });
+    const Save = extractClass('assets/script/game/globalSystem/battleSaveSystem.ts', [
+        'hasUsableSave', 'prepareResume', 'readSnapshot', 'clearSave', 'getCacheKey', 'validateSnapshot', 'migrateCombatValues', 'ensureSnapshotConfig',
+    ], { app, BattleMode, LocalCacheModule, EnemySpawnData: Stage, console: { warn: (...args) => warnings.push(args) } });
+    /** 使用当前正式表第一波的类型，避免重排波次后测试快照失效。 */
+    const waveRow = readConfig(options.mode === BattleMode.ENDLESS ? 'endlessData' : waveName)[1];
+    const snapshot = { version: 8, combatValueScale: 10, battleMode: options.mode === undefined ? BattleMode.NORMAL : options.mode,
+        mapId: 5, heroId: 1, wave: 1, isBossWave: waveRow.bossWave === true, battleElapsedSeconds: 100, battleRemainTime: 380,
+        heroHp: 5000, heroLevel: 1, heroExperience: 0, totalBattleExperience: 0, battleGoldGain: 0,
+        rewardedAdCount: 0, affixRerollRemainCount: 0, affixAdRerollRemainCount: 0, takeAllAdRemainCount: 0,
+        entryList: [], weaponList: [], colorAffixId: 0 };
+    const key = snapshot.battleMode === BattleMode.NORMAL ? 'battle_save' : 'endless_battle_save';
+    values.set(key, snapshot);
+    const cache = { has: (module, name) => values.has(name), getObject: (module, name) => structuredClone(values.get(name)),
+        setObject: (module, name, value) => values.set(name, structuredClone(value)),
+        remove(module, name) { events.push(`delete:${name}`); values.delete(name); } };
+    const save = Object.assign(new Save(), { _localCacheMgr: cache, _isEnabled: true, _saveVersion: 8,
+        _normalCacheKey: 'battle_save', _endlessCacheKey: 'endless_battle_save', _pendingSnapshot: null, _resumedRewardedAdCount: 0 });
+    return { app, save, snapshot, key, waveName, values, warnings, events, loadedWaves };
+}
+
+test('冷启动直接检查第五关续局时先加载波次，不误删有效存档', async () => {
+    const state = createColdStart();
+    assert.equal(state.loadedWaves.has(state.waveName), false);
+    assert.equal(await state.save.hasUsableSave(), true, state.warnings.map(row => String(row[1])).join('\n'));
+    assert.equal(state.loadedWaves.has(state.waveName), true);
+    assert.equal(state.values.has(state.key), true);
+    assert.equal(state.warnings.length, 0);
+});
+
+test('未经过续局检查直接恢复第五关，也会等待目标波次就绪', async () => {
+    /** 暂停下载以复现菜单点击后跨帧等待。 */
+    let release;
+    const wait = new Promise(resolve => { release = resolve; });
+    const state = createColdStart({ wait });
+    const pending = state.save.prepareResume();
+    await Promise.resolve();
+    assert.equal(state.save._pendingSnapshot, null);
+    assert.equal(state.loadedWaves.has(state.waveName), false);
+    assert.equal(state.values.has(state.key), true);
+    release();
+    await pending;
+    assert.equal(state.save._pendingSnapshot.mapId, 5);
+    assert.equal(state.app.combatData.mapId, 5);
+    assert.equal(state.loadedWaves.has(state.waveName), true);
+    assert.equal(state.values.has(state.key), true);
+    assert.equal(state.warnings.length, 0);
+});
+
+test('检查和恢复遇到波次下载失败均明确报错、保留存档，之后可重试', async () => {
+    for (const method of ['hasUsableSave', 'prepareResume']) {
+        /** 下载错误不能进入损坏存档删除分支。 */
+        const options = { loadError: true };
+        const state = createColdStart(options);
+        await assert.rejects(state.save[method](), /波次网络加载失败/);
+        assert.equal(state.values.has(state.key), true);
+        assert.equal(state.events.some(value => value.startsWith('delete:')), false);
+        assert.equal(state.warnings.length, 0);
+        assert.equal(state.save._pendingSnapshot, null);
+        options.loadError = false;
+        if (method === 'hasUsableSave') assert.equal(await state.save.hasUsableSave(), true);
+        else await state.save.prepareResume();
+        assert.equal(state.values.has(state.key), true);
+    }
+});
+
+test('启动配置未就绪或加载失败时不删除存档', async () => {
+    for (const method of ['hasUsableSave', 'prepareResume']) {
+        const state = createColdStart();
+        state.app.dataConfig.ensureLoaded = async () => { throw new Error('启动配置加载失败'); };
+        await assert.rejects(state.save[method](), /启动配置加载失败/);
+        assert.equal(state.values.has(state.key), true);
+        assert.equal(state.warnings.length, 0);
+    }
+});
+
+test('真正非法的地图或波次仍按原规则删除，不掩盖存档损坏', async () => {
+    for (const changes of [{ mapId: 9999 }, { wave: 9999 }, { isBossWave: readConfig('spawnWaveData5')[1].bossWave !== true }]) {
+        const state = createColdStart();
+        Object.assign(state.snapshot, changes);
+        assert.equal(await state.save.hasUsableSave(), false);
+        assert.equal(state.values.has(state.key), false);
+        assert.equal(state.warnings.length, 1);
+    }
+});
+
+test('无尽模式使用启动时的无尽表，不请求普通关卡波次', async () => {
+    const state = createColdStart({ mode: BattleMode.ENDLESS });
+    assert.equal(await state.save.hasUsableSave(BattleMode.ENDLESS), true);
+    assert.equal(state.events.some(value => value.startsWith('load:')), false);
+    assert.equal(state.values.has(state.key), true);
+});
+
+test('本地端冷启动真实配置缓存后可检查并恢复第五关，不访问网络或误删存档', async () => {
+    /** 真实本地DataConfig启动只加载教程波次。 */
+    const local = createLocalConfig();
+    await local.config.init();
+    assert.equal(local.requested.includes('spawnWaveData5'), false);
+    assert.equal(local.requested.filter(name => /^spawnWaveData\d+$/.test(name)).length, 1);
+    const saved = createColdStart();
+    saved.app.dataConfig = local.config;
+    assert.equal(await saved.save.hasUsableSave(), true);
+    assert.equal(local.requested.filter(name => name === 'spawnWaveData5').length, 1);
+    await saved.save.prepareResume();
+    assert.equal(local.requested.filter(name => name === 'spawnWaveData5').length, 1);
+    assert.equal(saved.save._pendingSnapshot.mapId, 5);
+    assert.equal(saved.values.has(saved.key), true);
+    assert.equal(saved.warnings.length, 0);
+});
+
+test('本地端波次资源失败不删局内存档，资源恢复后可直接重试续局', async () => {
+    const local = createLocalConfig();
+    await local.config.init();
+    const saved = createColdStart();
+    saved.app.dataConfig = local.config;
+    local.state.failWave = true;
+    await assert.rejects(saved.save.hasUsableSave(), /本地第五关波次加载失败/);
+    assert.equal(saved.values.has(saved.key), true);
+    assert.equal(saved.warnings.length, 0);
+    local.state.failWave = false;
+    await saved.save.prepareResume();
+    assert.equal(saved.save._pendingSnapshot.mapId, 5);
+    assert.equal(saved.values.has(saved.key), true);
+});

@@ -24,29 +24,34 @@ function createAudioEnvironment() {
         }
         voices.push(voice);
     }
-    /** 具备独立结束事件的音源节点 */
+    /** 模拟编辑器绑定的音源节点 */
     class AudioNode {
-        constructor(name) { this.name = name; this.events = new Map(); }
+        constructor(name) { this.name = name; }
         addComponent() { throw new Error('必须使用编辑器绑定的音源'); }
-        on(event, callback, target) { this.events.set(event, callback.bind(target)); }
-        off(event) { this.events.delete(event); }
-        emit(event, source) { this.events.get(event)(source); }
     }
     /** 模拟普通播放器与单次音效的不同播放通道 */
     class AudioSource {
         static EventType = { ENDED: 'ended' };
-        constructor() { this.playing = false; this.starts = 0; this.volume = 1; }
+        constructor() { this.playing = false; this.starts = 0; this.volume = 1; this.version = 0; }
         play() {
+            this.stop();
             this.starts++;
-            pending.push(() => { this.playing = true; allocate(this); });
+            /** 当前加载播放请求的版本，停止后取消旧请求 */
+            const version = this.version;
+            pending.push(() => {
+                if (version !== this.version) return;
+                this.playing = true;
+                allocate(this);
+            });
         }
         stop() {
+            this.version++;
             this.playing = false;
             /** 当前声道索引 */
             const index = voices.indexOf(this);
             if (index >= 0) voices.splice(index, 1);
         }
-        finish() { this.stop(); this.node.emit(AudioSource.EventType.ENDED, this); }
+        finish() { this.stop(); }
         playOneShot() { allocate({ oneShot: true, stop() {} }); }
     }
     /** 转译后的真实音频管理器 */
@@ -80,14 +85,13 @@ function createAudioEnvironment() {
     return { manager, app, voices, flush() { pending.splice(0).forEach(start => start()); } };
 }
 
-test('技能音效填满声道后，警告完整播放并在结束后接续结算', () => {
+test('技能音效填满声道后，关键音效受保护且新提示立即替换旧提示', () => {
     /** 当前音频环境 */
     const env = createAudioEnvironment();
     // 先用技能占满声道，再插入关键提示并持续追加技能音效。
     for (let i = 0; i < 4; i++) env.manager.playEffect({ name: '技能释放' });
     env.manager.playWaringClip();
     env.manager.playWaringClip();
-    env.manager.playVictoryClip();
     env.flush();
     // 直接验证最终播放入口，避免随机错峰定时器影响声道饱和测试。
     for (let i = 0; i < 100; i++) env.manager.playEffect({ name: '技能命中' });
@@ -95,16 +99,18 @@ test('技能音效填满声道后，警告完整播放并在结束后接续结�
     const source = env.manager.audioSource3;
     assert.equal(source.playing, true);
     assert.equal(source.clip, env.manager.waringClip);
-    assert.equal(source.starts, 1);
-    assert.equal(env.voices.length, 4);
-    source.finish();
-    env.flush();
     assert.equal(source.starts, 2);
+    assert.equal(env.voices.length, 4);
+    env.manager.playVictoryClip();
+    assert.equal(source.clip, env.manager.victoryClip);
+    assert.equal(source.playing, false);
+    env.flush();
+    assert.equal(source.starts, 3);
     assert.equal(source.clip, env.manager.victoryClip);
     for (let i = 0; i < 20; i++) env.manager.playEffect({ name: '技能命中' });
     assert.equal(source.playing, true);
     source.finish();
-    assert.equal(env.manager.currentCriticalEffect, null);
+    assert.equal(source.playing, false);
 });
 
 test('关闭音效停止关键音效，重新开启后可以再次播放并保持原音量', () => {
@@ -151,19 +157,37 @@ test('任务警告、昼夜提示与结算各入口均受到保护', () => {
     }
 });
 
-test('共享节点的其他音源结束不推进关键音效，关闭音效清空排队提示', () => {
+test('同一关键音效连续调用时按正常播放行为重新开始', () => {
     /** 当前音频环境 */
     const env = createAudioEnvironment();
     env.manager.playWaringClip();
+    env.flush();
     env.manager.playVictoryClip();
     env.manager.playVictoryClip();
     env.flush();
-    env.manager.node.emit('ended', env.manager.audioSource2);
-    assert.equal(env.manager.audioSource3.clip, env.manager.waringClip);
-    assert.equal(env.manager.criticalEffectQueue.length, 1);
+    assert.equal(env.manager.audioSource3.clip, env.manager.victoryClip);
+    assert.equal(env.manager.audioSource3.starts, 3);
     env.app.userModel.isSound = false;
     env.manager.onEffectSwitchChanged();
-    assert.equal(env.manager.criticalEffectQueue.length, 0);
-    assert.equal(env.manager.currentCriticalEffect, null);
     assert.equal(env.manager.audioSource3.playing, false);
+});
+
+test('死亡后快速放弃时失败结算立即替换死亡音效，结束后不补播', () => {
+    /** 当前待验证的底层加载时机 */
+    for (const finishLoading of [false, true]) {
+        /** 当前死亡结算测试环境 */
+        const env = createAudioEnvironment();
+        env.manager.playDefeatClip2();
+        if (finishLoading) env.flush();
+        env.manager.playDefeatClip();
+        assert.equal(env.manager.audioSource3.clip, env.manager.defeatClip);
+        assert.equal(env.manager.audioSource3.starts, 2);
+        env.flush();
+        assert.equal(env.manager.audioSource3.playing, true);
+        assert.equal(env.voices.length, 1);
+        env.manager.audioSource3.finish();
+        env.flush();
+        assert.equal(env.manager.audioSource3.starts, 2);
+        assert.equal(env.voices.length, 0);
+    }
 });

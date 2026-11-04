@@ -10,7 +10,11 @@ const { extractClass } = require('./phase0TestHelpers.cjs');
 /** 转译正式模块，只替换引擎和网络接口 */
 function loadModule(relative, cocos, requestType, dependencies = {}) {
     /** 模块源码和导出容器 */
-    const source = fs.readFileSync(path.join(__dirname, '..', relative), 'utf8');
+    let source = fs.readFileSync(path.join(__dirname, '..', relative), 'utf8');
+    /** 远端用例明确指定远端分支，不依赖工程当前的本地调试开关。 */
+    if (relative === 'assets/script/cfg/dataConfig.ts' && requestType !== undefined) {
+        source = source.replace(/const USE_LOCAL_GAME_CONFIG = (?:true|false);/, 'const USE_LOCAL_GAME_CONFIG = false;');
+    }
     const container = { exports: {} };
     /** 转译后的模块代码 */
     const compiled = ts.transpileModule(source, {

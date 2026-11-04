@@ -20,7 +20,9 @@ test('启动加载教程、入场按需加载200张常规波次，运行关卡�
             assert.equal(name, 'gameConfig');
             done(null, { load(tableName, type, callback) {
                 loaded.push(tableName);
-                callback(null, { json: JSON.parse(fs.readFileSync(path.join(root, 'assets/res/gameConfig', `${tableName}.json`), 'utf8')) });
+                /** 源表允许UTF-8 BOM，测试装配JsonAsset时只移除文件编码标记。 */
+                const content = fs.readFileSync(path.join(root, 'assets/res/gameConfig', `${tableName}.json`), 'utf8').replace(/^\uFEFF/, '');
+                callback(null, { json: JSON.parse(content) });
             } });
         } },
     };

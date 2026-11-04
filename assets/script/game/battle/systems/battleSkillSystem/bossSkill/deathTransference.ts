@@ -50,6 +50,8 @@ export class DeathTransference extends BaseEnemySkill {
     private _resolve: ((completed: boolean) => void) = null;
 
     public initializeEnemySkillConfig(skillId: number) {
+        /** 资源准备会跨帧，先关闭更新，待addListener绑定施法者后再启用。 */
+        this.enabled = false;
         this.configSkillId = skillId;
     }
 

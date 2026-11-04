@@ -76,6 +76,69 @@ function createBattle(overrides = {}) {
     return { ...battle, node, caster, skill, brain, skeleton, light };
 }
 
+test('白天首领异步准备传送资源时保持禁用，绑定施法者后才启用更新', async () => {
+    /** 复用已有表现边界，但移除旧组件以模拟首个Boss新建传送技能。 */
+    const battle = createBattle();
+    battle.node.components = battle.node.components.filter(component => component !== battle.skill);
+    battle.caster.unitBrain.hasHatred = false;
+    /** Cocos新组件默认启用，异步准备会跨越引擎更新帧。 */
+    const addComponent = battle.node.addComponent.bind(battle.node);
+    battle.node.addComponent = Type => {
+        const component = addComponent(Type);
+        component.enabled = true;
+        return component;
+    };
+    /** 特效资源返回前不执行initUI，施法者缓存应尚未绑定。 */
+    let resolveResource;
+    battle.app.loadResMgr.loadAsset = () => new Promise(resolve => { resolveResource = resolve; });
+    const definition = battle.factory.getEnemySkillDefinition(110, '白天首领');
+    const pending = battle.factory.buildEnemySkillRuntimeComponent(battle.node, definition, () => true);
+    const skill = battle.node.getComponents(battle.BaseEnemySkill).find(component => component.configSkillId === 110);
+    assert.equal(skill.caster, null);
+    assert.doesNotThrow(() => { if (skill.enabled) skill.update(1 / 60); });
+    assert.equal(skill.enabled, false);
+    resolveResource({});
+    assert.equal(await pending, skill);
+    assert.equal(skill.caster, battle.caster);
+    assert.equal(skill.enabled, true);
+    skill.update(20);
+    assert.equal(skill.isSkillReady(), false);
+    battle.caster.unitBrain.hasHatred = true;
+    skill.update(15);
+    assert.equal(skill.isSkillReady(), true);
+});
+
+test('传送资源等待期间出生失效或加载失败时不启用未初始化组件', async () => {
+    for (const failed of [false, true]) {
+        /** 每种跨帧结束方式使用一枚全新传送组件。 */
+        const battle = createBattle();
+        battle.node.components = battle.node.components.filter(component => component !== battle.skill);
+        /** 手工恢复引擎默认启用状态，验证初始化入口会主动关闭。 */
+        const addComponent = battle.node.addComponent.bind(battle.node);
+        battle.node.addComponent = Type => {
+            const component = addComponent(Type);
+            component.enabled = true;
+            return component;
+        };
+        let finishResource, failResource;
+        battle.app.loadResMgr.loadAsset = () => new Promise((resolve, reject) => { finishResource = resolve; failResource = reject; });
+        const definition = battle.factory.getEnemySkillDefinition(110, '已回收首领');
+        const pending = battle.factory.buildEnemySkillRuntimeComponent(battle.node, definition, () => false);
+        const skill = battle.node.getComponents(battle.BaseEnemySkill).find(component => component.configSkillId === 110);
+        if (failed) {
+            const rejected = assert.rejects(pending, /传送资源失败/);
+            failResource(new Error('传送资源失败'));
+            await rejected;
+        } else {
+            finishResource({});
+            assert.equal(await pending, null);
+        }
+        assert.equal(skill.enabled, false);
+        assert.equal(skill.caster, null);
+        assert.doesNotThrow(() => { if (skill.enabled) skill.update(1 / 60); });
+    }
+});
+
 test('初始技能入场冷却十五秒，无仇恨、暂停和过场不推进', () => {
     /** 正式技能及战斗状态 */
     const battle = createBattle();

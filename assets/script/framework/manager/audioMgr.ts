@@ -15,10 +15,6 @@ export class AudioMgr extends Component {
     private recentRequests: { clip: AudioClip; time: number; pos?: Vec3 }[] = [];
     /** 全局起播时间，用于同帧限流。 */
     private globalStartTimes: number[] = [];
-    /** 等待专用音源播放的关键提示，避免不同提示互相截断。 */
-    private criticalEffectQueue: AudioClip[] = [];
-    /** 当前关键音效，包含等待底层加载的播放请求。 */
-    private currentCriticalEffect: AudioClip | null = null;
 
     @property(AudioSource)
     private audioSource: AudioSource = null!;
@@ -234,17 +230,12 @@ export class AudioMgr extends Component {
         this.audioSource3.playOnAwake = false;
         this.audioSource3.loop = false;
         this.audioSource3.volume = this.userVolume01 * this.userVolume01;
-        this.audioSource3.node.on(AudioSource.EventType.ENDED, this.onCriticalEffectEnded, this);
         if (this.audioSource) {
             this.audioSource.volume = this.userVolume01;
         }
         if (this.audioSource2) {
             this.audioSource2.volume = this.userVolume01;
         }
-    }
-
-    onDestroy() {
-        this.audioSource3.node.off(AudioSource.EventType.ENDED, this.onCriticalEffectEnded, this);
     }
 
     /** 初始化设置联动（在 app.init 后调用）。 */
@@ -787,8 +778,6 @@ export class AudioMgr extends Component {
         if (!this._isEffectEnabled) {
             this.stopLowHealthClip();
             this.audioSource3.stop();
-            this.currentCriticalEffect = null;
-            this.criticalEffectQueue.length = 0;
         }
     }
 
@@ -848,29 +837,10 @@ export class AudioMgr extends Component {
         if (clip === null) {
             throw new Error('[AudioMgr] 关键音效资源未配置或尚未加载');
         }
-        if (this.currentCriticalEffect === clip || this.criticalEffectQueue.includes(clip)) {
-            return;
-        }
-        if (this.currentCriticalEffect !== null) {
-            this.criticalEffectQueue.push(clip);
-            return;
-        }
         // 与现有单次音效的音源音量乘播放音量保持一致。
         this.audioSource3.volume = this.userVolume01 * this.userVolume01;
-        this.currentCriticalEffect = clip;
         this.audioSource3.clip = clip;
         this.audioSource3.play();
-    }
-
-    /** 同节点的其他音源结束不推进队列，关键音效结束后再播放下一条。 */
-    private onCriticalEffectEnded(source: AudioSource) {
-        if (source !== this.audioSource3) {
-            return;
-        }
-        this.currentCriticalEffect = null;
-        if (this.criticalEffectQueue.length > 0) {
-            this.playCriticalEffect(this.criticalEffectQueue.shift());
-        }
     }
 
     /** 单次音效播放。 */

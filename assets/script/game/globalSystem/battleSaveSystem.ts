@@ -235,6 +235,8 @@ export class BattleSaveSystem {
             this.clearSave(battleMode);
             return false;
         }
+        // 配置加载异常向上暴露并保留存档，不能进入下方损坏存档删除分支。
+        await this.ensureSnapshotConfig(snapshot, battleMode);
         try {
             await this.validateSnapshot(snapshot, battleMode);
             return true;
@@ -260,6 +262,8 @@ export class BattleSaveSystem {
         if (snapshot === null) {
             throw new Error('[BattleSaveSystem] 不存在可继续的局内存档');
         }
+        // 直接续局也必须等待目标波次，不能依赖此前是否检查过存档。
+        await this.ensureSnapshotConfig(snapshot, battleMode);
         try {
             await this.validateSnapshot(snapshot, battleMode);
         }
@@ -420,6 +424,18 @@ export class BattleSaveSystem {
             return null;
         }
         return snapshot;
+    }
+
+    /** 校验存档前加载目标波次，加载失败不视为存档损坏。 */
+    private async ensureSnapshotConfig(snapshot: BattleSaveSnapshot, expectedBattleMode: BattleMode) {
+        await app.dataConfig.ensureLoaded();
+        // 存档属于外部输入；非法模式或地图交由完整校验报错，不请求错误的波次资源。
+        if (snapshot.battleMode === BattleMode.NORMAL && expectedBattleMode === BattleMode.NORMAL
+            && Number.isInteger(snapshot.mapId)) {
+            /** 当前存档地图对应的固定波次表。 */
+            const map = app.dataConfig.getTable<Record<string, { spawnWave: string }>>('mapData')[String(snapshot.mapId)];
+            if (map !== undefined) await app.dataConfig.ensureSpawnWaveLoaded(map.spawnWave);
+        }
     }
 
     /** 校验局内存档与当前配置是否匹配 */
