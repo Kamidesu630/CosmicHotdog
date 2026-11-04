@@ -98,7 +98,8 @@ const span = value => `${num(value.min)}%～${num(value.max)}%`;
 /** 完整逐关核验报告。 */
 const lines = ['# 关卡数值模型验算', '', '更新日期：2026-11-04。范围：当前运行配置第1—200关；已更新为本轮曲线提升后的现值，本次报告刷新不修改业务逻辑或配置。', '',
     '## 当前生效曲线', '',
-    '- 第1—20关保持原值，第21—200关按各类别第1—20关的平均复合增速延续生命、攻击与护甲；护甲不低于调整前配置。',
+    '- 第1—20关属性倍率保持原值，第21—200关按各类别第1—20关的平均复合增速延续生命、攻击与护甲；护甲不低于调整前配置。',
+    '- 第1—149关中已有夜晚Boss的117关，统一在距离天亮180秒登场；第1—3关仍无Boss，白天与150关以后安排保持原配置。',
     '- 第21关以后，普通怪每关生命约增加5.3667%，精英约增加7.5691%，Boss约增加4.6481%；三类攻击每关约增加2.8321%。四位小数舍入会产生微小差异。',
     '- 源Excel、源JSON与运行JSON的本轮目标字段已同步。下文全部逐关数值按调整后的运行JSON刷新，不进行玩家养成、装备补强或通关平衡核算。',
     '- 调整前报告和结果已归档到outputs/curve-growth-20261104/backup；调整实施记录位于outputs/curve-growth-20261104/实施记录.md。', '',
@@ -136,6 +137,14 @@ lines.push('', '## 全部关卡波次与实际出生预算', '',
     '| 关卡 | 日夜 | 秒 | 普通数 | 精英数 | Boss数 | 普通等效生命/秒 | 较前关 | 后半场峰值/秒 | 较前关 | 最大精英生命 | 最大Boss生命 |',
     '|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|');
 for (const row of rows) lines.push(`| ${row.id} | ${row.daytime ? '白天' : '黑夜'} | ${row.seconds} | ${row.groups.enemy.count} | ${row.groups.elites.count} | ${row.groups.boss.count} | ${num(row.normalLoad)} | ${row.delta === null ? '基准' : pct(row.delta.normalLoad)} | ${num(row.latePeakLoad)} | ${row.delta === null ? '基准' : pct(row.delta.latePeakLoad)} | ${num(row.groups.elites.maxHealth)} | ${num(row.groups.boss.maxHealth)} |`);
+lines.push('', '## 夜晚Boss出场时间', '',
+    '时间单位为开局后的秒数；前149关已有夜晚Boss的关卡统一在天亮前180秒登场。', '',
+    '| 关卡 | 总时长秒 | Boss出场秒 | 距离天亮秒 |', '|---|---:|---|---|');
+for (const row of rows.filter(value => !value.daytime)) {
+    /** 本关配置的全部Boss目标。 */
+    const bosses = row.targets.filter(target => target.type === 'boss');
+    lines.push(`| ${row.id} | ${row.seconds} | ${bosses.length === 0 ? '无Boss' : bosses.map(target => target.at).join('／')} | ${bosses.length === 0 ? '—' : bosses.map(target => row.seconds - target.at).join('／')} |`);
+}
 lines.push('', '## 半场与结论边界', '',
     `当前第200关普通怪／精英半场数组：${JSON.stringify(rows[199].secondHalf)}；Boss半场数组：${JSON.stringify(rows[199].secondHalfBoss)}。数组顺序为生命、攻击、护甲、速度、经验。`,
     '半场涨幅只对下半场新出生单位生效，不是全场存活怪物统一加血；开场Boss不应叠加下半场倍率。',

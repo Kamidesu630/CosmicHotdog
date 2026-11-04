@@ -1,0 +1,47 @@
+﻿✔ 正式关卡加载器与计时面板对十关时长和倍率的解释一致 (41.0587ms)
+✔ 旧关卡兼容倍率一，缺项、零值、负值和非法数字明确报错 (0.5089ms)
+✔ 全部关卡精确50%强化新怪，独立属性快照和无尽模式保持正确 (32.5221ms)
+✔ 排队跨中场按实际初始化时刻强化，已存活、配置缓存和友军召唤物不变 (0.938ms)
+✔ 存档中的出生倍率非法时拒绝恢复，旧存档保持兼容 (0.6398ms)
+✔ 旧经验单位按比例换算，保留等级并限制旧曲线余量，不重复换算新存档 (16.7979ms)
+✔ 200关独立属性连续成长，中场额外精英和250人口均经正式加载器生效 (164.7886ms)
+✔ 精英随机抽取有多种结果，同一关卡重复加载与读档预热构成一致 (11.1462ms)
+✔ 定点召唤三秒预警锁定施法时的玩家位置，取消时不生成 (92.8225ms)
+✔ 随机召唤每次6到10只且只选择本关已开放常规怪物 (119.0496ms)
+✔ 弱化大弹幕三颗母弹各分裂三发，母弹与子弹均左右各30度 (139.2688ms)
+✔ 狙击鬼卷轴取消两层冷却，其余精英保留施法间隔 (1.9232ms)
+✔ 波纹亚种三道居中及单道狙击，预警射程与索敌范围一致 (141.4577ms)
+✔ 异步取池预留人口，失败释放名额并向调用方暴露错误 (13.4869ms)
+✔ 独立生命攻击倍率只应用一次，旧出生快照恢复不被新关卡倍率覆盖 (26.1804ms)
+✔ 四十关真实加载保留波次时间、方向数、总预算，生态与支线池独立 (12598.2861ms)
+✔ 基础生态边界及零散解锁正确，青铜与钟怪禁止集群 (14.6253ms)
+✔ 地图显式首领等级控制解锁与弹幕，非法配置直接报错 (0.5999ms)
+✔ 首领普通生成、重试、读档及GM均读取当前地图配置，不读取旧遭遇次数 (43.7365ms)
+✖ 每经过一场白天首领战仅提高后续关卡一级，源配置与运行配置一致 (2.5919ms)
+✔ 狼出生速度跟随正常玩家移速，超高速构筑仍保留收益 (0.1594ms)
+✔ 辟邪剑和进化是唯一近战技能，分类减伤与护甲及天赋正确相乘 (9.4901ms)
+✔ 环形弹幕配置引用有效，逐级错位轮次且达到性能上限后停止加量 (0.7347ms)
+✔ 灯笼暂停冻结、击杀取消；钟怪独立技能结算范围伤害和共享减速 (113.8622ms)
+✔ 环形弹幕实际生成均匀直线弹丸，第二轮错位，取消跨帧生成不留下孤立弹丸 (26.4092ms)
+✔ 召唤遵守人口上限，名额释放后才继续生成 (15.9993ms)
+ℹ tests 26
+ℹ suites 0
+ℹ pass 25
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 13379.4601
+
+✖ failing tests:
+
+test at scripts\monsterEcology.test.cjs:114:1
+✖ 每经过一场白天首领战仅提高后续关卡一级，源配置与运行配置一致 (2.5919ms)
+  TypeError: Cannot read properties of undefined (reading 'bossLevel')
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\monsterEcology.test.cjs:122:33)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7)

@@ -805,15 +805,24 @@ export class EnemySpawnSystems extends BaseWindow {
             if (spawnPosition === null) {
                 return false;
             }
-            /** 当前目标是否需要独立保留波次生成进度 */
-            const isBoss = this._unitAllData[String(enemyState.enemySpawnRuntime.enemyId)].unitType === 'boss';
+            /** 当前目标类型及是否需要独立保留波次生成进度 */
+            const unitType = this._unitAllData[String(enemyState.enemySpawnRuntime.enemyId)].unitType;
+            const isBoss = unitType === 'boss';
+            /** 只为对应来源附加初始化标记，不让事件波继承配表集群强化。 */
+            let spawnOverride: Partial<UnitInitData>;
+            if (activeWaveState.isMoonriseWolfCluster) {
+                spawnOverride = { isMoonriseWolf: true };
+            } else if (isBoss) {
+                spawnOverride = { battleSpawnWave: activeWaveState.waveRuntime.wave, battleSpawnEntryIndex: i };
+            } else if (unitType === 'enemy' && activeWaveState.waveRuntime.wave > 0 && !activeWaveState.waveRuntime.bossWave) {
+                spawnOverride = { normalWaveKind: activeWaveState.waveRuntime.isClusterWave ? 'cluster' : 'normal' };
+            }
             const enemyNode = await this.spawnEnemy(
                 enemyState.enemySpawnRuntime.enemyId,
                 spawnPosition,
                 activeWaveState.waveRuntime.baseMultiplier,
                 activeWaveState.waveRuntime.hatred,
-                activeWaveState.isMoonriseWolfCluster ? { isMoonriseWolf: true }
-                    : isBoss ? { battleSpawnWave: activeWaveState.waveRuntime.wave, battleSpawnEntryIndex: i } : undefined,
+                spawnOverride,
             );
             // GM 清场期间可能刚完成异步取池，不让旧波次单位漏入测试场。
             if (this._isEnemyTargetRangeActive) {
@@ -1276,12 +1285,16 @@ export class EnemySpawnSystems extends BaseWindow {
     }
 
     /** 按实际初始化时刻读取半场倍率，排队跨中场的单位使用出生时强度。 */
-    public getSpawnScaling(unitType: string): Readonly<EnemySpawnScaling> {
+    public getSpawnScaling(unitType: string, normalWaveKind?: 'normal' | 'cluster'): Readonly<EnemySpawnScaling> {
         if (app.combatData.battleMode === BattleMode.ENDLESS) return BASE_ENEMY_SPAWN_SCALING;
         /** 根据实际出生时刻选择预先合成的属性快照。 */
         const firstHalf = app.combatData.battleTimeSystem.elapsedSeconds < this.currentStageRuntime.plannedDuration * 0.5;
         if (unitType === 'boss') return firstHalf ? this.currentStageRuntime.firstHalfBossScaling : this.currentStageRuntime.secondHalfBossScaling;
         if (unitType === 'elites') return firstHalf ? this.currentStageRuntime.firstHalfEliteScaling : this.currentStageRuntime.secondHalfEliteScaling;
+        if (!firstHalf && unitType === 'enemy' && this.currentStageRuntime.mapId >= 4) {
+            if (normalWaveKind === 'normal') return this.currentStageRuntime.secondHalfNormalScaling;
+            if (normalWaveKind === 'cluster') return this.currentStageRuntime.secondHalfClusterScaling;
+        }
         return firstHalf ? this.currentStageRuntime.firstHalfScaling : this.currentStageRuntime.secondHalfScaling;
     }
 

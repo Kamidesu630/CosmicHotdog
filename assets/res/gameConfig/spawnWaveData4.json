@@ -406,7 +406,7 @@
     "baseMultiplier": 1
   },
   "25": {
-    "startTime": 360,
+    "startTime": 240,
     "enemyId": [
       301
     ],

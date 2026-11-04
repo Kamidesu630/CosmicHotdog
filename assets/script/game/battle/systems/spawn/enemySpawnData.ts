@@ -30,6 +30,10 @@ interface MapRow {
     globalMultiplier?: number;
     /** 下半场新怪的生命、攻击、护甲、移速、经验倍率 */
     secondHalfMultiplier?: number[];
+    /** 下半场常规普通怪的生命、经验覆盖倍率；缺失或空数组表示不启用覆盖。 */
+    secondHalfNormalHealthExpMultiplier?: number[];
+    /** 下半场集群普通怪的生命、经验覆盖倍率；相对上半场基础，不叠乘常规波。 */
+    secondHalfClusterHealthExpMultiplier?: number[];
     /** 下半场新生 Boss 的独立倍率 */
     secondHalfBossMultiplier?: number[];
 }
@@ -118,8 +122,12 @@ export interface SpawnStageRuntime {
     secondHalfEliteScaling: Readonly<EnemySpawnScaling>;
     /** 与倒计时一致的预定总时长 */
     plannedDuration: number;
-    /** 下半场普通怪和精英出生倍率 */
+    /** 下半场普通怪默认出生倍率，召唤与事件追加单位继续使用。 */
     secondHalfScaling: Readonly<EnemySpawnScaling>;
+    /** 下半场配表常规波普通怪出生倍率 */
+    secondHalfNormalScaling: Readonly<EnemySpawnScaling>;
+    /** 下半场配表集群波普通怪出生倍率 */
+    secondHalfClusterScaling: Readonly<EnemySpawnScaling>;
     /** 下半场 Boss 出生倍率 */
     secondHalfBossScaling: Readonly<EnemySpawnScaling>;
     /** 地图编号 */
@@ -188,13 +196,28 @@ export class EnemySpawnData {
             health: base.health * half.health, attack: base.attack * half.attack,
             armor: base.armor * half.armor, speed: base.speed * half.speed, experience: base.experience * half.experience,
         });
+        /** 保留既有半场倍率，新字段仅覆盖生命和经验。 */
+        const secondHalfScaling = combine(normalScaling, readEnemySpawnScaling(mapRow.secondHalfMultiplier));
+        /** 可选调参开关明确兼容当前远端表；配置后必须完整提供两个正数。 */
+        const overrideNormalScaling = (values: number[], field: string) => {
+            if (values === undefined) return secondHalfScaling;
+            if (!Array.isArray(values) || (values.length !== 0 && (values.length !== 2
+                || values.some(value => !Number.isFinite(value) || value <= 0)))) {
+                throw new Error(`[EnemySpawnData] 普通波次生命经验倍率非法: mapId=${this._mapId}, field=${field}`);
+            }
+            if (values.length === 0) return secondHalfScaling;
+            return Object.freeze({ ...secondHalfScaling,
+                health: normalScaling.health * values[0], experience: normalScaling.experience * values[1] });
+        };
         /** 当前地图怪物波次运行时数据 */
         const stageRuntime: SpawnStageRuntime = {
             plannedDuration: 0,
             firstHalfScaling: normalScaling,
             firstHalfEliteScaling: eliteScaling,
             firstHalfBossScaling: bossScaling,
-            secondHalfScaling: combine(normalScaling, readEnemySpawnScaling(mapRow.secondHalfMultiplier)),
+            secondHalfScaling,
+            secondHalfNormalScaling: overrideNormalScaling(mapRow.secondHalfNormalHealthExpMultiplier, 'secondHalfNormalHealthExpMultiplier'),
+            secondHalfClusterScaling: overrideNormalScaling(mapRow.secondHalfClusterHealthExpMultiplier, 'secondHalfClusterHealthExpMultiplier'),
             secondHalfEliteScaling: combine(eliteScaling, readEnemySpawnScaling(mapRow.secondHalfMultiplier)),
             secondHalfBossScaling: combine(bossScaling, readEnemySpawnScaling(mapRow.secondHalfBossMultiplier)),
             mapId: this._mapId,

@@ -47,6 +47,8 @@ export interface UnitInitData {
     isMoonriseWolf?: boolean;
     /** 出生时锁定的半场倍率，用于保存与恢复，属性已在生成入口应用。 */
     spawnScaling?: Readonly<EnemySpawnScaling>;
+    /** 配表普通波来源，召唤及特殊事件不设置；实际初始化时据此选择倍率。 */
+    normalWaveKind?: 'normal' | 'cluster';
     /** 地图显式配置的首领阶段等级，不记录账号遭遇次数。 */
     bossLevel?: number;
     /** 单位对象池键 */
@@ -336,7 +338,7 @@ export class UnitController extends BaseWindow {
         if (data.battleEnemyId !== undefined) {
             /** 对象池排队结束后才锁定倍率，恢复目标保留存档中的出生倍率。 */
             const scaling = data.spawnScaling === undefined
-                ? app.combatData.enemySpawnSystems.getSpawnScaling(data.unitType) : data.spawnScaling;
+                ? app.combatData.enemySpawnSystems.getSpawnScaling(data.unitType, data.normalWaveKind) : data.spawnScaling;
             data = { ...data, spawnScaling: scaling,
                 health: Number(data.health) * scaling.health, attack: Number(data.attack) * scaling.attack,
                 armor: Number(data.armor) * scaling.armor, speed: Number(data.speed) * scaling.speed,

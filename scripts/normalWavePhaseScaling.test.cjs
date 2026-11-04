@@ -1,0 +1,134 @@
+'use strict';
+/** 直接执行正式加载、波次生成、单位初始化和读档入口。 */
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { load, extractClass, readConfig } = require('./phase0TestHelpers.cjs');
+/** 正式配置解析依赖及可控战斗时钟。 */
+const { readEnemySpawnScaling, BASE_ENEMY_SPAWN_SCALING } = load('assets/script/game/battle/systems/spawn/enemyStageBalance.ts');
+const { buildEcologyCounts } = load('assets/script/game/battle/systems/spawn/monsterEcology.ts');
+const app = { combatData: { battleMode: 0, battleTimeSystem: { elapsedSeconds: 0 }, isEnemyRetreating: false } };
+const BattleMode = { NORMAL: 0, ENDLESS: 1 };
+const Stage = extractClass('assets/script/game/battle/systems/spawn/enemySpawnData.ts', [
+    'buildSpawnRuntime', 'buildWaveRuntime', 'buildStageWarmupSummary', 'sortWaveRuntime', 'sortEndlessWaveRuntime',
+    'sortNumber', 'parseRequiredIntegerArray', 'parseRequiredNumber', 'parseOptionalPositiveNumber',
+    'assertSameArrayLength', 'parseRequiredPositiveNumber', 'applyMonsterEcology', 'applyPhaseBudget',
+], { app, BattleMode, ENDLESS_SPAWN_WAVE_TABLE_NAME: 'endlessData', BATTLE_CLEAR_EXTEND_SECOND: 30, readEnemySpawnScaling, buildEcologyCounts });
+const Spawn = extractClass('assets/script/game/battle/systems/spawn/enemySpawnSystems.ts', ['getSpawnScaling', 'processSingleWave'],
+    { app, BattleMode, BASE_ENEMY_SPAWN_SCALING });
+const Unit = extractClass('assets/script/game/entity/unit/unitController.ts', ['buildSpawnData'], { app });
+
+/** 仅在内存覆盖当前地图，正式配置文件全程不变。 */
+function stage(mapId, changes = {}) {
+    const maps = readConfig('mapData');
+    app.dataConfig = { getTable: name => name === 'mapData' ? { ...maps, [mapId]: { ...maps[mapId], ...changes } } : readConfig(name) };
+    const loader = Object.assign(new Stage(), { _mapId: mapId, _battleMode: 0 });
+    loader.buildSpawnRuntime();
+    return loader._currentStageRuntime;
+}
+
+/** 实际初始化时间由同一战斗时钟提供。 */
+function spawnFor(runtime, elapsed) {
+    app.combatData.battleMode = 0;
+    app.combatData.battleTimeSystem.elapsedSeconds = elapsed;
+    const spawn = Object.assign(new Spawn(), { currentStageRuntime: runtime });
+    app.combatData.enemySpawnSystems = spawn;
+    return spawn;
+}
+
+test('当前全部关卡未配置覆盖时，常规和集群倍率均严格沿用旧值', () => {
+    for (const key of Object.keys(readConfig('mapData'))) {
+        const runtime = stage(Number(key));
+        assert.equal(runtime.secondHalfNormalScaling, runtime.secondHalfScaling);
+        assert.equal(runtime.secondHalfClusterScaling, runtime.secondHalfScaling);
+        const spawn = spawnFor(runtime, runtime.plannedDuration * .5);
+        assert.equal(spawn.getSpawnScaling('enemy', 'normal'), runtime.secondHalfScaling);
+        assert.equal(spawn.getSpawnScaling('enemy', 'cluster'), runtime.secondHalfScaling);
+    }
+});
+
+test('第四关后生命经验按相对上半场倍率替换，攻击护甲速度及非目标单位不变', () => {
+    const runtime = stage(4, { normalAttributeMultiplier: [2, 3, 4, 5, 6],
+        secondHalfNormalHealthExpMultiplier: [1.5, 1.15], secondHalfClusterHealthExpMultiplier: [2, 1.5] });
+    const spawn = spawnFor(runtime, runtime.plannedDuration * .5);
+    assert.equal(spawn.getSpawnScaling('enemy', 'normal').health, 3);
+    assert.equal(spawn.getSpawnScaling('enemy', 'normal').experience, 6 * 1.15);
+    assert.equal(spawn.getSpawnScaling('enemy', 'cluster').health, 4);
+    assert.equal(spawn.getSpawnScaling('enemy', 'cluster').experience, 9);
+    for (const key of ['attack', 'armor', 'speed']) {
+        assert.equal(runtime.secondHalfNormalScaling[key], runtime.secondHalfScaling[key]);
+        assert.equal(runtime.secondHalfClusterScaling[key], runtime.secondHalfScaling[key]);
+    }
+    assert.equal(spawn.getSpawnScaling('elites', 'cluster'), runtime.secondHalfEliteScaling);
+    assert.equal(spawn.getSpawnScaling('boss', 'cluster'), runtime.secondHalfBossScaling);
+    assert.equal(spawn.getSpawnScaling('enemy'), runtime.secondHalfScaling);
+    app.combatData.battleMode = 1;
+    assert.equal(spawn.getSpawnScaling('enemy', 'cluster'), BASE_ENEMY_SPAWN_SCALING);
+});
+
+test('第三关不启用覆盖，第四关中场前后及延迟实际初始化使用正确快照', () => {
+    const changes = { secondHalfNormalHealthExpMultiplier: [1.5, 1.15], secondHalfClusterHealthExpMultiplier: [2, 1.5] };
+    const third = stage(3, changes);
+    assert.equal(spawnFor(third, third.plannedDuration).getSpawnScaling('enemy', 'cluster'), third.secondHalfScaling);
+    const runtime = stage(4, changes);
+    const spawn = spawnFor(runtime, runtime.plannedDuration * .5 - .001);
+    const request = { ...readConfig('unitData')[101], battleEnemyId: 101, normalWaveKind: 'cluster' };
+    const before = new Unit().buildSpawnData(request);
+    assert.equal(before.spawnScaling, runtime.firstHalfScaling);
+    app.combatData.battleTimeSystem.elapsedSeconds = runtime.plannedDuration * .5;
+    const delayed = new Unit().buildSpawnData(request);
+    assert.equal(delayed.spawnScaling, runtime.secondHalfClusterScaling);
+    assert.equal(delayed.health, request.health * runtime.secondHalfClusterScaling.health);
+    assert.equal(delayed.experienceDropMultiplier, request.experienceDropMultiplier * runtime.secondHalfClusterScaling.experience);
+    assert.equal(before.spawnScaling, runtime.firstHalfScaling);
+    assert.equal(request.spawnScaling, undefined);
+    assert.equal(spawn.getSpawnScaling('enemy', 'normal'), runtime.secondHalfNormalScaling);
+});
+
+test('存档出生快照保留，重载配置及跨半场恢复不重复叠加生命经验', () => {
+    const runtime = stage(4, { secondHalfClusterHealthExpMultiplier: [2, 1.5] });
+    spawnFor(runtime, runtime.plannedDuration);
+    const raw = { ...readConfig('unitData')[101], battleEnemyId: 101, normalWaveKind: 'cluster' };
+    const first = new Unit().buildSpawnData(raw);
+    const saved = JSON.parse(JSON.stringify(first.spawnScaling));
+    spawnFor(stage(4, { secondHalfClusterHealthExpMultiplier: [3, 2] }), 0);
+    const restored = new Unit().buildSpawnData({ ...raw, spawnScaling: saved });
+    assert.equal(restored.health, first.health);
+    assert.equal(restored.attack, first.attack);
+    assert.equal(restored.experienceDropMultiplier, first.experienceDropMultiplier);
+    assert.deepEqual(restored.spawnScaling, saved);
+});
+
+test('覆盖字段为空表示关闭，配置缺项及非法值明确报错', () => {
+    const runtime = stage(4, { secondHalfNormalHealthExpMultiplier: [], secondHalfClusterHealthExpMultiplier: [] });
+    assert.equal(runtime.secondHalfNormalScaling, runtime.secondHalfScaling);
+    assert.equal(runtime.secondHalfClusterScaling, runtime.secondHalfScaling);
+    for (const field of ['secondHalfNormalHealthExpMultiplier', 'secondHalfClusterHealthExpMultiplier']) {
+        for (const value of [null, '1.5,1.15', [1], [1, 1, 1], [0, 1], [1, -1], [NaN, 1], [1, Infinity]]) {
+            assert.throws(() => stage(4, { [field]: value }), /生命经验倍率非法/);
+        }
+    }
+});
+
+test('正式波次生成传递常规与集群来源，月升和方尖碑事件不自动套用', async () => {
+    app.combatData.isEnemyRetreating = false;
+    for (const [wave, isClusterWave, moonrise, unitType, expected] of [
+        [1, false, false, 'enemy', 'normal'], [2, true, false, 'enemy', 'cluster'],
+        [-1, true, true, 'enemy', undefined], [-2, true, false, 'enemy', undefined],
+        [3, true, false, 'elites', undefined], [4, false, false, 'boss', undefined],
+    ]) {
+        /** 只替换资源池、出生坐标和界面边界，执行真实单波调度方法。 */
+        const requests = [];
+        const spawn = Object.assign(new Spawn(), { elapsedBattleTime: 1, _unitAllData: { 101: { unitType } },
+            _bossSpawnCountMap: new Map(), waitUntilGameResumed: async () => {}, hasReachedEnemyMaxCount: () => false,
+            findSpawnWorldPosition: () => ({}), findClusterWaveSpawnWorldPosition: () => ({}),
+            spawnEnemy: async (...args) => { requests.push(args); return {}; },
+            showClusterWaveArrival() {}, tryBlockByBossWave: async () => {}, buildNextSpawnTime: () => 2 });
+        app.combatData.commonBattleHUD = { showEnemyWaveWarning() {} };
+        const state = { isMoonriseWolfCluster: moonrise, waveRuntime: { wave, isClusterWave, bossWave: unitType === 'boss', baseMultiplier: 1, hatred: true },
+            clusterSpawnAreas: [{}], spawnStartTime: 0, enemyStateList: [{ spawnedCount: 0, nextSpawnTime: 0, enemySpawnRuntime: { enemyId: 101, count: 1 } }] };
+        assert.equal(await spawn.processSingleWave(state), true);
+        assert.equal(requests.length, 1);
+        assert.equal(requests[0][4] === undefined ? undefined : requests[0][4].normalWaveKind, expected);
+        if (moonrise) assert.equal(requests[0][4].isMoonriseWolf, true);
+    }
+});
