@@ -1,4 +1,5 @@
 ﻿import { _decorator, Animation, Node, Prefab, Vec3 } from 'cc';
+import type { BattleDangerZones } from '../../battleDangerZones';
 import app from '../../../../../app';
 import { EffectRuntime } from '../../../../../cfg/effectRuntimeData';
 import { EffectApplyContext } from '../../battleEffectSystem/battleEffectSystem';
@@ -93,6 +94,13 @@ export class GroundFire extends BaseEnemySkill {
 
     /** 施法控制释放剩余时间 */
     private _controlReleaseRemaining: number = 0;
+
+    /** 地火控制权释放后仍保留每个尚未爆发的危险区 */
+    public collectAutoPlayDangers(zones: BattleDangerZones) {
+        for (const fire of this._groundFireInstanceList) {
+            if (!fire.isDisposed) zones.circle(fire.centerWorldPosition.x, fire.centerWorldPosition.y, this.configRadius, fire.reactionRemaining);
+        }
+    }
 
     public initUI(data?: unknown) {
         super.initUI(data);
@@ -337,6 +345,7 @@ export class GroundFire extends BaseEnemySkill {
         this._isControlReleasePending = false;
         this._controlReleaseRemaining = 0;
         this.unlockSkillState();
+        if (this.caster.campId === 2) app.combatData.autoPlay.sources.add(this);
         const finishResolver = this._finishResolver;
         this._finishResolver = null;
         if (finishResolver !== null) {
@@ -424,6 +433,7 @@ export class GroundFire extends BaseEnemySkill {
 
     /** 最终结束技能流程 */
     private finalizeSkill(isCompleted: boolean) {
+        app.combatData.autoPlay.sources.delete(this);
         if (!this._isControlReleased) {
             this.unlockSkillState();
         }

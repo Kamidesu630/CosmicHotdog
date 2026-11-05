@@ -1,4 +1,5 @@
 ﻿import { _decorator, Node, Vec3 } from 'cc';
+import type { BattleDangerZones } from '../../battleDangerZones';
 import app from '../../../../../app';
 import { EffectRuntime } from '../../../../../cfg/effectRuntimeData';
 import { EffectApplyContext } from '../../battleEffectSystem/battleEffectSystem';
@@ -108,6 +109,17 @@ export class DeathCharge extends BaseEnemySkill {
 
     /** 技能是否成功完成 */
     private _isCompleted: boolean = false;
+
+    /** 预警阶段使用锁定路线，冲锋阶段只保留尚未经过的路线 */
+    public collectAutoPlayDangers(zones: BattleDangerZones) {
+        if (!this._isCasting || !this._isCharging && this._reactionRemaining <= 0) return;
+        /** 当前段剩余冲锋长度 */
+        const length = this._isCharging ? Math.max(0, this.configChargeDistance - this._chargeMovedDistance) : this.configChargeDistance;
+        this.readCasterWorldPosition(this._casterWorldPosition);
+        zones.box(this._casterWorldPosition.x + this._lockedDirection.x * length * 0.5,
+            this._casterWorldPosition.y + this._lockedDirection.y * length * 0.5,
+            this._lockedDirection.x, this._lockedDirection.y, length, this.configChargeWidth, this._reactionRemaining);
+    }
 
     public initUI(data?: unknown) {
         super.initUI(data);

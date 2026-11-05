@@ -80,6 +80,7 @@ export class HeroMove extends BaseWindow {
     /** 暂停与恢复 */
     private onGamePause(){
         this._isPaused = true;
+        app.combatData.autoPlay.suspend();
         this._pickupCheckElapsedSeconds = 0;
         app.combatData.heroWorldVelocity.set(0, 0, 0);
     }
@@ -94,15 +95,19 @@ export class HeroMove extends BaseWindow {
         app.combatData.heroWorldVelocity.set(0, 0, 0);
         if (this._isPaused || app.combatData.isEvacuationCharging) {
             this._isMoving = false;
+            app.combatData.autoPlay.suspend();
             return;
         }
         if (app.combatData.isBattleTransitionPlaying) {
+            app.combatData.autoPlay.suspend();
             this._isMoving = false;
             return;
         }
 
         // 从模型中取出“含力度”的原始方向向量（长度 ∈ [0,1]）
-        const moveDir = app.combatData.joystickData.joystickRawDir;
+        const moveDir = app.combatData.autoPlay.isRunning
+            ? app.combatData.autoPlay.getDirection(deltaTime, this.heroStatsScript)
+            : app.combatData.joystickData.joystickRawDir;
         const isInput = moveDir.length() > 0.01;
 
         if (isInput) {

@@ -1,4 +1,5 @@
 ﻿import { _decorator, Animation, Node, Prefab, UITransform, Vec3 } from 'cc';
+import type { BattleDangerZones } from '../../battleDangerZones';
 import app from '../../../../../app';
 import { EffectRuntime } from '../../../../../cfg/effectRuntimeData';
 import { EffectApplyContext } from '../../battleEffectSystem/battleEffectSystem';
@@ -70,6 +71,14 @@ export class Shockwave extends BaseEnemySkill {
 
     /** 是否已经触发过技能实际效果 */
     private _hasTriggeredEffect: boolean = false;
+
+    /** 提供读条期间的真实圆形伤害区 */
+    public collectAutoPlayDangers(zones: BattleDangerZones) {
+        if (this._isCasting && !this._hasTriggeredEffect) {
+            this.readCasterWorldPosition(this._casterWorldPosition);
+            zones.circle(this._casterWorldPosition.x, this._casterWorldPosition.y, this.configRadius, this._reactionRemaining);
+        }
+    }
 
     public initUI(data?: unknown) {
         super.initUI(data);

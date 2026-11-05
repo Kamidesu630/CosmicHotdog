@@ -75,6 +75,8 @@ export class JoystickFollow extends BaseWindow {
             if (app.combatData.noviceTutorial === null || !app.combatData.noviceTutorial.allowsMovement) return;
             app.combatData.noviceTutorial.onJoystickTouch();
         }
+        // 人工触摸期间暂停托管，保留托管开关，松手后恢复。
+        app.combatData.autoPlay.setJoystickTouchActive(true);
         // 新一次按下默认视为停止指令，只有有效拖动后才会重新开始移动
         this._hasDragged = false;
         this.clearJoystickInput();
@@ -156,15 +158,16 @@ export class JoystickFollow extends BaseWindow {
 
     //触摸松开
     touchEnd() {
-        // 自动摇杆在有效拖动松手后保留方向，即时摇杆松手后停止
-        if (!app.userModel.isJoystickAuto || !this._hasDragged) {
+        // 托管时松手清空人工输入并恢复托管，非托管沿用原有自动摇杆规则。
+        if (app.combatData.autoPlay.enabled || !app.userModel.isJoystickAuto || !this._hasDragged) {
             this.clearJoystickInput();
         }
+        app.combatData.autoPlay.setJoystickTouchActive(false);
         this._hasDragged = false;
         this.resetJoystickVisual();
     }
 
-    /** 触摸被系统取消时停止移动 */
+    /** 触摸被系统取消时停止人工移动并释放接管 */
     private touchCancel() {
         this.forceStopJoystick();
     }
@@ -176,6 +179,8 @@ export class JoystickFollow extends BaseWindow {
             || reason === BattlePauseReason.REWARD
             || reason === BattlePauseReason.SETTING
         ) {
+            app.combatData.autoPlay.setJoystickTouchActive(false);
+            if (app.combatData.autoPlay.enabled) this.clearJoystickInput();
             this.resetJoystickVisual();
             return;
         }
@@ -191,6 +196,7 @@ export class JoystickFollow extends BaseWindow {
 
     /** 硬暂停或触摸取消时强制停止 */
     private forceStopJoystick() {
+        app.combatData.autoPlay.setJoystickTouchActive(false);
         this._hasDragged = false;
         this.clearJoystickInput();
         this.resetJoystickVisual();
@@ -220,6 +226,10 @@ export class JoystickFollow extends BaseWindow {
 
     /** 控制摇杆触摸层显隐 */
     private toggleTouchLayer(visible: boolean) {
+        if (!visible) {
+            app.combatData.autoPlay.setJoystickTouchActive(false);
+            if (app.combatData.autoPlay.enabled) this.clearJoystickInput();
+        }
         this.resetJoystickVisual();
         this.touchScreen.active = visible;
     }

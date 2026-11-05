@@ -1,0 +1,3584 @@
+[
+  {
+    "id": 2,
+    "field": "normalAttributeMultiplier",
+    "address": "Z5",
+    "value": "1.0878,1.0354,1.012,1,1"
+  },
+  {
+    "id": 2,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA5",
+    "value": "2.2141,1.0329,1.036,1,1"
+  },
+  {
+    "id": 2,
+    "field": "bossAttributeMultiplier",
+    "address": "AB5",
+    "value": "0.9265,1.0329,1.036,1,1"
+  },
+  {
+    "id": 3,
+    "field": "normalAttributeMultiplier",
+    "address": "Z6",
+    "value": "1.1836,1.0721,1.012,1,1"
+  },
+  {
+    "id": 3,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA6",
+    "value": "2.4509,1.0667,1.0601,1,1"
+  },
+  {
+    "id": 3,
+    "field": "bossAttributeMultiplier",
+    "address": "AB6",
+    "value": "0.9644,1.0667,1.0601,1,1"
+  },
+  {
+    "id": 4,
+    "field": "normalAttributeMultiplier",
+    "address": "Z7",
+    "value": "1.2875,1.1101,1.024,1,1"
+  },
+  {
+    "id": 4,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA7",
+    "value": "2.7132,1.1017,1.0965,1,1"
+  },
+  {
+    "id": 4,
+    "field": "bossAttributeMultiplier",
+    "address": "AB7",
+    "value": "1.0039,1.1017,1.0965,1,1"
+  },
+  {
+    "id": 5,
+    "field": "normalAttributeMultiplier",
+    "address": "Z8",
+    "value": "1.4422,1.1574,1.024,1,1"
+  },
+  {
+    "id": 5,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA8",
+    "value": "3.1111,1.1452,1.133,1,1"
+  },
+  {
+    "id": 5,
+    "field": "bossAttributeMultiplier",
+    "address": "AB8",
+    "value": "1.0599,1.1452,1.133,1,1"
+  },
+  {
+    "id": 6,
+    "field": "normalAttributeMultiplier",
+    "address": "Z9",
+    "value": "1.5447,1.1954,1.0361,1,1"
+  },
+  {
+    "id": 6,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA9",
+    "value": "3.3786,1.1852,1.1575,1,1"
+  },
+  {
+    "id": 6,
+    "field": "bossAttributeMultiplier",
+    "address": "AB9",
+    "value": "1.1068,1.1852,1.1575,1,1"
+  },
+  {
+    "id": 7,
+    "field": "normalAttributeMultiplier",
+    "address": "Z10",
+    "value": "1.6544,1.2346,1.0361,1,1"
+  },
+  {
+    "id": 7,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA10",
+    "value": "3.6693,1.2266,1.1944,1,1"
+  },
+  {
+    "id": 7,
+    "field": "bossAttributeMultiplier",
+    "address": "AB10",
+    "value": "1.1557,1.2266,1.1944,1,1"
+  },
+  {
+    "id": 8,
+    "field": "normalAttributeMultiplier",
+    "address": "Z11",
+    "value": "1.7719,1.2751,1.0481,1,1"
+  },
+  {
+    "id": 8,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA11",
+    "value": "3.985,1.2694,1.2191,1,1"
+  },
+  {
+    "id": 8,
+    "field": "bossAttributeMultiplier",
+    "address": "AB11",
+    "value": "1.2068,1.2694,1.2191,1,1"
+  },
+  {
+    "id": 9,
+    "field": "normalAttributeMultiplier",
+    "address": "Z12",
+    "value": "1.8978,1.3168,1.0481,1,1"
+  },
+  {
+    "id": 9,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA12",
+    "value": "4.3277,1.3136,1.2563,1,1"
+  },
+  {
+    "id": 9,
+    "field": "bossAttributeMultiplier",
+    "address": "AB12",
+    "value": "1.2601,1.3136,1.2563,1,1"
+  },
+  {
+    "id": 10,
+    "field": "normalAttributeMultiplier",
+    "address": "Z13",
+    "value": "2.0817,1.3688,1.0602,1,1"
+  },
+  {
+    "id": 10,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA13",
+    "value": "4.8365,1.3688,1.2937,1,1"
+  },
+  {
+    "id": 10,
+    "field": "bossAttributeMultiplier",
+    "address": "AB13",
+    "value": "1.3358,1.3688,1.2937,1,1"
+  },
+  {
+    "id": 11,
+    "field": "normalAttributeMultiplier",
+    "address": "Z14",
+    "value": "2.1715,1.4117,1.0602,1,1"
+  },
+  {
+    "id": 11,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA14",
+    "value": "5.1967,1.4117,1.3187,1,1"
+  },
+  {
+    "id": 11,
+    "field": "bossAttributeMultiplier",
+    "address": "AB14",
+    "value": "1.4162,1.4117,1.3187,1,1"
+  },
+  {
+    "id": 12,
+    "field": "normalAttributeMultiplier",
+    "address": "Z15",
+    "value": "2.2653,1.4559,1.0724,1,1"
+  },
+  {
+    "id": 12,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA15",
+    "value": "5.5839,1.4559,1.3564,1,1"
+  },
+  {
+    "id": 12,
+    "field": "bossAttributeMultiplier",
+    "address": "AB15",
+    "value": "1.5014,1.4559,1.3564,1,1"
+  },
+  {
+    "id": 13,
+    "field": "normalAttributeMultiplier",
+    "address": "Z16",
+    "value": "2.3631,1.5016,1.0724,1,1"
+  },
+  {
+    "id": 13,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA16",
+    "value": "5.9997,1.5016,1.3943,1,1"
+  },
+  {
+    "id": 13,
+    "field": "bossAttributeMultiplier",
+    "address": "AB16",
+    "value": "1.5917,1.5016,1.3943,1,1"
+  },
+  {
+    "id": 14,
+    "field": "normalAttributeMultiplier",
+    "address": "Z17",
+    "value": "2.465,1.5487,1.0845,1,1"
+  },
+  {
+    "id": 14,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA17",
+    "value": "6.4467,1.5487,1.4196,1,1"
+  },
+  {
+    "id": 14,
+    "field": "bossAttributeMultiplier",
+    "address": "AB17",
+    "value": "1.6875,1.5487,1.4196,1,1"
+  },
+  {
+    "id": 15,
+    "field": "normalAttributeMultiplier",
+    "address": "Z18",
+    "value": "2.6095,1.6071,1.0845,1,1"
+  },
+  {
+    "id": 15,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA18",
+    "value": "7.1019,1.6071,1.4578,1,1"
+  },
+  {
+    "id": 15,
+    "field": "bossAttributeMultiplier",
+    "address": "AB18",
+    "value": "1.8258,1.6071,1.4578,1,1"
+  },
+  {
+    "id": 16,
+    "field": "normalAttributeMultiplier",
+    "address": "Z19",
+    "value": "2.7221,1.6576,1.0967,1,1"
+  },
+  {
+    "id": 16,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA19",
+    "value": "7.6309,1.6576,1.4833,1,1"
+  },
+  {
+    "id": 16,
+    "field": "bossAttributeMultiplier",
+    "address": "AB19",
+    "value": "1.9357,1.6576,1.4833,1,1"
+  },
+  {
+    "id": 17,
+    "field": "normalAttributeMultiplier",
+    "address": "Z20",
+    "value": "2.8396,1.7095,1.0967,1,1"
+  },
+  {
+    "id": 17,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA20",
+    "value": "8.1991,1.7095,1.5217,1,1"
+  },
+  {
+    "id": 17,
+    "field": "bossAttributeMultiplier",
+    "address": "AB20",
+    "value": "2.0522,1.7095,1.5217,1,1"
+  },
+  {
+    "id": 18,
+    "field": "normalAttributeMultiplier",
+    "address": "Z21",
+    "value": "2.9622,1.7631,1.1088,1,1"
+  },
+  {
+    "id": 18,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA21",
+    "value": "8.8101,1.7631,1.5603,1,1"
+  },
+  {
+    "id": 18,
+    "field": "bossAttributeMultiplier",
+    "address": "AB21",
+    "value": "2.1757,1.7631,1.5603,1,1"
+  },
+  {
+    "id": 19,
+    "field": "normalAttributeMultiplier",
+    "address": "Z22",
+    "value": "3.09,1.8184,1.1088,1,1"
+  },
+  {
+    "id": 19,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA22",
+    "value": "9.4662,1.8184,1.5861,1,1"
+  },
+  {
+    "id": 19,
+    "field": "bossAttributeMultiplier",
+    "address": "AB22",
+    "value": "2.3066,1.8184,1.5861,1,1"
+  },
+  {
+    "id": 20,
+    "field": "normalAttributeMultiplier",
+    "address": "Z23",
+    "value": "3.2712,1.887,1.121,1,1"
+  },
+  {
+    "id": 20,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA23",
+    "value": "10.4282,1.887,1.625,1,1"
+  },
+  {
+    "id": 20,
+    "field": "bossAttributeMultiplier",
+    "address": "AB23",
+    "value": "2.4956,1.887,1.625,1,1"
+  },
+  {
+    "id": 21,
+    "field": "normalAttributeMultiplier",
+    "address": "Z24",
+    "value": "3.4819,1.9511,1.1333,1,1"
+  },
+  {
+    "id": 21,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA24",
+    "value": "10.917,1.9511,1.6671,1,1"
+  },
+  {
+    "id": 21,
+    "field": "bossAttributeMultiplier",
+    "address": "AB24",
+    "value": "2.6348,1.9511,1.6671,1,1"
+  },
+  {
+    "id": 22,
+    "field": "normalAttributeMultiplier",
+    "address": "Z25",
+    "value": "3.7061,2.0175,1.1455,1,1"
+  },
+  {
+    "id": 22,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA25",
+    "value": "11.4283,2.0175,1.7102,1,1"
+  },
+  {
+    "id": 22,
+    "field": "bossAttributeMultiplier",
+    "address": "AB25",
+    "value": "2.7817,2.0175,1.7102,1,1"
+  },
+  {
+    "id": 23,
+    "field": "normalAttributeMultiplier",
+    "address": "Z26",
+    "value": "3.9447,2.086,1.1455,1,1"
+  },
+  {
+    "id": 23,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA26",
+    "value": "11.964,2.086,1.7545,1,1"
+  },
+  {
+    "id": 23,
+    "field": "bossAttributeMultiplier",
+    "address": "AB26",
+    "value": "2.9369,2.086,1.7545,1,1"
+  },
+  {
+    "id": 24,
+    "field": "normalAttributeMultiplier",
+    "address": "Z27",
+    "value": "4.1989,2.1569,1.1578,1,1"
+  },
+  {
+    "id": 24,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA27",
+    "value": "12.5244,2.1569,1.7999,1,1"
+  },
+  {
+    "id": 24,
+    "field": "bossAttributeMultiplier",
+    "address": "AB27",
+    "value": "3.1007,2.1569,1.7999,1,1"
+  },
+  {
+    "id": 25,
+    "field": "normalAttributeMultiplier",
+    "address": "Z28",
+    "value": "4.4693,2.2302,1.1701,1,1"
+  },
+  {
+    "id": 25,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA28",
+    "value": "13.1114,2.2303,1.8464,1,1"
+  },
+  {
+    "id": 25,
+    "field": "bossAttributeMultiplier",
+    "address": "AB28",
+    "value": "3.2736,2.2303,1.8464,1,1"
+  },
+  {
+    "id": 26,
+    "field": "normalAttributeMultiplier",
+    "address": "Z29",
+    "value": "4.757,2.306,1.1824,1,1"
+  },
+  {
+    "id": 26,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA29",
+    "value": "13.7258,2.306,1.8942,1,1"
+  },
+  {
+    "id": 26,
+    "field": "bossAttributeMultiplier",
+    "address": "AB29",
+    "value": "3.4563,2.306,1.8942,1,1"
+  },
+  {
+    "id": 27,
+    "field": "normalAttributeMultiplier",
+    "address": "Z30",
+    "value": "5.0634,2.3844,1.1824,1,1"
+  },
+  {
+    "id": 27,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA30",
+    "value": "14.3689,2.3844,1.9433,1,1"
+  },
+  {
+    "id": 27,
+    "field": "bossAttributeMultiplier",
+    "address": "AB30",
+    "value": "3.649,2.3844,1.9433,1,1"
+  },
+  {
+    "id": 28,
+    "field": "normalAttributeMultiplier",
+    "address": "Z31",
+    "value": "5.3896,2.4654,1.1948,1,1"
+  },
+  {
+    "id": 28,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA31",
+    "value": "15.0423,2.4654,1.9935,1,1"
+  },
+  {
+    "id": 28,
+    "field": "bossAttributeMultiplier",
+    "address": "AB31",
+    "value": "3.8526,2.4654,1.9935,1,1"
+  },
+  {
+    "id": 29,
+    "field": "normalAttributeMultiplier",
+    "address": "Z32",
+    "value": "5.7366,2.5492,1.2071,1,1"
+  },
+  {
+    "id": 29,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA32",
+    "value": "15.7471,2.5492,2.0451,1,1"
+  },
+  {
+    "id": 29,
+    "field": "bossAttributeMultiplier",
+    "address": "AB32",
+    "value": "4.0675,2.5492,2.0451,1,1"
+  },
+  {
+    "id": 30,
+    "field": "normalAttributeMultiplier",
+    "address": "Z33",
+    "value": "6.1059,2.6358,1.2195,1,1"
+  },
+  {
+    "id": 30,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA33",
+    "value": "16.4849,2.6358,2.098,1,1"
+  },
+  {
+    "id": 30,
+    "field": "bossAttributeMultiplier",
+    "address": "AB33",
+    "value": "4.2944,2.6358,2.098,1,1"
+  },
+  {
+    "id": 31,
+    "field": "normalAttributeMultiplier",
+    "address": "Z34",
+    "value": "6.4992,2.7255,1.2195,1,1"
+  },
+  {
+    "id": 31,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA34",
+    "value": "17.2575,2.7255,2.1524,1,1"
+  },
+  {
+    "id": 31,
+    "field": "bossAttributeMultiplier",
+    "address": "AB34",
+    "value": "4.5339,2.7255,2.1524,1,1"
+  },
+  {
+    "id": 32,
+    "field": "normalAttributeMultiplier",
+    "address": "Z35",
+    "value": "6.9178,2.818,1.2319,1,1"
+  },
+  {
+    "id": 32,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA35",
+    "value": "18.066,2.818,2.2081,1,1"
+  },
+  {
+    "id": 32,
+    "field": "bossAttributeMultiplier",
+    "address": "AB35",
+    "value": "4.7867,2.818,2.2081,1,1"
+  },
+  {
+    "id": 33,
+    "field": "normalAttributeMultiplier",
+    "address": "Z36",
+    "value": "7.3633,2.9137,1.2443,1,1"
+  },
+  {
+    "id": 33,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA36",
+    "value": "18.9126,2.9138,2.2653,1,1"
+  },
+  {
+    "id": 33,
+    "field": "bossAttributeMultiplier",
+    "address": "AB36",
+    "value": "5.0537,2.9138,2.2653,1,1"
+  },
+  {
+    "id": 34,
+    "field": "normalAttributeMultiplier",
+    "address": "Z37",
+    "value": "7.8375,3.0129,1.2568,1,1"
+  },
+  {
+    "id": 34,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA37",
+    "value": "19.7988,3.0129,2.3239,1,1"
+  },
+  {
+    "id": 34,
+    "field": "bossAttributeMultiplier",
+    "address": "AB37",
+    "value": "5.3356,3.0129,2.3239,1,1"
+  },
+  {
+    "id": 35,
+    "field": "normalAttributeMultiplier",
+    "address": "Z38",
+    "value": "8.3422,3.1152,1.2568,1,1"
+  },
+  {
+    "id": 35,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA38",
+    "value": "20.7266,3.1152,2.384,1,1"
+  },
+  {
+    "id": 35,
+    "field": "bossAttributeMultiplier",
+    "address": "AB38",
+    "value": "5.6332,3.1152,2.384,1,1"
+  },
+  {
+    "id": 36,
+    "field": "normalAttributeMultiplier",
+    "address": "Z39",
+    "value": "8.8795,3.221,1.2692,1,1"
+  },
+  {
+    "id": 36,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA39",
+    "value": "21.6979,3.221,2.4458,1,1"
+  },
+  {
+    "id": 36,
+    "field": "bossAttributeMultiplier",
+    "address": "AB39",
+    "value": "5.9475,3.221,2.4458,1,1"
+  },
+  {
+    "id": 37,
+    "field": "normalAttributeMultiplier",
+    "address": "Z40",
+    "value": "9.4513,3.3306,1.2817,1,1"
+  },
+  {
+    "id": 37,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA40",
+    "value": "22.7147,3.3306,2.5091,1,1"
+  },
+  {
+    "id": 37,
+    "field": "bossAttributeMultiplier",
+    "address": "AB40",
+    "value": "6.2792,3.3306,2.5091,1,1"
+  },
+  {
+    "id": 38,
+    "field": "normalAttributeMultiplier",
+    "address": "Z41",
+    "value": "10.06,3.4437,1.2942,1,1"
+  },
+  {
+    "id": 38,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA41",
+    "value": "23.779,3.4437,2.574,1,1"
+  },
+  {
+    "id": 38,
+    "field": "bossAttributeMultiplier",
+    "address": "AB41",
+    "value": "6.6294,3.4437,2.574,1,1"
+  },
+  {
+    "id": 39,
+    "field": "normalAttributeMultiplier",
+    "address": "Z42",
+    "value": "10.7079,3.5608,1.2942,1,1"
+  },
+  {
+    "id": 39,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA42",
+    "value": "24.8931,3.5608,2.6406,1,1"
+  },
+  {
+    "id": 39,
+    "field": "bossAttributeMultiplier",
+    "address": "AB42",
+    "value": "6.9992,3.5608,2.6406,1,1"
+  },
+  {
+    "id": 40,
+    "field": "normalAttributeMultiplier",
+    "address": "Z43",
+    "value": "11.3974,3.6817,1.3067,1,1"
+  },
+  {
+    "id": 40,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA43",
+    "value": "26.0595,3.6817,2.7089,1,1"
+  },
+  {
+    "id": 40,
+    "field": "bossAttributeMultiplier",
+    "address": "AB43",
+    "value": "7.3896,3.6817,2.7089,1,1"
+  },
+  {
+    "id": 41,
+    "field": "normalAttributeMultiplier",
+    "address": "Z44",
+    "value": "12.1315,3.8069,1.3193,1,1"
+  },
+  {
+    "id": 41,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA44",
+    "value": "28.4266,3.8069,2.7791,1,1"
+  },
+  {
+    "id": 41,
+    "field": "bossAttributeMultiplier",
+    "address": "AB44",
+    "value": "7.8017,3.8069,2.7791,1,1"
+  },
+  {
+    "id": 42,
+    "field": "normalAttributeMultiplier",
+    "address": "Z45",
+    "value": "12.9127,3.9364,1.3318,1,1"
+  },
+  {
+    "id": 42,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA45",
+    "value": "31.0086,3.9364,2.8511,1,1"
+  },
+  {
+    "id": 42,
+    "field": "bossAttributeMultiplier",
+    "address": "AB45",
+    "value": "8.2368,3.9364,2.8511,1,1"
+  },
+  {
+    "id": 43,
+    "field": "normalAttributeMultiplier",
+    "address": "Z46",
+    "value": "13.7443,4.0701,1.3318,1,1"
+  },
+  {
+    "id": 43,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA46",
+    "value": "33.825,4.0701,2.9248,1,1"
+  },
+  {
+    "id": 43,
+    "field": "bossAttributeMultiplier",
+    "address": "AB46",
+    "value": "8.6963,4.0701,2.9248,1,1"
+  },
+  {
+    "id": 44,
+    "field": "normalAttributeMultiplier",
+    "address": "Z47",
+    "value": "14.6294,4.2084,1.3444,1,1"
+  },
+  {
+    "id": 44,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA47",
+    "value": "36.8972,4.2084,3.0006,1,1"
+  },
+  {
+    "id": 44,
+    "field": "bossAttributeMultiplier",
+    "address": "AB47",
+    "value": "9.1813,4.2084,3.0006,1,1"
+  },
+  {
+    "id": 45,
+    "field": "normalAttributeMultiplier",
+    "address": "Z48",
+    "value": "15.5716,4.3514,1.357,1,1"
+  },
+  {
+    "id": 45,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA48",
+    "value": "40.2487,4.3514,3.0782,1,1"
+  },
+  {
+    "id": 45,
+    "field": "bossAttributeMultiplier",
+    "address": "AB48",
+    "value": "9.6933,4.3514,3.0782,1,1"
+  },
+  {
+    "id": 46,
+    "field": "normalAttributeMultiplier",
+    "address": "Z49",
+    "value": "16.5744,4.4994,1.3697,1,1"
+  },
+  {
+    "id": 46,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA49",
+    "value": "43.9044,4.4994,3.1578,1,1"
+  },
+  {
+    "id": 46,
+    "field": "bossAttributeMultiplier",
+    "address": "AB49",
+    "value": "10.2341,4.4994,3.1578,1,1"
+  },
+  {
+    "id": 47,
+    "field": "normalAttributeMultiplier",
+    "address": "Z50",
+    "value": "17.6418,4.6522,1.3697,1,1"
+  },
+  {
+    "id": 47,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA50",
+    "value": "47.892,4.6522,3.2396,1,1"
+  },
+  {
+    "id": 47,
+    "field": "bossAttributeMultiplier",
+    "address": "AB50",
+    "value": "10.8049,4.6522,3.2396,1,1"
+  },
+  {
+    "id": 48,
+    "field": "normalAttributeMultiplier",
+    "address": "Z51",
+    "value": "18.7778,4.8103,1.3823,1,1"
+  },
+  {
+    "id": 48,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA51",
+    "value": "52.242,4.8103,3.3234,1,1"
+  },
+  {
+    "id": 48,
+    "field": "bossAttributeMultiplier",
+    "address": "AB51",
+    "value": "11.4076,4.8103,3.3234,1,1"
+  },
+  {
+    "id": 49,
+    "field": "normalAttributeMultiplier",
+    "address": "Z52",
+    "value": "19.9872,4.9739,1.395,1,1"
+  },
+  {
+    "id": 49,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA52",
+    "value": "56.9872,4.9739,3.4094,1,1"
+  },
+  {
+    "id": 49,
+    "field": "bossAttributeMultiplier",
+    "address": "AB52",
+    "value": "12.0439,4.9739,3.4094,1,1"
+  },
+  {
+    "id": 50,
+    "field": "normalAttributeMultiplier",
+    "address": "Z53",
+    "value": "21.2744,5.1429,1.4076,1,1"
+  },
+  {
+    "id": 50,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA53",
+    "value": "62.1633,5.1429,3.4977,1,1"
+  },
+  {
+    "id": 50,
+    "field": "bossAttributeMultiplier",
+    "address": "AB53",
+    "value": "12.7156,5.1429,3.4977,1,1"
+  },
+  {
+    "id": 51,
+    "field": "normalAttributeMultiplier",
+    "address": "Z54",
+    "value": "22.6445,5.3177,1.4076,1,1"
+  },
+  {
+    "id": 51,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA54",
+    "value": "67.8095,5.3177,3.5883,1,1"
+  },
+  {
+    "id": 51,
+    "field": "bossAttributeMultiplier",
+    "address": "AB54",
+    "value": "13.4249,5.3177,3.5883,1,1"
+  },
+  {
+    "id": 52,
+    "field": "normalAttributeMultiplier",
+    "address": "Z55",
+    "value": "24.1028,5.4983,1.4203,1,1"
+  },
+  {
+    "id": 52,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA55",
+    "value": "73.9686,5.4984,3.6811,1,1"
+  },
+  {
+    "id": 52,
+    "field": "bossAttributeMultiplier",
+    "address": "AB55",
+    "value": "14.1736,5.4984,3.6811,1,1"
+  },
+  {
+    "id": 53,
+    "field": "normalAttributeMultiplier",
+    "address": "Z56",
+    "value": "25.6549,5.6853,1.4331,1,1"
+  },
+  {
+    "id": 53,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA56",
+    "value": "80.6868,5.6853,3.7764,1,1"
+  },
+  {
+    "id": 53,
+    "field": "bossAttributeMultiplier",
+    "address": "AB56",
+    "value": "14.9643,5.6853,3.7764,1,1"
+  },
+  {
+    "id": 54,
+    "field": "normalAttributeMultiplier",
+    "address": "Z57",
+    "value": "27.3072,5.8785,1.4458,1,1"
+  },
+  {
+    "id": 54,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA57",
+    "value": "88.0156,5.8785,3.8742,1,1"
+  },
+  {
+    "id": 54,
+    "field": "bossAttributeMultiplier",
+    "address": "AB57",
+    "value": "15.7989,5.8785,3.8742,1,1"
+  },
+  {
+    "id": 55,
+    "field": "normalAttributeMultiplier",
+    "address": "Z58",
+    "value": "29.0658,6.0782,1.4458,1,1"
+  },
+  {
+    "id": 55,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA58",
+    "value": "96.0099,6.0782,3.9744,1,1"
+  },
+  {
+    "id": 55,
+    "field": "bossAttributeMultiplier",
+    "address": "AB58",
+    "value": "16.6801,6.0782,3.9744,1,1"
+  },
+  {
+    "id": 56,
+    "field": "normalAttributeMultiplier",
+    "address": "Z59",
+    "value": "30.9376,6.2848,1.4586,1,1"
+  },
+  {
+    "id": 56,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA59",
+    "value": "104.7304,6.2848,4.0773,1,1"
+  },
+  {
+    "id": 56,
+    "field": "bossAttributeMultiplier",
+    "address": "AB59",
+    "value": "17.6104,6.2848,4.0773,1,1"
+  },
+  {
+    "id": 57,
+    "field": "normalAttributeMultiplier",
+    "address": "Z60",
+    "value": "32.9301,6.4984,1.4713,1,1"
+  },
+  {
+    "id": 57,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA60",
+    "value": "114.243,6.4984,4.1828,1,1"
+  },
+  {
+    "id": 57,
+    "field": "bossAttributeMultiplier",
+    "address": "AB60",
+    "value": "18.5928,6.4984,4.1828,1,1"
+  },
+  {
+    "id": 58,
+    "field": "normalAttributeMultiplier",
+    "address": "Z61",
+    "value": "35.0508,6.7193,1.4841,1,1"
+  },
+  {
+    "id": 58,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA61",
+    "value": "124.6195,6.7193,4.2911,1,1"
+  },
+  {
+    "id": 58,
+    "field": "bossAttributeMultiplier",
+    "address": "AB61",
+    "value": "19.6297,6.7193,4.2911,1,1"
+  },
+  {
+    "id": 59,
+    "field": "normalAttributeMultiplier",
+    "address": "Z62",
+    "value": "37.308,6.9476,1.4841,1,1"
+  },
+  {
+    "id": 59,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA62",
+    "value": "135.9385,6.9476,4.4022,1,1"
+  },
+  {
+    "id": 59,
+    "field": "bossAttributeMultiplier",
+    "address": "AB62",
+    "value": "20.7247,6.9476,4.4022,1,1"
+  },
+  {
+    "id": 60,
+    "field": "normalAttributeMultiplier",
+    "address": "Z63",
+    "value": "39.7106,7.1837,1.4969,1,1"
+  },
+  {
+    "id": 60,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA63",
+    "value": "148.2857,7.1837,4.5162,1,1"
+  },
+  {
+    "id": 60,
+    "field": "bossAttributeMultiplier",
+    "address": "AB63",
+    "value": "21.8805,7.1837,4.5162,1,1"
+  },
+  {
+    "id": 61,
+    "field": "normalAttributeMultiplier",
+    "address": "Z64",
+    "value": "42.2681,7.428,1.5098,1,1"
+  },
+  {
+    "id": 61,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA64",
+    "value": "161.7542,7.428,4.6329,1,1"
+  },
+  {
+    "id": 61,
+    "field": "bossAttributeMultiplier",
+    "address": "AB64",
+    "value": "23.101,7.428,4.6329,1,1"
+  },
+  {
+    "id": 62,
+    "field": "normalAttributeMultiplier",
+    "address": "Z65",
+    "value": "44.9902,7.6804,1.5226,1,1"
+  },
+  {
+    "id": 62,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA65",
+    "value": "176.4462,7.6804,4.7528,1,1"
+  },
+  {
+    "id": 62,
+    "field": "bossAttributeMultiplier",
+    "address": "AB65",
+    "value": "24.3894,7.6804,4.7528,1,1"
+  },
+  {
+    "id": 63,
+    "field": "normalAttributeMultiplier",
+    "address": "Z66",
+    "value": "47.8876,7.9414,1.5226,1,1"
+  },
+  {
+    "id": 63,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA66",
+    "value": "192.4726,7.9414,4.8759,1,1"
+  },
+  {
+    "id": 63,
+    "field": "bossAttributeMultiplier",
+    "address": "AB66",
+    "value": "25.7498,7.9414,4.8759,1,1"
+  },
+  {
+    "id": 64,
+    "field": "normalAttributeMultiplier",
+    "address": "Z67",
+    "value": "50.9716,8.2113,1.5355,1,1"
+  },
+  {
+    "id": 64,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA67",
+    "value": "209.9545,8.2114,5.0021,1,1"
+  },
+  {
+    "id": 64,
+    "field": "bossAttributeMultiplier",
+    "address": "AB67",
+    "value": "27.186,8.2114,5.0021,1,1"
+  },
+  {
+    "id": 65,
+    "field": "normalAttributeMultiplier",
+    "address": "Z68",
+    "value": "54.2542,8.4904,1.5484,1,1"
+  },
+  {
+    "id": 65,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA68",
+    "value": "229.0244,8.4904,5.1317,1,1"
+  },
+  {
+    "id": 65,
+    "field": "bossAttributeMultiplier",
+    "address": "AB68",
+    "value": "28.7024,8.4904,5.1317,1,1"
+  },
+  {
+    "id": 66,
+    "field": "normalAttributeMultiplier",
+    "address": "Z69",
+    "value": "57.748,8.7789,1.5613,1,1"
+  },
+  {
+    "id": 66,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA69",
+    "value": "249.8264,8.7789,5.2645,1,1"
+  },
+  {
+    "id": 66,
+    "field": "bossAttributeMultiplier",
+    "address": "AB69",
+    "value": "30.3035,8.7789,5.2645,1,1"
+  },
+  {
+    "id": 67,
+    "field": "normalAttributeMultiplier",
+    "address": "Z70",
+    "value": "61.4669,9.0772,1.5613,1,1"
+  },
+  {
+    "id": 67,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA70",
+    "value": "272.5178,9.0772,5.4006,1,1"
+  },
+  {
+    "id": 67,
+    "field": "bossAttributeMultiplier",
+    "address": "AB70",
+    "value": "31.9936,9.0772,5.4006,1,1"
+  },
+  {
+    "id": 68,
+    "field": "normalAttributeMultiplier",
+    "address": "Z71",
+    "value": "65.4256,9.3856,1.5742,1,1"
+  },
+  {
+    "id": 68,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA71",
+    "value": "297.2702,9.3857,5.5406,1,1"
+  },
+  {
+    "id": 68,
+    "field": "bossAttributeMultiplier",
+    "address": "AB71",
+    "value": "33.7781,9.3857,5.5406,1,1"
+  },
+  {
+    "id": 69,
+    "field": "normalAttributeMultiplier",
+    "address": "Z72",
+    "value": "69.639,9.7047,1.5871,1,1"
+  },
+  {
+    "id": 69,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA72",
+    "value": "324.2709,9.7047,5.6839,1,1"
+  },
+  {
+    "id": 69,
+    "field": "bossAttributeMultiplier",
+    "address": "AB72",
+    "value": "35.6622,9.7047,5.6839,1,1"
+  },
+  {
+    "id": 70,
+    "field": "normalAttributeMultiplier",
+    "address": "Z73",
+    "value": "74.1238,10.0345,1.6001,1,1"
+  },
+  {
+    "id": 70,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA73",
+    "value": "353.724,10.0345,5.831,1,1"
+  },
+  {
+    "id": 70,
+    "field": "bossAttributeMultiplier",
+    "address": "AB73",
+    "value": "37.6513,10.0345,5.831,1,1"
+  },
+  {
+    "id": 71,
+    "field": "normalAttributeMultiplier",
+    "address": "Z74",
+    "value": "78.8973,10.3755,1.6001,1,1"
+  },
+  {
+    "id": 71,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA74",
+    "value": "385.8523,10.3755,5.982,1,1"
+  },
+  {
+    "id": 71,
+    "field": "bossAttributeMultiplier",
+    "address": "AB74",
+    "value": "39.7512,10.3755,5.982,1,1"
+  },
+  {
+    "id": 72,
+    "field": "normalAttributeMultiplier",
+    "address": "Z75",
+    "value": "83.9782,10.7282,1.6131,1,1"
+  },
+  {
+    "id": 72,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA75",
+    "value": "420.8987,10.7282,6.1367,1,1"
+  },
+  {
+    "id": 72,
+    "field": "bossAttributeMultiplier",
+    "address": "AB75",
+    "value": "41.9686,10.7282,6.1367,1,1"
+  },
+  {
+    "id": 73,
+    "field": "normalAttributeMultiplier",
+    "address": "Z76",
+    "value": "89.3866,11.0928,1.6261,1,1"
+  },
+  {
+    "id": 73,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA76",
+    "value": "459.1284,11.0928,6.2956,1,1"
+  },
+  {
+    "id": 73,
+    "field": "bossAttributeMultiplier",
+    "address": "AB76",
+    "value": "44.3094,11.0928,6.2956,1,1"
+  },
+  {
+    "id": 74,
+    "field": "normalAttributeMultiplier",
+    "address": "Z77",
+    "value": "95.143,11.4697,1.6391,1,1"
+  },
+  {
+    "id": 74,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA77",
+    "value": "500.8307,11.4697,6.4587,1,1"
+  },
+  {
+    "id": 74,
+    "field": "bossAttributeMultiplier",
+    "address": "AB77",
+    "value": "46.7809,11.4697,6.4587,1,1"
+  },
+  {
+    "id": 75,
+    "field": "normalAttributeMultiplier",
+    "address": "Z78",
+    "value": "101.2703,11.8596,1.6391,1,1"
+  },
+  {
+    "id": 75,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA78",
+    "value": "546.3204,11.8596,6.6258,1,1"
+  },
+  {
+    "id": 75,
+    "field": "bossAttributeMultiplier",
+    "address": "AB78",
+    "value": "49.39,11.8596,6.6258,1,1"
+  },
+  {
+    "id": 76,
+    "field": "normalAttributeMultiplier",
+    "address": "Z79",
+    "value": "107.7923,12.2627,1.6521,1,1"
+  },
+  {
+    "id": 76,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA79",
+    "value": "595.9421,12.2627,6.7972,1,1"
+  },
+  {
+    "id": 76,
+    "field": "bossAttributeMultiplier",
+    "address": "AB79",
+    "value": "52.1449,12.2627,6.7972,1,1"
+  },
+  {
+    "id": 77,
+    "field": "normalAttributeMultiplier",
+    "address": "Z80",
+    "value": "114.7341,12.6794,1.6651,1,1"
+  },
+  {
+    "id": 77,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA80",
+    "value": "650.0706,12.6794,6.9732,1,1"
+  },
+  {
+    "id": 77,
+    "field": "bossAttributeMultiplier",
+    "address": "AB80",
+    "value": "55.0534,12.6794,6.9732,1,1"
+  },
+  {
+    "id": 78,
+    "field": "normalAttributeMultiplier",
+    "address": "Z81",
+    "value": "122.123,13.1102,1.6782,1,1"
+  },
+  {
+    "id": 78,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA81",
+    "value": "709.1157,13.1103,7.1537,1,1"
+  },
+  {
+    "id": 78,
+    "field": "bossAttributeMultiplier",
+    "address": "AB81",
+    "value": "58.1241,13.1103,7.1537,1,1"
+  },
+  {
+    "id": 79,
+    "field": "normalAttributeMultiplier",
+    "address": "Z82",
+    "value": "129.9877,13.5559,1.6782,1,1"
+  },
+  {
+    "id": 79,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA82",
+    "value": "773.5237,13.5559,7.3388,1,1"
+  },
+  {
+    "id": 79,
+    "field": "bossAttributeMultiplier",
+    "address": "AB82",
+    "value": "61.3661,13.5559,7.3388,1,1"
+  },
+  {
+    "id": 80,
+    "field": "normalAttributeMultiplier",
+    "address": "Z83",
+    "value": "138.3589,14.0166,1.6913,1,1"
+  },
+  {
+    "id": 80,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA83",
+    "value": "843.7819,14.0166,7.5288,1,1"
+  },
+  {
+    "id": 80,
+    "field": "bossAttributeMultiplier",
+    "address": "AB83",
+    "value": "64.7889,14.0166,7.5288,1,1"
+  },
+  {
+    "id": 81,
+    "field": "normalAttributeMultiplier",
+    "address": "Z84",
+    "value": "147.2694,14.4929,1.7044,1,1"
+  },
+  {
+    "id": 81,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA84",
+    "value": "920.4214,14.4929,7.7236,1,1"
+  },
+  {
+    "id": 81,
+    "field": "bossAttributeMultiplier",
+    "address": "AB84",
+    "value": "68.4026,14.4929,7.7236,1,1"
+  },
+  {
+    "id": 82,
+    "field": "normalAttributeMultiplier",
+    "address": "Z85",
+    "value": "156.7536,14.9854,1.7175,1,1"
+  },
+  {
+    "id": 82,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA85",
+    "value": "1004.0222,14.9855,7.9235,1,1"
+  },
+  {
+    "id": 82,
+    "field": "bossAttributeMultiplier",
+    "address": "AB85",
+    "value": "72.2179,14.9855,7.9235,1,1"
+  },
+  {
+    "id": 83,
+    "field": "normalAttributeMultiplier",
+    "address": "Z86",
+    "value": "166.8486,15.4948,1.7175,1,1"
+  },
+  {
+    "id": 83,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA86",
+    "value": "1095.2164,15.4948,8.1286,1,1"
+  },
+  {
+    "id": 83,
+    "field": "bossAttributeMultiplier",
+    "address": "AB86",
+    "value": "76.2458,15.4948,8.1286,1,1"
+  },
+  {
+    "id": 84,
+    "field": "normalAttributeMultiplier",
+    "address": "Z87",
+    "value": "177.5936,16.0214,1.7306,1,1"
+  },
+  {
+    "id": 84,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA87",
+    "value": "1194.6932,16.0214,8.3391,1,1"
+  },
+  {
+    "id": 84,
+    "field": "bossAttributeMultiplier",
+    "address": "AB87",
+    "value": "80.4985,16.0214,8.3391,1,1"
+  },
+  {
+    "id": 85,
+    "field": "normalAttributeMultiplier",
+    "address": "Z88",
+    "value": "189.0307,16.5658,1.7437,1,1"
+  },
+  {
+    "id": 85,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA88",
+    "value": "1303.2057,16.5659,8.5548,1,1"
+  },
+  {
+    "id": 85,
+    "field": "bossAttributeMultiplier",
+    "address": "AB88",
+    "value": "84.9885,16.5659,8.5548,1,1"
+  },
+  {
+    "id": 86,
+    "field": "normalAttributeMultiplier",
+    "address": "Z89",
+    "value": "201.2043,17.1289,1.7569,1,1"
+  },
+  {
+    "id": 86,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA89",
+    "value": "1421.5742,17.1289,8.7764,1,1"
+  },
+  {
+    "id": 86,
+    "field": "bossAttributeMultiplier",
+    "address": "AB89",
+    "value": "89.729,17.1289,8.7764,1,1"
+  },
+  {
+    "id": 87,
+    "field": "normalAttributeMultiplier",
+    "address": "Z90",
+    "value": "214.1621,17.711,1.7569,1,1"
+  },
+  {
+    "id": 87,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA90",
+    "value": "1550.6941,17.711,9.0035,1,1"
+  },
+  {
+    "id": 87,
+    "field": "bossAttributeMultiplier",
+    "address": "AB90",
+    "value": "94.7337,17.711,9.0035,1,1"
+  },
+  {
+    "id": 88,
+    "field": "normalAttributeMultiplier",
+    "address": "Z91",
+    "value": "227.954,18.313,1.7701,1,1"
+  },
+  {
+    "id": 88,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA91",
+    "value": "1691.5417,18.313,9.2366,1,1"
+  },
+  {
+    "id": 88,
+    "field": "bossAttributeMultiplier",
+    "address": "AB91",
+    "value": "100.0177,18.313,9.2366,1,1"
+  },
+  {
+    "id": 89,
+    "field": "normalAttributeMultiplier",
+    "address": "Z92",
+    "value": "242.6346,18.9354,1.7833,1,1"
+  },
+  {
+    "id": 89,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA92",
+    "value": "1845.1821,18.9354,9.4755,1,1"
+  },
+  {
+    "id": 89,
+    "field": "bossAttributeMultiplier",
+    "address": "AB92",
+    "value": "105.5963,18.9354,9.4755,1,1"
+  },
+  {
+    "id": 90,
+    "field": "normalAttributeMultiplier",
+    "address": "Z93",
+    "value": "258.2602,19.5788,1.7965,1,1"
+  },
+  {
+    "id": 90,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA93",
+    "value": "2012.7777,19.5789,9.7209,1,1"
+  },
+  {
+    "id": 90,
+    "field": "bossAttributeMultiplier",
+    "address": "AB93",
+    "value": "111.4862,19.5789,9.7209,1,1"
+  },
+  {
+    "id": 91,
+    "field": "normalAttributeMultiplier",
+    "address": "Z94",
+    "value": "274.8923,20.2443,1.7965,1,1"
+  },
+  {
+    "id": 91,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA94",
+    "value": "2195.5956,20.2443,9.9725,1,1"
+  },
+  {
+    "id": 91,
+    "field": "bossAttributeMultiplier",
+    "address": "AB94",
+    "value": "117.7047,20.2443,9.9725,1,1"
+  },
+  {
+    "id": 92,
+    "field": "normalAttributeMultiplier",
+    "address": "Z95",
+    "value": "292.5952,20.9323,1.8097,1,1"
+  },
+  {
+    "id": 92,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA95",
+    "value": "2395.0187,20.9323,10.2306,1,1"
+  },
+  {
+    "id": 92,
+    "field": "bossAttributeMultiplier",
+    "address": "AB95",
+    "value": "124.2696,20.9323,10.2306,1,1"
+  },
+  {
+    "id": 93,
+    "field": "normalAttributeMultiplier",
+    "address": "Z96",
+    "value": "311.4385,21.6436,1.823,1,1"
+  },
+  {
+    "id": 93,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA96",
+    "value": "2612.5551,21.6437,10.4954,1,1"
+  },
+  {
+    "id": 93,
+    "field": "bossAttributeMultiplier",
+    "address": "AB96",
+    "value": "131.2011,21.6437,10.4954,1,1"
+  },
+  {
+    "id": 94,
+    "field": "normalAttributeMultiplier",
+    "address": "Z97",
+    "value": "331.4953,22.3792,1.8362,1,1"
+  },
+  {
+    "id": 94,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA97",
+    "value": "2849.85,22.3792,10.7671,1,1"
+  },
+  {
+    "id": 94,
+    "field": "bossAttributeMultiplier",
+    "address": "AB97",
+    "value": "138.519,22.3792,10.7671,1,1"
+  },
+  {
+    "id": 95,
+    "field": "normalAttributeMultiplier",
+    "address": "Z98",
+    "value": "352.8439,23.1398,1.8362,1,1"
+  },
+  {
+    "id": 95,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA98",
+    "value": "3108.6983,23.1398,11.0457,1,1"
+  },
+  {
+    "id": 95,
+    "field": "bossAttributeMultiplier",
+    "address": "AB98",
+    "value": "146.2451,23.1398,11.0457,1,1"
+  },
+  {
+    "id": 96,
+    "field": "normalAttributeMultiplier",
+    "address": "Z99",
+    "value": "375.5671,23.9263,1.8495,1,1"
+  },
+  {
+    "id": 96,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA99",
+    "value": "3391.0573,23.9264,11.3318,1,1"
+  },
+  {
+    "id": 96,
+    "field": "bossAttributeMultiplier",
+    "address": "AB99",
+    "value": "154.4022,23.9264,11.3318,1,1"
+  },
+  {
+    "id": 97,
+    "field": "normalAttributeMultiplier",
+    "address": "Z100",
+    "value": "399.7537,24.7394,1.8628,1,1"
+  },
+  {
+    "id": 97,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA100",
+    "value": "3699.0628,24.7395,11.6249,1,1"
+  },
+  {
+    "id": 97,
+    "field": "bossAttributeMultiplier",
+    "address": "AB100",
+    "value": "163.0143,24.7395,11.6249,1,1"
+  },
+  {
+    "id": 98,
+    "field": "normalAttributeMultiplier",
+    "address": "Z101",
+    "value": "425.498,25.5802,1.8761,1,1"
+  },
+  {
+    "id": 98,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA101",
+    "value": "4035.0438,25.5802,11.9259,1,1"
+  },
+  {
+    "id": 98,
+    "field": "bossAttributeMultiplier",
+    "address": "AB101",
+    "value": "172.1066,25.5802,11.9259,1,1"
+  },
+  {
+    "id": 99,
+    "field": "normalAttributeMultiplier",
+    "address": "Z102",
+    "value": "452.9001,26.4495,1.8761,1,1"
+  },
+  {
+    "id": 99,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA102",
+    "value": "4401.5415,26.4495,12.2345,1,1"
+  },
+  {
+    "id": 99,
+    "field": "bossAttributeMultiplier",
+    "address": "AB102",
+    "value": "181.7061,26.4495,12.2345,1,1"
+  },
+  {
+    "id": 100,
+    "field": "normalAttributeMultiplier",
+    "address": "Z103",
+    "value": "482.0672,27.3485,1.8894,1,1"
+  },
+  {
+    "id": 100,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA103",
+    "value": "4801.3278,27.3485,12.5512,1,1"
+  },
+  {
+    "id": 100,
+    "field": "bossAttributeMultiplier",
+    "address": "AB103",
+    "value": "191.8413,27.3485,12.5512,1,1"
+  },
+  {
+    "id": 101,
+    "field": "normalAttributeMultiplier",
+    "address": "Z104",
+    "value": "513.1125,28.2778,1.8894,1,1"
+  },
+  {
+    "id": 101,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA104",
+    "value": "5237.4264,28.2779,12.8761,1,1"
+  },
+  {
+    "id": 101,
+    "field": "bossAttributeMultiplier",
+    "address": "AB104",
+    "value": "202.5414,28.2779,12.8761,1,1"
+  },
+  {
+    "id": 102,
+    "field": "normalAttributeMultiplier",
+    "address": "Z105",
+    "value": "546.1568,29.2389,1.9027,1,1"
+  },
+  {
+    "id": 102,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA105",
+    "value": "5713.1349,29.239,13.2095,1,1"
+  },
+  {
+    "id": 102,
+    "field": "bossAttributeMultiplier",
+    "address": "AB105",
+    "value": "213.8385,29.239,13.2095,1,1"
+  },
+  {
+    "id": 103,
+    "field": "normalAttributeMultiplier",
+    "address": "Z106",
+    "value": "581.3295,30.2327,1.9161,1,1"
+  },
+  {
+    "id": 103,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA106",
+    "value": "6232.0515,30.2327,13.5512,1,1"
+  },
+  {
+    "id": 103,
+    "field": "bossAttributeMultiplier",
+    "address": "AB106",
+    "value": "225.7657,30.2327,13.5512,1,1"
+  },
+  {
+    "id": 104,
+    "field": "normalAttributeMultiplier",
+    "address": "Z107",
+    "value": "618.7676,31.2603,1.9161,1,1"
+  },
+  {
+    "id": 104,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA107",
+    "value": "6798.1005,31.2603,13.902,1,1"
+  },
+  {
+    "id": 104,
+    "field": "bossAttributeMultiplier",
+    "address": "AB107",
+    "value": "238.3583,31.2603,13.902,1,1"
+  },
+  {
+    "id": 105,
+    "field": "normalAttributeMultiplier",
+    "address": "Z108",
+    "value": "658.6164,32.3227,1.9295,1,1"
+  },
+  {
+    "id": 105,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA108",
+    "value": "7415.5631,32.3227,14.2619,1,1"
+  },
+  {
+    "id": 105,
+    "field": "bossAttributeMultiplier",
+    "address": "AB108",
+    "value": "251.6532,32.3227,14.2619,1,1"
+  },
+  {
+    "id": 106,
+    "field": "normalAttributeMultiplier",
+    "address": "Z109",
+    "value": "701.0313,33.4211,1.9295,1,1"
+  },
+  {
+    "id": 106,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA109",
+    "value": "8089.1091,33.4211,14.6311,1,1"
+  },
+  {
+    "id": 106,
+    "field": "bossAttributeMultiplier",
+    "address": "AB109",
+    "value": "265.6895,33.4211,14.6311,1,1"
+  },
+  {
+    "id": 107,
+    "field": "normalAttributeMultiplier",
+    "address": "Z110",
+    "value": "746.178,34.557,1.9428,1,1"
+  },
+  {
+    "id": 107,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA110",
+    "value": "8823.8325,34.557,15.0097,1,1"
+  },
+  {
+    "id": 107,
+    "field": "bossAttributeMultiplier",
+    "address": "AB110",
+    "value": "280.5088,34.557,15.0097,1,1"
+  },
+  {
+    "id": 108,
+    "field": "normalAttributeMultiplier",
+    "address": "Z111",
+    "value": "794.2322,35.7314,1.9428,1,1"
+  },
+  {
+    "id": 108,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA111",
+    "value": "9625.29,35.7314,15.3983,1,1"
+  },
+  {
+    "id": 108,
+    "field": "bossAttributeMultiplier",
+    "address": "AB111",
+    "value": "296.1547,35.7314,15.3983,1,1"
+  },
+  {
+    "id": 109,
+    "field": "normalAttributeMultiplier",
+    "address": "Z112",
+    "value": "845.381,36.9457,1.9562,1,1"
+  },
+  {
+    "id": 109,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA112",
+    "value": "10499.5426,36.9457,15.7969,1,1"
+  },
+  {
+    "id": 109,
+    "field": "bossAttributeMultiplier",
+    "address": "AB112",
+    "value": "312.6732,36.9457,15.7969,1,1"
+  },
+  {
+    "id": 110,
+    "field": "normalAttributeMultiplier",
+    "address": "Z113",
+    "value": "899.8238,38.2014,1.9562,1,1"
+  },
+  {
+    "id": 110,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA113",
+    "value": "11453.2021,38.2015,16.2056,1,1"
+  },
+  {
+    "id": 110,
+    "field": "bossAttributeMultiplier",
+    "address": "AB113",
+    "value": "330.1131,38.2015,16.2056,1,1"
+  },
+  {
+    "id": 111,
+    "field": "normalAttributeMultiplier",
+    "address": "Z114",
+    "value": "957.7727,39.4997,1.9697,1,1"
+  },
+  {
+    "id": 111,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA114",
+    "value": "12493.482,39.4997,16.6252,1,1"
+  },
+  {
+    "id": 111,
+    "field": "bossAttributeMultiplier",
+    "address": "AB114",
+    "value": "348.5256,39.4997,16.6252,1,1"
+  },
+  {
+    "id": 112,
+    "field": "normalAttributeMultiplier",
+    "address": "Z115",
+    "value": "1019.4536,40.842,1.9697,1,1"
+  },
+  {
+    "id": 112,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA115",
+    "value": "13628.2486,40.842,17.0554,1,1"
+  },
+  {
+    "id": 112,
+    "field": "bossAttributeMultiplier",
+    "address": "AB115",
+    "value": "367.9652,40.842,17.0554,1,1"
+  },
+  {
+    "id": 113,
+    "field": "normalAttributeMultiplier",
+    "address": "Z116",
+    "value": "1085.1069,42.2301,1.9831,1,1"
+  },
+  {
+    "id": 113,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA116",
+    "value": "14866.0848,42.2301,17.4969,1,1"
+  },
+  {
+    "id": 113,
+    "field": "bossAttributeMultiplier",
+    "address": "AB116",
+    "value": "388.4891,42.2301,17.4969,1,1"
+  },
+  {
+    "id": 114,
+    "field": "normalAttributeMultiplier",
+    "address": "Z117",
+    "value": "1154.9881,43.6654,1.9831,1,1"
+  },
+  {
+    "id": 114,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA117",
+    "value": "16216.3518,43.6654,17.9497,1,1"
+  },
+  {
+    "id": 114,
+    "field": "bossAttributeMultiplier",
+    "address": "AB117",
+    "value": "410.1578,43.6654,17.9497,1,1"
+  },
+  {
+    "id": 115,
+    "field": "normalAttributeMultiplier",
+    "address": "Z118",
+    "value": "1229.3698,45.1494,1.9965,1,1"
+  },
+  {
+    "id": 115,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA118",
+    "value": "17689.2621,45.1495,18.4143,1,1"
+  },
+  {
+    "id": 115,
+    "field": "bossAttributeMultiplier",
+    "address": "AB118",
+    "value": "433.0352,45.1495,18.4143,1,1"
+  },
+  {
+    "id": 116,
+    "field": "normalAttributeMultiplier",
+    "address": "Z119",
+    "value": "1308.5417,46.6838,1.9972,1,1"
+  },
+  {
+    "id": 116,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA119",
+    "value": "19295.9546,46.6839,18.891,1,1"
+  },
+  {
+    "id": 116,
+    "field": "bossAttributeMultiplier",
+    "address": "AB119",
+    "value": "457.1884,46.6839,18.891,1,1"
+  },
+  {
+    "id": 117,
+    "field": "normalAttributeMultiplier",
+    "address": "Z120",
+    "value": "1392.8122,48.2705,2.01,1,1"
+  },
+  {
+    "id": 117,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA120",
+    "value": "21048.5813,48.2705,19.38,1,1"
+  },
+  {
+    "id": 117,
+    "field": "bossAttributeMultiplier",
+    "address": "AB120",
+    "value": "482.6888,48.2705,19.38,1,1"
+  },
+  {
+    "id": 118,
+    "field": "normalAttributeMultiplier",
+    "address": "Z121",
+    "value": "1482.5097,49.9108,2.0213,1,1"
+  },
+  {
+    "id": 118,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA121",
+    "value": "22960.3965,49.9108,19.8816,1,1"
+  },
+  {
+    "id": 118,
+    "field": "bossAttributeMultiplier",
+    "address": "AB121",
+    "value": "509.6118,49.9108,19.8816,1,1"
+  },
+  {
+    "id": 119,
+    "field": "normalAttributeMultiplier",
+    "address": "Z122",
+    "value": "1577.9838,51.6072,2.0336,1,1"
+  },
+  {
+    "id": 119,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA122",
+    "value": "25045.8599,51.6072,20.3961,1,1"
+  },
+  {
+    "id": 119,
+    "field": "bossAttributeMultiplier",
+    "address": "AB122",
+    "value": "538.0362,51.6072,20.3961,1,1"
+  },
+  {
+    "id": 120,
+    "field": "normalAttributeMultiplier",
+    "address": "Z123",
+    "value": "1679.6065,53.361,2.0459,1,1"
+  },
+  {
+    "id": 120,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA123",
+    "value": "27320.7427,53.3611,20.9241,1,1"
+  },
+  {
+    "id": 120,
+    "field": "bossAttributeMultiplier",
+    "address": "AB123",
+    "value": "568.0461,53.3611,20.9241,1,1"
+  },
+  {
+    "id": 121,
+    "field": "normalAttributeMultiplier",
+    "address": "Z124",
+    "value": "1787.7735,55.1744,2.0582,1,1"
+  },
+  {
+    "id": 121,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA124",
+    "value": "29802.2505,55.1745,21.4657,1,1"
+  },
+  {
+    "id": 121,
+    "field": "bossAttributeMultiplier",
+    "address": "AB124",
+    "value": "599.7297,55.1745,21.4657,1,1"
+  },
+  {
+    "id": 122,
+    "field": "normalAttributeMultiplier",
+    "address": "Z125",
+    "value": "1902.9068,57.0498,2.0706,1,1"
+  },
+  {
+    "id": 122,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA125",
+    "value": "32509.1505,57.0498,22.0212,1,1"
+  },
+  {
+    "id": 122,
+    "field": "bossAttributeMultiplier",
+    "address": "AB125",
+    "value": "633.1808,57.0498,22.0212,1,1"
+  },
+  {
+    "id": 123,
+    "field": "normalAttributeMultiplier",
+    "address": "Z126",
+    "value": "2025.4546,58.9886,2.0831,1,1"
+  },
+  {
+    "id": 123,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA126",
+    "value": "35461.914,58.9887,22.5913,1,1"
+  },
+  {
+    "id": 123,
+    "field": "bossAttributeMultiplier",
+    "address": "AB126",
+    "value": "668.4973,58.9887,22.5913,1,1"
+  },
+  {
+    "id": 124,
+    "field": "normalAttributeMultiplier",
+    "address": "Z127",
+    "value": "2155.8946,60.9933,2.0957,1,1"
+  },
+  {
+    "id": 124,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA127",
+    "value": "38682.8741,60.9933,23.176,1,1"
+  },
+  {
+    "id": 124,
+    "field": "bossAttributeMultiplier",
+    "address": "AB127",
+    "value": "705.7839,60.9933,23.176,1,1"
+  },
+  {
+    "id": 125,
+    "field": "normalAttributeMultiplier",
+    "address": "Z128",
+    "value": "2294.735,63.0663,2.1083,1,1"
+  },
+  {
+    "id": 125,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA128",
+    "value": "42196.3891,63.0663,23.776,1,1"
+  },
+  {
+    "id": 125,
+    "field": "bossAttributeMultiplier",
+    "address": "AB128",
+    "value": "745.1503,63.0663,23.776,1,1"
+  },
+  {
+    "id": 126,
+    "field": "normalAttributeMultiplier",
+    "address": "Z129",
+    "value": "2442.5168,65.2095,2.1211,1,1"
+  },
+  {
+    "id": 126,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA129",
+    "value": "46029.0327,65.2096,24.3913,1,1"
+  },
+  {
+    "id": 126,
+    "field": "bossAttributeMultiplier",
+    "address": "AB129",
+    "value": "786.7125,65.2096,24.3913,1,1"
+  },
+  {
+    "id": 127,
+    "field": "normalAttributeMultiplier",
+    "address": "Z130",
+    "value": "2599.8157,67.4258,2.1338,1,1"
+  },
+  {
+    "id": 127,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA130",
+    "value": "50209.79,67.4259,25.0227,1,1"
+  },
+  {
+    "id": 127,
+    "field": "bossAttributeMultiplier",
+    "address": "AB130",
+    "value": "830.5926,67.4259,25.0227,1,1"
+  },
+  {
+    "id": 128,
+    "field": "normalAttributeMultiplier",
+    "address": "Z131",
+    "value": "2767.2444,69.7174,2.1466,1,1"
+  },
+  {
+    "id": 128,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA131",
+    "value": "54770.2799,69.7175,25.6704,1,1"
+  },
+  {
+    "id": 128,
+    "field": "bossAttributeMultiplier",
+    "address": "AB131",
+    "value": "876.9203,69.7175,25.6704,1,1"
+  },
+  {
+    "id": 129,
+    "field": "normalAttributeMultiplier",
+    "address": "Z132",
+    "value": "2945.4561,72.0867,2.1596,1,1"
+  },
+  {
+    "id": 129,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA132",
+    "value": "59744.9937,72.0867,26.3347,1,1"
+  },
+  {
+    "id": 129,
+    "field": "bossAttributeMultiplier",
+    "address": "AB132",
+    "value": "925.8322,72.0867,26.3347,1,1"
+  },
+  {
+    "id": 130,
+    "field": "normalAttributeMultiplier",
+    "address": "Z133",
+    "value": "3135.1443,74.5366,2.1727,1,1"
+  },
+  {
+    "id": 130,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA133",
+    "value": "65171.5537,74.5367,27.0165,1,1"
+  },
+  {
+    "id": 130,
+    "field": "bossAttributeMultiplier",
+    "address": "AB133",
+    "value": "977.472,74.5367,27.0165,1,1"
+  },
+  {
+    "id": 131,
+    "field": "normalAttributeMultiplier",
+    "address": "Z134",
+    "value": "3337.0486,77.0698,2.1858,1,1"
+  },
+  {
+    "id": 131,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA134",
+    "value": "71091.0013,77.0699,27.7158,1,1"
+  },
+  {
+    "id": 131,
+    "field": "bossAttributeMultiplier",
+    "address": "AB134",
+    "value": "1031.9922,77.0699,27.7158,1,1"
+  },
+  {
+    "id": 132,
+    "field": "normalAttributeMultiplier",
+    "address": "Z135",
+    "value": "3551.9558,79.689,2.199,1,1"
+  },
+  {
+    "id": 132,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA135",
+    "value": "77548.105,79.6891,28.433,1,1"
+  },
+  {
+    "id": 132,
+    "field": "bossAttributeMultiplier",
+    "address": "AB135",
+    "value": "1089.5533,79.6891,28.433,1,1"
+  },
+  {
+    "id": 133,
+    "field": "normalAttributeMultiplier",
+    "address": "Z136",
+    "value": "3780.703,82.3973,2.2123,1,1"
+  },
+  {
+    "id": 133,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA136",
+    "value": "84591.6991,82.3974,29.1691,1,1"
+  },
+  {
+    "id": 133,
+    "field": "bossAttributeMultiplier",
+    "address": "AB136",
+    "value": "1150.325,82.3974,29.1691,1,1"
+  },
+  {
+    "id": 134,
+    "field": "normalAttributeMultiplier",
+    "address": "Z137",
+    "value": "4024.1814,85.1978,2.2256,1,1"
+  },
+  {
+    "id": 134,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA137",
+    "value": "92275.0532,85.1979,29.924,1,1"
+  },
+  {
+    "id": 134,
+    "field": "bossAttributeMultiplier",
+    "address": "AB137",
+    "value": "1214.4862,85.1979,29.924,1,1"
+  },
+  {
+    "id": 135,
+    "field": "normalAttributeMultiplier",
+    "address": "Z138",
+    "value": "4283.3399,88.0932,2.239,1,1"
+  },
+  {
+    "id": 135,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA138",
+    "value": "100656.2769,88.0933,30.6986,1,1"
+  },
+  {
+    "id": 135,
+    "field": "bossAttributeMultiplier",
+    "address": "AB138",
+    "value": "1282.2266,88.0933,30.6986,1,1"
+  },
+  {
+    "id": 136,
+    "field": "normalAttributeMultiplier",
+    "address": "Z139",
+    "value": "4559.1887,91.0872,2.2526,1,1"
+  },
+  {
+    "id": 136,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA139",
+    "value": "109798.7555,91.0873,31.4932,1,1"
+  },
+  {
+    "id": 136,
+    "field": "bossAttributeMultiplier",
+    "address": "AB139",
+    "value": "1353.7448,91.0873,31.4932,1,1"
+  },
+  {
+    "id": 137,
+    "field": "normalAttributeMultiplier",
+    "address": "Z140",
+    "value": "4852.8021,94.1829,2.2662,1,1"
+  },
+  {
+    "id": 137,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA140",
+    "value": "119771.6345,94.183,32.3084,1,1"
+  },
+  {
+    "id": 137,
+    "field": "bossAttributeMultiplier",
+    "address": "AB140",
+    "value": "1429.2523,94.183,32.3084,1,1"
+  },
+  {
+    "id": 138,
+    "field": "normalAttributeMultiplier",
+    "address": "Z141",
+    "value": "5165.324,97.3837,2.2798,1,1"
+  },
+  {
+    "id": 138,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA141",
+    "value": "130650.3367,97.3839,33.1446,1,1"
+  },
+  {
+    "id": 138,
+    "field": "bossAttributeMultiplier",
+    "address": "AB141",
+    "value": "1508.9711,97.3839,33.1446,1,1"
+  },
+  {
+    "id": 139,
+    "field": "normalAttributeMultiplier",
+    "address": "Z142",
+    "value": "5497.9725,100.6932,2.2936,1,1"
+  },
+  {
+    "id": 139,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA142",
+    "value": "142517.1375,100.6933,34.0024,1,1"
+  },
+  {
+    "id": 139,
+    "field": "bossAttributeMultiplier",
+    "address": "AB142",
+    "value": "1593.1368,100.6933,34.0024,1,1"
+  },
+  {
+    "id": 140,
+    "field": "normalAttributeMultiplier",
+    "address": "Z143",
+    "value": "5852.0437,104.1153,2.3075,1,1"
+  },
+  {
+    "id": 140,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA143",
+    "value": "155461.7843,104.1154,34.8826,1,1"
+  },
+  {
+    "id": 140,
+    "field": "bossAttributeMultiplier",
+    "address": "AB143",
+    "value": "1681.9967,104.1154,34.8826,1,1"
+  },
+  {
+    "id": 141,
+    "field": "normalAttributeMultiplier",
+    "address": "Z144",
+    "value": "6228.9176,107.6539,2.3214,1,1"
+  },
+  {
+    "id": 141,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA144",
+    "value": "169582.1762,107.654,35.7855,1,1"
+  },
+  {
+    "id": 141,
+    "field": "bossAttributeMultiplier",
+    "address": "AB144",
+    "value": "1775.8131,107.654,35.7855,1,1"
+  },
+  {
+    "id": 142,
+    "field": "normalAttributeMultiplier",
+    "address": "Z145",
+    "value": "6630.0618,111.3125,2.3353,1,1"
+  },
+  {
+    "id": 142,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA145",
+    "value": "184985.1054,111.3126,36.7118,1,1"
+  },
+  {
+    "id": 142,
+    "field": "bossAttributeMultiplier",
+    "address": "AB145",
+    "value": "1874.8619,111.3126,36.7118,1,1"
+  },
+  {
+    "id": 143,
+    "field": "normalAttributeMultiplier",
+    "address": "Z146",
+    "value": "7057.0397,115.0955,2.3494,1,1"
+  },
+  {
+    "id": 143,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA146",
+    "value": "201787.0629,115.0957,37.6619,1,1"
+  },
+  {
+    "id": 143,
+    "field": "bossAttributeMultiplier",
+    "address": "AB146",
+    "value": "1979.4358,115.0957,37.6619,1,1"
+  },
+  {
+    "id": 144,
+    "field": "normalAttributeMultiplier",
+    "address": "Z147",
+    "value": "7511.5159,119.0071,2.3637,1,1"
+  },
+  {
+    "id": 144,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA147",
+    "value": "220115.1202,119.0072,38.6368,1,1"
+  },
+  {
+    "id": 144,
+    "field": "bossAttributeMultiplier",
+    "address": "AB147",
+    "value": "2089.8419,119.0072,38.6368,1,1"
+  },
+  {
+    "id": 145,
+    "field": "normalAttributeMultiplier",
+    "address": "Z148",
+    "value": "7995.2599,123.0517,2.3779,1,1"
+  },
+  {
+    "id": 145,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA148",
+    "value": "240107.8908,123.0519,39.6368,1,1"
+  },
+  {
+    "id": 145,
+    "field": "bossAttributeMultiplier",
+    "address": "AB148",
+    "value": "2206.4066,123.0519,39.6368,1,1"
+  },
+  {
+    "id": 146,
+    "field": "normalAttributeMultiplier",
+    "address": "Z149",
+    "value": "8510.1571,127.2338,2.3922,1,1"
+  },
+  {
+    "id": 146,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA149",
+    "value": "261916.5795,127.234,40.6627,1,1"
+  },
+  {
+    "id": 146,
+    "field": "bossAttributeMultiplier",
+    "address": "AB149",
+    "value": "2329.4726,127.234,40.6627,1,1"
+  },
+  {
+    "id": 147,
+    "field": "normalAttributeMultiplier",
+    "address": "Z150",
+    "value": "9058.2142,131.5579,2.4066,1,1"
+  },
+  {
+    "id": 147,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA150",
+    "value": "285706.1227,131.5581,41.7152,1,1"
+  },
+  {
+    "id": 147,
+    "field": "bossAttributeMultiplier",
+    "address": "AB150",
+    "value": "2459.4032,131.5581,41.7152,1,1"
+  },
+  {
+    "id": 148,
+    "field": "normalAttributeMultiplier",
+    "address": "Z151",
+    "value": "9641.566,136.0289,2.4212,1,1"
+  },
+  {
+    "id": 148,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA151",
+    "value": "311656.4394,136.0291,42.795,1,1"
+  },
+  {
+    "id": 148,
+    "field": "bossAttributeMultiplier",
+    "address": "AB151",
+    "value": "2596.5804,136.0291,42.795,1,1"
+  },
+  {
+    "id": 149,
+    "field": "normalAttributeMultiplier",
+    "address": "Z152",
+    "value": "10262.4861,140.6521,2.4358,1,1"
+  },
+  {
+    "id": 149,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA152",
+    "value": "339963.7904,140.6522,43.9027,1,1"
+  },
+  {
+    "id": 149,
+    "field": "bossAttributeMultiplier",
+    "address": "AB152",
+    "value": "2741.4093,140.6522,43.9027,1,1"
+  },
+  {
+    "id": 150,
+    "field": "normalAttributeMultiplier",
+    "address": "Z153",
+    "value": "10923.394,145.4322,2.4505,1,1"
+  },
+  {
+    "id": 150,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA153",
+    "value": "370842.2599,145.4324,45.0389,1,1"
+  },
+  {
+    "id": 150,
+    "field": "bossAttributeMultiplier",
+    "address": "AB153",
+    "value": "2894.316,145.4324,45.0389,1,1"
+  },
+  {
+    "id": 151,
+    "field": "normalAttributeMultiplier",
+    "address": "Z154",
+    "value": "11626.864,150.3747,2.4653,1,1"
+  },
+  {
+    "id": 151,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA154",
+    "value": "404525.382,150.3748,46.2049,1,1"
+  },
+  {
+    "id": 151,
+    "field": "bossAttributeMultiplier",
+    "address": "AB154",
+    "value": "3055.7514,150.3748,46.2049,1,1"
+  },
+  {
+    "id": 152,
+    "field": "normalAttributeMultiplier",
+    "address": "Z155",
+    "value": "12375.6379,155.4855,2.4802,1,1"
+  },
+  {
+    "id": 152,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA155",
+    "value": "441267.8977,155.4857,47.4008,1,1"
+  },
+  {
+    "id": 152,
+    "field": "bossAttributeMultiplier",
+    "address": "AB155",
+    "value": "3226.1913,155.4857,47.4008,1,1"
+  },
+  {
+    "id": 153,
+    "field": "normalAttributeMultiplier",
+    "address": "Z156",
+    "value": "13172.6335,160.7697,2.4951,1,1"
+  },
+  {
+    "id": 153,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA156",
+    "value": "481347.689,160.7699,48.6276,1,1"
+  },
+  {
+    "id": 153,
+    "field": "bossAttributeMultiplier",
+    "address": "AB156",
+    "value": "3406.1376,160.7699,48.6276,1,1"
+  },
+  {
+    "id": 154,
+    "field": "normalAttributeMultiplier",
+    "address": "Z157",
+    "value": "14020.9554,166.2335,2.5102,1,1"
+  },
+  {
+    "id": 154,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA157",
+    "value": "525067.8759,166.2337,49.8863,1,1"
+  },
+  {
+    "id": 154,
+    "field": "bossAttributeMultiplier",
+    "address": "AB157",
+    "value": "3596.121,166.2337,49.8863,1,1"
+  },
+  {
+    "id": 155,
+    "field": "normalAttributeMultiplier",
+    "address": "Z158",
+    "value": "14923.9092,171.8831,2.5253,1,1"
+  },
+  {
+    "id": 155,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA158",
+    "value": "572759.1098,171.8833,51.1774,1,1"
+  },
+  {
+    "id": 155,
+    "field": "bossAttributeMultiplier",
+    "address": "AB158",
+    "value": "3796.7006,171.8833,51.1774,1,1"
+  },
+  {
+    "id": 156,
+    "field": "normalAttributeMultiplier",
+    "address": "Z159",
+    "value": "15885.014,177.7246,2.5406,1,1"
+  },
+  {
+    "id": 156,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA159",
+    "value": "624782.0768,177.7248,52.5023,1,1"
+  },
+  {
+    "id": 156,
+    "field": "bossAttributeMultiplier",
+    "address": "AB159",
+    "value": "4008.4684,177.7248,52.5023,1,1"
+  },
+  {
+    "id": 157,
+    "field": "normalAttributeMultiplier",
+    "address": "Z160",
+    "value": "16908.0144,183.7648,2.5559,1,1"
+  },
+  {
+    "id": 157,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA160",
+    "value": "681530.2235,183.765,53.8611,1,1"
+  },
+  {
+    "id": 157,
+    "field": "bossAttributeMultiplier",
+    "address": "AB160",
+    "value": "4232.0473,183.765,53.8611,1,1"
+  },
+  {
+    "id": 158,
+    "field": "normalAttributeMultiplier",
+    "address": "Z161",
+    "value": "17996.896,190.01,2.5713,1,1"
+  },
+  {
+    "id": 158,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA161",
+    "value": "743432.73,190.0102,55.2553,1,1"
+  },
+  {
+    "id": 158,
+    "field": "bossAttributeMultiplier",
+    "address": "AB161",
+    "value": "4468.0971,190.0102,55.2553,1,1"
+  },
+  {
+    "id": 159,
+    "field": "normalAttributeMultiplier",
+    "address": "Z162",
+    "value": "19155.9024,196.4679,2.5869,1,1"
+  },
+  {
+    "id": 159,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA162",
+    "value": "810957.7606,196.4682,56.6854,1,1"
+  },
+  {
+    "id": 159,
+    "field": "bossAttributeMultiplier",
+    "address": "AB162",
+    "value": "4717.3129,196.4682,56.6854,1,1"
+  },
+  {
+    "id": 160,
+    "field": "normalAttributeMultiplier",
+    "address": "Z163",
+    "value": "20389.5486,203.1449,2.6025,1,1"
+  },
+  {
+    "id": 160,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA163",
+    "value": "884616.0027,203.1452,58.1525,1,1"
+  },
+  {
+    "id": 160,
+    "field": "bossAttributeMultiplier",
+    "address": "AB163",
+    "value": "4980.4291,203.1452,58.1525,1,1"
+  },
+  {
+    "id": 161,
+    "field": "normalAttributeMultiplier",
+    "address": "Z164",
+    "value": "21702.643,210.049,2.6182,1,1"
+  },
+  {
+    "id": 161,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA164",
+    "value": "964964.5273,210.0492,59.6578,1,1"
+  },
+  {
+    "id": 161,
+    "field": "bossAttributeMultiplier",
+    "address": "AB164",
+    "value": "5258.2213,210.0492,59.6578,1,1"
+  },
+  {
+    "id": 162,
+    "field": "normalAttributeMultiplier",
+    "address": "Z165",
+    "value": "23100.3002,217.1875,2.634,1,1"
+  },
+  {
+    "id": 162,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA165",
+    "value": "1052611.0042,217.1878,61.2019,1,1"
+  },
+  {
+    "id": 162,
+    "field": "bossAttributeMultiplier",
+    "address": "AB165",
+    "value": "5551.5074,217.1878,61.2019,1,1"
+  },
+  {
+    "id": 163,
+    "field": "normalAttributeMultiplier",
+    "address": "Z166",
+    "value": "24587.9672,224.5688,2.6499,1,1"
+  },
+  {
+    "id": 163,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA166",
+    "value": "1148218.2972,224.5691,62.7861,1,1"
+  },
+  {
+    "id": 163,
+    "field": "bossAttributeMultiplier",
+    "address": "AB166",
+    "value": "5861.1521,224.5691,62.7861,1,1"
+  },
+  {
+    "id": 164,
+    "field": "normalAttributeMultiplier",
+    "address": "Z167",
+    "value": "26171.4405,232.2009,2.6659,1,1"
+  },
+  {
+    "id": 164,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA167",
+    "value": "1252509.4763,232.2011,64.4113,1,1"
+  },
+  {
+    "id": 164,
+    "field": "bossAttributeMultiplier",
+    "address": "AB167",
+    "value": "6188.068,232.2011,64.4113,1,1"
+  },
+  {
+    "id": 165,
+    "field": "normalAttributeMultiplier",
+    "address": "Z168",
+    "value": "27856.89,240.0926,2.682,1,1"
+  },
+  {
+    "id": 165,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA168",
+    "value": "1366273.2884,240.0929,66.0785,1,1"
+  },
+  {
+    "id": 165,
+    "field": "bossAttributeMultiplier",
+    "address": "AB168",
+    "value": "6533.2184,240.0929,66.0785,1,1"
+  },
+  {
+    "id": 166,
+    "field": "normalAttributeMultiplier",
+    "address": "Z169",
+    "value": "29650.8829,248.2524,2.6981,1,1"
+  },
+  {
+    "id": 166,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA169",
+    "value": "1490370.1198,248.2527,67.7887,1,1"
+  },
+  {
+    "id": 166,
+    "field": "bossAttributeMultiplier",
+    "address": "AB169",
+    "value": "6897.6196,248.2527,67.7887,1,1"
+  },
+  {
+    "id": 167,
+    "field": "normalAttributeMultiplier",
+    "address": "Z170",
+    "value": "31560.4098,256.6894,2.7143,1,1"
+  },
+  {
+    "id": 167,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA170",
+    "value": "1625738.5054,256.6897,69.5435,1,1"
+  },
+  {
+    "id": 167,
+    "field": "bossAttributeMultiplier",
+    "address": "AB170",
+    "value": "7282.3462,256.6897,69.5435,1,1"
+  },
+  {
+    "id": 168,
+    "field": "normalAttributeMultiplier",
+    "address": "Z171",
+    "value": "33592.9108,265.413,2.7308,1,1"
+  },
+  {
+    "id": 168,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA171",
+    "value": "1773402.2253,265.4133,71.3435,1,1"
+  },
+  {
+    "id": 168,
+    "field": "bossAttributeMultiplier",
+    "address": "AB171",
+    "value": "7688.532,265.4133,71.3435,1,1"
+  },
+  {
+    "id": 169,
+    "field": "normalAttributeMultiplier",
+    "address": "Z172",
+    "value": "35756.3051,274.4333,2.7472,1,1"
+  },
+  {
+    "id": 169,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA172",
+    "value": "1934478.0507,274.4336,73.19,1,1"
+  },
+  {
+    "id": 169,
+    "field": "bossAttributeMultiplier",
+    "address": "AB172",
+    "value": "8117.373,274.4336,73.19,1,1"
+  },
+  {
+    "id": 170,
+    "field": "normalAttributeMultiplier",
+    "address": "Z173",
+    "value": "38059.0232,283.7602,2.7638,1,1"
+  },
+  {
+    "id": 170,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA173",
+    "value": "2110184.1837,283.7605,75.0845,1,1"
+  },
+  {
+    "id": 170,
+    "field": "bossAttributeMultiplier",
+    "address": "AB173",
+    "value": "8570.1333,283.7605,75.0845,1,1"
+  },
+  {
+    "id": 171,
+    "field": "normalAttributeMultiplier",
+    "address": "Z174",
+    "value": "40510.0372,293.4039,2.7805,1,1"
+  },
+  {
+    "id": 171,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA174",
+    "value": "2301849.4771,293.4043,77.028,1,1"
+  },
+  {
+    "id": 171,
+    "field": "bossAttributeMultiplier",
+    "address": "AB174",
+    "value": "9048.1474,293.4043,77.028,1,1"
+  },
+  {
+    "id": 172,
+    "field": "normalAttributeMultiplier",
+    "address": "Z175",
+    "value": "43118.8974,303.3755,2.7972,1,1"
+  },
+  {
+    "id": 172,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA175",
+    "value": "2510923.4807,303.3759,79.0218,1,1"
+  },
+  {
+    "id": 172,
+    "field": "bossAttributeMultiplier",
+    "address": "AB175",
+    "value": "9552.8234,303.3759,79.0218,1,1"
+  },
+  {
+    "id": 173,
+    "field": "normalAttributeMultiplier",
+    "address": "Z176",
+    "value": "45895.7686,313.686,2.8142,1,1"
+  },
+  {
+    "id": 173,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA176",
+    "value": "2738987.4045,313.6864,81.0671,1,1"
+  },
+  {
+    "id": 173,
+    "field": "bossAttributeMultiplier",
+    "address": "AB176",
+    "value": "10085.6482,313.6864,81.0671,1,1"
+  },
+  {
+    "id": 174,
+    "field": "normalAttributeMultiplier",
+    "address": "Z177",
+    "value": "48851.4713,324.3469,2.8311,1,1"
+  },
+  {
+    "id": 174,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA177",
+    "value": "2987766.0792,324.3473,83.1654,1,1"
+  },
+  {
+    "id": 174,
+    "field": "bossAttributeMultiplier",
+    "address": "AB177",
+    "value": "10648.1927,324.3473,83.1654,1,1"
+  },
+  {
+    "id": 175,
+    "field": "normalAttributeMultiplier",
+    "address": "Z178",
+    "value": "51997.5225,335.37,2.8483,1,1"
+  },
+  {
+    "id": 175,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA178",
+    "value": "3259140.9993,335.3704,85.3179,1,1"
+  },
+  {
+    "id": 175,
+    "field": "bossAttributeMultiplier",
+    "address": "AB178",
+    "value": "11242.1142,335.3704,85.3179,1,1"
+  },
+  {
+    "id": 176,
+    "field": "normalAttributeMultiplier",
+    "address": "Z179",
+    "value": "55346.1804,346.7678,2.8654,1,1"
+  },
+  {
+    "id": 176,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA179",
+    "value": "3555164.5502,346.7682,87.5264,1,1"
+  },
+  {
+    "id": 176,
+    "field": "bossAttributeMultiplier",
+    "address": "AB179",
+    "value": "11869.1622,346.7682,87.5264,1,1"
+  },
+  {
+    "id": 177,
+    "field": "normalAttributeMultiplier",
+    "address": "Z180",
+    "value": "58910.493,358.5529,2.8827,1,1"
+  },
+  {
+    "id": 177,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA180",
+    "value": "3878075.5366,358.5533,89.7919,1,1"
+  },
+  {
+    "id": 177,
+    "field": "bossAttributeMultiplier",
+    "address": "AB180",
+    "value": "12531.1852,358.5533,89.7919,1,1"
+  },
+  {
+    "id": 178,
+    "field": "normalAttributeMultiplier",
+    "address": "Z181",
+    "value": "62704.3486,370.7386,2.9001,1,1"
+  },
+  {
+    "id": 178,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA181",
+    "value": "4230316.1105,370.739,92.1158,1,1"
+  },
+  {
+    "id": 178,
+    "field": "bossAttributeMultiplier",
+    "address": "AB181",
+    "value": "13230.1337,370.739,92.1158,1,1"
+  },
+  {
+    "id": 179,
+    "field": "normalAttributeMultiplier",
+    "address": "Z182",
+    "value": "66742.5297,383.3385,2.9176,1,1"
+  },
+  {
+    "id": 179,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA182",
+    "value": "4614550.2374,383.3389,94.5001,1,1"
+  },
+  {
+    "id": 179,
+    "field": "bossAttributeMultiplier",
+    "address": "AB182",
+    "value": "13968.0671,383.3389,94.5001,1,1"
+  },
+  {
+    "id": 180,
+    "field": "normalAttributeMultiplier",
+    "address": "Z183",
+    "value": "71040.7704,396.3664,2.9352,1,1"
+  },
+  {
+    "id": 180,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA183",
+    "value": "5033683.8524,396.3669,96.9461,1,1"
+  },
+  {
+    "id": 180,
+    "field": "bossAttributeMultiplier",
+    "address": "AB183",
+    "value": "14747.1601,396.3669,96.9461,1,1"
+  },
+  {
+    "id": 181,
+    "field": "normalAttributeMultiplier",
+    "address": "Z184",
+    "value": "75615.82,409.8372,2.9529,1,1"
+  },
+  {
+    "id": 181,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA184",
+    "value": "5490886.8306,409.8377,99.4555,1,1"
+  },
+  {
+    "id": 181,
+    "field": "bossAttributeMultiplier",
+    "address": "AB184",
+    "value": "15569.7081,409.8377,99.4555,1,1"
+  },
+  {
+    "id": 182,
+    "field": "normalAttributeMultiplier",
+    "address": "Z185",
+    "value": "80485.5044,423.7658,2.9707,1,1"
+  },
+  {
+    "id": 182,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA185",
+    "value": "5989616.9618,423.7662,102.0298,1,1"
+  },
+  {
+    "id": 182,
+    "field": "bossAttributeMultiplier",
+    "address": "AB185",
+    "value": "16438.1353,423.7662,102.0298,1,1"
+  },
+  {
+    "id": 183,
+    "field": "normalAttributeMultiplier",
+    "address": "Z186",
+    "value": "85668.7974,438.1677,2.9887,1,1"
+  },
+  {
+    "id": 183,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA186",
+    "value": "6533646.1055,438.1681,104.6705,1,1"
+  },
+  {
+    "id": 183,
+    "field": "bossAttributeMultiplier",
+    "address": "AB186",
+    "value": "17355.0005,438.1681,104.6705,1,1"
+  },
+  {
+    "id": 184,
+    "field": "normalAttributeMultiplier",
+    "address": "Z187",
+    "value": "91185.8971,453.0591,3.0067,1,1"
+  },
+  {
+    "id": 184,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA187",
+    "value": "7127088.7094,453.0596,107.3797,1,1"
+  },
+  {
+    "id": 184,
+    "field": "bossAttributeMultiplier",
+    "address": "AB187",
+    "value": "18323.0058,453.0596,107.3797,1,1"
+  },
+  {
+    "id": 185,
+    "field": "normalAttributeMultiplier",
+    "address": "Z188",
+    "value": "97058.2987,468.4569,3.0248,1,1"
+  },
+  {
+    "id": 185,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA188",
+    "value": "7774432.9368,468.4575,110.1593,1,1"
+  },
+  {
+    "id": 185,
+    "field": "bossAttributeMultiplier",
+    "address": "AB188",
+    "value": "19345.0029,468.4575,110.1593,1,1"
+  },
+  {
+    "id": 186,
+    "field": "normalAttributeMultiplier",
+    "address": "Z189",
+    "value": "103308.886,484.3777,3.0431,1,1"
+  },
+  {
+    "id": 186,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA189",
+    "value": "8480574.6014,484.3783,113.0105,1,1"
+  },
+  {
+    "id": 186,
+    "field": "bossAttributeMultiplier",
+    "address": "AB189",
+    "value": "20424.0038,484.3783,113.0105,1,1"
+  },
+  {
+    "id": 187,
+    "field": "normalAttributeMultiplier",
+    "address": "Z190",
+    "value": "109962.0128,500.8395,3.0615,1,1"
+  },
+  {
+    "id": 187,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA190",
+    "value": "9250854.1966,500.84,115.9356,1,1"
+  },
+  {
+    "id": 187,
+    "field": "bossAttributeMultiplier",
+    "address": "AB190",
+    "value": "21563.1878,500.84,115.9356,1,1"
+  },
+  {
+    "id": 188,
+    "field": "normalAttributeMultiplier",
+    "address": "Z191",
+    "value": "117043.6034,517.8609,3.08,1,1"
+  },
+  {
+    "id": 188,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA191",
+    "value": "10091097.2889,517.8614,118.9365,1,1"
+  },
+  {
+    "id": 188,
+    "field": "bossAttributeMultiplier",
+    "address": "AB191",
+    "value": "22765.9115,517.8614,118.9365,1,1"
+  },
+  {
+    "id": 189,
+    "field": "normalAttributeMultiplier",
+    "address": "Z192",
+    "value": "124581.2502,535.4607,3.0986,1,1"
+  },
+  {
+    "id": 189,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA192",
+    "value": "11007658.5727,535.4613,122.0148,1,1"
+  },
+  {
+    "id": 189,
+    "field": "bossAttributeMultiplier",
+    "address": "AB192",
+    "value": "24035.7193,535.4613,122.0148,1,1"
+  },
+  {
+    "id": 190,
+    "field": "normalAttributeMultiplier",
+    "address": "Z193",
+    "value": "132604.3245,553.659,3.1173,1,1"
+  },
+  {
+    "id": 190,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA193",
+    "value": "12007469.9284,553.6596,125.1731,1,1"
+  },
+  {
+    "id": 190,
+    "field": "bossAttributeMultiplier",
+    "address": "AB193",
+    "value": "25376.3527,553.6596,125.1731,1,1"
+  },
+  {
+    "id": 191,
+    "field": "normalAttributeMultiplier",
+    "address": "Z194",
+    "value": "141144.0874,572.4754,3.136,1,1"
+  },
+  {
+    "id": 191,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA194",
+    "value": "13098092.8541,572.476,128.4129,1,1"
+  },
+  {
+    "id": 191,
+    "field": "bossAttributeMultiplier",
+    "address": "AB194",
+    "value": "26791.7623,572.476,128.4129,1,1"
+  },
+  {
+    "id": 192,
+    "field": "normalAttributeMultiplier",
+    "address": "Z195",
+    "value": "150233.8137,591.9315,3.155,1,1"
+  },
+  {
+    "id": 192,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA195",
+    "value": "14287775.6453,591.9321,131.737,1,1"
+  },
+  {
+    "id": 192,
+    "field": "bossAttributeMultiplier",
+    "address": "AB195",
+    "value": "28286.1191,591.9321,131.737,1,1"
+  },
+  {
+    "id": 193,
+    "field": "normalAttributeMultiplier",
+    "address": "Z196",
+    "value": "159908.9219,612.0487,3.174,1,1"
+  },
+  {
+    "id": 193,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA196",
+    "value": "15585515.7837,612.0494,135.1467,1,1"
+  },
+  {
+    "id": 193,
+    "field": "bossAttributeMultiplier",
+    "address": "AB196",
+    "value": "29863.8259,612.0494,135.1467,1,1"
+  },
+  {
+    "id": 194,
+    "field": "normalAttributeMultiplier",
+    "address": "Z197",
+    "value": "170207.1096,632.8494,3.1932,1,1"
+  },
+  {
+    "id": 194,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA197",
+    "value": "17001127.9748,632.8501,138.6446,1,1"
+  },
+  {
+    "id": 194,
+    "field": "bossAttributeMultiplier",
+    "address": "AB197",
+    "value": "31529.5322,632.8501,138.6446,1,1"
+  },
+  {
+    "id": 195,
+    "field": "normalAttributeMultiplier",
+    "address": "Z198",
+    "value": "181168.505,654.3573,3.2124,1,1"
+  },
+  {
+    "id": 195,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA198",
+    "value": "18545318.3852,654.3581,142.2334,1,1"
+  },
+  {
+    "id": 195,
+    "field": "bossAttributeMultiplier",
+    "address": "AB198",
+    "value": "33288.146,654.3581,142.2334,1,1"
+  },
+  {
+    "id": 196,
+    "field": "normalAttributeMultiplier",
+    "address": "Z199",
+    "value": "192835.8173,676.5962,3.2318,1,1"
+  },
+  {
+    "id": 196,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA199",
+    "value": "20229765.6096,676.5969,145.9147,1,1"
+  },
+  {
+    "id": 196,
+    "field": "bossAttributeMultiplier",
+    "address": "AB199",
+    "value": "35144.8499,676.5969,145.9147,1,1"
+  },
+  {
+    "id": 197,
+    "field": "normalAttributeMultiplier",
+    "address": "Z200",
+    "value": "205254.508,699.5907,3.2514,1,1"
+  },
+  {
+    "id": 197,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA200",
+    "value": "22067208.9913,699.5915,149.6916,1,1"
+  },
+  {
+    "id": 197,
+    "field": "bossAttributeMultiplier",
+    "address": "AB200",
+    "value": "37105.1142,699.5915,149.6916,1,1"
+  },
+  {
+    "id": 198,
+    "field": "normalAttributeMultiplier",
+    "address": "Z201",
+    "value": "218472.9671,723.367,3.2709,1,1"
+  },
+  {
+    "id": 198,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA201",
+    "value": "24071544.9732,723.3678,153.5661,1,1"
+  },
+  {
+    "id": 198,
+    "field": "bossAttributeMultiplier",
+    "address": "AB201",
+    "value": "39174.716,723.3678,153.5661,1,1"
+  },
+  {
+    "id": 199,
+    "field": "normalAttributeMultiplier",
+    "address": "Z202",
+    "value": "232542.6992,747.9509,3.2906,1,1"
+  },
+  {
+    "id": 199,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA202",
+    "value": "26257932.1946,747.9518,157.5409,1,1"
+  },
+  {
+    "id": 199,
+    "field": "bossAttributeMultiplier",
+    "address": "AB202",
+    "value": "41359.7532,747.9518,157.5409,1,1"
+  },
+  {
+    "id": 200,
+    "field": "normalAttributeMultiplier",
+    "address": "Z203",
+    "value": "247518.5264,773.3707,3.3105,1,1"
+  },
+  {
+    "id": 200,
+    "field": "eliteAttributeMultiplier",
+    "address": "AA203",
+    "value": "28642906.1305,773.3716,161.6187,1,1"
+  },
+  {
+    "id": 200,
+    "field": "bossAttributeMultiplier",
+    "address": "AB203",
+    "value": "43666.6641,773.3716,161.6187,1,1"
+  }
+]

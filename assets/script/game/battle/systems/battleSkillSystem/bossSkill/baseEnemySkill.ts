@@ -1,6 +1,7 @@
 import { _decorator, Node, Vec3 } from 'cc';
 import app from '../../../../../app';
 import { EffectRuntime } from '../../../../../cfg/effectRuntimeData';
+import type { BattleDangerZones } from '../../battleDangerZones';
 import { BaseWindow } from '../../../../../framework/base/baseWindow';
 import { UnitController } from '../../../../entity/unit/unitController';
 import { getEnemySkillConfig } from '../../../../entity/unit/enemySkillConfig';
@@ -250,8 +251,13 @@ export abstract class BaseEnemySkill extends BaseWindow {
         this._unitController.unitAnimation.playCustomOnceAnimation(this.triggeredAnimationName);
     }
 
+    /** 无直接伤害区域的技能不提供危险区，具体伤害技能按真实参数覆盖 */
+    public collectAutoPlayDangers(zones: BattleDangerZones) {
+    }
+
     /** 锁定单位技能状态 */
     protected lockSkillState() {
+        if (this.caster.campId === 2) app.combatData.autoPlay.sources.add(this);
         if (!this.shouldLockCasterBehaviorDuringCasting) {
             return;
         }
@@ -262,6 +268,7 @@ export abstract class BaseEnemySkill extends BaseWindow {
 
     /** 解锁单位技能状态 */
     protected unlockSkillState() {
+        app.combatData.autoPlay.sources.delete(this);
         if (!this._isSkillStateLocked) {
             return;
         }

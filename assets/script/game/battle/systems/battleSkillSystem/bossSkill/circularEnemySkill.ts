@@ -1,4 +1,5 @@
 import { _decorator, Node, Vec3 } from 'cc';
+import type { BattleDangerZones } from '../../battleDangerZones';
 import app from '../../../../../app';
 import { CircularSkillIndicator } from '../../../ui/indicator/circularSkillIndicator';
 import { BaseEnemySkill } from './baseEnemySkill';
@@ -31,6 +32,14 @@ export abstract class CircularEnemySkill extends BaseEnemySkill {
     protected _center = new Vec3();
     /** 本次技能完成通知 */
     private _finishResolver: ((completed: boolean) => void) = null;
+
+    /** 召唤本身无伤害，其他圆形技能按锁定位置或施法者位置规避 */
+    public collectAutoPlayDangers(zones: BattleDangerZones) {
+        if (this._castRemaining > 0) {
+            if (this.configAnchorTarget === 0) this.node.getWorldPosition(this._center);
+            zones.circle(this._center.x, this._center.y, this.configRadius, this._castRemaining);
+        }
+    }
 
     protected addListener() {
         super.addListener();

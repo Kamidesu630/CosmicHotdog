@@ -94,7 +94,7 @@ const segments = [[2, 10], [11, 20], [21, 40], [41, 50], [51, 100], [101, 150], 
 /** 预算涨跌最大的相邻关。 */
 const loadChanges = rows.slice(1).toSorted((left, right) => right.delta.normalLoad - left.delta.normalLoad);
 /** 本轮汇总结果。 */
-const result = { date: '2026-11-04', sourceDifferences, historyDifferences, segments,
+const result = { date: '2026-11-05', sourceDifferences, historyDifferences, segments,
     movementMultipliers: { wolf: movementRules.wolfPlayerSpeedMultiplier, dragon: movementRules.dragonPlayerSpeedMultiplier,
         moonriseWolf: movementRules.moonriseWolfPlayerSpeedMultiplier, limit: movementRules.chasePlayerBaseSpeedLimitMultiplier },
     biggestLoadRises: loadChanges.slice(0, 10).map(row => ({ id: row.id, percent: row.delta.normalLoad })),
@@ -107,17 +107,18 @@ const num = value => value.toFixed(2);
 const pct = value => value === null ? '无前值' : `${value >= 0 ? '+' : ''}${num(value)}%`;
 const span = value => `${num(value.min)}%～${num(value.max)}%`;
 /** 完整逐关核验报告。 */
-const lines = ['# 关卡数值模型验算', '', '更新日期：2026-11-04。范围：当前运行配置第1—200关；已更新为本轮曲线提升后的现值，本次报告刷新不修改业务逻辑或配置。', '',
+const lines = ['# 关卡数值模型验算', '', '更新日期：2026-11-05。范围：当前运行配置第1—200关；已更新为相邻关属性增幅放大20%后的现值，报告生成过程不修改业务逻辑或配置。', '',
     '## 当前生效曲线', '',
-    '- 普通怪与Boss沿用本轮已提升的属性曲线；精英第1—20关生命在该曲线基础上乘2，第21—39关平滑过渡，第40关起回到该曲线，避免第21关生命下降。',
-    '- 第1—149关中已有夜晚Boss的117关，统一在距离天亮180秒登场；第1—3关仍无Boss，白天与150关以后安排保持原配置。',
-    '- 第21关以后，普通怪每关生命约增加5.3667%，Boss约增加4.6481%；精英第21—40关过渡期间约增加3.91%，第41关起恢复约7.5691%；三类攻击每关约增加2.8321%。四位小数舍入会产生微小差异。',
+    '- Boss等级现为每2关提升1级：第1—2关1级、第3—4关2级，直至第199—200关100级；技能按原等级节点提前解锁升级，达到技能最高节点后不再增加技能等级。',
+    '- 本轮保持第1关基准；第2—200关普通怪、精英和Boss的生命、攻击、护甲相邻关增幅，在2026-11-05修改前配置基础上乘1.2，并逐关复利累积。原有精英前期双倍血量及21—40关过渡形状纳入该基线计算。',
+    '- 第1关无Boss；第2关夜晚Boss在开局150秒登场；第3—149关中的夜晚Boss在天亮前180秒登场；第151关起夜晚双Boss保持原配置。本轮属性递增调整不修改这些波次时点。',
+    '- 第21关以后，普通怪每关生命约增加6.4400%，Boss约增加5.5777%；精英第21—40关过渡期间约增加4.69%，第41关起约增加9.0829%；三类攻击每关约增加3.3986%。四位小数舍入会产生微小差异。',
     '- 精英主动技能前后摇缩短20%，其中死亡冲锋201、213的前摇按最新要求调整为1秒，后摇仍为0.4秒；自身冷却减少2秒且不低于0，额外随机间隔恢复原版3—6秒，狙击无额外间隔，Boss间隔和玩家主动技能保持原值。',
     '- Boss死亡冲锋技能101的1—4级前摇由1.5秒缩短20%至1.2秒；连续冲锋后续段沿用原倍率同步缩短，精英冲锋保持现值。',
     '- 下半场普通怪及其他集群生命+35%、攻击+25%；精英生命+50%、攻击+30%；Boss生命+30%、攻击+20%；配表集群狼与飞龙生命和攻击均+50%。各自相对本关上半场，不重复叠乘。',
     `- 移动倍率已接入gameRules动态配置：狼追速${movementRules.wolfPlayerSpeedMultiplier}，飞龙追速${movementRules.dragonPlayerSpeedMultiplier}，月升狼追速${movementRules.moonriseWolfPlayerSpeedMultiplier}，常规追速上限为玩家基础移速的${movementRules.chasePlayerBaseSpeedLimitMultiplier}倍。常规出生速度=max(各自基础移速,min(玩家当前移速×对应追速倍率,玩家基础移速×上限倍率))；月升狼仅乘对应追速倍率。狼、飞龙、其他单位仅同组避让，飞龙不启用地面流场。`,
-    '- 本次重新读取本地运行JSON与正式波次解析逻辑计算；源JSON一致性另行核对，未重新修改或导出Excel。不进行玩家养成、装备补强或通关平衡核算。',
-    '- 调整前报告和结果已归档到outputs/curve-growth-20261104/backup；调整实施记录位于outputs/curve-growth-20261104/实施记录.md。', '',
+    '- 本轮Excel、源JSON和运行JSON的目标字段已通过正式导表核对同步；逐关验算读取本地运行JSON与正式波次解析逻辑。不进行玩家养成、装备补强或通关平衡核算。',
+    '- 本轮修改前源表、配置、报告和结果已归档到outputs/curve-growth-20pct-20261105/backup；实施记录位于该目录的实施记录.md。', '',
     '## 计算口径', '',
     '- 单关提升百分比＝（本关数值÷上一关数值－1）×100%。第1关没有上一关。',
     '- 同种怪、同波次倍率、同半场下，独立属性倍率涨幅等于对应实际属性涨幅。护甲的涨幅不等于减伤率涨幅。',
@@ -168,7 +169,7 @@ for (const tableName of ['deathCharge', 'waveBarrage', 'scatterBarrage', 'summon
     }
 }
 lines.push('', '## 夜晚Boss出场时间', '',
-    '时间单位为开局后的秒数；前149关已有夜晚Boss的关卡统一在天亮前180秒登场。', '',
+    '时间单位为开局后的秒数；第2关Boss在150秒登场，第3—149关的夜晚Boss在天亮前180秒登场。', '',
     '| 关卡 | 总时长秒 | Boss出场秒 | 距离天亮秒 |', '|---|---:|---|---|');
 for (const row of rows.filter(value => !value.daytime)) {
     /** 本关配置的全部Boss目标。 */

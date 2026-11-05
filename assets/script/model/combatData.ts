@@ -26,6 +26,7 @@ import type { HeroSkillController } from "../game/entity/hero/heroSkillControlle
 import type { LocalFlowFieldManager } from "../game/battle/systems/localFlowField/localFlowFieldManager";
 import type { BattleVisualCullingSystem } from "../game/battle/systems/battleVisualCullingSystem";
 import type { EquipmentReward, EquipmentSource } from './equipmentData';
+import { BattleAutoPlay } from '../game/battle/systems/battleAutoPlay';
 
 /** 局内背包条目，装备逐件保存，其他物品按编号累计 */
 export interface BattleBackpackItem {
@@ -58,6 +59,8 @@ export enum BattleMode {
 }
 
 export class CombatData{
+    /** 本局托管与危险区域登记 */
+    public readonly autoPlay = new BattleAutoPlay();
     /** 当前第0关教程控制器，普通关卡为空 */
     public noviceTutorial: import('../game/battle/ui/battleCommon/noviceTutorial').NoviceTutorial = null;
 
@@ -859,6 +862,7 @@ export class CombatData{
 
     /** 重置当前战斗运行时数据 */
     public resetBattleRuntimeState() {
+        this.autoPlay.reset();
         this.battleBuffs = [];
         this._battleBackpack.length = 0;
         this._battleBackpackStackMap.clear();

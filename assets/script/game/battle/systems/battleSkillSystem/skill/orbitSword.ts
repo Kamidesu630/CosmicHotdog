@@ -9,6 +9,9 @@ import { BaseWeaponSkillConfig } from './baseWeaponSkillConfig';
 
 const { ccclass } = _decorator;
 
+/** 环绕剑固定半径，与原预制体偏移一致，托管共用真实攻击距离 */
+export const ORBIT_SWORD_ORBIT_RADIUS = 79.022;
+
 /** 普通环绕剑技能编号 */
 const ORBIT_SWORD_SKILL_ID = 1005;
 
@@ -267,7 +270,7 @@ export class OrbitSword extends BaseWeaponSkillConfig {
             swordCount,
         );
         /** 固定环绕半径 */
-        const baseOrbitRadius = swordInstanceList[0].swordNode.position.y;
+        const baseOrbitRadius = ORBIT_SWORD_ORBIT_RADIUS;
         this.applyOrbitRadius(swordInstanceList, baseOrbitRadius);
         /** 基础命中直径 */
         const baseHitDiameter = this.configIsAdvancedWeapon ? this.configHitDiameter

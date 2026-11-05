@@ -63,6 +63,8 @@ function createSkillContext(overrides = {}, deferred = false, loadBossSkills = f
     const app = { commonModel: { gameStatus: true }, dataConfig: {
         getTable: name => Object.hasOwn(overrides, name) ? overrides[name] : readConfig(name),
     }, combatData: { mapId: 1, battleTimeSystem: { elapsedSeconds: 0 }, worldRoot: { mapRoot: {}, effectRoot: {} },
+        /** 技能生命周期使用正式托管登记接口，测试保留可检查的实际集合 */
+        autoPlay: { sources: new Set() },
         heroData: { node: new Node(), stats: { isDead: false } },
         unitRegistrySystem: { findTargetsInRangeByWorldPosition: () => [] },
         battleEffectSystem: { isUnitHardControlled: () => false, applyControlEffect: (...args) => events.push(['slow', ...args]) },

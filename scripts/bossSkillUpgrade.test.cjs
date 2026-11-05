@@ -170,7 +170,7 @@ test('取消后重新施法，旧预警异步结果不能替换新预警', async
 test('母弹末段先检测命中；终点回调仅执行一次，命中与回收不触发分裂', () => {
     const Bullet = extractClass('assets/script/game/weapon/bullet/primaryBullet.ts', [
         '_finishAtEndPoint', '_recycle', 'processFrameTask',
-    ], { app: { objectPoolManager: { recycle() {} } } });
+    ], { app: { combatData: { autoPlay: { sources: new Set() } }, objectPoolManager: { recycle() {} } } });
     let splits = 0;
     /** 爆炸动效调用次数，分裂不另行结算伤害 */
     let explosions = 0;
@@ -357,7 +357,7 @@ test('节点独立解锁与升级、超过实现上限截断，旧配置保持�
     assert.throws(()=>controller.buildSpawnData({...data,bossSkill101Levels:[3,2]}),/递增/);
 });
 
-test('正式关卡从Boss一级到四十级按独立节点解锁升级，全部引用可解析且不回退', () => {
+test('正式关卡从Boss一级到一百级按独立节点解锁升级，全部引用可解析且不回退', () => {
     /** 正式配置、成长计算与出生构建方法。 */
     const { load } = require('./phase0TestHelpers.cjs');
     const { getBrideSkillProgress } = load('assets/script/game/battle/systems/spawn/monsterEcology.ts');
@@ -369,9 +369,9 @@ test('正式关卡从Boss一级到四十级按独立节点解锁升级，全部�
     const { getEnemySkillConfig, clampEnemySkillLevel } = battle.load('assets/script/game/entity/unit/enemySkillConfig.ts');
     /** 每项技能上一次解锁的等级，验证后续不会降低。 */
     const previous = new Map();
-    for (let level = 1; level <= 40; level++) {
-        /** 对应白天首领战的正式地图等级。 */
-        const map = maps[level * 5];
+    for (let level = 1; level <= 100; level++) {
+        /** 每两关共享一个Boss等级。 */
+        const map = maps[level * 2];
         assert.equal(map.bossLevel, level);
         /** 按正式怪物配置生成本次技能池。 */
         const data = controller.buildSpawnData({ ...boss, battleEnemyId: 301, bossLevel: level,
@@ -387,7 +387,7 @@ test('正式关卡从Boss一级到四十级按独立节点解锁升级，全部�
         if (level === 5) assert.deepEqual(data.useSkill, [101, 108, 110, 103, 104, 105, 106]);
         if (level === 8) assert.ok(!data.useSkill.includes(109));
         if (level === 9) assert.ok(data.useSkill.includes(109));
-        if (level === 40) assert.deepEqual(data.bossSkillLevels, { 101: 4, 103: 2, 104: 2, 105: 4, 106: 4, 108: 8, 109: 8 });
+        if (level >= 40) assert.deepEqual(data.bossSkillLevels, { 101: 4, 103: 2, 104: 2, 105: 4, 106: 4, 108: 8, 109: 8 });
     }
 });
 

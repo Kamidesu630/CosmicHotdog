@@ -581,9 +581,9 @@ export class BattleCommon extends BaseWindow {
         this._isStatusIconMovePlaying = false;
     }
 
-    /** 切换主动技能自动施法模式 */
+    /** 切换托管，同时开启或关闭主动技能自动施法 */
     private toggleAutoAttack() {
-        app.userModel.isCastModeAuto = !app.userModel.isCastModeAuto;
+        app.combatData.autoPlay.setEnabled(!app.combatData.autoPlay.enabled);
     }
 
     /** 动态加载自动施法按钮图标 */
@@ -614,7 +614,7 @@ export class BattleCommon extends BaseWindow {
         if (this._autoCastEnabledSpriteFrame === null || this._autoCastDisabledSpriteFrame === null) {
             return;
         }
-        this._autoAttackIcon.spriteFrame = app.userModel.isCastModeAuto
+        this._autoAttackIcon.spriteFrame = app.combatData.autoPlay.enabled
             ? this._autoCastEnabledSpriteFrame
             : this._autoCastDisabledSpriteFrame;
     }

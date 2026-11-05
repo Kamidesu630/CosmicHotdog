@@ -1,4 +1,5 @@
 ﻿import { _decorator, Animation, Node, Prefab, UITransform, Vec3 } from 'cc';
+import type { BattleDangerZones } from '../../battleDangerZones';
 import app from '../../../../../app';
 import { EffectRuntime } from '../../../../../cfg/effectRuntimeData';
 import { EffectApplyContext } from '../../battleEffectSystem/battleEffectSystem';
@@ -126,6 +127,15 @@ export class HalfSlash extends BaseEnemySkill {
 
     /** 当前半场类型 */
     private _selectedHalfType: ArenaHalfType = ArenaHalfType.POSITIVE_Y;
+
+    /** 预警与伤害共用已经锁定的半场边界 */
+    public collectAutoPlayDangers(zones: BattleDangerZones) {
+        if (this._isCasting && !this._hasTriggeredEffect) {
+            zones.box(this._hitAreaCenterWorldPosition.x, this._hitAreaCenterWorldPosition.y,
+                this._arenaAxisX.x, this._arenaAxisX.y, this._hitMaxLocalX - this._hitMinLocalX,
+                this._hitMaxLocalY - this._hitMinLocalY, this._reactionRemaining);
+        }
+    }
 
     public initUI(data?: unknown) {
         super.initUI(data);

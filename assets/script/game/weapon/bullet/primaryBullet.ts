@@ -1,4 +1,5 @@
 ﻿import { _decorator, Animation, Vec3 } from 'cc';
+import type { BattleDangerZones } from '../../battle/systems/battleDangerZones';
 import app from '../../../app';
 import { BattleUnitRuntime, BulletSegmentHitResult } from '../../battle/systems/unitRegistrySystem';
 import { bulletBase } from '../base/bulletBase';
@@ -111,6 +112,7 @@ export class PrimaryBullet extends bulletBase {
         this._isFlying = true;
         this._isWaitingFinishCheck = false;
         this.campId = campId;
+        if (campId === 2) app.combatData.autoPlay.sources.add(this);
         this._applySkillHitProfileIfNeeded();
         this.node.getWorldPosition(this._worldPosition);
         this._lastHitCheckWorldPosition.set(this._worldPosition);
@@ -120,6 +122,23 @@ export class PrimaryBullet extends bulletBase {
             this.flyAnim.play();
         }
         this._syncBulletAnimationPauseState();
+    }
+
+    /** 只收集半秒内可能接近玩家的敌方弹丸 */
+    public collectAutoPlayDangers(zones: BattleDangerZones) {
+        if (!this._isFlying || this._isHit || !this.node.activeInHierarchy) return;
+        /** 玩家当前位置 */
+        const hero = app.combatData.heroData;
+        /** 半秒内双方可能接近的距离 */
+        const reach = (this.flySpeed + hero.stats.speed) * 0.5 + this.hitRadius + hero.stats.size + 8;
+        if (Vec3.squaredDistance(this._worldPosition, hero.node.worldPosition) > reach * reach) return;
+        zones.projectile(this._worldPosition.x, this._worldPosition.y, this.hitRadius,
+            this._direction.x * this.flySpeed, this._direction.y * this.flySpeed,
+            Math.max(0, (this.flyDistance - this._travelDistance) / this.flySpeed));
+    }
+
+    protected onDisable() {
+        app.combatData.autoPlay.sources.delete(this);
     }
 
     /** 每帧推进弹道视觉位置 */
@@ -296,6 +315,7 @@ export class PrimaryBullet extends bulletBase {
 
     /** 回收当前弹丸 */
     private _recycle() {
+        app.combatData.autoPlay.sources.delete(this);
         this.onFlightEnd = null;
         this._isHit = true;
         this._isFlying = false;

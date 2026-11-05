@@ -1,4 +1,5 @@
 ﻿import { _decorator, Animation, Node, Prefab, UITransform, Vec3 } from 'cc';
+import type { BattleDangerZones } from '../../battleDangerZones';
 import app from '../../../../../app';
 import { EffectRuntime } from '../../../../../cfg/effectRuntimeData';
 import { EffectApplyContext } from '../../battleEffectSystem/battleEffectSystem';
@@ -76,6 +77,15 @@ export class DonutBlast extends BaseEnemySkill {
 
     /** 是否已经触发过技能实际效果 */
     private _hasTriggeredEffect: boolean = false;
+
+    /** 保留圆环内圈安全区，托管可向内或向外脱离 */
+    public collectAutoPlayDangers(zones: BattleDangerZones) {
+        if (this._isCasting && !this._hasTriggeredEffect) {
+            this.readCasterWorldPosition(this._casterWorldPosition);
+            zones.circle(this._casterWorldPosition.x, this._casterWorldPosition.y,
+                this.configOuterRadius, this._reactionRemaining, this.configInnerRadius);
+        }
+    }
 
     public initUI(data?: unknown) {
         super.initUI(data);

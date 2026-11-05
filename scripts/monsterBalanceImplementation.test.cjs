@@ -20,8 +20,9 @@ test('200关独立属性连续成长，中场额外精英和250人口均经正�
             assert(scaling.health>0&&scaling.attack>0&&scaling.armor>0);
         }
         if(id>=3){
-            /** 每个中场均有新增精英，全部配置单位都必须引用已开放池。 */
-            assert(run.waveList.some(w=>w.startTime===Math.round(run.plannedDuration/2)&&w.enemySpawnList.some(e=>table('unitData')[e.enemyId].unitType==='elites')));
+            /** 第3关首波精英已改为150秒，其余关卡保持中场追加。 */
+            const eliteTime=id===3?150:Math.round(run.plannedDuration/2);
+            assert(run.waveList.some(w=>w.startTime===eliteTime&&w.enemySpawnList.some(e=>table('unitData')[e.enemyId].unitType==='elites')),`关卡${id}精英时间不符`);
         }
         const ecology=table('monsterEcologyData')[map.monsterEcologyId];
         for(const w of run.waveList)for(const e of w.enemySpawnList)if(table('unitData')[e.enemyId].unitType==='elites')assert(ecology.eliteIds.includes(e.enemyId));

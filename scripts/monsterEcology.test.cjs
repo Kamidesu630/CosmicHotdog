@@ -86,7 +86,8 @@ test('地图显式首领等级控制解锁与弹幕，非法配置直接报错',
 test('首领普通生成、重试、读档及GM均读取当前地图配置，不读取旧遭遇次数',async()=>{
     /** 本次生成收到的参数。 */
     const generated=[];
-    app.combatData={mapId:5,worldRoot:{entityRoot:{}},commonBattleHUD:{activateNightBossQuest(){}}};
+    app.combatData={mapId:2,worldRoot:{entityRoot:{}},commonBattleHUD:{activateNightBossQuest(){}}};
+    app.audioMgr={playBossLaughClip(){}};
     app.objectPoolManager={spawnAndInit:async(key,data)=>{generated.push(data);return {};}};
     /** 正式首领生成入口。 */
     const Spawn=extractClass('assets/script/game/battle/systems/spawn/enemySpawnSystems.ts',['getEnemyObject'],{app});
@@ -99,30 +100,28 @@ test('首领普通生成、重试、读档及GM均读取当前地图配置，不
     await spawn.getEnemyObject(301,{},1,{spawnScaling:scaling});
     await spawn.getEnemyObject(301,{},1,{spawnScaling:scaling,bossAppearanceCount:99});
     await spawn.getEnemyObject(301,{},1,{spawnScaling:scaling,skipBossDeathSettlement:true});
-    /** 首个白天首领战的不同入口均为一级阶段。 */
+    /** 第2关不同入口均为一级阶段。 */
     const unit=new Unit();
     for(const data of generated) {
         assert.equal(data.bossLevel,1);
         assert.deepEqual(unit.buildSpawnData(data).useSkill,[101,108,110]);
     }
-    app.combatData.mapId=10;
+    app.combatData.mapId=4;
     await spawn.getEnemyObject(301,{},1,{spawnScaling:scaling});
     assert.equal(generated.at(-1).bossLevel,2);
     assert.deepEqual(unit.buildSpawnData(generated.at(-1)).useSkill,[101,108,110,103]);
 });
 
-test('每经过一场白天首领战仅提高后续关卡一级，源配置与运行配置一致',()=>{
-    /** 依关卡进度累计已经经过的白天首领战。 */
-    let completedDayBosses=0;
+test('每两关提高Boss一级，200关达到100级且源配置与运行配置一致',()=>{
     /** 运行配置与导出源配置。 */
     const maps=readConfig('mapData');
     const source=JSON.parse(require('node:fs').readFileSync('配置表_程序/gameConfig/mapData.json','utf8'));
     for(const [id,map] of Object.entries(maps)) {
-        assert.equal(map.bossLevel,completedDayBosses+1,`Boss等级不符合白天进度：${id}`);
+        if(Number(id)===0) continue;
+        assert.equal(map.bossLevel,Math.ceil(Number(id)/2),`Boss等级不符合两关进度：${id}`);
         assert.equal(source[id].bossLevel,map.bossLevel);
-        if(map.daytime) completedDayBosses++;
     }
-    assert.equal(completedDayBosses,40);
+    assert.equal(maps[200].bossLevel,100);
 });
 
 test('狼和飞龙出生按玩家移速一点二五倍追速，保留基础下限和两倍上限',()=>{

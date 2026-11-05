@@ -1,6 +1,7 @@
 import { _decorator } from 'cc';
 import app from '../../../../../app';
 import { CircularEnemySkill } from './circularEnemySkill';
+import type { BattleDangerZones } from '../../battleDangerZones';
 
 /** 引擎组件注册装饰器 */
 const { ccclass } = _decorator;
@@ -8,6 +9,10 @@ const { ccclass } = _decorator;
 /** 召唤技能：复用敌人人口限制及固定位置的圆形预警。 */
 @ccclass('SummonUnits')
 export class SummonUnits extends CircularEnemySkill {
+    /** 召唤预警自身不结算伤害，不阻止托管经过 */
+    public collectAutoPlayDangers(zones: BattleDangerZones) {
+    }
+
     /** 召唤单位编号 */
     public configSummonUnitIds: number[] = [];
     /** 与单位编号逐项对应的召唤数量 */

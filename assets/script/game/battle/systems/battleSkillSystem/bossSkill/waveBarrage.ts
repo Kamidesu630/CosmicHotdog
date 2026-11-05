@@ -5,6 +5,7 @@ import { EffectApplyContext } from '../../battleEffectSystem/battleEffectSystem'
 import { BattleUnitRuntime } from '../../unitRegistrySystem';
 import { LinearSkillIndicator } from '../../../ui/indicator/linearSkillIndicator';
 import { BaseEnemySkill } from './baseEnemySkill';
+import type { BattleDangerZones } from '../../battleDangerZones';
 
 const { ccclass } = _decorator;
 
@@ -101,6 +102,19 @@ export class WaveBarrage extends BaseEnemySkill {
 
     /** 技能完成回调 */
     private _finishResolver: ((isCompleted: boolean) => void) | null = null;
+
+    /** 各方向矩形伤害与技能实际结算共用同一锁定方向 */
+    public collectAutoPlayDangers(zones: BattleDangerZones) {
+        if (this._isCasting && !this._hasTriggeredEffect) {
+            this.readCasterWorldPosition(this._casterWorldPosition);
+            for (const direction of this._barrageDirectionList) {
+                this.buildIndicatorAnchorWorldPosition(direction, this._indicatorAnchorWorldPosition);
+                zones.box(this._indicatorAnchorWorldPosition.x + direction.x * this.configBarrageLength * 0.5,
+                    this._indicatorAnchorWorldPosition.y + direction.y * this.configBarrageLength * 0.5,
+                    direction.x, direction.y, this.configBarrageLength, this.configBarrageWidth, this._reactionRemaining);
+            }
+        }
+    }
 
     public initUI(data?: unknown) {
         super.initUI(data);

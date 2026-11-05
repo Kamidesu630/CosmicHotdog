@@ -1,0 +1,1591 @@
+{
+  "tables": {
+    "mapData": "地图关卡表2.xlsx"
+  },
+  "changes": [
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "3",
+      "field": "bossLevel",
+      "before": 1,
+      "after": 2
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "4",
+      "field": "bossLevel",
+      "before": 1,
+      "after": 2
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "5",
+      "field": "bossLevel",
+      "before": 1,
+      "after": 3
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "6",
+      "field": "bossLevel",
+      "before": 2,
+      "after": 3
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "7",
+      "field": "bossLevel",
+      "before": 2,
+      "after": 4
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "8",
+      "field": "bossLevel",
+      "before": 2,
+      "after": 4
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "9",
+      "field": "bossLevel",
+      "before": 2,
+      "after": 5
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "10",
+      "field": "bossLevel",
+      "before": 2,
+      "after": 5
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "11",
+      "field": "bossLevel",
+      "before": 3,
+      "after": 6
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "12",
+      "field": "bossLevel",
+      "before": 3,
+      "after": 6
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "13",
+      "field": "bossLevel",
+      "before": 3,
+      "after": 7
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "14",
+      "field": "bossLevel",
+      "before": 3,
+      "after": 7
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "15",
+      "field": "bossLevel",
+      "before": 3,
+      "after": 8
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "16",
+      "field": "bossLevel",
+      "before": 4,
+      "after": 8
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "17",
+      "field": "bossLevel",
+      "before": 4,
+      "after": 9
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "18",
+      "field": "bossLevel",
+      "before": 4,
+      "after": 9
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "19",
+      "field": "bossLevel",
+      "before": 4,
+      "after": 10
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "20",
+      "field": "bossLevel",
+      "before": 4,
+      "after": 10
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "21",
+      "field": "bossLevel",
+      "before": 5,
+      "after": 11
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "22",
+      "field": "bossLevel",
+      "before": 5,
+      "after": 11
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "23",
+      "field": "bossLevel",
+      "before": 5,
+      "after": 12
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "24",
+      "field": "bossLevel",
+      "before": 5,
+      "after": 12
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "25",
+      "field": "bossLevel",
+      "before": 5,
+      "after": 13
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "26",
+      "field": "bossLevel",
+      "before": 6,
+      "after": 13
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "27",
+      "field": "bossLevel",
+      "before": 6,
+      "after": 14
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "28",
+      "field": "bossLevel",
+      "before": 6,
+      "after": 14
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "29",
+      "field": "bossLevel",
+      "before": 6,
+      "after": 15
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "30",
+      "field": "bossLevel",
+      "before": 6,
+      "after": 15
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "31",
+      "field": "bossLevel",
+      "before": 7,
+      "after": 16
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "32",
+      "field": "bossLevel",
+      "before": 7,
+      "after": 16
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "33",
+      "field": "bossLevel",
+      "before": 7,
+      "after": 17
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "34",
+      "field": "bossLevel",
+      "before": 7,
+      "after": 17
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "35",
+      "field": "bossLevel",
+      "before": 7,
+      "after": 18
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "36",
+      "field": "bossLevel",
+      "before": 8,
+      "after": 18
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "37",
+      "field": "bossLevel",
+      "before": 8,
+      "after": 19
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "38",
+      "field": "bossLevel",
+      "before": 8,
+      "after": 19
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "39",
+      "field": "bossLevel",
+      "before": 8,
+      "after": 20
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "40",
+      "field": "bossLevel",
+      "before": 8,
+      "after": 20
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "41",
+      "field": "bossLevel",
+      "before": 9,
+      "after": 21
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "42",
+      "field": "bossLevel",
+      "before": 9,
+      "after": 21
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "43",
+      "field": "bossLevel",
+      "before": 9,
+      "after": 22
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "44",
+      "field": "bossLevel",
+      "before": 9,
+      "after": 22
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "45",
+      "field": "bossLevel",
+      "before": 9,
+      "after": 23
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "46",
+      "field": "bossLevel",
+      "before": 10,
+      "after": 23
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "47",
+      "field": "bossLevel",
+      "before": 10,
+      "after": 24
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "48",
+      "field": "bossLevel",
+      "before": 10,
+      "after": 24
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "49",
+      "field": "bossLevel",
+      "before": 10,
+      "after": 25
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "50",
+      "field": "bossLevel",
+      "before": 10,
+      "after": 25
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "51",
+      "field": "bossLevel",
+      "before": 11,
+      "after": 26
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "52",
+      "field": "bossLevel",
+      "before": 11,
+      "after": 26
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "53",
+      "field": "bossLevel",
+      "before": 11,
+      "after": 27
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "54",
+      "field": "bossLevel",
+      "before": 11,
+      "after": 27
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "55",
+      "field": "bossLevel",
+      "before": 11,
+      "after": 28
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "56",
+      "field": "bossLevel",
+      "before": 12,
+      "after": 28
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "57",
+      "field": "bossLevel",
+      "before": 12,
+      "after": 29
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "58",
+      "field": "bossLevel",
+      "before": 12,
+      "after": 29
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "59",
+      "field": "bossLevel",
+      "before": 12,
+      "after": 30
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "60",
+      "field": "bossLevel",
+      "before": 12,
+      "after": 30
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "61",
+      "field": "bossLevel",
+      "before": 13,
+      "after": 31
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "62",
+      "field": "bossLevel",
+      "before": 13,
+      "after": 31
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "63",
+      "field": "bossLevel",
+      "before": 13,
+      "after": 32
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "64",
+      "field": "bossLevel",
+      "before": 13,
+      "after": 32
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "65",
+      "field": "bossLevel",
+      "before": 13,
+      "after": 33
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "66",
+      "field": "bossLevel",
+      "before": 14,
+      "after": 33
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "67",
+      "field": "bossLevel",
+      "before": 14,
+      "after": 34
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "68",
+      "field": "bossLevel",
+      "before": 14,
+      "after": 34
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "69",
+      "field": "bossLevel",
+      "before": 14,
+      "after": 35
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "70",
+      "field": "bossLevel",
+      "before": 14,
+      "after": 35
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "71",
+      "field": "bossLevel",
+      "before": 15,
+      "after": 36
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "72",
+      "field": "bossLevel",
+      "before": 15,
+      "after": 36
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "73",
+      "field": "bossLevel",
+      "before": 15,
+      "after": 37
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "74",
+      "field": "bossLevel",
+      "before": 15,
+      "after": 37
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "75",
+      "field": "bossLevel",
+      "before": 15,
+      "after": 38
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "76",
+      "field": "bossLevel",
+      "before": 16,
+      "after": 38
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "77",
+      "field": "bossLevel",
+      "before": 16,
+      "after": 39
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "78",
+      "field": "bossLevel",
+      "before": 16,
+      "after": 39
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "79",
+      "field": "bossLevel",
+      "before": 16,
+      "after": 40
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "80",
+      "field": "bossLevel",
+      "before": 16,
+      "after": 40
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "81",
+      "field": "bossLevel",
+      "before": 17,
+      "after": 41
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "82",
+      "field": "bossLevel",
+      "before": 17,
+      "after": 41
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "83",
+      "field": "bossLevel",
+      "before": 17,
+      "after": 42
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "84",
+      "field": "bossLevel",
+      "before": 17,
+      "after": 42
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "85",
+      "field": "bossLevel",
+      "before": 17,
+      "after": 43
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "86",
+      "field": "bossLevel",
+      "before": 18,
+      "after": 43
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "87",
+      "field": "bossLevel",
+      "before": 18,
+      "after": 44
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "88",
+      "field": "bossLevel",
+      "before": 18,
+      "after": 44
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "89",
+      "field": "bossLevel",
+      "before": 18,
+      "after": 45
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "90",
+      "field": "bossLevel",
+      "before": 18,
+      "after": 45
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "91",
+      "field": "bossLevel",
+      "before": 19,
+      "after": 46
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "92",
+      "field": "bossLevel",
+      "before": 19,
+      "after": 46
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "93",
+      "field": "bossLevel",
+      "before": 19,
+      "after": 47
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "94",
+      "field": "bossLevel",
+      "before": 19,
+      "after": 47
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "95",
+      "field": "bossLevel",
+      "before": 19,
+      "after": 48
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "96",
+      "field": "bossLevel",
+      "before": 20,
+      "after": 48
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "97",
+      "field": "bossLevel",
+      "before": 20,
+      "after": 49
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "98",
+      "field": "bossLevel",
+      "before": 20,
+      "after": 49
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "99",
+      "field": "bossLevel",
+      "before": 20,
+      "after": 50
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "100",
+      "field": "bossLevel",
+      "before": 20,
+      "after": 50
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "101",
+      "field": "bossLevel",
+      "before": 21,
+      "after": 51
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "102",
+      "field": "bossLevel",
+      "before": 21,
+      "after": 51
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "103",
+      "field": "bossLevel",
+      "before": 21,
+      "after": 52
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "104",
+      "field": "bossLevel",
+      "before": 21,
+      "after": 52
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "105",
+      "field": "bossLevel",
+      "before": 21,
+      "after": 53
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "106",
+      "field": "bossLevel",
+      "before": 22,
+      "after": 53
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "107",
+      "field": "bossLevel",
+      "before": 22,
+      "after": 54
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "108",
+      "field": "bossLevel",
+      "before": 22,
+      "after": 54
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "109",
+      "field": "bossLevel",
+      "before": 22,
+      "after": 55
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "110",
+      "field": "bossLevel",
+      "before": 22,
+      "after": 55
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "111",
+      "field": "bossLevel",
+      "before": 23,
+      "after": 56
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "112",
+      "field": "bossLevel",
+      "before": 23,
+      "after": 56
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "113",
+      "field": "bossLevel",
+      "before": 23,
+      "after": 57
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "114",
+      "field": "bossLevel",
+      "before": 23,
+      "after": 57
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "115",
+      "field": "bossLevel",
+      "before": 23,
+      "after": 58
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "116",
+      "field": "bossLevel",
+      "before": 24,
+      "after": 58
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "117",
+      "field": "bossLevel",
+      "before": 24,
+      "after": 59
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "118",
+      "field": "bossLevel",
+      "before": 24,
+      "after": 59
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "119",
+      "field": "bossLevel",
+      "before": 24,
+      "after": 60
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "120",
+      "field": "bossLevel",
+      "before": 24,
+      "after": 60
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "121",
+      "field": "bossLevel",
+      "before": 25,
+      "after": 61
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "122",
+      "field": "bossLevel",
+      "before": 25,
+      "after": 61
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "123",
+      "field": "bossLevel",
+      "before": 25,
+      "after": 62
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "124",
+      "field": "bossLevel",
+      "before": 25,
+      "after": 62
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "125",
+      "field": "bossLevel",
+      "before": 25,
+      "after": 63
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "126",
+      "field": "bossLevel",
+      "before": 26,
+      "after": 63
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "127",
+      "field": "bossLevel",
+      "before": 26,
+      "after": 64
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "128",
+      "field": "bossLevel",
+      "before": 26,
+      "after": 64
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "129",
+      "field": "bossLevel",
+      "before": 26,
+      "after": 65
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "130",
+      "field": "bossLevel",
+      "before": 26,
+      "after": 65
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "131",
+      "field": "bossLevel",
+      "before": 27,
+      "after": 66
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "132",
+      "field": "bossLevel",
+      "before": 27,
+      "after": 66
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "133",
+      "field": "bossLevel",
+      "before": 27,
+      "after": 67
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "134",
+      "field": "bossLevel",
+      "before": 27,
+      "after": 67
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "135",
+      "field": "bossLevel",
+      "before": 27,
+      "after": 68
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "136",
+      "field": "bossLevel",
+      "before": 28,
+      "after": 68
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "137",
+      "field": "bossLevel",
+      "before": 28,
+      "after": 69
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "138",
+      "field": "bossLevel",
+      "before": 28,
+      "after": 69
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "139",
+      "field": "bossLevel",
+      "before": 28,
+      "after": 70
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "140",
+      "field": "bossLevel",
+      "before": 28,
+      "after": 70
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "141",
+      "field": "bossLevel",
+      "before": 29,
+      "after": 71
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "142",
+      "field": "bossLevel",
+      "before": 29,
+      "after": 71
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "143",
+      "field": "bossLevel",
+      "before": 29,
+      "after": 72
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "144",
+      "field": "bossLevel",
+      "before": 29,
+      "after": 72
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "145",
+      "field": "bossLevel",
+      "before": 29,
+      "after": 73
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "146",
+      "field": "bossLevel",
+      "before": 30,
+      "after": 73
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "147",
+      "field": "bossLevel",
+      "before": 30,
+      "after": 74
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "148",
+      "field": "bossLevel",
+      "before": 30,
+      "after": 74
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "149",
+      "field": "bossLevel",
+      "before": 30,
+      "after": 75
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "150",
+      "field": "bossLevel",
+      "before": 30,
+      "after": 75
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "151",
+      "field": "bossLevel",
+      "before": 31,
+      "after": 76
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "152",
+      "field": "bossLevel",
+      "before": 31,
+      "after": 76
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "153",
+      "field": "bossLevel",
+      "before": 31,
+      "after": 77
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "154",
+      "field": "bossLevel",
+      "before": 31,
+      "after": 77
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "155",
+      "field": "bossLevel",
+      "before": 31,
+      "after": 78
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "156",
+      "field": "bossLevel",
+      "before": 32,
+      "after": 78
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "157",
+      "field": "bossLevel",
+      "before": 32,
+      "after": 79
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "158",
+      "field": "bossLevel",
+      "before": 32,
+      "after": 79
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "159",
+      "field": "bossLevel",
+      "before": 32,
+      "after": 80
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "160",
+      "field": "bossLevel",
+      "before": 32,
+      "after": 80
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "161",
+      "field": "bossLevel",
+      "before": 33,
+      "after": 81
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "162",
+      "field": "bossLevel",
+      "before": 33,
+      "after": 81
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "163",
+      "field": "bossLevel",
+      "before": 33,
+      "after": 82
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "164",
+      "field": "bossLevel",
+      "before": 33,
+      "after": 82
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "165",
+      "field": "bossLevel",
+      "before": 33,
+      "after": 83
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "166",
+      "field": "bossLevel",
+      "before": 34,
+      "after": 83
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "167",
+      "field": "bossLevel",
+      "before": 34,
+      "after": 84
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "168",
+      "field": "bossLevel",
+      "before": 34,
+      "after": 84
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "169",
+      "field": "bossLevel",
+      "before": 34,
+      "after": 85
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "170",
+      "field": "bossLevel",
+      "before": 34,
+      "after": 85
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "171",
+      "field": "bossLevel",
+      "before": 35,
+      "after": 86
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "172",
+      "field": "bossLevel",
+      "before": 35,
+      "after": 86
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "173",
+      "field": "bossLevel",
+      "before": 35,
+      "after": 87
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "174",
+      "field": "bossLevel",
+      "before": 35,
+      "after": 87
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "175",
+      "field": "bossLevel",
+      "before": 35,
+      "after": 88
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "176",
+      "field": "bossLevel",
+      "before": 36,
+      "after": 88
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "177",
+      "field": "bossLevel",
+      "before": 36,
+      "after": 89
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "178",
+      "field": "bossLevel",
+      "before": 36,
+      "after": 89
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "179",
+      "field": "bossLevel",
+      "before": 36,
+      "after": 90
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "180",
+      "field": "bossLevel",
+      "before": 36,
+      "after": 90
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "181",
+      "field": "bossLevel",
+      "before": 37,
+      "after": 91
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "182",
+      "field": "bossLevel",
+      "before": 37,
+      "after": 91
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "183",
+      "field": "bossLevel",
+      "before": 37,
+      "after": 92
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "184",
+      "field": "bossLevel",
+      "before": 37,
+      "after": 92
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "185",
+      "field": "bossLevel",
+      "before": 37,
+      "after": 93
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "186",
+      "field": "bossLevel",
+      "before": 38,
+      "after": 93
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "187",
+      "field": "bossLevel",
+      "before": 38,
+      "after": 94
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "188",
+      "field": "bossLevel",
+      "before": 38,
+      "after": 94
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "189",
+      "field": "bossLevel",
+      "before": 38,
+      "after": 95
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "190",
+      "field": "bossLevel",
+      "before": 38,
+      "after": 95
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "191",
+      "field": "bossLevel",
+      "before": 39,
+      "after": 96
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "192",
+      "field": "bossLevel",
+      "before": 39,
+      "after": 96
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "193",
+      "field": "bossLevel",
+      "before": 39,
+      "after": 97
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "194",
+      "field": "bossLevel",
+      "before": 39,
+      "after": 97
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "195",
+      "field": "bossLevel",
+      "before": 39,
+      "after": 98
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "196",
+      "field": "bossLevel",
+      "before": 40,
+      "after": 98
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "197",
+      "field": "bossLevel",
+      "before": 40,
+      "after": 99
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "198",
+      "field": "bossLevel",
+      "before": 40,
+      "after": 99
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "199",
+      "field": "bossLevel",
+      "before": 40,
+      "after": 100
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "200",
+      "field": "bossLevel",
+      "before": 40,
+      "after": 100
+    }
+  ]
+}

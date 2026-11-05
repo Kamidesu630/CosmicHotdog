@@ -271,6 +271,8 @@ export class DropRegistrySystem extends BaseWindow {
 
     /** 拾取范围内掉落物候选缓存 */
     private _pickupCandidateDropList: DropRuntime[] = [];
+    /** 托管经验搜索复用缓存，与拾取回调的候选列表隔离 */
+    private readonly _autoPlayExperienceCandidates: DropRuntime[] = [];
 
     /** 当前正在播放完成流程的掉落物数量 */
     private _activePickupCount: number = 0;
@@ -501,6 +503,29 @@ export class DropRegistrySystem extends BaseWindow {
         return Array.from(this._dropMap.values());
     }
 
+    /** 通过空间索引寻找范围内最近的可拾取经验，不包含飞行中或尚未落地的奖励 */
+    public findNearestExperience(center: Vec3, radius: number) {
+        this._battleSpatialHashSystem.queryWorldBounds(
+            BattleSpatialHashChannel.DROP,
+            center.x - radius, center.y - radius,
+            center.x + radius, center.y + radius,
+            this._autoPlayExperienceCandidates,
+        );
+        /** 当前最近的经验及距离平方 */
+        let nearest: DropRuntime = null;
+        let nearestDistanceSq = radius * radius;
+        for (const runtime of this._autoPlayExperienceCandidates) {
+            if (runtime.isPicking || runtime.dropItem.equipmentItemId !== 0 || !this.isExpDrop(runtime.itemId)) continue;
+            /** 经验与角色的实际距离平方，排除矩形查询的边角 */
+            const distanceSq = Vec3.squaredDistance(center, runtime.worldPosition);
+            if (distanceSq <= nearestDistanceSq) {
+                nearestDistanceSq = distanceSq;
+                nearest = runtime;
+            }
+        }
+        return nearest;
+    }
+
     /**
      * 玩家移动后主动尝试拾取附近掉落
      * @param heroNode 玩家节点；不传时默认读取 `app.combatData.heroData.node`
@@ -630,6 +655,7 @@ export class DropRegistrySystem extends BaseWindow {
         }
         this._autoRecycleDropSet.clear();
         this._pickupCandidateDropList.length = 0;
+        this._autoPlayExperienceCandidates.length = 0;
         this._expiredDropList.length = 0;
         this._activePickupCount = 0;
         this._isPickingAllDrops = false;

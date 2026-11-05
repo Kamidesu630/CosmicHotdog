@@ -1,4 +1,5 @@
 import { _decorator, Animation, Node, Prefab, Vec3 } from 'cc';
+import type { BattleDangerZones } from '../../battleDangerZones';
 import app from '../../../../../app';
 import { EffectRuntime } from '../../../../../cfg/effectRuntimeData';
 import { BaseWindow } from '../../../../../framework/base/baseWindow';
@@ -70,11 +71,24 @@ export class GroundFireDetachedRunner extends BaseWindow {
             this._groundFireInstanceList.push(fireInstanceList[i]);
         }
         this._radius = radius;
+        if (campId === 2) app.combatData.autoPlay.sources.add(this);
         this._damageEffectList = damageEffectList.slice();
         this._effectContext = effectContext;
         this._campId = campId;
         this._castEffectPrefab = castEffectPrefab;
         this.ensureCastEffectPoolRegistered();
+    }
+
+    /** 施法者死亡后独立地火仍参与托管规避 */
+    public collectAutoPlayDangers(zones: BattleDangerZones) {
+        for (const fire of this._groundFireInstanceList) {
+            if (!fire.isDisposed) zones.circle(fire.centerWorldPosition.x, fire.centerWorldPosition.y, this._radius, fire.reactionRemaining);
+        }
+    }
+
+    protected onDestroy() {
+        app.combatData.autoPlay.sources.delete(this);
+        super.onDestroy();
     }
 
     protected update(dt: number) {
