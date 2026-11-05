@@ -1,0 +1,16 @@
+[
+  {
+    "table": "gameRules",
+    "id": "1",
+    "field": "wolfPlayerSpeedMultiplier",
+    "before": 1.1,
+    "after": 0.75
+  },
+  {
+    "table": "gameRules",
+    "id": "1",
+    "field": "moonriseWolfPlayerSpeedMultiplier",
+    "before": 1.2,
+    "after": 0.85
+  }
+]

@@ -25,11 +25,16 @@ for (let id = 1; id <= 200; id++) {
     const phases = Array(10).fill(0);
     /** 本关大型目标明细。 */
     const targets = [];
+    /** 按计划首领出场时点估算Boss阶段数量减半，不代表真实人口阻塞时刻。 */
+    const firstBossTime = Math.min(...runtime.waveList.filter(wave => wave.bossWave).map(wave => wave.startTime));
     for (const wave of runtime.waveList) for (const entry of wave.enemySpawnList) {
         /** 当前单位及其所属预算。 */
         const unit = units[entry.enemyId], group = groups[unit.unitType];
-        group.count += entry.count;
-        for (let index = 0; index < entry.count; index++) {
+        /** 群怪激活于Boss出场后时，本波普通怪数量减半，奇数向上取整。 */
+        const plannedCount = unit.unitType === 'enemy' && runtime.clusterInterval !== undefined
+            && wave.isClusterWave && !wave.bossWave && wave.startTime >= firstBossTime ? Math.ceil(entry.count / 2) : entry.count;
+        group.count += plannedCount;
+        for (let index = 0; index < plannedCount; index++) {
             /** 按无满场阻塞、无延迟的计划时刻计算出生属性。 */
             const at = wave.startTime + index * entry.spawnInterval;
             const late = at >= runtime.plannedDuration / 2;
@@ -57,6 +62,8 @@ for (let id = 1; id <= 200; id++) {
     const latePeakLoad = Math.max(...phases.slice(5)) / (runtime.plannedDuration / 10);
     /** 当前关卡完整计算数据。 */
     const row = { id, daytime: map.daytime, seconds: runtime.plannedDuration, bossLevel: map.bossLevel, globalMultiplier: map.globalMultiplier,
+        clusterStartTime: runtime.clusterStartTime, clusterInterval: runtime.clusterInterval,
+        clusterGroups: Math.max(...runtime.waveList.filter(wave => wave.isClusterWave).map(wave => wave.clusterCount)),
         normal: map.normalAttributeMultiplier, elite: map.eliteAttributeMultiplier, boss: map.bossAttributeMultiplier,
         secondHalf: map.secondHalfMultiplier, secondHalfElite: map.secondHalfEliteMultiplier,
         secondHalfClusterWolf: map.secondHalfClusterWolfMultiplier, secondHalfBoss: map.secondHalfBossMultiplier,
@@ -109,6 +116,7 @@ const span = value => `${num(value.min)}%～${num(value.max)}%`;
 /** 完整逐关核验报告。 */
 const lines = ['# 关卡数值模型验算', '', '更新日期：2026-11-05。范围：当前运行配置第1—200关；第2关总倍率1.2，第3关1.3，此后每关增加0.1，直至第200关21.0；第1关保持1.2。报告生成过程不修改业务逻辑或配置。', '',
     '## 当前生效曲线', '',
+    '- 当前波次为前30%计划时长散怪，切换秒数向上取整，此后45秒一轮群怪；只纳入已解锁非召唤普通怪。Boss阶段每波群怪数量减半，组数保持原值；本报告按配表首领时点估算，未计计划时长后的续刷。',
     '- Boss等级现为每2关提升1级：第1—2关1级、第3—4关2级，直至第199—200关100级；技能按原等级节点提前解锁升级，达到技能最高节点后不再增加技能等级。',
     '- globalMultiplier：第1关保持1.2，第2关起为1＋关卡编号÷10。该总倍率作用于普通怪、精英和Boss的生命、攻击、护甲，并与原独立属性倍率、波次倍率、半场倍率相乘。先前错误的递增率复利修改已撤回；Boss每2关升级保留。',
     '- 第1关无Boss；第2关夜晚Boss在开局150秒登场；第3—149关中的夜晚Boss在天亮前180秒登场；第151关起夜晚双Boss保持原配置。本轮属性递增调整不修改这些波次时点。',
@@ -161,6 +169,9 @@ lines.push('', '## 全部关卡出生生命与等效生命环比', '',
     '|---|---:|---:|---:|---:|---:|---:|---:|---:|');
 for (const row of rows) lines.push(row.delta === null ? '| 1 | 基准 | 基准 | 基准 | 基准 | 基准 | 基准 | 基准 | 基准 |'
     : `| ${row.id} | ${pct(row.delta.groupHealth.enemy)} | ${pct(row.delta.groupEhp.enemy)} | ${pct(row.delta.groupHealth.elites)} | ${pct(row.delta.groupEhp.elites)} | ${pct(row.delta.groupHealth.boss)} | ${pct(row.delta.groupEhp.boss)} | ${pct(row.delta.maxEliteHealth)} | ${pct(row.delta.maxBossHealth)} |`);
+lines.push('', '## 当前群怪节奏', '',
+    '| 关卡 | 计划时长秒 | 群怪起点秒 | 间隔秒 | 每轮组数 | Boss阶段数量 |', '|---:|---:|---:|---:|---:|---|');
+for (const row of rows) lines.push(`| ${row.id} | ${row.seconds} | ${row.clusterStartTime} | ${row.clusterInterval} | ${row.clusterGroups} | 常规群怪50%，奇数向上取整 |`);
 lines.push('', '## 当前精英技能时序', '',
     '以下为全部关卡共用的精英独立技能参数；前后摇单位为秒，额外随机间隔不包含在技能冷却中。', '',
     '| 技能编号 | 名称 | 前摇秒 | 后摇秒 | 技能冷却秒 |', '|---:|---|---:|---:|---:|');

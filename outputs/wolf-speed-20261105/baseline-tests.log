@@ -1,0 +1,107 @@
+﻿✔ 四个移动倍率由配置初始化，改表后重新读取会改变新生狼、飞龙和月升狼速度 (32.2568ms)
+✔ 动态移动倍率缺失或非法明确报错，不回退到固定倍率 (5.2425ms)
+✔ 四十关真实加载保留波次时间、方向数、总预算，生态与支线池独立 (10304.9684ms)
+✔ 基础生态边界及零散解锁正确，已解锁青铜与钟怪允许集群而召唤怪排除 (19.2419ms)
+✔ 地图显式首领等级控制解锁与弹幕，非法配置直接报错 (0.4823ms)
+✔ 首领普通生成、重试、读档及GM均读取当前地图配置，不读取旧遭遇次数 (77.3708ms)
+✔ 每两关提高Boss一级，200关达到100级且源配置与运行配置一致 (3.9679ms)
+✖ 狼和飞龙出生按玩家移速一点二五倍追速，保留基础下限和两倍上限 (1.1492ms)
+✔ 辟邪剑和进化是唯一近战技能，分类减伤与护甲及天赋正确相乘 (15.1032ms)
+✔ 环形弹幕配置引用有效，逐级错位轮次且达到性能上限后停止加量 (1.1223ms)
+✔ 灯笼暂停冻结、击杀取消；钟怪独立技能结算范围伤害和共享减速 (199.3689ms)
+✔ 环形弹幕实际生成均匀直线弹丸，第二轮错位，取消跨帧生成不留下孤立弹丸 (31.3916ms)
+✔ 召唤遵守人口上限，名额释放后才继续生成 (24.5374ms)
+✔ 狂暴只放大生命攻击护甲，保留生命比例与移动速度 (111.4645ms)
+✔ 重复进入狂暴不叠加，存档和召唤继承原系数 (22.7117ms)
+✔ 狂暴死亡后复活币与广告入口均不能触发 (11.4804ms)
+✔ 普通怪不强化，精英和首领各自只强化一次且不改变移速 (13.2338ms)
+✖ 月升狼出生移速为当前玩家的1.35倍，不叠加普通狼移速规则或十倍狂暴 (46.1613ms)
+✖ 普通狼和飞龙在实际出生时共用追速，玩家后续加速不会改写已出生数据 (32.0565ms)
+✖ 月升集群可分批追加，每批分帧生成30只十倍狼并独立警告，遵守常规人口上限 (37.1549ms)
+✔ 狂暴阶段新生狼拥有强化特效但不重复乘十，普通怪不带强化特效 (16.5452ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 17
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 11270.0036
+
+✖ failing tests:
+
+test at scripts\monsterEcology.test.cjs:131:1
+✖ 狼和飞龙出生按玩家移速一点二五倍追速，保留基础下限和两倍上限 (1.1492ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  165 !== 187.5
+  
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\monsterEcology.test.cjs:134:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 165,
+    expected: 187.5,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts\settlementEffects.test.cjs:98:1
+✖ 月升狼出生移速为当前玩家的1.35倍，不叠加普通狼移速规则或十倍狂暴 (46.1613ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  288 !== 324
+  
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\settlementEffects.test.cjs:111:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 288,
+    expected: 324,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts\settlementEffects.test.cjs:119:1
+✖ 普通狼和飞龙在实际出生时共用追速，玩家后续加速不会改写已出生数据 (32.0565ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  165 !== 187.5
+  
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\settlementEffects.test.cjs:131:16)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 165,
+    expected: 187.5,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts\settlementEffects.test.cjs:141:1
+✖ 月升集群可分批追加，每批分帧生成30只十倍狼并独立警告，遵守常规人口上限 (37.1549ms)
+  TypeError: Cannot read properties of undefined (reading 'clusterInterval')
+      at Subject.buildActiveWaveState (eval at sourceMethods (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\settlementEffects.test.cjs:25:12), <anonymous>:37:42)
+      at Subject.spawnMoonriseWolfCluster (eval at sourceMethods (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\settlementEffects.test.cjs:25:12), <anonymous>:22:32)
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\settlementEffects.test.cjs:173:13)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7)

@@ -1,0 +1,25 @@
+{
+  "1": {
+    "maxStamina": 120,
+    "staminaRecoveryInterval": 600,
+    "defaultGold": 0,
+    "defaultAffixRerollCount": 1,
+    "defaultAttributeSlotCount": 6,
+    "defaultWeaponSlotCount": 5,
+    "goldAdReward": 120,
+    "physicalAdReward": 15,
+    "sidebarGoldReward": 30,
+    "maxReviveCount": 2,
+    "reviveInvincibility": 3,
+    "refreshCount": 2,
+    "rerollCount": 2,
+    "salvageMultiplier": 50,
+    "physicalAdDailyLimit": 3,
+    "shopRefreshLimit": 3,
+    "itemPickupRadius": 75,
+    "wolfPlayerSpeedMultiplier": 1.1,
+    "dragonPlayerSpeedMultiplier": 1.1,
+    "moonriseWolfPlayerSpeedMultiplier": 1.2,
+    "chasePlayerBaseSpeedLimitMultiplier": 2
+  }
+}

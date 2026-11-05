@@ -95,7 +95,7 @@ test('普通怪不强化，精英和首领各自只强化一次且不改变移�
     }
 });
 
-test('月升狼出生移速为当前玩家的1.35倍，不叠加普通狼移速规则或十倍狂暴', () => {
+test('月升狼出生移速为当前玩家的0.85倍，不叠加普通狼移速规则或十倍狂暴', () => {
     /** 本次出生时玩家移速 */
     const app = { gameRulesConfig: require('./phase0TestHelpers.cjs').readConfig('gameRules')[1],
         combatData: { heroData: { stats: { speed: 240, baseSpeed: 100 } } } };
@@ -108,15 +108,15 @@ test('月升狼出生移速为当前玩家的1.35倍，不叠加普通狼移速�
     Object.assign(controller, { unitType: 'enemy', baseMultiplier: 30 });
     /** 追加狼的明确生成标记 */
     const wolfData = { behaviorType: 'wolf', runtimeCampId: 2, unitType: 'enemy', speed: 165, isMoonriseWolf: true };
-    assert.equal(controller.buildSpawnData(wolfData).speed, 324);
+    assert.equal(controller.buildSpawnData(wolfData).speed, 204);
     app.combatData.heroData.stats.speed = 320;
-    assert.equal(controller.buildSpawnData(wolfData).speed, 432);
-    assert.equal(controller.buildSpawnData({ ...wolfData, isMoonriseWolf: false }).speed, 180);
+    assert.equal(controller.buildSpawnData(wolfData).speed, 272);
+    assert.equal(controller.buildSpawnData({ ...wolfData, isMoonriseWolf: false }).speed, 200);
     controller.enterRampage();
     assert.equal(controller.baseMultiplier, 30);
 });
 
-test('普通狼和飞龙在实际出生时共用追速，玩家后续加速不会改写已出生数据', () => {
+test('普通狼按0.75倍出生、飞龙保留下限，玩家后续加速不会改写已出生数据', () => {
     /** 当前正式追速函数与可变的玩家移速。 */
     const { resolveWolfSpeed } = require('./phase0TestHelpers.cjs').load('assets/script/game/battle/systems/spawn/monsterEcology.ts');
     const app = { gameRulesConfig: require('./phase0TestHelpers.cjs').readConfig('gameRules')[1],
@@ -128,12 +128,12 @@ test('普通狼和飞龙在实际出生时共用追速，玩家后续加速不�
         const controller = new Controller();
         app.combatData.heroData.stats.speed = 150;
         const first = controller.buildSpawnData(request);
-        assert.equal(first.speed, 187.5);
+        assert.equal(first.speed, data.behaviorType === 'wolf' ? 112.5 : 175);
         app.combatData.heroData.stats.speed = 200;
-        assert.equal(controller.buildSpawnData(request).speed, 250);
+        assert.ok(Math.abs(controller.buildSpawnData(request).speed - (data.behaviorType === 'wolf' ? 150 : 220)) < 1e-9);
         app.combatData.heroData.stats.speed = 500;
         assert.equal(controller.buildSpawnData(request).speed, 300);
-        assert.equal(first.speed, 187.5);
+        assert.equal(first.speed, data.behaviorType === 'wolf' ? 112.5 : 175);
         assert.equal(request.speed, data.speed);
     }
 });

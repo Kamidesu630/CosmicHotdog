@@ -196,8 +196,10 @@ export class BattleCommon extends BaseWindow {
     /** 场上怪物数量文本 */
     private _fieldEnemyNumLabel: Label = null;
 
-    /** 自动施法按钮图标 */
+    /** 移动托管按钮图标 */
     private _autoAttackIcon: Sprite = null;
+    /** 自动技能按钮图标 */
+    private _autoSkillIcon: Sprite = null;
 
     /** 自动施法开启图标资源 */
     private _autoCastEnabledSpriteFrame: SpriteFrame = null;
@@ -266,6 +268,7 @@ export class BattleCommon extends BaseWindow {
         this.views['helpBtn'] = null;
         this.views['listArrow'] = null;
         this.views['autoAttack'] = null;
+        this.views['autoSkill'] = null;
         this.views['waringIndicator'] = null;
         this.views['task'] = null;
         this.views['getItem'] = null;
@@ -316,6 +319,8 @@ export class BattleCommon extends BaseWindow {
         this._equipmentPickupNotice.initUI();
         this._goldPanel = new GoldPanel(this.views['gold']);
         this._expPanel = new ExpPanel(this.views['exp']);
+        // 每次进入战斗默认开启自动技能，移动托管保持独立。
+        if (!app.userModel.isCastModeAuto) app.userModel.isCastModeAuto = true;
         this._skillPanel = new SkillPanel(this.views['skill'], this.views['touch']);
         this._timerPanel = new TimerPanel(
             this.views['battleTime'],
@@ -323,6 +328,7 @@ export class BattleCommon extends BaseWindow {
             this.views['waringTime'],
         );
         this._autoAttackIcon = this.views['autoAttack'].getChildByName('img').getChildByName('icon').getComponent(Sprite);
+        this._autoSkillIcon = this.views['autoSkill'].getChildByName('img').getChildByName('icon').getComponent(Sprite);
         this.loadAutoAttackIcon();
         this._fieldEnemyNumLabel = this.views['unitNum'].getComponent(Label);
         this.views['rvoNum'].active = false;
@@ -353,6 +359,7 @@ export class BattleCommon extends BaseWindow {
         this.bindClickEvent(this.views['helpBtn'], this.openBattleHelp, true);
         this.bindClickEvent(this.views['backpack'], this.openBackpack, true);
         this.bindClickEvent(this.views['autoAttack'], this.toggleAutoAttack, true);
+        this.bindClickEvent(this.views['autoSkill'], this.toggleAutoSkill, true);
         this.refreshSkillLayout();
         this.initStatusIcon();
         if (app.combatData.heroData.stats) {
@@ -581,12 +588,18 @@ export class BattleCommon extends BaseWindow {
         this._isStatusIconMovePlaying = false;
     }
 
-    /** 切换托管，同时开启或关闭主动技能自动施法 */
+    /** 只切换移动托管并刷新按钮状态 */
     private toggleAutoAttack() {
         app.combatData.autoPlay.setEnabled(!app.combatData.autoPlay.enabled);
+        this.refreshAutoAttackIcon();
     }
 
-    /** 动态加载自动施法按钮图标 */
+    /** 独立切换主动技能自动施法，由模式通知同步技能栏与图标 */
+    private toggleAutoSkill() {
+        app.userModel.isCastModeAuto = !app.userModel.isCastModeAuto;
+    }
+
+    /** 托管与自动技能共用开启和关闭图标，只加载一次 */
     private async loadAutoAttackIcon() {
         const loadVersion = ++this._autoAttackIconLoadVersion;
         const [enabledSpriteFrame, disabledSpriteFrame] = await Promise.all([
@@ -609,12 +622,15 @@ export class BattleCommon extends BaseWindow {
         this.refreshAutoAttackIcon();
     }
 
-    /** 刷新自动施法按钮图标 */
+    /** 分别按移动托管与自动技能开关刷新各自图标 */
     private refreshAutoAttackIcon() {
         if (this._autoCastEnabledSpriteFrame === null || this._autoCastDisabledSpriteFrame === null) {
             return;
         }
         this._autoAttackIcon.spriteFrame = app.combatData.autoPlay.enabled
+            ? this._autoCastEnabledSpriteFrame
+            : this._autoCastDisabledSpriteFrame;
+        this._autoSkillIcon.spriteFrame = app.userModel.isCastModeAuto
             ? this._autoCastEnabledSpriteFrame
             : this._autoCastDisabledSpriteFrame;
     }
@@ -905,6 +921,7 @@ export class BattleCommon extends BaseWindow {
         app.combatData.noviceTutorial = node.addComponent(NoviceTutorial);
         app.combatData.noviceTutorial.initUI();
         this.views['autoAttack'].active = false;
+        this.views['autoSkill'].active = false;
         this.views['stopBtn'].active = false;
     }
 

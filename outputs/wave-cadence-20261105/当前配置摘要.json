@@ -1,0 +1,621 @@
+﻿[
+  {
+    "id": "101",
+    "name": "狼",
+    "type": "enemy",
+    "canCluster": true,
+    "summoner": false
+  },
+  {
+    "id": "103",
+    "name": "钟怪",
+    "type": "enemy",
+    "canCluster": false,
+    "skills": [
+      303
+    ],
+    "summoner": false
+  },
+  {
+    "id": "104",
+    "name": "老巫婆",
+    "type": "enemy",
+    "canCluster": false,
+    "skills": [
+      302
+    ],
+    "summoner": true
+  },
+  {
+    "id": "105",
+    "name": "青蛙怪",
+    "type": "enemy",
+    "canCluster": true,
+    "skills": [
+      304
+    ],
+    "summoner": false
+  },
+  {
+    "id": "106",
+    "name": "青铜怪",
+    "type": "enemy",
+    "canCluster": false,
+    "skills": [
+      305
+    ],
+    "summoner": false
+  },
+  {
+    "id": "107",
+    "name": "骷髅怪",
+    "type": "enemy",
+    "canCluster": false,
+    "summoner": false
+  },
+  {
+    "id": "108",
+    "name": "飞龙怪",
+    "type": "enemy",
+    "canCluster": true,
+    "summoner": false
+  },
+  {
+    "id": "110",
+    "name": "蜘蛛怪",
+    "type": "enemy",
+    "canCluster": true,
+    "summoner": false
+  },
+  {
+    "id": "152",
+    "name": "灯笼怪",
+    "type": "enemy",
+    "canCluster": true,
+    "skills": [
+      301
+    ],
+    "summoner": false
+  },
+  {
+    "id": "201",
+    "name": "鬼卷轴",
+    "type": "elites",
+    "canCluster": false,
+    "skills": [
+      201
+    ],
+    "summoner": false
+  },
+  {
+    "id": "202",
+    "name": "触手怪",
+    "type": "elites",
+    "canCluster": false,
+    "summoner": false
+  },
+  {
+    "id": "203",
+    "name": "多眼鬼婆",
+    "type": "elites",
+    "canCluster": false,
+    "skills": [
+      306
+    ],
+    "summoner": true
+  },
+  {
+    "id": "211",
+    "name": "波纹鬼卷轴",
+    "type": "elites",
+    "canCluster": false,
+    "skills": [
+      211
+    ],
+    "summoner": false
+  },
+  {
+    "id": "212",
+    "name": "弹幕鬼卷轴",
+    "type": "elites",
+    "canCluster": false,
+    "skills": [
+      212
+    ],
+    "summoner": false
+  },
+  {
+    "id": "213",
+    "name": "强化鬼卷轴",
+    "type": "elites",
+    "canCluster": false,
+    "skills": [
+      213
+    ],
+    "summoner": false
+  },
+  {
+    "id": "214",
+    "name": "强化波纹鬼卷轴",
+    "type": "elites",
+    "canCluster": false,
+    "skills": [
+      214
+    ],
+    "summoner": false
+  },
+  {
+    "id": "215",
+    "name": "狙击鬼卷轴",
+    "type": "elites",
+    "canCluster": false,
+    "skills": [
+      215
+    ],
+    "summoner": false
+  },
+  {
+    "id": "221",
+    "name": "强化鬼婆",
+    "type": "elites",
+    "canCluster": false,
+    "skills": [
+      221
+    ],
+    "summoner": true
+  },
+  {
+    "id": "222",
+    "name": "远程召唤鬼婆",
+    "type": "elites",
+    "canCluster": false,
+    "skills": [
+      222
+    ],
+    "summoner": true
+  },
+  {
+    "id": "223",
+    "name": "随机召唤鬼婆",
+    "type": "elites",
+    "canCluster": false,
+    "skills": [
+      223
+    ],
+    "summoner": true
+  },
+  {
+    "id": "301",
+    "name": "鬼新娘",
+    "type": "boss",
+    "canCluster": false,
+    "skills": [
+      101,
+      108,
+      110
+    ],
+    "summoner": false
+  },
+  {
+    "id": "901",
+    "name": "骷髅怪",
+    "type": "enemy",
+    "canCluster": false,
+    "summoner": false
+  }
+]
+[
+  {
+    "id": 1,
+    "duration": 240,
+    "ecology": {
+      "enemyIds": [
+        110,
+        152,
+        106,
+        105
+      ],
+      "weights": [
+        100,
+        0,
+        0,
+        0
+      ],
+      "rareIds": [
+        101
+      ],
+      "rareWeights": [
+        2
+      ],
+      "clusterIds": [
+        110,
+        101
+      ],
+      "clusterWeights": [
+        25,
+        75
+      ],
+      "eliteIds": [
+        201
+      ]
+    },
+    "ordinary": 17
+  },
+  {
+    "id": 2,
+    "duration": 300,
+    "ecology": {
+      "enemyIds": [
+        110,
+        152,
+        106,
+        105
+      ],
+      "weights": [
+        100,
+        0,
+        0,
+        0
+      ],
+      "rareIds": [
+        101
+      ],
+      "rareWeights": [
+        2
+      ],
+      "clusterIds": [
+        110,
+        101
+      ],
+      "clusterWeights": [
+        25,
+        75
+      ],
+      "eliteIds": [
+        201
+      ]
+    },
+    "ordinary": 19
+  },
+  {
+    "id": 3,
+    "duration": 360,
+    "ecology": {
+      "enemyIds": [
+        110,
+        152,
+        106,
+        105
+      ],
+      "weights": [
+        100,
+        0,
+        0,
+        0
+      ],
+      "rareIds": [
+        101
+      ],
+      "rareWeights": [
+        2
+      ],
+      "clusterIds": [
+        110,
+        101
+      ],
+      "clusterWeights": [
+        25,
+        75
+      ],
+      "eliteIds": [
+        201
+      ]
+    },
+    "ordinary": 21
+  },
+  {
+    "id": 10,
+    "duration": 600,
+    "ecology": {
+      "enemyIds": [
+        110,
+        152,
+        106,
+        105
+      ],
+      "weights": [
+        100,
+        0,
+        0,
+        0
+      ],
+      "rareIds": [
+        101
+      ],
+      "rareWeights": [
+        2
+      ],
+      "clusterIds": [
+        110,
+        101,
+        108
+      ],
+      "clusterWeights": [
+        20,
+        55,
+        25
+      ],
+      "eliteIds": [
+        201,
+        211,
+        215,
+        203
+      ]
+    },
+    "ordinary": 31
+  },
+  {
+    "id": 20,
+    "duration": 615,
+    "ecology": {
+      "enemyIds": [
+        110,
+        152,
+        106,
+        105
+      ],
+      "weights": [
+        70,
+        30,
+        0,
+        0
+      ],
+      "rareIds": [
+        101,
+        104,
+        106,
+        105
+      ],
+      "rareWeights": [
+        2,
+        0.5,
+        1,
+        1
+      ],
+      "clusterIds": [
+        110,
+        101,
+        108,
+        152
+      ],
+      "clusterWeights": [
+        20,
+        45,
+        35,
+        15
+      ],
+      "eliteIds": [
+        201,
+        211,
+        215,
+        212,
+        221,
+        222,
+        223
+      ]
+    },
+    "ordinary": 26
+  },
+  {
+    "id": 40,
+    "duration": 645,
+    "ecology": {
+      "enemyIds": [
+        110,
+        152,
+        106,
+        105
+      ],
+      "weights": [
+        30,
+        30,
+        20,
+        20
+      ],
+      "rareIds": [
+        101,
+        104,
+        108,
+        103
+      ],
+      "rareWeights": [
+        2,
+        0.5,
+        2,
+        0.5
+      ],
+      "clusterIds": [
+        110,
+        101,
+        108,
+        152
+      ],
+      "clusterWeights": [
+        20,
+        45,
+        35,
+        15
+      ],
+      "eliteIds": [
+        213,
+        211,
+        214,
+        215,
+        212,
+        221,
+        222,
+        223
+      ]
+    },
+    "ordinary": 27
+  },
+  {
+    "id": 60,
+    "duration": 680,
+    "ecology": {
+      "enemyIds": [
+        110,
+        152,
+        106,
+        105
+      ],
+      "weights": [
+        30,
+        30,
+        20,
+        20
+      ],
+      "rareIds": [
+        101,
+        104,
+        108,
+        103
+      ],
+      "rareWeights": [
+        2,
+        0.5,
+        2,
+        0.5
+      ],
+      "clusterIds": [
+        110,
+        101,
+        108,
+        152
+      ],
+      "clusterWeights": [
+        20,
+        45,
+        35,
+        15
+      ],
+      "eliteIds": [
+        213,
+        211,
+        214,
+        215,
+        212,
+        221,
+        222,
+        223
+      ]
+    },
+    "ordinary": 28
+  },
+  {
+    "id": 100,
+    "duration": 750,
+    "ecology": {
+      "enemyIds": [
+        110,
+        152,
+        106,
+        105
+      ],
+      "weights": [
+        30,
+        30,
+        20,
+        20
+      ],
+      "rareIds": [
+        101,
+        104,
+        108,
+        103
+      ],
+      "rareWeights": [
+        2,
+        0.5,
+        2,
+        0.5
+      ],
+      "clusterIds": [
+        110,
+        101,
+        108,
+        152
+      ],
+      "clusterWeights": [
+        20,
+        45,
+        35,
+        15
+      ],
+      "eliteIds": [
+        213,
+        211,
+        214,
+        215,
+        212,
+        221,
+        222,
+        223
+      ]
+    },
+    "ordinary": 32
+  },
+  {
+    "id": 200,
+    "duration": 900,
+    "ecology": {
+      "enemyIds": [
+        110,
+        152,
+        106,
+        105
+      ],
+      "weights": [
+        30,
+        30,
+        20,
+        20
+      ],
+      "rareIds": [
+        101,
+        104,
+        108,
+        103
+      ],
+      "rareWeights": [
+        2,
+        0.5,
+        2,
+        0.5
+      ],
+      "clusterIds": [
+        110,
+        101,
+        108,
+        152
+      ],
+      "clusterWeights": [
+        20,
+        45,
+        35,
+        15
+      ],
+      "eliteIds": [
+        213,
+        211,
+        214,
+        215,
+        212,
+        221,
+        222,
+        223
+      ]
+    },
+    "ordinary": 33
+  }
+]

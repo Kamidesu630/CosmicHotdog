@@ -60,7 +60,7 @@ export class BattleAutoPlay {
         this.suspend();
     }
 
-    /** 按钮切换托管，同时控制主动技能自动施法 */
+    /** 按钮只切换移动托管，自动技能由独立按钮控制 */
     public setEnabled(enabled: boolean) {
         this.enabled = enabled;
         this._target = null;
@@ -71,7 +71,6 @@ export class BattleAutoPlay {
         this._searchRemaining = 0;
         app.combatData.joystickData.joystickDir.set(0, 0, 0);
         app.combatData.joystickData.joystickRawDir.set(0, 0, 0);
-        app.userModel.isCastModeAuto = enabled;
     }
 
     /** 战斗退出时清理引用，不将托管状态带入下一局 */

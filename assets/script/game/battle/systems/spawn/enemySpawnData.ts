@@ -8,6 +8,8 @@ export const ENDLESS_SPAWN_WAVE_TABLE_NAME = 'endlessData';
 
 /** 地图配置 */
 interface MapRow {
+    /** 显式计划时长，用于30%群怪边界；旧表仍按末波推算。 */
+    stageDuration?: number;
     /** 普通怪独立属性倍率，顺序为生命、攻击、护甲、移速、经验 */
     normalAttributeMultiplier?: number[];
     /** 精英独立属性倍率 */
@@ -116,6 +118,10 @@ export interface SpawnWarmupSummary {
 
 /** 关卡运行时数据 */
 export interface SpawnStageRuntime {
+    /** 新群怪计划的首轮时刻，旧波次不配置。 */
+    clusterStartTime?: number;
+    /** 群怪计划及超时续刷间隔，旧波次不配置。 */
+    clusterInterval?: number;
     /** 第一关最后一只配表精英的来源，支线精英不参与通关 */
     finalEliteTarget?: { wave: number; entryIndex: number };
     /** 上半场普通怪出生倍率 */
@@ -199,6 +205,9 @@ export class EnemySpawnData {
         const normalScaling = readEnemySpawnScaling(mapRow.normalAttributeMultiplier);
         const eliteScaling = readEnemySpawnScaling(mapRow.eliteAttributeMultiplier);
         const bossScaling = readEnemySpawnScaling(mapRow.bossAttributeMultiplier);
+        /** 新波次明确保存原定时长，不随45秒网格的末次时间漂移。 */
+        const configuredDuration = this._battleMode === BattleMode.NORMAL && mapRow.stageDuration !== undefined
+            ? this.parseRequiredPositiveNumber(mapRow.stageDuration, 'mapData', mapKey, 'stageDuration') : undefined;
         /** 加载阶段一次合成，单位出生和读档继续复用既有倍率快照。 */
         const combine = (base: Readonly<EnemySpawnScaling>, half: Readonly<EnemySpawnScaling>) => Object.freeze({
             health: base.health * half.health, attack: base.attack * half.attack,
@@ -221,6 +230,8 @@ export class EnemySpawnData {
         const secondHalfClusterScaling = overrideNormalScaling(mapRow.secondHalfClusterHealthExpMultiplier, 'secondHalfClusterHealthExpMultiplier');
         /** 当前地图怪物波次运行时数据 */
         const stageRuntime: SpawnStageRuntime = {
+            clusterStartTime: configuredDuration === undefined ? undefined : Math.ceil(configuredDuration * 0.3),
+            clusterInterval: configuredDuration === undefined ? undefined : 45,
             plannedDuration: 0,
             firstHalfScaling: normalScaling,
             firstHalfEliteScaling: eliteScaling,
@@ -259,7 +270,7 @@ export class EnemySpawnData {
                 if (waveRuntime.enemySpawnList.every(entry => units[entry.enemyId].unitType === 'enemy')) waveRuntime.baseMultiplier *= mapRow.normalWaveMultiplier;
             }
             if (this._battleMode === BattleMode.NORMAL && mapRow.phaseCountMultipliers !== undefined && mapRow.phaseCountMultipliers.length > 0) {
-                this.applyPhaseBudget(waveRuntime, mapRow.phaseCountMultipliers, spawnWaveTable);
+                this.applyPhaseBudget(waveRuntime, mapRow.phaseCountMultipliers, spawnWaveTable, configuredDuration);
             }
             if (this._battleMode === BattleMode.NORMAL && mapRow.monsterEcologyId !== undefined) {
                 this.applyMonsterEcology(waveRuntime, mapRow.monsterEcologyId);
@@ -310,17 +321,19 @@ export class EnemySpawnData {
         /** 常规波结束判定与计时面板使用相同规则，不随加时改变半场边界。 */
         const normalWaves = stageRuntime.waveList.filter(wave => !wave.bossWave);
         if (normalWaves.length === 0) throw new Error('[EnemySpawnData] 关卡缺少常规波次');
-        stageRuntime.plannedDuration = Math.max(...normalWaves.map(wave => wave.startTime)) + BATTLE_CLEAR_EXTEND_SECOND;
+        stageRuntime.plannedDuration = configuredDuration === undefined
+            ? Math.max(...normalWaves.map(wave => wave.startTime)) + BATTLE_CLEAR_EXTEND_SECOND : configuredDuration;
         this._currentStageRuntime = stageRuntime;
     }
 
     /** 只在加载阶段按十阶段预算调整普通怪，不增加逐帧调度开销。 */
-    private applyPhaseBudget(wave: SpawnWaveRuntime, multipliers: number[], rows: Record<string, SpawnWaveRow>) {
+    private applyPhaseBudget(wave: SpawnWaveRuntime, multipliers: number[], rows: Record<string, SpawnWaveRow>, plannedDuration?: number) {
         if (multipliers.length !== 10 || multipliers.some(value => !Number.isFinite(value) || value <= 0)) {
             throw new Error(`[EnemySpawnData] 十阶段数量倍率非法: mapId=${this._mapId}`);
         }
         /** 波次模板的实际预定总时长，不依赖玩家实时属性。 */
-        const duration = Math.max(...Object.values(rows).filter(row => row.bossWave !== true).map(row => row.startTime)) + BATTLE_CLEAR_EXTEND_SECOND;
+        const duration = plannedDuration === undefined
+            ? Math.max(...Object.values(rows).filter(row => row.bossWave !== true).map(row => row.startTime)) + BATTLE_CLEAR_EXTEND_SECOND : plannedDuration;
         /** 当前波次所属的十段节奏索引。 */
         const phase = Math.min(9, Math.floor(wave.startTime / duration * 10));
         /** 单位类型配置，用于仅调整普通怪预算。 */

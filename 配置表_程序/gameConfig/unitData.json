@@ -47,7 +47,7 @@
     "canBeExecuted": true,
     "animation": true,
     "behaviorType": "normal",
-    "canCluster": false,
+    "canCluster": true,
     "flying": false,
     "brainTypeOverride": "enemy"
   },
@@ -134,7 +134,7 @@
     "canBeExecuted": true,
     "animation": true,
     "behaviorType": "normal",
-    "canCluster": false,
+    "canCluster": true,
     "flying": false
   },
   "107": {
@@ -158,7 +158,7 @@
     "canBeExecuted": true,
     "animation": true,
     "behaviorType": "normal",
-    "canCluster": false,
+    "canCluster": true,
     "flying": false
   },
   "108": {
@@ -640,7 +640,7 @@
     "canBeExecuted": true,
     "animation": true,
     "behaviorType": "normal",
-    "canCluster": false,
+    "canCluster": true,
     "flying": false
   }
 }

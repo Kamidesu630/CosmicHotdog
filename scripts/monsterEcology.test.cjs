@@ -33,7 +33,7 @@ test('四十关真实加载保留波次时间、方向数、总预算，生态�
             const row = source[wave.wave];
             assert.equal(wave.startTime,row.startTime);
             /** 新关卡明确配置十阶段预算；旧关仍保持源表总量。 */
-            const duration = Math.max(...Object.values(source).filter(value => !value.bossWave).map(value => value.startTime)) + 30;
+            const duration = map.stageDuration === undefined ? Math.max(...Object.values(source).filter(value => !value.bossWave).map(value => value.startTime)) + 30 : map.stageDuration;
             const phase = Math.min(9, Math.floor(row.startTime / duration * 10));
             const multiplier = map.phaseCountMultipliers === undefined || map.phaseCountMultipliers.length === 0 ? 1 : map.phaseCountMultipliers[phase];
             assert.equal(wave.totalCount, row.count.reduce((sum, n, index) => sum + (units[row.enemyId[index]].unitType === 'enemy'
@@ -53,7 +53,7 @@ test('四十关真实加载保留波次时间、方向数、总预算，生态�
     }
 });
 
-test('基础生态边界及零散解锁正确，青铜与钟怪禁止集群',()=>{
+test('基础生态边界及零散解锁正确，已解锁青铜与钟怪允许集群而召唤怪排除',()=>{
     /** 实际生态表。 */
     const rows=readConfig('monsterEcologyData');
     for(const [id,weights] of [[1,[100,0,0,0]],[10,[100,0,0,0]],[11,[70,30,0,0]],
@@ -62,7 +62,11 @@ test('基础生态边界及零散解锁正确，青铜与钟怪禁止集群',()=
         assert.ok(!rows[stage-1].rareIds.includes(id));
         assert.ok(rows[stage].rareIds.includes(id));
     }
-    for(const row of Object.values(rows)) assert.ok(!row.clusterIds.includes(103)&&!row.clusterIds.includes(106));
+    for(const [id,row] of Object.entries(rows)) {
+        assert.ok(!row.clusterIds.includes(104));
+        if(Number(id)>=35) assert.ok(row.clusterIds.includes(103));
+        if(Number(id)>=17) assert.ok(row.clusterIds.includes(106));
+    }
     /** 大样本检验基础池内部比例，零散怪先分配预算。 */
     const row={...rows[30],rareIds:[101],rareWeights:[10]};
     const counts=buildEcologyCounts(row,100000,false,42);
@@ -124,14 +128,12 @@ test('每两关提高Boss一级，200关达到100级且源配置与运行配置�
     assert.equal(maps[200].bossLevel,100);
 });
 
-test('狼和飞龙出生按玩家移速一点二五倍追速，保留基础下限和两倍上限',()=>{
+test('飞龙追速函数按当前配置保留基础下限和两倍上限',()=>{
     /** 追速倍率直接取当前配置，不使用函数内固定默认值。 */
     const rules = readConfig('gameRules')[1];
-    assert.equal(resolveWolfSpeed(165,150,150,rules.wolfPlayerSpeedMultiplier,rules.chasePlayerBaseSpeedLimitMultiplier),187.5);
-    assert.equal(resolveWolfSpeed(165,200,150,rules.wolfPlayerSpeedMultiplier,rules.chasePlayerBaseSpeedLimitMultiplier),250);
-    assert.equal(resolveWolfSpeed(165,50,150,rules.wolfPlayerSpeedMultiplier,rules.chasePlayerBaseSpeedLimitMultiplier),165);
-    assert.equal(resolveWolfSpeed(165,500,150,rules.wolfPlayerSpeedMultiplier,rules.chasePlayerBaseSpeedLimitMultiplier),300);
-    assert.equal(resolveWolfSpeed(175,150,150,rules.dragonPlayerSpeedMultiplier,rules.chasePlayerBaseSpeedLimitMultiplier),187.5);
+    assert.equal(resolveWolfSpeed(175,150,150,rules.dragonPlayerSpeedMultiplier,rules.chasePlayerBaseSpeedLimitMultiplier),175);
+    assert.ok(Math.abs(resolveWolfSpeed(175,200,150,rules.dragonPlayerSpeedMultiplier,rules.chasePlayerBaseSpeedLimitMultiplier)-220)<1e-9);
+    assert.equal(resolveWolfSpeed(175,500,150,rules.dragonPlayerSpeedMultiplier,rules.chasePlayerBaseSpeedLimitMultiplier),300);
     assert.equal(resolveWolfSpeed(175,50,150,rules.dragonPlayerSpeedMultiplier,rules.chasePlayerBaseSpeedLimitMultiplier),175);
 });
 

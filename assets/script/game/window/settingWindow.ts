@@ -154,7 +154,7 @@ export class SettingWindow extends CommonPopupWindow {
         this.setButtonState(this.views['vibrationBtn'], app.userModel.isVibration);
         this.bindClickEvent(vibration, this.vibrationControl);
 
-        // 主动技能自动施法已并入战斗托管，不再提供独立设置入口。
+        // 自动技能由战斗界面的独立按钮控制，不再提供重复设置入口。
         this.views['castModeBtn'].active = false;
 
         /** 技能栏布局切换按钮 */

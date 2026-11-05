@@ -45,8 +45,9 @@ function stage(mapId, mode = BattleMode.NORMAL) {
     return data.getCurrentStageRuntime();
 }
 
-/** 建立可控的首领战调度环境。 */
+/** 建立旧表兼容的首领战环境，新45秒计划由clusterCadence测试覆盖。 */
 function system(runtime, elapsed = 0) {
+    runtime = { ...runtime, clusterInterval: undefined, clusterStartTime: undefined };
     /** 使用正式方法的调度器实例。 */
     const spawn = new SpawnSystem();
     app.combatData.mapId = runtime.mapId;

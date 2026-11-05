@@ -37,7 +37,7 @@ function createWorld(enemies = []) {
         dropRegistrySystem: { findNearestExperience: () => null },
         playerCollisionSystem: { isDirectPathClear: () => true, resolveWorldMovement(start, end, radius, out) { out.set(end); } },
         mapPathfindingSystems: { isDirectPathClear: () => true },
-    }, userModel: { isCastModeAuto: false } };
+    }, userModel: { isCastModeAuto: true } };
     /** 使用正式坐标读取方法，覆盖未启用缓存的正常注册状态 */
     const UnitPositions = extractClass('assets/script/game/battle/systems/unitRegistrySystem.ts', ['getUnitWorldPositionByNode'], {}, true);
     app.combatData.unitRegistrySystem = {
@@ -378,8 +378,8 @@ test('触摸取消、暂停和隐藏触摸层均释放人工接管，关闭托�
     assert.equal(world.controller.isRunning, true);
 });
 
-test('主动技能只跟随托管开关，旧自动施法存档不再独立启用技能', () => {
-    /** 正式托管与技能栏同步方法 */
+test('自动技能默认开启，两个按钮分别控制技能和移动并独立刷新图标', () => {
+    /** 正式托管、战斗按钮与技能栏同步方法 */
     const world = createWorld();
     const app = world.app;
     const Panel = extractClass('assets/script/game/battle/ui/battleCommon/skillPanel.ts',
@@ -391,28 +391,44 @@ test('主动技能只跟随托管开关，旧自动施法存档不再独立启�
     const states = new Map();
     app.combatData.mapId = 1;
     app.combatData.battleSkillSystem.setManualSkillAutoCastEnabled = (node, skillId, enabled) => states.set(skillId, enabled);
-    // 复现旧存档为自动施法，但本局尚未开启托管。
-    app.userModel.isCastModeAuto = true;
+    /** 按钮实际执行方法与两套独立图标 */
+    const Battle = extractClass('assets/script/game/battle/ui/battleCommon/battleCommon.ts',
+        ['toggleAutoAttack', 'toggleAutoSkill', 'refreshAutoAttackIcon'], { app }, true);
+    const battle = Object.assign(new Battle(), { _autoCastEnabledSpriteFrame: 'enabled', _autoCastDisabledSpriteFrame: 'disabled',
+        _autoAttackIcon: { spriteFrame: '' }, _autoSkillIcon: { spriteFrame: '' } });
     panel.syncManualSkillCastMode();
-    assert.deepEqual([...states.values()], [false, false]);
-    /** 使用现有模式变更通知边界，托管按钮切换立即同步技能栏 */
+    battle.refreshAutoAttackIcon();
+    assert.equal(world.controller.enabled, false);
+    assert.deepEqual([...states.values()], [true, true]);
+    assert.equal(battle._autoAttackIcon.spriteFrame, 'disabled');
+    assert.equal(battle._autoSkillIcon.spriteFrame, 'enabled');
+    /** 自动技能使用现有模式通知同步技能栏与图标 */
     let savedMode = true;
     Object.defineProperty(app.userModel, 'isCastModeAuto', {
         get() { return savedMode; },
-        set(value) { savedMode = value; panel.onCastModeChanged(); },
+        set(value) { savedMode = value; panel.onCastModeChanged(); battle.refreshAutoAttackIcon(); },
     });
-    world.controller.setEnabled(true);
+    battle.toggleAutoAttack();
+    assert.deepEqual([...states.values()], [true, true]);
+    assert.equal(battle._autoAttackIcon.spriteFrame, 'enabled');
+    battle.toggleAutoSkill();
+    assert.deepEqual([...states.values()], [false, false]);
+    assert.equal(world.controller.enabled, true);
+    assert.equal(battle._autoAttackIcon.spriteFrame, 'enabled');
+    assert.equal(battle._autoSkillIcon.spriteFrame, 'disabled');
+    battle.toggleAutoAttack();
+    assert.equal(world.controller.enabled, false);
+    assert.equal(app.userModel.isCastModeAuto, false);
+    assert.deepEqual([...states.values()], [false, false]);
+    assert.equal(battle._autoAttackIcon.spriteFrame, 'disabled');
+    battle.toggleAutoSkill();
+    assert.equal(world.controller.enabled, false);
+    assert.equal(battle._autoSkillIcon.spriteFrame, 'enabled');
     assert.deepEqual([...states.values()], [true, true]);
     world.controller.setJoystickTouchActive(true);
-    assert.deepEqual([...states.values()], [true, true]);
-    world.controller.setEnabled(false);
-    assert.deepEqual([...states.values()], [false, false]);
-    app.userModel.isCastModeAuto = true;
-    assert.deepEqual([...states.values()], [false, false]);
-    // 新建技能槽或刷新技能栏时，同样直接读取当前托管状态。
-    world.controller.setJoystickTouchActive(false);
-    world.controller.setEnabled(true);
-    app.userModel.isCastModeAuto = false;
+    world.controller.reset();
+    assert.equal(app.userModel.isCastModeAuto, true);
+    // 刷新技能栏也只读取自动技能开关，教程仍保留手动施法教学。
     panel.syncManualSkillCastMode();
     assert.deepEqual([...states.values()], [true, true]);
     app.combatData.mapId = 0;
@@ -420,7 +436,7 @@ test('主动技能只跟随托管开关，旧自动施法存档不再独立启�
     assert.deepEqual([...states.values()], [false, false]);
 });
 
-test('设置页隐藏独立自动施法开关，其他设置仍正常绑定', () => {
+test('设置页不重复提供自动技能开关，其他设置仍正常绑定', () => {
     /** 当前应用与正式设置初始化入口 */
     const world = createWorld();
     const app = world.app;

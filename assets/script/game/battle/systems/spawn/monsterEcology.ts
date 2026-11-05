@@ -66,7 +66,7 @@ export function buildEcologyCounts(row: MonsterEcologyRow, count: number, cluste
     return counts;
 }
 
-/** 狼和飞龙按已校验的动态倍率追速，保留各自基础下限。 */
+/** 飞龙按已校验的动态倍率追速，保留基础下限和玩家基础移速上限。 */
 export function resolveWolfSpeed(baseSpeed: number, playerSpeed: number, playerBaseSpeed: number,
     speedMultiplier: number, limitMultiplier: number) {
     return Math.max(baseSpeed, Math.min(playerSpeed * speedMultiplier, playerBaseSpeed * limitMultiplier));

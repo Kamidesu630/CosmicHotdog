@@ -394,11 +394,18 @@ export class UnitController extends BaseWindow {
             const hero = app.combatData.heroData.stats;
             /** 启动时已校验和缓存的远端游戏规则。 */
             const rules = app.gameRulesConfig;
-            data = { ...data, speed: data.isMoonriseWolf
-                ? hero.speed * rules.moonriseWolfPlayerSpeedMultiplier
-                : resolveWolfSpeed(Number(data.speed), hero.speed, hero.baseSpeed,
-                    data.flying === true ? rules.dragonPlayerSpeedMultiplier : rules.wolfPlayerSpeedMultiplier,
-                    rules.chasePlayerBaseSpeedLimitMultiplier) };
+            /** 狼按玩家速度比例计算，飞龙继续保留自身基础速度下限。 */
+            let speed: number;
+            if (data.isMoonriseWolf) {
+                speed = hero.speed * rules.moonriseWolfPlayerSpeedMultiplier;
+            } else if (data.flying === true) {
+                speed = resolveWolfSpeed(Number(data.speed), hero.speed, hero.baseSpeed,
+                    rules.dragonPlayerSpeedMultiplier, rules.chasePlayerBaseSpeedLimitMultiplier);
+            } else {
+                speed = Math.min(hero.speed * rules.wolfPlayerSpeedMultiplier,
+                    hero.baseSpeed * rules.chasePlayerBaseSpeedLimitMultiplier);
+            }
+            data = { ...data, speed };
         }
         return data;
     }

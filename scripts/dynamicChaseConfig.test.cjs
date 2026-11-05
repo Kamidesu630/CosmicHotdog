@@ -13,23 +13,23 @@ test('四个移动倍率由配置初始化，改表后重新读取会改变新�
     const app = { gameRulesConfig: rules, combatData: { heroData: { stats: { speed: 200, baseSpeed: 150 } } } };
     const Controller = extractClass('assets/script/game/entity/unit/unitController.ts', ['buildSpawnData'], { app, resolveWolfSpeed });
     const controller = new Controller();
-    /** 三种实际出生请求，保留各自基础下限。 */
+    /** 三种实际出生请求，只有飞龙保留基础下限。 */
     const wolf = { unitType: 'enemy', runtimeCampId: 2, behaviorType: 'wolf', speed: 165 };
     const dragon = { unitType: 'enemy', runtimeCampId: 2, flying: true, speed: 175 };
     const moonrise = { ...wolf, isMoonriseWolf: true };
     const oldWolf = controller.buildSpawnData(wolf);
-    assert.ok(Math.abs(oldWolf.speed - 220) < 1e-9);
+    assert.equal(oldWolf.speed, 150);
     assert.ok(Math.abs(controller.buildSpawnData(dragon).speed - 220) < 1e-9);
-    assert.equal(controller.buildSpawnData(moonrise).speed, 240);
-    // 基础速度下限和两倍上限仍生效，月升狼继续使用独立倍率。
+    assert.equal(controller.buildSpawnData(moonrise).speed, 170);
+    // 普通狼不受165下限约束，飞龙基础下限和常规两倍上限仍生效。
     app.combatData.heroData.stats.speed = 150;
-    assert.equal(controller.buildSpawnData(wolf).speed, 165);
+    assert.equal(controller.buildSpawnData(wolf).speed, 112.5);
     assert.equal(controller.buildSpawnData(dragon).speed, 175);
-    assert.equal(controller.buildSpawnData(moonrise).speed, 180);
+    assert.equal(controller.buildSpawnData(moonrise).speed, 127.5);
     app.combatData.heroData.stats.speed = 500;
     assert.equal(controller.buildSpawnData(wolf).speed, 300);
     assert.equal(controller.buildSpawnData(dragon).speed, 300);
-    assert.equal(controller.buildSpawnData(moonrise).speed, 600);
+    assert.equal(controller.buildSpawnData(moonrise).speed, 425);
     app.combatData.heroData.stats.speed = 200;
     Object.assign(table[1], { wolfPlayerSpeedMultiplier: 1.4, dragonPlayerSpeedMultiplier: 1.6,
         moonriseWolfPlayerSpeedMultiplier: 1.7, chasePlayerBaseSpeedLimitMultiplier: 3 });
@@ -41,7 +41,7 @@ test('四个移动倍率由配置初始化，改表后重新读取会改变新�
     assert.equal(controller.buildSpawnData(wolf).speed, 450);
     assert.equal(controller.buildSpawnData(dragon).speed, 450);
     assert.equal(controller.buildSpawnData(moonrise).speed, 850);
-    assert.ok(Math.abs(oldWolf.speed - 220) < 1e-9);
+    assert.equal(oldWolf.speed, 150);
     assert.equal(wolf.speed, 165);
 });
 
