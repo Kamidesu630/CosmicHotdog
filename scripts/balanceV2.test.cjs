@@ -1,4 +1,4 @@
-﻿/** 测试运行器、断言和正式模块加载。 */
+/** 测试运行器、断言和正式模块加载。 */
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { load, extractClass, readConfig } = require('./phase0TestHelpers.cjs');
@@ -23,16 +23,15 @@ test('v2前10关正式加载器、时长、生态预算及通关奖励一致', (
     for (const id of [1, 10, 11, 20, 200]) assert.equal(getEnemyJadeReward(id, true), getEnemyJadeReward(id, false) + 5);
 });
 
-test('v2宝箱只抽一种奖励，前4关无装备，正常池类型概率与子池有效', () => {
-    /** 固定种子足量抽样，验证5%最稀有的奖励类型。 */
-    const first = probability(1, 50000);
-    const fifth = probability(5, 100000);
-    assert.equal(first.kinds.equipment, 0);
-    assert.equal(first.kinds.fragment, 0);
-    for (const [kind, rate] of Object.entries({ jade: .3, entry: .3, consumable: .1, equipment: .25, fragment: .05 })) {
-        assert.ok(Math.abs(fifth.rates[kind] - rate) < .006, `${kind}: ${fifth.rates[kind]}`);
+test('v2宝箱只抽一种奖励，第1至5关均以35%概率抽取装备且保留前期品质', () => {
+    /** 固定种子抽样真实宝箱抽奖，前五关都必须开放装备。 */
+    for (const id of [1, 2, 3, 4, 5]) {
+        const result = probability(id, 50000);
+        for (const [kind, rate] of Object.entries({ jade: .35, entry: .19, consumable: 22 / 300, equipment: .35, fragment: 11 / 300 })) {
+            assert.ok(Math.abs(result.rates[kind] - rate) < .006, `${id}/${kind}: ${result.rates[kind]}`);
+        }
+        assert.equal(result.qualities.slice(2).reduce((a, b) => a + b, 0), 0);
     }
-    assert.equal(fifth.qualities.slice(2).reduce((a, b) => a + b, 0), 0);
 });
 
 test('v2商店12槽，初期即可刷新所有普通品质，4个道具专槽不出现装备', () => {

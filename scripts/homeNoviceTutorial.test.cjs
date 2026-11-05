@@ -32,20 +32,31 @@ async function enterHome(highestClearedMapId, shown = [], alive = true) {
     return calls;
 }
 
-test('每次进入主界面按实际通关进度补弹，连续通关按天赋、角色、装备排序', async () => {
-    for (const [level, flags] of [[0, []], [1, []], [2, [1]], [3, [1, 2]], [4, [1, 2]], [5, [1, 2, 4]]]) {
+test('装备初始开放且不展示装备教程，连续通关只按天赋、角色补弹', async () => {
+    for (const [level, flags] of [[0, []], [1, []], [2, [1]], [3, [1, 2]], [4, [1, 2]], [5, [1, 2]]]) {
         /** 当前通关进度首次启动后的待展示结果 */
         const result = await enterHome(level);
         assert.deepEqual(result.steps.map(step => step.flag), flags);
         assert.equal(result.loads.length, flags.length > 0 ? 1 : 0);
         if (flags.length > 0) assert.deepEqual(result.loads[0].filter(arg => typeof arg === 'string'), ['prefab/noviceTipsWindow_2', 'commonWindow']);
     }
-    assert.deepEqual((await enterHome(5, [1])).steps.map(step => step.flag), [2, 4]);
+    assert.deepEqual((await enterHome(5, [1])).steps.map(step => step.flag), [2]);
     assert.equal((await enterHome(5, [1, 2, 4])).loads.length, 0);
     /** 异步加载中启动界面销毁，不挂载教程或写入展示记录 */
     const destroyed = await enterHome(5, [], false);
     assert.equal(destroyed.attached, 0);
     assert.equal(destroyed.released, 1);
+});
+
+test('未通关的新账号点击装备入口直接打开装备界面', () => {
+    /** 实际装备窗口打开请求 */
+    const opened = [];
+    const Start = extractClass('assets/script/game/window/startWindow.ts', ['openEquipWindow'], {
+        AppEventType: { GAME_EQUIP_WINDOW: 'equip' },
+    });
+    const window = Object.assign(new Start(), { openIndependentWindow: event => opened.push(event) });
+    window.openEquipWindow();
+    assert.deepEqual(opened, ['equip']);
 });
 
 test('空白关闭等待三秒，高亮入口立即完成跳转，回到主界面后继续后续引导', async () => {
@@ -71,7 +82,7 @@ test('空白关闭等待三秒，高亮入口立即完成跳转，回到主界�
         } };
     }
     Object.assign(tutorial, { _stepIndex: 0, _touchPosition: position,
-        _steps: [1, 2, 4].map(flag => ({ flag, text: String(flag), target: { worldPosition: { x: flag * 200, y: -500 } } })),
+        _steps: [1, 2].map(flag => ({ flag, text: String(flag), target: { worldPosition: { x: flag * 200, y: -500 } } })),
         scheduleOnce(callback, seconds) { assert.equal(seconds, 3); timers.push(callback.bind(this)); },
         unschedule() { timers.length = 0; },
         node: { alive: true, active: true, destroy() { this.destroyed = true; } },
@@ -94,7 +105,7 @@ test('空白关闭等待三秒，高亮入口立即完成跳转，回到主界�
     tap(0, 200);
     assert.equal(tutorial._stepIndex, 0);
     assert.deepEqual(shown, []);
-    for (const index of [0, 1, 2]) {
+    for (const index of [0, 1]) {
         assert.deepEqual(tutorial.views.mask.worldPosition, tutorial._steps[index].target.worldPosition);
         assert.deepEqual(tutorial.views.arrow.worldPosition, tutorial.views.mask.worldPosition);
         if (index > 0) {
@@ -104,11 +115,11 @@ test('空白关闭等待三秒，高亮入口立即完成跳转，回到主界�
         }
         tap();
         assert.equal(tutorial._stepIndex, index + 1);
-        assert.deepEqual(shown, [1, 2, 4].slice(0, index + 1));
+        assert.deepEqual(shown, [1, 2].slice(0, index + 1));
         // 模拟此刻退出并重新进入，刚切换到的下一项尚未关闭，必须仍在待展示队列中。
-        assert.deepEqual((await enterHome(5, shown)).steps.map(step => step.flag), [1, 2, 4].slice(index + 1));
+        assert.deepEqual((await enterHome(5, shown)).steps.map(step => step.flag), [1, 2].slice(index + 1));
     }
-    assert.deepEqual(shown, [1, 2, 4]);
+    assert.deepEqual(shown, [1, 2]);
     assert.equal(tutorial.node.active, false);
     assert.equal(tutorial.node.destroyed, true);
 
@@ -122,10 +133,10 @@ test('空白关闭等待三秒，高亮入口立即完成跳转，回到主界�
     tutorial.node.destroyed = false;
     for (const step of tutorial._steps) step.open = async () => { opened.push(step.flag); return {}; };
     tutorial.showCurrentStep();
-    for (const index of [0, 1, 2]) {
+    for (const index of [0, 1]) {
         assert.equal(tutorial._canClose, false);
         tap(tutorial._steps[index].target.worldPosition.x, -500);
-        assert.deepEqual(shown, [1, 2, 4].slice(0, index + 1));
+        assert.deepEqual(shown, [1, 2].slice(0, index + 1));
         assert.deepEqual(opened, shown);
         assert.equal(timers.length, 0);
         tap();
@@ -137,7 +148,7 @@ test('空白关闭等待三秒，高亮入口立即完成跳转，回到主界�
         assert.equal(tutorial.node.active, false);
         tutorial._homeMain.activeInHierarchy = true;
         tutorial.onHomeVisibleChanged();
-        if (index < 2) assert.equal(tutorial.node.active, true);
+        if (index < 1) assert.equal(tutorial.node.active, true);
     }
     assert.equal(tutorial.node.destroyed, true);
 });

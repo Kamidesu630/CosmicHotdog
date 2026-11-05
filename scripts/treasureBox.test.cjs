@@ -119,7 +119,7 @@ test('正式关卡配置均可构建宝箱奖励，引用物品和装备有效',
         /** 当前关卡经过完整校验的奖励数据 */
         const data = new TreasureBoxRewardData(map, groups, equipment, id => assert.ok(items[String(id)]));
         assert.equal(data.boxWeights, map.bigLevel === 0 ? 0 : 20);
-        assert.equal(data.getEquipmentIds().length > 0, map.dropGroupId !== 1);
+        assert.equal(data.getEquipmentIds().length > 0, true);
         /** 均匀覆盖正式奖励池的随机区间，Boss 宝箱不产生词条或空奖励 */
         for (let sample = 0; sample < 100; sample++) {
             /** 本次抽样的 Boss 宝箱奖励 */

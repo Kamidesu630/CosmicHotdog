@@ -1,5 +1,5 @@
 /** 关卡宝箱开始投放各品质的关卡；不限制商店购买及系统赠品。 */
-export const EQUIPMENT_GRADE_UNLOCKS = [5, 5, 51, 111, 151] as const;
+export const EQUIPMENT_GRADE_UNLOCKS = [1, 1, 51, 111, 151] as const;
 
 /** 按本次掉落所属关卡确定宝箱最高投放品质。 */
 export function getUnlockedEquipmentGrade(stage: number) {

@@ -79,6 +79,7 @@ export class BackpackPopWindow extends CommonPopupWindow {
         this.views['content'] = null;
         this.views['item'] = null;
         this.views['main'] = null;
+        this.views['tips'] = null;
     }
 
     public initUI(data: BackpackWindowData) {
@@ -89,6 +90,8 @@ export class BackpackPopWindow extends CommonPopupWindow {
     /** 初始化固定节点、虚拟列表和窗口背景 */
     private addListener(data: BackpackWindowData) {
         this._isHome = 'mode' in data;
+        // 临时背包显示局内提示，局外库存背包隐藏。
+        this.views['tips'].active = !this._isHome;
         if ('pauseSystem' in data) this._pauseSystem = data.pauseSystem;
         /** 预制体内置背景，复用通用背景的标题和关闭交互 */
         const background = this.views['windowBg'].getChildByName('windowBg');

@@ -11,6 +11,24 @@ const { stage } = require('./balanceV2.cjs');
 /** 读取与正式关卡装载相同的配置 */
 const { readConfig } = require('./phase0TestHelpers.cjs');
 
+test('迁移后的怪物资源引用同步源配置，全部单位预制体均存在', () => {
+    /** 运行配置与程序导出配置必须使用相同的资源引用 */
+    const units = readConfig('unitData');
+    const exported = JSON.parse(fs.readFileSync(path.join(root, '配置表_程序/gameConfig/unitData.json'), 'utf8'));
+    for (const [id, row] of Object.entries(units)) {
+        assert.equal(exported[id].bundle, row.bundle, `源配置分包不一致：${id}`);
+        assert.equal(exported[id].prefab, row.prefab, `源配置路径不一致：${id}`);
+        /** 两个正式怪物分包在项目中的实际目录 */
+        const bundleDirectory = { tutorial: 'assets/res/battle/tutorial', enemy: 'assets/res/battle/entity/enemy' }[row.bundle];
+        assert.ok(bundleDirectory, `未知怪物分包：${row.bundle}`);
+        assert.ok(fs.existsSync(path.join(root, bundleDirectory, `${row.prefab}.prefab`)), `单位预制体不存在：${id}/${row.bundle}/${row.prefab}`);
+    }
+    for (const id of [101, 110, 201, 211, 212, 213, 214, 215]) {
+        assert.equal(units[id].bundle, 'tutorial');
+        assert.ok(units[id].prefab.startsWith('enemy/'));
+    }
+});
+
 test('第1关中场和最后一分钟各生成一只鬼卷轴精英，仍为4分钟且没有Boss', () => {
     /** 实际生态转换、波次排序与预热统计结果 */
     const runtime = stage(1);

@@ -46,7 +46,7 @@ test('背包开始滑动关闭旧描述，惯性事件不取消新描述，图�
     let listConfig;
     const window = Object.assign(new Window(), {
         node: backpack,
-        views: { backpack, content, item: icon, windowBg },
+        views: { backpack, content, item: icon, windowBg, tips: new ui.TestNode('tips') },
         _itemDataMap: new Map(),
         closeWindow() {},
         initializeBackpackControls() {},
@@ -54,6 +54,7 @@ test('背包开始滑动关闭旧描述，惯性事件不取消新描述，图�
         createVerticalVirtualList(config) { listConfig = config; return {}; },
     });
     window.addListener({ pauseSystem: {} });
+    assert.equal(window.views.tips.active, true);
     /** 已显示描述及其来源请求。 */
     const request = { owner: icon, worldPosition: new ui.Vec3(), name: '消耗品', desc: '物品说明' };
     assert.equal(await ui.manager.showItemDesc(request), true);

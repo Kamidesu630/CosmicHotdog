@@ -10,7 +10,7 @@ import { HomeNoviceTutorial, HomeTutorialStep } from './homeNoviceTutorial';
 const { ccclass } = _decorator;
 
 /** 启动页功能入口的通关解锁编号 */
-const FEATURE_UNLOCK_MAP_IDS = { hero: 3, equip: 5, stats: 2 };
+const FEATURE_UNLOCK_MAP_IDS = { hero: 3, equip: 0, stats: 2 };
 /** 功能锁定时按钮、图标和文字的颜色 */
 const FEATURE_LOCKED_COLOR = new Color(87, 87, 87, 255);
 
@@ -151,14 +151,12 @@ export class StartWindow extends BaseWindow {
 
     /** 每次进入启动界面检查存档，包含重启后首次进入及战斗结束后的进入 */
     private async showFeatureTutorials() {
-        /** 按天赋、角色、装备依次检查，连续通关时补齐未展示的引导 */
+        /** 按天赋、角色依次检查，装备初始开放不再展示解锁引导 */
         const candidates: HomeTutorialStep[] = [
             { flag: 1, target: this.views['stats'], text: '解锁新的天赋系统了，可以使用勾玉升级并强化角色属性',
                 open: () => app.uiMgr.showWindow(AppEventType.GAME_TALENT_WINDOW) },
             { flag: 2, target: this.views['hero'], text: '解锁新角色了，快去切换角色体验下新角色的技能效果吧',
                 open: () => app.uiMgr.showWindow(AppEventType.GAME_HERO_WINDOW) },
-            { flag: 4, target: this.views['equip'], text: '解锁装备系统了，快将刚刚收获的装备换上试试',
-                open: () => app.uiMgr.showWindow(AppEventType.GAME_EQUIP_WINDOW) },
         ];
         /** 仅保留达到解锁关卡且从未展示的教程 */
         const steps = candidates.filter(step => app.userModel.highestClearedMapId >= FEATURE_UNLOCK_MAP_IDS[step.target.name]
@@ -582,10 +580,6 @@ export class StartWindow extends BaseWindow {
 
     /**开启装备系统窗口*/
     public openEquipWindow() {
-        if (app.userModel.highestClearedMapId < FEATURE_UNLOCK_MAP_IDS.equip) {
-            this.showFeatureUnlockTip(FEATURE_UNLOCK_MAP_IDS.equip);
-            return;
-        }
         this.openIndependentWindow(AppEventType.GAME_EQUIP_WINDOW);
     }
 
