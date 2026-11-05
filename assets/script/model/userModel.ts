@@ -558,7 +558,7 @@ export class UserModel{
         this._gold -= price;
         try {
             if (app.dataConfig.getTable('equipmentData')[String(itemId)] !== undefined) {
-                this.equipment.addItem(itemId, count);
+                this.equipment.addItem(itemId, count, 'shop');
             } else {
                 this.addConsumableItem(itemId, count);
             }

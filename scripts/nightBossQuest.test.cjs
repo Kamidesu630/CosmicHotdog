@@ -23,28 +23,29 @@ const Panel = extractClass('assets/script/game/battle/ui/battleCommon/battleQues
     }) }) });
 
 /** 建立使用真实配置的昼夜任务面板 */
-function setup(daytime = false, overrides = {}) {
+function setup(daytime = false, overrides = {}, mapId = 2) {
     /** 本次任务配置副本 */
     const quests = readConfig('questData');
     Object.assign(quests, overrides);
     /** 发出的奖励或胜利事件 */
     const events = [];
-    app.combatData = { battleMode: BattleMode.NORMAL, mapId: 1, gameOverReason: GameOverReason.NONE,
+    app.combatData = { battleMode: BattleMode.NORMAL, mapId, gameOverReason: GameOverReason.NONE,
         isTargetRangeActive: false, battleTimeSystem: { elapsedSeconds: 0, deltaSeconds: 1 },
         enemySpawnSystems: { spawnQuestElite: async () => {} },
         isEnemyRetreating: false, unitRegistrySystem: { getUnitsByType: () => [] } };
     app.commonModel = { gameStatus: true };
     app.dataConfig = { getTable: name => name === 'questData' ? quests
-        : { '1': { daytime, ecologyMonsterIds: [201], eliteStartTime: 0 } } };
+        : { [mapId]: { daytime, ecologyMonsterIds: [201], eliteStartTime: 0 } } };
     app.notification = { on() {}, emit: (...args) => events.push(args) };
     /** 正式面板承载对象 */
     const panel = Object.assign(new Panel(), { node: {}, views: { quest_1: {}, questLayout: {} },
         _nextItemIndex: 1, _sideItemMap: new Map(), _obelisks: new Map(), _nightBossQuest: null,
         _nightBossItem: null, _isMainQuestCompleted: false, _isNightBossQuestCompleted: false });
     app.combatData.commonBattleHUD = {
+        showEnemyWaveWarning() {},
         refreshBossSettlementCountdown() {},
         activateNightBossQuest: () => panel.activateNightBossQuest(),
-        recordMainQuestBossKilled: () => panel.recordBossKilled(), showEventNotice() {},
+        recordMainQuestBossKilled: isFinalElite => panel.recordBossKilled(isFinalElite), showEventNotice() {},
         get isMainQuestCompleted() { return panel.isMainQuestCompleted; },
         get isNightBossQuestCompleted() { return panel.isNightBossQuestCompleted; },
     };
@@ -52,9 +53,9 @@ function setup(daytime = false, overrides = {}) {
     return { panel, quests, events };
 }
 
-test('1003随夜晚Boss激活，隐藏条目且保留存活主线；击杀独立完成胜利任务', () => {
+test('第一关只完成最后精英目标，不再激活夜晚存活或隐藏Boss任务', () => {
     /** 夜晚任务面板及原主线显示项 */
-    const { panel } = setup();
+    const { panel } = setup(false, {}, 1);
     const mainItem = panel._mainItem;
     panel.recordBossKilled();
     assert.equal(panel.isNightBossQuestCompleted, false);
@@ -62,21 +63,22 @@ test('1003随夜晚Boss激活，隐藏条目且保留存活主线；击杀独立
     panel.activateNightBossQuest();
     assert.equal(panel._nextItemIndex, 2);
     assert.equal(panel._nightBossItem, null);
-    panel.recordBossKilled();
-    assert.equal(panel.isNightBossQuestCompleted, true);
-    assert.equal(panel.isMainQuestCompleted, false);
-    assert.equal(mainItem.data.quest.description, '存活至日出');
+    panel.recordBossKilled(true);
+    assert.equal(panel.isNightBossQuestCompleted, false);
+    assert.equal(panel.isMainQuestCompleted, true);
+    assert.equal(mainItem.data.quest.description, '击杀最后一只精英怪物');
 });
 
-test('1003改为显示时创建一次条目并更新击杀进度，白天仍完成主线', () => {
+test('第二关起昼夜均使用首领主线，不再创建隐藏Boss条目', () => {
     /** 显示任务的配置与面板 */
     const visible = { ...readConfig('questData')['1003'], hideInUI: false };
     const { panel } = setup(false, { '1003': visible });
     panel.activateNightBossQuest();
     panel.activateNightBossQuest();
-    assert.equal(panel._nextItemIndex, 3);
+    assert.equal(panel._nextItemIndex, 2);
     panel.recordBossKilled();
-    assert.equal(panel._nightBossItem.count, 1);
+    assert.equal(panel._nightBossItem, null);
+    assert.equal(panel.isMainQuestCompleted, true);
     /** 白天主线与夜晚隐藏任务互不混用 */
     const day = setup(true).panel;
     day.activateNightBossQuest();
@@ -86,7 +88,7 @@ test('1003改为显示时创建一次条目并更新击杀进度，白天仍完�
     assert.equal(day._mainItem.count, 1);
 });
 
-test('靶场和无尽模式不激活夜晚任务，非法任务配置显式报错', () => {
+test('靶场、无尽和普通模式均不启用已取消的隐藏夜晚任务', () => {
     /** 夜晚任务面板 */
     const { panel, quests } = setup();
     app.combatData.isTargetRangeActive = true;
@@ -98,7 +100,8 @@ test('靶场和无尽模式不激活夜晚任务，非法任务配置显式报�
     assert.equal(panel._nightBossQuest, null);
     app.combatData.battleMode = BattleMode.NORMAL;
     quests['1003'].completionAction = 'reward';
-    assert.throws(() => panel.activateNightBossQuest(), /1003配置非法/);
+    panel.activateNightBossQuest();
+    assert.equal(panel._nightBossQuest, null);
 });
 
 test('通用隐藏字段不影响普通精英支线计时、超时移除及完成奖励', async () => {
@@ -136,7 +139,7 @@ test('夜晚Boss击杀后复用10秒拾取窗口，倒计时到日出也不会�
     const spawn = Object.assign(new Spawn(), { _bossDeathSettlementVersion: 0,
         _isBossWaveBlocked: false, _hasTriggeredVictory: false });
     spawn._onBossDead(1);
-    assert.equal(panel.isNightBossQuestCompleted, true);
+    assert.equal(panel.isMainQuestCompleted, true);
     spawn.updateBossDeathSettlementDelay(8);
     spawn.checkVictoryCondition();
     assert.deepEqual(events, []);

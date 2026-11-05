@@ -92,7 +92,7 @@ test('弹出中点击可提前收起，重复点击不跳过下一件，空队�
 
 test('入库返回每件真实装备实例的副本，提示不会改写仓库数据', () => {
     /** 真实装备新增方法 */
-    const EquipmentMethods = extractClass('assets/script/model/equipmentData.ts', ['addItem']);
+    const EquipmentMethods = extractClass('assets/script/model/equipmentData.ts', ['addItem', 'copyInstance']);
     const equipment = new EquipmentMethods();
     Object.assign(equipment, { _state: { warehouse: [] }, ensureMigrated() {}, getRow() {}, _onChanged() {}, createInstance(itemId) { return { uid: this._state.warehouse.length + 1, itemId, enhanceLevel: 1 }; } });
     const items = equipment.addItem(507, 2);

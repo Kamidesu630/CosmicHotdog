@@ -63,7 +63,7 @@ test('局内暂存背包仅删除配置缺失装备，保留有效装备与体�
     /** 正式局内背包校验方法 */
     const Combat = extractClass('assets/script/model/combatData.ts', ['validateBattleBackpack'], {
         app: { dataConfig: { getTable: name => name === 'equipmentData' ? table : { '505': {} } },
-            userModel: { equipment: { getRow: id => table[String(id)] } } },
+            userModel: { equipment: { getRow: id => table[String(id)], validateBaseValues() {} } } },
     });
     /** 外部续关存档中的暂存背包 */
     const items = [{ itemId: 522, count: 1, enhanceLevel: 1 }, { itemId: 616, count: 1, enhanceLevel: 1 }, { itemId: 505, count: 3 }];

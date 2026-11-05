@@ -388,7 +388,8 @@ export class BackpackPopWindow extends CommonPopupWindow {
             /** 局外使用真实实例并隐藏穿戴区，局内只读展示暂存装备 */
             const data = this._isHome
                 ? { heroId: app.userModel.useHeroId, uid: item.uid, hideEquip: true }
-                : { item: { itemId: item.itemId, enhanceLevel: item.enhanceLevel } };
+                : { item: { itemId: item.itemId, enhanceLevel: item.enhanceLevel,
+                    ...(item.baseValues === undefined ? {} : { baseValues: [...item.baseValues] }) } };
             app.uiMgr.showWindow(AppEventType.GAME_EQUIP_POP_WINDOW, data).catch(error => {
                 console.error('[BackpackPopWindow] 装备详情打开失败', error);
             }).finally(() => {

@@ -87,6 +87,8 @@ export interface UnitInitData {
     battleSpawnWave?: number;
     /** 来源波次内的怪物配置下标 */
     battleSpawnEntryIndex?: number;
+    /** 第一关最后一只配表精英，死亡后进入关卡胜利拾取流程 */
+    isStageVictoryElite?: boolean;
     /** 其他单位配置字段 */
     [key: string]: unknown;
 }
@@ -280,6 +282,11 @@ export class UnitController extends BaseWindow {
     /** 读取未叠加狂暴的基础系数，供存档和召唤物继承 */
     public get originalBaseMultiplier() {
         return this._isRampaging ? this.baseMultiplier / 10 : this.baseMultiplier;
+    }
+
+    /** 第二关起敌方生命、攻击、护甲提高百分之八，不写入出生倍率存档以免续关重复叠加 */
+    public get stageAttributeMultiplier() {
+        return this.campId === 2 && app.combatData.mapId > 1 ? 1.08 : 1;
     }
 
     /** 仅现有及后续生成的首领、精英进入狂暴 */

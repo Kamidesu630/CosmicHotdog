@@ -368,7 +368,8 @@ export class BattleSaveSystem {
             app.combatData.battleTimeSystem.restoreElapsedSeconds(snapshot.battleElapsedSeconds);
             app.combatData.dropRegistrySystem.treasureLocation.rebaseRestoredTime(snapshot.battleElapsedSeconds);
             app.combatData.battleRemainTime = snapshot.battleRemainTime;
-            app.combatData.isEnemyRampage = snapshot.isEnemyRampage === true;
+            // 旧存档的超时狂暴状态不再带入无时间限制的关卡。
+            app.combatData.isEnemyRampage = false;
             app.combatData.setBattleGoldGain(snapshot.battleGoldGain);
             // 旧存档的装备已发放，不能再次补发，只恢复新增字段内的暂存物品。
             if (snapshot.battleBackpack !== undefined) app.combatData.restoreBattleBackpack(snapshot.battleBackpack);
@@ -382,7 +383,6 @@ export class BattleSaveSystem {
             await app.combatData.enemySpawnSystems.resumeFromSaveWave(snapshot.wave, snapshot.isBossWave, snapshot.bosses);
             await app.combatData.commonBattleHUD.restoreSideQuests(snapshot.sideQuests, snapshot.battleElapsedSeconds);
             // 普通怪沿用原有读档重刷规则，狂暴阶段恢复时重新追加本阶段狼群。
-            if (app.combatData.isEnemyRampage) app.combatData.enemySpawnSystems.spawnMoonriseWolfCluster();
             this._pendingSnapshot = null;
         }
         catch (error) {
@@ -548,6 +548,28 @@ export class BattleSaveSystem {
         /** 怪物配置，用于校验外部存档目标 */
         const unitTable = app.dataConfig.getTable<Record<string, { unitType: string }>>('unitData');
         if (snapshot.bosses !== undefined) {
+            if (snapshot.bosses.finalEliteSpawned !== undefined
+                && (typeof snapshot.bosses.finalEliteSpawned !== 'boolean'
+                    || (snapshot.bosses.finalEliteSpawned && (snapshot.mapId !== 1 || snapshot.battleMode !== BattleMode.NORMAL)))) {
+                throw new Error('[BattleSaveSystem] 第一关通关精英生成状态非法');
+            }
+            if (snapshot.bosses.finalElite !== undefined) {
+                this.validateEnemyState(snapshot.bosses.finalElite, 'elites', unitTable);
+                /** 通关精英必须来自第一关配置中的最后一个精英条目 */
+                const target = enemySpawnData.getCurrentStageRuntime().finalEliteTarget;
+                /** 独立恢复的精英状态 */
+                const entry = snapshot.bosses.finalElite;
+                if (snapshot.mapId !== 1 || snapshot.battleMode !== BattleMode.NORMAL || snapshot.bosses.finalEliteSpawned !== true
+                    || target.wave !== entry.wave || target.entryIndex !== entry.entryIndex
+                    || enemySpawnData.getCurrentStageRuntime().waveMap.get(target.wave).enemySpawnList[target.entryIndex].enemyId !== entry.enemyId) {
+                    throw new Error('[BattleSaveSystem] 第一关通关精英来源非法');
+                }
+            }
+            if (snapshot.bosses.supportElapsedSeconds !== undefined
+                && (!Number.isFinite(snapshot.bosses.supportElapsedSeconds) || snapshot.bosses.supportElapsedSeconds < 0
+                    || snapshot.battleMode !== BattleMode.NORMAL || snapshot.mapId <= 1 || !saveWaveRuntime.bossWave)) {
+                throw new Error('[BattleSaveSystem] 首领战程序刷怪存档时间非法');
+            }
             if (snapshot.bosses.settlement !== undefined
                 && (!Number.isFinite(snapshot.bosses.settlement.remainingSeconds)
                     || snapshot.bosses.settlement.remainingSeconds < -1
@@ -625,6 +647,7 @@ export class BattleSaveSystem {
         if (snapshot.combatValueScale === 10) return false;
         snapshot.heroHp *= 10;
         if (snapshot.bosses !== undefined) {
+            if (snapshot.bosses.finalElite !== undefined) snapshot.bosses.finalElite.hp *= 10;
             for (const enemy of snapshot.bosses.entries) enemy.hp *= 10;
         }
         if (snapshot.sideQuests !== undefined) {

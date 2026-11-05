@@ -14,6 +14,8 @@ export interface EquipEnhancePopWindowData {
     beforeLevel: number;
     /** 强化后等级 */
     afterLevel: number;
+    /** 本次装备已锁定的初始属性，旧实例缺失时沿用基准 */
+    baseValues?: readonly number[];
 }
 
 /** 属性名称、图标文件名和显示单位 */
@@ -76,9 +78,9 @@ export class EquipEnhancePopWindow extends CommonPopupWindow {
         level.getChildByName('txt_2').getComponent(Label).string = `+${data.afterLevel}`;
         level.getComponent(Animation).play();
         /** 强化前后独立等级数据，避免后续操作改变本次对比 */
-        const before = { itemId: data.itemId, enhanceLevel: data.beforeLevel };
+        const before = { itemId: data.itemId, enhanceLevel: data.beforeLevel, baseValues: data.baseValues };
         /** 强化后的等级数据 */
-        const after = { itemId: data.itemId, enhanceLevel: data.afterLevel };
+        const after = { itemId: data.itemId, enhanceLevel: data.afterLevel, baseValues: data.baseValues };
         /** 强化前属性，配置顺序与强化后保持一致 */
         const beforeAttributes = app.userModel.equipment.getItemAttributes(before);
         /** 强化后属性 */

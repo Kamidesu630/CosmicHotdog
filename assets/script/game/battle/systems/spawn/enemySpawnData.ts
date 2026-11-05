@@ -116,6 +116,8 @@ export interface SpawnWarmupSummary {
 
 /** 关卡运行时数据 */
 export interface SpawnStageRuntime {
+    /** 第一关最后一只配表精英的来源，支线精英不参与通关 */
+    finalEliteTarget?: { wave: number; entryIndex: number };
     /** 上半场普通怪出生倍率 */
     firstHalfScaling: Readonly<EnemySpawnScaling>;
     /** 上半场精英出生倍率 */
@@ -270,10 +272,39 @@ export class EnemySpawnData {
             stageRuntime.waveList.push(waveRuntime);
         }
 
+        // 第二关起必须存在胜利目标；旧表未配置首领时，在最后常规波补入默认首领。
+        if (this._battleMode === BattleMode.NORMAL && this._mapId > 1
+            && !stageRuntime.waveList.some(wave => wave.bossWave)) {
+            /** 补充首领沿用关卡基础倍率，不叠加普通怪倍率 */
+            const bossWave: SpawnWaveRuntime = {
+                wave: Math.max(...stageRuntime.waveList.map(wave => wave.wave)) + 1,
+                startTime: Math.max(...stageRuntime.waveList.map(wave => wave.startTime)),
+                duration: 0, baseMultiplier: globalMultiplier,
+                enemySpawnList: [{ enemyId: 301, count: 1, spawnInterval: 0 }],
+                totalCount: 1, bossWave: true, hatred: true,
+                clearPrevEnemy: false, isClusterWave: false, clusterCount: 0,
+            };
+            stageRuntime.waveList.push(bossWave);
+            stageRuntime.waveMap.set(bossWave.wave, bossWave);
+        }
+
         if (this._battleMode === BattleMode.ENDLESS) {
             stageRuntime.waveList.sort(this.sortEndlessWaveRuntime);
         } else {
             stageRuntime.waveList.sort(this.sortWaveRuntime);
+        }
+        if (this._battleMode === BattleMode.NORMAL && this._mapId === 1) {
+            /** 第一关精英来源配置 */
+            const units = app.dataConfig.getTable<Record<string, { unitType: string }>>('unitData');
+            for (const wave of stageRuntime.waveList) {
+                /** 当前波次内的精英条目下标 */
+                for (let i = 0; i < wave.enemySpawnList.length; i++) {
+                    if (wave.enemySpawnList[i].count > 0 && units[String(wave.enemySpawnList[i].enemyId)].unitType === 'elites') {
+                        stageRuntime.finalEliteTarget = { wave: wave.wave, entryIndex: i };
+                    }
+                }
+            }
+            if (stageRuntime.finalEliteTarget === undefined) throw new Error('[EnemySpawnData] 第一关未配置通关精英');
         }
         this.buildStageWarmupSummary(stageRuntime);
         /** 常规波结束判定与计时面板使用相同规则，不随加时改变半场边界。 */

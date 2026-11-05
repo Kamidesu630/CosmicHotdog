@@ -30,9 +30,10 @@ function createBoxes(loaded = true) {
         _startingChunkKey: '0,0',
         _extraBoxMap: new Map(), _extraBoxesByChunk: new Map(), _activeExtraBoxIds: new Set(),
         _chunkRollMap: new Map(), _openedChunkSet: new Set(), _runtimeByBox: new Map(), _boxByChunkInstance: new Map(),
-        _nextExtraBoxId: 1, _nextBoxId: 1, _pendingBossBoxRewards: 0, _isShutdown: false,
+        _nextExtraBoxId: 1, _nextBoxId: 1, _pendingBossBoxRewards: 0, _isShutdown: false, spawnRewardDrop: async () => {},
         _streamingWorld: { worldToChunk: () => ({ x: 0, y: 0 }), getLoadedChunkInstanceId: () => loaded ? 1 : null },
-        _rewardData: { shouldSpawn: () => true, rollReward: () => [] }, findSpawnPosition: () => new Vec3(10, 20),
+        _rewardData: { shouldSpawn: () => true, rollReward: () => [],
+            rollEquipmentReward: () => ({ kind: 'equipment', equipmentId: 601 }) }, findSpawnPosition: () => new Vec3(10, 20),
     });
     app.objectPoolManager.spawnImmediately = (key, parent, data) => {
         assert.equal(key, 'treasureBox');
@@ -48,10 +49,10 @@ function createBoxes(loaded = true) {
     return boxes;
 }
 
-test('第五关Boss宝箱每局固定一件随机装备，其他关卡与普通宝箱沿用原奖励池', () => {
+test('所有关卡Boss宝箱固定一件随机装备，普通宝箱沿用原奖励池', () => {
     for (const [mapId, battleMode, isBoss, expectedEquipment] of [
         [5, 'normal', true, true], [5, 'normal', true, true],
-        [5, 'normal', false, false], [4, 'normal', true, false], [6, 'normal', true, false], [5, 'endless', true, false],
+        [5, 'normal', false, false], [4, 'normal', true, true], [6, 'normal', true, true], [5, 'endless', true, true],
     ]) {
         /** 本次开箱实际生成的奖励 */
         const spawned = [];

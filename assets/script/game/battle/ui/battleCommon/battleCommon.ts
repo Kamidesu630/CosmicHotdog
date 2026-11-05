@@ -1,4 +1,4 @@
-import { _decorator, Animation, instantiate, Label, Node, Prefab, Sprite, SpriteFrame, Tween, Vec3, Widget, tween } from 'cc';
+﻿import { _decorator, Animation, instantiate, Label, Node, Prefab, Sprite, SpriteFrame, Tween, Vec3, Widget, tween } from 'cc';
 import { NoviceTutorial } from './noviceTutorial';
 import { TreasureLocationIndicator, TreasureLocationPlayData } from './treasureLocationIndicator';
 import app from '../../../../app';
@@ -280,7 +280,7 @@ export class BattleCommon extends BaseWindow {
     }
 
     /** 装备拾取暂存后按顺序显示获取提示 */
-    public showEquipmentPickupNotice(items: Pick<EquipmentInstance, 'itemId' | 'enhanceLevel'>[]) {
+    public showEquipmentPickupNotice(items: Pick<EquipmentInstance, 'itemId' | 'enhanceLevel' | 'baseValues'>[]) {
         this._equipmentPickupNotice.enqueue(items);
     }
 
@@ -432,8 +432,8 @@ export class BattleCommon extends BaseWindow {
     }
 
     /** 记录白天主线或夜晚胜利支线的Boss击杀 */
-    public recordMainQuestBossKilled() {
-        this._questPanel.recordBossKilled();
+    public recordMainQuestBossKilled(isFinalElite = false) {
+        this._questPanel.recordBossKilled(isFinalElite);
     }
 
     /** 完成黑夜存活主线，返回是否应判定胜利 */

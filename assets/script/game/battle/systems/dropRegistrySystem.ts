@@ -187,7 +187,7 @@ export class DropRegistrySystem extends BaseWindow {
             /** 待处理节点尚未领取的奖励。 */
             const reward = drop.rewardPayload;
             if (experienceOnly ? drop.equipmentItemId === 0 && this.isExpDrop(reward.itemId)
-                : reward.source === 'monster' && (reward.itemId === 501 || this.isExpDrop(reward.itemId))) drop.finishPendingSpawn();
+                : this.isBossMagnetEligible(reward)) drop.finishPendingSpawn();
         }
     }
     /** 宝箱定位与各来源的被动冷却 */
@@ -219,6 +219,11 @@ export class DropRegistrySystem extends BaseWindow {
     /** 掉落物宝箱复用地图宝箱的奖励与地块生命周期 */
     public spawnDroppedTreasureBox(position: Vec3, isBossDrop: boolean, spawnWorldPosition: Vec3) {
         this._treasureBoxSystem.spawnDroppedBox(position, isBossDrop, spawnWorldPosition);
+    }
+
+    /** 精英与首领死亡直接散落装备，沿用当前关卡品质池与装备对象池 */
+    public spawnMonsterEquipment(position: Vec3, isBoss: boolean) {
+        return this._treasureBoxSystem.spawnMonsterEquipment(position, isBoss);
     }
 
     /** Boss 宝箱及其奖励是否仍在完成过程中 */
@@ -570,7 +575,8 @@ export class DropRegistrySystem extends BaseWindow {
 
     /** Boss 只吸怪物来源经验与勾玉，宝箱、探索资源和开箱奖励不参与。 */
     private isBossMagnetEligible(runtime: Pick<DropRuntime, 'source' | 'itemId'>) {
-        return runtime.source === 'monster' && (runtime.itemId === 501 || this.isExpDrop(runtime.itemId));
+        // 与怪物奖励账本的三个允许编号一致，装备编号不能送入普通物品读表入口。
+        return runtime.source === 'monster' && (runtime.itemId === 501 || runtime.itemId === 502 || runtime.itemId === 504);
     }
 
     /** 精英立即吸全图经验，其他奖励保持原位置。 */
@@ -662,7 +668,7 @@ export class DropRegistrySystem extends BaseWindow {
         if (runtime.dropItem.equipmentItemId > 0) {
             runtime.dropItem.playPickupAnimation(heroNode, () => {
                 /** 暂存的装备逐件显示战力与图标，胜利后才入库 */
-                const items = app.combatData.addBattleEquipment(runtime.dropItem.equipmentItemId, runtime.count);
+                const items = app.combatData.addBattleEquipment(runtime.dropItem.equipmentItemId, runtime.count, runtime.source === 'monster' ? 'monster' : 'chest');
                 app.combatData.commonBattleHUD.showEquipmentPickupNotice(items);
             }, () => {
                 runtime.dropItem.recycleSelf();

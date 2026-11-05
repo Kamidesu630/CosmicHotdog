@@ -1,0 +1,634 @@
+﻿TAP version 13
+# Subtest: v2前10关正式加载器、时长、生态预算及通关奖励一致
+not ok 1 - v2前10关正式加载器、时长、生态预算及通关奖励一致
+  ---
+  duration_ms: 51.904
+  type: 'test'
+  location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\balanceV2.test.cjs:10:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    15 !== 12
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 12
+  actual: 15
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\balanceV2.test.cjs:17:16)
+    Test.runInAsyncScope (node:async_hooks:228:14)
+    Test.run (node:internal/test_runner/test:1118:25)
+    Test.start (node:internal/test_runner/test:1015:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17)
+  ...
+# Subtest: v2宝箱只抽一种奖励，第1至5关均以35%概率抽取装备且保留前期品质
+ok 2 - v2宝箱只抽一种奖励，第1至5关均以35%概率抽取装备且保留前期品质
+  ---
+  duration_ms: 161.5201
+  type: 'test'
+  ...
+# Subtest: v2商店12槽，初期即可刷新所有普通品质，4个道具专槽不出现装备
+ok 3 - v2商店12槽，初期即可刷新所有普通品质，4个道具专槽不出现装备
+  ---
+  duration_ms: 2353.9061
+  type: 'test'
+  ...
+# Subtest: v2初期商店橙装可攒钱购买，余额不足不扣款不消耗购买次数
+ok 4 - v2初期商店橙装可攒钱购买，余额不足不扣款不消耗购买次数
+  ---
+  duration_ms: 1.6446
+  type: 'test'
+  ...
+# Subtest: 阴司绿装五件成套，初始对齐白装满级、满级接近蓝装初始，普通紫装不受影响
+ok 5 - 阴司绿装五件成套，初始对齐白装满级、满级接近蓝装初始，普通紫装不受影响
+  ---
+  duration_ms: 38.1506
+  type: 'test'
+  ...
+# Subtest: v2签到与日周活跃采用新结构，第7天恰好满足首次进阶
+not ok 6 - v2签到与日周活跃采用新结构，第7天恰好满足首次进阶
+  ---
+  duration_ms: 1.9479
+  type: 'test'
+  location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\balanceV2.test.cjs:98:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      [
+        20005,
+        1,
+    +   501,
+    +   600
+    -   20005,
+    -   2
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 20005
+    1: 1
+    2: 20005
+    3: 2
+  actual:
+    0: 20005
+    1: 1
+    2: 501
+    3: 600
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\balanceV2.test.cjs:100:12)
+    Test.runInAsyncScope (node:async_hooks:228:14)
+    Test.run (node:internal/test_runner/test:1118:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+    Test.postRun (node:internal/test_runner/test:1247:19)
+    Test.run (node:internal/test_runner/test:1175:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+  ...
+# Subtest: v2精英与Boss磁吸按类型/来源分流，拾取实例防重入
+ok 7 - v2精英与Boss磁吸按类型/来源分流，拾取实例防重入
+  ---
+  duration_ms: 16.8651
+  type: 'test'
+  ...
+# Subtest: v2Boss第9秒启动磁吸，第10秒继续等待，第11秒保底补收
+ok 8 - v2Boss第9秒启动磁吸，第10秒继续等待，第11秒保底补收
+  ---
+  duration_ms: 19.5467
+  type: 'test'
+  ...
+# Subtest: v2满体力10局、多次登录约12局、补给额外约4局，允许浮动
+not ok 9 - v2满体力10局、多次登录约12局、补给额外约4局，允许浮动
+  ---
+  duration_ms: 46.9214
+  type: 'test'
+  location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\balanceV2.test.cjs:140:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    15 !== 12
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 12
+  actual: 15
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\balanceV2.test.cjs:147:12)
+    Test.runInAsyncScope (node:async_hooks:228:14)
+    Test.run (node:internal/test_runner/test:1118:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+    Test.postRun (node:internal/test_runner/test:1247:19)
+    Test.run (node:internal/test_runner/test:1175:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+  ...
+# Subtest: 体力广告每次15点且可超过120，每日三次，取消不扣次数
+ok 10 - 体力广告每次15点且可超过120，每日三次，取消不扣次数
+  ---
+  duration_ms: 23.1716
+  type: 'test'
+  ...
+# Subtest: 广告超出自然上限时不截断余额，消耗到120以下才重新计时恢复
+ok 11 - 广告超出自然上限时不截断余额，消耗到120以下才重新计时恢复
+  ---
+  duration_ms: 18.7736
+  type: 'test'
+  ...
+# Subtest: v2下场增益重复使用扣件但不叠加，持久化失败回滚
+ok 12 - v2下场增益重复使用扣件但不叠加，持久化失败回滚
+  ---
+  duration_ms: 16.0987
+  type: 'test'
+  ...
+# Subtest: v2旧8槽存档迁移为12槽，保留购买与广告额度且只迁移一次
+ok 13 - v2旧8槽存档迁移为12槽，保留购买与广告额度且只迁移一次
+  ---
+  duration_ms: 327.6808
+  type: 'test'
+  ...
+# Subtest: v2旧签到补发专属紫装只执行一次，保留旧签到天数
+ok 14 - v2旧签到补发专属紫装只执行一次，保留旧签到天数
+  ---
+  duration_ms: 19.2858
+  type: 'test'
+  ...
+# Subtest: v2怪物技能伤害复用出生攻击半场倍率，旧入口倍率保持1
+ok 15 - v2怪物技能伤害复用出生攻击半场倍率，旧入口倍率保持1
+  ---
+  duration_ms: 6.3867
+  type: 'test'
+  ...
+# Subtest: v2全200关生态、独立普通波倍率和阶段预算合法
+ok 16 - v2全200关生态、独立普通波倍率和阶段预算合法
+  ---
+  duration_ms: 567.1631
+  type: 'test'
+  ...
+# Subtest: v2对象池无可用视觉节点时，3000份排队经验和金币仍能幂等结算与续局恢复
+not ok 17 - v2对象池无可用视觉节点时，3000份排队经验和金币仍能幂等结算与续局恢复
+  ---
+  duration_ms: 22.4597
+  type: 'test'
+  location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\balanceV2.test.cjs:276:1'
+  failureType: 'testCodeFailure'
+  error: 'this.recycleExpGroundDrop is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    onArrive (eval at extractClass (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0TestHelpers.cjs:54:12), <anonymous>:116:18)
+    TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\balanceV2.test.cjs:306:21)
+    Test.runInAsyncScope (node:async_hooks:228:14)
+    Test.run (node:internal/test_runner/test:1118:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+    Test.postRun (node:internal/test_runner/test:1247:19)
+    Test.run (node:internal/test_runner/test:1175:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+  ...
+# Subtest: v2聚合经验先逐件取整再累加，只触发一次经验刷新
+ok 18 - v2聚合经验先逐件取整再累加，只触发一次经验刷新
+  ---
+  duration_ms: 9.0449
+  type: 'test'
+  ...
+# Subtest: v2满池强制结束拾取后，旧动画完成回调不会重发或影响下一次复用
+ok 19 - v2满池强制结束拾取后，旧动画完成回调不会重发或影响下一次复用
+  ---
+  duration_ms: 5.6729
+  type: 'test'
+  ...
+# Subtest: v2传送按局内时钟蓄力3秒，带出战利品并播放离场特效，不发通关奖励
+ok 20 - v2传送按局内时钟蓄力3秒，带出战利品并播放离场特效，不发通关奖励
+  ---
+  duration_ms: 9.4195
+  type: 'test'
+  ...
+# Subtest: v2招财猫只增加基础通关勾玉，不接触局内战利品
+ok 21 - v2招财猫只增加基础通关勾玉，不接触局内战利品
+  ---
+  duration_ms: 10.6509
+  type: 'test'
+  ...
+# Subtest: 五件套装备名称与背景不混入成长及功能说明，取消武器成就
+ok 22 - 五件套装备名称与背景不混入成长及功能说明，取消武器成就
+  ---
+  duration_ms: 1.3487
+  type: 'test'
+  ...
+# Subtest: 已领取套装武器迁移为普通紫色符卷，保留强化、编号、位置且重复恢复不重复发放
+ok 23 - 已领取套装武器迁移为普通紫色符卷，保留强化、编号、位置且重复恢复不重复发放
+  ---
+  duration_ms: 0.5692
+  type: 'test'
+  ...
+# Subtest: Boss掉落拾完即可提前结束，排队奖励和未手拾宝箱未完成时继续等待
+ok 24 - Boss掉落拾完即可提前结束，排队奖励和未手拾宝箱未完成时继续等待
+  ---
+  duration_ms: 17.5539
+  type: 'test'
+  ...
+# Subtest: Boss无掉落下一帧即可结束，旧的结束回调不能结束新一轮
+ok 25 - Boss无掉落下一帧即可结束，旧的结束回调不能结束新一轮
+  ---
+  duration_ms: 14.8452
+  type: 'test'
+  ...
+# Subtest: 第9秒磁吸完成允许提前结束，旧磁吸回调不能结束新一轮
+ok 26 - 第9秒磁吸完成允许提前结束，旧磁吸回调不能结束新一轮
+  ---
+  duration_ms: 15.1517
+  type: 'test'
+  ...
+# Subtest: Boss提前结束检查包含待生成、待落地和回收奖励，野生资源不会阻塞
+ok 27 - Boss提前结束检查包含待生成、待落地和回收奖励，野生资源不会阻塞
+  ---
+  duration_ms: 8.03
+  type: 'test'
+  ...
+# Subtest: 所有关卡Boss宝箱固定一件随机装备，普通宝箱沿用原奖励池
+ok 28 - 所有关卡Boss宝箱固定一件随机装备，普通宝箱沿用原奖励池
+  ---
+  duration_ms: 31.8325
+  type: 'test'
+  ...
+# Subtest: 506最小配置无需图标或效果，并跳过图标预加载
+ok 29 - 506最小配置无需图标或效果，并跳过图标预加载
+  ---
+  duration_ms: 148.7194
+  type: 'test'
+  ...
+# Subtest: 死亡掉落506生成对应数量宝箱，普通掉落继续生成且Boss计数只包含普通掉落
+ok 30 - 死亡掉落506生成对应数量宝箱，普通掉落继续生成且Boss计数只包含普通掉落
+  ---
+  duration_ms: 39.2211
+  type: 'test'
+  ...
+# Subtest: 同一地块多个506宝箱独立开箱，卸载和存档恢复不会覆盖随机宝箱
+ok 31 - 同一地块多个506宝箱独立开箱，卸载和存档恢复不会覆盖随机宝箱
+  ---
+  duration_ms: 4.592
+  type: 'test'
+  ...
+# Subtest: 远处掉落只记录状态，地块加载时创建；Boss结算能收取未加载区域宝箱
+not ok 32 - 远处掉落只记录状态，地块加载时创建；Boss结算能收取未加载区域宝箱
+  ---
+  duration_ms: 0.7666
+  type: 'test'
+  location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\boxItemDrop.test.cjs:148:1'
+  failureType: 'testCodeFailure'
+  error: 'this.spawnRewardDrop is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    SourceMethods.pickupBox (eval at extractClass (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0TestHelpers.cjs:54:12), <anonymous>:205:39)
+    Object.onPickup (eval at extractClass (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0TestHelpers.cjs:54:12), <anonymous>:145:35)
+    Object.pickup (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\boxItemDrop.test.cjs:44:34)
+    SourceMethods.pickupBossDrops (eval at extractClass (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0TestHelpers.cjs:54:12), <anonymous>:121:29)
+    TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\boxItemDrop.test.cjs:159:15)
+    Test.runInAsyncScope (node:async_hooks:228:14)
+    Test.run (node:internal/test_runner/test:1118:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+    Test.postRun (node:internal/test_runner/test:1247:19)
+    Test.run (node:internal/test_runner/test:1175:12)
+  ...
+# Subtest: Boss宝箱收取等待开箱动画及异步奖励生成，随机宝箱不会自动打开
+ok 33 - Boss宝箱收取等待开箱动画及异步奖励生成，随机宝箱不会自动打开
+  ---
+  duration_ms: 37.2732
+  type: 'test'
+  ...
+# Subtest: 只有宝箱的Boss等待收取，第11秒保底结束未手拾宝箱的等待
+ok 34 - 只有宝箱的Boss等待收取，第11秒保底结束未手拾宝箱的等待
+  ---
+  duration_ms: 59.3278
+  type: 'test'
+  ...
+# Subtest: 全场磁吸不打开Boss宝箱，未手拾宝箱阻止提前完成
+ok 35 - 全场磁吸不打开Boss宝箱，未手拾宝箱阻止提前完成
+  ---
+  duration_ms: 29.3549
+  type: 'test'
+  ...
+# Subtest: 新掉落宝箱从怪物坐标播放散落动画，读档恢复只恢复落点
+ok 36 - 新掉落宝箱从怪物坐标播放散落动画，读档恢复只恢复落点
+  ---
+  duration_ms: 0.3915
+  type: 'test'
+  ...
+# Subtest: 宝箱散落三段总计0.48秒，落地前不能近身拾取，Boss收取在落地后执行
+ok 37 - 宝箱散落三段总计0.48秒，落地前不能近身拾取，Boss收取在落地后执行
+  ---
+  duration_ms: 73.0196
+  type: 'test'
+  ...
+# Subtest: 全部关卡宝箱勾玉装备概率相等且各35%，词条降至19%
+ok 38 - 全部关卡宝箱勾玉装备概率相等且各35%，词条降至19%
+  ---
+  duration_ms: 2.6047
+  type: 'test'
+  ...
+# Subtest: 前五关普通宝箱装备35%、Boss宝箱装备105/243，起始宝箱不抽装备
+ok 39 - 前五关普通宝箱装备35%、Boss宝箱装备105/243，起始宝箱不抽装备
+  ---
+  duration_ms: 33.7012
+  type: 'test'
+  ...
+# Subtest: 前五关抽到装备后仍按99.5%白灰装、0.5%绿装分配，不混入系统专属装备
+ok 40 - 前五关抽到装备后仍按99.5%白灰装、0.5%绿装分配，不混入系统专属装备
+  ---
+  duration_ms: 19.3129
+  type: 'test'
+  ...
+# Subtest: 正式关卡加载器与计时面板对十关时长和倍率的解释一致
+ok 41 - 正式关卡加载器与计时面板对十关时长和倍率的解释一致
+  ---
+  duration_ms: 67.4581
+  type: 'test'
+  ...
+# Subtest: 旧关卡兼容倍率一，缺项、零值、负值和非法数字明确报错
+ok 42 - 旧关卡兼容倍率一，缺项、零值、负值和非法数字明确报错
+  ---
+  duration_ms: 0.7516
+  type: 'test'
+  ...
+# Subtest: 全部关卡精确50%强化新怪，独立属性快照和无尽模式保持正确
+ok 43 - 全部关卡精确50%强化新怪，独立属性快照和无尽模式保持正确
+  ---
+  duration_ms: 85.8384
+  type: 'test'
+  ...
+# Subtest: 排队跨中场按实际初始化时刻强化，已存活、配置缓存和友军召唤物不变
+ok 44 - 排队跨中场按实际初始化时刻强化，已存活、配置缓存和友军召唤物不变
+  ---
+  duration_ms: 1.1976
+  type: 'test'
+  ...
+# Subtest: 存档中的出生倍率非法时拒绝恢复，旧存档保持兼容
+ok 45 - 存档中的出生倍率非法时拒绝恢复，旧存档保持兼容
+  ---
+  duration_ms: 0.4814
+  type: 'test'
+  ...
+# Subtest: 旧经验单位按比例换算，保留等级并限制旧曲线余量，不重复换算新存档
+ok 46 - 旧经验单位按比例换算，保留等级并限制旧曲线余量，不重复换算新存档
+  ---
+  duration_ms: 57.5866
+  type: 'test'
+  ...
+# Subtest: 怪物装备逐属性随机取整，覆盖七成、基准与一百三十个百分点
+ok 47 - 怪物装备逐属性随机取整，覆盖七成、基准与一百三十个百分点
+  ---
+  duration_ms: 2.5238
+  type: 'test'
+  ...
+# Subtest: 商店与地图宝箱不低于基准，系统赠品沿用基准
+ok 48 - 商店与地图宝箱不低于基准，系统赠品沿用基准
+  ---
+  duration_ms: 67.9581
+  type: 'test'
+  ...
+# Subtest: 随机属性经过穿脱、强化、保存恢复保持一致，预览与战力共用实际属性
+ok 49 - 随机属性经过穿脱、强化、保存恢复保持一致，预览与战力共用实际属性
+  ---
+  duration_ms: 2.3067
+  type: 'test'
+  ...
+# Subtest: 旧装备存档保持原属性，不重新抽取；损坏属性显式报错
+ok 50 - 旧装备存档保持原属性，不重新抽取；损坏属性显式报错
+  ---
+  duration_ms: 3.8734
+  type: 'test'
+  ...
+# Subtest: 拾取数值经过背包快照、续关、胜利入库不重抽且不重复发放
+ok 51 - 拾取数值经过背包快照、续关、胜利入库不重抽且不重复发放
+  ---
+  duration_ms: 59.5694
+  type: 'test'
+  ...
+# Subtest: 精英掉一至三件、首领掉二至五件，沿用装备池且标记怪物来源
+ok 52 - 精英掉一至三件、首领掉二至五件，沿用装备池且标记怪物来源
+  ---
+  duration_ms: 20.102
+  type: 'test'
+  ...
+# Subtest: 真实死亡链仅敌方非召唤精英与首领生成额外装备
+ok 53 - 真实死亡链仅敌方非召唤精英与首领生成额外装备
+  ---
+  duration_ms: 67.2076
+  type: 'test'
+  ...
+# Subtest: 所有关卡Boss箱必出装备，其他宝箱保持原抽取规则
+ok 54 - 所有关卡Boss箱必出装备，其他宝箱保持原抽取规则
+  ---
+  duration_ms: 15.8109
+  type: 'test'
+  ...
+# Subtest: 首关与友军不增幅，第二关起生命攻击护甲及技能伤害提高8%，恢复不叠加
+ok 55 - 首关与友军不增幅，第二关起生命攻击护甲及技能伤害提高8%，恢复不叠加
+  ---
+  duration_ms: 68.4272
+  type: 'test'
+  ...
+# 装备数据验证通过：交换与存档、GM发放、独立强化、金币不足、满级、异常传播、旧存档迁移、饰品替换、多属性校验与实际属性取整
+# Subtest: scripts\\equipmentData.test.cjs
+ok 6 - scripts\\equipmentData.test.cjs
+  ---
+  duration_ms: 1231.0101
+  type: 'test'
+  ...
+# Subtest: 真实预制体展示多属性、百分比、单件战力及品质，确定按钮关闭
+ok 57 - 真实预制体展示多属性、百分比、单件战力及品质，确定按钮关闭
+  ---
+  duration_ms: 2000.2284
+  type: 'test'
+  ...
+# Subtest: 初始化时同步播放内嵌金光及音效，不请求特效资源或新增金光节点
+ok 58 - 初始化时同步播放内嵌金光及音效，不请求特效资源或新增金光节点
+  ---
+  duration_ms: 11.2917
+  type: 'test'
+  ...
+# Subtest: 读取实例副本生成升级前后快照，弹窗加载期间连点不重复强化
+ok 59 - 读取实例副本生成升级前后快照，弹窗加载期间连点不重复强化
+  ---
+  duration_ms: 8.5964
+  type: 'test'
+  ...
+# Subtest: 满级、金币不足和材料不足沿用提示，不打开成功弹窗
+ok 60 - 满级、金币不足和材料不足沿用提示，不打开成功弹窗
+  ---
+  duration_ms: 24.6606
+  type: 'test'
+  ...
+# Subtest: 装备背景明确使用无标题模式，保留关闭和遮罩交互；普通背景缺标题仍报错
+ok 61 - 装备背景明确使用无标题模式，保留关闭和遮罩交互；普通背景缺标题仍报错
+  ---
+  duration_ms: 2.9779
+  type: 'test'
+  ...
+# [EquipmentData] 已清理配置中不存在的存档装备 [ 507, 522 ]
+# [EquipmentData] 已清理配置中不存在的存档装备 [ 507, 522 ]
+# [CombatData] 已清理局内存档中配置不存在的装备 [ 522 ]
+# Subtest: 阴司降为绿色后旧超限等级迁移为10级，保留普通装备及穿戴位置
+ok 62 - 阴司降为绿色后旧超限等级迁移为10级，保留普通装备及穿戴位置
+  ---
+  duration_ms: 50.2343
+  type: 'test'
+  ...
+# Subtest: 旧编号存档清理仓库和角色装备槽，保留有效装备并保存一次
+ok 63 - 旧编号存档清理仓库和角色装备槽，保留有效装备并保存一次
+  ---
+  duration_ms: 1.9731
+  type: 'test'
+  ...
+# Subtest: 实例存档只删除缺失装备，保留有效实例编号、强化等级和下次编号
+ok 64 - 实例存档只删除缺失装备，保留有效实例编号、强化等级和下次编号
+  ---
+  duration_ms: 1.3413
+  type: 'test'
+  ...
+# Subtest: 局内暂存背包仅删除配置缺失装备，保留有效装备与体力
+ok 65 - 局内暂存背包仅删除配置缺失装备，保留有效装备与体力
+  ---
+  duration_ms: 32.3643
+  type: 'test'
+  ...
+# Subtest: 200关独立属性连续成长，中场额外精英和250人口均经正式加载器生效
+not ok 66 - 200关独立属性连续成长，中场额外精英和250人口均经正式加载器生效
+  ---
+  duration_ms: 29.86
+  type: 'test'
+  location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\monsterBalanceImplementation.test.cjs:9:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The expression evaluated to a falsy value:
+    
+      assert(run.waveList.some(w=>w.startTime===Math.round(run.plannedDuration/2)&&w.enemySpawnList.some(e=>table('unitData')[e.enemyId].unitType==='elites')))
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\monsterBalanceImplementation.test.cjs:24:13)
+    Test.runInAsyncScope (node:async_hooks:228:14)
+    Test.run (node:internal/test_runner/test:1118:25)
+    Test.start (node:internal/test_runner/test:1015:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17)
+  ...
+# Subtest: 精英随机抽取有多种结果，同一关卡重复加载与读档预热构成一致
+ok 67 - 精英随机抽取有多种结果，同一关卡重复加载与读档预热构成一致
+  ---
+  duration_ms: 29.89
+  type: 'test'
+  ...
+# Subtest: 定点召唤缩短预警后仍锁定施法时的位置，取消时不生成
+ok 68 - 定点召唤缩短预警后仍锁定施法时的位置，取消时不生成
+  ---
+  duration_ms: 156.2985
+  type: 'test'
+  ...
+# Subtest: 随机召唤每次6到10只且只选择本关已开放常规怪物
+ok 69 - 随机召唤每次6到10只且只选择本关已开放常规怪物
+  ---
+  duration_ms: 256.9657
+  type: 'test'
+  ...
+# Subtest: 弱化大弹幕三颗母弹各分裂三发，母弹与子弹均左右各30度
+ok 70 - 弱化大弹幕三颗母弹各分裂三发，母弹与子弹均左右各30度
+  ---
+  duration_ms: 205.0711
+  type: 'test'
+  ...
+# Subtest: 狙击鬼卷轴取消两层冷却，其余精英保留施法间隔
+ok 71 - 狙击鬼卷轴取消两层冷却，其余精英保留施法间隔
+  ---
+  duration_ms: 3.2685
+  type: 'test'
+  ...
+# Subtest: 波纹亚种三道居中及单道狙击，预警射程与索敌范围一致
+ok 72 - 波纹亚种三道居中及单道狙击，预警射程与索敌范围一致
+  ---
+  duration_ms: 194.2891
+  type: 'test'
+  ...
+# Subtest: 异步取池预留人口，失败释放名额并向调用方暴露错误
+ok 73 - 异步取池预留人口，失败释放名额并向调用方暴露错误
+  ---
+  duration_ms: 20.9131
+  type: 'test'
+  ...
+# Subtest: 独立生命攻击倍率只应用一次，旧出生快照恢复不被新关卡倍率覆盖
+ok 74 - 独立生命攻击倍率只应用一次，旧出生快照恢复不被新关卡倍率覆盖
+  ---
+  duration_ms: 37.8202
+  type: 'test'
+  ...
+# Subtest: 全部关卡未配置独立字段和覆盖时，常规和集群倍率均严格沿用旧协议
+ok 75 - 全部关卡未配置独立字段和覆盖时，常规和集群倍率均严格沿用旧协议
+  ---
+  duration_ms: 7841.452
+  type: 'test'
+  ...
+# Subtest: 当前200关集群狼与飞龙同档强化，普通波同种怪和其他集群保持普通倍率
+ok 76 - 当前200关集群狼与飞龙同档强化，普通波同种怪和其他集群保持普通倍率
+  ---
+  duration_ms: 6818.5262
+  type: 'test'
+  ...
+# Subtest: 集群狼与飞龙跨中场锁定独立属性，恢复存档不受新配置覆盖
+ok 77 - 集群狼与飞龙跨中场锁定独立属性，恢复存档不受新配置覆盖
+  ---
+  duration_ms: 69.524
+  type: 'test'
+  ...
+# Subtest: 精英与集群狼独立配置必须是五个正数，不接受不完整或非法倍率
+ok 78 - 精英与集群狼独立配置必须是五个正数，不接受不完整或非法倍率
+  ---
+  duration_ms: 18.9244
+  type: 'test'
+  ...
+# Subtest: 第四关后生命经验按相对上半场倍率替换，攻击护甲速度及非目标单位不变
+ok 79 - 第四关后生命经验按相对上半场倍率替换，攻击护甲速度及非目标单位不变
+  ---
+  duration_ms: 21.4573
+  type: 'test'
+  ...
+# Subtest: 第三关不启用覆盖，第四关中场前后及延迟实际初始化使用正确快照
+ok 80 - 第三关不启用覆盖，第四关中场前后及延迟实际初始化使用正确快照
+  ---
+  duration_ms: 43.2037
+  type: 'test'
+  ...
+# Subtest: 存档出生快照保留，重载配置及跨半场恢复不重复叠加生命经验
+ok 81 - 存档出生快照保留，重载配置及跨半场恢复不重复叠加生命经验
+  ---
+  duration_ms: 44.0691
+  type: 'test'
+  ...
+# Subtest: 覆盖字段为空表示关闭，配置缺项及非法值明确报错
+ok 82 - 覆盖字段为空表示关闭，配置缺项及非法值明确报错
+  ---
+  duration_ms: 47.1684
+  type: 'test'
+  ...
+# Subtest: 正式波次生成传递常规与集群来源，月升和方尖碑事件不自动套用
+ok 83 - 正式波次生成传递常规与集群来源，月升和方尖碑事件不自动套用
+  ---
+  duration_ms: 0.7284
+  type: 'test'
+  ...
+1..83
+# tests 83
+# suites 0
+# pass 77
+# fail 6
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 17528.4908

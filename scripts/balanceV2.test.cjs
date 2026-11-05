@@ -251,7 +251,7 @@ test('v2旧签到补发专属紫装只执行一次，保留旧签到天数', () 
 
 test('v2怪物技能伤害复用出生攻击半场倍率，旧入口倍率保持1', () => {
     const Skill = extractClass('assets/script/game/battle/systems/battleSkillSystem/bossSkill/baseEnemySkill.ts', ['buildScaledSkillDamage']);
-    const skill = Object.assign(new Skill(), { _unitController: { baseMultiplier: 2, unitData: { spawnScaling: { attack: 1.15 } } } });
+    const skill = Object.assign(new Skill(), { _unitController: { baseMultiplier: 2, stageAttributeMultiplier: 1, unitData: { spawnScaling: { attack: 1.15 } } } });
     assert.ok(Math.abs(skill.buildScaledSkillDamage(100) - 230) < 1e-8);
     skill._unitController.unitData = {};
     assert.equal(skill.buildScaledSkillDamage(100), 200);

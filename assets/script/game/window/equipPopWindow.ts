@@ -22,7 +22,7 @@ interface OwnedEquipPopWindowData {
 /** 局内装备只读详情参数，不依赖局外实例编号 */
 interface BattleEquipPopWindowData {
     /** 暂存装备的编号和初始强化等级 */
-    item: Pick<EquipmentInstance, 'itemId' | 'enhanceLevel'>;
+    item: Pick<EquipmentInstance, 'itemId' | 'enhanceLevel' | 'baseValues'>;
 }
 
 /** 商店装备详情，确认前仅展示配置，不创建装备实例 */
@@ -508,6 +508,7 @@ export class EquipPopWindow extends CommonPopupWindow {
                     const data: EquipEnhancePopWindowData = {
                         itemId: item.itemId,
                         beforeLevel: item.enhanceLevel,
+                        ...(item.baseValues === undefined ? {} : { baseValues: item.baseValues }),
                         afterLevel: app.userModel.equipment.getInstance(this._data.uid).enhanceLevel,
                     };
                     await app.uiMgr.showUniqueWindow(AppEventType.GAME_EQUIP_ENHANCE_POP_WINDOW, data);

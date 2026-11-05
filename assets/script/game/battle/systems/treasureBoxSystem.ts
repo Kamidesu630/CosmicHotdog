@@ -2,7 +2,6 @@
 import app from '../../../app';
 import { AppEventType } from '../../../appEventType';
 import type { EquipmentRow } from '../../../model/equipmentData';
-import { BattleMode } from '../../../model/combatData';
 import { DropItem, DropItemInitData, getDropItemPoolKey, TREASURE_EQUIPMENT_DROP_POOL_KEY } from '../common/dropItem';
 import { TreasureBox, TREASURE_BOX_POOL_KEY, TreasureBoxInitData } from '../common/treasureBox';
 import { BattleSpatialHashChannel } from './battleSpatialHashSystem';
@@ -23,6 +22,8 @@ export interface TreasureBoxSaveEntry {
     boxId?: number;
     /** 是否为 Boss 死亡追加的宝箱 */
     isBossDrop?: boolean;
+    /** 怪物死亡来源，区分精英宝箱与手动追加宝箱 */
+    isMonsterDrop?: boolean;
 }
 
 /** 当前地面宝箱的空间与地块索引 */
@@ -41,6 +42,8 @@ export interface TreasureBoxRuntime {
     extraBoxId?: number;
     /** 是否参加 Boss 结算自动开箱 */
     isBossDrop: boolean;
+    /** 怪物宝箱装备允许低于属性基准 */
+    isMonsterDrop: boolean;
 }
 
 /** 事件驱动的宝箱生成、近身拾取与奖励系统 */
@@ -221,7 +224,8 @@ export class TreasureBoxSystem {
                 if (entry.boxId !== undefined) {
                     if (!Number.isSafeInteger(entry.boxId) || entry.boxId <= 0 || entry.position === null
                         || this._extraBoxMap.has(entry.boxId)
-                        || (entry.isBossDrop !== undefined && typeof entry.isBossDrop !== 'boolean')) {
+                        || (entry.isBossDrop !== undefined && typeof entry.isBossDrop !== 'boolean')
+                        || (entry.isMonsterDrop !== undefined && typeof entry.isMonsterDrop !== 'boolean')) {
                         throw new Error('[TreasureBoxSystem] 追加宝箱存档非法');
                     }
                     this.addExtraBoxRecord({ ...entry, position: { ...entry.position } });
@@ -284,7 +288,7 @@ export class TreasureBoxSystem {
             ? this.findSpawnPosition(coordinate) : position;
         /** 当前掉落宝箱的独立记录 */
         const entry: TreasureBoxSaveEntry = {
-            boxId: this._nextExtraBoxId++, chunkKey: `${coordinate.x},${coordinate.y}`, opened: false, isBossDrop,
+            boxId: this._nextExtraBoxId++, chunkKey: `${coordinate.x},${coordinate.y}`, opened: false, isBossDrop, isMonsterDrop: true,
             position: { x: spawnPosition.x, y: spawnPosition.y, z: spawnPosition.z },
         };
         this.addExtraBoxRecord(entry);
@@ -345,7 +349,9 @@ export class TreasureBoxSystem {
         /** 当前宝箱运行时 */
         const runtime: TreasureBoxRuntime = { id: this._nextBoxId++, chunkInstanceId: instanceId, chunkKey: key,
             worldPosition: worldPosition, box: box, extraBoxId,
-            isBossDrop: extraBoxId !== undefined && this._extraBoxMap.get(extraBoxId).isBossDrop === true };
+            isBossDrop: extraBoxId !== undefined && this._extraBoxMap.get(extraBoxId).isBossDrop === true,
+            isMonsterDrop: extraBoxId !== undefined && (this._extraBoxMap.get(extraBoxId).isMonsterDrop === true
+                || this._extraBoxMap.get(extraBoxId).isBossDrop === true) };
         if (extraBoxId !== undefined) {
             this._activeExtraBoxIds.add(extraBoxId);
         }
@@ -421,8 +427,8 @@ export class TreasureBoxSystem {
         }
         this.removeChunkBox(runtime);
         app.combatData.battleSpatialHashSystem.unregister(BattleSpatialHashChannel.TREASURE_BOX, runtime.id);
-        /** 第五关 Boss 宝箱必出一件随机装备，品质沿用本关配置，其余宝箱保持原抽取规则 */
-        const rewards = runtime.isBossDrop && app.combatData.battleMode === BattleMode.NORMAL && app.combatData.mapId === 5
+        /** 所有 Boss 宝箱固定开出一件装备，品质与部位权重沿用本关配置 */
+        const rewards = runtime.isBossDrop
             ? [this._rewardData.rollEquipmentReward()]
             : this._rewardData.rollReward(Math.random,
                 runtime.extraBoxId === undefined && runtime.chunkKey === this._startingChunkKey, runtime.isBossDrop);
@@ -434,7 +440,7 @@ export class TreasureBoxSystem {
         }
         for (const reward of rewards) {
             if (reward.kind !== 'entry') {
-                rewardTasks.push(this.spawnRewardDrop(reward, runtime.worldPosition).catch(error => {
+                rewardTasks.push(this.spawnRewardDrop(reward, runtime.worldPosition, runtime.isMonsterDrop ? 'monster' : 'chest').catch(error => {
                     console.error('[TreasureBoxSystem] 宝箱奖励掉落生成失败', error);
                 }));
             }
@@ -459,7 +465,7 @@ export class TreasureBoxSystem {
     }
 
     /** 普通物品与装备复用怪物死亡散落动画，并显示奖励光柱 */
-    private async spawnRewardDrop(reward: Exclude<TreasureBoxReward, { kind: 'entry' }>, origin: Vec3) {
+    private async spawnRewardDrop(reward: Exclude<TreasureBoxReward, { kind: 'entry' }>, origin: Vec3, source: 'monster' | 'chest' = 'chest') {
         if (reward.kind === 'item' && app.itemRuntimeData.getItemRuntime(reward.itemId).itemType === 'box') {
             for (let index = 0; index < reward.count; index++) {
                 this.spawnDroppedBox(origin, false, origin);
@@ -481,7 +487,7 @@ export class TreasureBoxSystem {
             autoRecycleDelaySec: 0,
             countsTowardGlobalActiveLimit: false,
             isBossDrop: false,
-            source: 'chest',
+            source: reward.kind === 'equipment' ? source : 'chest',
         };
         /** 本次奖励使用的掉落对象池键 */
         let poolKey = 'dropItem';
@@ -496,6 +502,21 @@ export class TreasureBoxSystem {
         if (this._isShutdown && node.isValid) {
             app.objectPoolManager.getCachedScript<DropItem>(node).recycleSelf();
         }
+    }
+
+    /** 每次击杀独立抽取数量与装备，额外保留原死亡宝箱及其他掉落 */
+    public async spawnMonsterEquipment(position: Vec3, isBoss: boolean) {
+        /** 精英均匀抽取一至三件，首领均匀抽取二至五件 */
+        const count = isBoss ? 2 + Math.floor(Math.random() * 4) : 1 + Math.floor(Math.random() * 3);
+        /** 低频死亡事件并行生成少量掉落，不新增逐帧调度 */
+        const tasks: Promise<void>[] = [];
+        for (let index = 0; index < count; index++) {
+            /** 复用现有品质与部位抽取结果 */
+            const reward = this._rewardData.rollEquipmentReward();
+            if (reward.kind !== 'equipment') throw new Error('[TreasureBoxSystem] 装备池返回了非装备奖励');
+            tasks.push(this.spawnRewardDrop(reward, position, 'monster'));
+        }
+        await Promise.all(tasks);
     }
 
     /** 宝箱回收时清理地块和空间哈希引用 */

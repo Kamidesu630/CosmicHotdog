@@ -700,7 +700,7 @@ test('方尖碑追加狼群沿用普通强度与集群调度，不改变常规�
     /** 正式追加波次及生成流程 */
     const Spawn = extractClass('assets/script/game/battle/systems/spawn/enemySpawnSystems.ts', [
         'spawnObeliskWolfClusters', 'buildActiveWaveState', 'buildNextSpawnTime', 'processSingleWave', 'isWaveFinished',
-    ], { app: {} });
+    ], { app: { combatData: { isEnemyRetreating: false } }, BattleMode: { NORMAL: 'normal' } });
     /** 处于Boss波期间，追加狼群仍取最近普通波强度 */
     const waves = [{ wave: 1, startTime: 0, baseMultiplier: 0.2, bossWave: false },
         { wave: 2, startTime: 30, baseMultiplier: 10, bossWave: true },

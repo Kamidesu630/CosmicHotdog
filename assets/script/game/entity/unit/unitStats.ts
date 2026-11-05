@@ -326,8 +326,9 @@ export class UnitStats extends BattleAttributeStats {
         app.combatData.unitRegistrySystem.unregisterUnitByNode(this.node);
         /** 本次死亡生成的掉落节点数量 */
         const deathDropCount = this.spawnDeathDrops();
-        if (this.isBossUnit() && this.unitController.unitData.skipBossDeathSettlement !== true) {
-            app.notification.emit(AppEventType.BOSS_DEAD_EVENT, deathDropCount);
+        if ((this.isBossUnit() || this.unitController.unitData.isStageVictoryElite === true)
+            && this.unitController.unitData.skipBossDeathSettlement !== true) {
+            app.notification.emit(AppEventType.BOSS_DEAD_EVENT, deathDropCount, this.unitController.unitData.isStageVictoryElite === true);
         }
         this.unitController.die(isSelfDestruct);
     }
@@ -437,6 +438,11 @@ export class UnitStats extends BattleAttributeStats {
         }
 
         this.node.getWorldPosition(this._dropSpawnWorldPosition);
+        if (this.unitController.campId === 2 && this.unitController.unitData.summonerUnitId === undefined
+            && (this.unitController.unitType === 'elites' || this.isBossUnit())) {
+            app.combatData.dropRegistrySystem.spawnMonsterEquipment(this._dropSpawnWorldPosition.clone(), this.isBossUnit())
+                .catch(error => console.error('[UnitStats] 怪物装备掉落生成失败', error));
+        }
         /** 掉落生成任务列表 */
         const spawnTaskList: Promise<Node>[] = [];
         /** 参与 Boss 普通掉落拾取计数的数量，宝箱由宝箱系统独立等待 */
@@ -451,7 +457,8 @@ export class UnitStats extends BattleAttributeStats {
             const itemId = this.resolveDeathDropItemId(dropResult.itemId);
             const itemRuntime = app.itemRuntimeData.getItemRuntime(itemId);
             if (itemRuntime.itemType === 'box') {
-                app.combatData.dropRegistrySystem.spawnDroppedTreasureBox(targetWorldPosition, this.isBossUnit(), this._dropSpawnWorldPosition);
+                app.combatData.dropRegistrySystem.spawnDroppedTreasureBox(targetWorldPosition,
+                    this.isBossUnit() || this.unitController.unitData.isStageVictoryElite === true, this._dropSpawnWorldPosition);
                 continue;
             }
             /** 当前掉落初始化参数 */
@@ -466,7 +473,7 @@ export class UnitStats extends BattleAttributeStats {
                 spawnDelaySec: 0,
                 experienceMultiplier: finalExperienceDropMultiplier,
                 autoRecycleDelaySec: 10,
-                isBossDrop: this.isBossUnit(),
+                isBossDrop: this.isBossUnit() || this.unitController.unitData.isStageVictoryElite === true,
                 source: 'monster',
             };
             ordinaryDropCount += 1;
@@ -617,7 +624,7 @@ export class UnitStats extends BattleAttributeStats {
         if (!Number.isFinite(numberValue) || numberValue <= 0) {
             throw new Error(`[UnitStats] 单位基础倍率非法: unit=${this.unitController.unitData.name}, baseMultiplier=${this.unitController.baseMultiplier}`);
         }
-        return numberValue;
+        return numberValue * this.unitController.stageAttributeMultiplier;
     }
 
     /** 当前单位是否启用 GM 锁血 */

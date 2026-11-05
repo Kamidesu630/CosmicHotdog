@@ -75,7 +75,7 @@ export class BattleQuestPanel extends BaseWindow {
             throw new Error(`[BattleQuestPanel] 地图昼夜配置非法: mapId=${app.combatData.mapId}`);
         }
         /** 当前地图主线任务编号 */
-        const questId = app.combatData.mapId === 0 ? '1004' : mapRow.daytime ? '1001' : '1002';
+        const questId = app.combatData.mapId === 0 ? '1004' : '1001';
         /** 本局任务配置总表 */
         const questTable = app.dataConfig.getTable<Record<string, SideQuestRow>>('questData');
         /** 按本关精英开放时间生成支线候选，不修改共用任务表 */
@@ -93,12 +93,14 @@ export class BattleQuestPanel extends BaseWindow {
                 stageQuestTable[questId] = row;
             }
         }
-        this._mainQuest = questTable[questId];
-        /** 第0关由教程步骤推进，其他关卡沿用昼夜目标 */
-        const objectiveType = app.combatData.mapId === 0 ? 'completeTutorial' : mapRow.daytime ? 'killBoss' : 'surviveUntilEnd';
-        if (this._mainQuest.targetCount !== 1 || this._mainQuest.objectiveType !== objectiveType) {
+        /** 教程保持原目标，第一关击杀末尾精英，其余关卡击杀首领 */
+        const objectiveType = app.combatData.mapId === 0 ? 'completeTutorial' : 'killBoss';
+        if (questTable[questId].targetCount !== 1 || questTable[questId].objectiveType !== objectiveType) {
             throw new Error(`[BattleQuestPanel] 主线任务目标配置非法: questId=${questId}`);
         }
+        this._mainQuest = app.combatData.mapId === 0 ? questTable[questId]
+            : { ...questTable[questId], objectiveType: app.combatData.mapId === 1 ? 'killFinalElite' : 'killBoss',
+                description: app.combatData.mapId === 1 ? '击杀最后一只精英怪物' : '击杀首领' };
         this._mainItem = this.createItem(this._mainQuest, -1);
         this._sideQuestSystem = new BattleSideQuestSystem(stageQuestTable, mapRow.ecologyMonsterIds, {
             spawnTarget: (data, isCurrent) => data.enemyId === 1099 ? this.spawnObelisk(data, isCurrent)
@@ -369,12 +371,13 @@ export class BattleQuestPanel extends BaseWindow {
     }
 
     /** Boss击杀完成白天主线或夜晚隐藏任务，胜利沿用掉落拾取结算 */
-    public recordBossKilled() {
+    public recordBossKilled(isFinalElite = false) {
         if (app.combatData.battleMode !== BattleMode.NORMAL || app.combatData.isTargetRangeActive
             || app.combatData.gameOverReason !== GameOverReason.NONE) {
             return;
         }
-        if (this._mainQuest.objectiveType === 'killBoss') {
+        if (this._mainQuest.objectiveType === 'killBoss'
+            || (this._mainQuest.objectiveType === 'killFinalElite' && isFinalElite)) {
             this.completeMainQuest();
         } else if (this._nightBossQuest !== null) {
             this._isNightBossQuestCompleted = true;

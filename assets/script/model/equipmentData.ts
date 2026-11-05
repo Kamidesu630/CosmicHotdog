@@ -70,6 +70,8 @@ export interface EquipmentSetRow {
 
 /** 每件装备独立保存，换装时整体移动 */
 export interface EquipmentInstance {
+    /** 获得时锁定的初始属性；旧存档缺失时沿用配置基准 */
+    baseValues?: readonly number[];
     /** 持久化唯一编号 */
     uid: number;
     /** 静态配置编号 */
@@ -77,6 +79,11 @@ export interface EquipmentInstance {
     /** 当前强化等级 */
     enhanceLevel: number;
 }
+
+/** 未入库装备也携带已锁定的初始属性 */
+export type EquipmentReward = Pick<EquipmentInstance, 'itemId' | 'enhanceLevel' | 'baseValues'>;
+/** 怪物来源允许低于基准，其他随机渠道只在基准以上浮动 */
+export type EquipmentSource = 'monster' | 'chest' | 'shop' | 'reward';
 
 /** 旧版编号存档，加载后按需迁移 */
 interface LegacyEquipmentSnapshot {
@@ -166,7 +173,7 @@ export class EquipmentData {
     /** 读取独立仓库实例副本 */
     public getWarehouseInstances() {
         this.ensureMigrated();
-        return this._state.warehouse.map(item => ({ ...this.validateInstance(item) }));
+        return this._state.warehouse.map(item => this.copyInstance(this.validateInstance(item)));
     }
 
     /** 读取全部拥有的装备，包括仓库和所有角色已穿戴实例 */
@@ -175,7 +182,7 @@ export class EquipmentData {
         const items = this.getWarehouseInstances();
         for (const slots of Object.values(this._state.heroes)) {
             for (const item of slots) {
-                if (item !== null) items.push({ ...this.validateInstance(item) });
+                if (item !== null) items.push(this.copyInstance(this.validateInstance(item)));
             }
         }
         return items;
@@ -248,7 +255,7 @@ export class EquipmentData {
             if (this.getRow(item.itemId).itemType !== SLOT_TYPES[index]) {
                 throw new Error(`[EquipmentData] 存档装备与槽位类型不匹配: heroId=${heroId}, slotIndex=${index}`);
             }
-            return { ...item };
+            return this.copyInstance(item);
         });
     }
 
@@ -268,11 +275,11 @@ export class EquipmentData {
 
     /** 读取单件实例副本 */
     public getInstance(uid: number) {
-        return { ...this.findInstance(uid) };
+        return this.copyInstance(this.findInstance(uid));
     }
 
     /** 获得装备，每件均分配独立编号 */
-    public addItem(itemId: number, count = 1) {
+    public addItem(itemId: number, count = 1, source: EquipmentSource = 'reward') {
         this.ensureMigrated();
         this.getRow(itemId);
         if (!Number.isSafeInteger(count) || count <= 0) throw new Error(`[EquipmentData] 获得装备数量非法: count=${count}`);
@@ -280,9 +287,9 @@ export class EquipmentData {
         const added: EquipmentInstance[] = [];
         for (let i = 0; i < count; i++) {
             /** 本次创建的独立装备实例 */
-            const item = this.createInstance(itemId);
+            const item = { ...this.createInstance(itemId), ...(source === 'reward' ? {} : this.rollReward(itemId, source)) };
             this._state.warehouse.push(item);
-            added.push({ ...item });
+            added.push(this.copyInstance(item));
         }
         this._onChanged(true);
         return added;
@@ -298,6 +305,39 @@ export class EquipmentData {
         }
         for (const itemId of itemIds) this._state.warehouse.push(this.createInstance(itemId));
         if (itemIds.length > 0) this._onChanged(true);
+    }
+
+    /** 拾取时逐属性随机取整，赠品保持配置基准，零属性不产生额外数值 */
+    public rollReward(itemId: number, source: EquipmentSource, random: () => number = Math.random): EquipmentReward {
+        /** 当前装备基准配置 */
+        const row = this.getRow(itemId);
+        return { itemId, enhanceLevel: row.initEnhanceLevel, baseValues: row.effectValue.map(value => {
+            if (source === 'reward') return value;
+            /** 怪物及其宝箱按基准的70%至130%浮动，其他随机渠道按100%至130%浮动 */
+            const rate = source === 'monster' ? 0.7 + random() * 0.6 : 1 + random() * 0.3;
+            return Math.round(value * rate);
+        }) };
+    }
+
+    /** 胜利入库使用拾取时的数值，不再次抽取 */
+    public addRewardItems(items: EquipmentReward[]) {
+        this.ensureMigrated();
+        for (const item of items) {
+            if (item.enhanceLevel !== this.getRow(item.itemId).initEnhanceLevel) throw new Error('[EquipmentData] 入库装备初始等级非法');
+            this.validateBaseValues(item);
+        }
+        for (const item of items) this._state.warehouse.push({ ...this.createInstance(item.itemId),
+            ...(item.baseValues === undefined ? {} : { baseValues: [...item.baseValues] }) });
+        if (items.length > 0) this._onChanged(true);
+    }
+
+    /** 外部存档只允许完整、有限的初始属性；缺失字段为旧存档兼容 */
+    public validateBaseValues(item: Pick<EquipmentInstance, 'itemId' | 'baseValues'>) {
+        if (item.baseValues !== undefined && (!Array.isArray(item.baseValues)
+            || item.baseValues.length !== this.getRow(item.itemId).effectValue.length
+            || item.baseValues.some(value => !Number.isFinite(value)))) {
+            throw new Error(`[EquipmentData] 装备初始属性非法: itemId=${item.itemId}`);
+        }
     }
 
     /** GM 校验全部配置后批量发放 */
@@ -483,7 +523,7 @@ export class EquipmentData {
     }
 
     /** 当前属性与强化预览共用成长公式，不修改实例等级 */
-    private getInstanceAttributes(item: Pick<EquipmentInstance, 'itemId'>, enhanceLevel: number) {
+    private getInstanceAttributes(item: Pick<EquipmentInstance, 'itemId' | 'baseValues'>, enhanceLevel: number) {
         /** 静态装备配置 */
         const row = this.getRow(item.itemId);
         /** 品质成长配置 */
@@ -494,7 +534,10 @@ export class EquipmentData {
         const multiplier = row.growthRates !== undefined && row.growthRates.length > 0
             ? row.growthRates[0] + (enhanceLevel - 1) * row.growthRates[1]
             : growth.attributeRate * (1 + (enhanceLevel - 1) * growth.enhanceRate);
-        return keys.map((key, index) => ({ key, value: Math.floor(row.effectValue[index] * multiplier) }));
+        this.validateBaseValues(item);
+        /** 仅旧存档及配置预览没有随机属性，读取时绝不重新抽取 */
+        const values = item.baseValues === undefined ? row.effectValue : item.baseValues;
+        return keys.map((key, index) => ({ key, value: Math.floor(values[index] * multiplier) }));
     }
 
     /** 汇总角色已装备的普通属性 */
@@ -522,12 +565,12 @@ export class EquipmentData {
     }
 
     /** 计算尚未入库的局内装备战力，不依赖实例编号 */
-    public getItemPower(item: Pick<EquipmentInstance, 'itemId' | 'enhanceLevel'>) {
+    public getItemPower(item: EquipmentReward) {
         return this.calculateInstancePower(item, item.enhanceLevel);
     }
 
     /** 查询未入库装备的最终属性，复用正式成长公式 */
-    public getItemAttributes(item: Pick<EquipmentInstance, 'itemId' | 'enhanceLevel'>) {
+    public getItemAttributes(item: EquipmentReward) {
         return this.getInstanceAttributes(item, item.enhanceLevel);
     }
 
@@ -621,6 +664,8 @@ export class EquipmentData {
                     !Number.isSafeInteger(item.uid) || item.uid <= 0 || item.uid >= current.nextUid || used.has(item.uid) ||
                     !Number.isSafeInteger(item.enhanceLevel) || item.enhanceLevel < 0) throw new Error('[EquipmentData] 存档实例非法或编号重复');
                 used.add(item.uid);
+                if (item.baseValues !== undefined && (!Array.isArray(item.baseValues)
+                    || item.baseValues.some(value => !Number.isFinite(value)))) throw new Error('[EquipmentData] 存档初始属性非法');
                 if (item.enhanceLevel === 0) hasZeroLevel = true;
             }
         };
@@ -726,8 +771,14 @@ export class EquipmentData {
         return { uid: this._state.nextUid++, itemId, enhanceLevel: row.initEnhanceLevel };
     }
 
+    /** 副本隔离随机属性数组，界面和调用方不能改写正式存档 */
+    private copyInstance(item: EquipmentInstance): EquipmentInstance {
+        return { ...item, ...(item.baseValues === undefined ? {} : { baseValues: [...item.baseValues] }) };
+    }
+
     /** 配置可用后检查实例等级上限 */
     private validateInstance(item: EquipmentInstance) {
+        this.validateBaseValues(item);
         if (!Number.isSafeInteger(item.enhanceLevel) || item.enhanceLevel < 1 || item.enhanceLevel > this._getGrowth(this.getRow(item.itemId).grade).maxLevel) throw new Error(`[EquipmentData] 实例强化等级非法: uid=${item.uid}`);
         return item;
     }
@@ -739,7 +790,7 @@ export class EquipmentData {
     }
 
     /** 先汇总同名属性再评分，品质及强化只在属性计算中作用一次 */
-    private calculateInstancePower(item: Pick<EquipmentInstance, 'itemId'>, enhanceLevel: number) {
+    private calculateInstancePower(item: Pick<EquipmentInstance, 'itemId' | 'baseValues'>, enhanceLevel: number) {
         /** 单件装备贡献属性 */
         const attributes = { attack: 0, armor: 0, maxHp: 0, moveSpeed: 0, critRate: 0, critDamage: 0 };
         for (const attribute of this.getInstanceAttributes(item, enhanceLevel)) attributes[attribute.key] += attribute.value;
