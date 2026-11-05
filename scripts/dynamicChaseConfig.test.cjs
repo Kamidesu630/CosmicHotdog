@@ -18,9 +18,19 @@ test('四个移动倍率由配置初始化，改表后重新读取会改变新�
     const dragon = { unitType: 'enemy', runtimeCampId: 2, flying: true, speed: 175 };
     const moonrise = { ...wolf, isMoonriseWolf: true };
     const oldWolf = controller.buildSpawnData(wolf);
-    assert.equal(oldWolf.speed, 250);
-    assert.equal(controller.buildSpawnData(dragon).speed, 250);
-    assert.equal(controller.buildSpawnData(moonrise).speed, 270);
+    assert.ok(Math.abs(oldWolf.speed - 220) < 1e-9);
+    assert.ok(Math.abs(controller.buildSpawnData(dragon).speed - 220) < 1e-9);
+    assert.equal(controller.buildSpawnData(moonrise).speed, 240);
+    // 基础速度下限和两倍上限仍生效，月升狼继续使用独立倍率。
+    app.combatData.heroData.stats.speed = 150;
+    assert.equal(controller.buildSpawnData(wolf).speed, 165);
+    assert.equal(controller.buildSpawnData(dragon).speed, 175);
+    assert.equal(controller.buildSpawnData(moonrise).speed, 180);
+    app.combatData.heroData.stats.speed = 500;
+    assert.equal(controller.buildSpawnData(wolf).speed, 300);
+    assert.equal(controller.buildSpawnData(dragon).speed, 300);
+    assert.equal(controller.buildSpawnData(moonrise).speed, 600);
+    app.combatData.heroData.stats.speed = 200;
     Object.assign(table[1], { wolfPlayerSpeedMultiplier: 1.4, dragonPlayerSpeedMultiplier: 1.6,
         moonriseWolfPlayerSpeedMultiplier: 1.7, chasePlayerBaseSpeedLimitMultiplier: 3 });
     await rules.reload();
@@ -31,7 +41,7 @@ test('四个移动倍率由配置初始化，改表后重新读取会改变新�
     assert.equal(controller.buildSpawnData(wolf).speed, 450);
     assert.equal(controller.buildSpawnData(dragon).speed, 450);
     assert.equal(controller.buildSpawnData(moonrise).speed, 850);
-    assert.equal(oldWolf.speed, 250);
+    assert.ok(Math.abs(oldWolf.speed - 220) < 1e-9);
     assert.equal(wolf.speed, 165);
 });
 
