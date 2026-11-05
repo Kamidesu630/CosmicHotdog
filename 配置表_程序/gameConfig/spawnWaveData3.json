@@ -186,6 +186,22 @@
     "baseMultiplier": 1
   },
   "12": {
+    "startTime": 150,
+    "enemyId": [
+      201
+    ],
+    "count": [
+      1
+    ],
+    "duration": 0,
+    "isClusterWave": false,
+    "clusterWave": 0,
+    "bossWave": false,
+    "hatred": true,
+    "clearPrevEnemy": false,
+    "baseMultiplier": 1
+  },
+  "13": {
     "startTime": 180,
     "enemyId": [
       110,
@@ -203,10 +219,10 @@
     "clearPrevEnemy": false,
     "baseMultiplier": 1
   },
-  "13": {
+  "14": {
     "startTime": 180,
     "enemyId": [
-      201
+      301
     ],
     "count": [
       1
@@ -214,12 +230,12 @@
     "duration": 0,
     "isClusterWave": false,
     "clusterWave": 0,
-    "bossWave": false,
+    "bossWave": true,
     "hatred": true,
     "clearPrevEnemy": false,
     "baseMultiplier": 1
   },
-  "14": {
+  "15": {
     "startTime": 210,
     "enemyId": [
       110,
@@ -237,7 +253,7 @@
     "clearPrevEnemy": false,
     "baseMultiplier": 1
   },
-  "15": {
+  "16": {
     "startTime": 210,
     "enemyId": [
       110
@@ -253,7 +269,7 @@
     "clearPrevEnemy": false,
     "baseMultiplier": 1
   },
-  "16": {
+  "17": {
     "startTime": 215,
     "enemyId": [
       110
@@ -269,7 +285,7 @@
     "clearPrevEnemy": false,
     "baseMultiplier": 1
   },
-  "17": {
+  "18": {
     "startTime": 240,
     "enemyId": [
       110,
@@ -287,7 +303,7 @@
     "clearPrevEnemy": false,
     "baseMultiplier": 1
   },
-  "18": {
+  "19": {
     "startTime": 270,
     "enemyId": [
       110,
@@ -305,7 +321,7 @@
     "clearPrevEnemy": false,
     "baseMultiplier": 1
   },
-  "19": {
+  "20": {
     "startTime": 290,
     "enemyId": [
       101
@@ -321,7 +337,7 @@
     "clearPrevEnemy": false,
     "baseMultiplier": 1
   },
-  "20": {
+  "21": {
     "startTime": 295,
     "enemyId": [
       101
@@ -337,7 +353,7 @@
     "clearPrevEnemy": false,
     "baseMultiplier": 1
   },
-  "21": {
+  "22": {
     "startTime": 300,
     "enemyId": [
       110,
@@ -355,7 +371,7 @@
     "clearPrevEnemy": false,
     "baseMultiplier": 1
   },
-  "22": {
+  "23": {
     "startTime": 330,
     "enemyId": [
       110,
@@ -373,7 +389,7 @@
     "clearPrevEnemy": false,
     "baseMultiplier": 1
   },
-  "23": {
+  "24": {
     "startTime": 330,
     "enemyId": [
       201
