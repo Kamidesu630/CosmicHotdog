@@ -1,0 +1,45 @@
+{
+  "stages": 200,
+  "waveCount": 8480,
+  "comparisons": [
+    {
+      "field": "normalAttributeMultiplier",
+      "before": [
+        1.0732,
+        1.0295,
+        1.01
+      ],
+      "after": [
+        1.2878399999999999,
+        1.2354,
+        1.212
+      ]
+    },
+    {
+      "field": "eliteAttributeMultiplier",
+      "before": [
+        2.1784,
+        1.0274,
+        1.03
+      ],
+      "after": [
+        2.61408,
+        1.23288,
+        1.236
+      ]
+    },
+    {
+      "field": "bossAttributeMultiplier",
+      "before": [
+        0.9204,
+        1.0274,
+        1.03
+      ],
+      "after": [
+        1.10448,
+        1.23288,
+        1.236
+      ]
+    }
+  ]
+}

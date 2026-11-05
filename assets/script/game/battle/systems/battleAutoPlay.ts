@@ -13,7 +13,7 @@ export class BattleAutoPlay {
     /** 摇杆触摸期间由玩家临时接管，松手恢复 */
     private _joystickTouchActive = false;
     /** 托管优先搜索经验的世界距离 */
-    private readonly _experienceSearchRadius = 200;
+    private readonly _experienceSearchRadius = 300;
     /** 本轮优先拾取的经验实例 */
     private _experienceTarget: DropRuntime = null;
     /** 仍在运行的技能与敌方弹丸 */

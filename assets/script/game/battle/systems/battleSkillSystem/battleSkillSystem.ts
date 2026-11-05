@@ -13,7 +13,6 @@ import {
     BattleSkillCastResult,
     BattleSkillSourceRuntime,
 } from './skill/baseSkillConfig';
-import { ORBIT_SWORD_ORBIT_RADIUS } from './skill/orbitSword';
 import { BaseManualSkillConfig } from './skill/baseManualSkillConfig';
 import { BaseHeroPassiveSkillConfig } from './skill/baseHeroPassiveSkillConfig';
 import { BattleFrameTaskCategory } from '../battleFrameScheduler';
@@ -253,19 +252,9 @@ export class BattleSkillSystem extends BaseWindow {
         record.isSkillLevelInitialized = true;
     }
 
-    /** 按辟邪剑各等级的最大实际攻击半径计算托管间隔，无需持有该武器 */
+    /** 托管固定保持一百五十的碰撞边缘间距，不受武器及范围词条影响 */
     public getAutoPlayKeepDistance() {
-        /** 辟邪剑完整等级定义 */
-        const definition = app.skillRuntimeData.getSkillDefinition(1005);
-        /** 最大剑身命中长度，包含角色当前范围属性 */
-        let maxLength = 0;
-        for (const config of definition.configByLevel.values()) {
-            /** 当前等级配置的实际剑身长度 */
-            const length = app.combatData.heroData.stats.buildSkillRangeValue(Number(config['hitDiameter']), config);
-            maxLength = Math.max(maxLength, length);
-        }
-        if (!Number.isFinite(maxLength) || maxLength <= 0) throw new Error('[BattleSkillSystem] 辟邪剑最大范围配置非法');
-        return (ORBIT_SWORD_ORBIT_RADIUS + maxLength + 5) * 0.2;
+        return 150;
     }
 
     /** 获取技能等级 */

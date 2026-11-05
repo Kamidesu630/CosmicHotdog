@@ -1,0 +1,1591 @@
+{
+  "tables": {
+    "mapData": "地图关卡表2.xlsx"
+  },
+  "changes": [
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "3",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 1.3
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "4",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 1.4
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "5",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 1.5
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "6",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 1.6
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "7",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 1.7
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "8",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 1.8
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "9",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 1.9
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "10",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 2
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "11",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 2.1
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "12",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 2.2
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "13",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 2.3
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "14",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 2.4
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "15",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 2.5
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "16",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 2.6
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "17",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 2.7
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "18",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 2.8
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "19",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 2.9
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "20",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 3
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "21",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 3.1
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "22",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 3.2
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "23",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 3.3
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "24",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 3.4
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "25",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 3.5
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "26",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 3.6
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "27",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 3.7
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "28",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 3.8
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "29",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 3.9
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "30",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 4
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "31",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 4.1
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "32",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 4.2
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "33",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 4.3
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "34",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 4.4
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "35",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 4.5
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "36",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 4.6
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "37",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 4.7
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "38",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 4.8
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "39",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 4.9
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "40",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 5
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "41",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 5.1
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "42",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 5.2
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "43",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 5.3
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "44",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 5.4
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "45",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 5.5
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "46",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 5.6
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "47",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 5.7
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "48",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 5.8
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "49",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 5.9
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "50",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 6
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "51",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 6.1
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "52",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 6.2
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "53",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 6.3
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "54",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 6.4
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "55",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 6.5
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "56",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 6.6
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "57",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 6.7
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "58",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 6.8
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "59",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 6.9
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "60",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 7
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "61",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 7.1
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "62",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 7.2
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "63",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 7.3
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "64",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 7.4
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "65",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 7.5
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "66",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 7.6
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "67",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 7.7
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "68",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 7.8
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "69",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 7.9
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "70",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 8
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "71",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 8.1
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "72",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 8.2
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "73",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 8.3
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "74",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 8.4
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "75",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 8.5
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "76",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 8.6
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "77",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 8.7
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "78",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 8.8
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "79",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 8.9
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "80",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 9
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "81",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 9.1
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "82",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 9.2
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "83",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 9.3
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "84",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 9.4
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "85",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 9.5
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "86",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 9.6
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "87",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 9.7
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "88",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 9.8
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "89",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 9.9
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "90",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 10
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "91",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 10.1
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "92",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 10.2
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "93",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 10.3
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "94",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 10.4
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "95",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 10.5
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "96",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 10.6
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "97",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 10.7
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "98",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 10.8
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "99",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 10.9
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "100",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 11
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "101",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 11.1
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "102",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 11.2
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "103",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 11.3
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "104",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 11.4
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "105",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 11.5
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "106",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 11.6
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "107",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 11.7
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "108",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 11.8
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "109",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 11.9
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "110",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 12
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "111",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 12.1
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "112",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 12.2
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "113",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 12.3
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "114",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 12.4
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "115",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 12.5
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "116",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 12.6
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "117",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 12.7
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "118",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 12.8
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "119",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 12.9
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "120",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 13
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "121",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 13.1
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "122",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 13.2
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "123",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 13.3
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "124",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 13.4
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "125",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 13.5
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "126",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 13.6
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "127",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 13.7
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "128",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 13.8
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "129",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 13.9
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "130",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 14
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "131",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 14.1
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "132",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 14.2
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "133",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 14.3
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "134",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 14.4
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "135",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 14.5
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "136",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 14.6
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "137",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 14.7
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "138",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 14.8
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "139",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 14.9
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "140",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 15
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "141",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 15.1
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "142",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 15.2
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "143",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 15.3
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "144",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 15.4
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "145",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 15.5
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "146",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 15.6
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "147",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 15.7
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "148",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 15.8
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "149",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 15.9
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "150",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 16
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "151",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 16.1
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "152",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 16.2
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "153",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 16.3
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "154",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 16.4
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "155",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 16.5
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "156",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 16.6
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "157",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 16.7
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "158",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 16.8
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "159",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 16.9
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "160",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 17
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "161",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 17.1
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "162",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 17.2
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "163",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 17.3
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "164",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 17.4
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "165",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 17.5
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "166",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 17.6
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "167",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 17.7
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "168",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 17.8
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "169",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 17.9
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "170",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 18
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "171",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 18.1
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "172",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 18.2
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "173",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 18.3
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "174",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 18.4
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "175",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 18.5
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "176",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 18.6
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "177",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 18.7
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "178",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 18.8
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "179",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 18.9
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "180",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 19
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "181",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 19.1
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "182",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 19.2
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "183",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 19.3
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "184",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 19.4
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "185",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 19.5
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "186",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 19.6
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "187",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 19.7
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "188",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 19.8
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "189",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 19.9
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "190",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 20
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "191",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 20.1
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "192",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 20.2
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "193",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 20.3
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "194",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 20.4
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "195",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 20.5
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "196",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 20.6
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "197",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 20.7
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "198",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 20.8
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "199",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 20.9
+    },
+    {
+      "table": "mapData",
+      "book": "地图关卡表2.xlsx",
+      "id": "200",
+      "field": "globalMultiplier",
+      "before": 1.2,
+      "after": 21
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+[
+  {
+    "book": "角色表.xlsx",
+    "sheet": "heroData",
+    "address": "H4",
+    "value": 172.5
+  },
+  {
+    "book": "角色表.xlsx",
+    "sheet": "heroData",
+    "address": "H5",
+    "value": 172.5
+  }
+]

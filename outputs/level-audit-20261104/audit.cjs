@@ -56,7 +56,7 @@ for (let id = 1; id <= 200; id++) {
     const normalLoad = groups.enemy.ehp / runtime.plannedDuration;
     const latePeakLoad = Math.max(...phases.slice(5)) / (runtime.plannedDuration / 10);
     /** 当前关卡完整计算数据。 */
-    const row = { id, daytime: map.daytime, seconds: runtime.plannedDuration, bossLevel: map.bossLevel,
+    const row = { id, daytime: map.daytime, seconds: runtime.plannedDuration, bossLevel: map.bossLevel, globalMultiplier: map.globalMultiplier,
         normal: map.normalAttributeMultiplier, elite: map.eliteAttributeMultiplier, boss: map.bossAttributeMultiplier,
         secondHalf: map.secondHalfMultiplier, secondHalfElite: map.secondHalfEliteMultiplier,
         secondHalfClusterWolf: map.secondHalfClusterWolfMultiplier, secondHalfBoss: map.secondHalfBossMultiplier,
@@ -64,9 +64,9 @@ for (let id = 1; id <= 200; id++) {
     if (id > 1) {
         /** 上一关对应数据。 */
         const before = rows[id - 2];
-        row.delta = { normal: row.normal.map((value, index) => change(value, before.normal[index])),
-            elite: row.elite.map((value, index) => change(value, before.elite[index])),
-            boss: row.boss.map((value, index) => change(value, before.boss[index])),
+        row.delta = { normal: row.normal.map((value, index) => change(value * (index < 3 ? row.globalMultiplier : 1), before.normal[index] * (index < 3 ? before.globalMultiplier : 1))),
+            elite: row.elite.map((value, index) => change(value * (index < 3 ? row.globalMultiplier : 1), before.elite[index] * (index < 3 ? before.globalMultiplier : 1))),
+            boss: row.boss.map((value, index) => change(value * (index < 3 ? row.globalMultiplier : 1), before.boss[index] * (index < 3 ? before.globalMultiplier : 1))),
             normalLoad: change(normalLoad, before.normalLoad), latePeakLoad: change(latePeakLoad, before.latePeakLoad),
             normalCount: change(groups.enemy.count, before.groups.enemy.count), seconds: change(row.seconds, before.seconds),
             maxBossHealth: change(groups.boss.maxHealth, before.groups.boss.maxHealth),
@@ -100,28 +100,28 @@ const result = { date: '2026-11-05', sourceDifferences, historyDifferences, segm
     biggestLoadRises: loadChanges.slice(0, 10).map(row => ({ id: row.id, percent: row.delta.normalLoad })),
     biggestLoadFalls: loadChanges.slice(-10).reverse().map(row => ({ id: row.id, percent: row.delta.normalLoad })), rows };
 assert.equal(rows.length, 200);
-assert.equal(rows[199].targets.find(target => target.type === 'boss').health, units[301].health * maps[200].bossAttributeMultiplier[0]);
+assert.equal(rows[199].targets.find(target => target.type === 'boss').health, units[301].health * maps[200].globalMultiplier * maps[200].bossAttributeMultiplier[0]);
 for (const row of rows.slice(1)) for (const key of ['normal', 'elite', 'boss']) assert(row.delta[key][0] >= 0);
 /** 中文报告的数值、百分比和范围显示。 */
 const num = value => value.toFixed(2);
 const pct = value => value === null ? '无前值' : `${value >= 0 ? '+' : ''}${num(value)}%`;
 const span = value => `${num(value.min)}%～${num(value.max)}%`;
 /** 完整逐关核验报告。 */
-const lines = ['# 关卡数值模型验算', '', '更新日期：2026-11-05。范围：当前运行配置第1—200关；已更新为相邻关属性增幅放大20%后的现值，报告生成过程不修改业务逻辑或配置。', '',
+const lines = ['# 关卡数值模型验算', '', '更新日期：2026-11-05。范围：当前运行配置第1—200关；第2关总倍率1.2，第3关1.3，此后每关增加0.1，直至第200关21.0；第1关保持1.2。报告生成过程不修改业务逻辑或配置。', '',
     '## 当前生效曲线', '',
     '- Boss等级现为每2关提升1级：第1—2关1级、第3—4关2级，直至第199—200关100级；技能按原等级节点提前解锁升级，达到技能最高节点后不再增加技能等级。',
-    '- 本轮保持第1关基准；第2—200关普通怪、精英和Boss的生命、攻击、护甲相邻关增幅，在2026-11-05修改前配置基础上乘1.2，并逐关复利累积。原有精英前期双倍血量及21—40关过渡形状纳入该基线计算。',
+    '- globalMultiplier：第1关保持1.2，第2关起为1＋关卡编号÷10。该总倍率作用于普通怪、精英和Boss的生命、攻击、护甲，并与原独立属性倍率、波次倍率、半场倍率相乘。先前错误的递增率复利修改已撤回；Boss每2关升级保留。',
     '- 第1关无Boss；第2关夜晚Boss在开局150秒登场；第3—149关中的夜晚Boss在天亮前180秒登场；第151关起夜晚双Boss保持原配置。本轮属性递增调整不修改这些波次时点。',
-    '- 第21关以后，普通怪每关生命约增加6.4400%，Boss约增加5.5777%；精英第21—40关过渡期间约增加4.69%，第41关起约增加9.0829%；三类攻击每关约增加3.3986%。四位小数舍入会产生微小差异。',
+    '- 原独立曲线走势保留，当前相邻关生命、攻击、护甲增幅同时计入globalMultiplier变化：实际相邻倍率＝独立属性相邻倍率×本关总倍率÷上关总倍率。每关总倍率增加0.1，实际相邻关百分比随分母变化，不是固定增加10%。',
     '- 精英主动技能前后摇缩短20%，其中死亡冲锋201、213的前摇按最新要求调整为1秒，后摇仍为0.4秒；自身冷却减少2秒且不低于0，额外随机间隔恢复原版3—6秒，狙击无额外间隔，Boss间隔和玩家主动技能保持原值。',
     '- Boss死亡冲锋技能101的1—4级前摇由1.5秒缩短20%至1.2秒；连续冲锋后续段沿用原倍率同步缩短，精英冲锋保持现值。',
     '- 下半场普通怪及其他集群生命+35%、攻击+25%；精英生命+50%、攻击+30%；Boss生命+30%、攻击+20%；配表集群狼与飞龙生命和攻击均+50%。各自相对本关上半场，不重复叠乘。',
     `- 移动倍率已接入gameRules动态配置：狼追速${movementRules.wolfPlayerSpeedMultiplier}，飞龙追速${movementRules.dragonPlayerSpeedMultiplier}，月升狼追速${movementRules.moonriseWolfPlayerSpeedMultiplier}，常规追速上限为玩家基础移速的${movementRules.chasePlayerBaseSpeedLimitMultiplier}倍。常规出生速度=max(各自基础移速,min(玩家当前移速×对应追速倍率,玩家基础移速×上限倍率))；月升狼仅乘对应追速倍率。狼、飞龙、其他单位仅同组避让，飞龙不启用地面流场。`,
     '- 本轮Excel、源JSON和运行JSON的目标字段已通过正式导表核对同步；逐关验算读取本地运行JSON与正式波次解析逻辑。不进行玩家养成、装备补强或通关平衡核算。',
-    '- 本轮修改前源表、配置、报告和结果已归档到outputs/curve-growth-20pct-20261105/backup；实施记录位于该目录的实施记录.md。', '',
+    '- 本轮修改前源表、配置、报告和结果已归档到outputs/stage-global-linear-20261105/backup；本次只修改globalMultiplier。', '',
     '## 计算口径', '',
     '- 单关提升百分比＝（本关数值÷上一关数值－1）×100%。第1关没有上一关。',
-    '- 同种怪、同波次倍率、同半场下，独立属性倍率涨幅等于对应实际属性涨幅。护甲的涨幅不等于减伤率涨幅。',
+    '- 同种怪、同波次倍率、同半场下，总倍率与独立属性倍率合成后的涨幅等于对应实际属性涨幅。护甲的涨幅不等于减伤率涨幅。',
     '- 出生属性＝单位基础属性×正式波次合成倍率×类别及半场倍率；等效生命＝生命×（1＋护甲÷1000），不含额外减伤、护盾及技能机制。',
     '- 清怪负荷＝普通怪计划总等效生命÷计划时长；后半场峰值是后五个十分之一时间段的最大预算每秒。两者表示理论供给量，不是胜率或统一难度评分。',
     '- 波次使用当前EnemySpawnData正式解析结果，逐只按计划出生时刻计算。未计满场250人口阻塞、跨半场排队、随机事件、召唤、狂暴、走位、Boss技能变化及玩家成长。',
@@ -139,11 +139,12 @@ lines.push('', '## 第1关至第200关累计属性成长', '',
     '|---|---|---:|---|---|');
 for (const [key, label] of [['normal', '普通怪'], ['elite', '精英'], ['boss', 'Boss']]) {
     /** 首末关的配置属性数组。 */
-    const first = rows[0][key], last = rows[199][key];
+    const first = rows[0][key].map((value, index) => index < 3 ? value * rows[0].globalMultiplier : value);
+    const last = rows[199][key].map((value, index) => index < 3 ? value * rows[199].globalMultiplier : value);
     lines.push(`| ${label} | ${first[0]}→${last[0]} | ${pct(change(last[0], first[0]))} | ${first[1]}→${last[1]} | ${first[2]}→${last[2]} |`);
 }
 lines.push('', '第1—200关三类单位的配置速度倍率始终为1，未随关卡递增；实际速度仍受追速、技能等机制影响。', '',
-    '## 全部关卡逐关属性涨幅', '', '护甲列依次为普通怪／精英／Boss；本表均比较上半场独立倍率。', '',
+    '## 全部关卡逐关属性涨幅', '', '护甲列依次为普通怪／精英／Boss；本表比较上半场总倍率与独立属性倍率的合成结果。', '',
     '| 关卡 | 普通生命 | 普通攻击 | 精英生命 | 精英攻击 | Boss生命 | Boss攻击 | 护甲 |',
     '|---|---:|---:|---:|---:|---:|---:|---|');
 for (const row of rows) lines.push(row.delta === null ? '| 1 | 基准 | 基准 | 基准 | 基准 | 基准 | 基准 | 基准 |'

@@ -242,12 +242,12 @@ export class SkillPanel {
         }
     }
 
-    /** 设置窗口切换自动施法模式 */
+    /** 托管切换后同步主动技能自动施法 */
     private onCastModeChanged() {
         this.syncManualSkillCastMode();
     }
 
-    /** 将自动施法设置同步到全部主动技能 */
+    /** 主动技能自动施法统一跟随本局托管，忽略旧存档中的独立开关 */
     private syncManualSkillCastMode() {
         const heroNode = app.combatData.heroData.node;
         for (let i = 0; i < this._skillSlotRuntimeList.length; i++) {
@@ -255,7 +255,7 @@ export class SkillPanel {
             app.combatData.battleSkillSystem.setManualSkillAutoCastEnabled(
                 heroNode,
                 skillSlotRuntime.skillButton.skillId,
-                app.combatData.mapId !== 0 && app.userModel.isCastModeAuto,
+                app.combatData.mapId !== 0 && app.combatData.autoPlay.enabled,
             );
         }
     }

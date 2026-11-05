@@ -33,7 +33,7 @@ function createWorld(enemies = []) {
     const app = { combatData: {
         heroData: { stats, node: { worldPosition: position, getWorldPosition(out) { out.set(position); } } },
         joystickData: { joystickDir: new Vec3(), joystickRawDir: new Vec3() },
-        battleSkillSystem: { getAutoPlayKeepDistance: () => 40 },
+        battleSkillSystem: { getAutoPlayKeepDistance: () => 150 },
         dropRegistrySystem: { findNearestExperience: () => null },
         playerCollisionSystem: { isDirectPathClear: () => true, resolveWorldMovement(start, end, radius, out) { out.set(end); } },
         mapPathfindingSystems: { isDirectPathClear: () => true },
@@ -90,7 +90,7 @@ test('自动接近最近目标，到达间隔后停止，过近时后退', () =>
     const world = createWorld([enemy(1, 400), enemy(2, 200)]);
     world.controller.setEnabled(true);
     assert(world.controller.getDirection(0.1, world.stats).x > 0.9);
-    world.position.x = 140;
+    world.position.x = 30;
     world.controller.suspend();
     assert.equal(Vec3.distance(world.controller.getDirection(0.1, world.stats), new Vec3()), 0);
     world.position.x = 180;
@@ -209,27 +209,13 @@ test('切换托管清除旧输入，暂停清除旧方向，退出清理危险�
     assert.equal(world.controller.sources.size, 0);
 });
 
-test('托管间隔取辟邪剑全部等级的最大实际范围乘百分之二十', () => {
-    /** 正式技能系统源码及目标方法 */
-    const source = fs.readFileSync(path.join(__dirname, '../assets/script/game/battle/systems/battleSkillSystem/battleSkillSystem.ts'), 'utf8');
-    const ast = ts.createSourceFile('battleSkillSystem.ts', source, ts.ScriptTarget.Latest, true);
-    const declaration = ast.statements.find(node => ts.isClassDeclaration(node));
-    const method = declaration.members.find(node => node.name && node.name.getText(ast) === 'getAutoPlayKeepDistance');
-    /** 取不同等级与范围倍率，确保不是固定距离或当前等级距离 */
-    const configs = new Map([[1, { hitDiameter: 100 }], [2, { hitDiameter: 200 }], [3, { hitDiameter: 150 }]]);
-    const app = { skillRuntimeData: { getSkillDefinition: () => ({ configByLevel: configs }) },
-        combatData: { heroData: { stats: { buildSkillRangeValue: base => base * 1.5 } } } };
-    /** 运行正式方法，同时核对共享环绕半径与现有预制体一致 */
-    const compiled = ts.transpileModule('class SkillSystem {' + method.getText(ast) + '}', { compilerOptions: { target: ts.ScriptTarget.ES2020 } }).outputText;
-    const prefab = JSON.parse(fs.readFileSync(path.join(__dirname, '../assets/res/battle/skill/heroSkill/weapon/orbitSword/prefab/followerSword.prefab'), 'utf8'));
-    const radius = prefab.find(node => node.__type__ === 'cc.Node' && node._name === 'sword')._lpos.y;
-    const System = new Function('app', 'ORBIT_SWORD_ORBIT_RADIUS', compiled + ';return SkillSystem;')(app, radius);
-    assert.equal(new System().getAutoPlayKeepDistance(), (radius + 300 + 5) * 0.2);
-    configs.clear();
-    assert.throws(() => new System().getAutoPlayKeepDistance(), /最大范围配置非法/);
+test('托管间距固定一百五十，无需读取辟邪剑或角色范围属性', () => {
+    /** 不提供武器及角色数据，确认正式方法已解除依赖 */
+    const System = extractClass('assets/script/game/battle/systems/battleSkillSystem/battleSkillSystem.ts', ['getAutoPlayKeepDistance']);
+    assert.equal(new System().getAutoPlayKeepDistance(), 150);
 });
 
-test('经验搜索严格限制二百半径，只选择最近且尚未拾取的经验', () => {
+test('经验搜索严格限制三百半径，只选择最近且尚未拾取的经验', () => {
     /** 正式物品类型与空间查询边界 */
     const app = { itemRuntimeData: { getItemRuntime: id => ({ itemType: id === 1 ? 'exp' : 'gold' }) } };
     const Registry = extractClass('assets/script/game/battle/systems/dropRegistrySystem.ts',
@@ -238,21 +224,21 @@ test('经验搜索严格限制二百半径，只选择最近且尚未拾取的�
     const drop = (x, y, itemId = 1, isPicking = false, equipmentItemId = 0) =>
         ({ worldPosition: new Vec3(x, y), itemId, isPicking, dropItem: { equipmentItemId } });
     /** 查询候选包括范围边界、矩形边角、金币、装备与飞行中经验 */
-    const boundary = drop(200, 0);
+    const boundary = drop(300, 0);
     const nearest = drop(80, 0);
-    const candidates = [boundary, drop(160, 160), drop(10, 0, 2), drop(20, 0, 1, true), drop(30, 0, 1, false, 101), nearest];
+    const candidates = [boundary, drop(240, 240), drop(10, 0, 2), drop(20, 0, 1, true), drop(30, 0, 1, false, 101), nearest];
     /** 正式查询器复用同一个候选缓冲 */
     const registry = Object.assign(new Registry(), { _autoPlayExperienceCandidates: [],
         _battleSpatialHashSystem: { queryWorldBounds(channel, minX, minY, maxX, maxY, out) {
-            assert.deepEqual([channel, minX, minY, maxX, maxY], ['drop', -200, -200, 200, 200]);
+            assert.deepEqual([channel, minX, minY, maxX, maxY], ['drop', -300, -300, 300, 300]);
             out.length = 0;
             out.push(...candidates);
         } } });
-    assert.equal(registry.findNearestExperience(new Vec3(), 200), nearest);
+    assert.equal(registry.findNearestExperience(new Vec3(), 300), nearest);
     candidates.pop();
-    assert.equal(registry.findNearestExperience(new Vec3(), 200), boundary);
+    assert.equal(registry.findNearestExperience(new Vec3(), 300), boundary);
     candidates.shift();
-    assert.equal(registry.findNearestExperience(new Vec3(), 200), null);
+    assert.equal(registry.findNearestExperience(new Vec3(), 300), null);
 });
 
 test('附近经验优先于追敌，拾取后恢复追敌，无敌人时也能拾取', () => {
@@ -261,7 +247,7 @@ test('附近经验优先于追敌，拾取后恢复追敌，无敌人时也能�
     /** 当前可拾取经验，领取后由正式查询返回空 */
     let experience = { worldPosition: new Vec3(-100, 0) };
     world.app.combatData.dropRegistrySystem.findNearestExperience = (position, radius) => {
-        assert.equal(radius, 200);
+        assert.equal(radius, 300);
         return experience;
     };
     world.controller.setEnabled(true);
@@ -351,4 +337,63 @@ test('触摸取消、暂停和隐藏触摸层均释放人工接管，关闭托�
     world.controller.reset();
     world.controller.setEnabled(true);
     assert.equal(world.controller.isRunning, true);
+});
+
+test('主动技能只跟随托管开关，旧自动施法存档不再独立启用技能', () => {
+    /** 正式托管与技能栏同步方法 */
+    const world = createWorld();
+    const app = world.app;
+    const Panel = extractClass('assets/script/game/battle/ui/battleCommon/skillPanel.ts',
+        ['syncManualSkillCastMode', 'onCastModeChanged'], { app }, true);
+    const panel = Object.assign(new Panel(), { _skillSlotRuntimeList: [
+        { skillButton: { skillId: 101 } }, { skillButton: { skillId: 102 } },
+    ] });
+    /** 实际同步到技能系统的自动施法状态 */
+    const states = new Map();
+    app.combatData.mapId = 1;
+    app.combatData.battleSkillSystem.setManualSkillAutoCastEnabled = (node, skillId, enabled) => states.set(skillId, enabled);
+    // 复现旧存档为自动施法，但本局尚未开启托管。
+    app.userModel.isCastModeAuto = true;
+    panel.syncManualSkillCastMode();
+    assert.deepEqual([...states.values()], [false, false]);
+    /** 使用现有模式变更通知边界，托管按钮切换立即同步技能栏 */
+    let savedMode = true;
+    Object.defineProperty(app.userModel, 'isCastModeAuto', {
+        get() { return savedMode; },
+        set(value) { savedMode = value; panel.onCastModeChanged(); },
+    });
+    world.controller.setEnabled(true);
+    assert.deepEqual([...states.values()], [true, true]);
+    world.controller.setJoystickTouchActive(true);
+    assert.deepEqual([...states.values()], [true, true]);
+    world.controller.setEnabled(false);
+    assert.deepEqual([...states.values()], [false, false]);
+    app.userModel.isCastModeAuto = true;
+    assert.deepEqual([...states.values()], [false, false]);
+    // 新建技能槽或刷新技能栏时，同样直接读取当前托管状态。
+    world.controller.setJoystickTouchActive(false);
+    world.controller.setEnabled(true);
+    app.userModel.isCastModeAuto = false;
+    panel.syncManualSkillCastMode();
+    assert.deepEqual([...states.values()], [true, true]);
+    app.combatData.mapId = 0;
+    panel.syncManualSkillCastMode();
+    assert.deepEqual([...states.values()], [false, false]);
+});
+
+test('设置页隐藏独立自动施法开关，其他设置仍正常绑定', () => {
+    /** 当前应用与正式设置初始化入口 */
+    const world = createWorld();
+    const app = world.app;
+    const Setting = extractClass('assets/script/game/window/settingWindow.ts', ['initSetting'], { app }, true);
+    /** 已绑定的按钮及固定设置容器 */
+    const bound = [];
+    const views = { castModeBtn: { active: true, getChildByName() { throw new Error('不应绑定独立自动施法开关'); } } };
+    for (const name of ['musicBtn', 'soundBtn', 'joystickBtn', 'vibrationBtn', 'layoutBtn']) {
+        views[name] = { getChildByName: () => name };
+    }
+    const setting = Object.assign(new Setting(), { views, setButtonState() {}, bindClickEvent: button => bound.push(button) });
+    setting.initSetting();
+    assert.equal(views.castModeBtn.active, false);
+    assert.deepEqual(bound, ['musicBtn', 'soundBtn', 'joystickBtn', 'vibrationBtn', 'layoutBtn']);
 });

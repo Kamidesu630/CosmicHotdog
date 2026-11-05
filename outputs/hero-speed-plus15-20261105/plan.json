@@ -1,0 +1,23 @@
+{
+  "tables": {
+    "heroData": "角色表.xlsx"
+  },
+  "changes": [
+    {
+      "book": "角色表.xlsx",
+      "table": "heroData",
+      "id": "1",
+      "field": "speed",
+      "before": 150,
+      "after": 172.5
+    },
+    {
+      "book": "角色表.xlsx",
+      "table": "heroData",
+      "id": "2",
+      "field": "speed",
+      "before": 150,
+      "after": 172.5
+    }
+  ]
+}

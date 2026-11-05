@@ -154,9 +154,8 @@ export class SettingWindow extends CommonPopupWindow {
         this.setButtonState(this.views['vibrationBtn'], app.userModel.isVibration);
         this.bindClickEvent(vibration, this.vibrationControl);
 
-        const castMode = this.views['castModeBtn'].getChildByName('btn');
-        this.setButtonState(this.views['castModeBtn'], app.userModel.isCastModeAuto);
-        this.bindClickEvent(castMode, this.castModeControl);
+        // 主动技能自动施法已并入战斗托管，不再提供独立设置入口。
+        this.views['castModeBtn'].active = false;
 
         /** 技能栏布局切换按钮 */
         const layout = this.views['layoutBtn'].getChildByName('btn');
@@ -221,7 +220,6 @@ export class SettingWindow extends CommonPopupWindow {
         this.setButtonState(this.views['soundBtn'], app.userModel.isSound);
         this.setButtonState(this.views['joystickBtn'], app.userModel.isJoystickAuto);
         this.setButtonState(this.views['vibrationBtn'], app.userModel.isVibration);
-        this.setButtonState(this.views['castModeBtn'], app.userModel.isCastModeAuto);
         this.setButtonState(this.views['layoutBtn'], app.userModel.isSkillLayoutOpen);
     }
 
@@ -256,12 +254,6 @@ export class SettingWindow extends CommonPopupWindow {
     public joystickControl() {
         app.userModel.isJoystickAuto = !app.userModel.isJoystickAuto;
         this.setButtonState(this.views['joystickBtn'], app.userModel.isJoystickAuto);
-    }
-
-    /** 主动技能自动施法控制 */
-    public castModeControl() {
-        app.userModel.isCastModeAuto = !app.userModel.isCastModeAuto;
-        this.setButtonState(this.views['castModeBtn'], app.userModel.isCastModeAuto);
     }
 
     /** 技能栏布局位置控制 */
