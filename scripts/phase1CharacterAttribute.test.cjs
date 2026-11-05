@@ -50,7 +50,7 @@ function createBattle() {
         } },
         taskSystem: { recordTaskProgressByMax() {}, recordTaskProgressByAdd() {} },
         notification: { emit() {} },
-        combatData: { battleBuffs: [], getConsumableDamageBonus: () => 0, battleTimeSystem: { elapsedSeconds: 0, deltaSeconds: 0 }, unitRegistrySystem: {
+        combatData: { get battleEquipment() { return app.userModel.equipment; }, battleBuffs: [], getConsumableDamageBonus: () => 0, battleTimeSystem: { elapsedSeconds: 0, deltaSeconds: 0 }, unitRegistrySystem: {
             getUnitByNode: node => units.has(node) ? units.get(node) : null,
             getUnit: id => Array.from(units.values()).find(unit => unit.unitId === id) || null,
         } },
@@ -503,4 +503,43 @@ test('怪物与首领天赋减伤分别生效，环境伤害正常结算且不�
     close(battle.hero.takeDamage(50), 50 * multiplier);
     close(battle.hero.takeDamage(10, monster), 9 * multiplier);
     close(battle.hero.takeDamage(0.5, monster), 1);
+});
+
+test('局内穿脱同步技能暴击快照，保留生命、经验和已有词条，不累加旧套装', () => {
+    /** 完整正式英雄与效果系统。 */
+    const state = createBattle();
+    const { hero, app, apply } = state;
+    /** 使用正式装备模型组合完整游方套装。 */
+    const { EquipmentData } = load('assets/script/model/equipmentData.ts');
+    const gear = readConfig('equipmentData');
+    const growth = readConfig('equipmentGrowthData');
+    const equipment = new EquipmentData(() => gear, () => {}, grade => growth[grade], () => ({ totalPower: 0 }));
+    for (const [id, row] of Object.entries(gear)) if (row.setKey === 'taoistWhite') {
+        const item = equipment.addItem(Number(id))[0];
+        equipment.equip(1, item.uid);
+    }
+    app.userModel.equipment = equipment;
+    hero.initHeroAttribute();
+    hero.restoreBattleExperience(2, 0, 9999);
+    apply([effect('addAttack', 25)]);
+    hero.currentHp = 50;
+    /** 实际武器增伤在换装时更新，不重建已有技能列表。 */
+    hero.getHeroWeapon = () => ({ setEquipmentLoadout() {} });
+    const config = { affectedAttrIdList: [1], affectedAttrKeyList: [], affectedEntryIdList: [], rangeCoefficient: 1, castMode: 'auto' };
+    /** 已应用套装和局内词条的初始结果。 */
+    const before = { attack: hero.attack, critDamage: hero.currentCritDamage, level: hero.currentLevel,
+        experience: hero.currentTotalBattleExperience, health: hero.currentHp };
+    equipment.unequipAll(1);
+    hero.refreshEquipmentAttributes();
+    assert.ok(hero.attack < before.attack);
+    assert.equal(hero.currentHp, Math.min(before.health, hero.maxHealth));
+    assert.equal(hero.buildSkillDamageEffect(config, 100).skillDamageSnapshot.critDamage, hero.currentCritDamage);
+    equipment.equipAll(1);
+    hero.refreshEquipmentAttributes();
+    assert.equal(hero.attack, before.attack);
+    assert.equal(hero.currentCritDamage, before.critDamage);
+    assert.equal(hero.currentLevel, before.level);
+    assert.equal(hero.currentTotalBattleExperience, before.experience);
+    assert.equal(hero.currentHp, before.health);
+    assert.equal(hero.buildSkillDamageEffect(config, 100).skillDamageSnapshot.critDamage, before.critDamage);
 });

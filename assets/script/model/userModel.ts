@@ -225,29 +225,16 @@ export class UserModel{
         catch (error) { this._consumableCounts[20012] = count; throw error; }
         return true;
     }
-    /** 去重保存下场增益；重复使用只扣道具，不累加效果或场次。 */
+    /** 仅迁移旧存档已经扣除的下场增益，新版本不再预使用。 */
     private _pendingBattleBuffs: number[] = [];
 
     /** 只返回隔离快照，不允许界面直接修改待生效状态。 */
     public get pendingBattleBuffs() { return this._pendingBattleBuffs.slice(); }
 
-    /** 局外预使用增益，不修改当前战斗和旧局存档。 */
+    /** 仅在当前对局使用增益，局外不再预存下场效果。 */
     public useBattleBuff(itemId: number) {
-        /** 实际配置及库存。 */
-        const row = app.dataConfig.getTable<Record<string, { itemType: string }>>('consumableData')[itemId];
-        /** 本次使用前的道具库存数量。 */
-        const count = this._consumableCounts[itemId];
-        if (row.itemType !== 'battleBuff') throw new Error(`[UserModel] 物品不是下场增益: ${itemId}`);
-        if (count === undefined) return false;
-        /** 存储失败时恢复完整状态。 */
-        const previous = this._pendingBattleBuffs.slice();
-        if (count === 1) delete this._consumableCounts[itemId];
-        else this._consumableCounts[itemId] = count - 1;
-        if (!this._pendingBattleBuffs.includes(itemId)) this._pendingBattleBuffs.push(itemId);
-        try { this.saveToLocalCache(); }
-        catch (error) { this._consumableCounts[itemId] = count; this._pendingBattleBuffs = previous; throw error; }
-        app.notification.emit(AppEventType.UPDATE_HERO_PROFILE_EVENT);
-        return true;
+        if (!app.combatData.isBattleFlowActive) return false;
+        return app.combatData.useBattleItem(itemId) === 'success';
     }
 
     /** 成功创建新对局后消耗本次快照，续局不调用。 */
@@ -258,30 +245,16 @@ export class UserModel{
         try { this.saveToLocalCache(); }
         catch (error) { this._pendingBattleBuffs = previous; throw error; }
     }
-    /** 下一场新开对局的宝图效果，重复使用不叠加或顺延 */
+    /** 旧版本已预使用的宝图批次，仅保留迁移兼容 */
     private _pendingTreasureMapToken = '';
 
     /** 只供新开对局读取，续局使用自己的快照 */
     public get pendingTreasureMapToken() { return this._pendingTreasureMapToken; }
 
-    /** 使用一份宝图，库存和待生效状态在同一份用户快照中保存 */
+    /** 宝图仅能在当前对局使用，立即开启寻宝定位 */
     public useTreasureMap() {
-        /** 当前宝图实际库存 */
-        const count = this._consumableCounts[TREASURE_MAP_ITEM_ID];
-        if (count === undefined) return false;
-        /** 保存失败时恢复的原有批次 */
-        const previousToken = this._pendingTreasureMapToken;
-        if (count === 1) delete this._consumableCounts[TREASURE_MAP_ITEM_ID];
-        else this._consumableCounts[TREASURE_MAP_ITEM_ID] = count - 1;
-        if (previousToken === '') this._pendingTreasureMapToken = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
-        try { this.saveToLocalCache(); }
-        catch (error) {
-            this._consumableCounts[TREASURE_MAP_ITEM_ID] = count;
-            this._pendingTreasureMapToken = previousToken;
-            throw error;
-        }
-        app.notification.emit(AppEventType.UPDATE_HERO_PROFILE_EVENT);
-        return true;
+        if (!app.combatData.isBattleFlowActive) return false;
+        return app.combatData.useBattleItem(TREASURE_MAP_ITEM_ID) === 'success';
     }
 
     /** 本局快照成功保存后确认绑定，旧存档不会消费后来使用的新宝图 */
@@ -301,22 +274,25 @@ export class UserModel{
     public get reviveCoinCount() {
         /** 当前复活币库存记录 */
         const count = this._consumableCounts[REVIVE_COIN_ITEM_ID];
-        return count === undefined ? 0 : count;
+        return (count === undefined ? 0 : count) + (app.combatData.isBattleFlowActive ? app.combatData.getBattlePickupItemCount(REVIVE_COIN_ITEM_ID) : 0);
     }
 
     /** 扣除一枚复活币并持久化，保存失败恢复库存并抛出错误 */
     public consumeReviveCoin() {
-        /** 本次扣除前的库存 */
-        const previous = this.reviveCoinCount;
-        if (previous === 0) return false;
-        if (previous === 1) delete this._consumableCounts[REVIVE_COIN_ITEM_ID];
-        else this._consumableCounts[REVIVE_COIN_ITEM_ID] = previous - 1;
-        try {
-            this.saveToLocalCache();
-        } catch (error) {
-            this._consumableCounts[REVIVE_COIN_ITEM_ID] = previous;
-            throw error;
-        }
+        return app.combatData.isBattleFlowActive
+            ? app.combatData.consumeBattleItem(REVIVE_COIN_ITEM_ID)
+            : this.consumeConsumableItem(REVIVE_COIN_ITEM_ID);
+    }
+
+    /** 扣除账号已有消耗品，局内新增道具由战斗库存优先处理 */
+    public consumeConsumableItem(itemId: number) {
+        /** 保存失败时需要恢复的原有数量 */
+        const count = this._consumableCounts[itemId];
+        if (count === undefined) return false;
+        if (count === 1) delete this._consumableCounts[itemId];
+        else this._consumableCounts[itemId] = count - 1;
+        try { this.saveToLocalCache(); }
+        catch (error) { this._consumableCounts[itemId] = count; throw error; }
         app.notification.emit(AppEventType.UPDATE_HERO_PROFILE_EVENT);
         return true;
     }

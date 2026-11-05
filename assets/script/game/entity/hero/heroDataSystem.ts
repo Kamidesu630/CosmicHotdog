@@ -5,7 +5,7 @@ import { PlayerHeroData, UserModel } from "../../../model/userModel";
 import { buildHeroPowerSnapshot, HeroPowerEffect } from '../../../model/heroPowerSnapshot';
 import { getHeroStarEffects, getHeroStarGrowth, getHeroStarSkillLevels, readHeroStarSkillUpgrades, HERO_MAX_STAR, HeroStarGrowthRow } from '../../../cfg/heroStarGrowthData';
 import { getEquipmentSetAttributeEffects, resolveEquipmentSets } from '../../../model/equipmentSetRuntime';
-import type { EquipmentSetRow } from '../../../model/equipmentData';
+import type { EquipmentSetRow, EquipmentData } from '../../../model/equipmentData';
 
 /** 体魄强化局外属性键 */
 const VITALITY_SHOP_UPGRADE_ENTRY_KEY = 'vitality';
@@ -69,15 +69,17 @@ export class HeroDataSystem {
     }
 
     /** 获取角色局外最终属性快照，固定属性先相加再应用百分比成长 */
-    public getHeroPreviewAttributes(heroId: number, star: number = this.getHeroData(heroId).outGameLevel) {
+    public getHeroPreviewAttributes(heroId: number, star: number = this.getHeroData(heroId).outGameLevel,
+        /** 局内使用对局装备副本，默认仍为账号实际装备 */
+        equipmentData: EquipmentData = this._userModel.equipment) {
         /** 角色基础配置 */
         const hero = this._heroRuntimeData.getHeroRuntime(heroId);
         /** 当前角色穿戴装备的固定属性加成 */
-        const equipment = this._userModel.equipment.getHeroAttributes(heroId);
+        const equipment = equipmentData.getHeroAttributes(heroId);
         /** 当前角色已生效的局外效果 */
         const effects: HeroPowerEffect[] = this.getHeroStarEffects(heroId, star);
         effects.push(...this._userModel.talent.effects);
-        effects.push(...getEquipmentSetAttributeEffects(resolveEquipmentSets(this._userModel.equipment, heroId,
+        effects.push(...getEquipmentSetAttributeEffects(resolveEquipmentSets(equipmentData, heroId,
             app.dataConfig.getTable<Record<string, EquipmentSetRow>>('equipmentSetData'))));
         /** 局外商店完整配置 */
         const configs = buildShopUpgradeConfigList(app.dataConfig);
@@ -183,12 +185,14 @@ export class HeroDataSystem {
     }
 
     /** 最终角色属性只评分一次，不叠加六件装备评分 */
-    public getHeroPower(heroId: number) {
+    public getHeroPower(heroId: number,
+        /** 战力预览与装备列表读取同一库存 */
+        equipmentData: EquipmentData = this._userModel.equipment) {
         /** 强化与进阶评价分独立列入特殊补偿，不进入战斗模型。 */
-        const progressionPower = this._userModel.equipment.getSlotInstances(heroId)
+        const progressionPower = equipmentData.getSlotInstances(heroId)
             .reduce((sum, item) => sum + (item === null ? 0 : (item.enhanceLevel - 1) * 10), 0)
             + this.getHeroData(heroId).outGameLevel * 100;
-        return app.combatPowerWeightData.calculate(this.getHeroPreviewAttributes(heroId).powerAttributes, progressionPower);
+        return app.combatPowerWeightData.calculate(this.getHeroPreviewAttributes(heroId, this.getHeroData(heroId).outGameLevel, equipmentData).powerAttributes, progressionPower);
     }
 
     /**获取当前使用英雄局外养成数据*/

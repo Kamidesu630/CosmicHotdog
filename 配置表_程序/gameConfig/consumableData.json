@@ -58,7 +58,7 @@
   "20006": {
     "key": "treasureMap",
     "name": "寻龙宝图",
-    "desc": "使用后下一局游戏获得角色附近宝箱提示。同效果不叠加。",
+    "desc": "使用后本局游戏获得角色附近宝箱提示。同效果不叠加。",
     "itemPath": "item/icon_item_consumable_5",
     "itemType": "treasureMap",
     "useCount": 1,
@@ -87,7 +87,7 @@
   "20008": {
     "key": "luckyCat",
     "name": "招财猫",
-    "desc": "使用后下局游戏获胜后基础通关勾玉翻倍。同种效果不叠加。",
+    "desc": "使用后本局游戏获胜后基础通关勾玉翻倍。同种效果不叠加。",
     "itemPath": "item/icon_item_consumable_6",
     "itemType": "battleBuff",
     "useCount": 1,
@@ -97,7 +97,7 @@
   "20009": {
     "key": "bossDamage",
     "name": "糯米",
-    "desc": "使用后下局游戏对Boss伤害增加20%。同种效果不叠加。",
+    "desc": "使用后本局游戏对Boss伤害增加20%。同种效果不叠加。",
     "itemPath": "item/icon_item_consumable_3",
     "itemType": "battleBuff",
     "useCount": 1,
@@ -107,7 +107,7 @@
   "20010": {
     "key": "monsterDamage",
     "name": "水银",
-    "desc": "使用后下局游戏对普通敌人伤害增加10%。同种效果不叠加。",
+    "desc": "使用后本局游戏对普通敌人伤害增加10%。同种效果不叠加。",
     "itemPath": "item/icon_item_consumable_2",
     "itemType": "battleBuff",
     "useCount": 1,
@@ -117,7 +117,7 @@
   "20011": {
     "key": "damageReduction",
     "name": "金刚符箓",
-    "desc": "使用后下局游戏全伤害减少20%。同种效果不叠加。",
+    "desc": "使用后本局游戏全伤害减少20%。同种效果不叠加。",
     "itemPath": "item/icon_item_consumable_1",
     "itemType": "battleBuff",
     "useCount": 1,

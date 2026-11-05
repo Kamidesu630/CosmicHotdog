@@ -225,7 +225,7 @@ export class NoviceTutorial extends BaseWindow {
         this._step = NoviceStep.Backpack;
         app.combatData.battlePauseSystem.pause(BattlePauseReason.NOVICE);
         this.focusUi(this._hud.getChildByName('backpack'), 110, 110);
-        this.showText('拾取物品会暂时存放在背包中，<color=#FF8C00>游戏胜利后带出</color>');
+        this.showText('点击查看装备与道具，临时装备可立即穿戴，<color=#FF8C00>游戏胜利后带出</color>');
     }
 
     /** 打开背包后保持教程暂停，在窗口上方正常操作背包 */

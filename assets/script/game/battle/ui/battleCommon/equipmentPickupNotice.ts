@@ -91,7 +91,7 @@ export class EquipmentPickupNotice extends BaseWindow {
         this._isClosing = false;
         this._remainingSeconds = NOTICE_DISPLAY_SECONDS;
         this.node.active = true;
-        this._itemIcon.setData({ itemId: data.item.itemId, enhanceLevel: data.item.enhanceLevel });
+        this._itemIcon.setData({ itemId: data.item.itemId, enhanceLevel: data.item.enhanceLevel, tagText: '临时' });
         this.views['name'].getComponent(Label).string = data.name;
         this.views['power'].getComponent(Label).string = `装备战力${data.power}`;
         this.refreshTips();

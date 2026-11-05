@@ -70,6 +70,8 @@ export interface EquipmentSetRow {
 
 /** 每件装备独立保存，换装时整体移动 */
 export interface EquipmentInstance {
+    /** 本局新拾取的临时装备，胜利后才写入正式库存 */
+    temporary?: boolean;
     /** 获得时锁定的初始属性；旧存档缺失时沿用配置基准 */
     baseValues?: readonly number[];
     /** 持久化唯一编号 */
@@ -320,15 +322,58 @@ export class EquipmentData {
     }
 
     /** 胜利入库使用拾取时的数值，不再次抽取 */
-    public addRewardItems(items: EquipmentReward[]) {
+    public addRewardItems(items: EquipmentReward[], temporary = false) {
         this.ensureMigrated();
         for (const item of items) {
             if (item.enhanceLevel !== this.getRow(item.itemId).initEnhanceLevel) throw new Error('[EquipmentData] 入库装备初始等级非法');
             this.validateBaseValues(item);
         }
-        for (const item of items) this._state.warehouse.push({ ...this.createInstance(item.itemId),
-            ...(item.baseValues === undefined ? {} : { baseValues: [...item.baseValues] }) });
+        /** 本次创建的实例副本，拾取提示和局内换装共用编号 */
+        const added: EquipmentInstance[] = [];
+        for (const item of items) {
+            /** 已锁定初始属性的独立装备 */
+            const instance = { ...this.createInstance(item.itemId),
+                ...(temporary ? { temporary: true } : {}),
+                ...(item.baseValues === undefined ? {} : { baseValues: [...item.baseValues] }) };
+            this._state.warehouse.push(instance);
+            added.push(this.copyInstance(instance));
+        }
         if (items.length > 0) this._onChanged(true);
+        return added;
+    }
+
+    /** 对局只带入当前穿戴装备，独立副本不把换装或临时装备保存到账号 */
+    public createBattleCopy(heroId: number, onChanged: () => void, snapshot?: EquipmentSnapshot) {
+        this.ensureMigrated();
+        /** 共享只读配置与成长入口，独立保存所有实例状态 */
+        const battle = new EquipmentData(this._getTable, onChanged, this._getGrowth, this._calculatePower);
+        battle.restore(snapshot === undefined ? { version: 2, nextUid: this._state.nextUid,
+            warehouse: [], heroes: { [String(heroId)]: this.getSlotInstances(heroId) } } : snapshot);
+        return battle;
+    }
+
+    /** 胜利提交当前角色换装及临时装备，保留对局期间额外发放的正式装备 */
+    public commitBattle(heroId: number, battle: EquipmentData) {
+        this.ensureMigrated();
+        /** 本局仓库及出战角色装备槽 */
+        const warehouse = battle.getWarehouseInstances();
+        /** 本局实际穿戴槽位 */
+        const slots = battle.getSlotInstances(heroId);
+        /** 参与换装的原有装备编号，其他角色装备和新发放奖励不受影响 */
+        const permanentIds = new Set([...warehouse, ...slots].filter(item => item !== null && item.temporary !== true).map(item => item.uid));
+        /** 将临时编号转成正式新编号，原有装备保持原实例和强化状态 */
+        const commit = (item: EquipmentInstance): EquipmentInstance => {
+            if (item.temporary !== true) return this.findInstance(item.uid);
+            return { ...this.createInstance(item.itemId),
+                ...(item.baseValues === undefined ? {} : { baseValues: [...item.baseValues] }) };
+        };
+        /** 生成全部正式实例后再一次替换仓库与槽位 */
+        const committedWarehouse = warehouse.map(commit);
+        /** 穿戴中的临时装备同步转正 */
+        const committedSlots = slots.map(item => item === null ? null : commit(item));
+        this._state.warehouse = [...committedWarehouse, ...this._state.warehouse.filter(item => !permanentIds.has(item.uid))];
+        this._state.heroes[String(heroId)] = committedSlots;
+        this._onChanged(true);
     }
 
     /** 外部存档只允许完整、有限的初始属性；缺失字段为旧存档兼容 */
@@ -664,6 +709,7 @@ export class EquipmentData {
                     !Number.isSafeInteger(item.uid) || item.uid <= 0 || item.uid >= current.nextUid || used.has(item.uid) ||
                     !Number.isSafeInteger(item.enhanceLevel) || item.enhanceLevel < 0) throw new Error('[EquipmentData] 存档实例非法或编号重复');
                 used.add(item.uid);
+                if (item.temporary !== undefined && typeof item.temporary !== 'boolean') throw new Error('[EquipmentData] 临时装备标记非法');
                 if (item.baseValues !== undefined && (!Array.isArray(item.baseValues)
                     || item.baseValues.some(value => !Number.isFinite(value)))) throw new Error('[EquipmentData] 存档初始属性非法');
                 if (item.enhanceLevel === 0) hasZeroLevel = true;

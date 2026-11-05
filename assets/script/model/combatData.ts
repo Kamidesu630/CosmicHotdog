@@ -25,10 +25,11 @@ import type { HeroWeapon } from "../game/entity/hero/heroWeapon";
 import type { HeroSkillController } from "../game/entity/hero/heroSkillController";
 import type { LocalFlowFieldManager } from "../game/battle/systems/localFlowField/localFlowFieldManager";
 import type { BattleVisualCullingSystem } from "../game/battle/systems/battleVisualCullingSystem";
-import type { EquipmentReward, EquipmentSource } from './equipmentData';
+import type { EquipmentData, EquipmentReward, EquipmentSource, EquipmentSnapshot } from './equipmentData';
+import type { TreasureLocationProfile } from '../game/battle/systems/treasureLocationData';
 import { BattleAutoPlay } from '../game/battle/systems/battleAutoPlay';
 
-/** 局内背包条目，装备逐件保存，其他物品按编号累计 */
+/** 局内暂存道具条目，装备字段仅兼容旧版续关记录 */
 export interface BattleBackpackItem {
     /** 物品配置编号 */
     itemId: number;
@@ -59,6 +60,92 @@ export enum BattleMode {
 }
 
 export class CombatData{
+    /** 与账号库存隔离的本局装备，失败或退出直接丢弃 */
+    private _battleEquipment: EquipmentData = null;
+
+    /** 新局复制入场装备，续关恢复保存时的临时标记与穿戴状态 */
+    public beginBattleEquipment(snapshot?: EquipmentSnapshot) {
+        this._battleEquipment = app.userModel.equipment.createBattleCopy(app.userModel.useHeroId,
+            () => app.notification.emit(AppEventType.UPDATE_HERO_PROFILE_EVENT), snapshot);
+    }
+
+    /** 所有局内换装和属性查询使用同一份装备状态 */
+    public get battleEquipment() {
+        if (this._battleEquipment === null) throw new Error('[CombatData] 局内装备尚未初始化');
+        return this._battleEquipment;
+    }
+
+    /** 换装只重算装备来源，不重置本局技能、经验或生命 */
+    public refreshBattleEquipment() {
+        this.heroData.stats.refreshEquipmentAttributes();
+        app.battleSaveSystem.saveCurrentBattle();
+        app.notification.emit(AppEventType.UPDATE_HERO_PROFILE_EVENT);
+    }
+
+    /** 道具固定在装备栏前部，已有消耗品全部可见，角色碎片不带入 */
+    public getBattleConsumableItems() {
+        /** 原有库存与本局新拾取道具合并后展示 */
+        const items = new Map<number, { itemId: number; count: number }>();
+        /** 可带入的道具配置，不改变碎片获取与结算逻辑 */
+        const table = app.dataConfig.getTable<Record<string, { itemType: string }>>('consumableData');
+        for (const item of app.userModel.getConsumableItems()) {
+            if (table[item.itemId].itemType !== 'fragment' && table[item.itemId].itemType !== 'randomFragment') items.set(item.itemId, { ...item });
+        }
+        for (const item of this._battleBackpack) {
+            if (item.enhanceLevel !== undefined) continue;
+            /** 新拾取的碎片继续沿用原有胜利发放规则，不进入局内道具栏 */
+            const row = table[item.itemId];
+            if (row !== undefined && (row.itemType === 'fragment' || row.itemType === 'randomFragment')) continue;
+            /** 本局和局外的同种道具合计数量 */
+            const previous = items.get(item.itemId);
+            if (previous === undefined) items.set(item.itemId, { itemId: item.itemId, count: item.count });
+            else previous.count += item.count;
+        }
+        return [{ itemId: 501, count: this._battleGoldGain }, ...Array.from(items.values()).sort((left, right) => left.itemId - right.itemId)];
+    }
+
+    /** 优先消耗本局拾取的道具，再扣除带入库存；已消耗道具不随失败返还 */
+    public consumeBattleItem(itemId: number) {
+        /** 本局暂存的同类道具 */
+        const item = this._battleBackpackStackMap.get(itemId);
+        if (item === undefined) return app.userModel.consumeConsumableItem(itemId);
+        item.count--;
+        if (item.count === 0) {
+            this._battleBackpackStackMap.delete(itemId);
+            this._battleBackpack.splice(this._battleBackpack.indexOf(item), 1);
+        }
+        return true;
+    }
+
+    /** 复活界面读取本局新拾取的道具数量，不遍历物品列表 */
+    public getBattlePickupItemCount(itemId: number) {
+        /** 未拾取的道具没有局内记录 */
+        const item = this._battleBackpackStackMap.get(itemId);
+        return item === undefined ? 0 : item.count;
+    }
+
+    /** 增益与宝图每次使用都消耗一件，同种效果只保留一份 */
+    public useBattleItem(itemId: number) {
+        /** 固定道具配置，未知编号直接暴露错误 */
+        const row = app.dataConfig.getTable<Record<string, { itemType: string }>>('consumableData')[itemId];
+        if (row.itemType !== 'battleBuff' && row.itemType !== 'treasureMap') return 'unavailable';
+        /** 重复使用仍扣数量，但不重复添加效果或重置宝图定位状态 */
+        const alreadyActive = this.battleBuffs.includes(itemId)
+            || (row.itemType === 'treasureMap' && this.dropRegistrySystem.treasureLocation.mapToken !== '');
+        if (!this.consumeBattleItem(itemId)) return 'empty';
+        if (!alreadyActive) {
+            this.battleBuffs.push(itemId);
+            if (row.itemType === 'treasureMap') {
+                /** 宝图复用当前对局的寻宝定位来源及冷却 */
+                const location = this.dropRegistrySystem.treasureLocation;
+                location.mapToken = `battle-${this.mapId}-${this.battleTimeSystem.elapsedSeconds}`;
+                location.setSource('item:20006', app.dataConfig.getTable<Record<string, TreasureLocationProfile>>('consumableData')[itemId]);
+            }
+        }
+        app.battleSaveSystem.saveCurrentBattle();
+        app.notification.emit(AppEventType.UPDATE_HERO_PROFILE_EVENT);
+        return 'success';
+    }
     /** 本局托管与危险区域登记 */
     public readonly autoPlay = new BattleAutoPlay();
     /** 当前第0关教程控制器，普通关卡为空 */
@@ -66,17 +153,9 @@ export class CombatData{
 
     /** 消耗本场刚拾取的传送符，不扣局外库存。 */
     public consumeBattleTeleport() {
-        /** 临时背包中的可叠加传送符。 */
-        const item = this._battleBackpackStackMap.get(20012);
-        if (item === undefined) return false;
-        item.count--;
-        if (item.count === 0) {
-            this._battleBackpackStackMap.delete(20012);
-            this._battleBackpack.splice(this._battleBackpack.indexOf(item), 1);
-        }
-        return true;
+        return this.consumeBattleItem(20012);
     }
-    /** 本场锁定的增益道具，与下场预使用状态隔离。 */
+    /** 本场已经使用并生效的道具，重复使用不叠加。 */
     public battleBuffs: number[] = [];
 
     /** 目标增伤接入同一个条件增伤池，不在伤害入口重复相乘。 */
@@ -111,22 +190,20 @@ export class CombatData{
         } else {
             item.count += count;
         }
+        app.notification.emit(AppEventType.UPDATE_HERO_PROFILE_EVENT);
     }
 
     /** 暂存装备并返回提示数据，胜利前不分配局外实例编号 */
     public addBattleEquipment(itemId: number, count: number, source: EquipmentSource = 'chest') {
-        /** 装备静态配置 */
-        app.userModel.equipment.getRow(itemId);
         if (!Number.isSafeInteger(count) || count <= 0) throw new Error(`[CombatData] 背包装备数量非法: count=${count}`);
         /** 本次逐件获得的装备 */
         const items: EquipmentReward[] = [];
         for (let i = 0; i < count; i++) {
             /** 单件装备展示数据 */
-            const item = app.userModel.equipment.rollReward(itemId, source);
-            this._battleBackpack.push(this.copyBackpackItem({ ...item, count: 1 }));
+            const item = this.battleEquipment.rollReward(itemId, source);
             items.push(item);
         }
-        return items;
+        return this.battleEquipment.addRewardItems(items, true);
     }
 
     /** 校验外部续关存档中的背包内容 */
@@ -178,8 +255,11 @@ export class CombatData{
     /** 恢复暂存条目及叠加索引 */
     public restoreBattleBackpack(items: BattleBackpackItem[]) {
         this.validateBattleBackpack(items);
-        // 旧续关存档曾记录经验、回血等即时物品，现在只恢复可带出的装备与体力。
-        this._battleBackpack = items.filter(item => item.enhanceLevel !== undefined || item.itemId === 505).map(item => this.copyBackpackItem(item));
+        // 旧续关背包中的装备迁移成可穿戴临时实例，属性不重新抽取。
+        this.battleEquipment.addRewardItems(items.filter(item => item.enhanceLevel !== undefined)
+            .map(item => ({ itemId: item.itemId, enhanceLevel: item.enhanceLevel, baseValues: item.baseValues })), true);
+        this._battleBackpack = items.filter(item => item.enhanceLevel === undefined
+            && (item.itemId === 505 || app.dataConfig.getTable('consumableData')[item.itemId] !== undefined)).map(item => this.copyBackpackItem(item));
         this._battleBackpackStackMap.clear();
         for (const item of this._battleBackpack) {
             if (item.enhanceLevel === undefined) this._battleBackpackStackMap.set(item.itemId, item);
@@ -189,13 +269,7 @@ export class CombatData{
     /** 胜利时发放装备与体力，经验和回血已经在局内生效 */
     public settleBattleBackpack() {
         if (this._hasBattleBackpackSettled) return;
-        /** 本次批量入库的装备及已锁定初始属性 */
-        const equipmentItems: EquipmentReward[] = [];
-        for (const item of this._battleBackpack) {
-            if (item.enhanceLevel !== undefined) equipmentItems.push({ itemId: item.itemId,
-                enhanceLevel: item.enhanceLevel, baseValues: item.baseValues });
-        }
-        app.userModel.equipment.addRewardItems(equipmentItems);
+        app.userModel.equipment.commitBattle(app.userModel.useHeroId, this.battleEquipment);
         for (const item of this._battleBackpack) {
             if (item.enhanceLevel === undefined && app.dataConfig.getTable('consumableData')[String(item.itemId)] !== undefined) {
                 app.userModel.addConsumableItem(item.itemId, item.count);
@@ -864,6 +938,7 @@ export class CombatData{
     public resetBattleRuntimeState() {
         this.autoPlay.reset();
         this.battleBuffs = [];
+        this._battleEquipment = null;
         this._battleBackpack.length = 0;
         this._battleBackpackStackMap.clear();
         this._hasBattleBackpackSettled = false;

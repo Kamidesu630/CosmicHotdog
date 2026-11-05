@@ -1,0 +1,1641 @@
+﻿warning: in the working copy of 'assets/script/game/battle/ui/battleCommon/battleCommon.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'assets/script/game/battle/ui/battleCommon/equipmentPickupNotice.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'assets/script/game/battle/ui/battleCommon/noviceTutorial.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'assets/script/game/entity/hero/equipmentSetController.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'assets/script/game/entity/hero/heroController.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'assets/script/game/entity/hero/heroStats.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'assets/script/game/entity/hero/heroWeapon.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'assets/script/game/gameView.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'assets/script/game/globalSystem/battleSaveSystem.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'assets/script/game/globalSystem/battleWindowWarmupSystem.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'assets/script/game/window/backpackPopWindow.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'assets/script/game/window/equipPopWindow.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'assets/script/game/window/equipWindow.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'assets/script/model/combatData.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'assets/script/model/equipmentData.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'assets/script/model/userModel.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'scripts/balanceV2.test.cjs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'scripts/battleBackpack.test.cjs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'scripts/consumablePopupBehavior.test.cjs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'scripts/equipWindowInteraction.test.cjs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'scripts/equipmentAdjustment.test.cjs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'scripts/equipmentEnhancePopup.test.cjs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'scripts/equipmentSetEffects.test.cjs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'scripts/phase1CharacterAttribute.test.cjs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'scripts/startupLoading.test.cjs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'scripts/treasureLocation.test.cjs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'scripts/weaponEquipment.test.cjs', LF will be replaced by CRLF the next time Git touches it
+TAP version 13
+# warning: in the working copy of 'assets/script/game/battle/ui/battleCommon/battleCommon.ts', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'assets/script/game/battle/ui/battleCommon/equipmentPickupNotice.ts', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'assets/script/game/battle/ui/battleCommon/noviceTutorial.ts', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'assets/script/game/entity/hero/equipmentSetController.ts', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'assets/script/game/entity/hero/heroController.ts', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'assets/script/game/entity/hero/heroStats.ts', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'assets/script/game/entity/hero/heroWeapon.ts', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'assets/script/game/gameView.ts', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'assets/script/game/globalSystem/battleSaveSystem.ts', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'assets/script/game/globalSystem/battleWindowWarmupSystem.ts', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'assets/script/game/window/backpackPopWindow.ts', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'assets/script/game/window/equipPopWindow.ts', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'assets/script/game/window/equipWindow.ts', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'assets/script/model/combatData.ts', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'assets/script/model/equipmentData.ts', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'assets/script/model/userModel.ts', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'scripts/balanceV2.test.cjs', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'scripts/battleBackpack.test.cjs', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'scripts/consumablePopupBehavior.test.cjs', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'scripts/equipWindowInteraction.test.cjs', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'scripts/equipmentAdjustment.test.cjs', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'scripts/equipmentEnhancePopup.test.cjs', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'scripts/equipmentSetEffects.test.cjs', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'scripts/phase1CharacterAttribute.test.cjs', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'scripts/startupLoading.test.cjs', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'scripts/treasureLocation.test.cjs', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'scripts/weaponEquipment.test.cjs', LF will be replaced by CRLF the next time Git touches it
+# Subtest: v2前10关正式加载器、时长、生态预算及通关奖励一致
+not ok 1 - v2前10关正式加载器、时长、生态预算及通关奖励一致
+  ---
+  duration_ms: 23.1264
+  type: 'test'
+  location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\balanceV2.test.cjs:10:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    15 !== 12
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 12
+  actual: 15
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\balanceV2.test.cjs:17:16)
+    Test.runInAsyncScope (node:async_hooks:228:14)
+    Test.run (node:internal/test_runner/test:1118:25)
+    Test.start (node:internal/test_runner/test:1015:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17)
+  ...
+# Subtest: v2宝箱只抽一种奖励，第1至5关均以35%概率抽取装备且保留前期品质
+ok 2 - v2宝箱只抽一种奖励，第1至5关均以35%概率抽取装备且保留前期品质
+  ---
+  duration_ms: 140.0073
+  type: 'test'
+  ...
+# Subtest: v2商店12槽，初期即可刷新所有普通品质，4个道具专槽不出现装备
+ok 3 - v2商店12槽，初期即可刷新所有普通品质，4个道具专槽不出现装备
+  ---
+  duration_ms: 1706.8191
+  type: 'test'
+  ...
+# Subtest: v2初期商店橙装可攒钱购买，余额不足不扣款不消耗购买次数
+ok 4 - v2初期商店橙装可攒钱购买，余额不足不扣款不消耗购买次数
+  ---
+  duration_ms: 1.4533
+  type: 'test'
+  ...
+# Subtest: 阴司绿装五件成套，初始对齐白装满级、满级接近蓝装初始，普通紫装不受影响
+ok 5 - 阴司绿装五件成套，初始对齐白装满级、满级接近蓝装初始，普通紫装不受影响
+  ---
+  duration_ms: 35.9364
+  type: 'test'
+  ...
+# Subtest: v2签到与日周活跃采用新结构，第7天恰好满足首次进阶
+not ok 6 - v2签到与日周活跃采用新结构，第7天恰好满足首次进阶
+  ---
+  duration_ms: 0.8295
+  type: 'test'
+  location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\balanceV2.test.cjs:98:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      [
+        20005,
+        1,
+    +   501,
+    +   600
+    -   20005,
+    -   2
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 20005
+    1: 1
+    2: 20005
+    3: 2
+  actual:
+    0: 20005
+    1: 1
+    2: 501
+    3: 600
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\balanceV2.test.cjs:100:12)
+    Test.runInAsyncScope (node:async_hooks:228:14)
+    Test.run (node:internal/test_runner/test:1118:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+    Test.postRun (node:internal/test_runner/test:1247:19)
+    Test.run (node:internal/test_runner/test:1175:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+  ...
+# Subtest: v2精英与Boss磁吸按类型/来源分流，拾取实例防重入
+ok 7 - v2精英与Boss磁吸按类型/来源分流，拾取实例防重入
+  ---
+  duration_ms: 15.0089
+  type: 'test'
+  ...
+# Subtest: v2Boss第9秒启动磁吸，第10秒继续等待，第11秒保底补收
+ok 8 - v2Boss第9秒启动磁吸，第10秒继续等待，第11秒保底补收
+  ---
+  duration_ms: 19.0407
+  type: 'test'
+  ...
+# Subtest: v2满体力10局、多次登录约12局、补给额外约4局，允许浮动
+not ok 9 - v2满体力10局、多次登录约12局、补给额外约4局，允许浮动
+  ---
+  duration_ms: 41.946
+  type: 'test'
+  location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\balanceV2.test.cjs:140:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    15 !== 12
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 12
+  actual: 15
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\balanceV2.test.cjs:147:12)
+    Test.runInAsyncScope (node:async_hooks:228:14)
+    Test.run (node:internal/test_runner/test:1118:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+    Test.postRun (node:internal/test_runner/test:1247:19)
+    Test.run (node:internal/test_runner/test:1175:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+  ...
+# Subtest: 体力广告每次15点且可超过120，每日三次，取消不扣次数
+ok 10 - 体力广告每次15点且可超过120，每日三次，取消不扣次数
+  ---
+  duration_ms: 24.4731
+  type: 'test'
+  ...
+# Subtest: 广告超出自然上限时不截断余额，消耗到120以下才重新计时恢复
+ok 11 - 广告超出自然上限时不截断余额，消耗到120以下才重新计时恢复
+  ---
+  duration_ms: 17.9523
+  type: 'test'
+  ...
+# Subtest: v2下场增益重复使用扣件但不叠加，持久化失败回滚
+ok 12 - v2下场增益重复使用扣件但不叠加，持久化失败回滚
+  ---
+  duration_ms: 14.4972
+  type: 'test'
+  ...
+# Subtest: v2旧8槽存档迁移为12槽，保留购买与广告额度且只迁移一次
+ok 13 - v2旧8槽存档迁移为12槽，保留购买与广告额度且只迁移一次
+  ---
+  duration_ms: 278.0046
+  type: 'test'
+  ...
+# Subtest: v2旧签到补发专属紫装只执行一次，保留旧签到天数
+ok 14 - v2旧签到补发专属紫装只执行一次，保留旧签到天数
+  ---
+  duration_ms: 15.617
+  type: 'test'
+  ...
+# Subtest: v2怪物技能伤害复用出生攻击半场倍率，旧入口倍率保持1
+ok 15 - v2怪物技能伤害复用出生攻击半场倍率，旧入口倍率保持1
+  ---
+  duration_ms: 4.888
+  type: 'test'
+  ...
+# Subtest: v2全200关生态、独立普通波倍率和阶段预算合法
+ok 16 - v2全200关生态、独立普通波倍率和阶段预算合法
+  ---
+  duration_ms: 559.6043
+  type: 'test'
+  ...
+# Subtest: v2对象池无可用视觉节点时，3000份排队经验和金币仍能幂等结算与续局恢复
+not ok 17 - v2对象池无可用视觉节点时，3000份排队经验和金币仍能幂等结算与续局恢复
+  ---
+  duration_ms: 19.8759
+  type: 'test'
+  location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\balanceV2.test.cjs:276:1'
+  failureType: 'testCodeFailure'
+  error: 'this.recycleExpGroundDrop is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    onArrive (eval at extractClass (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0TestHelpers.cjs:54:12), <anonymous>:116:18)
+    TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\balanceV2.test.cjs:306:21)
+    Test.runInAsyncScope (node:async_hooks:228:14)
+    Test.run (node:internal/test_runner/test:1118:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+    Test.postRun (node:internal/test_runner/test:1247:19)
+    Test.run (node:internal/test_runner/test:1175:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+  ...
+# Subtest: v2聚合经验先逐件取整再累加，只触发一次经验刷新
+ok 18 - v2聚合经验先逐件取整再累加，只触发一次经验刷新
+  ---
+  duration_ms: 8.8293
+  type: 'test'
+  ...
+# Subtest: v2满池强制结束拾取后，旧动画完成回调不会重发或影响下一次复用
+ok 19 - v2满池强制结束拾取后，旧动画完成回调不会重发或影响下一次复用
+  ---
+  duration_ms: 5.5896
+  type: 'test'
+  ...
+# Subtest: v2传送按局内时钟蓄力3秒，带出战利品并播放离场特效，不发通关奖励
+ok 20 - v2传送按局内时钟蓄力3秒，带出战利品并播放离场特效，不发通关奖励
+  ---
+  duration_ms: 8.4825
+  type: 'test'
+  ...
+# Subtest: v2招财猫只增加基础通关勾玉，不接触局内战利品
+ok 21 - v2招财猫只增加基础通关勾玉，不接触局内战利品
+  ---
+  duration_ms: 8.0287
+  type: 'test'
+  ...
+# Subtest: 五件套装备名称与背景不混入成长及功能说明，取消武器成就
+ok 22 - 五件套装备名称与背景不混入成长及功能说明，取消武器成就
+  ---
+  duration_ms: 1.3143
+  type: 'test'
+  ...
+# Subtest: 已领取套装武器迁移为普通紫色符卷，保留强化、编号、位置且重复恢复不重复发放
+ok 23 - 已领取套装武器迁移为普通紫色符卷，保留强化、编号、位置且重复恢复不重复发放
+  ---
+  duration_ms: 0.5549
+  type: 'test'
+  ...
+# Subtest: Boss掉落拾完即可提前结束，排队奖励和未手拾宝箱未完成时继续等待
+ok 24 - Boss掉落拾完即可提前结束，排队奖励和未手拾宝箱未完成时继续等待
+  ---
+  duration_ms: 14.5085
+  type: 'test'
+  ...
+# Subtest: Boss无掉落下一帧即可结束，旧的结束回调不能结束新一轮
+ok 25 - Boss无掉落下一帧即可结束，旧的结束回调不能结束新一轮
+  ---
+  duration_ms: 16.3229
+  type: 'test'
+  ...
+# Subtest: 第9秒磁吸完成允许提前结束，旧磁吸回调不能结束新一轮
+ok 26 - 第9秒磁吸完成允许提前结束，旧磁吸回调不能结束新一轮
+  ---
+  duration_ms: 21.5401
+  type: 'test'
+  ...
+# Subtest: Boss提前结束检查包含待生成、待落地和回收奖励，野生资源不会阻塞
+ok 27 - Boss提前结束检查包含待生成、待落地和回收奖励，野生资源不会阻塞
+  ---
+  duration_ms: 11.5413
+  type: 'test'
+  ...
+# warning: in the working copy of 'assets/script/game/battle/ui/battleCommon/battleCommon.ts', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'assets/script/game/battle/ui/battleCommon/equipmentPickupNotice.ts', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'assets/script/game/battle/ui/battleCommon/noviceTutorial.ts', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'assets/script/game/entity/hero/equipmentSetController.ts', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'assets/script/game/entity/hero/heroController.ts', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'assets/script/game/entity/hero/heroStats.ts', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'assets/script/game/entity/hero/heroWeapon.ts', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'assets/script/game/gameView.ts', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'assets/script/game/globalSystem/battleSaveSystem.ts', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'assets/script/game/globalSystem/battleWindowWarmupSystem.ts', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'assets/script/game/window/backpackPopWindow.ts', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'assets/script/game/window/equipPopWindow.ts', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'assets/script/game/window/equipWindow.ts', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'assets/script/model/combatData.ts', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'assets/script/model/equipmentData.ts', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'assets/script/model/userModel.ts', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'scripts/balanceV2.test.cjs', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'scripts/battleBackpack.test.cjs', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'scripts/consumablePopupBehavior.test.cjs', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'scripts/equipWindowInteraction.test.cjs', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'scripts/equipmentAdjustment.test.cjs', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'scripts/equipmentEnhancePopup.test.cjs', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'scripts/equipmentSetEffects.test.cjs', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'scripts/phase1CharacterAttribute.test.cjs', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'scripts/startupLoading.test.cjs', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'scripts/treasureLocation.test.cjs', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'scripts/weaponEquipment.test.cjs', LF will be replaced by CRLF the next time Git touches it
+# Subtest: 金币固定首格、消耗品叠加、装备逐件暂存且胜利前不入库
+not ok 28 - 金币固定首格、消耗品叠加、装备逐件暂存且胜利前不入库
+  ---
+  duration_ms: 296.0989
+  type: 'test'
+  location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\battleBackpack.test.cjs:62:1'
+  failureType: 'testCodeFailure'
+  error: '测试缺少模块依赖: ../game/battle/systems/battleAutoPlay'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\battleBackpack.test.cjs:21:55
+    eval (eval at loadSource (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\battleBackpack.test.cjs:20:5), <anonymous>:8:26)
+    loadSource (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\battleBackpack.test.cjs:20:55)
+    createContext (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\battleBackpack.test.cjs:54:28)
+    TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\battleBackpack.test.cjs:64:42)
+    Test.runInAsyncScope (node:async_hooks:228:14)
+    Test.run (node:internal/test_runner/test:1118:25)
+    Test.start (node:internal/test_runner/test:1015:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17)
+  ...
+# Subtest: 胜利只发放装备与体力一次，装备批量入库仅写一次存档
+not ok 29 - 胜利只发放装备与体力一次，装备批量入库仅写一次存档
+  ---
+  duration_ms: 156.724
+  type: 'test'
+  location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\battleBackpack.test.cjs:76:1'
+  failureType: 'testCodeFailure'
+  error: '测试缺少模块依赖: ../game/battle/systems/battleAutoPlay'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\battleBackpack.test.cjs:21:55
+    eval (eval at loadSource (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\battleBackpack.test.cjs:20:5), <anonymous>:8:26)
+    loadSource (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\battleBackpack.test.cjs:20:55)
+    createContext (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\battleBackpack.test.cjs:54:28)
+    TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\battleBackpack.test.cjs:78:47)
+    Test.runInAsyncScope (node:async_hooks:228:14)
+    Test.run (node:internal/test_runner/test:1118:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+    Test.postRun (node:internal/test_runner/test:1247:19)
+    Test.run (node:internal/test_runner/test:1175:12)
+  ...
+# Subtest: 背包续关快照隔离，恢复后继续叠加，失败重置不发放
+not ok 30 - 背包续关快照隔离，恢复后继续叠加，失败重置不发放
+  ---
+  duration_ms: 108.8871
+  type: 'test'
+  location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\battleBackpack.test.cjs:89:1'
+  failureType: 'testCodeFailure'
+  error: '测试缺少模块依赖: ../game/battle/systems/battleAutoPlay'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\battleBackpack.test.cjs:21:55
+    eval (eval at loadSource (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\battleBackpack.test.cjs:20:5), <anonymous>:8:26)
+    loadSource (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\battleBackpack.test.cjs:20:55)
+    createContext (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\battleBackpack.test.cjs:54:28)
+    TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\battleBackpack.test.cjs:91:19)
+    Test.runInAsyncScope (node:async_hooks:228:14)
+    Test.run (node:internal/test_runner/test:1118:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+    Test.postRun (node:internal/test_runner/test:1247:19)
+    Test.run (node:internal/test_runner/test:1175:12)
+  ...
+# Subtest: 关闭背包只移除自己的暂停来源，设置暂停仍保留
+not ok 31 - 关闭背包只移除自己的暂停来源，设置暂停仍保留
+  ---
+  duration_ms: 101.8892
+  type: 'test'
+  location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\battleBackpack.test.cjs:110:1'
+  failureType: 'testCodeFailure'
+  error: '测试缺少模块依赖: ../game/battle/systems/battleAutoPlay'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\battleBackpack.test.cjs:21:55
+    eval (eval at loadSource (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\battleBackpack.test.cjs:20:5), <anonymous>:8:26)
+    loadSource (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\battleBackpack.test.cjs:20:55)
+    createContext (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\battleBackpack.test.cjs:54:28)
+    TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\battleBackpack.test.cjs:112:59)
+    Test.runInAsyncScope (node:async_hooks:228:14)
+    Test.run (node:internal/test_runner/test:1118:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+    Test.postRun (node:internal/test_runner/test:1247:19)
+    Test.run (node:internal/test_runner/test:1175:12)
+  ...
+# Subtest: 旧续关存档中的经验和回血条目不进入背包及后续存档
+not ok 32 - 旧续关存档中的经验和回血条目不进入背包及后续存档
+  ---
+  duration_ms: 96.2701
+  type: 'test'
+  location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\battleBackpack.test.cjs:124:1'
+  failureType: 'testCodeFailure'
+  error: '测试缺少模块依赖: ../game/battle/systems/battleAutoPlay'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\battleBackpack.test.cjs:21:55
+    eval (eval at loadSource (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\battleBackpack.test.cjs:20:5), <anonymous>:8:26)
+    loadSource (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\battleBackpack.test.cjs:20:55)
+    createContext (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\battleBackpack.test.cjs:54:28)
+    TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\battleBackpack.test.cjs:126:24)
+    Test.runInAsyncScope (node:async_hooks:228:14)
+    Test.run (node:internal/test_runner/test:1118:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+    Test.postRun (node:internal/test_runner/test:1247:19)
+    Test.run (node:internal/test_runner/test:1175:12)
+  ...
+# Subtest: 临时装备详情隐藏操作，只读展示属性和套装且不查询仓库实例
+not ok 33 - 临时装备详情隐藏操作，只读展示属性和套装且不查询仓库实例
+  ---
+  duration_ms: 84.7198
+  type: 'test'
+  location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\battleBackpack.test.cjs:220:1'
+  failureType: 'testCodeFailure'
+  error: '测试缺少模块依赖: ../game/battle/systems/battleAutoPlay'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\battleBackpack.test.cjs:21:55
+    eval (eval at loadSource (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\battleBackpack.test.cjs:20:5), <anonymous>:8:26)
+    loadSource (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\battleBackpack.test.cjs:20:55)
+    createContext (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\battleBackpack.test.cjs:54:28)
+    createDetailContext (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\battleBackpack.test.cjs:163:21)
+    TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\battleBackpack.test.cjs:222:53)
+    Test.runInAsyncScope (node:async_hooks:228:14)
+    Test.run (node:internal/test_runner/test:1118:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+    Test.postRun (node:internal/test_runner/test:1247:19)
+  ...
+# Subtest: 局外装备详情保留操作与角色刷新事件
+not ok 34 - 局外装备详情保留操作与角色刷新事件
+  ---
+  duration_ms: 87.4249
+  type: 'test'
+  location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\battleBackpack.test.cjs:236:1'
+  failureType: 'testCodeFailure'
+  error: '测试缺少模块依赖: ../game/battle/systems/battleAutoPlay'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\battleBackpack.test.cjs:21:55
+    eval (eval at loadSource (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\battleBackpack.test.cjs:20:5), <anonymous>:8:26)
+    loadSource (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\battleBackpack.test.cjs:20:55)
+    createContext (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\battleBackpack.test.cjs:54:28)
+    createDetailContext (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\battleBackpack.test.cjs:163:21)
+    TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\battleBackpack.test.cjs:238:46)
+    Test.runInAsyncScope (node:async_hooks:228:14)
+    Test.run (node:internal/test_runner/test:1118:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+    Test.postRun (node:internal/test_runner/test:1247:19)
+  ...
+# Subtest: 复用图标点击读取当前装备，消耗品不打开详情且加载中不重复创建
+not ok 35 - 复用图标点击读取当前装备，消耗品不打开详情且加载中不重复创建
+  ---
+  duration_ms: 59.724
+  type: 'test'
+  location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\battleBackpack.test.cjs:248:1'
+  failureType: 'testCodeFailure'
+  error: '测试缺少模块依赖: ../game/battle/systems/battleAutoPlay'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\battleBackpack.test.cjs:21:55
+    eval (eval at loadSource (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\battleBackpack.test.cjs:20:5), <anonymous>:8:26)
+    loadSource (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\battleBackpack.test.cjs:20:55)
+    createContext (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\battleBackpack.test.cjs:54:28)
+    TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\battleBackpack.test.cjs:250:21)
+    Test.runInAsyncScope (node:async_hooks:228:14)
+    Test.run (node:internal/test_runner/test:1118:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+    Test.postRun (node:internal/test_runner/test:1247:19)
+    Test.run (node:internal/test_runner/test:1175:12)
+  ...
+# Subtest: 局外背包汇总仓库与所有角色穿戴装备，保留独立编号且快照不改存档
+not ok 36 - 局外背包汇总仓库与所有角色穿戴装备，保留独立编号且快照不改存档
+  ---
+  duration_ms: 67.5037
+  type: 'test'
+  location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\battleBackpack.test.cjs:285:1'
+  failureType: 'testCodeFailure'
+  error: '测试缺少模块依赖: ../game/battle/systems/battleAutoPlay'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\battleBackpack.test.cjs:21:55
+    eval (eval at loadSource (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\battleBackpack.test.cjs:20:5), <anonymous>:8:26)
+    loadSource (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\battleBackpack.test.cjs:20:55)
+    createContext (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\battleBackpack.test.cjs:54:28)
+    TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\battleBackpack.test.cjs:287:27)
+    Test.runInAsyncScope (node:async_hooks:228:14)
+    Test.run (node:internal/test_runner/test:1118:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+    Test.postRun (node:internal/test_runner/test:1247:19)
+    Test.run (node:internal/test_runner/test:1175:12)
+  ...
+# Subtest: 局外背包详情只隐藏equip容器，保留强化和费用
+not ok 37 - 局外背包详情只隐藏equip容器，保留强化和费用
+  ---
+  duration_ms: 57.7848
+  type: 'test'
+  location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\battleBackpack.test.cjs:301:1'
+  failureType: 'testCodeFailure'
+  error: '测试缺少模块依赖: ../game/battle/systems/battleAutoPlay'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\battleBackpack.test.cjs:21:55
+    eval (eval at loadSource (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\battleBackpack.test.cjs:20:5), <anonymous>:8:26)
+    loadSource (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\battleBackpack.test.cjs:20:55)
+    createContext (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\battleBackpack.test.cjs:54:28)
+    createDetailContext (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\battleBackpack.test.cjs:163:21)
+    TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\battleBackpack.test.cjs:303:46)
+    Test.runInAsyncScope (node:async_hooks:228:14)
+    Test.run (node:internal/test_runner/test:1118:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+    Test.postRun (node:internal/test_runner/test:1247:19)
+  ...
+# Subtest: 局外背包显示装备表和消耗品表的实际库存，包含普通消耗品与角色碎片
+not ok 38 - 局外背包显示装备表和消耗品表的实际库存，包含普通消耗品与角色碎片
+  ---
+  duration_ms: 61.7884
+  type: 'test'
+  location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\battleBackpack.test.cjs:319:1'
+  failureType: 'testCodeFailure'
+  error: '测试缺少模块依赖: ../game/battle/systems/battleAutoPlay'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\battleBackpack.test.cjs:21:55
+    eval (eval at loadSource (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\battleBackpack.test.cjs:20:5), <anonymous>:8:26)
+    loadSource (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\battleBackpack.test.cjs:20:55)
+    createContext (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\battleBackpack.test.cjs:54:28)
+    TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\battleBackpack.test.cjs:321:32)
+    Test.runInAsyncScope (node:async_hooks:228:14)
+    Test.run (node:internal/test_runner/test:1118:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+    Test.postRun (node:internal/test_runner/test:1247:19)
+    Test.run (node:internal/test_runner/test:1175:12)
+  ...
+# Subtest: 武器详情复用特性区显示星标及富文本，仍保留基础属性与穿戴操作
+not ok 39 - 武器详情复用特性区显示星标及富文本，仍保留基础属性与穿戴操作
+  ---
+  duration_ms: 56.0703
+  type: 'test'
+  location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\battleBackpack.test.cjs:395:1'
+  failureType: 'testCodeFailure'
+  error: '测试缺少模块依赖: ../game/battle/systems/battleAutoPlay'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\battleBackpack.test.cjs:21:55
+    eval (eval at loadSource (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\battleBackpack.test.cjs:20:5), <anonymous>:8:26)
+    loadSource (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\battleBackpack.test.cjs:20:55)
+    createContext (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\battleBackpack.test.cjs:54:28)
+    createDetailContext (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\battleBackpack.test.cjs:163:21)
+    TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\battleBackpack.test.cjs:397:40)
+    Test.runInAsyncScope (node:async_hooks:228:14)
+    Test.run (node:internal/test_runner/test:1118:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+    Test.postRun (node:internal/test_runner/test:1247:19)
+  ...
+# Subtest: 套装按同品质实际穿戴数量激活二四五件，项链护符分别计件且刷新复用效果行
+not ok 40 - 套装按同品质实际穿戴数量激活二四五件，项链护符分别计件且刷新复用效果行
+  ---
+  duration_ms: 73.4099
+  type: 'test'
+  location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\battleBackpack.test.cjs:419:1'
+  failureType: 'testCodeFailure'
+  error: '测试缺少模块依赖: ../game/battle/systems/battleAutoPlay'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\battleBackpack.test.cjs:21:55
+    eval (eval at loadSource (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\battleBackpack.test.cjs:20:5), <anonymous>:8:26)
+    loadSource (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\battleBackpack.test.cjs:20:55)
+    createContext (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\battleBackpack.test.cjs:54:28)
+    createDetailContext (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\battleBackpack.test.cjs:163:21)
+    TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\battleBackpack.test.cjs:421:40)
+    Test.runInAsyncScope (node:async_hooks:228:14)
+    Test.run (node:internal/test_runner/test:1118:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+    Test.postRun (node:internal/test_runner/test:1247:19)
+  ...
+# Subtest: 十把武器按说明拆分stats_1，绿色强化独立一行，刷新复用且保留富文本样式
+not ok 41 - 十把武器按说明拆分stats_1，绿色强化独立一行，刷新复用且保留富文本样式
+  ---
+  duration_ms: 59.2753
+  type: 'test'
+  location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\battleBackpack.test.cjs:459:1'
+  failureType: 'testCodeFailure'
+  error: '测试缺少模块依赖: ../game/battle/systems/battleAutoPlay'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\battleBackpack.test.cjs:21:55
+    eval (eval at loadSource (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\battleBackpack.test.cjs:20:5), <anonymous>:8:26)
+    loadSource (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\battleBackpack.test.cjs:20:55)
+    createContext (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\battleBackpack.test.cjs:54:28)
+    createDetailContext (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\battleBackpack.test.cjs:163:21)
+    TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\battleBackpack.test.cjs:465:43)
+    Test.runInAsyncScope (node:async_hooks:228:14)
+    Test.run (node:internal/test_runner/test:1118:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+    Test.postRun (node:internal/test_runner/test:1247:19)
+  ...
+# Subtest: 新增多条武器强化说明时逐条克隆stats_1，不把多种说明挤在同一行
+not ok 42 - 新增多条武器强化说明时逐条克隆stats_1，不把多种说明挤在同一行
+  ---
+  duration_ms: 75.3102
+  type: 'test'
+  location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\battleBackpack.test.cjs:500:1'
+  failureType: 'testCodeFailure'
+  error: '测试缺少模块依赖: ../game/battle/systems/battleAutoPlay'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\battleBackpack.test.cjs:21:55
+    eval (eval at loadSource (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\battleBackpack.test.cjs:20:5), <anonymous>:8:26)
+    loadSource (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\battleBackpack.test.cjs:20:55)
+    createContext (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\battleBackpack.test.cjs:54:28)
+    createDetailContext (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\battleBackpack.test.cjs:163:21)
+    TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\battleBackpack.test.cjs:502:29)
+    Test.runInAsyncScope (node:async_hooks:228:14)
+    Test.run (node:internal/test_runner/test:1118:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+    Test.postRun (node:internal/test_runner/test:1247:19)
+  ...
+# warning: in the working copy of 'assets/script/game/battle/ui/battleCommon/battleCommon.ts', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'assets/script/game/battle/ui/battleCommon/equipmentPickupNotice.ts', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'assets/script/game/battle/ui/battleCommon/noviceTutorial.ts', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'assets/script/game/entity/hero/equipmentSetController.ts', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'assets/script/game/entity/hero/heroController.ts', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'assets/script/game/entity/hero/heroStats.ts', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'assets/script/game/entity/hero/heroWeapon.ts', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'assets/script/game/gameView.ts', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'assets/script/game/globalSystem/battleSaveSystem.ts', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'assets/script/game/globalSystem/battleWindowWarmupSystem.ts', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'assets/script/game/window/backpackPopWindow.ts', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'assets/script/game/window/equipPopWindow.ts', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'assets/script/game/window/equipWindow.ts', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'assets/script/model/combatData.ts', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'assets/script/model/equipmentData.ts', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'assets/script/model/userModel.ts', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'scripts/balanceV2.test.cjs', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'scripts/battleBackpack.test.cjs', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'scripts/consumablePopupBehavior.test.cjs', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'scripts/equipWindowInteraction.test.cjs', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'scripts/equipmentAdjustment.test.cjs', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'scripts/equipmentEnhancePopup.test.cjs', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'scripts/equipmentSetEffects.test.cjs', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'scripts/phase1CharacterAttribute.test.cjs', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'scripts/startupLoading.test.cjs', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'scripts/treasureLocation.test.cjs', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'scripts/weaponEquipment.test.cjs', LF will be replaced by CRLF the next time Git touches it
+# Subtest: 同品质套装按2、4、5件累计，混品质不凑件，配置缺失直接报错
+ok 43 - 同品质套装按2、4、5件累计，混品质不凑件，配置缺失直接报错
+  ---
+  duration_ms: 5.9219
+  type: 'test'
+  ...
+# Subtest: 武器不计入二、四、五件套，五个套装部位无需武器即可满套
+ok 44 - 武器不计入二、四、五件套，五个套装部位无需武器即可满套
+  ---
+  duration_ms: 0.7265
+  type: 'test'
+  ...
+# Subtest: 四件尚未激活原六件的回血和暴伤效果，五件即可激活
+ok 45 - 四件尚未激活原六件的回血和暴伤效果，五件即可激活
+  ---
+  duration_ms: 423.3585
+  type: 'test'
+  ...
+# Subtest: 山野回血与道装临时暴伤只响应玩家直接击杀；暴伤刷新但不叠加
+ok 46 - 山野回血与道装临时暴伤只响应玩家直接击杀；暴伤刷新但不叠加
+  ---
+  duration_ms: 99.127
+  type: 'test'
+  ...
+# Subtest: 巡夜四件护盾上限20%，五件提升至35%，不受召唤物击杀触发
+ok 47 - 巡夜四件护盾上限20%，五件提升至35%，不受召唤物击杀触发
+  ---
+  duration_ms: 151.0831
+  type: 'test'
+  ...
+# Subtest: 大型怪物只包括精英和首领，套装与召唤物伤害不接受法衣增伤或彩词条
+ok 48 - 大型怪物只包括精英和首领，套装与召唤物伤害不接受法衣增伤或彩词条
+  ---
+  duration_ms: 67.0931
+  type: 'test'
+  ...
+# Subtest: 天师概率覆盖、共享冷却、额外落雷且不会递归触发套装
+ok 49 - 天师概率覆盖、共享冷却、额外落雷且不会递归触发套装
+  ---
+  duration_ms: 184.389
+  type: 'test'
+  ...
+# Subtest: 天师雷击复用奔雷诀特效音效，特效直径与伤害范围同步且不越界命中
+ok 50 - 天师雷击复用奔雷诀特效音效，特效直径与伤害范围同步且不越界命中
+  ---
+  duration_ms: 65.8626
+  type: 'test'
+  ...
+# Subtest: 阴司开局立即召唤且永久存活，各名额死亡后独立冷却再补召
+ok 51 - 阴司开局立即召唤且永久存活，各名额死亡后独立冷却再补召
+  ---
+  duration_ms: 204.3036
+  type: 'test'
+  ...
+# Subtest: 五件阴司两只先后死亡，分别从死亡时刻冷却且暂停不推进
+ok 52 - 五件阴司两只先后死亡，分别从死亡时刻冷却且暂停不推进
+  ---
+  duration_ms: 59.9618
+  type: 'test'
+  ...
+# Subtest: 召唤特效等待期间玩家死亡或换局，动画回调不再生成单位
+ok 53 - 召唤特效等待期间玩家死亡或换局，动画回调不再生成单位
+  ---
+  duration_ms: 90.6217
+  type: 'test'
+  ...
+# Subtest: 玄甲冲击波沿途只命中一次，五件共三道且套装伤害不递归
+ok 54 - 玄甲冲击波沿途只命中一次，五件共三道且套装伤害不递归
+  ---
+  duration_ms: 55.0398
+  type: 'test'
+  ...
+# Subtest: 玄甲使用shockwave特效，以正X为零角度并沿波方向轻度击退，致死不击退
+not ok 55 - 玄甲使用shockwave特效，以正X为零角度并沿波方向轻度击退，致死不击退
+  ---
+  duration_ms: 47.0304
+  type: 'test'
+  location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\equipmentSetEffects.test.cjs:409:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    160 !== 60
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 60
+  actual: 160
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\equipmentSetEffects.test.cjs:421:16)
+    async Test.run (node:internal/test_runner/test:1125:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+  ...
+# Subtest: 伏魔印记致死命中立即爆炸，4件仅概率变化，5件扩大范围；套装击杀不连锁
+ok 56 - 伏魔印记致死命中立即爆炸，4件仅概率变化，5件扩大范围；套装击杀不连锁
+  ---
+  duration_ms: 188.9722
+  type: 'test'
+  ...
+# Subtest: 伏魔印记超时失效；套装和召唤物击杀不能回血、加盾、加暴伤或掉金币
+ok 57 - 伏魔印记超时失效；套装和召唤物击杀不能回血、加盾、加暴伤或掉金币
+  ---
+  duration_ms: 39.2966
+  type: 'test'
+  ...
+# Subtest: 两份配置保持一致，召唤与钟馗的各档参数符合文档
+not ok 58 - 两份配置保持一致，召唤与钟馗的各档参数符合文档
+  ---
+  duration_ms: 2.3312
+  type: 'test'
+  location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\equipmentSetEffects.test.cjs:476:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    ... Skipped lines
+    
+      {
+        '1': {
+          effectDesc: [
+            '2件：防御力+10%',
+            '4件：生命恢复速度+20%',
+    ...
+          effectDesc: [
+    +       '2件：召唤1名骷髅兵，死亡后冷却30秒再召唤',
+    -       '2件：开局立即召唤1名骷髅兵，死亡后冷却30秒再召唤',
+            '4件：召唤冷却缩短为20秒',
+            '5件：额外召唤1只，每名骷髅兵独立计算死亡冷却'
+          ],
+          effectKey: 'underworldSet',
+          effectValue_1: [
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    1:
+      setKey: 'travelerWhite'
+      setName: '山野行装'
+      effectKey: 'travelerSet'
+      effectValue_1:
+        0: 10
+      effectValue_2:
+        0: 20
+      effectValue_3:
+        0: 5
+        1: 3
+      effectDesc:
+        0: '2件：防御力+10%'
+        1: '4件：生命恢复速度+20%'
+        2: '5件：击杀敌人有5%概率恢复3%最大生命值'
+    2:
+      setKey: 'taoistWhite'
+      setName: '游方道装'
+      effectKey: 'taoistSet'
+      effectValue_1:
+        0: 8
+      effectValue_2:
+        0: 40
+      effectValue_3:
+        0: 5
+        1: 40
+        2: 3
+      effectDesc:
+        0: '2件：攻击力+8%'
+        1: '4件：暴击伤害+40%'
+        2: '5件：击杀敌人有5%概率额外提升40%暴击伤害，持续3秒（不可叠加，可刷新）'
+    3:
+      setKey: 'watchmanWhite'
+      setName: '巡夜更衣'
+      effectKey: 'watchmanSet'
+      effectValue_1:
+        0: 10
+      effectValue_2:
+        0: 0.3
+      effectValue_3:
+        0: 35
+      effectDesc:
+        0: '2件：最大生命值+10%'
+        1: '4件：击杀敌人获得最大生命值0.3%的护盾'
+        2: '5件：护盾上限提升至最大生命值的35%'
+    4:
+      setKey: 'shamanWhite'
+      setName: '走阴法衣'
+      effectKey: 'shamanSet'
+      effectValue_1:
+        0: 8
+      effectValue_2:
+        0: 20
+      effectValue_3:
+        0: 10
+        1: 10
+      effectDesc:
+        0: '2件：暴击率+8%'
+        1: '4件：对大型怪物伤害+20%'
+        2: '5件：击杀大型怪物有10%概率额外掉落10金币'
+    5:
+      setKey: 'travelerGreen'
+      setName: '坚韧行装'
+      effectKey: 'travelerSet'
+      effectValue_1:
+        0: 12
+      effectValue_2:
+        0: 25
+      effectValue_3:
+        0: 6
+        1: 3.8
+      effectDesc:
+        0: '2件：防御力+12%'
+        1: '4件：生命恢复速度+25%'
+        2: '5件：击杀敌人有6%概率恢复3.8%最大生命值'
+    6:
+      setKey: 'taoistGreen'
+      setName: '开光道装'
+      effectKey: 'taoistSet'
+      effectValue_1:
+        0: 10
+      effectValue_2:
+        0: 50
+      effectValue_3:
+        0: 6
+        1: 50
+        2: 3
+      effectDesc:
+        0: '2件：攻击力+10%'
+        1: '4件：暴击伤害+50%'
+        2: '5件：击杀敌人有6%概率额外提升50%暴击伤害，持续3秒（不可叠加，可刷新）'
+    7:
+      setKey: 'watchmanGreen'
+      setName: '守夜更衣'
+      effectKey: 'watchmanSet'
+      effectValue_1:
+        0: 12
+      effectValue_2:
+        0: 0.38
+      effectValue_3:
+        0: 44
+      effectDesc:
+        0: '2件：最大生命值+12%'
+        1: '4件：击杀敌人获得最大生命值0.38%的护盾'
+        2: '5件：护盾上限提升至最大生命值的44%'
+    8:
+      setKey: 'shamanGreen'
+      setName: '通幽法衣'
+      effectKey: 'shamanSet'
+      effectValue_1:
+        0: 10
+      effectValue_2:
+        0: 25
+      effectValue_3:
+        0: 12
+        1: 10
+      effectDesc:
+        0: '2件：暴击率+10%'
+        1: '4件：对大型怪物伤害+25%'
+        2: '5件：击杀大型怪物有12%概率额外掉落10金币'
+    9:
+      setKey: 'travelerBlue'
+      setName: '百炼行装'
+      effectKey: 'travelerSet'
+      effectValue_1:
+        0: 15
+      effectValue_2:
+        0: 30
+      effectValue_3:
+        0: 8
+        1: 4.5
+      effectDesc:
+        0: '2件：防御力+15%'
+        1: '4件：生命恢复速度+30%'
+        2: '5件：击杀敌人有8%概率恢复4.5%最大生命值'
+    10:
+      setKey: 'taoistBlue'
+      setName: '玄门道装'
+      effectKey: 'taoistSet'
+      effectValue_1:
+        0: 12
+      effectValue_2:
+        0: 60
+      effectValue_3:
+        0: 8
+        1: 60
+        2: 3
+      effectDesc:
+        0: '2件：攻击力+12%'
+        1: '4件：暴击伤害+60%'
+        2: '5件：击杀敌人有8%概率额外提升60%暴击伤害，持续3秒（不可叠加，可刷新）'
+    11:
+      setKey: 'watchmanBlue'
+      setName: '镇夜更衣'
+      effectKey: 'watchmanSet'
+      effectValue_1:
+        0: 15
+      effectValue_2:
+        0: 0.45
+      effectValue_3:
+        0: 52
+      effectDesc:
+        0: '2件：最大生命值+15%'
+        1: '4件：击杀敌人获得最大生命值0.45%的护盾'
+        2: '5件：护盾上限提升至最大生命值的52%'
+    12:
+      setKey: 'shamanBlue'
+      setName: '摄魂法衣'
+      effectKey: 'shamanSet'
+      effectValue_1:
+        0: 12
+      effectValue_2:
+        0: 30
+      effectValue_3:
+        0: 15
+        1: 10
+      effectDesc:
+        0: '2件：暴击率+12%'
+        1: '4件：对大型怪物伤害+30%'
+        2: '5件：击杀大型怪物有15%概率额外掉落10金币'
+    13:
+      setKey: 'tianshiSet'
+      setName: '天师镇邪'
+      effectKey: 'tianshiSet'
+      effectValue_1:
+        0: 5
+        1: 50
+        2: 2
+      effectValue_2:
+        0: 10
+      effectValue_3:
+        0: 1
+      effectDesc:
+        0: '2件：攻击命中有5%概率触发雷击，造成50%攻击力范围伤害，冷却2秒'
+        1: '4件：雷击触发概率提升至10%'
+        2: '5件：每次触发时额外对1名随机敌人释放雷击'
+    15:
+      setKey: 'demonGuardSet'
+      setName: '玄甲镇魔'
+      effectKey: 'demonGuardSet'
+      effectValue_1:
+        0: 5
+        1: 30
+      effectValue_2:
+        0: 10
+      effectValue_3:
+        0: 2
+      effectDesc:
+        0: '2件：受到敌人攻击有5%概率释放冲击波，对沿途敌人造成30%攻击力伤害并击退'
+        1: '4件：触发概率提升至10%'
+        2: '5件：每次触发额外释放2道冲击波'
+    16:
+      setKey: 'zhongkuiSet'
+      setName: '钟馗伏魔'
+      effectKey: 'zhongkuiSet'
+      effectValue_1:
+        0: 10
+        1: 5
+        2: 3
+        3: 200
+      effectValue_2:
+        0: 15
+      effectValue_3:
+        0: 30
+      effectDesc:
+        0: '2件：攻击有10%概率施加持续5秒的伏魔印记，标记目标死亡时造成200%攻击力爆炸伤害，冷却3秒'
+        1: '4件：印记触发概率提升至15%'
+        2: '5件：爆炸范围+30%'
+    17:
+      setKey: 'underworldGrowth'
+      setName: '阴司拘魂'
+      effectKey: 'underworldSet'
+      effectValue_1:
+        0: 30
+        1: 1
+        2: 901
+      effectValue_2:
+        0: 20
+      effectValue_3:
+        0: 1
+      effectDesc:
+        0: '2件：开局立即召唤1名骷髅兵，死亡后冷却30秒再召唤'
+        1: '4件：召唤冷却缩短为20秒'
+        2: '5件：额外召唤1只，每名骷髅兵独立计算死亡冷却'
+  actual:
+    1:
+      setKey: 'travelerWhite'
+      setName: '山野行装'
+      effectKey: 'travelerSet'
+      effectValue_1:
+        0: 10
+      effectValue_2:
+        0: 20
+      effectValue_3:
+        0: 5
+        1: 3
+      effectDesc:
+        0: '2件：防御力+10%'
+        1: '4件：生命恢复速度+20%'
+        2: '5件：击杀敌人有5%概率恢复3%最大生命值'
+    2:
+      setKey: 'taoistWhite'
+      setName: '游方道装'
+      effectKey: 'taoistSet'
+      effectValue_1:
+        0: 8
+      effectValue_2:
+        0: 40
+      effectValue_3:
+        0: 5
+        1: 40
+        2: 3
+      effectDesc:
+        0: '2件：攻击力+8%'
+        1: '4件：暴击伤害+40%'
+        2: '5件：击杀敌人有5%概率额外提升40%暴击伤害，持续3秒（不可叠加，可刷新）'
+    3:
+      setKey: 'watchmanWhite'
+      setName: '巡夜更衣'
+      effectKey: 'watchmanSet'
+      effectValue_1:
+        0: 10
+      effectValue_2:
+        0: 0.3
+      effectValue_3:
+        0: 35
+      effectDesc:
+        0: '2件：最大生命值+10%'
+        1: '4件：击杀敌人获得最大生命值0.3%的护盾'
+        2: '5件：护盾上限提升至最大生命值的35%'
+    4:
+      setKey: 'shamanWhite'
+      setName: '走阴法衣'
+      effectKey: 'shamanSet'
+      effectValue_1:
+        0: 8
+      effectValue_2:
+        0: 20
+      effectValue_3:
+        0: 10
+        1: 10
+      effectDesc:
+        0: '2件：暴击率+8%'
+        1: '4件：对大型怪物伤害+20%'
+        2: '5件：击杀大型怪物有10%概率额外掉落10金币'
+    5:
+      setKey: 'travelerGreen'
+      setName: '坚韧行装'
+      effectKey: 'travelerSet'
+      effectValue_1:
+        0: 12
+      effectValue_2:
+        0: 25
+      effectValue_3:
+        0: 6
+        1: 3.8
+      effectDesc:
+        0: '2件：防御力+12%'
+        1: '4件：生命恢复速度+25%'
+        2: '5件：击杀敌人有6%概率恢复3.8%最大生命值'
+    6:
+      setKey: 'taoistGreen'
+      setName: '开光道装'
+      effectKey: 'taoistSet'
+      effectValue_1:
+        0: 10
+      effectValue_2:
+        0: 50
+      effectValue_3:
+        0: 6
+        1: 50
+        2: 3
+      effectDesc:
+        0: '2件：攻击力+10%'
+        1: '4件：暴击伤害+50%'
+        2: '5件：击杀敌人有6%概率额外提升50%暴击伤害，持续3秒（不可叠加，可刷新）'
+    7:
+      setKey: 'watchmanGreen'
+      setName: '守夜更衣'
+      effectKey: 'watchmanSet'
+      effectValue_1:
+        0: 12
+      effectValue_2:
+        0: 0.38
+      effectValue_3:
+        0: 44
+      effectDesc:
+        0: '2件：最大生命值+12%'
+        1: '4件：击杀敌人获得最大生命值0.38%的护盾'
+        2: '5件：护盾上限提升至最大生命值的44%'
+    8:
+      setKey: 'shamanGreen'
+      setName: '通幽法衣'
+      effectKey: 'shamanSet'
+      effectValue_1:
+        0: 10
+      effectValue_2:
+        0: 25
+      effectValue_3:
+        0: 12
+        1: 10
+      effectDesc:
+        0: '2件：暴击率+10%'
+        1: '4件：对大型怪物伤害+25%'
+        2: '5件：击杀大型怪物有12%概率额外掉落10金币'
+    9:
+      setKey: 'travelerBlue'
+      setName: '百炼行装'
+      effectKey: 'travelerSet'
+      effectValue_1:
+        0: 15
+      effectValue_2:
+        0: 30
+      effectValue_3:
+        0: 8
+        1: 4.5
+      effectDesc:
+        0: '2件：防御力+15%'
+        1: '4件：生命恢复速度+30%'
+        2: '5件：击杀敌人有8%概率恢复4.5%最大生命值'
+    10:
+      setKey: 'taoistBlue'
+      setName: '玄门道装'
+      effectKey: 'taoistSet'
+      effectValue_1:
+        0: 12
+      effectValue_2:
+        0: 60
+      effectValue_3:
+        0: 8
+        1: 60
+        2: 3
+      effectDesc:
+        0: '2件：攻击力+12%'
+        1: '4件：暴击伤害+60%'
+        2: '5件：击杀敌人有8%概率额外提升60%暴击伤害，持续3秒（不可叠加，可刷新）'
+    11:
+      setKey: 'watchmanBlue'
+      setName: '镇夜更衣'
+      effectKey: 'watchmanSet'
+      effectValue_1:
+        0: 15
+      effectValue_2:
+        0: 0.45
+      effectValue_3:
+        0: 52
+      effectDesc:
+        0: '2件：最大生命值+15%'
+        1: '4件：击杀敌人获得最大生命值0.45%的护盾'
+        2: '5件：护盾上限提升至最大生命值的52%'
+    12:
+      setKey: 'shamanBlue'
+      setName: '摄魂法衣'
+      effectKey: 'shamanSet'
+      effectValue_1:
+        0: 12
+      effectValue_2:
+        0: 30
+      effectValue_3:
+        0: 15
+        1: 10
+      effectDesc:
+        0: '2件：暴击率+12%'
+        1: '4件：对大型怪物伤害+30%'
+        2: '5件：击杀大型怪物有15%概率额外掉落10金币'
+    13:
+      setKey: 'tianshiSet'
+      setName: '天师镇邪'
+      effectKey: 'tianshiSet'
+      effectValue_1:
+        0: 5
+        1: 50
+        2: 2
+      effectValue_2:
+        0: 10
+      effectValue_3:
+        0: 1
+      effectDesc:
+        0: '2件：攻击命中有5%概率触发雷击，造成50%攻击力范围伤害，冷却2秒'
+        1: '4件：雷击触发概率提升至10%'
+        2: '5件：每次触发时额外对1名随机敌人释放雷击'
+    15:
+      setKey: 'demonGuardSet'
+      setName: '玄甲镇魔'
+      effectKey: 'demonGuardSet'
+      effectValue_1:
+        0: 5
+        1: 30
+      effectValue_2:
+        0: 10
+      effectValue_3:
+        0: 2
+      effectDesc:
+        0: '2件：受到敌人攻击有5%概率释放冲击波，对沿途敌人造成30%攻击力伤害并击退'
+        1: '4件：触发概率提升至10%'
+        2: '5件：每次触发额外释放2道冲击波'
+    16:
+      setKey: 'zhongkuiSet'
+      setName: '钟馗伏魔'
+      effectKey: 'zhongkuiSet'
+      effectValue_1:
+        0: 10
+        1: 5
+        2: 3
+        3: 200
+      effectValue_2:
+        0: 15
+      effectValue_3:
+        0: 30
+      effectDesc:
+        0: '2件：攻击有10%概率施加持续5秒的伏魔印记，标记目标死亡时造成200%攻击力爆炸伤害，冷却3秒'
+        1: '4件：印记触发概率提升至15%'
+        2: '5件：爆炸范围+30%'
+    17:
+      setKey: 'underworldGrowth'
+      setName: '阴司拘魂'
+      effectKey: 'underworldSet'
+      effectValue_1:
+        0: 30
+        1: 1
+        2: 901
+      effectValue_2:
+        0: 20
+      effectValue_3:
+        0: 1
+      effectDesc:
+        0: '2件：召唤1名骷髅兵，死亡后冷却30秒再召唤'
+        1: '4件：召唤冷却缩短为20秒'
+        2: '5件：额外召唤1只，每名骷髅兵独立计算死亡冷却'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\equipmentSetEffects.test.cjs:477:12)
+    Test.runInAsyncScope (node:async_hooks:228:14)
+    Test.run (node:internal/test_runner/test:1118:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+    Test.postRun (node:internal/test_runner/test:1247:19)
+    Test.run (node:internal/test_runner/test:1175:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+  ...
+# Subtest: 同类4+2件混品质时，二件套不会覆盖已激活的四件触发效果
+ok 59 - 同类4+2件混品质时，二件套不会覆盖已激活的四件触发效果
+  ---
+  duration_ms: 40.1569
+  type: 'test'
+  ...
+# Subtest: 伏魔特效跟随body世界坐标，播放根动画，刷新复用且到期回收
+ok 60 - 伏魔特效跟随body世界坐标，播放根动画，刷新复用且到期回收
+  ---
+  duration_ms: 50.5941
+  type: 'test'
+  ...
+# Subtest: 伏魔特效死亡立即回收，加载期间致死或目标回收不残留表现
+ok 61 - 伏魔特效死亡立即回收，加载期间致死或目标回收不残留表现
+  ---
+  duration_ms: 117.9049
+  type: 'test'
+  ...
+# Subtest: 回收单位立即释放印记，召唤物编号消失后不会误伤其他生命周期
+ok 62 - 回收单位立即释放印记，召唤物编号消失后不会误伤其他生命周期
+  ---
+  duration_ms: 85.254
+  type: 'test'
+  ...
+# warning: in the working copy of 'assets/script/game/battle/ui/battleCommon/battleCommon.ts', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'assets/script/game/battle/ui/battleCommon/equipmentPickupNotice.ts', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'assets/script/game/battle/ui/battleCommon/noviceTutorial.ts', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'assets/script/game/entity/hero/equipmentSetController.ts', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'assets/script/game/entity/hero/heroController.ts', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'assets/script/game/entity/hero/heroStats.ts', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'assets/script/game/entity/hero/heroWeapon.ts', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'assets/script/game/gameView.ts', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'assets/script/game/globalSystem/battleSaveSystem.ts', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'assets/script/game/globalSystem/battleWindowWarmupSystem.ts', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'assets/script/game/window/backpackPopWindow.ts', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'assets/script/game/window/equipPopWindow.ts', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'assets/script/game/window/equipWindow.ts', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'assets/script/model/combatData.ts', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'assets/script/model/equipmentData.ts', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'assets/script/model/userModel.ts', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'scripts/balanceV2.test.cjs', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'scripts/battleBackpack.test.cjs', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'scripts/consumablePopupBehavior.test.cjs', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'scripts/equipWindowInteraction.test.cjs', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'scripts/equipmentAdjustment.test.cjs', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'scripts/equipmentEnhancePopup.test.cjs', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'scripts/equipmentSetEffects.test.cjs', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'scripts/phase1CharacterAttribute.test.cjs', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'scripts/startupLoading.test.cjs', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'scripts/treasureLocation.test.cjs', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'scripts/weaponEquipment.test.cjs', LF will be replaced by CRLF the next time Git touches it
+# Subtest: 蓄力与暂停计时同步，离场保留相机，动画结束后进入胜利过场
+ok 63 - 蓄力与暂停计时同步，离场保留相机，动画结束后进入胜利过场
+  ---
+  duration_ms: 76.931
+  type: 'test'
+  ...
+# Subtest: 死亡或通关中断蓄力时回收粒子，不发撤离奖励或隐藏英雄
+ok 64 - 死亡或通关中断蓄力时回收粒子，不发撤离奖励或隐藏英雄
+  ---
+  duration_ms: 42.6844
+  type: 'test'
+  ...
+# Subtest: 离场动画期间切换对局会回收特效，旧完成通知不能打开结算
+ok 65 - 离场动画期间切换对局会回收特效，旧完成通知不能打开结算
+  ---
+  duration_ms: 39.2316
+  type: 'test'
+  ...
+# Subtest: 传送蓄力阻止持续摇杆输入，暂停恢复不会解除锁定，取消后恢复移动
+not ok 66 - 传送蓄力阻止持续摇杆输入，暂停恢复不会解除锁定，取消后恢复移动
+  ---
+  duration_ms: 59.4827
+  type: 'test'
+  location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\evacuationEffects.test.cjs:125:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of undefined (reading 'isRunning')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    SourceMethods.execute (eval at extractClass (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0TestHelpers.cjs:54:12), <anonymous>:26:49)
+    TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\evacuationEffects.test.cjs:135:10)
+    Test.runInAsyncScope (node:async_hooks:228:14)
+    Test.run (node:internal/test_runner/test:1118:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+    Test.postRun (node:internal/test_runner/test:1247:19)
+    Test.run (node:internal/test_runner/test:1175:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+  ...
+# Subtest: 传送粒子及离场动画的绘制层均在战斗相机可见范围内
+ok 67 - 传送粒子及离场动画的绘制层均在战斗相机可见范围内
+  ---
+  duration_ms: 1.3115
+  type: 'test'
+  ...
+# Subtest: 离场动画资源等待期间切换对局，不继续创建旧离场特效或过场
+ok 68 - 离场动画资源等待期间切换对局，不继续创建旧离场特效或过场
+  ---
+  duration_ms: 35.3841
+  type: 'test'
+  ...
+# Subtest: heroBlinkAnim 从 player 包动态加载并注册，资源就绪后按名称播放
+not ok 69 - heroBlinkAnim 从 player 包动态加载并注册，资源就绪后按名称播放
+  ---
+  duration_ms: 10.2608
+  type: 'test'
+  location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\evacuationEffects.test.cjs:186:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + 'commonHero/anim/heroBlinkAnim'
+    - 'common/anim/heroBlinkAnim'
+             ^
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'common/anim/heroBlinkAnim'
+  actual: 'commonHero/anim/heroBlinkAnim'
+  operator: 'strictEqual'
+  stack: |-
+    Object.loadAsset (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\evacuationEffects.test.cjs:197:16)
+    SourceMethods.loadHeroBlinkAnimation (eval at extractClass (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0TestHelpers.cjs:54:12), <anonymous>:6:52)
+    TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\evacuationEffects.test.cjs:211:49)
+    Test.runInAsyncScope (node:async_hooks:228:14)
+    Test.run (node:internal/test_runner/test:1118:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+    Test.postRun (node:internal/test_runner/test:1247:19)
+    Test.run (node:internal/test_runner/test:1175:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+  ...
+# warning: in the working copy of 'assets/script/game/battle/ui/battleCommon/battleCommon.ts', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'assets/script/game/battle/ui/battleCommon/equipmentPickupNotice.ts', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'assets/script/game/battle/ui/battleCommon/noviceTutorial.ts', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'assets/script/game/entity/hero/equipmentSetController.ts', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'assets/script/game/entity/hero/heroController.ts', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'assets/script/game/entity/hero/heroStats.ts', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'assets/script/game/entity/hero/heroWeapon.ts', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'assets/script/game/gameView.ts', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'assets/script/game/globalSystem/battleSaveSystem.ts', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'assets/script/game/globalSystem/battleWindowWarmupSystem.ts', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'assets/script/game/window/backpackPopWindow.ts', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'assets/script/game/window/equipPopWindow.ts', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'assets/script/game/window/equipWindow.ts', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'assets/script/model/combatData.ts', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'assets/script/model/equipmentData.ts', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'assets/script/model/userModel.ts', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'scripts/balanceV2.test.cjs', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'scripts/battleBackpack.test.cjs', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'scripts/consumablePopupBehavior.test.cjs', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'scripts/equipWindowInteraction.test.cjs', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'scripts/equipmentAdjustment.test.cjs', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'scripts/equipmentEnhancePopup.test.cjs', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'scripts/equipmentSetEffects.test.cjs', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'scripts/phase1CharacterAttribute.test.cjs', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'scripts/startupLoading.test.cjs', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'scripts/treasureLocation.test.cjs', LF will be replaced by CRLF the next time Git touches it
+# warning: in the working copy of 'scripts/weaponEquipment.test.cjs', LF will be replaced by CRLF the next time Git touches it
+# Subtest: 四类套装常驻属性进入真实英雄与技能快照，重入及卸装不残留
+ok 70 - 四类套装常驻属性进入真实英雄与技能快照，重入及卸装不残留
+  ---
+  duration_ms: 1215.8524
+  type: 'test'
+  ...
+# Subtest: 套装护盾独立累计与吸收，技能护盾到期不清空套装护盾
+ok 71 - 套装护盾独立累计与吸收，技能护盾到期不清空套装护盾
+  ---
+  duration_ms: 187.4652
+  type: 'test'
+  ...
+# Subtest: 完整英雄入局使用真实商店配置，装备与养成只应用一次，重新初始化不累计
+ok 72 - 完整英雄入局使用真实商店配置，装备与养成只应用一次，重新初始化不累计
+  ---
+  duration_ms: 161.9347
+  type: 'test'
+  ...
+# Subtest: 换装、卸装及局外养成重新加载后，重新入局只读取当前来源
+ok 73 - 换装、卸装及局外养成重新加载后，重新入局只读取当前来源
+  ---
+  duration_ms: 172.4054
+  type: 'test'
+  ...
+# Subtest: 实际复活入口恢复满血并保留本局词条，Buff到期后不会累计或复活旧贡献
+ok 74 - 实际复活入口恢复满血并保留本局词条，Buff到期后不会累计或复活旧贡献
+  ---
+  duration_ms: 149.4436
+  type: 'test'
+  ...
+# Subtest: 两层属性经实际效果入口聚合，最终向下取整为304
+ok 75 - 两层属性经实际效果入口聚合，最终向下取整为304
+  ---
+  duration_ms: 147.3697
+  type: 'test'
+  ...
+# Subtest: 普通词条升级只发布最终来源，撤销旧等级时最大生命不中断，GM降级及移除保持比例
+ok 76 - 普通词条升级只发布最终来源，撤销旧等级时最大生命不中断，GM降级及移除保持比例
+  ---
+  duration_ms: 135.7354
+  type: 'test'
+  ...
+# Subtest: 独立Buff实例分别到期、来源撤销可恢复属性，未到期推进不重算
+ok 77 - 独立Buff实例分别到期、来源撤销可恢复属性，未到期推进不重算
+  ---
+  duration_ms: 145.7961
+  type: 'test'
+  ...
+# Subtest: 生命Buff到期按比例回落，永久养成和临时百分比属于独立层
+ok 78 - 生命Buff到期按比例回落，永久养成和临时百分比属于独立层
+  ---
+  duration_ms: 134.8626
+  type: 'test'
+  ...
+# Subtest: 同一技能效果列表先加生命Buff再治疗，按既有顺序结算且治疗量不随生命比例放大
+ok 79 - 同一技能效果列表先加生命Buff再治疗，按既有顺序结算且治疗量不随生命比例放大
+  ---
+  duration_ms: 150.0509
+  type: 'test'
+  ...
+# Subtest: 自然回血按战斗整秒结算，局外局内回血百分比乘算并钳制至满血
+ok 80 - 自然回血按战斗整秒结算，局外局内回血百分比乘算并钳制至满血
+  ---
+  duration_ms: 128.7362
+  type: 'test'
+  ...
+# Subtest: 经验与金币以拾取量为基础，双层分别修正，最后只取整一次
+ok 81 - 经验与金币以拾取量为基础，双层分别修正，最后只取整一次
+  ---
+  duration_ms: 141.9866
+  type: 'test'
+  ...
+# Subtest: 主要getter统一读取结果，负减益受最终边界保护，不启用暴击或移速软阈值
+not ok 82 - 主要getter统一读取结果，负减益受最终边界保护，不启用暴击或移速软阈值
+  ---
+  duration_ms: 145.9615
+  type: 'test'
+  location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\phase1CharacterAttribute.test.cjs:388:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    10 !== 1
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 1
+  actual: 10
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase1CharacterAttribute.test.cjs:405:12)
+    Test.runInAsyncScope (node:async_hooks:228:14)
+    Test.run (node:internal/test_runner/test:1118:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+    Test.postRun (node:internal/test_runner/test:1247:19)
+    Test.run (node:internal/test_runner/test:1175:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+  ...
+# Subtest: 临时效果持续百分比跨层加算；无变更重复getter只读缓存
+ok 83 - 临时效果持续百分比跨层加算；无变更重复getter只读缓存
+  ---
+  duration_ms: 138.8909
+  type: 'test'
+  ...
+# Subtest: 未初始化英雄属性显式报错；怪物原公式及非属性目标效果入口保留
+ok 84 - 未初始化英雄属性显式报错；怪物原公式及非属性目标效果入口保留
+  ---
+  duration_ms: 152.1127
+  type: 'test'
+  ...
+# Subtest: 进阶属性进入局外层，与装备及商店加算，重新入局不重复累计
+ok 85 - 进阶属性进入局外层，与装备及商店加算，重新入局不重复累计
+  ---
+  duration_ms: 145.8042
+  type: 'test'
+  ...
+# Subtest: 账号天赋进入局外层，重复入局不累计，回血与暴击使用一致单位
+not ok 86 - 账号天赋进入局外层，重复入局不累计，回血与暴击使用一致单位
+  ---
+  duration_ms: 123.0622
+  type: 'test'
+  location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\phase1CharacterAttribute.test.cjs:464:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    6 !== 2
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 2
+  actual: 6
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase1CharacterAttribute.test.cjs:481:12)
+    Test.runInAsyncScope (node:async_hooks:228:14)
+    Test.run (node:internal/test_runner/test:1118:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+    Test.postRun (node:internal/test_runner/test:1247:19)
+    Test.run (node:internal/test_runner/test:1175:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+  ...
+# Subtest: 怪物与首领天赋减伤分别生效，环境伤害正常结算且不会被减为负数
+not ok 87 - 怪物与首领天赋减伤分别生效，环境伤害正常结算且不会被减为负数
+  ---
+  duration_ms: 129.6734
+  type: 'test'
+  location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\phase1CharacterAttribute.test.cjs:485:1'
+  failureType: 'testCodeFailure'
+  error: '36.199095022624434 != 44.34389140271493'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    close (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase1CharacterAttribute.test.cjs:153:43)
+    TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase1CharacterAttribute.test.cjs:501:5)
+    Test.runInAsyncScope (node:async_hooks:228:14)
+    Test.run (node:internal/test_runner/test:1118:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+    Test.postRun (node:internal/test_runner/test:1247:19)
+    Test.run (node:internal/test_runner/test:1175:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+  ...
+1..87
+# tests 87
+# suites 0
+# pass 61
+# fail 26
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5990.2683

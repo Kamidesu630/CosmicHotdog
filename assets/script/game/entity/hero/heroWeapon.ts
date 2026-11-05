@@ -36,6 +36,12 @@ export class HeroWeapon {
             throw new Error('[HeroWeapon] 开局武器绑定非法');
         }
         this._initialWeaponLoadout = Object.freeze({ ...loadout });
+        this.setEquipmentLoadout(loadout);
+    }
+
+    /** 换装只替换当前武器的定向增伤，已获得的技能与等级保持不变 */
+    public setEquipmentLoadout(loadout: WeaponLoadout) {
+        this._skillDamageBonuses.clear();
         if (loadout.entryId > 0) {
             /** 武器绑定必须指向基础词条 */
             const initialEntry = app.weaponEntryRuntimeData.getWeaponEntryRuntime(loadout.entryId);

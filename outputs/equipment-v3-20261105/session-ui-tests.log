@@ -1,0 +1,271 @@
+﻿TAP version 13
+# Subtest: 临时装备可立即穿脱，账号原装备与仓库在对局失败时保持入场状态
+ok 1 - 临时装备可立即穿脱，账号原装备与仓库在对局失败时保持入场状态
+  ---
+  duration_ms: 67.1152
+  type: 'test'
+  ...
+# Subtest: 胜利把穿戴中和仓库中的临时装备一次转正，随机属性和原强化等级不丢失
+ok 2 - 胜利把穿戴中和仓库中的临时装备一次转正，随机属性和原强化等级不丢失
+  ---
+  duration_ms: 48.3565
+  type: 'test'
+  ...
+# Subtest: 对局中额外发放的账号装备与临时编号碰撞时，胜利提交不会覆盖额外奖励
+ok 3 - 对局中额外发放的账号装备与临时编号碰撞时，胜利提交不会覆盖额外奖励
+  ---
+  duration_ms: 50.3036
+  type: 'test'
+  ...
+# Subtest: 续关恢复局内穿戴、临时标记和随机属性，局外账号仍保持原装备
+ok 4 - 续关恢复局内穿戴、临时标记和随机属性，局外账号仍保持原装备
+  ---
+  duration_ms: 64.1673
+  type: 'test'
+  ...
+# Subtest: 旧版暂存装备迁移成可穿戴临时实例，已有随机属性不重抽
+ok 5 - 旧版暂存装备迁移成可穿戴临时实例，已有随机属性不重抽
+  ---
+  duration_ms: 29.3234
+  type: 'test'
+  ...
+# Subtest: 勾玉固定排首格，带入全部已有消耗品并合并临时库存，指定及随机碎片都不显示
+ok 6 - 勾玉固定排首格，带入全部已有消耗品并合并临时库存，指定及随机碎片都不显示
+  ---
+  duration_ms: 28.6705
+  type: 'test'
+  ...
+# Subtest: 同种增益本局只生效一次，重复使用不扣数量，不同种增益可同时使用
+ok 7 - 同种增益本局只生效一次，重复使用不扣数量，不同种增益可同时使用
+  ---
+  duration_ms: 34.1369
+  type: 'test'
+  ...
+# Subtest: 宝图即时创建本局寻宝来源，重复使用和续关已有宝图不重复扣库存
+ok 8 - 宝图即时创建本局寻宝来源，重复使用和续关已有宝图不重复扣库存
+  ---
+  duration_ms: 33.6848
+  type: 'test'
+  ...
+# Subtest: 局外不能预使用下局增益或宝图，原有数量保持不变
+ok 9 - 局外不能预使用下局增益或宝图，原有数量保持不变
+  ---
+  duration_ms: 29.5473
+  type: 'test'
+  ...
+# Subtest: 临时复活币和传送符优先消耗，带入物品使用后即使失败也不返还
+ok 10 - 临时复活币和传送符优先消耗，带入物品使用后即使失败也不返还
+  ---
+  duration_ms: 28.9014
+  type: 'test'
+  ...
+# Subtest: 局内装备图标在仓库和穿戴槽都显示临时标签，正式装备不带标签
+ok 11 - 局内装备图标在仓库和穿戴槽都显示临时标签，正式装备不带标签
+  ---
+  duration_ms: 9.6651
+  type: 'test'
+  ...
+# Subtest: 原背包按钮打开局内装备页，并只持有自己的暂停来源
+ok 12 - 原背包按钮打开局内装备页，并只持有自己的暂停来源
+  ---
+  duration_ms: 16.0748
+  type: 'test'
+  ...
+# Subtest: 全部、武器、防具、饰品筛选互斥，保留节点并正确隐藏多余条目
+ok 13 - 全部、武器、防具、饰品筛选互斥，保留节点并正确隐藏多余条目
+  ---
+  duration_ms: 157.0347
+  type: 'test'
+  ...
+# Subtest: 等级、品级和默认排序支持升降序，选定后更新文字并收起
+ok 14 - 等级、品级和默认排序支持升降序，选定后更新文字并收起
+  ---
+  duration_ms: 57.7081
+  type: 'test'
+  ...
+# Subtest: 菜单外触摸收起且继续传播，内部触摸与冒泡不会错误开关，销毁释放监听
+ok 15 - 菜单外触摸收起且继续传播，内部触摸与冒泡不会错误开关，销毁释放监听
+  ---
+  duration_ms: 47.4925
+  type: 'test'
+  ...
+# Subtest: 创建五颗星星，切换角色和进阶刷新时同步名称及亮星数
+ok 16 - 创建五颗星星，切换角色和进阶刷新时同步名称及亮星数
+  ---
+  duration_ms: 36.7932
+  type: 'test'
+  ...
+# Subtest: 四类套装常驻属性进入真实英雄与技能快照，重入及卸装不残留
+ok 17 - 四类套装常驻属性进入真实英雄与技能快照，重入及卸装不残留
+  ---
+  duration_ms: 975.59
+  type: 'test'
+  ...
+# Subtest: 套装护盾独立累计与吸收，技能护盾到期不清空套装护盾
+ok 18 - 套装护盾独立累计与吸收，技能护盾到期不清空套装护盾
+  ---
+  duration_ms: 143.1332
+  type: 'test'
+  ...
+# Subtest: 完整英雄入局使用真实商店配置，装备与养成只应用一次，重新初始化不累计
+ok 19 - 完整英雄入局使用真实商店配置，装备与养成只应用一次，重新初始化不累计
+  ---
+  duration_ms: 136.261
+  type: 'test'
+  ...
+# Subtest: 换装、卸装及局外养成重新加载后，重新入局只读取当前来源
+ok 20 - 换装、卸装及局外养成重新加载后，重新入局只读取当前来源
+  ---
+  duration_ms: 140.4139
+  type: 'test'
+  ...
+# Subtest: 实际复活入口恢复满血并保留本局词条，Buff到期后不会累计或复活旧贡献
+ok 21 - 实际复活入口恢复满血并保留本局词条，Buff到期后不会累计或复活旧贡献
+  ---
+  duration_ms: 140.3458
+  type: 'test'
+  ...
+# Subtest: 两层属性经实际效果入口聚合，最终向下取整为304
+ok 22 - 两层属性经实际效果入口聚合，最终向下取整为304
+  ---
+  duration_ms: 135.282
+  type: 'test'
+  ...
+# Subtest: 普通词条升级只发布最终来源，撤销旧等级时最大生命不中断，GM降级及移除保持比例
+ok 23 - 普通词条升级只发布最终来源，撤销旧等级时最大生命不中断，GM降级及移除保持比例
+  ---
+  duration_ms: 130.7524
+  type: 'test'
+  ...
+# Subtest: 独立Buff实例分别到期、来源撤销可恢复属性，未到期推进不重算
+ok 24 - 独立Buff实例分别到期、来源撤销可恢复属性，未到期推进不重算
+  ---
+  duration_ms: 130.5754
+  type: 'test'
+  ...
+# Subtest: 生命Buff到期按比例回落，永久养成和临时百分比属于独立层
+ok 25 - 生命Buff到期按比例回落，永久养成和临时百分比属于独立层
+  ---
+  duration_ms: 137.3018
+  type: 'test'
+  ...
+# Subtest: 同一技能效果列表先加生命Buff再治疗，按既有顺序结算且治疗量不随生命比例放大
+ok 26 - 同一技能效果列表先加生命Buff再治疗，按既有顺序结算且治疗量不随生命比例放大
+  ---
+  duration_ms: 125.7025
+  type: 'test'
+  ...
+# Subtest: 自然回血按战斗整秒结算，局外局内回血百分比乘算并钳制至满血
+ok 27 - 自然回血按战斗整秒结算，局外局内回血百分比乘算并钳制至满血
+  ---
+  duration_ms: 129.7263
+  type: 'test'
+  ...
+# Subtest: 经验与金币以拾取量为基础，双层分别修正，最后只取整一次
+ok 28 - 经验与金币以拾取量为基础，双层分别修正，最后只取整一次
+  ---
+  duration_ms: 130.5978
+  type: 'test'
+  ...
+# Subtest: 主要getter统一读取结果，负减益受最终边界保护，不启用暴击或移速软阈值
+not ok 29 - 主要getter统一读取结果，负减益受最终边界保护，不启用暴击或移速软阈值
+  ---
+  duration_ms: 136.6765
+  type: 'test'
+  location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\phase1CharacterAttribute.test.cjs:388:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    10 !== 1
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 1
+  actual: 10
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase1CharacterAttribute.test.cjs:405:12)
+    Test.runInAsyncScope (node:async_hooks:228:14)
+    Test.run (node:internal/test_runner/test:1118:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+    Test.postRun (node:internal/test_runner/test:1247:19)
+    Test.run (node:internal/test_runner/test:1175:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+  ...
+# Subtest: 临时效果持续百分比跨层加算；无变更重复getter只读缓存
+ok 30 - 临时效果持续百分比跨层加算；无变更重复getter只读缓存
+  ---
+  duration_ms: 127.2086
+  type: 'test'
+  ...
+# Subtest: 未初始化英雄属性显式报错；怪物原公式及非属性目标效果入口保留
+ok 31 - 未初始化英雄属性显式报错；怪物原公式及非属性目标效果入口保留
+  ---
+  duration_ms: 119.5867
+  type: 'test'
+  ...
+# Subtest: 进阶属性进入局外层，与装备及商店加算，重新入局不重复累计
+ok 32 - 进阶属性进入局外层，与装备及商店加算，重新入局不重复累计
+  ---
+  duration_ms: 133.8643
+  type: 'test'
+  ...
+# Subtest: 账号天赋进入局外层，重复入局不累计，回血与暴击使用一致单位
+not ok 33 - 账号天赋进入局外层，重复入局不累计，回血与暴击使用一致单位
+  ---
+  duration_ms: 126.7236
+  type: 'test'
+  location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\phase1CharacterAttribute.test.cjs:464:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    6 !== 2
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 2
+  actual: 6
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase1CharacterAttribute.test.cjs:481:12)
+    Test.runInAsyncScope (node:async_hooks:228:14)
+    Test.run (node:internal/test_runner/test:1118:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+    Test.postRun (node:internal/test_runner/test:1247:19)
+    Test.run (node:internal/test_runner/test:1175:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+  ...
+# Subtest: 怪物与首领天赋减伤分别生效，环境伤害正常结算且不会被减为负数
+not ok 34 - 怪物与首领天赋减伤分别生效，环境伤害正常结算且不会被减为负数
+  ---
+  duration_ms: 123.2291
+  type: 'test'
+  location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\phase1CharacterAttribute.test.cjs:485:1'
+  failureType: 'testCodeFailure'
+  error: '36.199095022624434 != 44.34389140271493'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    close (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase1CharacterAttribute.test.cjs:153:43)
+    TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase1CharacterAttribute.test.cjs:501:5)
+    Test.runInAsyncScope (node:async_hooks:228:14)
+    Test.run (node:internal/test_runner/test:1118:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+    Test.postRun (node:internal/test_runner/test:1247:19)
+    Test.run (node:internal/test_runner/test:1175:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+  ...
+1..34
+# tests 34
+# suites 0
+# pass 31
+# fail 3
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3723.8291

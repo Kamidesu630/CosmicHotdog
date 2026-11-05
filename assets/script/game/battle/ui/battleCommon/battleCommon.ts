@@ -927,12 +927,12 @@ export class BattleCommon extends BaseWindow {
         pauseSystem.pause(BattlePauseReason.BACKPACK);
         try {
             /** 唯一背包窗口实例 */
-            const window = await app.uiMgr.showUniqueWindow(AppEventType.GAME_TEMP_BACKPACK_POP_WINDOW, { pauseSystem });
+            const window = await app.uiMgr.showUniqueWindow(AppEventType.GAME_EQUIP_WINDOW, { battle: true, pauseSystem });
             if (window === null) pauseSystem.resume(BattlePauseReason.BACKPACK);
             else if (app.combatData.mapId === 0) app.combatData.noviceTutorial.onBackpackOpened();
         } catch (error) {
             pauseSystem.resume(BattlePauseReason.BACKPACK);
-            console.error('[BattleCommon] 临时背包打开失败', error);
+            console.error('[BattleCommon] 局内装备界面打开失败', error);
         }
     }
 

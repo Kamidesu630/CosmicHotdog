@@ -1,0 +1,10 @@
+{"kind":"workbook","id":"wb/t54x3y","sheets":9}
+{"kind":"sheet","id":"ws/jbxrkd","name":"dropItemData","index":0,"range":"A1:L10","address":"A1:L10"}
+{"kind":"sheet","id":"ws/5d5xbr","name":"consumableData","index":1,"range":"A1:V15","address":"A1:V15"}
+{"kind":"sheet","id":"ws/jdd37q","name":"equipmentData","index":2,"range":"A1:S119","address":"A1:S119"}
+{"kind":"sheet","id":"ws/fuig6f","name":"equipmentSetData","index":3,"range":"A1:H20","address":"A1:H20"}
+{"kind":"sheet","id":"ws/vy17ib","name":"equipmentGrowthData","index":4,"range":"A1:F8","address":"A1:F8"}
+{"kind":"sheet","id":"ws/0vc25a","name":"equipmentEnhanceMaterialData","index":5,"range":"A1:E4","address":"A1:E4"}
+{"kind":"sheet","id":"ws/8tgz9b","name":"combatPowerWeightData","index":6,"range":"A1:E16","address":"A1:E16"}
+{"kind":"sheet","id":"ws/of4iu7","name":"套装配置说明","index":7,"range":"A1:B13","address":"A1:B13"}
+{"kind":"sheet","id":"ws/d1pxvo","name":"武器配置说明","index":8,"range":"A1:B20","address":"A1:B20"}

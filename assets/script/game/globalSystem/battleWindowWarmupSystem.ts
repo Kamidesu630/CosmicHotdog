@@ -6,7 +6,8 @@ const { ccclass } = _decorator;
 
 /** 战斗就绪后立即并行预加载背包与三选一窗口，包含新手教程 */
 const PRIORITY_BATTLE_WINDOW_EVENT_LIST: AppEventType[] = [
-    AppEventType.GAME_TEMP_BACKPACK_POP_WINDOW,
+    AppEventType.GAME_EQUIP_WINDOW,
+    AppEventType.GAME_EQUIP_POP_WINDOW,
     AppEventType.GAME_REWARD_THREE_WINDOW,
 ];
 

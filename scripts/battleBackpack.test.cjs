@@ -51,12 +51,17 @@ function createContext() {
         notification: { emit() {} },
     };
     /** 正式战斗数据。 */
-    const { CombatData } = loadSource('assets/script/model/combatData.ts', { cc: { Vec3 }, '../app': { default: app } });
+    const { CombatData } = loadSource('assets/script/model/combatData.ts', { cc: { Vec3 }, '../app': { default: app },
+        '../appEventType': { AppEventType: { UPDATE_HERO_PROFILE_EVENT: 'profile' } },
+        '../game/battle/systems/battleAutoPlay': { BattleAutoPlay: class { reset() {} } } });
     /** 正式暂停管理器。 */
     const pauseModule = loadSource('assets/script/game/battle/systems/battlePauseSystem.ts', {
         '../../../app': { default: app }, '../../../appEventType': { AppEventType: { GAME_START: 'start', GAME_PAUSE: 'pause' } },
     });
-    return { app, combat: new CombatData(), equipment, saves: () => saves, ...pauseModule };
+    /** 每场战斗在创建英雄前建立独立装备副本。 */
+    const combat = new CombatData();
+    combat.beginBattleEquipment();
+    return { app, combat, equipment, saves: () => saves, ...pauseModule };
 }
 
 test('金币固定首格、消耗品叠加、装备逐件暂存且胜利前不入库', () => {
@@ -67,7 +72,8 @@ test('金币固定首格、消耗品叠加、装备逐件暂存且胜利前不�
     combat.addBattleBackpackItem(505, 3);
     assert.equal(equipment.getWarehouseInstances().length, 0);
     assert.equal(saves(), 0);
-    assert.deepEqual(combat.getBattleBackpackItems().map(item => [item.itemId, item.count]), [[505, 5], [601, 1], [601, 1]]);
+    assert.deepEqual(combat.getBattleBackpackItems().map(item => [item.itemId, item.count]), [[505, 5]]);
+    assert.equal(combat.battleEquipment.getWarehouseInstances().filter(item => item.temporary).length, 2);
     combat.addBattleGoldGain(7);
     assert.deepEqual(combat.getBattleBackpackItems()[0], { itemId: 501, count: 7 });
     assert.equal(equipment.getItemPower({ itemId: 601, enhanceLevel: 1 }).totalPower > 0, true);
@@ -97,8 +103,8 @@ test('背包续关快照隔离，恢复后继续叠加，失败重置不发放',
     const resumed = createContext();
     resumed.combat.restoreBattleBackpack(snapshot);
     resumed.combat.addBattleBackpackItem(505, 3);
-    assert.equal(snapshot[1].count, 2);
-    assert.equal(resumed.combat.getBattleBackpackItems()[1].count, 5);
+    assert.equal(snapshot[0].count, 2);
+    assert.equal(resumed.combat.getBattleBackpackItems()[0].count, 5);
     resumed.combat.resetBattleRuntimeState();
     assert.deepEqual(resumed.combat.getBattleBackpackItems(), []);
     assert.equal(resumed.equipment.getWarehouseInstances().length, 0);
@@ -131,8 +137,9 @@ test('旧续关存档中的经验和回血条目不进入背包及后续存档',
         { itemId: 505, count: 2 },
         { itemId: 601, count: 1, enhanceLevel: 1 },
     ]);
-    assert.deepEqual(combat.getBattleBackpackItems().map(item => item.itemId), [505, 601]);
-    assert.deepEqual(combat.getBattleBackpackSaveData().map(item => item.itemId), [505, 601]);
+    assert.deepEqual(combat.getBattleBackpackItems().map(item => item.itemId), [505]);
+    assert.deepEqual(combat.getBattleBackpackSaveData().map(item => item.itemId), [505]);
+    assert.equal(combat.battleEquipment.getWarehouseInstances().filter(item => item.temporary === true).length, 1);
 });
 
 /** 装备详情测试节点，固定子节点必须明确构造。 */

@@ -1,0 +1,190 @@
+﻿TAP version 13
+# Subtest: 四类套装常驻属性进入真实英雄与技能快照，重入及卸装不残留
+not ok 1 - 四类套装常驻属性进入真实英雄与技能快照，重入及卸装不残留
+  ---
+  duration_ms: 525.675
+  type: 'test'
+  location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\phase1CharacterAttribute.test.cjs:155:1'
+  failureType: 'testCodeFailure'
+  error: '110 != 150'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    close (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase1CharacterAttribute.test.cjs:153:43)
+    TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase1CharacterAttribute.test.cjs:173:13)
+    Test.runInAsyncScope (node:async_hooks:228:14)
+    Test.run (node:internal/test_runner/test:1118:25)
+    Test.start (node:internal/test_runner/test:1015:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17)
+  ...
+# Subtest: 套装护盾独立累计与吸收，技能护盾到期不清空套装护盾
+ok 2 - 套装护盾独立累计与吸收，技能护盾到期不清空套装护盾
+  ---
+  duration_ms: 137.5497
+  type: 'test'
+  ...
+# Subtest: 完整英雄入局使用真实商店配置，装备与养成只应用一次，重新初始化不累计
+ok 3 - 完整英雄入局使用真实商店配置，装备与养成只应用一次，重新初始化不累计
+  ---
+  duration_ms: 149.5376
+  type: 'test'
+  ...
+# Subtest: 换装、卸装及局外养成重新加载后，重新入局只读取当前来源
+ok 4 - 换装、卸装及局外养成重新加载后，重新入局只读取当前来源
+  ---
+  duration_ms: 172.8605
+  type: 'test'
+  ...
+# Subtest: 实际复活入口恢复满血并保留本局词条，Buff到期后不会累计或复活旧贡献
+ok 5 - 实际复活入口恢复满血并保留本局词条，Buff到期后不会累计或复活旧贡献
+  ---
+  duration_ms: 146.217
+  type: 'test'
+  ...
+# Subtest: 两层属性经实际效果入口聚合，最终向下取整为304
+ok 6 - 两层属性经实际效果入口聚合，最终向下取整为304
+  ---
+  duration_ms: 138.4144
+  type: 'test'
+  ...
+# Subtest: 普通词条升级只发布最终来源，撤销旧等级时最大生命不中断，GM降级及移除保持比例
+ok 7 - 普通词条升级只发布最终来源，撤销旧等级时最大生命不中断，GM降级及移除保持比例
+  ---
+  duration_ms: 138.359
+  type: 'test'
+  ...
+# Subtest: 独立Buff实例分别到期、来源撤销可恢复属性，未到期推进不重算
+ok 8 - 独立Buff实例分别到期、来源撤销可恢复属性，未到期推进不重算
+  ---
+  duration_ms: 141.8177
+  type: 'test'
+  ...
+# Subtest: 生命Buff到期按比例回落，永久养成和临时百分比属于独立层
+ok 9 - 生命Buff到期按比例回落，永久养成和临时百分比属于独立层
+  ---
+  duration_ms: 132.3356
+  type: 'test'
+  ...
+# Subtest: 同一技能效果列表先加生命Buff再治疗，按既有顺序结算且治疗量不随生命比例放大
+ok 10 - 同一技能效果列表先加生命Buff再治疗，按既有顺序结算且治疗量不随生命比例放大
+  ---
+  duration_ms: 141.2354
+  type: 'test'
+  ...
+# Subtest: 自然回血按战斗整秒结算，局外局内回血百分比乘算并钳制至满血
+ok 11 - 自然回血按战斗整秒结算，局外局内回血百分比乘算并钳制至满血
+  ---
+  duration_ms: 119.7959
+  type: 'test'
+  ...
+# Subtest: 经验与金币以拾取量为基础，双层分别修正，最后只取整一次
+ok 12 - 经验与金币以拾取量为基础，双层分别修正，最后只取整一次
+  ---
+  duration_ms: 133.536
+  type: 'test'
+  ...
+# Subtest: 主要getter统一读取结果，负减益受最终边界保护，不启用暴击或移速软阈值
+not ok 13 - 主要getter统一读取结果，负减益受最终边界保护，不启用暴击或移速软阈值
+  ---
+  duration_ms: 169.5416
+  type: 'test'
+  location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\phase1CharacterAttribute.test.cjs:388:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    10 !== 1
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 1
+  actual: 10
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase1CharacterAttribute.test.cjs:405:12)
+    Test.runInAsyncScope (node:async_hooks:228:14)
+    Test.run (node:internal/test_runner/test:1118:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+    Test.postRun (node:internal/test_runner/test:1247:19)
+    Test.run (node:internal/test_runner/test:1175:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+  ...
+# Subtest: 临时效果持续百分比跨层加算；无变更重复getter只读缓存
+ok 14 - 临时效果持续百分比跨层加算；无变更重复getter只读缓存
+  ---
+  duration_ms: 143.5208
+  type: 'test'
+  ...
+# Subtest: 未初始化英雄属性显式报错；怪物原公式及非属性目标效果入口保留
+ok 15 - 未初始化英雄属性显式报错；怪物原公式及非属性目标效果入口保留
+  ---
+  duration_ms: 134.234
+  type: 'test'
+  ...
+# Subtest: 进阶属性进入局外层，与装备及商店加算，重新入局不重复累计
+ok 16 - 进阶属性进入局外层，与装备及商店加算，重新入局不重复累计
+  ---
+  duration_ms: 140.8447
+  type: 'test'
+  ...
+# Subtest: 账号天赋进入局外层，重复入局不累计，回血与暴击使用一致单位
+not ok 17 - 账号天赋进入局外层，重复入局不累计，回血与暴击使用一致单位
+  ---
+  duration_ms: 133.6811
+  type: 'test'
+  location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\phase1CharacterAttribute.test.cjs:464:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    6 !== 2
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 2
+  actual: 6
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase1CharacterAttribute.test.cjs:481:12)
+    Test.runInAsyncScope (node:async_hooks:228:14)
+    Test.run (node:internal/test_runner/test:1118:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+    Test.postRun (node:internal/test_runner/test:1247:19)
+    Test.run (node:internal/test_runner/test:1175:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+  ...
+# Subtest: 怪物与首领天赋减伤分别生效，环境伤害正常结算且不会被减为负数
+not ok 18 - 怪物与首领天赋减伤分别生效，环境伤害正常结算且不会被减为负数
+  ---
+  duration_ms: 123.4979
+  type: 'test'
+  location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\phase1CharacterAttribute.test.cjs:485:1'
+  failureType: 'testCodeFailure'
+  error: '36.199095022624434 != 44.34389140271493'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    close (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase1CharacterAttribute.test.cjs:153:43)
+    TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase1CharacterAttribute.test.cjs:501:5)
+    Test.runInAsyncScope (node:async_hooks:228:14)
+    Test.run (node:internal/test_runner/test:1118:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+    Test.postRun (node:internal/test_runner/test:1247:19)
+    Test.run (node:internal/test_runner/test:1175:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+  ...
+1..18
+# tests 18
+# suites 0
+# pass 14
+# fail 4
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3310.0133

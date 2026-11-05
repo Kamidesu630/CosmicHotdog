@@ -109,6 +109,7 @@ function createContext() {
             director: { getScene: () => ({ getComponentInChildren: () => ({ node: canvas }) }) } },
         '../../framework/base/baseWindow': { BaseWindow }, '../../app': { default: app },
         '../../appEventType': {}, '../common/itemIcon': {}, '../../cfg/heroStarGrowthData': { HERO_MAX_STAR: 5 },
+        '../battle/systems/battlePauseSystem': { BattlePauseReason: { BACKPACK: 'backpack' } },
     };
     /** 转译后的正式装备界面模块 */
     const module = { exports: {} };

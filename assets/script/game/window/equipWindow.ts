@@ -6,6 +6,16 @@ import { EquipmentInstance } from '../../model/equipmentData';
 import { ItemIcon } from '../common/itemIcon';
 import type { HeroEquipWindowData } from './heroWindow';
 import { HERO_MAX_STAR } from '../../cfg/heroStarGrowthData';
+import { BattlePauseReason, BattlePauseSystem } from '../battle/systems/battlePauseSystem';
+import type { ItemPopWindowData } from './itemPopWindow';
+
+/** 局内复用装备页，关闭时只释放本页持有的暂停来源 */
+export interface EquipWindowData extends HeroEquipWindowData {
+    /** 是否展示当前对局装备与道具 */
+    battle?: boolean;
+    /** 本次窗口所属对局，异步加载结束后也不操作其他对局 */
+    pauseSystem?: BattlePauseSystem;
+}
 /** 组件注册装饰器 */
 const { ccclass } = _decorator;
 /** 默认排序使用的固定部位顺序 */
@@ -19,10 +29,21 @@ interface EquipmentView {
     itemIcon: ItemIcon;
     /** 当前显示的独立装备编号，零为空槽 */
     uid: number;
+    /** 固定前排道具编号，装备项为零 */
+    itemId: number;
 }
 
 @ccclass('equipWindow')
 export class EquipWindow extends BaseWindow {
+    /** 当前界面是否服务于局内装备 */
+    private _isBattle = false;
+    /** 本窗口持有的暂停管理器 */
+    private _pauseSystem: BattlePauseSystem = null;
+
+    /** 局内装备与账号装备分离，所有列表和操作使用同一入口 */
+    private get equipment() {
+        return this._isBattle ? app.combatData.battleEquipment : app.userModel.equipment;
+    }
     /** 是否正在切换或关闭界面，防止重复点击 */
     private _isSwitchingWindow = false;
     /** 当前浏览角色 */
@@ -92,13 +113,15 @@ export class EquipWindow extends BaseWindow {
         }
     }
 
-    public initUI(data?: HeroEquipWindowData) {
+    public initUI(data?: EquipWindowData) {
         super.initUI(data);
         this.addListener(data);
     }
 
     /** 缓存节点、加载资源并绑定界面交互 */
-    private addListener(data?: HeroEquipWindowData) {
+    private addListener(data?: EquipWindowData) {
+        this._isBattle = data !== undefined && data.battle === true;
+        if (this._isBattle) this._pauseSystem = data.pauseSystem;
         this.uiReady = this.initializeEquipWindow(data).then(() => true).catch((error) => {
             console.error('[EquipWindow] 界面初始化失败', error);
             return false;
@@ -106,8 +129,9 @@ export class EquipWindow extends BaseWindow {
     }
 
     /** 初始化装备首屏，切页时等待角色预览与仓库准备完成 */
-    private async initializeEquipWindow(data?: HeroEquipWindowData) {
+    private async initializeEquipWindow(data?: EquipWindowData) {
         this._heroId = data !== undefined && data.heroId !== undefined ? data.heroId : app.userModel.useHeroId;
+        if (this._isBattle) this._heroId = app.userModel.useHeroId;
         this._content = this.views['warehouseContent'];
         this._itemTemplate = this.views['warehouseItem'];
         this._itemTemplate.active = false;
@@ -130,13 +154,18 @@ export class EquipWindow extends BaseWindow {
         }
         this.bindClickEvent(this.views['sceleHeroRoot'].getChildByName('left').getChildByName('btn'), () => this.cycleHero(-1));
         this.bindClickEvent(this.views['sceleHeroRoot'].getChildByName('right').getChildByName('btn'), () => this.cycleHero(1));
+        this.views['sceleHeroRoot'].getChildByName('left').active = !this._isBattle;
+        this.views['sceleHeroRoot'].getChildByName('right').active = !this._isBattle;
+        this.views['details'].active = !this._isBattle;
         this.bindClickEvent(this.views['equipAll'].getChildByName('normal'), () => {
             this.selectView(null);
-            app.userModel.equipment.equipAll(this._heroId);
+            this.equipment.equipAll(this._heroId);
+            if (this._isBattle) app.combatData.refreshBattleEquipment();
         });
         this.bindClickEvent(this.views['unequipAllButton'], () => {
             this.selectView(null);
-            app.userModel.equipment.unequipAll(this._heroId);
+            this.equipment.unequipAll(this._heroId);
+            if (this._isBattle) app.combatData.refreshBattleEquipment();
         });
         this.bindClickEvent(this.views['details'].getChildByName('btn'), () => {
             this.switchToHeroWindow({
@@ -144,6 +173,7 @@ export class EquipWindow extends BaseWindow {
             });
         });
         app.notification.on(AppEventType.UPDATE_HERO_PROFILE_EVENT, this.refresh, this);
+        if (this._isBattle) app.notification.on(AppEventType.GAME_UPDATE_GOLD, this.refreshWarehouse, this);
         await this.selectHero(this._heroId);
         if (!isValid(this.node, true)) {
             return;
@@ -253,7 +283,7 @@ export class EquipWindow extends BaseWindow {
         this.views['heroHead'].destroyAllChildren();
         /** 按编号排序的已解锁角色列表 */
         const heroes = Array.from(app.heroRuntimeData.heroRuntimeMap.values())
-            .filter(hero => app.heroDataSystem.isHeroUnlocked(hero.heroId))
+            .filter(hero => app.heroDataSystem.isHeroUnlocked(hero.heroId) && (!this._isBattle || hero.heroId === this._heroId))
             .sort((left, right) => left.heroId - right.heroId);
         this._heroIds = heroes.map(hero => hero.heroId);
         await Promise.all(heroes.map(async (hero) => {
@@ -314,6 +344,7 @@ export class EquipWindow extends BaseWindow {
             node,
             itemIcon: node.getComponent(ItemIcon),
             uid: 0,
+            itemId: 0,
         };
         view.itemIcon.initUI({ itemId: 0 });
         this.bindClickEvent(node, () => this.onItemClick(view));
@@ -330,7 +361,7 @@ export class EquipWindow extends BaseWindow {
             this._starImages[index].active = index < heroData.outGameLevel;
         }
         /** 当前角色装备槽 */
-        const slots = app.userModel.equipment.getSlotInstances(this._heroId);
+        const slots = this.equipment.getSlotInstances(this._heroId);
         for (let i = 0; i < slots.length; i++) {
             this.renderItem(this._slots[i], slots[i]);
         }
@@ -338,10 +369,10 @@ export class EquipWindow extends BaseWindow {
         /** 角色基础属性与现有局外养成后的最终属性 */
         const attributes = app.heroDataSystem.getHeroPreviewAttributes(this._heroId);
         /** 直接评分最终角色属性，不重复汇总装备战力 */
-        const combat = app.heroDataSystem.getHeroPower(this._heroId).totalPower;
+        const combat = app.heroDataSystem.getHeroPower(this._heroId, this.equipment).totalPower;
         this.views['combat'].getChildByName('num').getComponent(Label).string = `${combat}`;
-        this.views['heal'].getChildByName('num').getComponent(Label).string = `${attributes.health}`;
-        this.views['attack'].getChildByName('num').getComponent(Label).string = `${attributes.attack}`;
+        this.views['heal'].getChildByName('num').getComponent(Label).string = `${this._isBattle ? app.combatData.heroData.stats.maxHealth : attributes.health}`;
+        this.views['attack'].getChildByName('num').getComponent(Label).string = `${this._isBattle ? app.combatData.heroData.stats.attack : attributes.attack}`;
         for (const [id, head] of this._heads) {
             head.getChildByName('stats').active = id === app.userModel.useHeroId;
         }
@@ -351,9 +382,9 @@ export class EquipWindow extends BaseWindow {
     private refreshWarehouse() {
         this.selectView(null);
         /** 当前筛选后的仓库条目，缓存部位和品级 */
-        const warehouse = app.userModel.equipment.getWarehouseInstances().map(item => {
+        const warehouse = this.equipment.getWarehouseInstances().map(item => {
             /** 当前装备配置 */
-            const row = app.userModel.equipment.getRow(item.itemId);
+            const row = this.equipment.getRow(item.itemId);
             return { item, grade: row.grade, part: EQUIPMENT_PARTS.indexOf(row.itemType) };
         }).filter(entry => this._filterType === 1 ||
             (this._filterType === 2 && entry.part === 3) ||
@@ -368,7 +399,11 @@ export class EquipWindow extends BaseWindow {
                     left.part - right.part || (left.grade - right.grade) * direction;
             return difference || left.item.uid - right.item.uid;
         });
-        for (let i = this._items.length; i < warehouse.length; i++) {
+        /** 局内道具固定占据前排，不参与装备筛选和排序 */
+        const consumables = this._isBattle ? app.combatData.getBattleConsumableItems() : [];
+        /** 道具与装备合计展示项数 */
+        const total = consumables.length + warehouse.length;
+        for (let i = this._items.length; i < total; i++) {
             /** 新增的仓库展示项 */
             const node = instantiate(this._itemTemplate);
             this._content.addChild(node);
@@ -377,9 +412,17 @@ export class EquipWindow extends BaseWindow {
         for (let i = 0; i < this._items.length; i++) {
             /** 当前仓库项 */
             const view = this._items[i];
-            view.node.active = i < warehouse.length;
+            view.node.active = i < total;
             if (view.node.active) {
-                this.renderItem(view, warehouse[i].item);
+                if (i < consumables.length) {
+                    /** 固定前排道具，勾玉始终为第一格 */
+                    const item = consumables[i];
+                    view.uid = 0;
+                    view.itemId = item.itemId;
+                    view.itemIcon.setData({ itemId: item.itemId, count: item.count,
+                        descriptionEnabled: ![20006, 20008, 20009, 20010, 20011, 20012].includes(item.itemId),
+                        tagText: item.itemId === 501 ? '临时' : undefined });
+                } else this.renderItem(view, warehouse[i - consumables.length].item);
             } else {
                 view.itemIcon.showEmpty();
             }
@@ -390,25 +433,57 @@ export class EquipWindow extends BaseWindow {
     /** 将装备实例转换为通用图标数据，保留详情所需实例编号 */
     private renderItem(view: EquipmentView, item: EquipmentInstance | null) {
         view.uid = item === null ? 0 : item.uid;
+        view.itemId = 0;
         view.itemIcon.setData(item === null ? { itemId: 0 } : {
             itemId: item.itemId,
             enhanceLevel: item.enhanceLevel,
+            tagText: item.temporary === true ? '临时' : undefined,
         });
     }
 
     /** 点击已穿戴或仓库装备直接打开详情，空槽没有详情 */
     private onItemClick(view: EquipmentView) {
+        if (this._isBattle && view.itemId > 0) {
+            this.useConsumable(view.itemId);
+            return;
+        }
         if (view.uid !== 0 && !this._openingDetails) {
             this._openingDetails = true;
             app.uiMgr.showWindow(AppEventType.GAME_EQUIP_POP_WINDOW, {
                 heroId: this._heroId,
                 uid: view.uid,
+                battle: this._isBattle,
             }).catch((error) => {
                 console.error('[EquipWindow] 打开装备详情失败', error);
             }).finally(() => {
                 this._openingDetails = false;
             });
         }
+    }
+
+    /** 确认后对本局使用道具，重复使用同种增益照常扣库存且效果不叠加 */
+    private useConsumable(itemId: number) {
+        if (![20006, 20008, 20009, 20010, 20011, 20012].includes(itemId)) return;
+        /** 当前道具说明与确认参数 */
+        const row = app.dataConfig.getTable<Record<string, { name: string }>>('consumableData')[itemId];
+        /** 确认窗口关闭后仍通过当前对局服务核对库存 */
+        const data: ItemPopWindowData = { itemId, name: row.name, quantity: 1, title: '是否使用', autoShowDescription: true,
+            onConfirm: () => {
+                // 确认弹窗是异步流程，原装备页关闭或切换对局后不再执行旧请求。
+                if (!isValid(this.node, true) || this._pauseSystem !== app.combatData.battlePauseSystem) return;
+                if (itemId === 20012) {
+                    this.closeSelf();
+                    app.notification.emit(AppEventType.BATTLE_EVACUATE_REQUEST);
+                } else {
+                    /** 业务预期失败只提示玩家，不打印异常日志 */
+                    const result = app.combatData.useBattleItem(itemId);
+                    if (result !== 'success') app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW,
+                        result === 'empty' ? '道具数量不足' : '该道具不可使用');
+                    this.refreshWarehouse();
+                }
+            } };
+        app.uiMgr.showUniqueWindow(AppEventType.GAME_ITEM_POP_WINDOW, data)
+            .catch(error => console.error('[EquipWindow] 局内道具确认窗口打开失败', error));
     }
 
     /** 更新唯一选中框，空值表示正常取消选中 */
@@ -447,6 +522,11 @@ export class EquipWindow extends BaseWindow {
 
     /** 窗口销毁时释放画布上的捕获监听 */
     protected onDestroy() {
+        if (this._isBattle) {
+            this._pauseSystem.resume(BattlePauseReason.BACKPACK);
+            if (this._pauseSystem === app.combatData.battlePauseSystem && app.combatData.mapId === 0
+                && app.combatData.isBattleFlowActive) app.combatData.commonBattleHUD.onNoviceBackpackClosed();
+        }
         if (this._sortTouchRoot !== null) {
             this._sortTouchRoot.off(Node.EventType.TOUCH_START, this.onSortOutsideTouch, this, true);
         }

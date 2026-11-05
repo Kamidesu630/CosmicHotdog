@@ -29,7 +29,7 @@ const cc = {_decorator: {ccclass: () => Type => Type}, Vec3: class {}, Color: cl
 /** 加载正式玩家库存方法，测试不执行其他局外系统的构造逻辑 */
 function inventory() {
     /** 记录保存和通知的边界 */
-    const app = {notification: {emit() {}}};
+    const app = {notification: {emit() {}}, combatData: { isBattleFlowActive: false }};
     /** 玩家模型引用的模块清单 */
     const dependencies = {'../appEventType': {AppEventType: {}}, './talentData': {}, '../cfg/dataConfig': {},
         '../cfg/shopUpgradeConfig': {}, '../framework/manager/localCacheMgr': {}, '../game/battle/config/gameRulesConfig': {},

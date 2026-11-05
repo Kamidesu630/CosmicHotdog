@@ -160,7 +160,7 @@ export class BackpackPopWindow extends CommonPopupWindow {
                         /** 打开确认或装备详情弹窗的物品不再同时展示说明标签 */
                         const opensPopup = item.enhanceLevel !== undefined
                             || (!this._isHome && item.itemId === 20012)
-                            || (this._isHome && (item.itemId === TREASURE_MAP_ITEM_ID
+                            || (!this._isHome && (item.itemId === TREASURE_MAP_ITEM_ID
                                 || app.dataConfig.getTable('consumableData')[item.itemId].itemType === 'battleBuff'));
                         iconNode.getComponent(ItemIcon).setData(item.enhanceLevel === undefined
                             ? { itemId: item.itemId, count: item.count, grade: 1, descriptionEnabled: !opensPopup }
@@ -354,7 +354,7 @@ export class BackpackPopWindow extends CommonPopupWindow {
             });
             return;
         }
-        if (this._isHome && item.enhanceLevel === undefined && app.dataConfig.getTable('consumableData')[item.itemId].itemType === 'battleBuff') {
+        if (!this._isHome && item.enhanceLevel === undefined && app.dataConfig.getTable('consumableData')[item.itemId].itemType === 'battleBuff') {
             /** 使用当前配置文案，展示物品使用确认。 */
             const row = app.dataConfig.getTable('consumableData')[item.itemId];
             /** 当前操作的初始化参数。 */
@@ -367,7 +367,7 @@ export class BackpackPopWindow extends CommonPopupWindow {
             app.uiMgr.showUniqueWindow(AppEventType.GAME_ITEM_POP_WINDOW, data).catch(error => console.error('[BackpackPopWindow] 增益道具窗口打开失败', error));
             return;
         }
-        if (this._isHome && item.itemId === TREASURE_MAP_ITEM_ID) {
+        if (!this._isHome && item.itemId === TREASURE_MAP_ITEM_ID) {
             /** 展示寻龙宝图使用确认，确认后才消耗道具 */
             const data: ItemPopWindowData = {
                 itemId: item.itemId,

@@ -252,3 +252,24 @@ test('续局保留原武器绑定并完全恢复保存列表，不额外加入�
     save._pendingSnapshot = {};
     assert.deepEqual(save.pendingWeaponLoadout, { entryId: 0, skillDamageBonusPercent: 0 });
 });
+
+test('局内换武器仅替换对应技能增伤，已获得武器技能和等级不重置或额外叠加', async () => {
+    /** 实际词条配置与武器模型。 */
+    const { HeroWeapon, app } = await createWeapons();
+    const weapon = new HeroWeapon({ entryId: 1006, skillDamageBonusPercent: 20 });
+    weapon.initializeOwnedWeaponList();
+    weapon.applyWeaponEntryReward(app.weaponEntryRuntimeData.getWeaponEntryRuntime(1006).levelMap.get(2));
+    /** 换装前技能构成与原开局绑定。 */
+    const learned = JSON.parse(JSON.stringify(weapon.ownedWeaponList));
+    const initial = weapon.initialWeaponLoadout;
+    weapon.setEquipmentLoadout({ entryId: 1001, skillDamageBonusPercent: 30 });
+    assert.deepEqual(weapon.ownedWeaponList, learned);
+    assert.deepEqual(weapon.initialWeaponLoadout, initial);
+    assert.equal(weapon.skillDamageBonuses.has(1006), false);
+    assert.equal(weapon.skillDamageBonuses.get(1001), 30);
+    weapon.setEquipmentLoadout({ entryId: 1001, skillDamageBonusPercent: 30 });
+    assert.equal(weapon.skillDamageBonuses.get(1001), 30);
+    weapon.setEquipmentLoadout({ entryId: 0, skillDamageBonusPercent: 0 });
+    assert.equal(weapon.skillDamageBonuses.size, 0);
+    assert.deepEqual(weapon.ownedWeaponList, learned);
+});

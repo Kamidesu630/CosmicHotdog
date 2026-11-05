@@ -561,3 +561,28 @@ test('回收单位立即释放印记，召唤物编号消失后不会误伤其�
     state.advance(20);
     assert.equal(replacement.stats.currentHp, 10000);
 });
+
+test('局内换装取消旧套装仍在等待的召唤，异步动画完成后不再补生旧召唤物', async () => {
+    /** 使用实际套装控制器与受控召唤动画。 */
+    const state = createBattle([17], 2);
+    state.advance(0.01);
+    await Promise.resolve();
+    assert.equal(state.summonEffects.length, 1);
+    /** 正式注册表在不存在编号时返回undefined。 */
+    state.app.combatData.unitRegistrySystem.getUnit = id => state.units.get(id);
+    assert.equal(state.controller.replaceSets([]), true);
+    await state.summonEffects[0].onSummon();
+    assert.equal(state.spawns.length, 0);
+    assert.equal(state.controller.replaceSets([]), false);
+});
+
+test('局内相同套装刷新不重置冷却，卸装立即撤销旧套装临时暴击伤害', () => {
+    /** 游方套装真实触发入口，测试环境固定触发成功。 */
+    const state = createBattle([6], 5);
+    state.controller.onEnemyDeath(state.addTarget().stats, true);
+    assert.ok(state.hero.critBonus > 0);
+    assert.equal(state.controller.replaceSets([{ row: table[6], count: 5 }]), false);
+    assert.ok(state.hero.critBonus > 0);
+    assert.equal(state.controller.replaceSets([]), true);
+    assert.equal(state.hero.critBonus, 0);
+});

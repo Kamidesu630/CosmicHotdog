@@ -1,4 +1,4 @@
-﻿import { _decorator, Button, Color, instantiate, isValid, Label, Layout, Node, RichText, Sprite, SpriteFrame, UITransform } from 'cc';
+import { _decorator, Button, Color, instantiate, isValid, Label, Layout, Node, RichText, Sprite, SpriteFrame, UITransform } from 'cc';
 import app from '../../app';
 import { AppEventType } from '../../appEventType';
 import { CommonPopupWindow } from './commonPopupWindow';
@@ -17,12 +17,14 @@ interface OwnedEquipPopWindowData {
     uid: number;
     /** 从局外背包进入时隐藏装备与卸下按钮容器 */
     hideEquip?: boolean;
+    /** 局内只允许穿脱，使用独立对局实例，不进行强化或分解 */
+    battle?: boolean;
 }
 
 /** 局内装备只读详情参数，不依赖局外实例编号 */
 interface BattleEquipPopWindowData {
     /** 暂存装备的编号和初始强化等级 */
-    item: Pick<EquipmentInstance, 'itemId' | 'enhanceLevel' | 'baseValues'>;
+    item: Pick<EquipmentInstance, 'itemId' | 'enhanceLevel' | 'baseValues' | 'temporary'>;
 }
 
 /** 商店装备详情，确认前仅展示配置，不创建装备实例 */
@@ -58,6 +60,10 @@ const SET_INACTIVE_COLOR = new Color(168, 168, 168, 255);
 /** 装备详情弹窗 */
 @ccclass('equipPopWindow')
 export class EquipPopWindow extends CommonPopupWindow {
+    /** 详情与操作统一选择对应库存，避免临时编号查询账号装备 */
+    private get equipment() {
+        return 'uid' in this._data && this._data.battle === true ? app.combatData.battleEquipment : app.userModel.equipment;
+    }
     /** 当前浏览角色和装备 */
     private _data: EquipPopWindowData;
     /** 是否完成资源加载 */
@@ -135,13 +141,13 @@ export class EquipPopWindow extends CommonPopupWindow {
         const backgroundTask = this.spawnWindowBg(null, 'onConfirm' in data ? 'prefab/windowEquipBg_2' : 'prefab/windowEquipBg');
         this._data = data;
         /** 当前装备实例 */
-        const item = 'item' in data ? data.item : app.userModel.equipment.getInstance(data.uid);
+        const item = 'item' in data ? data.item : this.equipment.getInstance(data.uid);
         /** 当前实例及静态配置 */
-        const row = app.userModel.equipment.getRow(item.itemId);
+        const row = this.equipment.getRow(item.itemId);
         /** 武器与防具共用特性区，分别展示武器词条和套装效果 */
         const isWeapon = row.itemType === 'weapon';
         this._itemIcon = this.views['item'].getComponent(ItemIcon);
-        this._itemIcon.initUI({ itemId: item.itemId, descriptionEnabled: false });
+        this._itemIcon.initUI({ itemId: item.itemId, descriptionEnabled: false, tagText: item.temporary === true ? '临时' : undefined });
         this._attributeContainer = this.views['main_2'].getChildByName('layout').getChildByName('stats_1');
         this._attributeTemplate = this._attributeContainer.getChildByName('stats_1');
         this._attributeTemplate.active = false;
@@ -201,7 +207,8 @@ export class EquipPopWindow extends CommonPopupWindow {
                 this._setLabels.push(label);
             }
         }
-        this.views['main_3'].active = 'uid' in data;
+        this.views['main_3'].active = 'uid' in data && data.battle !== true;
+        this.views['decomposeButton'].active = 'uid' in data && data.battle !== true;
         this.views['main_4'].active = 'onConfirm' in data;
         if ('onConfirm' in data) {
             this.views['titleTxt'].getComponent(Label).string = '确认购买';
@@ -216,7 +223,7 @@ export class EquipPopWindow extends CommonPopupWindow {
         this.views['equip'].active = 'uid' in data && data.hideEquip !== true;
         if ('uid' in data) this.bindEquipmentActions(data);
         /** 提前加载本品质强化过程中可能出现的费用图标，升级跨过门槛时无需再次加载 */
-        const consumeItemIds = 'uid' in data ? [501, ...app.equipmentGrowthData
+        const consumeItemIds = 'uid' in data && data.battle !== true ? [501, ...app.equipmentGrowthData
             .getEnhanceMaterialCosts(app.equipmentGrowthData.getGrowth(row.grade).maxLevel).map(cost => cost.itemId)] : [];
         /** 详情名称背景与属性图标，物品图片由通用组件加载 */
         const [frames] = await Promise.all([Promise.all([
@@ -246,7 +253,7 @@ export class EquipPopWindow extends CommonPopupWindow {
         this._ready = true;
         if ('uid' in data) {
             app.notification.on(AppEventType.UPDATE_HERO_PROFILE_EVENT, this.refresh, this);
-            app.notification.on(AppEventType.GAME_UPDATE_GOLD, this.refreshEnhanceCosts, this);
+            if (data.battle !== true) app.notification.on(AppEventType.GAME_UPDATE_GOLD, this.refreshEnhanceCosts, this);
         }
         this.refresh();
     }
@@ -305,13 +312,15 @@ export class EquipPopWindow extends CommonPopupWindow {
         if (data.hideEquip !== true) {
             this.bindClickEvent(equip.getChildByName('btn_1'), () => {
                 if (this._ready) {
-                    app.userModel.equipment.equip(data.heroId, data.uid);
+                    this.equipment.equip(data.heroId, data.uid);
+                    if (data.battle === true) app.combatData.refreshBattleEquipment();
                     this.closeWindow();
                 }
             });
             this.bindClickEvent(equip.getChildByName('btn_2'), () => {
                 if (this._ready) {
-                    app.userModel.equipment.unequip(data.heroId, data.uid);
+                    this.equipment.unequip(data.heroId, data.uid);
+                    if (data.battle === true) app.combatData.refreshBattleEquipment();
                     this.closeWindow();
                 }
             });
@@ -324,14 +333,14 @@ export class EquipPopWindow extends CommonPopupWindow {
         /** 当前详情入口参数 */
         const data = this._data;
         /** 当前装备实例 */
-        const item = 'item' in data ? data.item : app.userModel.equipment.getInstance(data.uid);
+        const item = 'item' in data ? data.item : this.equipment.getInstance(data.uid);
         /** 当前装备静态配置 */
-        const row = app.userModel.equipment.getRow(item.itemId);
+        const row = this.equipment.getRow(item.itemId);
         /** 当前品质成长配置 */
         const growth = app.equipmentGrowthData.getGrowth(row.grade);
         /** 基础展示区 */
         const main = this.views['main_1'];
-        this._itemIcon.setData({ itemId: item.itemId, descriptionEnabled: false });
+        this._itemIcon.setData({ itemId: item.itemId, descriptionEnabled: false, tagText: item.temporary === true ? '临时' : undefined });
         main.getChildByName('stats').getChildByName('desc').getComponent(Label).string = row.desc;
         main.getChildByName('level').getChildByName('txt').getComponent(Label).string = `等级：${item.enhanceLevel}/${growth.maxLevel}`;
         /** 名称与品质显示节点 */
@@ -341,7 +350,7 @@ export class EquipPopWindow extends CommonPopupWindow {
         name.getChildByName('txt').getChildByName('bg').getChildByName('type').getComponent(Label).string = GRADE_NAMES[row.grade - 1];
         name.getChildByName('txt_1').getChildByName('txt_2').getComponent(Label).string = SLOT_NAMES[row.itemType];
         /** 已计算的最终普通属性 */
-        const attributes = app.userModel.equipment.getItemAttributes(item);
+        const attributes = this.equipment.getItemAttributes(item);
         for (let i = this._attributeRows.length; i < attributes.length; i++) {
             /** 新增属性展示行 */
             const node = instantiate(this._attributeTemplate);
@@ -376,13 +385,13 @@ export class EquipPopWindow extends CommonPopupWindow {
         /** 局外使用浏览角色，局内使用当前出战角色 */
         const heroId = 'uid' in this._data ? this._data.heroId : app.userModel.useHeroId;
         /** 当前角色六个穿戴槽 */
-        const slots = app.userModel.equipment.getSlotInstances(heroId);
+        const slots = this.equipment.getSlotInstances(heroId);
         /** 同套装实际穿戴数量，项链与护符分别计件 */
         let count = 0;
         for (const item of slots) {
             if (item !== null) {
                 /** 武器独立，仅统计五个套装部位 */
-                const row = app.userModel.equipment.getRow(item.itemId);
+                const row = this.equipment.getRow(item.itemId);
                 if (row.itemType !== 'weapon' && row.setKey === this._setRow.setKey) count++;
             }
         }
@@ -399,10 +408,10 @@ export class EquipPopWindow extends CommonPopupWindow {
 
     /** 仅刷新局外装备的操作按钮和费用 */
     private refreshEquipmentActions(data: OwnedEquipPopWindowData) {
-        this.views['decomposeButton'].getComponent(Button).interactable = true;
+        this.views['decomposeButton'].getComponent(Button).interactable = data.battle !== true;
         if (data.hideEquip !== true) {
             /** 是否由当前角色穿戴此实例 */
-            const equipped = app.userModel.equipment.getSlotInstances(data.heroId).some(value => value !== null && value.uid === data.uid);
+            const equipped = this.equipment.getSlotInstances(data.heroId).some(value => value !== null && value.uid === data.uid);
             /** 装备操作按钮 */
             const equip = this.views['equip'];
             equip.getChildByName('btn_1').active = !equipped;
@@ -410,7 +419,7 @@ export class EquipPopWindow extends CommonPopupWindow {
             equip.getChildByName('btn_1').getComponent(Button).interactable = true;
             equip.getChildByName('btn_2').getComponent(Button).interactable = true;
         }
-        this.refreshEnhanceCosts();
+        if (data.battle !== true) this.refreshEnhanceCosts();
     }
 
     /** 金币与材料共用费用行，数量变化只改文本和颜色，不重复创建或加载图标 */
@@ -452,7 +461,7 @@ export class EquipPopWindow extends CommonPopupWindow {
 
     /** 分解前展示回收金币，确认前保留装备和金币 */
     private async onDecompose() {
-        if (this._ready && 'uid' in this._data && !this._openingDecompose) {
+        if (this._ready && 'uid' in this._data && this._data.battle !== true && !this._openingDecompose) {
             this._openingDecompose = true;
             try {
                 /** 本次确认所对应的独立装备实例 */
@@ -496,11 +505,11 @@ export class EquipPopWindow extends CommonPopupWindow {
 
     /** 成功后展示本次等级快照，正常失败沿用原有提示 */
     private async onEnhance() {
-        if (this._ready && 'uid' in this._data && !this._openingEnhance) {
+        if (this._ready && 'uid' in this._data && this._data.battle !== true && !this._openingEnhance) {
             this._openingEnhance = true;
             try {
                 /** 本次强化前的装备实例副本 */
-                const item = app.userModel.equipment.getInstance(this._data.uid);
+                const item = this.equipment.getInstance(this._data.uid);
                 /** 本次同步强化结果 */
                 const result = app.userModel.enhanceEquipment(this._data.uid);
                 if (result === 'SUCCESS') {
@@ -509,7 +518,7 @@ export class EquipPopWindow extends CommonPopupWindow {
                         itemId: item.itemId,
                         beforeLevel: item.enhanceLevel,
                         ...(item.baseValues === undefined ? {} : { baseValues: item.baseValues }),
-                        afterLevel: app.userModel.equipment.getInstance(this._data.uid).enhanceLevel,
+                        afterLevel: this.equipment.getInstance(this._data.uid).enhanceLevel,
                     };
                     await app.uiMgr.showUniqueWindow(AppEventType.GAME_EQUIP_ENHANCE_POP_WINDOW, data);
                 } else {

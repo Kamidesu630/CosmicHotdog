@@ -82,10 +82,10 @@ test('新用户立即并行准备四个入场分包，老用户和直玩不额�
     }
 });
 
-test('战斗后台同时启动背包与三选一预热，完成后再预热词条和结算窗口', async () => {
+test('战斗后台同时启动装备页、详情与三选一预热，完成后再预热词条和结算窗口', async () => {
     /** 使用事件名称区分各窗口，等待两个优先窗口的可控任务 */
     const events = Object.fromEntries([
-        'GAME_TEMP_BACKPACK_POP_WINDOW', 'GAME_REWARD_THREE_WINDOW', 'GAME_OVER_WINDOW',
+        'GAME_EQUIP_WINDOW', 'GAME_EQUIP_POP_WINDOW', 'GAME_REWARD_THREE_WINDOW', 'GAME_OVER_WINDOW',
         'GAME_VICTORY_WINDOW', 'GAME_VICTORY_TRANSITION_WINDOW', 'GAME_SETTING_WINDOW', 'GAME_HELP_WINDOW',
     ].map(name => [name, name]));
     const calls = [];
@@ -98,7 +98,7 @@ test('战斗后台同时启动背包与三选一预热，完成后再预热词�
     const app = {
         uiMgr: { preloadWindowPrefab: event => {
             calls.push(event);
-            if (event === events.GAME_TEMP_BACKPACK_POP_WINDOW) return backpackTask;
+            if (event === events.GAME_EQUIP_WINDOW) return backpackTask;
             if (event === events.GAME_REWARD_THREE_WINDOW) return rewardTask;
             return Promise.resolve();
         } },
@@ -111,15 +111,15 @@ test('战斗后台同时启动背包与三选一预热，完成后再预热词�
         _decorator: { ccclass: () => target => target }, Component: class {}, SpriteFrame: class {},
     }, undefined, { '../../app': { default: app }, '../../appEventType': { AppEventType: events } });
     const task = new BattleWindowWarmupSystem().preloadBeforeBattle((done, total) => progress.push([done, total]));
-    assert.deepEqual(calls, [events.GAME_TEMP_BACKPACK_POP_WINDOW, events.GAME_REWARD_THREE_WINDOW]);
+    assert.deepEqual(calls, [events.GAME_EQUIP_WINDOW, events.GAME_EQUIP_POP_WINDOW, events.GAME_REWARD_THREE_WINDOW]);
     releaseReward();
     await Promise.resolve();
-    assert.equal(calls.length, 2);
+    assert.equal(calls.length, 3);
     releaseBackpack();
     await task;
-    assert.equal(calls[2], 'icon/test/spriteFrame');
-    assert.equal(calls[3], events.GAME_OVER_WINDOW);
-    assert.deepEqual(progress.at(-1), [8, 8]);
+    assert.equal(calls[3], 'icon/test/spriteFrame');
+    assert.equal(calls[4], events.GAME_OVER_WINDOW);
+    assert.deepEqual(progress.at(-1), [9, 9]);
 });
 
 test('启动基础配置保持十五路并发，常规波次不阻塞启动且下次启动检查新配置', async () => {
@@ -258,7 +258,7 @@ test('关卡波次与世界资源并行加载，地图和计时界面必须等�
     const app = {
         battleSaveSystem: { hasPendingResume: false, consumeResumedRewardedAdCount: () => 0 },
         userModel: { pendingBattleBuffs: [], consumePendingBattleBuffs() {} },
-        combatData: { mapId: 200, battleMode: '普通', initializeAffixRerollRemainCount() {}, initializeEntrySelectAdRemainCount() {} },
+        combatData: { mapId: 200, battleMode: '普通', beginBattleEquipment() {}, initializeAffixRerollRemainCount() {}, initializeEntrySelectAdRemainCount() {} },
         gameRulesConfig: { defaultAffixRerollCount: 1, refreshCount: 1, rerollCount: 1 },
         skillRuntimeData: { async ensureInitialized() {} },
         dataConfig: { getTable: () => ({ 200: { spawnWave: 'spawnWaveData200' } }), ensureSpawnWaveLoaded(name) {

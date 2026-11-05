@@ -67,6 +67,8 @@ export type HeroDamageShieldStateListener = (shieldValue: number) => void;
 export class HeroStats extends BattleAttributeStats {
     /** 当前战斗套装效果，仅在初始化装备快照时创建 */
     public equipmentSetEffects: EquipmentSetController;
+    /** 当前已应用的套装常驻属性，用于换装时撤销旧贡献 */
+    private _equipmentSetAttributes: ReturnType<typeof getEquipmentSetAttributeEffects> = [];
     /** 巡夜套装独立护盾，不覆盖技能限时护盾 */
     private _equipmentSetShield = 0;
     /** 本局锁定的普通怪物固定增伤 */
@@ -149,7 +151,7 @@ export class HeroStats extends BattleAttributeStats {
     /** 英雄数据 */
     heroData: HeroRuntime;
 
-    /** 开局装备确定的定向技能增伤索引，其他技能不受影响 */
+    /** 当前穿戴武器的定向技能增伤索引，局内换装原地更新 */
     private _weaponSkillDamageBonuses: ReadonlyMap<number, number> = new Map();
 
     /** 在施法快照中合并装备增伤，命中时不重复计算 */
@@ -343,24 +345,14 @@ export class HeroStats extends BattleAttributeStats {
             attackInterval: this._baseAttackInterval, attackRange: this._baseAttackRange, skillRange: this._baseSkillRange,
         });
         /** 当前出战角色的装备基础加成，重置后只应用一次 */
-        const equipment = app.userModel.equipment.getHeroAttributes(app.userModel.useHeroId);
+        const equipment = app.combatData.battleEquipment.getHeroAttributes(app.userModel.useHeroId);
         this._characterAttributes.setEquipment(equipment);
         /** 当前装备激活的套装快照 */
-        const sets = resolveEquipmentSets(app.userModel.equipment, app.userModel.useHeroId,
+        const sets = resolveEquipmentSets(app.combatData.battleEquipment, app.userModel.useHeroId,
             app.dataConfig.getTable<Record<string, EquipmentSetRow>>('equipmentSetData'));
         this.equipmentSetEffects = new EquipmentSetController(this, sets);
-        this._characterAttributes.begin('outGameUpgrade', -1000002);
-        for (const effect of getEquipmentSetAttributeEffects(sets)) {
-            switch (effect.key) {
-                case 'addArmorPct': this.addArmorPercent(effect.value); break;
-                case 'addAttackPct': this.addAttackPercent(effect.value); break;
-                case 'addHealthRegenPct': this.addNaturalHpRegenPercent(effect.value); break;
-                case 'addMaxHpPct': this._characterAttributes.add('maxHp', 'ADD_PERCENT', effect.value); break;
-                case 'addCritRate': this.addCritRate(effect.value); break;
-                case 'addCritDamage': this.addCritDamage(effect.value); break;
-            }
-        }
-        this._characterAttributes.end();
+        this._equipmentSetAttributes = [];
+        this.applyEquipmentSetAttributes(getEquipmentSetAttributeEffects(sets));
         this._equipmentSetShield = 0;
         this.applyTalentAttributes();
         this._baseAttack += equipment.attack;
@@ -404,6 +396,52 @@ export class HeroStats extends BattleAttributeStats {
         const unlockedWeaponSlot = app.userModel.unlockedWeaponSlot;
         this.entryTypeLimit = Math.max(0, Math.min(this.entryTypeCapacity, unlockedAttributeSlot | 0));
         this.weaponEntryTypeLimit = Math.max(0, Math.min(this.weaponEntryTypeCapacity, unlockedWeaponSlot | 0));
+    }
+
+    /** 只替换装备及套装来源，保留局内等级、技能、词条和当前生命，不因换装回血 */
+    public refreshEquipmentAttributes() {
+        /** 换装前实际生命值，卸下生命装备时限制到新的上限 */
+        const health = this._currentHealth;
+        /** 当前穿戴的全部基础属性 */
+        const equipment = app.combatData.battleEquipment.getHeroAttributes(app.userModel.useHeroId);
+        this.requireCharacterAttributes().setEquipment(equipment);
+        /** 当前实际激活的套装组合 */
+        const sets = resolveEquipmentSets(app.combatData.battleEquipment, app.userModel.useHeroId,
+            app.dataConfig.getTable<Record<string, EquipmentSetRow>>('equipmentSetData'));
+        this.applyEquipmentSetAttributes(getEquipmentSetAttributeEffects(sets));
+        if (this.equipmentSetEffects.replaceSets(sets)) this._equipmentSetShield = 0;
+        this._baseAttack = this.heroData.baseAttack + equipment.attack;
+        this._baseArmor = this.heroData.armor + equipment.armor;
+        this._baseMaxHealth = this.heroData.health + equipment.maxHp;
+        this._baseSpeed = this.heroData.speed + equipment.moveSpeed;
+        this._baseCritRate = this.heroData.baseCritRate + equipment.critRate;
+        this._baseCritDamage = this.heroData.baseCritDamage + equipment.critDamage;
+        this.getHeroWeapon().setEquipmentLoadout(app.combatData.battleEquipment.getWeaponLoadout(app.userModel.useHeroId));
+        this._currentHealth = Math.min(health, this.maxHealth);
+        this.onCurrentHealthChanged();
+    }
+
+    /** 在同一来源事务中撤销旧套装并应用新套装，同时维护既有技能快照字段 */
+    private applyEquipmentSetAttributes(effects: ReturnType<typeof getEquipmentSetAttributeEffects>) {
+        /** 新旧套装共用现有属性接口，暴击等旧技能字段同步更新 */
+        const apply = (effect: { key: string; value: number }, direction: number) => {
+            /** 本次增量，撤销时为负数 */
+            const value = effect.value * direction;
+            switch (effect.key) {
+                case 'addArmorPct': this.addArmorPercent(value); break;
+                case 'addAttackPct': this.addAttackPercent(value); break;
+                case 'addHealthRegenPct': this.addNaturalHpRegenPercent(value); break;
+                case 'addMaxHpPct': this._characterAttributes.add('maxHp', 'ADD_PERCENT', value); break;
+                case 'addCritRate': this.addCritRate(value); break;
+                case 'addCritDamage': this.addCritDamage(value); break;
+                default: throw new Error(`[HeroStats] 未支持的套装常驻属性: ${effect.key}`);
+            }
+        };
+        this._characterAttributes.begin('outGameUpgrade', -1000002);
+        for (const effect of this._equipmentSetAttributes) apply(effect, -1);
+        for (const effect of effects) apply(effect, 1);
+        this._characterAttributes.end();
+        this._equipmentSetAttributes = effects;
     }
 
     /**应用局外属性购买加成*/
@@ -1335,6 +1373,7 @@ export class HeroStats extends BattleAttributeStats {
     /** 初始化英雄武器根源数据 */
     private initializeHeroWeapon() {
         this.getHeroWeapon().initializeOwnedWeaponList();
+        this.getHeroWeapon().setEquipmentLoadout(app.combatData.battleEquipment.getWeaponLoadout(app.userModel.useHeroId));
         this._weaponSkillDamageBonuses = this.getHeroWeapon().skillDamageBonuses;
     }
 

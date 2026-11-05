@@ -238,7 +238,7 @@ test('读取实例副本生成升级前后快照，弹窗加载期间连点不�
         return opening;
     } } };
     /** 正式装备详情交互方法 */
-    const Detail = extractClass('assets/script/game/window/equipPopWindow.ts', ['onEnhance'], { app, AppEventType });
+    const Detail = extractClass('assets/script/game/window/equipPopWindow.ts', ['equipment', 'onEnhance'], { app, AppEventType });
     /** 当前装备详情 */
     const detail = Object.assign(new Detail(), { _ready: true, _openingEnhance: false, _data: { uid: 1 } });
     /** 首次点击 */
@@ -264,7 +264,7 @@ test('满级、金币不足和材料不足沿用提示，不打开成功弹窗',
             async showTopWindow(event, text) { tips.push({ event, text }); },
         } };
         /** 正式交互方法 */
-        const Detail = extractClass('assets/script/game/window/equipPopWindow.ts', ['onEnhance'], { app, AppEventType });
+        const Detail = extractClass('assets/script/game/window/equipPopWindow.ts', ['equipment', 'onEnhance'], { app, AppEventType });
         /** 当前装备详情 */
         const detail = Object.assign(new Detail(), { _ready: true, _openingEnhance: false, _data: { uid: 1 } });
         await detail.onEnhance();

@@ -11,7 +11,7 @@ import type { SideQuestSaveData } from '../battle/systems/battleSideQuestSystem'
 import type { BattleBossSaveData, BattleEnemySaveState } from '../battle/systems/spawn/enemySpawnSystems';
 import type { TreasureBoxSaveEntry } from '../battle/systems/treasureBoxSystem';
 import type { TreasureLocationSaveData } from '../battle/systems/treasureLocationData';
-import type { WeaponLoadout } from '../../model/equipmentData';
+import type { WeaponLoadout, EquipmentSnapshot } from '../../model/equipmentData';
 import type { LogicalDropSave } from '../battle/systems/dropRegistrySystem';
 import { validateEnemySpawnScaling } from '../battle/systems/spawn/enemyStageBalance';
 
@@ -37,6 +37,8 @@ interface BattleSaveWeaponData {
 
 /** 局内战斗存档数据 */
 export interface BattleSaveSnapshot {
+    /** 本局装备穿戴与临时实例，账号原装备不随局内换装改变 */
+    equipment?: EquipmentSnapshot;
     /** 保存时的战斗固定数值尺度，旧存档缺失时按原始尺度换算 */
     combatValueScale?: number;
     /** 未领取的怪物经验/勾玉账本，旧版本没有。 */
@@ -183,6 +185,7 @@ export class BattleSaveSystem {
         /** 保存时英雄所在的世界坐标 */
         const heroWorldPosition = app.combatData.heroData.node.worldPosition;
         const snapshot: BattleSaveSnapshot = {
+            equipment: app.combatData.battleEquipment.snapshot(),
             combatValueScale: 10,
             logicalDrops: app.combatData.dropRegistrySystem.getLogicalRewardSaveData(),
             battleBuffs: app.combatData.battleBuffs.slice(),
@@ -288,7 +291,7 @@ export class BattleSaveSystem {
         /** 已通过版本和关卡校验的快照。 */
         const buffs = this._pendingSnapshot.battleBuffs;
         if (buffs !== undefined && (!Array.isArray(buffs) || new Set(buffs).size !== buffs.length
-            || buffs.some(id => ![20008, 20009, 20010, 20011].includes(id)))) throw new Error('[BattleSaveSystem] 本局增益存档非法');
+            || buffs.some(id => ![20006, 20008, 20009, 20010, 20011].includes(id)))) throw new Error('[BattleSaveSystem] 本局增益存档非法');
         return buffs === undefined ? [] : buffs.slice();
     }
 
@@ -298,6 +301,12 @@ export class BattleSaveSystem {
             return undefined;
         }
         return this._pendingSnapshot.heroWorldPosition;
+    }
+
+    /** 地图与英雄创建前恢复本局装备，旧存档从账号原有装备开始 */
+    public get pendingEquipment() {
+        if (this._pendingSnapshot === null) throw new Error('[BattleSaveSystem] 没有待恢复的局内装备');
+        return this._pendingSnapshot.equipment;
     }
 
     /** 恢复原局地形，旧存档必须保留当时使用的固定种子 */

@@ -82,22 +82,24 @@ test('旧装备存档保持原属性，不重新抽取；损坏属性显式报�
 test('拾取数值经过背包快照、续关、胜利入库不重抽且不重复发放', () => {
     /** 正式装备服务与战斗数据依赖。 */
     const equipment = createEquipment();
-    const app = { userModel: { equipment }, dataConfig: { getTable: name => name === 'equipmentData' ? rows : {} } };
-    const Combat = extractClass('assets/script/model/combatData.ts', ['addBattleEquipment', 'validateBattleBackpack',
-        'getBattleBackpackSaveData', 'copyBackpackItem', 'restoreBattleBackpack', 'settleBattleBackpack'], { app }, true);
+    const app = { userModel: { equipment, useHeroId: 1 }, notification: { emit() {} }, dataConfig: { getTable: name => name === 'equipmentData' ? rows : {} } };
+    const Combat = extractClass('assets/script/model/combatData.ts', ['beginBattleEquipment', 'battleEquipment', 'addBattleEquipment', 'validateBattleBackpack',
+        'getBattleBackpackSaveData', 'copyBackpackItem', 'restoreBattleBackpack', 'settleBattleBackpack'], { app, AppEventType: {} }, true);
     const first = new Combat();
     Object.assign(first, { _battleBackpack: [], _battleBackpackStackMap: new Map(), _hasBattleBackpackSettled: false });
+    first.beginBattleEquipment();
     const picked = first.addBattleEquipment(1, 3, 'monster');
-    const snapshot = first.getBattleBackpackSaveData();
-    assert.deepEqual(snapshot.map(item => item.baseValues), picked.map(item => item.baseValues));
+    const snapshot = first.battleEquipment.snapshot();
+    assert.deepEqual(snapshot.warehouse.map(item => item.baseValues), picked.map(item => item.baseValues));
     picked[0].baseValues[0] = 999;
-    assert.notEqual(snapshot[0].baseValues[0], 999);
+    assert.notEqual(snapshot.warehouse[0].baseValues[0], 999);
     const resumed = new Combat();
     Object.assign(resumed, { _battleBackpack: [], _battleBackpackStackMap: new Map(), _hasBattleBackpackSettled: false });
-    resumed.restoreBattleBackpack(snapshot);
-    snapshot[0].baseValues[0] = 888;
-    assert.notEqual(resumed.getBattleBackpackSaveData()[0].baseValues[0], 888);
-    const expected = resumed.getBattleBackpackSaveData().map(item => item.baseValues);
+    resumed.beginBattleEquipment(snapshot);
+    resumed.restoreBattleBackpack([]);
+    snapshot.warehouse[0].baseValues[0] = 888;
+    assert.notEqual(resumed.battleEquipment.getWarehouseInstances()[0].baseValues[0], 888);
+    const expected = resumed.battleEquipment.getWarehouseInstances().map(item => item.baseValues);
     resumed.settleBattleBackpack();
     resumed.settleBattleBackpack();
     assert.deepEqual(equipment.getWarehouseInstances().map(item => item.baseValues), expected);

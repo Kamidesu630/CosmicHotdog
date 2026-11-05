@@ -1,0 +1,1586 @@
+﻿TAP version 13
+# Subtest: v2前10关正式加载器、时长、生态预算及通关奖励一致
+not ok 1 - v2前10关正式加载器、时长、生态预算及通关奖励一致
+  ---
+  duration_ms: 32.6212
+  type: 'test'
+  location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\balanceV2.test.cjs:10:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    15 !== 12
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 12
+  actual: 15
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\balanceV2.test.cjs:17:16)
+    Test.runInAsyncScope (node:async_hooks:228:14)
+    Test.run (node:internal/test_runner/test:1118:25)
+    Test.start (node:internal/test_runner/test:1015:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17)
+  ...
+# Subtest: v2宝箱只抽一种奖励，第1至5关均以35%概率抽取装备且保留前期品质
+ok 2 - v2宝箱只抽一种奖励，第1至5关均以35%概率抽取装备且保留前期品质
+  ---
+  duration_ms: 152.9369
+  type: 'test'
+  ...
+# Subtest: v2商店12槽，初期即可刷新所有普通品质，4个道具专槽不出现装备
+ok 3 - v2商店12槽，初期即可刷新所有普通品质，4个道具专槽不出现装备
+  ---
+  duration_ms: 2747.9237
+  type: 'test'
+  ...
+# Subtest: v2初期商店橙装可攒钱购买，余额不足不扣款不消耗购买次数
+ok 4 - v2初期商店橙装可攒钱购买，余额不足不扣款不消耗购买次数
+  ---
+  duration_ms: 2.4318
+  type: 'test'
+  ...
+# Subtest: 阴司绿装五件成套，初始对齐白装满级、满级接近蓝装初始，普通紫装不受影响
+ok 5 - 阴司绿装五件成套，初始对齐白装满级、满级接近蓝装初始，普通紫装不受影响
+  ---
+  duration_ms: 64.8572
+  type: 'test'
+  ...
+# Subtest: v2签到与日周活跃采用新结构，第7天恰好满足首次进阶
+not ok 6 - v2签到与日周活跃采用新结构，第7天恰好满足首次进阶
+  ---
+  duration_ms: 1.1108
+  type: 'test'
+  location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\balanceV2.test.cjs:98:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      [
+        20005,
+        1,
+    +   501,
+    +   600
+    -   20005,
+    -   2
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 20005
+    1: 1
+    2: 20005
+    3: 2
+  actual:
+    0: 20005
+    1: 1
+    2: 501
+    3: 600
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\balanceV2.test.cjs:100:12)
+    Test.runInAsyncScope (node:async_hooks:228:14)
+    Test.run (node:internal/test_runner/test:1118:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+    Test.postRun (node:internal/test_runner/test:1247:19)
+    Test.run (node:internal/test_runner/test:1175:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+  ...
+# Subtest: v2精英与Boss磁吸按类型/来源分流，拾取实例防重入
+ok 7 - v2精英与Boss磁吸按类型/来源分流，拾取实例防重入
+  ---
+  duration_ms: 21.8337
+  type: 'test'
+  ...
+# Subtest: v2Boss第9秒启动磁吸，第10秒继续等待，第11秒保底补收
+ok 8 - v2Boss第9秒启动磁吸，第10秒继续等待，第11秒保底补收
+  ---
+  duration_ms: 27.3682
+  type: 'test'
+  ...
+# Subtest: v2满体力10局、多次登录约12局、补给额外约4局，允许浮动
+not ok 9 - v2满体力10局、多次登录约12局、补给额外约4局，允许浮动
+  ---
+  duration_ms: 180.4177
+  type: 'test'
+  location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\balanceV2.test.cjs:140:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    15 !== 12
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 12
+  actual: 15
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\balanceV2.test.cjs:147:12)
+    Test.runInAsyncScope (node:async_hooks:228:14)
+    Test.run (node:internal/test_runner/test:1118:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+    Test.postRun (node:internal/test_runner/test:1247:19)
+    Test.run (node:internal/test_runner/test:1175:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+  ...
+# Subtest: 体力广告每次15点且可超过120，每日三次，取消不扣次数
+ok 10 - 体力广告每次15点且可超过120，每日三次，取消不扣次数
+  ---
+  duration_ms: 68.8974
+  type: 'test'
+  ...
+# Subtest: 广告超出自然上限时不截断余额，消耗到120以下才重新计时恢复
+ok 11 - 广告超出自然上限时不截断余额，消耗到120以下才重新计时恢复
+  ---
+  duration_ms: 25.7152
+  type: 'test'
+  ...
+# Subtest: v3局外不再预使用增益，旧待生效记录按原批次消费且存储失败回滚
+ok 12 - v3局外不再预使用增益，旧待生效记录按原批次消费且存储失败回滚
+  ---
+  duration_ms: 16.6229
+  type: 'test'
+  ...
+# Subtest: v2旧8槽存档迁移为12槽，保留购买与广告额度且只迁移一次
+ok 13 - v2旧8槽存档迁移为12槽，保留购买与广告额度且只迁移一次
+  ---
+  duration_ms: 340.0951
+  type: 'test'
+  ...
+# Subtest: v2旧签到补发专属紫装只执行一次，保留旧签到天数
+ok 14 - v2旧签到补发专属紫装只执行一次，保留旧签到天数
+  ---
+  duration_ms: 15.3741
+  type: 'test'
+  ...
+# Subtest: v2怪物技能伤害复用出生攻击半场倍率，旧入口倍率保持1
+ok 15 - v2怪物技能伤害复用出生攻击半场倍率，旧入口倍率保持1
+  ---
+  duration_ms: 4.276
+  type: 'test'
+  ...
+# Subtest: v2全200关生态、独立普通波倍率和阶段预算合法
+ok 16 - v2全200关生态、独立普通波倍率和阶段预算合法
+  ---
+  duration_ms: 722.7811
+  type: 'test'
+  ...
+# Subtest: v2对象池无可用视觉节点时，3000份排队经验和金币仍能幂等结算与续局恢复
+not ok 17 - v2对象池无可用视觉节点时，3000份排队经验和金币仍能幂等结算与续局恢复
+  ---
+  duration_ms: 23.8865
+  type: 'test'
+  location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\balanceV2.test.cjs:275:1'
+  failureType: 'testCodeFailure'
+  error: 'this.recycleExpGroundDrop is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    onArrive (eval at extractClass (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0TestHelpers.cjs:54:12), <anonymous>:116:18)
+    TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\balanceV2.test.cjs:305:21)
+    Test.runInAsyncScope (node:async_hooks:228:14)
+    Test.run (node:internal/test_runner/test:1118:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+    Test.postRun (node:internal/test_runner/test:1247:19)
+    Test.run (node:internal/test_runner/test:1175:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+  ...
+# Subtest: v2聚合经验先逐件取整再累加，只触发一次经验刷新
+ok 18 - v2聚合经验先逐件取整再累加，只触发一次经验刷新
+  ---
+  duration_ms: 12.6242
+  type: 'test'
+  ...
+# Subtest: v2满池强制结束拾取后，旧动画完成回调不会重发或影响下一次复用
+ok 19 - v2满池强制结束拾取后，旧动画完成回调不会重发或影响下一次复用
+  ---
+  duration_ms: 5.9485
+  type: 'test'
+  ...
+# Subtest: v2传送按局内时钟蓄力3秒，带出战利品并播放离场特效，不发通关奖励
+ok 20 - v2传送按局内时钟蓄力3秒，带出战利品并播放离场特效，不发通关奖励
+  ---
+  duration_ms: 10.9098
+  type: 'test'
+  ...
+# Subtest: v2招财猫只增加基础通关勾玉，不接触局内战利品
+ok 21 - v2招财猫只增加基础通关勾玉，不接触局内战利品
+  ---
+  duration_ms: 9.0268
+  type: 'test'
+  ...
+# Subtest: 五件套装备名称与背景不混入成长及功能说明，取消武器成就
+ok 22 - 五件套装备名称与背景不混入成长及功能说明，取消武器成就
+  ---
+  duration_ms: 4.4321
+  type: 'test'
+  ...
+# Subtest: 已领取套装武器迁移为普通紫色符卷，保留强化、编号、位置且重复恢复不重复发放
+ok 23 - 已领取套装武器迁移为普通紫色符卷，保留强化、编号、位置且重复恢复不重复发放
+  ---
+  duration_ms: 0.9632
+  type: 'test'
+  ...
+# Subtest: Boss掉落拾完即可提前结束，排队奖励和未手拾宝箱未完成时继续等待
+ok 24 - Boss掉落拾完即可提前结束，排队奖励和未手拾宝箱未完成时继续等待
+  ---
+  duration_ms: 17.1531
+  type: 'test'
+  ...
+# Subtest: Boss无掉落下一帧即可结束，旧的结束回调不能结束新一轮
+ok 25 - Boss无掉落下一帧即可结束，旧的结束回调不能结束新一轮
+  ---
+  duration_ms: 19.8966
+  type: 'test'
+  ...
+# Subtest: 第9秒磁吸完成允许提前结束，旧磁吸回调不能结束新一轮
+ok 26 - 第9秒磁吸完成允许提前结束，旧磁吸回调不能结束新一轮
+  ---
+  duration_ms: 15.2571
+  type: 'test'
+  ...
+# Subtest: Boss提前结束检查包含待生成、待落地和回收奖励，野生资源不会阻塞
+ok 27 - Boss提前结束检查包含待生成、待落地和回收奖励，野生资源不会阻塞
+  ---
+  duration_ms: 8.6786
+  type: 'test'
+  ...
+# [EquipPopWindow] 详情初始化失败 TypeError: Cannot set properties of null (setting 'active')
+#     at _classThis.initializeDetails (eval at loadSource (F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\battleBackpack.test.cjs:20:5), <anonymous>:204:41)
+#     at _classThis.addListener (eval at loadSource (F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\battleBackpack.test.cjs:20:5), <anonymous>:124:33)
+#     at TestContext.<anonymous> (F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\battleBackpack.test.cjs:233:18)
+#     at Test.runInAsyncScope (node:async_hooks:228:14)
+#     at Test.run (node:internal/test_runner/test:1118:25)
+#     at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+#     at Test.postRun (node:internal/test_runner/test:1247:19)
+#     at Test.run (node:internal/test_runner/test:1175:12)
+#     at async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+# [EquipPopWindow] 详情初始化失败 TypeError: Cannot set properties of null (setting 'active')
+#     at _classThis.initializeDetails (eval at loadSource (F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\battleBackpack.test.cjs:20:5), <anonymous>:204:41)
+#     at _classThis.addListener (eval at loadSource (F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\battleBackpack.test.cjs:20:5), <anonymous>:124:33)
+#     at TestContext.<anonymous> (F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\battleBackpack.test.cjs:248:18)
+#     at Test.runInAsyncScope (node:async_hooks:228:14)
+#     at Test.run (node:internal/test_runner/test:1118:25)
+#     at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+#     at Test.postRun (node:internal/test_runner/test:1247:19)
+#     at Test.run (node:internal/test_runner/test:1175:12)
+#     at async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+# [EquipPopWindow] 详情初始化失败 TypeError: Cannot set properties of null (setting 'active')
+#     at _classThis.initializeDetails (eval at loadSource (F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\battleBackpack.test.cjs:20:5), <anonymous>:204:41)
+#     at _classThis.addListener (eval at loadSource (F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\battleBackpack.test.cjs:20:5), <anonymous>:124:33)
+#     at TestContext.<anonymous> (F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\battleBackpack.test.cjs:314:18)
+#     at Test.runInAsyncScope (node:async_hooks:228:14)
+#     at Test.run (node:internal/test_runner/test:1118:25)
+#     at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+#     at Test.postRun (node:internal/test_runner/test:1247:19)
+#     at Test.run (node:internal/test_runner/test:1175:12)
+#     at async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+# [EquipPopWindow] 详情初始化失败 TypeError: Cannot set properties of null (setting 'active')
+#     at _classThis.initializeDetails (eval at loadSource (F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\battleBackpack.test.cjs:20:5), <anonymous>:204:41)
+#     at _classThis.addListener (eval at loadSource (F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\battleBackpack.test.cjs:20:5), <anonymous>:124:33)
+#     at TestContext.<anonymous> (F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\battleBackpack.test.cjs:436:18)
+#     at Test.runInAsyncScope (node:async_hooks:228:14)
+#     at Test.run (node:internal/test_runner/test:1118:25)
+#     at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+#     at Test.postRun (node:internal/test_runner/test:1247:19)
+#     at Test.run (node:internal/test_runner/test:1175:12)
+#     at async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+# [EquipPopWindow] 详情初始化失败 TypeError: Cannot set properties of null (setting 'active')
+#     at _classThis.initializeDetails (eval at loadSource (F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\battleBackpack.test.cjs:20:5), <anonymous>:204:41)
+#     at _classThis.addListener (eval at loadSource (F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\battleBackpack.test.cjs:20:5), <anonymous>:124:33)
+#     at TestContext.<anonymous> (F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\battleBackpack.test.cjs:474:26)
+#     at Test.runInAsyncScope (node:async_hooks:228:14)
+#     at Test.run (node:internal/test_runner/test:1118:25)
+#     at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+#     at Test.postRun (node:internal/test_runner/test:1247:19)
+#     at Test.run (node:internal/test_runner/test:1175:12)
+#     at async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+# [EquipPopWindow] 详情初始化失败 TypeError: Cannot set properties of null (setting 'active')
+#     at _classThis.initializeDetails (eval at loadSource (F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\battleBackpack.test.cjs:20:5), <anonymous>:204:41)
+#     at _classThis.addListener (eval at loadSource (F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\battleBackpack.test.cjs:20:5), <anonymous>:124:33)
+#     at TestContext.<anonymous> (F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\battleBackpack.test.cjs:513:18)
+#     at Test.runInAsyncScope (node:async_hooks:228:14)
+#     at Test.run (node:internal/test_runner/test:1118:25)
+#     at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+#     at Test.postRun (node:internal/test_runner/test:1247:19)
+#     at Test.run (node:internal/test_runner/test:1175:12)
+#     at async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+# Subtest: 金币固定首格、消耗品叠加、装备逐件暂存且胜利前不入库
+ok 28 - 金币固定首格、消耗品叠加、装备逐件暂存且胜利前不入库
+  ---
+  duration_ms: 450.3006
+  type: 'test'
+  ...
+# Subtest: 胜利只发放装备与体力一次，装备批量入库仅写一次存档
+ok 29 - 胜利只发放装备与体力一次，装备批量入库仅写一次存档
+  ---
+  duration_ms: 306.7206
+  type: 'test'
+  ...
+# Subtest: 背包续关快照隔离，恢复后继续叠加，失败重置不发放
+ok 30 - 背包续关快照隔离，恢复后继续叠加，失败重置不发放
+  ---
+  duration_ms: 487.8799
+  type: 'test'
+  ...
+# Subtest: 关闭背包只移除自己的暂停来源，设置暂停仍保留
+ok 31 - 关闭背包只移除自己的暂停来源，设置暂停仍保留
+  ---
+  duration_ms: 162.0929
+  type: 'test'
+  ...
+# Subtest: 旧续关存档中的经验和回血条目不进入背包及后续存档
+ok 32 - 旧续关存档中的经验和回血条目不进入背包及后续存档
+  ---
+  duration_ms: 148.0451
+  type: 'test'
+  ...
+# Subtest: 临时装备详情隐藏操作，只读展示属性和套装且不查询仓库实例
+not ok 33 - 临时装备详情隐藏操作，只读展示属性和套装且不查询仓库实例
+  ---
+  duration_ms: 249.1457
+  type: 'test'
+  location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\battleBackpack.test.cjs:227:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    '' !== '粗布巾'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: '粗布巾'
+  actual: ''
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\battleBackpack.test.cjs:235:12)
+    async Test.run (node:internal/test_runner/test:1125:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+  ...
+# Subtest: 局外装备详情保留操作与角色刷新事件
+not ok 34 - 局外装备详情保留操作与角色刷新事件
+  ---
+  duration_ms: 241.4468
+  type: 'test'
+  location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\battleBackpack.test.cjs:243:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    0 !== 4
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 4
+  actual: 0
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\battleBackpack.test.cjs:250:12)
+    async Test.run (node:internal/test_runner/test:1125:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+  ...
+# Subtest: 复用图标点击读取当前装备，消耗品不打开详情且加载中不重复创建
+not ok 35 - 复用图标点击读取当前装备，消耗品不打开详情且加载中不重复创建
+  ---
+  duration_ms: 146.5201
+  type: 'test'
+  location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\battleBackpack.test.cjs:255:1'
+  failureType: 'testCodeFailure'
+  error: '测试缺少模块依赖: ./comWindowBg'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\battleBackpack.test.cjs:21:55
+    eval (eval at loadSource (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\battleBackpack.test.cjs:20:5), <anonymous>:50:23)
+    loadSource (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\battleBackpack.test.cjs:20:55)
+    TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\battleBackpack.test.cjs:270:35)
+    Test.runInAsyncScope (node:async_hooks:228:14)
+    Test.run (node:internal/test_runner/test:1118:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+    Test.postRun (node:internal/test_runner/test:1247:19)
+    Test.run (node:internal/test_runner/test:1175:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+  ...
+# Subtest: 局外背包汇总仓库与所有角色穿戴装备，保留独立编号且快照不改存档
+ok 36 - 局外背包汇总仓库与所有角色穿戴装备，保留独立编号且快照不改存档
+  ---
+  duration_ms: 100.748
+  type: 'test'
+  ...
+# Subtest: 局外背包详情只隐藏equip容器，保留强化和费用
+not ok 37 - 局外背包详情只隐藏equip容器，保留强化和费用
+  ---
+  duration_ms: 145.4629
+  type: 'test'
+  location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\battleBackpack.test.cjs:308:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    true !== false
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: false
+  actual: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\battleBackpack.test.cjs:315:12)
+    async Test.run (node:internal/test_runner/test:1125:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+  ...
+# Subtest: 局外背包显示装备表和消耗品表的实际库存，包含普通消耗品与角色碎片
+not ok 38 - 局外背包显示装备表和消耗品表的实际库存，包含普通消耗品与角色碎片
+  ---
+  duration_ms: 309.0674
+  type: 'test'
+  location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\battleBackpack.test.cjs:326:1'
+  failureType: 'testCodeFailure'
+  error: '测试缺少模块依赖: ./comWindowBg'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\battleBackpack.test.cjs:21:55
+    eval (eval at loadSource (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\battleBackpack.test.cjs:20:5), <anonymous>:50:23)
+    loadSource (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\battleBackpack.test.cjs:20:55)
+    TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\battleBackpack.test.cjs:356:35)
+    Test.runInAsyncScope (node:async_hooks:228:14)
+    Test.run (node:internal/test_runner/test:1118:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+    Test.postRun (node:internal/test_runner/test:1247:19)
+    Test.run (node:internal/test_runner/test:1175:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+  ...
+# Subtest: 武器详情复用特性区显示星标及富文本，仍保留基础属性与穿戴操作
+not ok 39 - 武器详情复用特性区显示星标及富文本，仍保留基础属性与穿戴操作
+  ---
+  duration_ms: 170.8336
+  type: 'test'
+  location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\battleBackpack.test.cjs:402:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    undefined !== ''
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: ''
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\battleBackpack.test.cjs:409:12)
+    Test.runInAsyncScope (node:async_hooks:228:14)
+    Test.run (node:internal/test_runner/test:1118:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+    Test.postRun (node:internal/test_runner/test:1247:19)
+    Test.run (node:internal/test_runner/test:1175:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+  ...
+# Subtest: 套装按同品质实际穿戴数量激活二四五件，项链护符分别计件且刷新复用效果行
+not ok 40 - 套装按同品质实际穿戴数量激活二四五件，项链护符分别计件且刷新复用效果行
+  ---
+  duration_ms: 115.7488
+  type: 'test'
+  location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\battleBackpack.test.cjs:426:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of undefined (reading 'r')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\battleBackpack.test.cjs:441:69
+    Array.map (<anonymous>)
+    active (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\battleBackpack.test.cjs:441:44)
+    TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\battleBackpack.test.cjs:442:22)
+    async Test.run (node:internal/test_runner/test:1125:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+  ...
+# Subtest: 十把武器按说明拆分stats_1，绿色强化独立一行，刷新复用且保留富文本样式
+not ok 41 - 十把武器按说明拆分stats_1，绿色强化独立一行，刷新复用且保留富文本样式
+  ---
+  duration_ms: 129.2093
+  type: 'test'
+  location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\battleBackpack.test.cjs:466:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + null
+    - 'img2/img_equipEnhance_star/spriteFrame'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'img2/img_equipEnhance_star/spriteFrame'
+  actual: ~
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\battleBackpack.test.cjs:490:24)
+    async Test.run (node:internal/test_runner/test:1125:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+  ...
+# Subtest: 新增多条武器强化说明时逐条克隆stats_1，不把多种说明挤在同一行
+ok 42 - 新增多条武器强化说明时逐条克隆stats_1，不把多种说明挤在同一行
+  ---
+  duration_ms: 116.4774
+  type: 'test'
+  ...
+# Subtest: 库存为空时不消耗，最后一枚扣除后清理库存键
+ok 43 - 库存为空时不消耗，最后一枚扣除后清理库存键
+  ---
+  duration_ms: 549.2256
+  type: 'test'
+  ...
+# Subtest: 存档失败恢复复活币并向调用方暴露错误
+ok 44 - 存档失败恢复复活币并向调用方暴露错误
+  ---
+  duration_ms: 244.3589
+  type: 'test'
+  ...
+# Subtest: 广告次数用尽时仍能用复活币，快速连点只扣一枚
+ok 45 - 广告次数用尽时仍能用复活币，快速连点只扣一枚
+  ---
+  duration_ms: 269.3554
+  type: 'test'
+  ...
+# Subtest: 没有复活币时完整观看广告才增加复活次数
+ok 46 - 没有复活币时完整观看广告才增加复活次数
+  ---
+  duration_ms: 200.617
+  type: 'test'
+  ...
+# Subtest: 取消广告不复活、不计次，按钮恢复可操作状态
+ok 47 - 取消广告不复活、不计次，按钮恢复可操作状态
+  ---
+  duration_ms: 109.1798
+  type: 'test'
+  ...
+# Subtest: 无道具且广告次数用尽时不允许复活或请求广告
+ok 48 - 无道具且广告次数用尽时不允许复活或请求广告
+  ---
+  duration_ms: 179.9235
+  type: 'test'
+  ...
+# Subtest: 普通怪物受击不触发血条创建流程
+ok 49 - 普通怪物受击不触发血条创建流程
+  ---
+  duration_ms: 92.559
+  type: 'test'
+  ...
+# Subtest: 精英与 Boss 满血时可分别创建血条与独立标识
+ok 50 - 精英与 Boss 满血时可分别创建血条与独立标识
+  ---
+  duration_ms: 268.4657
+  type: 'test'
+  ...
+# Subtest: 异步创建期间怪物被回收时，旧血条不会附着到新生命周期
+ok 51 - 异步创建期间怪物被回收时，旧血条不会附着到新生命周期
+  ---
+  duration_ms: 53.4855
+  type: 'test'
+  ...
+# Subtest: 支线精英血条显示标识、按比例更新生命，并归还精英池
+ok 52 - 支线精英血条显示标识、按比例更新生命，并归还精英池
+  ---
+  duration_ms: 71.9757
+  type: 'test'
+  ...
+# Subtest: Boss 标识不依赖血条子节点，持续跟随并归还标识池
+ok 53 - Boss 标识不依赖血条子节点，持续跟随并归还标识池
+  ---
+  duration_ms: 54.3927
+  type: 'test'
+  ...
+# Subtest: 波次精英不显示标识，支线精英显示；血条复用后正确重置显隐
+ok 54 - 波次精英不显示标识，支线精英显示；血条复用后正确重置显隐
+  ---
+  duration_ms: 39.7892
+  type: 'test'
+  ...
+# Subtest: 同品质套装按2、4、5件累计，混品质不凑件，配置缺失直接报错
+ok 55 - 同品质套装按2、4、5件累计，混品质不凑件，配置缺失直接报错
+  ---
+  duration_ms: 4.886
+  type: 'test'
+  ...
+# Subtest: 武器不计入二、四、五件套，五个套装部位无需武器即可满套
+ok 56 - 武器不计入二、四、五件套，五个套装部位无需武器即可满套
+  ---
+  duration_ms: 0.549
+  type: 'test'
+  ...
+# Subtest: 四件尚未激活原六件的回血和暴伤效果，五件即可激活
+ok 57 - 四件尚未激活原六件的回血和暴伤效果，五件即可激活
+  ---
+  duration_ms: 805.9951
+  type: 'test'
+  ...
+# Subtest: 山野回血与道装临时暴伤只响应玩家直接击杀；暴伤刷新但不叠加
+ok 58 - 山野回血与道装临时暴伤只响应玩家直接击杀；暴伤刷新但不叠加
+  ---
+  duration_ms: 215.11
+  type: 'test'
+  ...
+# Subtest: 巡夜四件护盾上限20%，五件提升至35%，不受召唤物击杀触发
+ok 59 - 巡夜四件护盾上限20%，五件提升至35%，不受召唤物击杀触发
+  ---
+  duration_ms: 216.0093
+  type: 'test'
+  ...
+# Subtest: 大型怪物只包括精英和首领，套装与召唤物伤害不接受法衣增伤或彩词条
+ok 60 - 大型怪物只包括精英和首领，套装与召唤物伤害不接受法衣增伤或彩词条
+  ---
+  duration_ms: 112.0333
+  type: 'test'
+  ...
+# Subtest: 天师概率覆盖、共享冷却、额外落雷且不会递归触发套装
+ok 61 - 天师概率覆盖、共享冷却、额外落雷且不会递归触发套装
+  ---
+  duration_ms: 386.2506
+  type: 'test'
+  ...
+# Subtest: 天师雷击复用奔雷诀特效音效，特效直径与伤害范围同步且不越界命中
+ok 62 - 天师雷击复用奔雷诀特效音效，特效直径与伤害范围同步且不越界命中
+  ---
+  duration_ms: 116.6165
+  type: 'test'
+  ...
+# Subtest: 阴司开局立即召唤且永久存活，各名额死亡后独立冷却再补召
+ok 63 - 阴司开局立即召唤且永久存活，各名额死亡后独立冷却再补召
+  ---
+  duration_ms: 263.7829
+  type: 'test'
+  ...
+# Subtest: 五件阴司两只先后死亡，分别从死亡时刻冷却且暂停不推进
+ok 64 - 五件阴司两只先后死亡，分别从死亡时刻冷却且暂停不推进
+  ---
+  duration_ms: 112.7495
+  type: 'test'
+  ...
+# Subtest: 召唤特效等待期间玩家死亡或换局，动画回调不再生成单位
+ok 65 - 召唤特效等待期间玩家死亡或换局，动画回调不再生成单位
+  ---
+  duration_ms: 224.5912
+  type: 'test'
+  ...
+# Subtest: 玄甲冲击波沿途只命中一次，五件共三道且套装伤害不递归
+ok 66 - 玄甲冲击波沿途只命中一次，五件共三道且套装伤害不递归
+  ---
+  duration_ms: 112.2181
+  type: 'test'
+  ...
+# Subtest: 玄甲使用shockwave特效，以正X为零角度并沿波方向轻度击退，致死不击退
+not ok 67 - 玄甲使用shockwave特效，以正X为零角度并沿波方向轻度击退，致死不击退
+  ---
+  duration_ms: 99.5817
+  type: 'test'
+  location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\equipmentSetEffects.test.cjs:409:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    160 !== 60
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 60
+  actual: 160
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\equipmentSetEffects.test.cjs:421:16)
+    async Test.run (node:internal/test_runner/test:1125:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+  ...
+# Subtest: 伏魔印记致死命中立即爆炸，4件仅概率变化，5件扩大范围；套装击杀不连锁
+ok 68 - 伏魔印记致死命中立即爆炸，4件仅概率变化，5件扩大范围；套装击杀不连锁
+  ---
+  duration_ms: 264.925
+  type: 'test'
+  ...
+# Subtest: 伏魔印记超时失效；套装和召唤物击杀不能回血、加盾、加暴伤或掉金币
+ok 69 - 伏魔印记超时失效；套装和召唤物击杀不能回血、加盾、加暴伤或掉金币
+  ---
+  duration_ms: 53.6493
+  type: 'test'
+  ...
+# Subtest: 两份配置保持一致，召唤与钟馗的各档参数符合文档
+not ok 70 - 两份配置保持一致，召唤与钟馗的各档参数符合文档
+  ---
+  duration_ms: 2.6821
+  type: 'test'
+  location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\equipmentSetEffects.test.cjs:476:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    ... Skipped lines
+    
+      {
+        '1': {
+          effectDesc: [
+            '2件：防御力+10%',
+            '4件：生命恢复速度+20%',
+    ...
+          effectDesc: [
+    +       '2件：召唤1名骷髅兵，死亡后冷却30秒再召唤',
+    -       '2件：开局立即召唤1名骷髅兵，死亡后冷却30秒再召唤',
+            '4件：召唤冷却缩短为20秒',
+            '5件：额外召唤1只，每名骷髅兵独立计算死亡冷却'
+          ],
+          effectKey: 'underworldSet',
+          effectValue_1: [
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    1:
+      setKey: 'travelerWhite'
+      setName: '山野行装'
+      effectKey: 'travelerSet'
+      effectValue_1:
+        0: 10
+      effectValue_2:
+        0: 20
+      effectValue_3:
+        0: 5
+        1: 3
+      effectDesc:
+        0: '2件：防御力+10%'
+        1: '4件：生命恢复速度+20%'
+        2: '5件：击杀敌人有5%概率恢复3%最大生命值'
+    2:
+      setKey: 'taoistWhite'
+      setName: '游方道装'
+      effectKey: 'taoistSet'
+      effectValue_1:
+        0: 8
+      effectValue_2:
+        0: 40
+      effectValue_3:
+        0: 5
+        1: 40
+        2: 3
+      effectDesc:
+        0: '2件：攻击力+8%'
+        1: '4件：暴击伤害+40%'
+        2: '5件：击杀敌人有5%概率额外提升40%暴击伤害，持续3秒（不可叠加，可刷新）'
+    3:
+      setKey: 'watchmanWhite'
+      setName: '巡夜更衣'
+      effectKey: 'watchmanSet'
+      effectValue_1:
+        0: 10
+      effectValue_2:
+        0: 0.3
+      effectValue_3:
+        0: 35
+      effectDesc:
+        0: '2件：最大生命值+10%'
+        1: '4件：击杀敌人获得最大生命值0.3%的护盾'
+        2: '5件：护盾上限提升至最大生命值的35%'
+    4:
+      setKey: 'shamanWhite'
+      setName: '走阴法衣'
+      effectKey: 'shamanSet'
+      effectValue_1:
+        0: 8
+      effectValue_2:
+        0: 20
+      effectValue_3:
+        0: 10
+        1: 10
+      effectDesc:
+        0: '2件：暴击率+8%'
+        1: '4件：对大型怪物伤害+20%'
+        2: '5件：击杀大型怪物有10%概率额外掉落10金币'
+    5:
+      setKey: 'travelerGreen'
+      setName: '坚韧行装'
+      effectKey: 'travelerSet'
+      effectValue_1:
+        0: 12
+      effectValue_2:
+        0: 25
+      effectValue_3:
+        0: 6
+        1: 3.8
+      effectDesc:
+        0: '2件：防御力+12%'
+        1: '4件：生命恢复速度+25%'
+        2: '5件：击杀敌人有6%概率恢复3.8%最大生命值'
+    6:
+      setKey: 'taoistGreen'
+      setName: '开光道装'
+      effectKey: 'taoistSet'
+      effectValue_1:
+        0: 10
+      effectValue_2:
+        0: 50
+      effectValue_3:
+        0: 6
+        1: 50
+        2: 3
+      effectDesc:
+        0: '2件：攻击力+10%'
+        1: '4件：暴击伤害+50%'
+        2: '5件：击杀敌人有6%概率额外提升50%暴击伤害，持续3秒（不可叠加，可刷新）'
+    7:
+      setKey: 'watchmanGreen'
+      setName: '守夜更衣'
+      effectKey: 'watchmanSet'
+      effectValue_1:
+        0: 12
+      effectValue_2:
+        0: 0.38
+      effectValue_3:
+        0: 44
+      effectDesc:
+        0: '2件：最大生命值+12%'
+        1: '4件：击杀敌人获得最大生命值0.38%的护盾'
+        2: '5件：护盾上限提升至最大生命值的44%'
+    8:
+      setKey: 'shamanGreen'
+      setName: '通幽法衣'
+      effectKey: 'shamanSet'
+      effectValue_1:
+        0: 10
+      effectValue_2:
+        0: 25
+      effectValue_3:
+        0: 12
+        1: 10
+      effectDesc:
+        0: '2件：暴击率+10%'
+        1: '4件：对大型怪物伤害+25%'
+        2: '5件：击杀大型怪物有12%概率额外掉落10金币'
+    9:
+      setKey: 'travelerBlue'
+      setName: '百炼行装'
+      effectKey: 'travelerSet'
+      effectValue_1:
+        0: 15
+      effectValue_2:
+        0: 30
+      effectValue_3:
+        0: 8
+        1: 4.5
+      effectDesc:
+        0: '2件：防御力+15%'
+        1: '4件：生命恢复速度+30%'
+        2: '5件：击杀敌人有8%概率恢复4.5%最大生命值'
+    10:
+      setKey: 'taoistBlue'
+      setName: '玄门道装'
+      effectKey: 'taoistSet'
+      effectValue_1:
+        0: 12
+      effectValue_2:
+        0: 60
+      effectValue_3:
+        0: 8
+        1: 60
+        2: 3
+      effectDesc:
+        0: '2件：攻击力+12%'
+        1: '4件：暴击伤害+60%'
+        2: '5件：击杀敌人有8%概率额外提升60%暴击伤害，持续3秒（不可叠加，可刷新）'
+    11:
+      setKey: 'watchmanBlue'
+      setName: '镇夜更衣'
+      effectKey: 'watchmanSet'
+      effectValue_1:
+        0: 15
+      effectValue_2:
+        0: 0.45
+      effectValue_3:
+        0: 52
+      effectDesc:
+        0: '2件：最大生命值+15%'
+        1: '4件：击杀敌人获得最大生命值0.45%的护盾'
+        2: '5件：护盾上限提升至最大生命值的52%'
+    12:
+      setKey: 'shamanBlue'
+      setName: '摄魂法衣'
+      effectKey: 'shamanSet'
+      effectValue_1:
+        0: 12
+      effectValue_2:
+        0: 30
+      effectValue_3:
+        0: 15
+        1: 10
+      effectDesc:
+        0: '2件：暴击率+12%'
+        1: '4件：对大型怪物伤害+30%'
+        2: '5件：击杀大型怪物有15%概率额外掉落10金币'
+    13:
+      setKey: 'tianshiSet'
+      setName: '天师镇邪'
+      effectKey: 'tianshiSet'
+      effectValue_1:
+        0: 5
+        1: 50
+        2: 2
+      effectValue_2:
+        0: 10
+      effectValue_3:
+        0: 1
+      effectDesc:
+        0: '2件：攻击命中有5%概率触发雷击，造成50%攻击力范围伤害，冷却2秒'
+        1: '4件：雷击触发概率提升至10%'
+        2: '5件：每次触发时额外对1名随机敌人释放雷击'
+    15:
+      setKey: 'demonGuardSet'
+      setName: '玄甲镇魔'
+      effectKey: 'demonGuardSet'
+      effectValue_1:
+        0: 5
+        1: 30
+      effectValue_2:
+        0: 10
+      effectValue_3:
+        0: 2
+      effectDesc:
+        0: '2件：受到敌人攻击有5%概率释放冲击波，对沿途敌人造成30%攻击力伤害并击退'
+        1: '4件：触发概率提升至10%'
+        2: '5件：每次触发额外释放2道冲击波'
+    16:
+      setKey: 'zhongkuiSet'
+      setName: '钟馗伏魔'
+      effectKey: 'zhongkuiSet'
+      effectValue_1:
+        0: 10
+        1: 5
+        2: 3
+        3: 200
+      effectValue_2:
+        0: 15
+      effectValue_3:
+        0: 30
+      effectDesc:
+        0: '2件：攻击有10%概率施加持续5秒的伏魔印记，标记目标死亡时造成200%攻击力爆炸伤害，冷却3秒'
+        1: '4件：印记触发概率提升至15%'
+        2: '5件：爆炸范围+30%'
+    17:
+      setKey: 'underworldGrowth'
+      setName: '阴司拘魂'
+      effectKey: 'underworldSet'
+      effectValue_1:
+        0: 30
+        1: 1
+        2: 901
+      effectValue_2:
+        0: 20
+      effectValue_3:
+        0: 1
+      effectDesc:
+        0: '2件：开局立即召唤1名骷髅兵，死亡后冷却30秒再召唤'
+        1: '4件：召唤冷却缩短为20秒'
+        2: '5件：额外召唤1只，每名骷髅兵独立计算死亡冷却'
+  actual:
+    1:
+      setKey: 'travelerWhite'
+      setName: '山野行装'
+      effectKey: 'travelerSet'
+      effectValue_1:
+        0: 10
+      effectValue_2:
+        0: 20
+      effectValue_3:
+        0: 5
+        1: 3
+      effectDesc:
+        0: '2件：防御力+10%'
+        1: '4件：生命恢复速度+20%'
+        2: '5件：击杀敌人有5%概率恢复3%最大生命值'
+    2:
+      setKey: 'taoistWhite'
+      setName: '游方道装'
+      effectKey: 'taoistSet'
+      effectValue_1:
+        0: 8
+      effectValue_2:
+        0: 40
+      effectValue_3:
+        0: 5
+        1: 40
+        2: 3
+      effectDesc:
+        0: '2件：攻击力+8%'
+        1: '4件：暴击伤害+40%'
+        2: '5件：击杀敌人有5%概率额外提升40%暴击伤害，持续3秒（不可叠加，可刷新）'
+    3:
+      setKey: 'watchmanWhite'
+      setName: '巡夜更衣'
+      effectKey: 'watchmanSet'
+      effectValue_1:
+        0: 10
+      effectValue_2:
+        0: 0.3
+      effectValue_3:
+        0: 35
+      effectDesc:
+        0: '2件：最大生命值+10%'
+        1: '4件：击杀敌人获得最大生命值0.3%的护盾'
+        2: '5件：护盾上限提升至最大生命值的35%'
+    4:
+      setKey: 'shamanWhite'
+      setName: '走阴法衣'
+      effectKey: 'shamanSet'
+      effectValue_1:
+        0: 8
+      effectValue_2:
+        0: 20
+      effectValue_3:
+        0: 10
+        1: 10
+      effectDesc:
+        0: '2件：暴击率+8%'
+        1: '4件：对大型怪物伤害+20%'
+        2: '5件：击杀大型怪物有10%概率额外掉落10金币'
+    5:
+      setKey: 'travelerGreen'
+      setName: '坚韧行装'
+      effectKey: 'travelerSet'
+      effectValue_1:
+        0: 12
+      effectValue_2:
+        0: 25
+      effectValue_3:
+        0: 6
+        1: 3.8
+      effectDesc:
+        0: '2件：防御力+12%'
+        1: '4件：生命恢复速度+25%'
+        2: '5件：击杀敌人有6%概率恢复3.8%最大生命值'
+    6:
+      setKey: 'taoistGreen'
+      setName: '开光道装'
+      effectKey: 'taoistSet'
+      effectValue_1:
+        0: 10
+      effectValue_2:
+        0: 50
+      effectValue_3:
+        0: 6
+        1: 50
+        2: 3
+      effectDesc:
+        0: '2件：攻击力+10%'
+        1: '4件：暴击伤害+50%'
+        2: '5件：击杀敌人有6%概率额外提升50%暴击伤害，持续3秒（不可叠加，可刷新）'
+    7:
+      setKey: 'watchmanGreen'
+      setName: '守夜更衣'
+      effectKey: 'watchmanSet'
+      effectValue_1:
+        0: 12
+      effectValue_2:
+        0: 0.38
+      effectValue_3:
+        0: 44
+      effectDesc:
+        0: '2件：最大生命值+12%'
+        1: '4件：击杀敌人获得最大生命值0.38%的护盾'
+        2: '5件：护盾上限提升至最大生命值的44%'
+    8:
+      setKey: 'shamanGreen'
+      setName: '通幽法衣'
+      effectKey: 'shamanSet'
+      effectValue_1:
+        0: 10
+      effectValue_2:
+        0: 25
+      effectValue_3:
+        0: 12
+        1: 10
+      effectDesc:
+        0: '2件：暴击率+10%'
+        1: '4件：对大型怪物伤害+25%'
+        2: '5件：击杀大型怪物有12%概率额外掉落10金币'
+    9:
+      setKey: 'travelerBlue'
+      setName: '百炼行装'
+      effectKey: 'travelerSet'
+      effectValue_1:
+        0: 15
+      effectValue_2:
+        0: 30
+      effectValue_3:
+        0: 8
+        1: 4.5
+      effectDesc:
+        0: '2件：防御力+15%'
+        1: '4件：生命恢复速度+30%'
+        2: '5件：击杀敌人有8%概率恢复4.5%最大生命值'
+    10:
+      setKey: 'taoistBlue'
+      setName: '玄门道装'
+      effectKey: 'taoistSet'
+      effectValue_1:
+        0: 12
+      effectValue_2:
+        0: 60
+      effectValue_3:
+        0: 8
+        1: 60
+        2: 3
+      effectDesc:
+        0: '2件：攻击力+12%'
+        1: '4件：暴击伤害+60%'
+        2: '5件：击杀敌人有8%概率额外提升60%暴击伤害，持续3秒（不可叠加，可刷新）'
+    11:
+      setKey: 'watchmanBlue'
+      setName: '镇夜更衣'
+      effectKey: 'watchmanSet'
+      effectValue_1:
+        0: 15
+      effectValue_2:
+        0: 0.45
+      effectValue_3:
+        0: 52
+      effectDesc:
+        0: '2件：最大生命值+15%'
+        1: '4件：击杀敌人获得最大生命值0.45%的护盾'
+        2: '5件：护盾上限提升至最大生命值的52%'
+    12:
+      setKey: 'shamanBlue'
+      setName: '摄魂法衣'
+      effectKey: 'shamanSet'
+      effectValue_1:
+        0: 12
+      effectValue_2:
+        0: 30
+      effectValue_3:
+        0: 15
+        1: 10
+      effectDesc:
+        0: '2件：暴击率+12%'
+        1: '4件：对大型怪物伤害+30%'
+        2: '5件：击杀大型怪物有15%概率额外掉落10金币'
+    13:
+      setKey: 'tianshiSet'
+      setName: '天师镇邪'
+      effectKey: 'tianshiSet'
+      effectValue_1:
+        0: 5
+        1: 50
+        2: 2
+      effectValue_2:
+        0: 10
+      effectValue_3:
+        0: 1
+      effectDesc:
+        0: '2件：攻击命中有5%概率触发雷击，造成50%攻击力范围伤害，冷却2秒'
+        1: '4件：雷击触发概率提升至10%'
+        2: '5件：每次触发时额外对1名随机敌人释放雷击'
+    15:
+      setKey: 'demonGuardSet'
+      setName: '玄甲镇魔'
+      effectKey: 'demonGuardSet'
+      effectValue_1:
+        0: 5
+        1: 30
+      effectValue_2:
+        0: 10
+      effectValue_3:
+        0: 2
+      effectDesc:
+        0: '2件：受到敌人攻击有5%概率释放冲击波，对沿途敌人造成30%攻击力伤害并击退'
+        1: '4件：触发概率提升至10%'
+        2: '5件：每次触发额外释放2道冲击波'
+    16:
+      setKey: 'zhongkuiSet'
+      setName: '钟馗伏魔'
+      effectKey: 'zhongkuiSet'
+      effectValue_1:
+        0: 10
+        1: 5
+        2: 3
+        3: 200
+      effectValue_2:
+        0: 15
+      effectValue_3:
+        0: 30
+      effectDesc:
+        0: '2件：攻击有10%概率施加持续5秒的伏魔印记，标记目标死亡时造成200%攻击力爆炸伤害，冷却3秒'
+        1: '4件：印记触发概率提升至15%'
+        2: '5件：爆炸范围+30%'
+    17:
+      setKey: 'underworldGrowth'
+      setName: '阴司拘魂'
+      effectKey: 'underworldSet'
+      effectValue_1:
+        0: 30
+        1: 1
+        2: 901
+      effectValue_2:
+        0: 20
+      effectValue_3:
+        0: 1
+      effectDesc:
+        0: '2件：召唤1名骷髅兵，死亡后冷却30秒再召唤'
+        1: '4件：召唤冷却缩短为20秒'
+        2: '5件：额外召唤1只，每名骷髅兵独立计算死亡冷却'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\equipmentSetEffects.test.cjs:477:12)
+    Test.runInAsyncScope (node:async_hooks:228:14)
+    Test.run (node:internal/test_runner/test:1118:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+    Test.postRun (node:internal/test_runner/test:1247:19)
+    Test.run (node:internal/test_runner/test:1175:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+  ...
+# Subtest: 同类4+2件混品质时，二件套不会覆盖已激活的四件触发效果
+ok 71 - 同类4+2件混品质时，二件套不会覆盖已激活的四件触发效果
+  ---
+  duration_ms: 61.5337
+  type: 'test'
+  ...
+# Subtest: 伏魔特效跟随body世界坐标，播放根动画，刷新复用且到期回收
+ok 72 - 伏魔特效跟随body世界坐标，播放根动画，刷新复用且到期回收
+  ---
+  duration_ms: 65.0326
+  type: 'test'
+  ...
+# Subtest: 伏魔特效死亡立即回收，加载期间致死或目标回收不残留表现
+ok 73 - 伏魔特效死亡立即回收，加载期间致死或目标回收不残留表现
+  ---
+  duration_ms: 218.8881
+  type: 'test'
+  ...
+# Subtest: 回收单位立即释放印记，召唤物编号消失后不会误伤其他生命周期
+ok 74 - 回收单位立即释放印记，召唤物编号消失后不会误伤其他生命周期
+  ---
+  duration_ms: 112.1533
+  type: 'test'
+  ...
+# Subtest: 局内换装取消旧套装仍在等待的召唤，异步动画完成后不再补生旧召唤物
+ok 75 - 局内换装取消旧套装仍在等待的召唤，异步动画完成后不再补生旧召唤物
+  ---
+  duration_ms: 66.1269
+  type: 'test'
+  ...
+# Subtest: 局内相同套装刷新不重置冷却，卸装立即撤销旧套装临时暴击伤害
+ok 76 - 局内相同套装刷新不重置冷却，卸装立即撤销旧套装临时暴击伤害
+  ---
+  duration_ms: 87.5765
+  type: 'test'
+  ...
+# Subtest: 蓄力与暂停计时同步，离场保留相机，动画结束后进入胜利过场
+ok 77 - 蓄力与暂停计时同步，离场保留相机，动画结束后进入胜利过场
+  ---
+  duration_ms: 77.9426
+  type: 'test'
+  ...
+# Subtest: 死亡或通关中断蓄力时回收粒子，不发撤离奖励或隐藏英雄
+ok 78 - 死亡或通关中断蓄力时回收粒子，不发撤离奖励或隐藏英雄
+  ---
+  duration_ms: 36.2311
+  type: 'test'
+  ...
+# Subtest: 离场动画期间切换对局会回收特效，旧完成通知不能打开结算
+ok 79 - 离场动画期间切换对局会回收特效，旧完成通知不能打开结算
+  ---
+  duration_ms: 33.1985
+  type: 'test'
+  ...
+# Subtest: 传送蓄力阻止持续摇杆输入，暂停恢复不会解除锁定，取消后恢复移动
+not ok 80 - 传送蓄力阻止持续摇杆输入，暂停恢复不会解除锁定，取消后恢复移动
+  ---
+  duration_ms: 52.8793
+  type: 'test'
+  location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\evacuationEffects.test.cjs:125:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of undefined (reading 'isRunning')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    SourceMethods.execute (eval at extractClass (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0TestHelpers.cjs:54:12), <anonymous>:26:49)
+    TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\evacuationEffects.test.cjs:135:10)
+    Test.runInAsyncScope (node:async_hooks:228:14)
+    Test.run (node:internal/test_runner/test:1118:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+    Test.postRun (node:internal/test_runner/test:1247:19)
+    Test.run (node:internal/test_runner/test:1175:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+  ...
+# Subtest: 传送粒子及离场动画的绘制层均在战斗相机可见范围内
+ok 81 - 传送粒子及离场动画的绘制层均在战斗相机可见范围内
+  ---
+  duration_ms: 1.4253
+  type: 'test'
+  ...
+# Subtest: 离场动画资源等待期间切换对局，不继续创建旧离场特效或过场
+ok 82 - 离场动画资源等待期间切换对局，不继续创建旧离场特效或过场
+  ---
+  duration_ms: 20.1919
+  type: 'test'
+  ...
+# Subtest: heroBlinkAnim 从 player 包动态加载并注册，资源就绪后按名称播放
+not ok 83 - heroBlinkAnim 从 player 包动态加载并注册，资源就绪后按名称播放
+  ---
+  duration_ms: 11.9915
+  type: 'test'
+  location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\evacuationEffects.test.cjs:186:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + 'commonHero/anim/heroBlinkAnim'
+    - 'common/anim/heroBlinkAnim'
+             ^
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'common/anim/heroBlinkAnim'
+  actual: 'commonHero/anim/heroBlinkAnim'
+  operator: 'strictEqual'
+  stack: |-
+    Object.loadAsset (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\evacuationEffects.test.cjs:197:16)
+    SourceMethods.loadHeroBlinkAnimation (eval at extractClass (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0TestHelpers.cjs:54:12), <anonymous>:6:52)
+    TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\evacuationEffects.test.cjs:211:49)
+    Test.runInAsyncScope (node:async_hooks:228:14)
+    Test.run (node:internal/test_runner/test:1118:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+    Test.postRun (node:internal/test_runner/test:1247:19)
+    Test.run (node:internal/test_runner/test:1175:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+  ...
+# Subtest: 四类套装常驻属性进入真实英雄与技能快照，重入及卸装不残留
+ok 84 - 四类套装常驻属性进入真实英雄与技能快照，重入及卸装不残留
+  ---
+  duration_ms: 2321.5574
+  type: 'test'
+  ...
+# Subtest: 套装护盾独立累计与吸收，技能护盾到期不清空套装护盾
+ok 85 - 套装护盾独立累计与吸收，技能护盾到期不清空套装护盾
+  ---
+  duration_ms: 290.2004
+  type: 'test'
+  ...
+# Subtest: 完整英雄入局使用真实商店配置，装备与养成只应用一次，重新初始化不累计
+ok 86 - 完整英雄入局使用真实商店配置，装备与养成只应用一次，重新初始化不累计
+  ---
+  duration_ms: 216.9807
+  type: 'test'
+  ...
+# Subtest: 换装、卸装及局外养成重新加载后，重新入局只读取当前来源
+ok 87 - 换装、卸装及局外养成重新加载后，重新入局只读取当前来源
+  ---
+  duration_ms: 227.6475
+  type: 'test'
+  ...
+# Subtest: 实际复活入口恢复满血并保留本局词条，Buff到期后不会累计或复活旧贡献
+ok 88 - 实际复活入口恢复满血并保留本局词条，Buff到期后不会累计或复活旧贡献
+  ---
+  duration_ms: 226.562
+  type: 'test'
+  ...
+# Subtest: 两层属性经实际效果入口聚合，最终向下取整为304
+ok 89 - 两层属性经实际效果入口聚合，最终向下取整为304
+  ---
+  duration_ms: 239.0683
+  type: 'test'
+  ...
+# Subtest: 普通词条升级只发布最终来源，撤销旧等级时最大生命不中断，GM降级及移除保持比例
+ok 90 - 普通词条升级只发布最终来源，撤销旧等级时最大生命不中断，GM降级及移除保持比例
+  ---
+  duration_ms: 338.3177
+  type: 'test'
+  ...
+# Subtest: 独立Buff实例分别到期、来源撤销可恢复属性，未到期推进不重算
+ok 91 - 独立Buff实例分别到期、来源撤销可恢复属性，未到期推进不重算
+  ---
+  duration_ms: 189.8044
+  type: 'test'
+  ...
+# Subtest: 生命Buff到期按比例回落，永久养成和临时百分比属于独立层
+ok 92 - 生命Buff到期按比例回落，永久养成和临时百分比属于独立层
+  ---
+  duration_ms: 174.059
+  type: 'test'
+  ...
+# Subtest: 同一技能效果列表先加生命Buff再治疗，按既有顺序结算且治疗量不随生命比例放大
+ok 93 - 同一技能效果列表先加生命Buff再治疗，按既有顺序结算且治疗量不随生命比例放大
+  ---
+  duration_ms: 190.4168
+  type: 'test'
+  ...
+# Subtest: 自然回血按战斗整秒结算，局外局内回血百分比乘算并钳制至满血
+ok 94 - 自然回血按战斗整秒结算，局外局内回血百分比乘算并钳制至满血
+  ---
+  duration_ms: 168.4851
+  type: 'test'
+  ...
+# Subtest: 经验与金币以拾取量为基础，双层分别修正，最后只取整一次
+ok 95 - 经验与金币以拾取量为基础，双层分别修正，最后只取整一次
+  ---
+  duration_ms: 193.0948
+  type: 'test'
+  ...
+# Subtest: 主要getter统一读取结果，负减益受最终边界保护，不启用暴击或移速软阈值
+not ok 96 - 主要getter统一读取结果，负减益受最终边界保护，不启用暴击或移速软阈值
+  ---
+  duration_ms: 167.7949
+  type: 'test'
+  location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\phase1CharacterAttribute.test.cjs:388:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    10 !== 1
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 1
+  actual: 10
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase1CharacterAttribute.test.cjs:405:12)
+    Test.runInAsyncScope (node:async_hooks:228:14)
+    Test.run (node:internal/test_runner/test:1118:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+    Test.postRun (node:internal/test_runner/test:1247:19)
+    Test.run (node:internal/test_runner/test:1175:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+  ...
+# Subtest: 临时效果持续百分比跨层加算；无变更重复getter只读缓存
+ok 97 - 临时效果持续百分比跨层加算；无变更重复getter只读缓存
+  ---
+  duration_ms: 166.9142
+  type: 'test'
+  ...
+# Subtest: 未初始化英雄属性显式报错；怪物原公式及非属性目标效果入口保留
+ok 98 - 未初始化英雄属性显式报错；怪物原公式及非属性目标效果入口保留
+  ---
+  duration_ms: 147.7821
+  type: 'test'
+  ...
+# Subtest: 进阶属性进入局外层，与装备及商店加算，重新入局不重复累计
+ok 99 - 进阶属性进入局外层，与装备及商店加算，重新入局不重复累计
+  ---
+  duration_ms: 157.2018
+  type: 'test'
+  ...
+# Subtest: 账号天赋进入局外层，重复入局不累计，回血与暴击使用一致单位
+not ok 100 - 账号天赋进入局外层，重复入局不累计，回血与暴击使用一致单位
+  ---
+  duration_ms: 153.5791
+  type: 'test'
+  location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\phase1CharacterAttribute.test.cjs:464:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    6 !== 2
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 2
+  actual: 6
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase1CharacterAttribute.test.cjs:481:12)
+    Test.runInAsyncScope (node:async_hooks:228:14)
+    Test.run (node:internal/test_runner/test:1118:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+    Test.postRun (node:internal/test_runner/test:1247:19)
+    Test.run (node:internal/test_runner/test:1175:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+  ...
+# Subtest: 怪物与首领天赋减伤分别生效，环境伤害正常结算且不会被减为负数
+not ok 101 - 怪物与首领天赋减伤分别生效，环境伤害正常结算且不会被减为负数
+  ---
+  duration_ms: 149.4866
+  type: 'test'
+  location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\phase1CharacterAttribute.test.cjs:485:1'
+  failureType: 'testCodeFailure'
+  error: '36.199095022624434 != 44.34389140271493'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    close (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase1CharacterAttribute.test.cjs:153:43)
+    TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase1CharacterAttribute.test.cjs:501:5)
+    Test.runInAsyncScope (node:async_hooks:228:14)
+    Test.run (node:internal/test_runner/test:1118:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+    Test.postRun (node:internal/test_runner/test:1247:19)
+    Test.run (node:internal/test_runner/test:1175:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+  ...
+# Subtest: 局内穿脱同步技能暴击快照，保留生命、经验和已有词条，不累加旧套装
+ok 102 - 局内穿脱同步技能暴击快照，保留生命、经验和已有词条，不累加旧套装
+  ---
+  duration_ms: 198.625
+  type: 'test'
+  ...
+# Subtest: 新用户立即并行准备四个入场分包，老用户和直玩不额外加载教程包
+ok 103 - 新用户立即并行准备四个入场分包，老用户和直玩不额外加载教程包
+  ---
+  duration_ms: 122.9905
+  type: 'test'
+  ...
+# Subtest: 战斗后台同时启动装备页、详情与三选一预热，完成后再预热词条和结算窗口
+ok 104 - 战斗后台同时启动装备页、详情与三选一预热，完成后再预热词条和结算窗口
+  ---
+  duration_ms: 137.2889
+  type: 'test'
+  ...
+# Subtest: 启动基础配置保持十五路并发，常规波次不阻塞启动且下次启动检查新配置
+ok 105 - 启动基础配置保持十五路并发，常规波次不阻塞启动且下次启动检查新配置
+  ---
+  duration_ms: 185.3654
+  type: 'test'
+  ...
+# Subtest: 关卡波次按需加载并复用并发任务，新启动更新缓存，网络异常显式处理并允许重试
+ok 106 - 关卡波次按需加载并复用并发任务，新启动更新缓存，网络异常显式处理并允许重试
+  ---
+  duration_ms: 76.6109
+  type: 'test'
+  ...
+# Subtest: 关卡波次与世界资源并行加载，地图和计时界面必须等待波次就绪
+ok 107 - 关卡波次与世界资源并行加载，地图和计时界面必须等待波次就绪
+  ---
+  duration_ms: 65.899
+  type: 'test'
+  ...
+# Subtest: 批量缓存兼容单条写入、模块清理和禁用，存储异常直接抛出
+ok 108 - 批量缓存兼容单条写入、模块清理和禁用，存储异常直接抛出
+  ---
+  duration_ms: 54.1934
+  type: 'test'
+  ...
+# Subtest: 加载期一次完成全部预热，不跨帧等待，并明确暴露失败
+ok 109 - 加载期一次完成全部预热，不跨帧等待，并明确暴露失败
+  ---
+  duration_ms: 0.8829
+  type: 'test'
+  ...
+# Subtest: 入场前完成初始九宫格，当前地块优先且完成回调不重复
+ok 110 - 入场前完成初始九宫格，当前地块优先且完成回调不重复
+  ---
+  duration_ms: 11.7802
+  type: 'test'
+  ...
+# Subtest: 入场最终预热包含地形之后新注册的怪物与技能池
+ok 111 - 入场最终预热包含地形之后新注册的怪物与技能池
+  ---
+  duration_ms: 0.5823
+  type: 'test'
+  ...
+1..111
+# tests 111
+# suites 0
+# pass 92
+# fail 19
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6778.0638

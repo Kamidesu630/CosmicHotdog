@@ -205,22 +205,21 @@ test('广告超出自然上限时不截断余额，消耗到120以下才重新�
     assert.equal(user.physical.physical, 115);
 });
 
-test('v2下场增益重复使用扣件但不叠加，持久化失败回滚', () => {
-    /** 直接执行用户库存方法，隔离表现和存储介质。 */
-    const app = { dataConfig: { getTable: readConfig }, notification: { emit() {} } };
-    const User = extractClass('assets/script/model/userModel.ts', ['useBattleBuff', 'consumePendingBattleBuffs'], { app, AppEventType: {} });
-    const user = Object.assign(new User(), { _consumableCounts: { 20009: 3 }, _pendingBattleBuffs: [], saveToLocalCache() {} });
-    assert.equal(user.useBattleBuff(20009), true);
-    assert.equal(user.useBattleBuff(20009), true);
-    assert.equal(user._consumableCounts[20009], 1);
+test('v3局外不再预使用增益，旧待生效记录按原批次消费且存储失败回滚', () => {
+    /** 仅迁移已经在旧版本扣过库存的增益，局外不能再产生新记录。 */
+    const app = { combatData: { isBattleFlowActive: false } };
+    const User = extractClass('assets/script/model/userModel.ts', ['useBattleBuff', 'consumePendingBattleBuffs'], { app });
+    const user = Object.assign(new User(), { _consumableCounts: { 20009: 3 }, _pendingBattleBuffs: [20009], saveToLocalCache() {} });
+    assert.equal(user.useBattleBuff(20009), false);
+    assert.equal(user._consumableCounts[20009], 3);
     assert.deepEqual(user._pendingBattleBuffs, [20009]);
     user.saveToLocalCache = () => { throw new Error('保存失败'); };
-    assert.throws(() => user.useBattleBuff(20009), /保存失败/);
-    assert.equal(user._consumableCounts[20009], 1);
+    assert.throws(() => user.consumePendingBattleBuffs([20009]), /保存失败/);
     assert.deepEqual(user._pendingBattleBuffs, [20009]);
     user.saveToLocalCache = () => {};
     user.consumePendingBattleBuffs([20009]);
     assert.deepEqual(user._pendingBattleBuffs, []);
+    assert.equal(user._consumableCounts[20009], 3);
 });
 
 test('v2旧8槽存档迁移为12槽，保留购买与广告额度且只迁移一次', () => {

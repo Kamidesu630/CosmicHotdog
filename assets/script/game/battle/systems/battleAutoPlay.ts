@@ -32,6 +32,8 @@ export class BattleAutoPlay {
     private readonly _position = new Vec3();
     /** 目标坐标缓存 */
     private readonly _targetPosition = new Vec3();
+    /** 索敌与避让共用的敌人坐标，统一支持缓存坐标与节点实时坐标 */
+    private readonly _enemyPosition = new Vec3();
     /** 候选移动坐标 */
     private readonly _candidate = new Vec3();
     /** 碰撞修正后的坐标 */
@@ -123,7 +125,8 @@ export class BattleAutoPlay {
                 for (const enemy of registry.getUnitsByType(BattleUnitType.ENEMY)) {
                     if (enemy.stats.isDead || !enemy.node.activeInHierarchy) continue;
                     /** 候选与玩家距离平方 */
-                    const distanceSq = Vec3.squaredDistance(this._position, enemy.worldPosition);
+                    registry.getUnitWorldPositionByNode(enemy.node, this._enemyPosition);
+                    const distanceSq = Vec3.squaredDistance(this._position, this._enemyPosition);
                     if (distanceSq < nearestSq) {
                         nearestSq = distanceSq;
                         this._target = enemy;
@@ -149,7 +152,8 @@ export class BattleAutoPlay {
         registry.getUnitsByTypeNearWorldPosition(this._position, stats.speed * 0.5 + stats.size + 120, BattleUnitType.ENEMY, this._nearby);
         for (const enemy of this._nearby) {
             if (enemy.stats.isDead) continue;
-            this._zones.circle(enemy.worldPosition.x, enemy.worldPosition.y, enemy.stats.size, 0);
+            registry.getUnitWorldPositionByNode(enemy.node, this._enemyPosition);
+            this._zones.circle(this._enemyPosition.x, this._enemyPosition.y, enemy.stats.size, 0);
         }
         /** 以碰撞边缘计算间隔，避免大型首领与角色重叠 */
         const keepDistance = experience !== null ? 0 : app.combatData.battleSkillSystem.getAutoPlayKeepDistance()

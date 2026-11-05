@@ -52,17 +52,16 @@ test('背包中六种可使用消耗品均传入自动标签标记，确认前�
         notification: { emit: () => calls.push(20012) },
         uiMgr: { showUniqueWindow(event, data) { popupData = data; return Promise.resolve({}); } },
     };
-    /** 使用实际背包点击方法 */
-    const Backpack = extractClass('assets/script/game/window/backpackPopWindow.ts', ['onItemClick'], {
+    /** 原背包按钮现已复用局内装备页，确认前不消耗道具 */
+    const Backpack = extractClass('assets/script/game/window/equipWindow.ts', ['useConsumable'], {
         app, TREASURE_MAP_ITEM_ID: 20006, AppEventType: { GAME_ITEM_POP_WINDOW: 'item', BATTLE_EVACUATE_REQUEST: 'evacuate' },
     });
     for (const itemId of [20006, 20008, 20009, 20010, 20011, 20012]) {
         /** 当前物品图标及背包模式 */
-        const icon = {};
         const backpack = Object.assign(new Backpack(), {
-            _isHome: itemId !== 20012, _itemDataMap: new Map([[icon, { itemId }]]), closeSelf() {},
+            closeSelf() {},
         });
-        backpack.onItemClick(icon);
+        backpack.useConsumable(itemId);
         assert.equal(popupData.autoShowDescription, true);
         assert.equal(popupData.itemId, itemId);
     }

@@ -309,31 +309,25 @@ test('多来源共用一次提示，范围外精度不借用，读档保留本�
     assert.deepEqual(restored.system.getSaveData(), snapshot);
 });
 
-test('宝图重复使用正常扣库存但不叠加批次，保存失败回滚，旧局不消费新批次', () => {
-    /** 用户方法直接使用正式实现 */
+test('旧宝图批次按原绑定确认，局外不再预使用，保存异常仍回滚原批次', () => {
+    /** 只调用正式账号方法，当前不在对局中。 */
     const User = extractClass('assets/script/model/userModel.ts', ['useTreasureMap', 'acknowledgeTreasureMap'], {
-        TREASURE_MAP_ITEM_ID: 20006, app: { notification: { emit() {} } }, AppEventType: {},
+        TREASURE_MAP_ITEM_ID: 20006, app: { combatData: { isBattleFlowActive: false } },
     });
-    /** 受控用户库存与持久化边界 */
-    const user = Object.assign(new User(), { _consumableCounts: { 20006: 3 }, _pendingTreasureMapToken: '', saveToLocalCache() {} });
-    assert.equal(user.useTreasureMap(), true);
-    /** 首次使用后待生效的批次 */
-    const token = user._pendingTreasureMapToken;
-    user.useTreasureMap();
-    assert.equal(user._consumableCounts[20006], 1);
-    assert.equal(user._pendingTreasureMapToken, token);
+    /** 旧存档已扣除过的宝图批次需要保留至新局确认。 */
+    const user = Object.assign(new User(), { _consumableCounts: { 20006: 3 }, _pendingTreasureMapToken: 'legacy-token', saveToLocalCache() {} });
+    assert.equal(user.useTreasureMap(), false);
+    assert.equal(user._consumableCounts[20006], 3);
     user.acknowledgeTreasureMap('another-battle');
-    assert.equal(user._pendingTreasureMapToken, token);
+    assert.equal(user._pendingTreasureMapToken, 'legacy-token');
     user.saveToLocalCache = () => { throw new Error('保存失败'); };
-    assert.throws(() => user.useTreasureMap(), /保存失败/);
-    assert.equal(user._consumableCounts[20006], 1);
-    assert.equal(user._pendingTreasureMapToken, token);
+    assert.throws(() => user.acknowledgeTreasureMap('legacy-token'), /保存失败/);
+    assert.equal(user._pendingTreasureMapToken, 'legacy-token');
     user.saveToLocalCache = () => {};
-    user.acknowledgeTreasureMap(token);
-    user.useTreasureMap();
-    assert.notEqual(user._pendingTreasureMapToken, token);
-    user.acknowledgeTreasureMap(token);
-    assert.notEqual(user._pendingTreasureMapToken, '');
+    user.acknowledgeTreasureMap('legacy-token');
+    assert.equal(user._pendingTreasureMapToken, '');
+    assert.equal(user.useTreasureMap(), false);
+    assert.equal(user._consumableCounts[20006], 3);
 });
 
 test('横竖屏四边与角落按射线贴边，旋转后的弧线与图标均留在安全区', () => {

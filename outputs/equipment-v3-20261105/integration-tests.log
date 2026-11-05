@@ -1,0 +1,388 @@
+﻿TAP version 13
+# Subtest: 冷启动直接检查第五关续局时先加载波次，不误删有效存档
+ok 1 - 冷启动直接检查第五关续局时先加载波次，不误删有效存档
+  ---
+  duration_ms: 242.388
+  type: 'test'
+  ...
+# Subtest: 未经过续局检查直接恢复第五关，也会等待目标波次就绪
+ok 2 - 未经过续局检查直接恢复第五关，也会等待目标波次就绪
+  ---
+  duration_ms: 151.0553
+  type: 'test'
+  ...
+# Subtest: 检查和恢复遇到波次下载失败均明确报错、保留存档，之后可重试
+ok 3 - 检查和恢复遇到波次下载失败均明确报错、保留存档，之后可重试
+  ---
+  duration_ms: 327.5943
+  type: 'test'
+  ...
+# Subtest: 启动配置未就绪或加载失败时不删除存档
+ok 4 - 启动配置未就绪或加载失败时不删除存档
+  ---
+  duration_ms: 116.0131
+  type: 'test'
+  ...
+# Subtest: 真正非法的地图或波次仍按原规则删除，不掩盖存档损坏
+ok 5 - 真正非法的地图或波次仍按原规则删除，不掩盖存档损坏
+  ---
+  duration_ms: 226.9276
+  type: 'test'
+  ...
+# Subtest: 无尽模式使用启动时的无尽表，不请求普通关卡波次
+ok 6 - 无尽模式使用启动时的无尽表，不请求普通关卡波次
+  ---
+  duration_ms: 37.5159
+  type: 'test'
+  ...
+# Subtest: 本地端冷启动真实配置缓存后可检查并恢复第五关，不访问网络或误删存档
+ok 7 - 本地端冷启动真实配置缓存后可检查并恢复第五关，不访问网络或误删存档
+  ---
+  duration_ms: 106.1345
+  type: 'test'
+  ...
+# Subtest: 本地端波次资源失败不删局内存档，资源恢复后可直接重试续局
+ok 8 - 本地端波次资源失败不删局内存档，资源恢复后可直接重试续局
+  ---
+  duration_ms: 75.748
+  type: 'test'
+  ...
+# Subtest: Boss 波开始尚未生成时读档，保留该波生成任务
+ok 9 - Boss 波开始尚未生成时读档，保留该波生成任务
+  ---
+  duration_ms: 2.6266
+  type: 'test'
+  ...
+# Subtest: Boss 战主动存档后恢复生命状态，跳过已生成数量并保留未生成 Boss
+ok 10 - Boss 战主动存档后恢复生命状态，跳过已生成数量并保留未生成 Boss
+  ---
+  duration_ms: 0.9782
+  type: 'test'
+  ...
+# Subtest: 普通波存档仍恢复前置白天 Boss，不重开前置波
+ok 11 - 普通波存档仍恢复前置白天 Boss，不重开前置波
+  ---
+  duration_ms: 0.2492
+  type: 'test'
+  ...
+# Subtest: 普通波开始时前置 Boss 尚未全部生成，读档仅续生成缺少的 Boss
+ok 12 - 普通波开始时前置 Boss 尚未全部生成，读档仅续生成缺少的 Boss
+  ---
+  duration_ms: 0.3164
+  type: 'test'
+  ...
+# Subtest: 第200关开局触发后立即存档，恢复同时开始的小怪波且不重复恢复Boss任务
+ok 13 - 第200关开局触发后立即存档，恢复同时开始的小怪波且不重复恢复Boss任务
+  ---
+  duration_ms: 429.5482
+  type: 'test'
+  ...
+# Subtest: 旧存档沿用原波次恢复，Boss 已死亡的生成进度不会重刷
+ok 14 - 旧存档沿用原波次恢复，Boss 已死亡的生成进度不会重刷
+  ---
+  duration_ms: 1.2157
+  type: 'test'
+  ...
+# Subtest: 独立目标恢复使用存档位置倍率血量与仇恨，不重新随机位置
+ok 15 - 独立目标恢复使用存档位置倍率血量与仇恨，不重新随机位置
+  ---
+  duration_ms: 1.2092
+  type: 'test'
+  ...
+# Subtest: Boss 存档只记录存活 Boss，坐标和生成进度不会被后续运行修改
+ok 16 - Boss 存档只记录存活 Boss，坐标和生成进度不会被后续运行修改
+  ---
+  duration_ms: 0.5234
+  type: 'test'
+  ...
+# Subtest: Boss 死亡期间的主动存档恢复结算，不因没有存活 Boss 卡住关卡
+ok 17 - Boss 死亡期间的主动存档恢复结算，不因没有存活 Boss 卡住关卡
+  ---
+  duration_ms: 0.3852
+  type: 'test'
+  ...
+# Subtest: Boss 第十至十一秒的收取宽限期读档保留剩余时间，HUD 显示零
+ok 18 - Boss 第十至十一秒的收取宽限期读档保留剩余时间，HUD 显示零
+  ---
+  duration_ms: 0.4954
+  type: 'test'
+  ...
+# Subtest: 支线精英读档恢复原位置血量，仍绑定原任务实例
+ok 19 - 支线精英读档恢复原位置血量，仍绑定原任务实例
+  ---
+  duration_ms: 0.6631
+  type: 'test'
+  ...
+# Subtest: 只记录有效任务精英，普通精英忽略，再次保存不沿用旧目标位置
+ok 20 - 只记录有效任务精英，普通精英忽略，再次保存不沿用旧目标位置
+  ---
+  duration_ms: 0.55
+  type: 'test'
+  ...
+# Subtest: 已知宝箱位置和开箱状态跨存档保留，未出宝箱地块不重抽，未知地块正常抽取
+ok 21 - 已知宝箱位置和开箱状态跨存档保留，未出宝箱地块不重抽，未知地块正常抽取
+  ---
+  duration_ms: 0.9041
+  type: 'test'
+  ...
+# Subtest: 非法目标和重复宝箱存档显式报错，旧宝箱存档允许没有记录
+ok 22 - 非法目标和重复宝箱存档显式报错，旧宝箱存档允许没有记录
+  ---
+  duration_ms: 0.9739
+  type: 'test'
+  ...
+# Subtest: 背包使用确认自动显示标签，购买确认仅允许点击显示，关闭后不能补显示
+ok 23 - 背包使用确认自动显示标签，购买确认仅允许点击显示，关闭后不能补显示
+  ---
+  duration_ms: 21.377
+  type: 'test'
+  ...
+# Subtest: 背包中六种可使用消耗品均传入自动标签标记，确认前不消耗道具
+not ok 24 - 背包中六种可使用消耗品均传入自动标签标记，确认前不消耗道具
+  ---
+  duration_ms: 81.9462
+  type: 'test'
+  location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\consumablePopupBehavior.test.cjs:42:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of undefined (reading 'autoShowDescription')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\consumablePopupBehavior.test.cjs:66:32)
+    Test.runInAsyncScope (node:async_hooks:228:14)
+    Test.run (node:internal/test_runner/test:1118:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+    Test.postRun (node:internal/test_runner/test:1247:19)
+    Test.run (node:internal/test_runner/test:1175:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3)
+  ...
+# Subtest: 商店装备加载及布局尚未完成时不入场，准备完成后才展示
+ok 25 - 商店装备加载及布局尚未完成时不入场，准备完成后才展示
+  ---
+  duration_ms: 54.3533
+  type: 'test'
+  ...
+# Subtest: 商店装备准备期间关闭或销毁窗口，加载完成不能重新入场
+ok 26 - 商店装备准备期间关闭或销毁窗口，加载完成不能重新入场
+  ---
+  duration_ms: 36.0163
+  type: 'test'
+  ...
+# Subtest: 非商店装备保留原有入场时机
+ok 27 - 非商店装备保留原有入场时机
+  ---
+  duration_ms: 12.4671
+  type: 'test'
+  ...
+# Subtest: 真实预制体展示多属性、百分比、单件战力及品质，确定按钮关闭
+ok 28 - 真实预制体展示多属性、百分比、单件战力及品质，确定按钮关闭
+  ---
+  duration_ms: 1264.2748
+  type: 'test'
+  ...
+# Subtest: 初始化时同步播放内嵌金光及音效，不请求特效资源或新增金光节点
+ok 29 - 初始化时同步播放内嵌金光及音效，不请求特效资源或新增金光节点
+  ---
+  duration_ms: 6.7665
+  type: 'test'
+  ...
+# Subtest: 读取实例副本生成升级前后快照，弹窗加载期间连点不重复强化
+ok 30 - 读取实例副本生成升级前后快照，弹窗加载期间连点不重复强化
+  ---
+  duration_ms: 7.8338
+  type: 'test'
+  ...
+# Subtest: 满级、金币不足和材料不足沿用提示，不打开成功弹窗
+ok 31 - 满级、金币不足和材料不足沿用提示，不打开成功弹窗
+  ---
+  duration_ms: 17.9164
+  type: 'test'
+  ...
+# Subtest: 装备背景明确使用无标题模式，保留关闭和遮罩交互；普通背景缺标题仍报错
+ok 32 - 装备背景明确使用无标题模式，保留关闭和遮罩交互；普通背景缺标题仍报错
+  ---
+  duration_ms: 1.9677
+  type: 'test'
+  ...
+# Subtest: 蓄力与暂停计时同步，离场保留相机，动画结束后进入胜利过场
+ok 33 - 蓄力与暂停计时同步，离场保留相机，动画结束后进入胜利过场
+  ---
+  duration_ms: 68.5345
+  type: 'test'
+  ...
+# Subtest: 死亡或通关中断蓄力时回收粒子，不发撤离奖励或隐藏英雄
+ok 34 - 死亡或通关中断蓄力时回收粒子，不发撤离奖励或隐藏英雄
+  ---
+  duration_ms: 37.7996
+  type: 'test'
+  ...
+# Subtest: 离场动画期间切换对局会回收特效，旧完成通知不能打开结算
+ok 35 - 离场动画期间切换对局会回收特效，旧完成通知不能打开结算
+  ---
+  duration_ms: 30.1713
+  type: 'test'
+  ...
+# Subtest: 传送蓄力阻止持续摇杆输入，暂停恢复不会解除锁定，取消后恢复移动
+not ok 36 - 传送蓄力阻止持续摇杆输入，暂停恢复不会解除锁定，取消后恢复移动
+  ---
+  duration_ms: 28.4891
+  type: 'test'
+  location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\evacuationEffects.test.cjs:125:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of undefined (reading 'isRunning')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    SourceMethods.execute (eval at extractClass (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0TestHelpers.cjs:54:12), <anonymous>:26:49)
+    TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\evacuationEffects.test.cjs:135:10)
+    Test.runInAsyncScope (node:async_hooks:228:14)
+    Test.run (node:internal/test_runner/test:1118:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+    Test.postRun (node:internal/test_runner/test:1247:19)
+    Test.run (node:internal/test_runner/test:1175:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+  ...
+# Subtest: 传送粒子及离场动画的绘制层均在战斗相机可见范围内
+ok 37 - 传送粒子及离场动画的绘制层均在战斗相机可见范围内
+  ---
+  duration_ms: 76.6595
+  type: 'test'
+  ...
+# Subtest: 离场动画资源等待期间切换对局，不继续创建旧离场特效或过场
+ok 38 - 离场动画资源等待期间切换对局，不继续创建旧离场特效或过场
+  ---
+  duration_ms: 16.9077
+  type: 'test'
+  ...
+# Subtest: heroBlinkAnim 从 player 包动态加载并注册，资源就绪后按名称播放
+not ok 39 - heroBlinkAnim 从 player 包动态加载并注册，资源就绪后按名称播放
+  ---
+  duration_ms: 15.6637
+  type: 'test'
+  location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\evacuationEffects.test.cjs:186:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + 'commonHero/anim/heroBlinkAnim'
+    - 'common/anim/heroBlinkAnim'
+             ^
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'common/anim/heroBlinkAnim'
+  actual: 'commonHero/anim/heroBlinkAnim'
+  operator: 'strictEqual'
+  stack: |-
+    Object.loadAsset (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\evacuationEffects.test.cjs:197:16)
+    SourceMethods.loadHeroBlinkAnimation (eval at extractClass (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0TestHelpers.cjs:54:12), <anonymous>:6:52)
+    TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\evacuationEffects.test.cjs:211:49)
+    Test.runInAsyncScope (node:async_hooks:228:14)
+    Test.run (node:internal/test_runner/test:1118:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+    Test.postRun (node:internal/test_runner/test:1247:19)
+    Test.run (node:internal/test_runner/test:1175:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+  ...
+# Subtest: 加载期间持续移动及无关宝箱变化不取消提示，同批沿用触发坐标且不重复查询
+ok 40 - 加载期间持续移动及无关宝箱变化不取消提示，同批沿用触发坐标且不重复查询
+  ---
+  duration_ms: 115.18
+  type: 'test'
+  ...
+# Subtest: 寻龙诀每七秒定位，空目标消耗周期，移动和新增宝箱不提前触发
+ok 41 - 寻龙诀每七秒定位，空目标消耗周期，移动和新增宝箱不提前触发
+  ---
+  duration_ms: 74.431
+  type: 'test'
+  ...
+# Subtest: 寻龙诀升级保留计时，扩大范围、缩短后续周期并增加最近宝箱数量
+ok 42 - 寻龙诀升级保留计时，扩大范围、缩短后续周期并增加最近宝箱数量
+  ---
+  duration_ms: 72.9765
+  type: 'test'
+  ...
+# Subtest: 精度随距离与弧线宽度连续变化，缩放0.3时偏差接近零
+ok 43 - 精度随距离与弧线宽度连续变化，缩放0.3时偏差接近零
+  ---
+  duration_ms: 2.2597
+  type: 'test'
+  ...
+# Subtest: 查询覆盖已卸载地块，排除已开启、空地块与范围外目标，按距离截断
+ok 44 - 查询覆盖已卸载地块，排除已开启、空地块与范围外目标，按距离截断
+  ---
+  duration_ms: 40.0387
+  type: 'test'
+  ...
+# Subtest: 开局3秒后无目标保持就绪，原地不重复遍历，接近目标当次移动立即提示
+ok 45 - 开局3秒后无目标保持就绪，原地不重复遍历，接近目标当次移动立即提示
+  ---
+  duration_ms: 52.3966
+  type: 'test'
+  ...
+# Subtest: 就绪时新宝箱记录触发查询，暂停不触发，退出或移除来源取消加载中的请求
+ok 46 - 就绪时新宝箱记录触发查询，暂停不触发，退出或移除来源取消加载中的请求
+  ---
+  duration_ms: 28.0406
+  type: 'test'
+  ...
+# Subtest: 无目标时按最近距离剪枝，持续移动也不逐帧遍历全部记录
+ok 47 - 无目标时按最近距离剪枝，持续移动也不逐帧遍历全部记录
+  ---
+  duration_ms: 23.6955
+  type: 'test'
+  ...
+# Subtest: 多来源共用一次提示，范围外精度不借用，读档保留本局配置与剩余冷却
+ok 48 - 多来源共用一次提示，范围外精度不借用，读档保留本局配置与剩余冷却
+  ---
+  duration_ms: 52.6201
+  type: 'test'
+  ...
+# Subtest: 宝图重复使用正常扣库存但不叠加批次，保存失败回滚，旧局不消费新批次
+not ok 49 - 宝图重复使用正常扣库存但不叠加批次，保存失败回滚，旧局不消费新批次
+  ---
+  duration_ms: 28.5678
+  type: 'test'
+  location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\treasureLocation.test.cjs:312:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of undefined (reading 'isBattleFlowActive')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    SourceMethods.useTreasureMap (eval at extractClass (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0TestHelpers.cjs:54:12), <anonymous>:5:29)
+    TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\treasureLocation.test.cjs:319:23)
+    Test.runInAsyncScope (node:async_hooks:228:14)
+    Test.run (node:internal/test_runner/test:1118:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+    Test.postRun (node:internal/test_runner/test:1247:19)
+    Test.run (node:internal/test_runner/test:1175:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+  ...
+# Subtest: 横竖屏四边与角落按射线贴边，旋转后的弧线与图标均留在安全区
+ok 50 - 横竖屏四边与角落按射线贴边，旋转后的弧线与图标均留在安全区
+  ---
+  duration_ms: 9.7626
+  type: 'test'
+  ...
+# Subtest: 背景宽度在开始前固定，只有root并行动画，透明度时间轴合计1.5秒
+ok 51 - 背景宽度在开始前固定，只有root并行动画，透明度时间轴合计1.5秒
+  ---
+  duration_ms: 11.5992
+  type: 'test'
+  ...
+# Subtest: 同批三个宝箱立即同时播放，后续触发复用实例并停止多余提示
+ok 52 - 同批三个宝箱立即同时播放，后续触发复用实例并停止多余提示
+  ---
+  duration_ms: 9.7961
+  type: 'test'
+  ...
+1..52
+# tests 52
+# suites 0
+# pass 48
+# fail 4
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2193.2217

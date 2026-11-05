@@ -41,7 +41,7 @@ export class GameView extends BaseView {
     /** 传送按战斗时钟计时，暂停不推进，死亡取消。 */
     private startEvacuation() {
         if (this._evacuationCheck !== null || this.isBattleSettlementStarting() || app.combatData.battleMode !== BattleMode.NORMAL) return;
-        if (!app.combatData.consumeBattleTeleport() && !app.userModel.consumeTeleport()) return;
+        if (!app.combatData.consumeBattleTeleport()) return;
         /** 本次对局与结束时刻，跨局后不能继续结算。 */
         const clock = app.combatData.battleTimeSystem;
         /** 暂停不推进的传送完成时刻。 */
@@ -385,6 +385,7 @@ export class GameView extends BaseView {
     private async enterCurrentBattle() {
         /** 本次是否恢复已有局内存档 */
         const isResumingBattle = app.battleSaveSystem.hasPendingResume;
+        app.combatData.beginBattleEquipment(isResumingBattle ? app.battleSaveSystem.pendingEquipment : undefined);
         app.combatData.battleBuffs = isResumingBattle ? app.battleSaveSystem.pendingBattleBuffs : app.userModel.pendingBattleBuffs;
         app.combatData.initializeAffixRerollRemainCount(app.gameRulesConfig.defaultAffixRerollCount);
         app.combatData.initializeEntrySelectAdRemainCount(

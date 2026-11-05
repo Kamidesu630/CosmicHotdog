@@ -38,20 +38,23 @@ function createWorld(enemies = []) {
         playerCollisionSystem: { isDirectPathClear: () => true, resolveWorldMovement(start, end, radius, out) { out.set(end); } },
         mapPathfindingSystems: { isDirectPathClear: () => true },
     }, userModel: { isCastModeAuto: false } };
+    /** 使用正式坐标读取方法，覆盖未启用缓存的正常注册状态 */
+    const UnitPositions = extractClass('assets/script/game/battle/systems/unitRegistrySystem.ts', ['getUnitWorldPositionByNode'], {}, true);
     app.combatData.unitRegistrySystem = {
         getUnit: id => enemies.find(enemy => enemy.unitId === id),
         getUnitByNode: node => enemies.find(enemy => enemy.node === node),
-        getUnitWorldPositionByNode(node, out) { out.set(node.worldPosition); },
+        getUnitWorldPositionByNode: UnitPositions.prototype.getUnitWorldPositionByNode,
         findNearestEnemyNodeByPosition(center, camp, range) {
             /** 真正存活且处于范围内的候选 */
-            const available = enemies.filter(enemy => !enemy.stats.isDead && Vec3.distance(center, enemy.worldPosition) <= range);
-            available.sort((a, b) => Vec3.squaredDistance(center, a.worldPosition) - Vec3.squaredDistance(center, b.worldPosition));
+            const available = enemies.filter(enemy => !enemy.stats.isDead && Vec3.distance(center, this.getUnitWorldPositionByNode(enemy.node)) <= range);
+            available.sort((a, b) => Vec3.squaredDistance(center, this.getUnitWorldPositionByNode(a.node))
+                - Vec3.squaredDistance(center, this.getUnitWorldPositionByNode(b.node)));
             return available.length === 0 ? null : available[0].node;
         },
         getUnitsByType: () => enemies,
         getUnitsByTypeNearWorldPosition(center, range, type, out) {
             out.length = 0;
-            for (const enemy of enemies) if (Vec3.distance(center, enemy.worldPosition) <= range) out.push(enemy);
+            for (const enemy of enemies) if (Vec3.distance(center, this.getUnitWorldPositionByNode(enemy.node)) <= range) out.push(enemy);
         },
     };
     /** 仅允许加载本次控制器的明确依赖 */
@@ -82,8 +85,44 @@ function createWorld(enemies = []) {
 function enemy(id, x, y = 0) {
     /** 敌人位置 */
     const position = new Vec3(x, y);
-    return { unitId: id, worldPosition: position, node: { worldPosition: position, activeInHierarchy: true }, stats: { size: 10, isDead: false } };
+    return { unitId: id, worldPosition: position, useWorldPositionCache: true,
+        node: { worldPosition: position, activeInHierarchy: true,
+            getWorldPosition(out = new Vec3()) { return out.set(this.worldPosition); } }, stats: { size: 10, isDead: false } };
 }
+
+test('远处敌人未启用坐标缓存时，托管使用实时位置索敌且不访问空缓存', () => {
+    /** 注册后尚未启用坐标缓存的远处敌人 */
+    const target = enemy(1, 1800);
+    target.worldPosition = null;
+    target.useWorldPositionCache = false;
+    /** 使用真实坐标访问方法执行完整托管决策 */
+    const world = createWorld([target]);
+    assert(world.controller.getDirection(0.1, world.stats).x > 0);
+    assert.equal(target.worldPosition, null);
+    target.node.worldPosition.set(-1800, 0, 0);
+    world.controller.suspend();
+    assert(world.controller.getDirection(0.1, world.stats).x < 0);
+});
+
+test('近身敌人未启用坐标缓存时，托管按实时位置建立避让区域', () => {
+    /** 近身敌人的坐标只保存在节点，运行时缓存为空 */
+    const target = enemy(1, 50);
+    target.worldPosition = null;
+    target.useWorldPositionCache = false;
+    /** 近身避让同样不能直接读取运行时空缓存 */
+    const world = createWorld([target]);
+    assert(world.controller.getDirection(0.1, world.stats).x < 0);
+    assert.equal(target.worldPosition, null);
+});
+
+test('已启用坐标缓存的敌人继续使用缓存位置，不改成强制读取节点位置', () => {
+    /** 节点与缓存暂时不同，正式接口明确优先使用已启用的缓存 */
+    const target = enemy(1, 1800);
+    target.node.worldPosition = new Vec3(-1800, 0);
+    /** 缓存分支仍按右侧目标生成追击方向 */
+    const world = createWorld([target]);
+    assert(world.controller.getDirection(0.1, world.stats).x > 0);
+});
 
 test('自动接近最近目标，到达间隔后停止，过近时后退', () => {
     /** 当前测试战斗 */
@@ -118,7 +157,7 @@ test('无近处敌人时仍能寻找远处目标，决策间隔内不重复索�
     const world = createWorld([enemy(1, 1800)]);
     /** 实际搜索次数 */
     let searches = 0;
-    const original = world.app.combatData.unitRegistrySystem.findNearestEnemyNodeByPosition;
+    const original = world.app.combatData.unitRegistrySystem.findNearestEnemyNodeByPosition.bind(world.app.combatData.unitRegistrySystem);
     world.app.combatData.unitRegistrySystem.findNearestEnemyNodeByPosition = (...args) => { searches++; return original(...args); };
     assert(world.controller.getDirection(0.016, world.stats).x > 0);
     for (let index = 0; index < 5; index++) world.controller.getDirection(0.016, world.stats);

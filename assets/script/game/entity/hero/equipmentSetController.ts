@@ -3,7 +3,7 @@ import app from '../../../app';
 import type { ActiveEquipmentSet } from '../../../model/equipmentSetRuntime';
 import { DropItemInitData, getDropItemPoolKey } from '../../battle/common/dropItem';
 import { BattleUnitType } from '../../battle/systems/unitRegistrySystem';
-import type { UnitInitData } from '../unit/unitController';
+import type { UnitInitData, UnitController } from '../unit/unitController';
 import type { UnitStats } from '../unit/unitStats';
 import type { HeroStats } from './heroStats';
 import { SummonEffect } from '../../battle/ui/summonEffect';
@@ -58,6 +58,8 @@ interface SetSummon {
 
 /** 纯战斗调度，无独立组件及无效逐帧回调 */
 export class EquipmentSetController {
+    /** 换装后取消上一套装仍在等待资源的召唤 */
+    private _setVersion = 0;
     /** 按效果键缓存的已激活套装 */
     private readonly _sets = new Map<string, ActiveEquipmentSet>();
     /** 下一次允许落雷的战斗时间 */
@@ -129,6 +131,47 @@ export class EquipmentSetController {
 
     /** 战斗时间统一跟随暂停系统 */
     private get now() { return app.combatData.battleTimeSystem.elapsedSeconds; }
+
+    /** 套装组合未变时保留全部状态，变化时撤销旧召唤、标记与临时加成 */
+    public replaceSets(sets: readonly ActiveEquipmentSet[]) {
+        /** 同类效果取当前实际激活的最高档 */
+        const next = new Map<string, ActiveEquipmentSet>();
+        for (const set of sets) {
+            /** 当前同类候选 */
+            const previous = next.get(set.row.effectKey);
+            if (previous === undefined || set.count > previous.count) next.set(set.row.effectKey, set);
+        }
+        if (next.size === this._sets.size && Array.from(next).every(([key, set]) => {
+            /** 原套装数量与品质相同则无需重建 */
+            const previous = this._sets.get(key);
+            return previous !== undefined && previous.count === set.count && previous.row.setKey === set.row.setKey;
+        })) return false;
+        this._setVersion++;
+        if (this._critBonus > 0) this._hero.addCritDamage(-this._critBonus);
+        this._critBonus = 0;
+        for (const summon of this._summons) {
+            /** 召唤物可能已正常死亡并注销，仅回收仍存活的旧套装召唤物 */
+            const unit = app.combatData.unitRegistrySystem.getUnit(summon.unitId);
+            if (unit !== undefined) (unit.controller as UnitController).recycle();
+        }
+        this._summons.length = 0;
+        for (const mark of this._marks.values()) if (mark.visual !== null) app.objectPoolManager.recycle(this._markEffectPoolKey, mark.visual);
+        this._marks.clear();
+        for (const wave of this._waves) app.objectPoolManager.recycle(this._waveEffectPoolKey, wave.visual);
+        this._waves.length = 0;
+        for (const visual of this._visuals) visual.node.destroy();
+        this._visuals.length = 0;
+        this._sets.clear();
+        for (const [key, set] of next) this._sets.set(key, set);
+        /** 阴司召唤名额按新套装重新建立，保留其他技能与角色状态 */
+        const summon = this._sets.get('underworldSet');
+        if (summon !== undefined) {
+            /** 新组合提供的召唤数量 */
+            const count = summon.row.effectValue_1[1] + (summon.count >= 5 ? summon.row.effectValue_3[0] : 0);
+            for (let index = 0; index < count; index++) this._summons.push({ unitId: 0, readyAt: this.now, pending: false });
+        }
+        return true;
+    }
 
     /** 大型怪物条件仅作用于玩家直接伤害 */
     public getDirectDamageBonusPercent(target: UnitStats) {
@@ -471,6 +514,8 @@ export class EquipmentSetController {
 
     /** 召唤单位使用友军阵营及召唤物 AI，伤害来源保持召唤物自身 */
     private async spawnSkeleton(set: ActiveEquipmentSet, summon: SetSummon, index: number) {
+        /** 换装期间的旧召唤请求不得生成或登记到新套装 */
+        const version = this._setVersion;
         /** 当前战斗对象，异步返回时检查是否已换局 */
         const combat = app.combatData;
         /** 本次异步生成所属的注册表与英雄节点，换局后不得写入新注册表 */
@@ -486,11 +531,11 @@ export class EquipmentSetController {
         await SummonEffect.play(position, async () => {
             try {
                 // 动画跨帧后已换局或玩家死亡，本次召唤正常取消。
-                if (registry !== app.combatData.unitRegistrySystem || !heroNode.isValid || this._hero.isDead) return;
+                if (version !== this._setVersion || registry !== app.combatData.unitRegistrySystem || !heroNode.isValid || this._hero.isDead) return;
                 /** 在动画事件帧从对象池取出的骷髅兵 */
                 const node = await app.objectPoolManager.spawnAndInit(row.key, data, combat.worldRoot.entityRoot, position);
                 // 对象池生成跨帧，战斗根节点销毁或玩家死亡后取消生成。
-                if (registry !== app.combatData.unitRegistrySystem || !heroNode.isValid || this._hero.isDead) {
+                if (version !== this._setVersion || registry !== app.combatData.unitRegistrySystem || !heroNode.isValid || this._hero.isDead) {
                     node.destroy();
                     return;
                 }
