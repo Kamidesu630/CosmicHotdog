@@ -1,12 +1,9 @@
 import app from '../../../app';
 
-/** 局内游戏时间系统，统一维护暂停外的真实战斗时间 */
+/** 局内游戏时间系统，仅累计关卡运行时的引擎帧时间 */
 export class BattleTimeSystem {
     /** 当前局内累计时间 */
     private _elapsedSeconds: number = 0;
-
-    /** 最近一次推进时间的毫秒时间戳 */
-    private _lastTimeMs: number = 0;
 
     /** 本次推进的局内时间增量 */
     private _deltaSeconds: number = 0;
@@ -17,7 +14,6 @@ export class BattleTimeSystem {
     /** 重置当前局内时间 */
     public reset() {
         this._elapsedSeconds = 0;
-        this._lastTimeMs = Date.now();
         this._deltaSeconds = 0;
         this._isRunning = false;
     }
@@ -25,27 +21,28 @@ export class BattleTimeSystem {
     /** 恢复局内累计时间 */
     public restoreElapsedSeconds(elapsedSeconds: number) {
         this._elapsedSeconds = elapsedSeconds;
-        this._lastTimeMs = Date.now();
         this._deltaSeconds = 0;
         this._isRunning = false;
     }
 
-    /** 推进局内时间 */
-    public update() {
-        const currentTimeMs = Date.now();
+    /** 清除当前帧增量，恢复前台时跳过包含后台间隔的首帧 */
+    public resetFrameDelta() {
+        this._deltaSeconds = 0;
+        this._isRunning = false;
+    }
+
+    /** 按引擎帧时间推进局内时间，暂停和过场期间不累计 */
+    public update(deltaTime: number) {
         this._deltaSeconds = 0;
         if (!app.commonModel.gameStatus || app.combatData.isBattleTransitionPlaying) {
-            this._lastTimeMs = currentTimeMs;
             this._isRunning = false;
             return;
         }
         if (!this._isRunning) {
-            this._lastTimeMs = currentTimeMs;
             this._isRunning = true;
             return;
         }
-        this._deltaSeconds = (currentTimeMs - this._lastTimeMs) / 1000;
-        this._lastTimeMs = currentTimeMs;
+        this._deltaSeconds = deltaTime;
         this._elapsedSeconds += this._deltaSeconds;
     }
 

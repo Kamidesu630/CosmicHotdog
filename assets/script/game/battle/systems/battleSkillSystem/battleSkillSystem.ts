@@ -1,4 +1,4 @@
-import { _decorator, Node, Vec3 } from 'cc';
+import { _decorator, Game, game, Node, Vec3 } from 'cc';
 import app from '../../../../app';
 import { AppEventType } from '../../../../appEventType';
 import { BaseWindow } from '../../../../framework/base/baseWindow';
@@ -577,9 +577,24 @@ export class BattleSkillSystem extends BaseWindow {
         ]);
     }
 
+    /** 监听前台恢复，排除后台停留时间 */
+    protected onEnable() {
+        game.on(Game.EVENT_SHOW, this.onBattleForeground, this);
+    }
+
+    /** 禁用时移除前台恢复监听 */
+    protected onDisable() {
+        game.off(Game.EVENT_SHOW, this.onBattleForeground, this);
+    }
+
+    /** 切回前台后重新开始累计关卡帧时间 */
+    private onBattleForeground() {
+        app.combatData.battleTimeSystem.resetFrameDelta();
+    }
+
     /** 每帧推进战斗时钟与已运行技能的表现等待队列 */
     protected update(deltaTime: number) {
-        app.combatData.battleTimeSystem.update();
+        app.combatData.battleTimeSystem.update(deltaTime);
         if (this._isPaused || !app.commonModel.gameStatus) {
             return;
         }
