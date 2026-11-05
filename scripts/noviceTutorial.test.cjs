@@ -250,7 +250,7 @@ test('教程结算携带背包并先展示胜利过场，常规关卡体力不�
     });
     const view = Object.assign(new View(), { grantMapReward: luckyCat => { assert.equal(luckyCat, false); events.push('reward'); }, reportCloudSaveAfterSettlement() {} });
     view.settleNoviceVictory();
-    assert.deepEqual(events, ['paused', 'completed', 'tracked', 'reward', 'backpack', 'transition']);
+    assert.deepEqual(events, ['paused', 'completed', 'reward', 'backpack', 'transition']);
     assert.deepEqual(readConfig('mapData')[0].rewardNum, [50]);
     assert.equal(readConfig('mapData')[1].physical, 15);
 });

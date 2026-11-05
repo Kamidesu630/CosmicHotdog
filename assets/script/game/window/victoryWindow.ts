@@ -44,7 +44,7 @@ export class VictoryWindow extends BaseWindow {
         this.bindClickEvent(this.views['btnLayout'].getChildByName('btn_1').getChildByName('btn'), this.nextLevel);
         this.bindClickEvent(this.views['home'].getChildByName('btn_1').getChildByName('btn'), this.onClickHome);
         this.refreshNextLevelButtonState();
-        this.views['btnLayout'].getChildByName('btn_2').active = app.combatData.mapId !== 0 && !app.directPlayMgr.isActive
+        this.views['btnLayout'].getChildByName('btn_2').active = !app.directPlayMgr.isActive
             && (app.combatData.settledMapGoldReward > 0 || app.combatData.settledBattleGoldReward > 0);
         this.updateTime(app.commonModel.battleElapsedSecond);
         this.refreshMapReward();
@@ -87,9 +87,11 @@ export class VictoryWindow extends BaseWindow {
 
     /** 获取已结算且可进入的下一关编号 */
     private getPlayableNextMapId() {
-        if (app.directPlayMgr.isActive || app.combatData.mapId === 0 || app.combatData.battleMode === BattleMode.ENDLESS) {
+        if (app.directPlayMgr.isActive || app.combatData.battleMode === BattleMode.ENDLESS) {
             return null;
         }
+        // 新手教程结算后直接进入正式第一关，体力仍由统一入场流程扣除。
+        if (app.combatData.mapId === 0) return 1;
         /** 地图配置表 */
         const mapDataTable = app.dataConfig.getTable<Record<string, MapDataRow>>('mapData');
         /** 当前地图编号 */

@@ -99,10 +99,6 @@ export class NoviceTutorial extends BaseWindow {
         this.views['blackBig'].active = true;
         this.showText('拖动摇杆控制角色移动');
         this.views['joystickNovice'].getComponent(Animation).play();
-        if (!app.userModel.hasReportedTutorialStart) {
-            app.sdkMgr.trackTutorialStart();
-            app.userModel.markTutorialStartReported();
-        }
     }
 
     /** 只有移动教学和自由战斗阶段允许摇杆输入 */

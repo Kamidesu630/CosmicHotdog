@@ -69,7 +69,10 @@ for (let id = 1; id <= 200; id++) {
             boss: row.boss.map((value, index) => change(value, before.boss[index])),
             normalLoad: change(normalLoad, before.normalLoad), latePeakLoad: change(latePeakLoad, before.latePeakLoad),
             normalCount: change(groups.enemy.count, before.groups.enemy.count), seconds: change(row.seconds, before.seconds),
-            maxBossHealth: change(groups.boss.maxHealth, before.groups.boss.maxHealth) };
+            maxBossHealth: change(groups.boss.maxHealth, before.groups.boss.maxHealth),
+            maxEliteHealth: change(groups.elites.maxHealth, before.groups.elites.maxHealth),
+            groupHealth: Object.fromEntries(kinds.map(([type]) => [type, change(groups[type].health, before.groups[type].health)])),
+            groupEhp: Object.fromEntries(kinds.map(([type]) => [type, change(groups[type].ehp, before.groups[type].ehp)])) };
     }
     rows.push(row);
     for (const [, , field] of kinds) {
@@ -83,8 +86,8 @@ function ranges(from, to, type, index) {
     const values = rows.filter(row => row.id >= from && row.id <= to).map(row => row.delta[type][index]);
     return { min: Math.min(...values), max: Math.max(...values), mean: values.reduce((sum, value) => sum + value, 0) / values.length };
 }
-/** 六段关卡曲线与三类单位的生命、攻击增幅。 */
-const segments = [[2, 10], [11, 20], [21, 50], [51, 100], [101, 150], [151, 200]].map(([from, to]) => ({ from, to,
+/** 按精英翻倍过渡终点拆分区间，展示真实的逐关生命与攻击增幅。 */
+const segments = [[2, 10], [11, 20], [21, 40], [41, 50], [51, 100], [101, 150], [151, 200]].map(([from, to]) => ({ from, to,
     normalHp: ranges(from, to, 'normal', 0), normalAttack: ranges(from, to, 'normal', 1),
     eliteHp: ranges(from, to, 'elite', 0), eliteAttack: ranges(from, to, 'elite', 1),
     bossHp: ranges(from, to, 'boss', 0), bossAttack: ranges(from, to, 'boss', 1) }));
@@ -113,7 +116,7 @@ const lines = ['# 关卡数值模型验算', '', '更新日期：2026-11-04。�
     '- Boss死亡冲锋技能101的1—4级前摇由1.5秒缩短20%至1.2秒；连续冲锋后续段沿用原倍率同步缩短，精英冲锋保持现值。',
     '- 下半场普通怪及其他集群生命+35%、攻击+25%；精英生命+50%、攻击+30%；Boss生命+30%、攻击+20%；配表集群狼与飞龙生命和攻击均+50%。各自相对本关上半场，不重复叠乘。',
     `- 移动倍率已接入gameRules动态配置：狼追速${movementRules.wolfPlayerSpeedMultiplier}，飞龙追速${movementRules.dragonPlayerSpeedMultiplier}，月升狼追速${movementRules.moonriseWolfPlayerSpeedMultiplier}，常规追速上限为玩家基础移速的${movementRules.chasePlayerBaseSpeedLimitMultiplier}倍。常规出生速度=max(各自基础移速,min(玩家当前移速×对应追速倍率,玩家基础移速×上限倍率))；月升狼仅乘对应追速倍率。狼、飞龙、其他单位仅同组避让，飞龙不启用地面流场。`,
-    '- 源Excel、源JSON与运行JSON的本轮目标字段已同步。下文全部逐关数值按调整后的运行JSON刷新，不进行玩家养成、装备补强或通关平衡核算。',
+    '- 本次重新读取本地运行JSON与正式波次解析逻辑计算；源JSON一致性另行核对，未重新修改或导出Excel。不进行玩家养成、装备补强或通关平衡核算。',
     '- 调整前报告和结果已归档到outputs/curve-growth-20261104/backup；调整实施记录位于outputs/curve-growth-20261104/实施记录.md。', '',
     '## 计算口径', '',
     '- 单关提升百分比＝（本关数值÷上一关数值－1）×100%。第1关没有上一关。',
@@ -149,6 +152,13 @@ lines.push('', '## 全部关卡波次与实际出生预算', '',
     '| 关卡 | 日夜 | 秒 | 普通数 | 精英数 | Boss数 | 普通等效生命/秒 | 较前关 | 后半场峰值/秒 | 较前关 | 最大精英生命 | 最大Boss生命 |',
     '|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|');
 for (const row of rows) lines.push(`| ${row.id} | ${row.daytime ? '白天' : '黑夜'} | ${row.seconds} | ${row.groups.enemy.count} | ${row.groups.elites.count} | ${row.groups.boss.count} | ${num(row.normalLoad)} | ${row.delta === null ? '基准' : pct(row.delta.normalLoad)} | ${num(row.latePeakLoad)} | ${row.delta === null ? '基准' : pct(row.delta.latePeakLoad)} | ${num(row.groups.elites.maxHealth)} | ${num(row.groups.boss.maxHealth)} |`);
+lines.push('', '## 全部关卡出生生命与等效生命环比', '',
+    '以下总量包含本关计划投放数量、怪物种类、波次倍率与出生半场的变化；最大单只生命比较本关与上关实际投放的最大目标，可能不是同一种怪。上一关没有对应单位时记为无前值。', '',
+    '这些百分比是生命预算变化，不能把三类百分比相加作为难度增幅；精英冲撞前摇统一调整为1秒，不产生相邻关属性增长。', '',
+    '| 关卡 | 普通总生命 | 普通总等效生命 | 精英总生命 | 精英总等效生命 | Boss总生命 | Boss总等效生命 | 最大精英生命 | 最大Boss生命 |',
+    '|---|---:|---:|---:|---:|---:|---:|---:|---:|');
+for (const row of rows) lines.push(row.delta === null ? '| 1 | 基准 | 基准 | 基准 | 基准 | 基准 | 基准 | 基准 | 基准 |'
+    : `| ${row.id} | ${pct(row.delta.groupHealth.enemy)} | ${pct(row.delta.groupEhp.enemy)} | ${pct(row.delta.groupHealth.elites)} | ${pct(row.delta.groupEhp.elites)} | ${pct(row.delta.groupHealth.boss)} | ${pct(row.delta.groupEhp.boss)} | ${pct(row.delta.maxEliteHealth)} | ${pct(row.delta.maxBossHealth)} |`);
 lines.push('', '## 当前精英技能时序', '',
     '以下为全部关卡共用的精英独立技能参数；前后摇单位为秒，额外随机间隔不包含在技能冷却中。', '',
     '| 技能编号 | 名称 | 前摇秒 | 后摇秒 | 技能冷却秒 |', '|---:|---|---:|---:|---:|');

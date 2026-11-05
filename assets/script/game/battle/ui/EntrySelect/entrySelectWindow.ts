@@ -58,8 +58,6 @@ export class EntrySelectWindow extends BaseWindow {
     /** 当前展示的混合词条候选列表 */
     private _mixedEntryCandidateList: MixedEntryCandidate[] = [];
 
-    /** 当前展示的彩词条是否已通过广告刷新支付选择费用 */
-    private _isDisplayedColorAffixAdPaid: boolean = false;
 
     /** 点击任意卡牌时是否发放当前展示的全部奖励 */
     private _grantAllOnCardSelect: boolean = false;
@@ -148,7 +146,6 @@ export class EntrySelectWindow extends BaseWindow {
     /** 重置窗口状态 */
     private resetWindowState() {
         this._isProcessing = false;
-        this._isDisplayedColorAffixAdPaid = false;
         this.clearAllCandidateData();
     }
 
@@ -250,13 +247,12 @@ export class EntrySelectWindow extends BaseWindow {
     }
 
     /** 刷新当前展示词条 */
-    private async reloadCurrentCandidates(isColorAffixAdPaid: boolean = false) {
+    private async reloadCurrentCandidates() {
         if (this._isProcessing) {
             return;
         }
 
         this._isProcessing = true;
-        this._isDisplayedColorAffixAdPaid = isColorAffixAdPaid;
         this.refreshActionButtonState();
         this.clearAllCandidateData();
         this.clearDisplayedCandidateNode();
@@ -359,9 +355,6 @@ export class EntrySelectWindow extends BaseWindow {
         // if (app.combatData.takeAllAdRemainCount > 0) {
         app.sdkMgr.trackRewardedVideoAdPlacementShow(RewardedVideoAdPlacement.MULTIPLIER_RECEIVE);
         // }
-        if (this.model === entryWindowModel.colorAffix) {
-            app.sdkMgr.trackRewardedVideoAdPlacementShow(RewardedVideoAdPlacement.OTHER);
-        }
     }
 
     /** 等待下一张卡牌入场 */
@@ -502,15 +495,7 @@ export class EntrySelectWindow extends BaseWindow {
             if (colorAffixRuntime === null) {
                 throw new Error(`[EntrySelectWindow] 彩词条候选不存在: candidateIndex=${safeCandidateIndex}`);
             }
-            if (!this._isDisplayedColorAffixAdPaid) {
-                /** 是否完整观看彩词条选择激励视频 */
-                const isRewarded = await app.sdkMgr.playRewardedVideo(RewardedVideoAdPlacement.OTHER);
-                if (!isRewarded) {
-                    this._isProcessing = false;
-                    this.refreshActionButtonState();
-                    return false;
-                }
-            }
+            // 暂时取消彩词条单选广告，直接发放选中的彩词条。
             this.tryApplyColorAffixReward(colorAffixRuntime);
             this.hidePopUpWindowAfterCardClickAnimation();
             return true;
@@ -537,7 +522,7 @@ export class EntrySelectWindow extends BaseWindow {
                     return;
                 }
                 this._isProcessing = false;
-                await this.reloadCurrentCandidates(true);
+                await this.reloadCurrentCandidates();
                 // 暂时取消广告刷新次数消耗，保留原逻辑便于恢复。
                 // app.combatData.consumeAffixAdReroll();
                 this.refreshActionButtonState();

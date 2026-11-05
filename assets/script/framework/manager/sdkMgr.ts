@@ -16,9 +16,13 @@ export enum RewardedVideoAdPlacement {
     MULTIPLIER_RECEIVE = 10,
     /** 获得礼包 */
     GET_GIFT = 13,
-    /** 刷新 */
+    /** 词条刷新 */
     REFRESH = 25,
-    /** 彩词条单选 */
+    /** 重置刷新，用于商店整批商品刷新 */
+    RESET = 32,
+    /** 每日限购 */
+    DAILY_LIMIT = 36,
+    /** 其他 */
     OTHER = 68,
 }
 
@@ -123,12 +127,12 @@ export class SdkMgr {
         this.trackLevelResult('LEVEL_PASS', levelId, duration);
     }
 
-    /** 上报新手教程开始行为 */
+    /** 上报第一关战斗就绪的新手引导开始行为 */
     public trackTutorialStart() {
         this.track('TUTORIAL_START', {});
     }
 
-    /** 上报新手教程完成行为 */
+    /** 上报第一关结算的新手引导结束行为 */
     public trackTutorialFinish() {
         this.track('TUTORIAL_FINISH', {});
     }

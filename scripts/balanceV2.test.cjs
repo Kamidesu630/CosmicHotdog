@@ -362,7 +362,7 @@ test('v2传送按局内时钟蓄力3秒，带出战利品并播放离场特效�
         sdkMgr: { trackLevelExit: () => calls.push('exit') }, notification: { emit: () => calls.push('home') },
         objectPoolManager: { spawnImmediately: () => ({ active: false, setPosition() {},
             getChildByName: () => ({ getComponent: () => ({ resetSystem() {}, stopSystem() {} }) }) }), recycle() {} } };
-    const View = extractClass('assets/script/game/gameView.ts', ['startEvacuation', 'cancelEvacuation'], {
+    const View = extractClass('assets/script/game/gameView.ts', ['startEvacuation', 'cancelEvacuation', 'trackFirstLevelTutorialFinish'], {
         app, AppEventType: {}, BattleMode: { NORMAL: 'normal' }, BattlePauseReason: { VICTORY: 'victory' }, ParticleSystem2D: class {},
     });
     const view = Object.assign(new View(), { _evacuationCheck: null, _evacuationChargeSeconds: 3,

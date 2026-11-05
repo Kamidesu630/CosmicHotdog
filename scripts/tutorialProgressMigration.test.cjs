@@ -61,7 +61,7 @@ test('本地与云端历史账号的正式进度覆盖旧教程false，保留金
     }
 });
 
-test('旧首局已进入但教程未标记的账号跳过教程，首次安装及未完成的新教程仍继续第0关', () => {
+test('旧首局已进入的账号恢复已完成状态，新账号保留首次进入标记供启动入口处理', () => {
     for (const cloud of [false, true]) {
         /** 已完成旧版首局进入流程的账号 */
         const legacy = restore(snapshot({ hasCompletedFirstGameEntry: true }), cloud).model;

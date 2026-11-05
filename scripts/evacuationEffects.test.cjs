@@ -49,7 +49,7 @@ function createEvacuation(chargeSeconds = 3) {
         },
     };
     /** 正式传送流程及结算状态判定 */
-    const View = extractClass('assets/script/game/gameView.ts', ['startEvacuation', 'cancelEvacuation', 'playEvacuationFinishEffect'], {
+    const View = extractClass('assets/script/game/gameView.ts', ['startEvacuation', 'cancelEvacuation', 'playEvacuationFinishEffect', 'trackFirstLevelTutorialFinish'], {
         app, BattleMode: { NORMAL: 'normal' }, BattlePauseReason: { VICTORY: 'victory' }, ParticleSystem2D: class {}, HeroEffect: class {},
         AppEventType: { GAME_VICTORY_TRANSITION_WINDOW: 'transition', GAME_VICTORY_WINDOW: 'settlement' },
     });

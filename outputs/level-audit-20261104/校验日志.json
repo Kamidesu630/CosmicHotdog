@@ -1,0 +1,2569 @@
+﻿{
+  "sourceDifferences": [],
+  "historyDifferences": [
+    {
+      "id": 1,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 2,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 3,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 4,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 5,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 6,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 7,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 8,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 9,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 10,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 11,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 12,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 13,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 14,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 15,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 16,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 17,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 18,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 19,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 20,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 21,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 21,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 21,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 22,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 22,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 22,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 23,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 23,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 23,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 24,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 24,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 24,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 25,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 25,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 25,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 26,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 26,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 26,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 27,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 27,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 27,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 28,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 28,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 28,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 29,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 29,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 29,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 30,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 30,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 30,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 31,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 31,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 31,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 32,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 32,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 32,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 33,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 33,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 33,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 34,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 34,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 34,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 35,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 35,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 35,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 36,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 36,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 36,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 37,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 37,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 37,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 38,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 38,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 38,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 39,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 39,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 39,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 40,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 40,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 40,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 41,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 41,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 41,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 42,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 42,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 42,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 43,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 43,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 43,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 44,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 44,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 44,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 45,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 45,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 45,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 46,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 46,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 46,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 47,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 47,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 47,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 48,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 48,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 48,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 49,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 49,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 49,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 50,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 50,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 50,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 51,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 51,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 51,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 52,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 52,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 52,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 53,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 53,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 53,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 54,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 54,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 54,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 55,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 55,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 55,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 56,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 56,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 56,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 57,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 57,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 57,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 58,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 58,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 58,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 59,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 59,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 59,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 60,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 60,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 60,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 61,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 61,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 61,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 62,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 62,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 62,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 63,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 63,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 63,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 64,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 64,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 64,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 65,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 65,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 65,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 66,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 66,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 66,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 67,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 67,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 67,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 68,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 68,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 68,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 69,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 69,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 69,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 70,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 70,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 70,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 71,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 71,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 71,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 72,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 72,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 72,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 73,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 73,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 73,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 74,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 74,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 74,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 75,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 75,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 75,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 76,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 76,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 76,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 77,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 77,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 77,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 78,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 78,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 78,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 79,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 79,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 79,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 80,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 80,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 80,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 81,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 81,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 81,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 82,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 82,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 82,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 83,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 83,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 83,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 84,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 84,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 84,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 85,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 85,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 85,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 86,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 86,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 86,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 87,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 87,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 87,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 88,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 88,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 88,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 89,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 89,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 89,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 90,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 90,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 90,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 91,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 91,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 91,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 92,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 92,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 92,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 93,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 93,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 93,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 94,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 94,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 94,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 95,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 95,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 95,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 96,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 96,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 96,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 97,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 97,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 97,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 98,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 98,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 98,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 99,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 99,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 99,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 100,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 100,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 100,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 101,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 101,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 101,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 102,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 102,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 102,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 103,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 103,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 103,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 104,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 104,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 104,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 105,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 105,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 105,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 106,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 106,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 106,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 107,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 107,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 107,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 108,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 108,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 108,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 109,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 109,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 109,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 110,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 110,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 110,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 111,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 111,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 111,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 112,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 112,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 112,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 113,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 113,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 113,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 114,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 114,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 114,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 115,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 115,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 115,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 116,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 116,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 116,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 117,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 117,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 117,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 118,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 118,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 118,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 119,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 119,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 119,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 120,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 120,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 120,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 121,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 121,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 121,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 122,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 122,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 122,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 123,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 123,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 123,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 124,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 124,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 124,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 125,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 125,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 125,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 126,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 126,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 126,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 127,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 127,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 127,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 128,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 128,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 128,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 129,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 129,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 129,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 130,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 130,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 130,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 131,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 131,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 131,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 132,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 132,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 132,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 133,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 133,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 133,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 134,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 134,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 134,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 135,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 135,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 135,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 136,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 136,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 136,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 137,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 137,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 137,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 138,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 138,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 138,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 139,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 139,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 139,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 140,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 140,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 140,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 141,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 141,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 141,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 142,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 142,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 142,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 143,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 143,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 143,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 144,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 144,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 144,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 145,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 145,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 145,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 146,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 146,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 146,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 147,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 147,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 147,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 148,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 148,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 148,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 149,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 149,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 149,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 150,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 150,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 150,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 151,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 151,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 151,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 152,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 152,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 152,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 153,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 153,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 153,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 154,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 154,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 154,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 155,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 155,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 155,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 156,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 156,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 156,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 157,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 157,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 157,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 158,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 158,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 158,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 159,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 159,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 159,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 160,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 160,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 160,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 161,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 161,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 161,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 162,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 162,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 162,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 163,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 163,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 163,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 164,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 164,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 164,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 165,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 165,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 165,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 166,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 166,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 166,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 167,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 167,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 167,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 168,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 168,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 168,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 169,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 169,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 169,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 170,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 170,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 170,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 171,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 171,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 171,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 172,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 172,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 172,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 173,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 173,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 173,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 174,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 174,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 174,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 175,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 175,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 175,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 176,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 176,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 176,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 177,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 177,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 177,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 178,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 178,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 178,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 179,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 179,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 179,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 180,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 180,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 180,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 181,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 181,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 181,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 182,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 182,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 182,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 183,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 183,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 183,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 184,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 184,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 184,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 185,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 185,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 185,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 186,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 186,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 186,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 187,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 187,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 187,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 188,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 188,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 188,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 189,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 189,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 189,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 190,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 190,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 190,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 191,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 191,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 191,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 192,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 192,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 192,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 193,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 193,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 193,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 194,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 194,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 194,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 195,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 195,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 195,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 196,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 196,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 196,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 197,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 197,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 197,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 198,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 198,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 198,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 199,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 199,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 199,
+      "field": "bossAttributeMultiplier"
+    },
+    {
+      "id": 200,
+      "field": "normalAttributeMultiplier"
+    },
+    {
+      "id": 200,
+      "field": "eliteAttributeMultiplier"
+    },
+    {
+      "id": 200,
+      "field": "bossAttributeMultiplier"
+    }
+  ],
+  "segments": [
+    {
+      "from": 2,
+      "to": 10,
+      "normalHp": {
+        "min": 5.918206842312235,
+        "max": 10.014560750687608,
+        "mean": 7.082225475244841
+      },
+      "normalAttack": {
+        "min": 2.726085537055156,
+        "max": 3.5557184750732995,
+        "mean": 2.958427597541344
+      },
+      "eliteHp": {
+        "min": 7.165517241379327,
+        "max": 12.220416376441445,
+        "mean": 8.604756484617104
+      },
+      "eliteAttack": {
+        "min": 2.72532606579714,
+        "max": 3.5031847133758065,
+        "mean": 2.9583719740869356
+      },
+      "bossHp": {
+        "min": 3.411560191221197,
+        "max": 5.006720430107525,
+        "mean": 3.8477299236366145
+      },
+      "bossAttack": {
+        "min": 2.72532606579714,
+        "max": 3.5031847133758065,
+        "mean": 2.9583719740869356
+      }
+    },
+    {
+      "from": 11,
+      "to": 20,
+      "normalHp": {
+        "min": 3.5927852593708787,
+        "max": 4.886955170538432,
+        "mean": 3.8543129040180006
+      },
+      "normalAttack": {
+        "min": 2.608695652173898,
+        "max": 3.1429959064733115,
+        "mean": 2.7191646706537815
+      },
+      "eliteHp": {
+        "min": 6.204761904761913,
+        "max": 8.469311377245493,
+        "mean": 6.659504960990714
+      },
+      "eliteAttack": {
+        "min": 2.608695652173898,
+        "max": 3.1429959064733115,
+        "mean": 2.7191646706537815
+      },
+      "bossHp": {
+        "min": 5.012569513217047,
+        "max": 6.830033922333034,
+        "mean": 5.3773993008718906
+      },
+      "bossAttack": {
+        "min": 2.608695652173898,
+        "max": 3.1429959064733115,
+        "mean": 2.7191646706537815
+      }
+    },
+    {
+      "from": 21,
+      "to": 40,
+      "normalHp": {
+        "min": 5.36417042149091,
+        "max": 5.369807497467072,
+        "mean": 5.366672579210492
+      },
+      "normalAttack": {
+        "min": 2.828837431367859,
+        "max": 2.8373662833933944,
+        "mean": 2.8320592909090165
+      },
+      "eliteHp": {
+        "min": 3.902556390977452,
+        "max": 3.9064942282531767,
+        "mean": 3.9048466896184726
+      },
+      "eliteAttack": {
+        "min": 2.828837431367859,
+        "max": 2.8373662833933944,
+        "mean": 2.8320592909090165
+      },
+      "bossHp": {
+        "min": 4.64634847613572,
+        "max": 4.649400289969674,
+        "mean": 4.648087732293296
+      },
+      "bossAttack": {
+        "min": 2.828837431367859,
+        "max": 2.8373662833933944,
+        "mean": 2.8320592909090165
+      }
+    },
+    {
+      "from": 41,
+      "to": 50,
+      "normalHp": {
+        "min": 5.365994600597723,
+        "max": 5.367650887882114,
+        "mean": 5.366733404054054
+      },
+      "normalAttack": {
+        "min": 2.8310502283104944,
+        "max": 2.8338446633295655,
+        "mean": 2.8323027087517505
+      },
+      "eliteHp": {
+        "min": 7.56867779204109,
+        "max": 7.5695775957236755,
+        "mean": 7.569103534923369
+      },
+      "eliteAttack": {
+        "min": 2.8310502283104944,
+        "max": 2.8338446633295655,
+        "mean": 2.8323027087517505
+      },
+      "bossHp": {
+        "min": 4.647208841031469,
+        "max": 4.648688250069766,
+        "mean": 4.647982640741082
+      },
+      "bossAttack": {
+        "min": 2.8310502283104944,
+        "max": 2.8338446633295655,
+        "mean": 2.8323027087517505
+      }
+    },
+    {
+      "from": 51,
+      "to": 100,
+      "normalHp": {
+        "min": 5.366417431871517,
+        "max": 5.366993058671388,
+        "mean": 5.366695929449537
+      },
+      "normalAttack": {
+        "min": 2.830864398502375,
+        "max": 2.8333846627656145,
+        "mean": 2.8321464353375463
+      },
+      "eliteHp": {
+        "min": 7.568851201038007,
+        "max": 7.569176898426533,
+        "mean": 7.569055812505789
+      },
+      "eliteAttack": {
+        "min": 2.830864398502375,
+        "max": 2.8333846627656145,
+        "mean": 2.8321464353375463
+      },
+      "bossHp": {
+        "min": 4.647227888002958,
+        "max": 4.649050920286157,
+        "mean": 4.648065318477743
+      },
+      "bossAttack": {
+        "min": 2.830864398502375,
+        "max": 2.8333846627656145,
+        "mean": 2.8321464353375463
+      }
+    },
+    {
+      "from": 101,
+      "to": 150,
+      "normalHp": {
+        "min": 5.3666515161840955,
+        "max": 5.366731225527599,
+        "mean": 5.366694183227407
+      },
+      "normalAttack": {
+        "min": 2.831822348986446,
+        "max": 2.832450967898903,
+        "mean": 2.8321440459191876
+      },
+      "eliteHp": {
+        "min": 7.569056007879427,
+        "max": 7.569061917913555,
+        "mean": 7.569058619665522
+      },
+      "eliteAttack": {
+        "min": 2.831822348986446,
+        "max": 2.832450967898903,
+        "mean": 2.8321440459191876
+      },
+      "bossHp": {
+        "min": 4.647971539508444,
+        "max": 4.648106549307007,
+        "mean": 4.6480589749401044
+      },
+      "bossAttack": {
+        "min": 2.831822348986446,
+        "max": 2.832450967898903,
+        "mean": 2.8321440459191876
+      }
+    },
+    {
+      "from": 151,
+      "to": 200,
+      "normalHp": {
+        "min": 5.366691995982209,
+        "max": 5.366697000487819,
+        "mean": 5.36669452145019
+      },
+      "normalAttack": {
+        "min": 2.832059259998254,
+        "max": 2.8322823186999635,
+        "mean": 2.8321436112983207
+      },
+      "eliteHp": {
+        "min": 7.569058543753826,
+        "max": 7.569058716099564,
+        "mean": 7.569058623788355
+      },
+      "eliteAttack": {
+        "min": 2.832059259998254,
+        "max": 2.8322823186999635,
+        "mean": 2.8321436112983207
+      },
+      "bossHp": {
+        "min": 4.648053234451499,
+        "max": 4.648066491681346,
+        "mean": 4.6480599469638335
+      },
+      "bossAttack": {
+        "min": 2.832059259998254,
+        "max": 2.8322823186999635,
+        "mean": 2.8321436112983207
+      }
+    }
+  ],
+  "biggestLoadRises": [
+    {
+      "id": 5,
+      "percent": 24.73755051414006
+    },
+    {
+      "id": 2,
+      "percent": 17.797689794360515
+    },
+    {
+      "id": 3,
+      "percent": 15.413605855156632
+    },
+    {
+      "id": 4,
+      "percent": 13.782148262081172
+    },
+    {
+      "id": 6,
+      "percent": 13.75787533036068
+    },
+    {
+      "id": 136,
+      "percent": 12.821540856960102
+    },
+    {
+      "id": 25,
+      "percent": 12.446290801922167
+    },
+    {
+      "id": 166,
+      "percent": 11.833536292384084
+    },
+    {
+      "id": 16,
+      "percent": 11.615784339785474
+    },
+    {
+      "id": 156,
+      "percent": 11.120878369465558
+    }
+  ],
+  "biggestLoadFalls": [
+    {
+      "id": 11,
+      "percent": -3.262984980926953
+    },
+    {
+      "id": 15,
+      "percent": -2.1821719635017556
+    },
+    {
+      "id": 165,
+      "percent": -0.9442344159872551
+    },
+    {
+      "id": 138,
+      "percent": -0.7488712968993338
+    },
+    {
+      "id": 185,
+      "percent": -0.13674523744969802
+    },
+    {
+      "id": 18,
+      "percent": 0.6019478422572222
+    },
+    {
+      "id": 133,
+      "percent": 1.0491313284899606
+    },
+    {
+      "id": 155,
+      "percent": 1.1615953019530334
+    },
+    {
+      "id": 123,
+      "percent": 1.4045943942346595
+    },
+    {
+      "id": 173,
+      "percent": 1.4211309256706217
+    }
+  ]
+}

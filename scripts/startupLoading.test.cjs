@@ -271,7 +271,7 @@ test('关卡波次与世界资源并行加载，地图和计时界面必须等�
         sdkMgr: { trackLevelEnter() {} },
     };
     /** 提取正式入场实现，保留完整依赖等待顺序 */
-    const View = extractClass('assets/script/game/gameView.ts', ['enterCurrentBattle'], {
+    const View = extractClass('assets/script/game/gameView.ts', ['enterCurrentBattle', 'trackFirstLevelTutorialStart'], {
         app, Prefab: class {}, Widget: class {}, MapInitSystems: class {}, instantiate: value => value,
         AppEventType: {}, BattleMode: { NORMAL: '普通' },
     });

@@ -154,6 +154,8 @@ export interface UserCacheSnapshot {
     hasClosedTutorialHelp?: boolean;
     /**是否已上报新手教程开始*/
     hasReportedTutorialStart?: boolean;
+    /** 是否已上报第一关引导结束，独立于跳过第0关的流程状态 */
+    hasReportedTutorialFinish?: boolean;
     /**用户设置*/
     setting: UserSettingCacheData;
     /**用户进度*/
@@ -466,6 +468,8 @@ export class UserModel{
 
     /** 是否已经上报过新手教程开始 */
     private _hasReportedTutorialStart: boolean = false;
+    /** 第一关结算引导结束是否已经上报 */
+    private _hasReportedTutorialFinish = false;
 
     /** 启动界面三个功能教程已展示的位标记 */
     private _homeTutorialShownMask = 0;
@@ -1262,7 +1266,12 @@ export class UserModel{
             || this._clearedMapIdSet.size > 0 || this._mapHighestUnlockedLevelMap.size > 0;
         this._isFirstGameEntry = cacheSnapshot.hasCompletedFirstGameEntry === false && !this._hasCompletedTutorial;
         this._hasClosedTutorialHelp = cacheSnapshot.hasClosedTutorialHelp === true || this._hasCompletedTutorial;
-        this._hasReportedTutorialStart = cacheSnapshot.hasReportedTutorialStart !== false || this._hasCompletedTutorial;
+        // 显式未上报的首局账号不能因跳过第0关而被误标为已上报。
+        this._hasReportedTutorialStart = cacheSnapshot.hasReportedTutorialStart === true
+            || (cacheSnapshot.hasReportedTutorialStart === undefined && this._hasCompletedTutorial);
+        // 历史教程已完整上报的账号不重复计数；跳过教程但尚未上报开始的账号保留待上报状态。
+        this._hasReportedTutorialFinish = cacheSnapshot.hasReportedTutorialFinish === undefined
+            ? this._hasCompletedTutorial && this._hasReportedTutorialStart : cacheSnapshot.hasReportedTutorialFinish;
         return (cacheSnapshot.hasCompletedTutorial === false && this._hasCompletedTutorial)
             || (cacheSnapshot.homeTutorialCompletedMask === undefined && cacheSnapshot.homeTutorialShownMask !== undefined);
     }
@@ -1333,6 +1342,17 @@ export class UserModel{
             return;
         }
         this._hasReportedTutorialStart = true;
+        this.saveToLocalCache();
+    }
+
+    /** 是否已经上报第一关引导结束 */
+    public get hasReportedTutorialFinish() {
+        return this._hasReportedTutorialFinish;
+    }
+
+    /** 第一关完成结算后固化引导结束已上报状态 */
+    public markTutorialFinishReported() {
+        this._hasReportedTutorialFinish = true;
         this.saveToLocalCache();
     }
 
@@ -1448,6 +1468,7 @@ export class UserModel{
             hasCompletedTutorial: false,
             hasClosedTutorialHelp: false,
             hasReportedTutorialStart: false,
+            hasReportedTutorialFinish: false,
             homeTutorialCompletedMask: 0,
             setting: {
                 isMusic: true,
@@ -1496,6 +1517,7 @@ export class UserModel{
             hasCompletedTutorial: this._hasCompletedTutorial,
             hasClosedTutorialHelp: this._hasClosedTutorialHelp,
             hasReportedTutorialStart: this._hasReportedTutorialStart,
+            hasReportedTutorialFinish: this._hasReportedTutorialFinish,
             homeTutorialCompletedMask: this._homeTutorialShownMask,
             setting: {
                 isMusic: this._isMusic,
@@ -1647,6 +1669,9 @@ export class UserModel{
 
     /** 校验缓存结构是否可用 */
     private isSnapshotStructValid(cacheSnapshot: UserCacheSnapshot) {
+        if (cacheSnapshot.hasReportedTutorialFinish !== undefined && typeof cacheSnapshot.hasReportedTutorialFinish !== 'boolean') {
+            throw new Error('[UserModel] 新手引导结束上报记录非法');
+        }
         if (cacheSnapshot.homeTutorialCompletedMask !== undefined
             && (!Number.isInteger(cacheSnapshot.homeTutorialCompletedMask)
                 || cacheSnapshot.homeTutorialCompletedMask < 0 || cacheSnapshot.homeTutorialCompletedMask > 7)) {

@@ -73,6 +73,7 @@ export class GameView extends BaseView {
             app.audioMgr.playVictoryClip();
             app.battleSaveSystem.clearSave();
             app.sdkMgr.trackLevelExit(app.combatData.mapId, clock.elapsedSeconds);
+            this.trackFirstLevelTutorialFinish();
             this.reportCloudSaveAfterSettlement('撤离');
             await this.playEvacuationFinishEffect();
         };
@@ -271,13 +272,34 @@ export class GameView extends BaseView {
         }
     }
 
-    /** 教程未完成时进入第0关，退出后重新开始 */
+    /** 暂停第0关教程，新用户首次直接进入正式第一关，已有续局优先恢复 */
     private async startFirstGameBattle() {
         app.combatData.battleMode = BattleMode.NORMAL;
-        app.combatData.mapId = 0;
-        app.userModel.useHeroId = 1;
-        app.battleSaveSystem.clearSave();
-        await this.startNormalGame();
+        /** 首次进入标记尚未写入时，也不能覆盖已经保存的正式对局 */
+        const hasUsableSave = await app.battleSaveSystem.hasUsableSave(BattleMode.NORMAL);
+        /** 新局入场体力，续局不重复扣除 */
+        const physicalCost = hasUsableSave ? 0
+            : app.dataConfig.getTable<Record<string, { physical: number }>>('mapData')['1'].physical;
+        if (hasUsableSave) {
+            await app.battleSaveSystem.prepareResume(BattleMode.NORMAL);
+        } else {
+            app.combatData.mapId = 1;
+            app.userModel.useHeroId = 1;
+            if (!this.tryConsumeCurrentMapPhysical()) {
+                await this.initHome(true);
+                return;
+            }
+        }
+        try {
+            await this.startNormalGame();
+        } catch (error) {
+            if (physicalCost > 0) app.userModel.addPhysical(physicalCost, '首局加载失败退回');
+            throw error;
+        }
+        // 成功进入后才保存跳过教程和首次进入状态，不产生教程完成奖励或埋点。
+        app.userModel.completeTutorial();
+        app.userModel.completeFirstGameEntry();
+        this.startFirstGameHomeResourceWarmup();
     }
 
     /** 尝试扣除当前关卡的入场体力 */
@@ -413,6 +435,24 @@ export class GameView extends BaseView {
         } else if (app.combatData.battleMode === BattleMode.NORMAL && app.combatData.mapId > 0) {
             app.sdkMgr.trackLevelEnter(app.combatData.mapId);
         }
+        this.trackFirstLevelTutorialStart();
+    }
+
+    /** 第一关战斗就绪时上报一次引导开始，续局可补报但不重复计数 */
+    private trackFirstLevelTutorialStart() {
+        if (app.combatData.mapId !== 1 || app.combatData.battleMode !== BattleMode.NORMAL
+            || app.directPlayMgr.isActive || app.userModel.hasReportedTutorialStart) return;
+        app.sdkMgr.trackTutorialStart();
+        app.userModel.markTutorialStartReported();
+    }
+
+    /** 第一关正式结算时上报一次引导结束，与教程跳过状态分开保存 */
+    private trackFirstLevelTutorialFinish() {
+        if (app.combatData.mapId !== 1 || app.combatData.battleMode !== BattleMode.NORMAL
+            || app.directPlayMgr.isActive || !app.userModel.hasReportedTutorialStart
+            || app.userModel.hasReportedTutorialFinish) return;
+        app.sdkMgr.trackTutorialFinish();
+        app.userModel.markTutorialFinishReported();
     }
 
     /** 启动正常游戏模式 */
@@ -586,6 +626,7 @@ export class GameView extends BaseView {
         app.sdkMgr.trackLevelLose(app.combatData.mapId, app.commonModel.battleElapsedSecond);
         this.reportLevelLog(false);
         this.reportLevelFinishLog(false);
+        this.trackFirstLevelTutorialFinish();
         this.reportCloudSaveAfterSettlement('失败');
     }
 
@@ -671,6 +712,7 @@ export class GameView extends BaseView {
         if (!app.directPlayMgr.isActive) app.combatData.settleBattleBackpack();
         this.unlockNextMapLevel();
         app.taskSystem.recordClearStageByCurrentMap();
+        this.trackFirstLevelTutorialFinish();
         this.reportCloudSaveAfterSettlement('胜利');
         app.uiMgr.showUniqueWindow(AppEventType.GAME_VICTORY_TRANSITION_WINDOW);
     }
@@ -684,7 +726,6 @@ export class GameView extends BaseView {
         app.battleSaveSystem.clearSave();
         app.userModel.completeTutorial();
         app.userModel.completeFirstGameEntry();
-        app.sdkMgr.trackTutorialFinish();
         if (app.combatData.trySettleMapReward()) this.grantMapReward(false);
         app.combatData.settleBattleBackpack();
         this.reportCloudSaveAfterSettlement('教程胜利');

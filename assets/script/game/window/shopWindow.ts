@@ -72,7 +72,7 @@ export class ShopWindow extends BaseWindow {
         app.notification.on(AppEventType.GAME_UPDATE_GOLD, this.updateGold, this);
         this.updateGold();
         app.timeMgr.registerSecondTick(this._secondTick);
-        app.sdkMgr.trackRewardedVideoAdPlacementShow(RewardedVideoAdPlacement.REFRESH);
+        app.sdkMgr.trackRewardedVideoAdPlacementShow(RewardedVideoAdPlacement.RESET);
     }
 
     /** 金币变化时更新缓存文本，购买与奖励共用现有通知 */
@@ -111,6 +111,11 @@ export class ShopWindow extends BaseWindow {
             if (i >= offers.length) continue;
             /** 对应槽位商品 */
             const offer = offers[i];
+            // 商品首次展示或恢复购买入口重新出现时，上报每日限购广告曝光。
+            if (offer.canRefreshPurchase && (this._revision !== app.userModel.dailyShop.revision
+                || product.slotId !== offer.slotId || !product.refreshIcon.active)) {
+                app.sdkMgr.trackRewardedVideoAdPlacementShow(RewardedVideoAdPlacement.DAILY_LIMIT);
+            }
             product.slotId = offer.slotId;
             product.item.setData({ itemId: offer.itemId, descriptionEnabled: false });
             product.nameText.string = offer.name;
@@ -231,7 +236,7 @@ export class ShopWindow extends BaseWindow {
         this._refreshing = true;
         try {
             /** 是否完整观看广告，取消时不消耗今日额度 */
-            const rewarded = await app.sdkMgr.playRewardedVideo(RewardedVideoAdPlacement.REFRESH);
+            const rewarded = await app.sdkMgr.playRewardedVideo(RewardedVideoAdPlacement.DAILY_LIMIT);
             if (!rewarded) return;
             /** 数据层校验轮次与今日额度，窗口销毁后仍兑现有效奖励 */
             const result = app.userModel.dailyShop.refreshPurchase(slotId, revision);
@@ -276,13 +281,13 @@ export class ShopWindow extends BaseWindow {
         this._refreshing = true;
         try {
             /** 是否完整观看广告 */
-            const rewarded = await app.sdkMgr.playRewardedVideo(RewardedVideoAdPlacement.REFRESH);
+            const rewarded = await app.sdkMgr.playRewardedVideo(RewardedVideoAdPlacement.RESET);
             if (!rewarded) return;
             app.userModel.dailyShop.refreshGoods();
             if (isValid(this.node, true)) {
                 this.refreshTime();
                 if (app.userModel.dailyShop.remainingRefreshCount > 0) {
-                    app.sdkMgr.trackRewardedVideoAdPlacementShow(RewardedVideoAdPlacement.REFRESH);
+                    app.sdkMgr.trackRewardedVideoAdPlacementShow(RewardedVideoAdPlacement.RESET);
                 }
             }
         } catch (error) {
@@ -298,3 +303,4 @@ export class ShopWindow extends BaseWindow {
         super.onDestroy();
     }
 }
+

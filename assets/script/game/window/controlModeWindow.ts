@@ -22,17 +22,7 @@ export class ControlModeWindow extends CommonPopupWindow {
 
     public initUI(data?: ControlModeWindowInitData) {
         super.initUI(data);
-        this.trackTutorialStart();
         this.addListener(data);
-    }
-
-    /** 上报首次展示操作模式窗口的新手教程开始 */
-    private trackTutorialStart() {
-        if (app.userModel.hasReportedTutorialStart) {
-            return;
-        }
-        app.sdkMgr.trackTutorialStart();
-        app.userModel.markTutorialStartReported();
     }
 
     /** 初始化自动施法模式选择按钮 */

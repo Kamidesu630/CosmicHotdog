@@ -305,6 +305,38 @@ function createFullEnvironment(tables = {}) {
     return { ...env, model, app };
 }
 
+test('第一关引导开始和结束独立保存，跳过第0关后重启及云端恢复不能提前标记结束', () => {
+    /** 成功进入第一关、已保存跳过第0关流程状态的新用户 */
+    const first = createFullEnvironment();
+    first.model.completeTutorial();
+    first.model.completeFirstGameEntry();
+    first.model.loadFromLocalCache(first.cache);
+    assert.equal(first.model.hasReportedTutorialStart, false);
+    assert.equal(first.model.hasReportedTutorialFinish, false);
+    first.model.markTutorialStartReported();
+    first.model.loadFromLocalCache(first.cache);
+    assert.equal(first.model.hasReportedTutorialStart, true);
+    assert.equal(first.model.hasReportedTutorialFinish, false);
+    /** 另一设备恢复尚未结算的第一关账号快照 */
+    const restored = createFullEnvironment();
+    restored.model.applyCloudCacheSnapshot(first.model.exportCacheSnapshot());
+    assert.equal(restored.model.hasReportedTutorialFinish, false);
+    restored.model.markTutorialFinishReported();
+    restored.model.loadFromLocalCache(restored.cache);
+    assert.equal(restored.model.hasReportedTutorialFinish, true);
+    /** 旧版跳过第0关但未产生埋点的账号，不补造完成记录 */
+    const skipped = first.model.exportCacheSnapshot();
+    skipped.hasReportedTutorialStart = false;
+    delete skipped.hasReportedTutorialFinish;
+    restored.model.applyCloudCacheSnapshot(skipped);
+    assert.equal(restored.model.hasReportedTutorialStart, false);
+    assert.equal(restored.model.hasReportedTutorialFinish, false);
+    /** 历史已完成旧教程且上报过开始的账号不重复进入新统计 */
+    restored.model.applyCloudCacheSnapshot({ ...skipped, hasReportedTutorialStart: true });
+    assert.equal(restored.model.hasReportedTutorialFinish, true);
+    assert.throws(() => restored.model.applyCloudCacheSnapshot({ ...skipped, hasReportedTutorialFinish: 1 }), /上报记录非法/);
+});
+
 test('启动界面功能教程分别持久化，本地重启及云端恢复只保留已展示项', () => {
     /** 首次进入启动界面的正式账号 */
     const first = createFullEnvironment();
