@@ -246,7 +246,39 @@ test('跨帧回收后复用同一组件，旧出生结果不会污染新单位',
     assert.ok(battle.units.get(1).move._crowdCorrection.lengthSqr() > 0);
 });
 
-test('地图阻塞会阻止修正穿墙，硬控和过期结果不改变原移动速度', () => {
+test('避让撞向窄路侧壁时沿原导航方向通过，离开侧壁后继续避让', () => {
+    /** 使用正式移动组件及避让结果 */
+    const battle = movementBattle();
+    /** 正沿横向通道移动的地面怪物 */
+    const move = battle.add(1, 100, 0);
+    move._worldPosition.set(100, 0, 0);
+    move.acceptRadialCrowdResult({ correctionX: 0, correctionY: 30 });
+    /** 记录两次障碍检查，侧壁阻止偏航但允许沿通道前进 */
+    const checks = [];
+    battle.app.combatData.playerCollisionSystem.isDirectPathClear = (start, end, radius) => {
+        checks.push({ x: end.x, y: end.y, radius });
+        return end.y === 0;
+    };
+    /** 本步原导航速度 */
+    const velocity = new TestVector(-100, 0, 0);
+    move.applyRadialCrowdVelocity(velocity, 1 / 60);
+    assert.equal(velocity.x, -100);
+    assert.equal(velocity.y, 0);
+    assert.equal(checks.length, 2);
+    assert.ok(checks[0].y > 0);
+    assert.equal(checks[1].y, 0);
+    assert.ok(checks.every(check => check.radius === move.unitStats.size));
+    /** 离开窄路后正常叠加原避让修正 */
+    let openPathChecks = 0;
+    battle.app.combatData.playerCollisionSystem.isDirectPathClear = () => { openPathChecks++; return true; };
+    velocity.set(-100, 0, 0);
+    move.applyRadialCrowdVelocity(velocity, 1 / 60);
+    assert.ok(velocity.y > 0);
+    assert.ok(velocity.lengthSqr() <= move.unitStats.speed * move.unitStats.speed + 1e-7);
+    assert.equal(openPathChecks, 1);
+});
+
+test('地图阻塞会阻止修正和原导航速度穿墙，硬控和过期结果不改变原移动速度', () => {
     /** 使用真实移动方法的战斗 */
     const battle = movementBattle();
     /** 本次参与避让的移动组件 */

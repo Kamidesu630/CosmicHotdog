@@ -672,6 +672,10 @@ export class UnitMove extends BaseWindow {
     /** 在当前导航速度上叠加圈层修正，最终速度不超过单位移速 */
     private applyRadialCrowdVelocity(preferredVelocity: Vec3, deltaTime: number) {
         if (!this.canApplyCrowdCorrection() || this._crowdCorrection.lengthSqr() <= 0.0001) return;
+        /** 未叠加避让时的导航横向速度 */
+        const navigationVelocityX = preferredVelocity.x;
+        /** 未叠加避让时的导航纵向速度 */
+        const navigationVelocityY = preferredVelocity.y;
         preferredVelocity.add(this._crowdCorrection);
         /** 合成速度的长度平方 */
         const speedSq = preferredVelocity.lengthSqr();
@@ -683,7 +687,18 @@ export class UnitMove extends BaseWindow {
             this._recoveryWorldPosition.set(preferredVelocity).multiplyScalar(deltaTime));
         if (this._crowdGroup !== 2 && !app.combatData.playerCollisionSystem.isDirectPathClear(
             this._worldPosition, this._nextWorldPosition, this.unitStats.size)) {
-            preferredVelocity.set(0, 0, 0);
+            // 避让将单位推向障碍时，优先沿原导航方向通过窄路，两条路径都阻塞才停止。
+            this._nextWorldPosition.set(
+                this._worldPosition.x + navigationVelocityX * deltaTime,
+                this._worldPosition.y + navigationVelocityY * deltaTime,
+                this._worldPosition.z,
+            );
+            if (app.combatData.playerCollisionSystem.isDirectPathClear(
+                this._worldPosition, this._nextWorldPosition, this.unitStats.size)) {
+                preferredVelocity.set(navigationVelocityX, navigationVelocityY, 0);
+            } else {
+                preferredVelocity.set(0, 0, 0);
+            }
         }
     }
 }

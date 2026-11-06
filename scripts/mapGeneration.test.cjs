@@ -24,6 +24,30 @@ const Init = extractClass('assets/script/game/battle/systems/mapInitSystems.ts',
 /** 执行正式存档种子与坐标读取 */
 const Save = extractClass('assets/script/game/globalSystem/battleSaveSystem.ts', ['pendingWorldSeed', 'pendingHeroWorldPosition', 'pendingSpawnChunk']);
 
+test('石头与树木及石头之间额外预留75，树木之间保留原间距', () => {
+    /** 正式地形间距检查方法 */
+    const Generator = extractClass('assets/script/game/battle/systems/mapGeneration/chunkGenerator.ts', ['isSpacingValid']);
+    /** 当前地块间距检查状态 */
+    const generator = Object.assign(new Generator(), { _stoneSpacingPadding: 75, _spawnedObstacleList: [] });
+    /** 已生成树木，后续石头应额外留出75 */
+    generator._spawnedObstacleList.push({ x: 0, y: 0, spawnRadius: 50, isStone: false });
+    assert.equal(generator.isSpacingValid(204.99, 0, 80, true), false);
+    assert.equal(generator.isSpacingValid(205, 0, 80, true), true);
+    assert.equal(generator.isSpacingValid(99.99, 0, 50, false), false);
+    assert.equal(generator.isSpacingValid(100, 0, 50, false), true);
+    /** 交换生成顺序后，石头与树木的间距一致 */
+    generator._spawnedObstacleList[0] = { x: 0, y: 0, spawnRadius: 80, isStone: true };
+    assert.equal(generator.isSpacingValid(204.99, 0, 50, false), false);
+    assert.equal(generator.isSpacingValid(205, 0, 50, false), true);
+    /** 石头之间只增加一次75，斜向距离也使用相同标准 */
+    assert.equal(generator.isSpacingValid(234.99, 0, 80, true), false);
+    assert.equal(generator.isSpacingValid(141, 188, 80, true), true);
+    /** 障碍缩放影响原占用半径，新增间距仍固定为75 */
+    generator._spawnedObstacleList[0].spawnRadius = 100;
+    assert.equal(generator.isSpacingValid(274.99, 0, 100, true), false);
+    assert.equal(generator.isSpacingValid(275, 0, 100, true), true);
+});
+
 test('各关卡种子不同，同一关卡重复挑战地形种子稳定且出生点安全', () => {
     /** 当前配置全部关卡的种子 */
     const seeds = new Set();

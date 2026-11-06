@@ -294,6 +294,16 @@ export class BattleCommon extends BaseWindow {
         this.addListener();
     }
 
+    /** 离场时释放技能面板监听，并使未完成的图标加载失效 */
+    protected onDestroy() {
+        this._autoAttackIconLoadVersion += 1;
+        // 初始化中途失败时，技能面板可能尚未创建。
+        if (this._skillPanel !== null) {
+            this._skillPanel.destroy();
+        }
+        super.onDestroy();
+    }
+
     /** 装备拾取暂存后按顺序显示获取提示 */
     public showEquipmentPickupNotice(items: Pick<EquipmentInstance, 'itemId' | 'enhanceLevel' | 'baseValues'>[]) {
         this._equipmentPickupNotice.enqueue(items);

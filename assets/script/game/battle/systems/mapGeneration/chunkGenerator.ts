@@ -51,6 +51,8 @@ interface SpawnedObstacle {
     y: number;
     /** 程序生成占用半径 */
     spawnRadius: number;
+    /** 是否为石头，用于预留额外通行间距 */
+    isStone: boolean;
 }
 
 /** 聚集区域记录 */
@@ -97,6 +99,8 @@ interface GenerationRuleRuntime {
 
 /** 单 Chunk 确定性地图生成器 */
 export class ChunkGenerator {
+    /** 石头与树木、石头与石头之间额外增加的间距 */
+    private readonly _stoneSpacingPadding = 75;
     /** 实体层根节点 */
     private readonly _entityRoot: Node;
     /** 地图层根节点 */
@@ -287,14 +291,16 @@ export class ChunkGenerator {
         }
         /** 当前实际生成占用半径 */
         const spawnRadius = item.spawnRadius * scaleFactor;
-        if (!this.tryPlaceItem(node, colliderList, rule, random, clusterList, useCluster, spawnRadius)) {
+        /** 当前元素是否为石头 */
+        const isStone = elementType === 'stone';
+        if (!this.tryPlaceItem(node, colliderList, rule, random, clusterList, useCluster, spawnRadius, isStone)) {
             this._config.recyclePooledNode(item.poolKey, node);
             return;
         }
         /** 当前节点障碍编号列表 */
         const obstacleSourceIdList = this.registerObstacleList(seed, elementType, spawnIndex, colliderList);
         if (item.obstacle) {
-            this._spawnedObstacleList.push({ x: node.position.x - this._config.originX, y: node.position.y - this._config.originY, spawnRadius });
+            this._spawnedObstacleList.push({ x: node.position.x - this._config.originX, y: node.position.y - this._config.originY, spawnRadius, isStone });
         }
         this._generatedNodeList.push({
             node: node,
@@ -309,7 +315,7 @@ export class ChunkGenerator {
     /** 尝试寻找合法且保持连通的位置 */
     private tryPlaceItem(
         node: Node, colliderList: BoxCollider2D[], rule: SpawnRule, random: SeededRandom,
-        clusterList: SpawnCluster[], useCluster: boolean, spawnRadius: number
+        clusterList: SpawnCluster[], useCluster: boolean, spawnRadius: number, isStone: boolean
     ) {
         /** 横向均匀生成范围 */
         const rangeX = this._config.width * 0.5 - rule.mapPadding;
@@ -331,7 +337,7 @@ export class ChunkGenerator {
             if (colliderList.length > 0 && this.isColliderInsideOriginCircle(colliderList, rule.spawnExclusionRadius)) {
                 continue;
             }
-            if (colliderList.length > 0 && !this.isSpacingValid(candidate.x, candidate.y, spawnRadius)) {
+            if (colliderList.length > 0 && !this.isSpacingValid(candidate.x, candidate.y, spawnRadius, isStone)) {
                 continue;
             }
             if (colliderList.length > 0 && !this.isConnectivityPreserved(candidate.x, candidate.y, spawnRadius)) {
@@ -364,7 +370,7 @@ export class ChunkGenerator {
     }
 
     /** 检查候选障碍生成间距 */
-    private isSpacingValid(x: number, y: number, radius: number) {
+    private isSpacingValid(x: number, y: number, radius: number, isStone: boolean) {
         for (let index = 0; index < this._spawnedObstacleList.length; index++) {
             /** 当前已有障碍 */
             const obstacle = this._spawnedObstacleList[index];
@@ -373,7 +379,7 @@ export class ChunkGenerator {
             /** 纵向距离 */
             const dy = y - obstacle.y;
             /** 最小中心距离 */
-            const minimum = radius + obstacle.spawnRadius;
+            const minimum = radius + obstacle.spawnRadius + (isStone || obstacle.isStone ? this._stoneSpacingPadding : 0);
             if (dx * dx + dy * dy < minimum * minimum) {
                 return false;
             }

@@ -352,16 +352,15 @@ export class UIMgr extends BaseMgr {
 
     /** 显示视图 */
     public async showView(eventName: AppEventType, parent: Node, data?: any) {
-        return new Promise(async (resolve, reject) => {
-            const config = this.windowConfig.getWindowConfig(eventName);
-            await this.loadWindow(eventName, parent, data).then((script) => {
-                if (config.isPopUpAnim) {
-                    script.isPopUpWindow = config.isPopUpAnim;
-                    script.showPopUpAnimation();
-                }
-                resolve(script);
-            });
-        });
+        /** 当前视图配置 */
+        const config = this.windowConfig.getWindowConfig(eventName);
+        /** 直接等待初始化任务，让原始错误传回现有退出流程 */
+        const script = await this.loadWindow(eventName, parent, data);
+        if (config.isPopUpAnim) {
+            script.isPopUpWindow = config.isPopUpAnim;
+            script.showPopUpAnimation();
+        }
+        return script;
     }
 
     /** 显示常规窗口 */

@@ -5,44 +5,39 @@ const assert = require('node:assert/strict');
 /** 执行界面管理器正式方法 */
 const { extractClass } = require('./phase0TestHelpers.cjs');
 
-/** 模拟引擎激活边界，业务方法使用正式源码 */
+/** 模拟挂入场景时的激活回调，不修改预制体激活状态 */
 function createWindowCase(initialActive = true) {
     /** 界面生命周期事件顺序 */
     const events = [];
     /** 初始化失败时向上传递的原始错误 */
     const failure = new Error('固定界面组件缺失');
-    /** 测试界面脚本及其每帧依赖 */
+    /** 测试界面脚本，模拟动画依赖激活时初始化 */
     const script = {
-        panel: null,
         initUI(data) {
-            assert.equal(node.active, false);
+            assert.equal(node.active, initialActive);
+            if (initialActive) assert.equal(node.animationReady, true);
             events.push('init');
             if (data.fail) throw failure;
-            this.panel = { tick() { events.push('tick'); } };
         },
         showPopUpAnimation() { events.push('animation'); },
     };
-    /** 模拟节点，激活时验证每帧依赖已就绪 */
+    /** 模拟父节点挂载后触发组件激活 */
     const node = {
-        _active: initialActive,
+        active: initialActive,
         destroyed: false,
-        get active() { return this._active; },
-        set active(value) {
-            this._active = value;
-            if (value) script.panel.tick();
-        },
+        animationReady: false,
+        set parent(value) { this.animationReady = this.active && value.active; },
         setPosition() {},
         addComponent() { return script; },
-        destroy() { this.destroyed = true; events.push('destroy'); },
+        destroy() { this.destroyed = true; },
     };
     /** 正式界面加载与展示方法 */
     const Manager = extractClass('assets/script/framework/manager/uiMgr.ts', ['loadWindow', 'showView'], {
         instantiate: () => node,
         Vec3: class {},
     }, true);
-    /** 当前测试的管理器实例 */
+    /** 当前测试的管理器实例与配置 */
     const manager = new Manager();
-    /** 配置保留弹出动画，验证成功路径 */
     const config = { script: class {}, isPopUpAnim: true };
     manager.windowConfig = { getWindowConfig: () => config };
     manager.loadWindowPrefab = async () => ({ config, prefab: {} });
@@ -50,35 +45,33 @@ function createWindowCase(initialActive = true) {
     return { manager, node, script, events, failure };
 }
 
-test('界面依赖初始化完成后才激活，随后正常上报并播放动画', async () => {
+test('保持场景挂载后再初始化的顺序，动画依赖就绪后展示界面', async () => {
     /** 本次加载环境 */
     const state = createWindowCase();
-    assert.equal(await state.manager.showView('battle', {}, { fail: false }), state.script);
-    assert.deepEqual(state.events, ['init', 'tick', 'report', 'animation']);
-    assert.equal(state.node.destroyed, false);
+    assert.equal(await state.manager.showView('battle', { active: true }, { fail: false }), state.script);
+    assert.deepEqual(state.events, ['init', 'report', 'animation']);
 });
 
-test('初始化失败清理未激活节点，原始错误传回调用方', { timeout: 1000 }, async () => {
+test('初始化原始错误向上传递，节点交由现有退出流程清理', { timeout: 1000 }, async () => {
     /** 本次失败环境 */
     const state = createWindowCase();
-    await assert.rejects(state.manager.showView('battle', {}, { fail: true }), error => error === state.failure);
-    assert.equal(state.node.active, false);
-    assert.equal(state.node.destroyed, true);
-    assert.deepEqual(state.events, ['init', 'destroy']);
+    await assert.rejects(state.manager.showView('battle', { active: true }, { fail: true }), error => error === state.failure);
+    assert.equal(state.node.destroyed, false);
+    assert.deepEqual(state.events, ['init']);
 });
 
 test('资源加载失败直接拒绝展示任务，不创建界面', { timeout: 1000 }, async () => {
     /** 本次资源失败环境 */
     const state = createWindowCase();
     state.manager.loadWindowPrefab = async () => { throw state.failure; };
-    await assert.rejects(state.manager.showView('battle', {}, { fail: false }), error => error === state.failure);
+    await assert.rejects(state.manager.showView('battle', { active: true }, { fail: false }), error => error === state.failure);
     assert.deepEqual(state.events, []);
 });
 
 test('预制体原有隐藏状态在初始化后保留', async () => {
     /** 初始隐藏的界面环境 */
     const state = createWindowCase(false);
-    await state.manager.loadWindow('battle', {}, { fail: false });
+    await state.manager.loadWindow('battle', { active: true }, { fail: false });
     assert.equal(state.node.active, false);
     assert.deepEqual(state.events, ['init', 'report']);
 });
