@@ -13,7 +13,7 @@ test('200关独立属性连续成长，中场额外精英和250人口均经正�
         /** 正式运行结果与变更前普通波时长。 */
         const run=stage(id),map=table('mapData')[id];
         const oldWaves=JSON.parse(fs.readFileSync('outputs/monster-balance-20261029/backup-json/'+before[id].spawnWave+'.json','utf8'));
-        assert.equal(run.plannedDuration,Math.max(...Object.values(oldWaves).filter(w=>!w.bossWave).map(w=>w.startTime))+30);
+        assert.equal(run.plannedDuration,map.waveProgressMode==='remaining'?map.stageDuration:Math.max(...Object.values(oldWaves).filter(w=>!w.bossWave).map(w=>w.startTime))+30);
         assert.equal(run.enemyMaxCount,250);
         for(const[type,scaling]of [['enemy',run.firstHalfScaling],['elites',run.firstHalfEliteScaling],['boss',run.firstHalfBossScaling]]){
             assert(scaling.health>=previous[type],id+'/'+type);previous[type]=scaling.health;
@@ -21,7 +21,7 @@ test('200关独立属性连续成长，中场额外精英和250人口均经正�
         }
         if(id>=3){
             /** 第3关首波精英已改为150秒，其余关卡保持中场追加。 */
-            const eliteTime=id===3?150:Math.round(run.plannedDuration/2);
+            const eliteTime=map.waveProgressMode==='remaining'?60+Math.floor(run.waveList.filter(w=>w.isClusterWave).length/2)*30:id===3?150:Math.round(run.plannedDuration/2);
             assert(run.waveList.some(w=>w.startTime===eliteTime&&w.enemySpawnList.some(e=>table('unitData')[e.enemyId].unitType==='elites')),`关卡${id}精英时间不符`);
         }
         const ecology=table('monsterEcologyData')[map.monsterEcologyId];

@@ -88,7 +88,8 @@
       1,
       1.15
     ],
-    "stageDuration": 240
+    "stageDuration": 300,
+    "waveProgressMode": "remaining"
   },
   "2": {
     "bigLevel": 1,
@@ -179,7 +180,8 @@
       1,
       1.15
     ],
-    "stageDuration": 300
+    "stageDuration": 300,
+    "waveProgressMode": "remaining"
   },
   "3": {
     "bigLevel": 1,
@@ -270,7 +272,8 @@
       1,
       1.15
     ],
-    "stageDuration": 360
+    "stageDuration": 300,
+    "waveProgressMode": "remaining"
   },
   "4": {
     "bigLevel": 1,
@@ -361,7 +364,8 @@
       1,
       1.15
     ],
-    "stageDuration": 420
+    "stageDuration": 300,
+    "waveProgressMode": "remaining"
   },
   "5": {
     "bigLevel": 1,
@@ -452,7 +456,8 @@
       1,
       1.15
     ],
-    "stageDuration": 480
+    "stageDuration": 300,
+    "waveProgressMode": "remaining"
   },
   "6": {
     "bigLevel": 1,
@@ -545,7 +550,8 @@
       1,
       1.15
     ],
-    "stageDuration": 540
+    "stageDuration": 300,
+    "waveProgressMode": "remaining"
   },
   "7": {
     "bigLevel": 1,
@@ -638,7 +644,8 @@
       1,
       1.15
     ],
-    "stageDuration": 600
+    "stageDuration": 300,
+    "waveProgressMode": "remaining"
   },
   "8": {
     "bigLevel": 1,
@@ -731,7 +738,8 @@
       1,
       1.15
     ],
-    "stageDuration": 600
+    "stageDuration": 300,
+    "waveProgressMode": "remaining"
   },
   "9": {
     "bigLevel": 1,
@@ -824,7 +832,8 @@
       1,
       1.15
     ],
-    "stageDuration": 600
+    "stageDuration": 300,
+    "waveProgressMode": "remaining"
   },
   "10": {
     "bigLevel": 1,
@@ -917,7 +926,8 @@
       1,
       1.15
     ],
-    "stageDuration": 600
+    "stageDuration": 300,
+    "waveProgressMode": "remaining"
   },
   "11": {
     "bigLevel": 1,
@@ -1013,7 +1023,8 @@
       1,
       1.15
     ],
-    "stageDuration": 600
+    "stageDuration": 300,
+    "waveProgressMode": "remaining"
   },
   "12": {
     "bigLevel": 1,
@@ -1109,7 +1120,8 @@
       1,
       1.15
     ],
-    "stageDuration": 605
+    "stageDuration": 300,
+    "waveProgressMode": "remaining"
   },
   "13": {
     "bigLevel": 1,
@@ -1205,7 +1217,8 @@
       1,
       1.15
     ],
-    "stageDuration": 605
+    "stageDuration": 300,
+    "waveProgressMode": "remaining"
   },
   "14": {
     "bigLevel": 1,
@@ -1301,7 +1314,8 @@
       1,
       1.15
     ],
-    "stageDuration": 605
+    "stageDuration": 300,
+    "waveProgressMode": "remaining"
   },
   "15": {
     "bigLevel": 1,
@@ -1397,7 +1411,8 @@
       1,
       1.15
     ],
-    "stageDuration": 610
+    "stageDuration": 300,
+    "waveProgressMode": "remaining"
   },
   "16": {
     "bigLevel": 1,
@@ -1495,7 +1510,8 @@
       1,
       1.15
     ],
-    "stageDuration": 610
+    "stageDuration": 300,
+    "waveProgressMode": "remaining"
   },
   "17": {
     "bigLevel": 1,
@@ -1593,7 +1609,8 @@
       1,
       1.15
     ],
-    "stageDuration": 610
+    "stageDuration": 300,
+    "waveProgressMode": "remaining"
   },
   "18": {
     "bigLevel": 1,
@@ -1691,7 +1708,8 @@
       1,
       1.15
     ],
-    "stageDuration": 610
+    "stageDuration": 300,
+    "waveProgressMode": "remaining"
   },
   "19": {
     "bigLevel": 1,
@@ -1789,7 +1807,8 @@
       1,
       1.15
     ],
-    "stageDuration": 615
+    "stageDuration": 300,
+    "waveProgressMode": "remaining"
   },
   "20": {
     "bigLevel": 1,
@@ -1887,7 +1906,8 @@
       1,
       1.15
     ],
-    "stageDuration": 615
+    "stageDuration": 300,
+    "waveProgressMode": "remaining"
   },
   "21": {
     "bigLevel": 1,
@@ -1986,7 +2006,8 @@
       1,
       1.15
     ],
-    "stageDuration": 615
+    "stageDuration": 330,
+    "waveProgressMode": "remaining"
   },
   "22": {
     "bigLevel": 1,
@@ -2085,7 +2106,8 @@
       1,
       1.15
     ],
-    "stageDuration": 620
+    "stageDuration": 330,
+    "waveProgressMode": "remaining"
   },
   "23": {
     "bigLevel": 1,
@@ -2184,7 +2206,8 @@
       1,
       1.15
     ],
-    "stageDuration": 620
+    "stageDuration": 330,
+    "waveProgressMode": "remaining"
   },
   "24": {
     "bigLevel": 1,
@@ -2283,7 +2306,8 @@
       1,
       1.15
     ],
-    "stageDuration": 620
+    "stageDuration": 330,
+    "waveProgressMode": "remaining"
   },
   "25": {
     "bigLevel": 1,
@@ -2382,7 +2406,8 @@
       1,
       1.15
     ],
-    "stageDuration": 625
+    "stageDuration": 330,
+    "waveProgressMode": "remaining"
   },
   "26": {
     "bigLevel": 1,
@@ -2482,7 +2507,8 @@
       1,
       1.15
     ],
-    "stageDuration": 625
+    "stageDuration": 330,
+    "waveProgressMode": "remaining"
   },
   "27": {
     "bigLevel": 1,
@@ -2582,7 +2608,8 @@
       1,
       1.15
     ],
-    "stageDuration": 625
+    "stageDuration": 330,
+    "waveProgressMode": "remaining"
   },
   "28": {
     "bigLevel": 1,
@@ -2682,7 +2709,8 @@
       1,
       1.15
     ],
-    "stageDuration": 625
+    "stageDuration": 330,
+    "waveProgressMode": "remaining"
   },
   "29": {
     "bigLevel": 1,
@@ -2782,7 +2810,8 @@
       1,
       1.15
     ],
-    "stageDuration": 630
+    "stageDuration": 330,
+    "waveProgressMode": "remaining"
   },
   "30": {
     "bigLevel": 1,
@@ -2882,7 +2911,8 @@
       1,
       1.15
     ],
-    "stageDuration": 630
+    "stageDuration": 330,
+    "waveProgressMode": "remaining"
   },
   "31": {
     "bigLevel": 1,
@@ -2982,7 +3012,8 @@
       1,
       1.15
     ],
-    "stageDuration": 630
+    "stageDuration": 330,
+    "waveProgressMode": "remaining"
   },
   "32": {
     "bigLevel": 1,
@@ -3082,7 +3113,8 @@
       1,
       1.15
     ],
-    "stageDuration": 635
+    "stageDuration": 330,
+    "waveProgressMode": "remaining"
   },
   "33": {
     "bigLevel": 1,
@@ -3182,7 +3214,8 @@
       1,
       1.15
     ],
-    "stageDuration": 635
+    "stageDuration": 330,
+    "waveProgressMode": "remaining"
   },
   "34": {
     "bigLevel": 1,
@@ -3282,7 +3315,8 @@
       1,
       1.15
     ],
-    "stageDuration": 635
+    "stageDuration": 330,
+    "waveProgressMode": "remaining"
   },
   "35": {
     "bigLevel": 1,
@@ -3382,7 +3416,8 @@
       1,
       1.15
     ],
-    "stageDuration": 640
+    "stageDuration": 330,
+    "waveProgressMode": "remaining"
   },
   "36": {
     "bigLevel": 1,
@@ -3482,7 +3517,8 @@
       1,
       1.15
     ],
-    "stageDuration": 640
+    "stageDuration": 330,
+    "waveProgressMode": "remaining"
   },
   "37": {
     "bigLevel": 1,
@@ -3582,7 +3618,8 @@
       1,
       1.15
     ],
-    "stageDuration": 640
+    "stageDuration": 330,
+    "waveProgressMode": "remaining"
   },
   "38": {
     "bigLevel": 1,
@@ -3682,7 +3719,8 @@
       1,
       1.15
     ],
-    "stageDuration": 640
+    "stageDuration": 330,
+    "waveProgressMode": "remaining"
   },
   "39": {
     "bigLevel": 1,
@@ -3782,7 +3820,8 @@
       1,
       1.15
     ],
-    "stageDuration": 645
+    "stageDuration": 330,
+    "waveProgressMode": "remaining"
   },
   "40": {
     "bigLevel": 1,
@@ -3882,7 +3921,8 @@
       1,
       1.15
     ],
-    "stageDuration": 645
+    "stageDuration": 330,
+    "waveProgressMode": "remaining"
   },
   "41": {
     "bigLevel": 1,
@@ -3982,7 +4022,8 @@
       1,
       1.15
     ],
-    "stageDuration": 645
+    "stageDuration": 360,
+    "waveProgressMode": "remaining"
   },
   "42": {
     "bigLevel": 1,
@@ -4082,7 +4123,8 @@
       1,
       1.15
     ],
-    "stageDuration": 650
+    "stageDuration": 360,
+    "waveProgressMode": "remaining"
   },
   "43": {
     "bigLevel": 1,
@@ -4182,7 +4224,8 @@
       1,
       1.15
     ],
-    "stageDuration": 650
+    "stageDuration": 360,
+    "waveProgressMode": "remaining"
   },
   "44": {
     "bigLevel": 1,
@@ -4282,7 +4325,8 @@
       1,
       1.15
     ],
-    "stageDuration": 650
+    "stageDuration": 360,
+    "waveProgressMode": "remaining"
   },
   "45": {
     "bigLevel": 1,
@@ -4382,7 +4426,8 @@
       1,
       1.15
     ],
-    "stageDuration": 655
+    "stageDuration": 360,
+    "waveProgressMode": "remaining"
   },
   "46": {
     "bigLevel": 1,
@@ -4482,7 +4527,8 @@
       1,
       1.15
     ],
-    "stageDuration": 655
+    "stageDuration": 360,
+    "waveProgressMode": "remaining"
   },
   "47": {
     "bigLevel": 1,
@@ -4582,7 +4628,8 @@
       1,
       1.15
     ],
-    "stageDuration": 655
+    "stageDuration": 360,
+    "waveProgressMode": "remaining"
   },
   "48": {
     "bigLevel": 1,
@@ -4682,7 +4729,8 @@
       1,
       1.15
     ],
-    "stageDuration": 655
+    "stageDuration": 360,
+    "waveProgressMode": "remaining"
   },
   "49": {
     "bigLevel": 1,
@@ -4782,7 +4830,8 @@
       1,
       1.15
     ],
-    "stageDuration": 660
+    "stageDuration": 360,
+    "waveProgressMode": "remaining"
   },
   "50": {
     "bigLevel": 1,
@@ -4882,7 +4931,8 @@
       1,
       1.15
     ],
-    "stageDuration": 660
+    "stageDuration": 360,
+    "waveProgressMode": "remaining"
   },
   "51": {
     "bigLevel": 1,
@@ -4982,7 +5032,8 @@
       1,
       1.15
     ],
-    "stageDuration": 660
+    "stageDuration": 360,
+    "waveProgressMode": "remaining"
   },
   "52": {
     "bigLevel": 1,
@@ -5082,7 +5133,8 @@
       1,
       1.15
     ],
-    "stageDuration": 665
+    "stageDuration": 360,
+    "waveProgressMode": "remaining"
   },
   "53": {
     "bigLevel": 1,
@@ -5182,7 +5234,8 @@
       1,
       1.15
     ],
-    "stageDuration": 665
+    "stageDuration": 360,
+    "waveProgressMode": "remaining"
   },
   "54": {
     "bigLevel": 1,
@@ -5282,7 +5335,8 @@
       1,
       1.15
     ],
-    "stageDuration": 670
+    "stageDuration": 360,
+    "waveProgressMode": "remaining"
   },
   "55": {
     "bigLevel": 1,
@@ -5382,7 +5436,8 @@
       1,
       1.15
     ],
-    "stageDuration": 670
+    "stageDuration": 360,
+    "waveProgressMode": "remaining"
   },
   "56": {
     "bigLevel": 1,
@@ -5482,7 +5537,8 @@
       1,
       1.15
     ],
-    "stageDuration": 670
+    "stageDuration": 360,
+    "waveProgressMode": "remaining"
   },
   "57": {
     "bigLevel": 1,
@@ -5582,7 +5638,8 @@
       1,
       1.15
     ],
-    "stageDuration": 675
+    "stageDuration": 360,
+    "waveProgressMode": "remaining"
   },
   "58": {
     "bigLevel": 1,
@@ -5682,7 +5739,8 @@
       1,
       1.15
     ],
-    "stageDuration": 675
+    "stageDuration": 360,
+    "waveProgressMode": "remaining"
   },
   "59": {
     "bigLevel": 1,
@@ -5782,7 +5840,8 @@
       1,
       1.15
     ],
-    "stageDuration": 680
+    "stageDuration": 360,
+    "waveProgressMode": "remaining"
   },
   "60": {
     "bigLevel": 1,
@@ -5882,7 +5941,8 @@
       1,
       1.15
     ],
-    "stageDuration": 680
+    "stageDuration": 360,
+    "waveProgressMode": "remaining"
   },
   "61": {
     "bigLevel": 1,
@@ -5982,7 +6042,8 @@
       1,
       1.15
     ],
-    "stageDuration": 680
+    "stageDuration": 390,
+    "waveProgressMode": "remaining"
   },
   "62": {
     "bigLevel": 1,
@@ -6082,7 +6143,8 @@
       1,
       1.15
     ],
-    "stageDuration": 685
+    "stageDuration": 390,
+    "waveProgressMode": "remaining"
   },
   "63": {
     "bigLevel": 1,
@@ -6182,7 +6244,8 @@
       1,
       1.15
     ],
-    "stageDuration": 685
+    "stageDuration": 390,
+    "waveProgressMode": "remaining"
   },
   "64": {
     "bigLevel": 1,
@@ -6282,7 +6345,8 @@
       1,
       1.15
     ],
-    "stageDuration": 690
+    "stageDuration": 390,
+    "waveProgressMode": "remaining"
   },
   "65": {
     "bigLevel": 1,
@@ -6382,7 +6446,8 @@
       1,
       1.15
     ],
-    "stageDuration": 690
+    "stageDuration": 390,
+    "waveProgressMode": "remaining"
   },
   "66": {
     "bigLevel": 1,
@@ -6482,7 +6547,8 @@
       1,
       1.15
     ],
-    "stageDuration": 690
+    "stageDuration": 390,
+    "waveProgressMode": "remaining"
   },
   "67": {
     "bigLevel": 1,
@@ -6582,7 +6648,8 @@
       1,
       1.15
     ],
-    "stageDuration": 695
+    "stageDuration": 390,
+    "waveProgressMode": "remaining"
   },
   "68": {
     "bigLevel": 1,
@@ -6682,7 +6749,8 @@
       1,
       1.15
     ],
-    "stageDuration": 695
+    "stageDuration": 390,
+    "waveProgressMode": "remaining"
   },
   "69": {
     "bigLevel": 1,
@@ -6782,7 +6850,8 @@
       1,
       1.15
     ],
-    "stageDuration": 700
+    "stageDuration": 390,
+    "waveProgressMode": "remaining"
   },
   "70": {
     "bigLevel": 1,
@@ -6882,7 +6951,8 @@
       1,
       1.15
     ],
-    "stageDuration": 700
+    "stageDuration": 390,
+    "waveProgressMode": "remaining"
   },
   "71": {
     "bigLevel": 1,
@@ -6982,7 +7052,8 @@
       1,
       1.15
     ],
-    "stageDuration": 700
+    "stageDuration": 390,
+    "waveProgressMode": "remaining"
   },
   "72": {
     "bigLevel": 1,
@@ -7082,7 +7153,8 @@
       1,
       1.15
     ],
-    "stageDuration": 705
+    "stageDuration": 390,
+    "waveProgressMode": "remaining"
   },
   "73": {
     "bigLevel": 1,
@@ -7182,7 +7254,8 @@
       1,
       1.15
     ],
-    "stageDuration": 705
+    "stageDuration": 390,
+    "waveProgressMode": "remaining"
   },
   "74": {
     "bigLevel": 1,
@@ -7282,7 +7355,8 @@
       1,
       1.15
     ],
-    "stageDuration": 710
+    "stageDuration": 390,
+    "waveProgressMode": "remaining"
   },
   "75": {
     "bigLevel": 1,
@@ -7382,7 +7456,8 @@
       1,
       1.15
     ],
-    "stageDuration": 710
+    "stageDuration": 390,
+    "waveProgressMode": "remaining"
   },
   "76": {
     "bigLevel": 1,
@@ -7482,7 +7557,8 @@
       1,
       1.15
     ],
-    "stageDuration": 710
+    "stageDuration": 390,
+    "waveProgressMode": "remaining"
   },
   "77": {
     "bigLevel": 1,
@@ -7582,7 +7658,8 @@
       1,
       1.15
     ],
-    "stageDuration": 715
+    "stageDuration": 390,
+    "waveProgressMode": "remaining"
   },
   "78": {
     "bigLevel": 1,
@@ -7682,7 +7759,8 @@
       1,
       1.15
     ],
-    "stageDuration": 715
+    "stageDuration": 390,
+    "waveProgressMode": "remaining"
   },
   "79": {
     "bigLevel": 1,
@@ -7782,7 +7860,8 @@
       1,
       1.15
     ],
-    "stageDuration": 720
+    "stageDuration": 390,
+    "waveProgressMode": "remaining"
   },
   "80": {
     "bigLevel": 1,
@@ -7882,7 +7961,8 @@
       1,
       1.15
     ],
-    "stageDuration": 720
+    "stageDuration": 390,
+    "waveProgressMode": "remaining"
   },
   "81": {
     "bigLevel": 1,
@@ -7982,7 +8062,8 @@
       1,
       1.15
     ],
-    "stageDuration": 720
+    "stageDuration": 420,
+    "waveProgressMode": "remaining"
   },
   "82": {
     "bigLevel": 1,
@@ -8082,7 +8163,8 @@
       1,
       1.15
     ],
-    "stageDuration": 725
+    "stageDuration": 420,
+    "waveProgressMode": "remaining"
   },
   "83": {
     "bigLevel": 1,
@@ -8182,7 +8264,8 @@
       1,
       1.15
     ],
-    "stageDuration": 725
+    "stageDuration": 420,
+    "waveProgressMode": "remaining"
   },
   "84": {
     "bigLevel": 1,
@@ -8282,7 +8365,8 @@
       1,
       1.15
     ],
-    "stageDuration": 725
+    "stageDuration": 420,
+    "waveProgressMode": "remaining"
   },
   "85": {
     "bigLevel": 1,
@@ -8382,7 +8466,8 @@
       1,
       1.15
     ],
-    "stageDuration": 730
+    "stageDuration": 420,
+    "waveProgressMode": "remaining"
   },
   "86": {
     "bigLevel": 1,
@@ -8482,7 +8567,8 @@
       1,
       1.15
     ],
-    "stageDuration": 730
+    "stageDuration": 420,
+    "waveProgressMode": "remaining"
   },
   "87": {
     "bigLevel": 1,
@@ -8582,7 +8668,8 @@
       1,
       1.15
     ],
-    "stageDuration": 730
+    "stageDuration": 420,
+    "waveProgressMode": "remaining"
   },
   "88": {
     "bigLevel": 1,
@@ -8682,7 +8769,8 @@
       1,
       1.15
     ],
-    "stageDuration": 730
+    "stageDuration": 420,
+    "waveProgressMode": "remaining"
   },
   "89": {
     "bigLevel": 1,
@@ -8782,7 +8870,8 @@
       1,
       1.15
     ],
-    "stageDuration": 735
+    "stageDuration": 420,
+    "waveProgressMode": "remaining"
   },
   "90": {
     "bigLevel": 1,
@@ -8882,7 +8971,8 @@
       1,
       1.15
     ],
-    "stageDuration": 735
+    "stageDuration": 420,
+    "waveProgressMode": "remaining"
   },
   "91": {
     "bigLevel": 1,
@@ -8982,7 +9072,8 @@
       1,
       1.15
     ],
-    "stageDuration": 735
+    "stageDuration": 420,
+    "waveProgressMode": "remaining"
   },
   "92": {
     "bigLevel": 1,
@@ -9082,7 +9173,8 @@
       1,
       1.15
     ],
-    "stageDuration": 740
+    "stageDuration": 420,
+    "waveProgressMode": "remaining"
   },
   "93": {
     "bigLevel": 1,
@@ -9182,7 +9274,8 @@
       1,
       1.15
     ],
-    "stageDuration": 740
+    "stageDuration": 420,
+    "waveProgressMode": "remaining"
   },
   "94": {
     "bigLevel": 1,
@@ -9282,7 +9375,8 @@
       1,
       1.15
     ],
-    "stageDuration": 740
+    "stageDuration": 420,
+    "waveProgressMode": "remaining"
   },
   "95": {
     "bigLevel": 1,
@@ -9382,7 +9476,8 @@
       1,
       1.15
     ],
-    "stageDuration": 745
+    "stageDuration": 420,
+    "waveProgressMode": "remaining"
   },
   "96": {
     "bigLevel": 1,
@@ -9482,7 +9577,8 @@
       1,
       1.15
     ],
-    "stageDuration": 745
+    "stageDuration": 420,
+    "waveProgressMode": "remaining"
   },
   "97": {
     "bigLevel": 1,
@@ -9582,7 +9678,8 @@
       1,
       1.15
     ],
-    "stageDuration": 745
+    "stageDuration": 420,
+    "waveProgressMode": "remaining"
   },
   "98": {
     "bigLevel": 1,
@@ -9682,7 +9779,8 @@
       1,
       1.15
     ],
-    "stageDuration": 745
+    "stageDuration": 420,
+    "waveProgressMode": "remaining"
   },
   "99": {
     "bigLevel": 1,
@@ -9782,7 +9880,8 @@
       1,
       1.15
     ],
-    "stageDuration": 750
+    "stageDuration": 420,
+    "waveProgressMode": "remaining"
   },
   "100": {
     "bigLevel": 1,
@@ -9882,7 +9981,8 @@
       1,
       1.15
     ],
-    "stageDuration": 750
+    "stageDuration": 420,
+    "waveProgressMode": "remaining"
   },
   "101": {
     "bigLevel": 1,
@@ -9982,7 +10082,8 @@
       1,
       1.15
     ],
-    "stageDuration": 750
+    "stageDuration": 450,
+    "waveProgressMode": "remaining"
   },
   "102": {
     "bigLevel": 1,
@@ -10082,7 +10183,8 @@
       1,
       1.15
     ],
-    "stageDuration": 755
+    "stageDuration": 450,
+    "waveProgressMode": "remaining"
   },
   "103": {
     "bigLevel": 1,
@@ -10182,7 +10284,8 @@
       1,
       1.15
     ],
-    "stageDuration": 755
+    "stageDuration": 450,
+    "waveProgressMode": "remaining"
   },
   "104": {
     "bigLevel": 1,
@@ -10282,7 +10385,8 @@
       1,
       1.15
     ],
-    "stageDuration": 760
+    "stageDuration": 450,
+    "waveProgressMode": "remaining"
   },
   "105": {
     "bigLevel": 1,
@@ -10382,7 +10486,8 @@
       1,
       1.15
     ],
-    "stageDuration": 760
+    "stageDuration": 450,
+    "waveProgressMode": "remaining"
   },
   "106": {
     "bigLevel": 1,
@@ -10482,7 +10587,8 @@
       1,
       1.15
     ],
-    "stageDuration": 760
+    "stageDuration": 450,
+    "waveProgressMode": "remaining"
   },
   "107": {
     "bigLevel": 1,
@@ -10582,7 +10688,8 @@
       1,
       1.15
     ],
-    "stageDuration": 765
+    "stageDuration": 450,
+    "waveProgressMode": "remaining"
   },
   "108": {
     "bigLevel": 1,
@@ -10682,7 +10789,8 @@
       1,
       1.15
     ],
-    "stageDuration": 765
+    "stageDuration": 450,
+    "waveProgressMode": "remaining"
   },
   "109": {
     "bigLevel": 1,
@@ -10782,7 +10890,8 @@
       1,
       1.15
     ],
-    "stageDuration": 770
+    "stageDuration": 450,
+    "waveProgressMode": "remaining"
   },
   "110": {
     "bigLevel": 1,
@@ -10882,7 +10991,8 @@
       1,
       1.15
     ],
-    "stageDuration": 770
+    "stageDuration": 450,
+    "waveProgressMode": "remaining"
   },
   "111": {
     "bigLevel": 1,
@@ -10982,7 +11092,8 @@
       1,
       1.15
     ],
-    "stageDuration": 770
+    "stageDuration": 450,
+    "waveProgressMode": "remaining"
   },
   "112": {
     "bigLevel": 1,
@@ -11082,7 +11193,8 @@
       1,
       1.15
     ],
-    "stageDuration": 775
+    "stageDuration": 450,
+    "waveProgressMode": "remaining"
   },
   "113": {
     "bigLevel": 1,
@@ -11182,7 +11294,8 @@
       1,
       1.15
     ],
-    "stageDuration": 775
+    "stageDuration": 450,
+    "waveProgressMode": "remaining"
   },
   "114": {
     "bigLevel": 1,
@@ -11282,7 +11395,8 @@
       1,
       1.15
     ],
-    "stageDuration": 780
+    "stageDuration": 450,
+    "waveProgressMode": "remaining"
   },
   "115": {
     "bigLevel": 1,
@@ -11382,7 +11496,8 @@
       1,
       1.15
     ],
-    "stageDuration": 780
+    "stageDuration": 450,
+    "waveProgressMode": "remaining"
   },
   "116": {
     "bigLevel": 1,
@@ -11482,7 +11597,8 @@
       1,
       1.15
     ],
-    "stageDuration": 780
+    "stageDuration": 450,
+    "waveProgressMode": "remaining"
   },
   "117": {
     "bigLevel": 1,
@@ -11582,7 +11698,8 @@
       1,
       1.15
     ],
-    "stageDuration": 785
+    "stageDuration": 450,
+    "waveProgressMode": "remaining"
   },
   "118": {
     "bigLevel": 1,
@@ -11682,7 +11799,8 @@
       1,
       1.15
     ],
-    "stageDuration": 785
+    "stageDuration": 450,
+    "waveProgressMode": "remaining"
   },
   "119": {
     "bigLevel": 1,
@@ -11782,7 +11900,8 @@
       1,
       1.15
     ],
-    "stageDuration": 790
+    "stageDuration": 450,
+    "waveProgressMode": "remaining"
   },
   "120": {
     "bigLevel": 1,
@@ -11882,7 +12001,8 @@
       1,
       1.15
     ],
-    "stageDuration": 790
+    "stageDuration": 450,
+    "waveProgressMode": "remaining"
   },
   "121": {
     "bigLevel": 1,
@@ -11982,7 +12102,8 @@
       1,
       1.15
     ],
-    "stageDuration": 790
+    "stageDuration": 480,
+    "waveProgressMode": "remaining"
   },
   "122": {
     "bigLevel": 1,
@@ -12082,7 +12203,8 @@
       1,
       1.15
     ],
-    "stageDuration": 795
+    "stageDuration": 480,
+    "waveProgressMode": "remaining"
   },
   "123": {
     "bigLevel": 1,
@@ -12182,7 +12304,8 @@
       1,
       1.15
     ],
-    "stageDuration": 795
+    "stageDuration": 480,
+    "waveProgressMode": "remaining"
   },
   "124": {
     "bigLevel": 1,
@@ -12282,7 +12405,8 @@
       1,
       1.15
     ],
-    "stageDuration": 800
+    "stageDuration": 480,
+    "waveProgressMode": "remaining"
   },
   "125": {
     "bigLevel": 1,
@@ -12382,7 +12506,8 @@
       1,
       1.15
     ],
-    "stageDuration": 800
+    "stageDuration": 480,
+    "waveProgressMode": "remaining"
   },
   "126": {
     "bigLevel": 1,
@@ -12482,7 +12607,8 @@
       1,
       1.15
     ],
-    "stageDuration": 800
+    "stageDuration": 480,
+    "waveProgressMode": "remaining"
   },
   "127": {
     "bigLevel": 1,
@@ -12582,7 +12708,8 @@
       1,
       1.15
     ],
-    "stageDuration": 805
+    "stageDuration": 480,
+    "waveProgressMode": "remaining"
   },
   "128": {
     "bigLevel": 1,
@@ -12682,7 +12809,8 @@
       1,
       1.15
     ],
-    "stageDuration": 805
+    "stageDuration": 480,
+    "waveProgressMode": "remaining"
   },
   "129": {
     "bigLevel": 1,
@@ -12782,7 +12910,8 @@
       1,
       1.15
     ],
-    "stageDuration": 810
+    "stageDuration": 480,
+    "waveProgressMode": "remaining"
   },
   "130": {
     "bigLevel": 1,
@@ -12882,7 +13011,8 @@
       1,
       1.15
     ],
-    "stageDuration": 810
+    "stageDuration": 480,
+    "waveProgressMode": "remaining"
   },
   "131": {
     "bigLevel": 1,
@@ -12982,7 +13112,8 @@
       1,
       1.15
     ],
-    "stageDuration": 810
+    "stageDuration": 480,
+    "waveProgressMode": "remaining"
   },
   "132": {
     "bigLevel": 1,
@@ -13082,7 +13213,8 @@
       1,
       1.15
     ],
-    "stageDuration": 815
+    "stageDuration": 480,
+    "waveProgressMode": "remaining"
   },
   "133": {
     "bigLevel": 1,
@@ -13182,7 +13314,8 @@
       1,
       1.15
     ],
-    "stageDuration": 815
+    "stageDuration": 480,
+    "waveProgressMode": "remaining"
   },
   "134": {
     "bigLevel": 1,
@@ -13282,7 +13415,8 @@
       1,
       1.15
     ],
-    "stageDuration": 820
+    "stageDuration": 480,
+    "waveProgressMode": "remaining"
   },
   "135": {
     "bigLevel": 1,
@@ -13382,7 +13516,8 @@
       1,
       1.15
     ],
-    "stageDuration": 820
+    "stageDuration": 480,
+    "waveProgressMode": "remaining"
   },
   "136": {
     "bigLevel": 1,
@@ -13482,7 +13617,8 @@
       1,
       1.15
     ],
-    "stageDuration": 820
+    "stageDuration": 480,
+    "waveProgressMode": "remaining"
   },
   "137": {
     "bigLevel": 1,
@@ -13582,7 +13718,8 @@
       1,
       1.15
     ],
-    "stageDuration": 825
+    "stageDuration": 480,
+    "waveProgressMode": "remaining"
   },
   "138": {
     "bigLevel": 1,
@@ -13682,7 +13819,8 @@
       1,
       1.15
     ],
-    "stageDuration": 825
+    "stageDuration": 480,
+    "waveProgressMode": "remaining"
   },
   "139": {
     "bigLevel": 1,
@@ -13782,7 +13920,8 @@
       1,
       1.15
     ],
-    "stageDuration": 830
+    "stageDuration": 480,
+    "waveProgressMode": "remaining"
   },
   "140": {
     "bigLevel": 1,
@@ -13882,7 +14021,8 @@
       1,
       1.15
     ],
-    "stageDuration": 830
+    "stageDuration": 480,
+    "waveProgressMode": "remaining"
   },
   "141": {
     "bigLevel": 1,
@@ -13982,7 +14122,8 @@
       1,
       1.15
     ],
-    "stageDuration": 830
+    "stageDuration": 510,
+    "waveProgressMode": "remaining"
   },
   "142": {
     "bigLevel": 1,
@@ -14082,7 +14223,8 @@
       1,
       1.15
     ],
-    "stageDuration": 835
+    "stageDuration": 510,
+    "waveProgressMode": "remaining"
   },
   "143": {
     "bigLevel": 1,
@@ -14182,7 +14324,8 @@
       1,
       1.15
     ],
-    "stageDuration": 835
+    "stageDuration": 510,
+    "waveProgressMode": "remaining"
   },
   "144": {
     "bigLevel": 1,
@@ -14282,7 +14425,8 @@
       1,
       1.15
     ],
-    "stageDuration": 840
+    "stageDuration": 510,
+    "waveProgressMode": "remaining"
   },
   "145": {
     "bigLevel": 1,
@@ -14382,7 +14526,8 @@
       1,
       1.15
     ],
-    "stageDuration": 840
+    "stageDuration": 510,
+    "waveProgressMode": "remaining"
   },
   "146": {
     "bigLevel": 1,
@@ -14482,7 +14627,8 @@
       1,
       1.15
     ],
-    "stageDuration": 840
+    "stageDuration": 510,
+    "waveProgressMode": "remaining"
   },
   "147": {
     "bigLevel": 1,
@@ -14582,7 +14728,8 @@
       1,
       1.15
     ],
-    "stageDuration": 845
+    "stageDuration": 510,
+    "waveProgressMode": "remaining"
   },
   "148": {
     "bigLevel": 1,
@@ -14682,7 +14829,8 @@
       1,
       1.15
     ],
-    "stageDuration": 845
+    "stageDuration": 510,
+    "waveProgressMode": "remaining"
   },
   "149": {
     "bigLevel": 1,
@@ -14782,7 +14930,8 @@
       1,
       1.15
     ],
-    "stageDuration": 850
+    "stageDuration": 510,
+    "waveProgressMode": "remaining"
   },
   "150": {
     "bigLevel": 1,
@@ -14882,7 +15031,8 @@
       1,
       1.15
     ],
-    "stageDuration": 850
+    "stageDuration": 510,
+    "waveProgressMode": "remaining"
   },
   "151": {
     "bigLevel": 1,
@@ -14982,7 +15132,8 @@
       1,
       1.15
     ],
-    "stageDuration": 850
+    "stageDuration": 510,
+    "waveProgressMode": "remaining"
   },
   "152": {
     "bigLevel": 1,
@@ -15082,7 +15233,8 @@
       1,
       1.15
     ],
-    "stageDuration": 855
+    "stageDuration": 510,
+    "waveProgressMode": "remaining"
   },
   "153": {
     "bigLevel": 1,
@@ -15182,7 +15334,8 @@
       1,
       1.15
     ],
-    "stageDuration": 855
+    "stageDuration": 510,
+    "waveProgressMode": "remaining"
   },
   "154": {
     "bigLevel": 1,
@@ -15282,7 +15435,8 @@
       1,
       1.15
     ],
-    "stageDuration": 860
+    "stageDuration": 510,
+    "waveProgressMode": "remaining"
   },
   "155": {
     "bigLevel": 1,
@@ -15382,7 +15536,8 @@
       1,
       1.15
     ],
-    "stageDuration": 860
+    "stageDuration": 510,
+    "waveProgressMode": "remaining"
   },
   "156": {
     "bigLevel": 1,
@@ -15482,7 +15637,8 @@
       1,
       1.15
     ],
-    "stageDuration": 860
+    "stageDuration": 510,
+    "waveProgressMode": "remaining"
   },
   "157": {
     "bigLevel": 1,
@@ -15582,7 +15738,8 @@
       1,
       1.15
     ],
-    "stageDuration": 865
+    "stageDuration": 510,
+    "waveProgressMode": "remaining"
   },
   "158": {
     "bigLevel": 1,
@@ -15682,7 +15839,8 @@
       1,
       1.15
     ],
-    "stageDuration": 865
+    "stageDuration": 510,
+    "waveProgressMode": "remaining"
   },
   "159": {
     "bigLevel": 1,
@@ -15782,7 +15940,8 @@
       1,
       1.15
     ],
-    "stageDuration": 870
+    "stageDuration": 510,
+    "waveProgressMode": "remaining"
   },
   "160": {
     "bigLevel": 1,
@@ -15882,7 +16041,8 @@
       1,
       1.15
     ],
-    "stageDuration": 870
+    "stageDuration": 510,
+    "waveProgressMode": "remaining"
   },
   "161": {
     "bigLevel": 1,
@@ -15982,7 +16142,8 @@
       1,
       1.15
     ],
-    "stageDuration": 870
+    "stageDuration": 540,
+    "waveProgressMode": "remaining"
   },
   "162": {
     "bigLevel": 1,
@@ -16082,7 +16243,8 @@
       1,
       1.15
     ],
-    "stageDuration": 875
+    "stageDuration": 540,
+    "waveProgressMode": "remaining"
   },
   "163": {
     "bigLevel": 1,
@@ -16182,7 +16344,8 @@
       1,
       1.15
     ],
-    "stageDuration": 875
+    "stageDuration": 540,
+    "waveProgressMode": "remaining"
   },
   "164": {
     "bigLevel": 1,
@@ -16282,7 +16445,8 @@
       1,
       1.15
     ],
-    "stageDuration": 875
+    "stageDuration": 540,
+    "waveProgressMode": "remaining"
   },
   "165": {
     "bigLevel": 1,
@@ -16382,7 +16546,8 @@
       1,
       1.15
     ],
-    "stageDuration": 880
+    "stageDuration": 540,
+    "waveProgressMode": "remaining"
   },
   "166": {
     "bigLevel": 1,
@@ -16482,7 +16647,8 @@
       1,
       1.15
     ],
-    "stageDuration": 880
+    "stageDuration": 540,
+    "waveProgressMode": "remaining"
   },
   "167": {
     "bigLevel": 1,
@@ -16582,7 +16748,8 @@
       1,
       1.15
     ],
-    "stageDuration": 880
+    "stageDuration": 540,
+    "waveProgressMode": "remaining"
   },
   "168": {
     "bigLevel": 1,
@@ -16682,7 +16849,8 @@
       1,
       1.15
     ],
-    "stageDuration": 880
+    "stageDuration": 540,
+    "waveProgressMode": "remaining"
   },
   "169": {
     "bigLevel": 1,
@@ -16782,7 +16950,8 @@
       1,
       1.15
     ],
-    "stageDuration": 885
+    "stageDuration": 540,
+    "waveProgressMode": "remaining"
   },
   "170": {
     "bigLevel": 1,
@@ -16882,7 +17051,8 @@
       1,
       1.15
     ],
-    "stageDuration": 885
+    "stageDuration": 540,
+    "waveProgressMode": "remaining"
   },
   "171": {
     "bigLevel": 1,
@@ -16982,7 +17152,8 @@
       1,
       1.15
     ],
-    "stageDuration": 885
+    "stageDuration": 540,
+    "waveProgressMode": "remaining"
   },
   "172": {
     "bigLevel": 1,
@@ -17082,7 +17253,8 @@
       1,
       1.15
     ],
-    "stageDuration": 890
+    "stageDuration": 540,
+    "waveProgressMode": "remaining"
   },
   "173": {
     "bigLevel": 1,
@@ -17182,7 +17354,8 @@
       1,
       1.15
     ],
-    "stageDuration": 890
+    "stageDuration": 540,
+    "waveProgressMode": "remaining"
   },
   "174": {
     "bigLevel": 1,
@@ -17282,7 +17455,8 @@
       1,
       1.15
     ],
-    "stageDuration": 890
+    "stageDuration": 540,
+    "waveProgressMode": "remaining"
   },
   "175": {
     "bigLevel": 1,
@@ -17382,7 +17556,8 @@
       1,
       1.15
     ],
-    "stageDuration": 895
+    "stageDuration": 540,
+    "waveProgressMode": "remaining"
   },
   "176": {
     "bigLevel": 1,
@@ -17482,7 +17657,8 @@
       1,
       1.15
     ],
-    "stageDuration": 895
+    "stageDuration": 540,
+    "waveProgressMode": "remaining"
   },
   "177": {
     "bigLevel": 1,
@@ -17582,7 +17758,8 @@
       1,
       1.15
     ],
-    "stageDuration": 895
+    "stageDuration": 540,
+    "waveProgressMode": "remaining"
   },
   "178": {
     "bigLevel": 1,
@@ -17682,7 +17859,8 @@
       1,
       1.15
     ],
-    "stageDuration": 895
+    "stageDuration": 540,
+    "waveProgressMode": "remaining"
   },
   "179": {
     "bigLevel": 1,
@@ -17782,7 +17960,8 @@
       1,
       1.15
     ],
-    "stageDuration": 900
+    "stageDuration": 540,
+    "waveProgressMode": "remaining"
   },
   "180": {
     "bigLevel": 1,
@@ -17882,7 +18061,8 @@
       1,
       1.15
     ],
-    "stageDuration": 900
+    "stageDuration": 540,
+    "waveProgressMode": "remaining"
   },
   "181": {
     "bigLevel": 1,
@@ -17982,7 +18162,8 @@
       1,
       1.15
     ],
-    "stageDuration": 900
+    "stageDuration": 570,
+    "waveProgressMode": "remaining"
   },
   "182": {
     "bigLevel": 1,
@@ -18082,7 +18263,8 @@
       1,
       1.15
     ],
-    "stageDuration": 900
+    "stageDuration": 570,
+    "waveProgressMode": "remaining"
   },
   "183": {
     "bigLevel": 1,
@@ -18182,7 +18364,8 @@
       1,
       1.15
     ],
-    "stageDuration": 900
+    "stageDuration": 570,
+    "waveProgressMode": "remaining"
   },
   "184": {
     "bigLevel": 1,
@@ -18282,7 +18465,8 @@
       1,
       1.15
     ],
-    "stageDuration": 900
+    "stageDuration": 570,
+    "waveProgressMode": "remaining"
   },
   "185": {
     "bigLevel": 1,
@@ -18382,7 +18566,8 @@
       1,
       1.15
     ],
-    "stageDuration": 900
+    "stageDuration": 570,
+    "waveProgressMode": "remaining"
   },
   "186": {
     "bigLevel": 1,
@@ -18482,7 +18667,8 @@
       1,
       1.15
     ],
-    "stageDuration": 900
+    "stageDuration": 570,
+    "waveProgressMode": "remaining"
   },
   "187": {
     "bigLevel": 1,
@@ -18582,7 +18768,8 @@
       1,
       1.15
     ],
-    "stageDuration": 900
+    "stageDuration": 570,
+    "waveProgressMode": "remaining"
   },
   "188": {
     "bigLevel": 1,
@@ -18682,7 +18869,8 @@
       1,
       1.15
     ],
-    "stageDuration": 900
+    "stageDuration": 570,
+    "waveProgressMode": "remaining"
   },
   "189": {
     "bigLevel": 1,
@@ -18782,7 +18970,8 @@
       1,
       1.15
     ],
-    "stageDuration": 900
+    "stageDuration": 570,
+    "waveProgressMode": "remaining"
   },
   "190": {
     "bigLevel": 1,
@@ -18882,7 +19071,8 @@
       1,
       1.15
     ],
-    "stageDuration": 900
+    "stageDuration": 570,
+    "waveProgressMode": "remaining"
   },
   "191": {
     "bigLevel": 1,
@@ -18982,7 +19172,8 @@
       1,
       1.15
     ],
-    "stageDuration": 900
+    "stageDuration": 570,
+    "waveProgressMode": "remaining"
   },
   "192": {
     "bigLevel": 1,
@@ -19082,7 +19273,8 @@
       1,
       1.15
     ],
-    "stageDuration": 900
+    "stageDuration": 570,
+    "waveProgressMode": "remaining"
   },
   "193": {
     "bigLevel": 1,
@@ -19182,7 +19374,8 @@
       1,
       1.15
     ],
-    "stageDuration": 900
+    "stageDuration": 570,
+    "waveProgressMode": "remaining"
   },
   "194": {
     "bigLevel": 1,
@@ -19282,7 +19475,8 @@
       1,
       1.15
     ],
-    "stageDuration": 900
+    "stageDuration": 570,
+    "waveProgressMode": "remaining"
   },
   "195": {
     "bigLevel": 1,
@@ -19382,7 +19576,8 @@
       1,
       1.15
     ],
-    "stageDuration": 900
+    "stageDuration": 570,
+    "waveProgressMode": "remaining"
   },
   "196": {
     "bigLevel": 1,
@@ -19482,7 +19677,8 @@
       1,
       1.15
     ],
-    "stageDuration": 900
+    "stageDuration": 570,
+    "waveProgressMode": "remaining"
   },
   "197": {
     "bigLevel": 1,
@@ -19582,7 +19778,8 @@
       1,
       1.15
     ],
-    "stageDuration": 900
+    "stageDuration": 570,
+    "waveProgressMode": "remaining"
   },
   "198": {
     "bigLevel": 1,
@@ -19682,7 +19879,8 @@
       1,
       1.15
     ],
-    "stageDuration": 900
+    "stageDuration": 570,
+    "waveProgressMode": "remaining"
   },
   "199": {
     "bigLevel": 1,
@@ -19782,7 +19980,8 @@
       1,
       1.15
     ],
-    "stageDuration": 900
+    "stageDuration": 570,
+    "waveProgressMode": "remaining"
   },
   "200": {
     "bigLevel": 1,
@@ -19882,6 +20081,7 @@
       1,
       1.15
     ],
-    "stageDuration": 900
+    "stageDuration": 600,
+    "waveProgressMode": "remaining"
   }
 }

@@ -5,6 +5,15 @@ const { extractClass } = require('./phase0TestHelpers.cjs');
 /** 本轮不可变基线，校验固定目标和计划时长。 */
 const plan = JSON.parse(fs.readFileSync('outputs/wave-cadence-20261105/plan.json', 'utf8'));
 const units = table('unitData');
+/** 本文件保留上一版30%切换配置的兼容回归，新顺序规则由waveSequence覆盖。 */
+const legacyMaps = JSON.parse(fs.readFileSync('outputs/wave-sequence-20261106/backup/runtime/mapData.json', 'utf8'));
+Object.assign(table('mapData'), legacyMaps);
+for (let id = 1; id <= 200; id++) {
+    /** 同一测试子进程内使用冻结波次，不改写正式配置文件。 */
+    const name = legacyMaps[id].spawnWave, current = table(name);
+    for (const key of Object.keys(current)) delete current[key];
+    Object.assign(current, JSON.parse(fs.readFileSync(`outputs/wave-sequence-20261106/backup/runtime/${name}.json`, 'utf8')));
+}
 /** 只隔离引擎表现与对象池，调度逻辑使用正式实现。 */
 const app = { combatData: { battleMode: 'normal', isBossWaveReached: false, isEnemyRetreating: false,
     commonBattleHUD: { showEnemyWaveWarning() {}, async showBossWaveIndicator() {}, async startBossBattle() {} } } };

@@ -1,0 +1,323 @@
+﻿✔ 冷启动直接检查第五关续局时先加载波次，不误删有效存档 (242.5573ms)
+✔ 未经过续局检查直接恢复第五关，也会等待目标波次就绪 (147.5179ms)
+✔ 检查和恢复遇到波次下载失败均明确报错、保留存档，之后可重试 (399.0473ms)
+✔ 启动配置未就绪或加载失败时不删除存档 (160.6759ms)
+✔ 真正非法的地图或波次仍按原规则删除，不掩盖存档损坏 (247.5825ms)
+✔ 无尽模式使用启动时的无尽表，不请求普通关卡波次 (78.9019ms)
+✔ 本地端冷启动真实配置缓存后可检查并恢复第五关，不访问网络或误删存档 (132.3177ms)
+✔ 本地端波次资源失败不删局内存档，资源恢复后可直接重试续局 (80.1539ms)
+✔ Boss 波开始尚未生成时读档，保留该波生成任务 (2.8673ms)
+✔ Boss 战主动存档后恢复生命状态，跳过已生成数量并保留未生成 Boss (1.2837ms)
+✔ 普通波存档仍恢复前置白天 Boss，不重开前置波 (0.3291ms)
+✔ 普通波开始时前置 Boss 尚未全部生成，读档仅续生成缺少的 Boss (0.6156ms)
+✖ 第200关开局触发后立即存档，恢复同时开始的小怪波且不重复恢复Boss任务 (671.287ms)
+✔ 旧存档沿用原波次恢复，Boss 已死亡的生成进度不会重刷 (0.3645ms)
+✔ 独立目标恢复使用存档位置倍率血量与仇恨，不重新随机位置 (0.4673ms)
+✖ Boss 存档只记录存活 Boss，坐标和生成进度不会被后续运行修改 (0.5596ms)
+✔ Boss 死亡期间的主动存档恢复结算，不因没有存活 Boss 卡住关卡 (14.7633ms)
+✔ Boss 第十至十一秒的收取宽限期读档保留剩余时间，HUD 显示零 (0.5693ms)
+✔ 支线精英读档恢复原位置血量，仍绑定原任务实例 (0.6437ms)
+✔ 只记录有效任务精英，普通精英忽略，再次保存不沿用旧目标位置 (0.4941ms)
+✔ 已知宝箱位置和开箱状态跨存档保留，未出宝箱地块不重抽，未知地块正常抽取 (0.8678ms)
+✔ 非法目标和重复宝箱存档显式报错，旧宝箱存档允许没有记录 (0.8717ms)
+✔ 所有第二关以后的关卡都有首领、普通怪和集群模板，首领进入预热列表 (133.1255ms)
+✔ 第一关和教程不补首领，保留原有配置波次数量 (1.0412ms)
+✔ 首领出场后替换旧波次，普通怪持续刷新，满三十秒才追加集群 (0.5647ms)
+✔ 满人口和未刷完的集群不会积攒下一批，恢复空位后不会立即补爆 (0.4031ms)
+✖ 普通怪人口阻塞后按实际生成时间重新排期，首领死亡退散期间不再生成 (2.5027ms)
+✖ 续局恢复集群周期，同时存档仍指向原首领波次 (11.4034ms)
+✖ 首领生成完成后安全替换活动列表，普通关卡首领不会阻塞程序刷怪 (0.9073ms)
+✖ 完整续局入口恢复首领与集群周期，不重新生成配表首领或恢复旧普通波 (1.038ms)
+✔ 所有关卡不再消耗倒计时，也不会触发日出胜利或狂暴 (3.9726ms)
+✔ 首领死亡恰好发生在异步取池期间，未完成的援军被回收 (0.5889ms)
+✔ 击杀首领完成主线并停止攻击，掉落结算就绪后只触发一次胜利 (41.4044ms)
+✖ 第一关只标记最后一个配表精英，其他普通怪和支线精英不会成为胜利目标 (0.4481ms)
+✖ 第一关通关精英跨后续普通波独立保存，续局恢复一次且不重新生成 (0.3737ms)
+✔ 初始化隐藏battleTime和所有时间预警，累计计时仍记录任务且暂停时冻结 (5.5648ms)
+✔ 目标精英通过真实死亡入口进入胜利拾取结算，普通精英不触发 (18.114ms)
+✖ 第一关旧存档没有独立目标字段时，后续普通波续局仍能补回通关精英 (0.4952ms)
+✔ 正式关卡加载器与计时面板对十关时长和倍率的解释一致 (243.5314ms)
+✔ 旧关卡兼容倍率一，缺项、零值、负值和非法数字明确报错 (0.614ms)
+✔ 全部关卡精确50%强化新怪，独立属性快照和无尽模式保持正确 (30.6569ms)
+✔ 排队跨中场按实际初始化时刻强化，已存活、配置缓存和友军召唤物不变 (1.2948ms)
+✔ 存档中的出生倍率非法时拒绝恢复，旧存档保持兼容 (0.6141ms)
+✔ 旧经验单位按比例换算，保留等级并限制旧曲线余量，不重复换算新存档 (16.5553ms)
+✔ 迁移后的怪物资源引用同步源配置，全部单位预制体均存在 (4.0928ms)
+✖ 第1关中场和最后一分钟各生成一只鬼卷轴精英，仍为4分钟且没有Boss (8.554ms)
+✖ 第2关起全部夜间关卡都有Boss，第2关2分30秒、第3关3分钟出场 (3.5571ms)
+✖ 第2关2分钟及最后一分钟各有一只鬼卷轴精英，2分30秒Boss且总时长5分钟 (1.8739ms)
+✖ 第3关首波精英改为2分30秒，末次精英仍在5分30秒 (0.6671ms)
+✖ 启动加载教程、入场按需加载200张常规波次，运行关卡与源JSON一致 (214.0931ms)
+✖ 200关独立属性连续成长，中场额外精英和250人口均经正式加载器生效 (10.2907ms)
+✔ 精英随机抽取有多种结果，同一关卡重复加载与读档预热构成一致 (8.3213ms)
+✔ 定点召唤缩短预警后仍锁定施法时的位置，取消时不生成 (174.0702ms)
+✔ 随机召唤每次6到10只且只选择本关已开放常规怪物 (196.2247ms)
+✔ 弱化大弹幕三颗母弹各分裂三发，母弹与子弹均左右各30度 (166.6357ms)
+✔ 狙击鬼卷轴取消两层冷却，其余精英保留施法间隔 (2.3063ms)
+✔ 波纹亚种三道居中及单道狙击，预警射程与索敌范围一致 (154.6006ms)
+✔ 异步取池预留人口，失败释放名额并向调用方暴露错误 (17.1784ms)
+✔ 独立生命攻击倍率只应用一次，旧出生快照恢复不被新关卡倍率覆盖 (29.823ms)
+✔ 200关均为60秒散怪及8至18轮群怪，基准5至10分钟，Boss位置和独立支援完整 (73.1168ms)
+✔ 开局散怪即使清空也保持60秒，随后不再等待参考startTime (0.9716ms)
+✔ 25%必须严格低于，未生成名额也计入；满45秒即推进且不一帧跳过多轮 (0.4753ms)
+✔ 不同波次、召唤物和对象池复用不会串计数，死亡与回收只扣一次 (29.9747ms)
+✔ 非5倍数关清怪够快时Boss可提前，之后支援独立按25%或45秒连续刷新 (0.7741ms)
+✔ 5倍数开局Boss不打断60秒散怪，群怪用独立配置且首次仍一群 (0.5769ms)
+✔ 开局Boss支援阶段续局保留Boss且不重开主序列，恢复的群怪有独立计数 (13.5746ms)
+✔ 错误Boss支援数量、推进比例与首次群数在加载时明确报错 (2.3689ms)
+ℹ tests 67
+ℹ suites 0
+ℹ pass 52
+ℹ fail 15
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2381.4633
+
+✖ failing tests:
+
+test at scripts\battleWorldSave.test.cjs:99:1
+✖ 第200关开局触发后立即存档，恢复同时开始的小怪波且不重复恢复Boss任务 (671.287ms)
+  TypeError: this.activateRemainingWaveList is not a function
+      at SourceMethods.activateReadyWaveList (eval at extractClass (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0TestHelpers.cjs:54:12), <anonymous>:236:18)
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\battleWorldSave.test.cjs:115:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+
+test at scripts\battleWorldSave.test.cjs:165:1
+✖ Boss 存档只记录存活 Boss，坐标和生成进度不会被后续运行修改 (0.5596ms)
+  TypeError: Cannot read properties of undefined (reading 'advanceByRemaining')
+      at SourceMethods.getBossSaveData (eval at extractClass (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0TestHelpers.cjs:54:12), <anonymous>:168:55)
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\battleWorldSave.test.cjs:178:29)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+
+test at scripts\bossSupportSpawn.test.cjs:127:1
+✖ 普通怪人口阻塞后按实际生成时间重新排期，首领死亡退散期间不再生成 (2.5027ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\bossSupportSpawn.test.cjs:134:12)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts\bossSupportSpawn.test.cjs:142:1
+✖ 续局恢复集群周期，同时存档仍指向原首领波次 (11.4034ms)
+  TypeError: Cannot read properties of undefined (reading 'isBossSupportCluster')
+      at SourceMethods.getSaveWaveProgress (eval at extractClass (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0TestHelpers.cjs:54:12), <anonymous>:9:41)
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\bossSupportSpawn.test.cjs:147:24)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+
+test at scripts\bossSupportSpawn.test.cjs:154:1
+✖ 首领生成完成后安全替换活动列表，普通关卡首领不会阻塞程序刷怪 (0.9073ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  -1 !== 0
+  
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\bossSupportSpawn.test.cjs:161:12)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: -1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts\bossSupportSpawn.test.cjs:167:1
+✖ 完整续局入口恢复首领与集群周期，不重新生成配表首领或恢复旧普通波 (1.038ms)
+  TypeError: this.buildSequenceWaveState is not a function
+      at SourceMethods.resumeFromSaveWave (eval at extractClass (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0TestHelpers.cjs:54:12), <anonymous>:62:24)
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\bossSupportSpawn.test.cjs:176:17)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+
+test at scripts\bossSupportSpawn.test.cjs:261:1
+✖ 第一关只标记最后一个配表精英，其他普通怪和支线精英不会成为胜利目标 (0.4481ms)
+  TypeError: Cannot read properties of undefined (reading 'wave')
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\bossSupportSpawn.test.cjs:266:69)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+
+test at scripts\bossSupportSpawn.test.cjs:282:1
+✖ 第一关通关精英跨后续普通波独立保存，续局恢复一次且不重新生成 (0.3737ms)
+  TypeError: Cannot read properties of undefined (reading 'wave')
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\bossSupportSpawn.test.cjs:288:51)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+
+test at scripts\bossSupportSpawn.test.cjs:368:1
+✖ 第一关旧存档没有独立目标字段时，后续普通波续局仍能补回通关精英 (0.4952ms)
+  Error: [EnemySpawnSystems] 存档波次类型不匹配: wave=12
+      at SourceMethods.validateSaveWave (eval at extractClass (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0TestHelpers.cjs:54:12), <anonymous>:186:19)
+      at SourceMethods.resumeFromSaveWave (eval at extractClass (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0TestHelpers.cjs:54:12), <anonymous>:29:14)
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\bossSupportSpawn.test.cjs:373:17)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+
+test at scripts\levelConfigLoading.test.cjs:32:1
+✖ 第1关中场和最后一分钟各生成一只鬼卷轴精英，仍为4分钟且没有Boss (8.554ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  300 !== 240
+  
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\levelConfigLoading.test.cjs:36:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 300,
+    expected: 240,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts\levelConfigLoading.test.cjs:46:1
+✖ 第2关起全部夜间关卡都有Boss，第2关2分30秒、第3关3分钟出场 (3.5571ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  300 !== 150
+  
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\levelConfigLoading.test.cjs:58:20)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 300,
+    expected: 150,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts\levelConfigLoading.test.cjs:67:1
+✖ 第2关2分钟及最后一分钟各有一只鬼卷轴精英，2分30秒Boss且总时长5分钟 (1.8739ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      [
+  +     180,
+  -     120,
+        [
+          [
+            201,
+            1
+          ]
+  
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\levelConfigLoading.test.cjs:73:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ [ 180, [Array] ], [ 240, [Array] ] ],
+    expected: [ [ 120, [Array] ], [ 240, [Array] ] ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts\levelConfigLoading.test.cjs:80:1
+✖ 第3关首波精英改为2分30秒，末次精英仍在5分30秒 (0.6671ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  300 !== 360
+  
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\levelConfigLoading.test.cjs:84:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 300,
+    expected: 360,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts\levelConfigLoading.test.cjs:88:1
+✖ 启动加载教程、入场按需加载200张常规波次，运行关卡与源JSON一致 (214.0931ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  540 !== 900
+  
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\levelConfigLoading.test.cjs:146:12)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 540,
+    expected: 900,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts\monsterBalanceImplementation.test.cjs:9:1
+✖ 200关独立属性连续成长，中场额外精英和250人口均经正式加载器生效 (10.2907ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  300 !== 240
+  
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\monsterBalanceImplementation.test.cjs:16:16)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.start (node:internal/test_runner/test:1015:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 300,
+    expected: 240,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

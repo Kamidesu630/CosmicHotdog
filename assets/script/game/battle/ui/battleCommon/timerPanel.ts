@@ -61,8 +61,8 @@ export class TimerPanel {
     /** 关卡预定时长仅用于兼容旧存档字段，不参与胜负判定 */
     private readMapClearTime() {
         /** 当前地图配置 */
-        const mapRow = app.dataConfig.getTable<Record<string, { spawnWave: string; stageDuration?: number }>>('mapData')[String(app.combatData.mapId)];
-        if (app.combatData.battleMode !== BattleMode.ENDLESS && mapRow.stageDuration !== undefined) {
+        const mapRow = app.dataConfig.getTable<Record<string, { spawnWave: string; stageDuration?: number; waveProgressMode?: string }>>('mapData')[String(app.combatData.mapId)];
+        if (app.combatData.battleMode !== BattleMode.ENDLESS && mapRow.waveProgressMode !== 'remaining' && mapRow.stageDuration !== undefined) {
             if (!Number.isFinite(mapRow.stageDuration) || mapRow.stageDuration <= 0) {
                 throw new Error(`[TimerPanel] 关卡计划时长非法: mapId=${app.combatData.mapId}`);
             }
@@ -71,7 +71,10 @@ export class TimerPanel {
         /** 当前模式的刷怪表名 */
         const tableName = app.combatData.battleMode === BattleMode.ENDLESS ? ENDLESS_SPAWN_WAVE_TABLE_NAME : mapRow.spawnWave;
         /** 当前模式全部配表波次 */
-        const waves = app.dataConfig.getTable<Record<string, { startTime: number; bossWave?: boolean }>>(tableName);
+        const waves = app.dataConfig.getTable<Record<string, { startTime: number; bossWave?: boolean; isClusterWave?: boolean }>>(tableName);
+        if (app.combatData.battleMode !== BattleMode.ENDLESS && mapRow.waveProgressMode === 'remaining') {
+            return 60 + Object.values(waves).filter(wave => wave.isClusterWave).length * 30;
+        }
         /** 最后一波普通怪的开始时间 */
         let lastStartTime = -1;
         for (const wave of Object.values(waves)) {

@@ -1,0 +1,180 @@
+/** 正式测试入口、配置与源码隔离加载器。 */
+const test = require('node:test'), assert = require('node:assert/strict');
+const { stage, table } = require('./balanceV2.cjs');
+const { extractClass } = require('./phase0TestHelpers.cjs');
+/** 仅隔离引擎表现、平台存档和对象池；核心调度直接执行正式方法。 */
+const app = { dataConfig: { getTable: table }, battleSaveSystem: { saveCurrentBattle() {} },
+    combatData: { battleMode: 'normal', mapId: 1, isBossWaveReached: false, isEnemyRetreating: false,
+        commonBattleHUD: { showEnemyWaveWarning() {}, async showBossWaveIndicator() {}, async startBossBattle() {} } } };
+const Spawn = extractClass('assets/script/game/battle/systems/spawn/enemySpawnSystems.ts', [
+    'activateReadyWaveList', 'activateRemainingWaveList', 'isRemainingWaveReady', 'buildSequenceWaveState',
+    'buildActiveWaveState', 'buildNextSpawnTime', 'tryBlockByBossWave', 'processSingleWave',
+    'getSaveWaveProgress', 'getBossSaveData', 'resumeFromSaveWave', 'resetWaveState', 'validateSaveWave',
+], { app, BattleMode: { NORMAL: 'normal', ENDLESS: 'endless' }, BattleUnitType: { ENEMY: 'enemy' } });
+/** 创建一个可直接推进战斗时钟的调度器。 */
+function system(id) {
+    const spawn = Object.assign(new Spawn(), { currentStageRuntime: stage(id), _unitAllData: table('unitData'),
+        elapsedBattleTime: 0, nextWaveIndex: 0, activeWaveStateList: [], _remainingWaveState: null, _sequenceBossWave: null,
+        _bossSupportSourceWave: null, _bossSupportElapsed: -1, _bossSupportClusterInterval: 30,
+        _bossSpawnCountMap: new Map(), _finalEliteSpawned: false, _isBossWaveBlocked: false,
+        isReady: true, isFinished: false, buildClusterWaveSpawnAreas: count => Array.from({ length: count }, () => ({})),
+        hasReachedEnemyMaxCount: () => false,
+        resetBossDeathSettlementState() {}, restoreSavedEnemy: async () => ({}) });
+    app.combatData.mapId = id; app.combatData.isBossWaveReached = false; app.combatData.isEnemyRetreating = false;
+    return spawn;
+}
+test('200关均为60秒散怪及8至18轮群怪，基准5至10分钟，Boss位置和独立支援完整', () => {
+    for (let id = 1; id <= 200; id++) {
+        const run = stage(id), clusters = run.waveList.filter(wave => wave.isClusterWave);
+        const scatter = run.waveList.filter(wave => !wave.isClusterWave && wave.enemySpawnList.every(entry => table('unitData')[entry.enemyId].unitType === 'enemy'));
+        const bosses = run.waveList.filter(wave => wave.bossWave);
+        assert.equal(run.advanceByRemaining, true); assert.equal(run.clusterInterval, undefined);
+        assert.equal(scatter.length, 1); assert.equal(scatter[0].startTime, 0); assert.equal(scatter[0].duration, 60);
+        assert.equal(scatter[0].advanceTimeout, 60); assert.equal(scatter[0].advanceRemainingRatio, 0);
+        assert(clusters.length >= 8 && clusters.length <= 18);
+        assert.equal(run.plannedDuration, 60 + clusters.length * 30);
+        assert(run.plannedDuration >= 300 && run.plannedDuration <= 600);
+        assert.equal(bosses.length, 1);
+        assert.equal(id % 5 === 0 ? run.waveList[0].bossWave : run.waveList[run.waveList.length - 1].bossWave, true);
+        if (id % 5 === 0) assert.equal(bosses[0].startTime, 0);
+        assert.equal(clusters[0].clusterCount, 1);
+        const cap = Math.min(9, 6 + Math.ceil(Math.max(0, id - 10) / 20));
+        for (const wave of [...clusters, bosses[0].bossSupportWave]) {
+            assert.equal(wave.advanceTimeout, 45); assert.equal(wave.advanceRemainingRatio, 0.25);
+            assert(wave.clusterCount <= cap && wave.totalCount <= 140);
+            assert(wave.totalCount / wave.clusterCount >= 15 && wave.totalCount / wave.clusterCount <= 30);
+            assert(wave.enemySpawnList.every(entry => table('unitData')[entry.enemyId].unitType === 'enemy'));
+        }
+    }
+    assert.equal(stage(1).finalEliteTarget, undefined);
+    assert.equal(stage(0).advanceByRemaining, false);
+});
+test('开局散怪即使清空也保持60秒，随后不再等待参考startTime', () => {
+    const spawn = system(1);
+    spawn.activateReadyWaveList();
+    assert.equal(spawn.activeWaveStateList.length, 1);
+    spawn._remainingWaveState.population.remaining = 0;
+    spawn.elapsedBattleTime = 59.99; spawn.activateReadyWaveList();
+    assert.equal(spawn.activeWaveStateList.length, 1);
+    spawn.elapsedBattleTime = 60; spawn.activateReadyWaveList();
+    assert.equal(spawn._remainingWaveState.waveRuntime.isClusterWave, true);
+    const first = spawn._remainingWaveState;
+    first.population.remaining = 0;
+    spawn.elapsedBattleTime = 61; spawn.activateReadyWaveList();
+    assert.notEqual(spawn._remainingWaveState, first);
+    assert(spawn._remainingWaveState.waveRuntime.startTime > 61);
+    assert.equal(spawn._remainingWaveState.spawnStartTime, 61);
+});
+test('25%必须严格低于，未生成名额也计入；满45秒即推进且不一帧跳过多轮', () => {
+    const spawn = system(1);
+    spawn.activateReadyWaveList(); spawn.elapsedBattleTime = 60; spawn.activateReadyWaveList();
+    const state = spawn._remainingWaveState;
+    state.population.total = 20; state.population.remaining = 5;
+    spawn.elapsedBattleTime = 61; spawn.activateReadyWaveList();
+    assert.equal(spawn._remainingWaveState, state);
+    state.population.remaining = 4; spawn.activateReadyWaveList();
+    assert.notEqual(spawn._remainingWaveState, state);
+    const next = spawn._remainingWaveState, index = spawn.nextWaveIndex;
+    spawn.elapsedBattleTime = next.spawnStartTime + 44.99; spawn.activateReadyWaveList();
+    assert.equal(spawn.nextWaveIndex, index);
+    spawn.elapsedBattleTime = next.spawnStartTime + 45; spawn.activateReadyWaveList();
+    assert.notEqual(spawn._remainingWaveState, next);
+    assert.equal(spawn.nextWaveIndex, index + 1);
+});
+test('不同波次、召唤物和对象池复用不会串计数，死亡与回收只扣一次', () => {
+    const Registry = extractClass('assets/script/game/battle/systems/unitRegistrySystem.ts', ['registerUnit', 'unregisterUnit'], {
+        BattleSpatialHashChannel: { UNIT: 1, UNIT_TARGET: 2, ENEMY_OPPONENT_TARGET: 3 } });
+    const bucket = new Map(), registry = Object.assign(new Registry(), { _nextUnitId: 1, _unitMap: new Map(), _nodeUnitIdMap: new Map(),
+        _getTypeBucket: () => bucket, _resolveUnitHitArea: () => null, _updateRuntimeSpatialBucket() {}, _updateRuntimeTargetSpatialBucket() {},
+        _battleSpatialHashSystem: { unregister() {} } });
+    const node = { uuid: 'pooled', getWorldPosition: () => ({}) }, first = { total: 20, remaining: 20 }, second = { total: 30, remaining: 30 };
+    const a = registry.registerUnit(node, 'enemy', 2, {}, {}, {}, {}, first);
+    assert.equal(a.wavePopulation, first);
+    registry.unregisterUnit(a.unitId); registry.unregisterUnit(a.unitId);
+    assert.equal(first.remaining, 19);
+    const b = registry.registerUnit(node, 'enemy', 2, {}, {}, {}, {}, second);
+    registry.unregisterUnit(b.unitId);
+    assert.equal(second.remaining, 29); assert.equal(first.remaining, 19);
+    const summon = registry.registerUnit(node, 'enemy', 2, {}, {}, {}, {});
+    registry.unregisterUnit(summon.unitId);
+    assert.equal(second.remaining, 29);
+});
+test('非5倍数关清怪够快时Boss可提前，之后支援独立按25%或45秒连续刷新', async () => {
+    const spawn = system(2);
+    spawn.activateReadyWaveList(); spawn.elapsedBattleTime = 60;
+    while (spawn.nextWaveIndex < spawn.currentStageRuntime.waveList.length) {
+        if (spawn._remainingWaveState !== null) spawn._remainingWaveState.population.remaining = 0;
+        spawn.activateReadyWaveList(); spawn.elapsedBattleTime += 1;
+    }
+    const boss = spawn.currentStageRuntime.waveList.find(wave => wave.bossWave);
+    assert(spawn.elapsedBattleTime < boss.startTime);
+    await spawn.tryBlockByBossWave(boss, {});
+    spawn.activateReadyWaveList();
+    const first = spawn._remainingWaveState;
+    assert.equal(first.isBossSupportCluster, true);
+    assert.equal(first.population.total, boss.bossSupportWave.totalCount);
+    assert.equal(spawn.getSaveWaveProgress().wave, boss.wave);
+    first.enemyStateList.forEach(entry => { entry.spawnedCount = entry.enemySpawnRuntime.count; });
+    first.population.remaining = 0; spawn.elapsedBattleTime += 1; spawn.activateReadyWaveList();
+    assert.notEqual(spawn._remainingWaveState, first);
+    assert.equal(spawn._remainingWaveState.population.total, boss.bossSupportWave.totalCount);
+});
+test('5倍数开局Boss不打断60秒散怪，群怪用独立配置且首次仍一群', async () => {
+    const spawn = system(200);
+    spawn.activateReadyWaveList();
+    const boss = spawn.currentStageRuntime.waveList[0];
+    await spawn.tryBlockByBossWave(boss, {});
+    assert.equal(spawn._remainingWaveState.waveRuntime.duration, 60);
+    spawn.elapsedBattleTime = 60; spawn.activateReadyWaveList();
+    assert.equal(spawn._remainingWaveState.waveRuntime.clusterCount, 1);
+    assert.equal(spawn._remainingWaveState.population.total, boss.bossSupportWave.totalCount / boss.bossSupportWave.clusterCount);
+    spawn._remainingWaveState.population.remaining = 0; spawn.elapsedBattleTime = 61; spawn.activateReadyWaveList();
+    assert.equal(spawn._remainingWaveState.population.total, boss.bossSupportWave.totalCount);
+    assert.equal(spawn._remainingWaveState.waveRuntime.clusterCount, boss.bossSupportWave.clusterCount);
+});
+test('开局Boss支援阶段续局保留Boss且不重开主序列，恢复的群怪有独立计数', async () => {
+    const spawn = system(200), boss = spawn.currentStageRuntime.waveList[0];
+    let restored = 0;
+    spawn.restoreSavedEnemy = async () => { restored++; return {}; };
+    await spawn.resumeFromSaveWave(boss.wave, true, { sequenceSupport: true,
+        entries: [{ wave: boss.wave, hatred: true }], spawnCounts: [{ wave: boss.wave, entryIndex: 0, count: 1 }] });
+    assert.equal(restored, 1); assert.equal(spawn.nextWaveIndex, spawn.currentStageRuntime.waveList.length);
+    spawn.activateReadyWaveList();
+    assert.equal(spawn._remainingWaveState.isBossSupportCluster, true);
+    assert.equal(spawn._remainingWaveState.population.total, boss.bossSupportWave.totalCount);
+    assert.equal(spawn.getSaveWaveProgress().wave, boss.wave);
+});
+test('错误Boss支援数量、推进比例与首次群数在加载时明确报错', () => {
+    const map = table('mapData')[2], rows = table(map.spawnWave), boss = Object.values(rows).find(row => row.bossWave);
+    const original = boss.bossSupportCount;
+    try { boss.bossSupportCount = 31; assert.throws(() => stage(2), /群怪数量/); }
+    finally { boss.bossSupportCount = original; }
+    const first = Object.values(rows).find(row => row.isClusterWave), ratio = first.advanceRemainingRatio, groups = first.clusterWave;
+    try { first.advanceRemainingRatio = 1; assert.throws(() => stage(2), /推进参数/); }
+    finally { first.advanceRemainingRatio = ratio; }
+    try { first.clusterWave = 2; assert.throws(() => stage(2), /首次群怪/); }
+    finally { first.clusterWave = groups; }
+});
+test('规划基准由实际群怪轮数折算，不依赖旧关卡时长字段', () => {
+    const map = table('mapData')[2], duration = map.stageDuration;
+    try { map.stageDuration = 999; assert.equal(stage(2).plannedDuration, 300); }
+    finally { map.stageDuration = duration; }
+});
+test('Boss支援满人口或尚未生成完时不堆积，解除阻塞后只追加一轮', async () => {
+    const spawn = system(2), boss = spawn.currentStageRuntime.waveList.find(wave => wave.bossWave);
+    spawn.nextWaveIndex = spawn.currentStageRuntime.waveList.length;
+    await spawn.tryBlockByBossWave(boss, {});
+    spawn.hasReachedEnemyMaxCount = () => true;
+    spawn.activateReadyWaveList();
+    assert.equal(spawn.activeWaveStateList.length, 0);
+    spawn.hasReachedEnemyMaxCount = () => false;
+    spawn.activateReadyWaveList();
+    const first = spawn._remainingWaveState;
+    spawn.elapsedBattleTime = first.spawnStartTime + 45;
+    spawn.activateReadyWaveList();
+    assert.equal(spawn.activeWaveStateList.length, 1);
+    first.enemyStateList.forEach(entry => { entry.spawnedCount = entry.enemySpawnRuntime.count; });
+    spawn.activateReadyWaveList();
+    assert.equal(spawn.activeWaveStateList.length, 2);
+    assert.notEqual(spawn._remainingWaveState, first);
+});

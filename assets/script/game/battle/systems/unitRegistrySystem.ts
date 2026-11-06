@@ -21,6 +21,14 @@ export enum BattleUnitType {
     BUILDING = 'building',
 }
 
+/** 单波独立名额，尚未生成的名额也计入剩余数量。 */
+export interface BattleWavePopulation {
+    /** 本波配置总量 */
+    total: number;
+    /** 尚未生成或仍在场上的名额 */
+    remaining: number;
+}
+
 /** 单位受击区域类型 */
 export enum BattleUnitHitShapeType {
     /** 圆形受击区域 */
@@ -67,6 +75,8 @@ interface BattleUnitHitAreaRuntime {
  * 单位运行时缓存
  */
 export interface BattleUnitRuntime {
+    /** 本次出生所属波次，召唤与独立事件不设置。 */
+    wavePopulation?: BattleWavePopulation;
     /** 单位唯一编号 */
     unitId: number;
     /** 单位节点 */
@@ -174,6 +184,7 @@ export class UnitRegistrySystem extends BaseWindow {
         stats: any,
         move: any,
         body: Node,
+        wavePopulation?: BattleWavePopulation,
     ) {
         const nodeUuid = node.uuid;
         const oldUnitId = this._nodeUnitIdMap.get(nodeUuid);
@@ -186,6 +197,7 @@ export class UnitRegistrySystem extends BaseWindow {
 
         /** 单位运行时缓存 */
         const runtime: BattleUnitRuntime = {
+            wavePopulation,
             unitId: unitId,
             node: node,
             unitType: unitType,
@@ -229,6 +241,7 @@ export class UnitRegistrySystem extends BaseWindow {
         }
 
         this._unitMap.delete(unitId);
+        if (runtime.wavePopulation !== undefined) runtime.wavePopulation.remaining -= 1;
         this._nodeUnitIdMap.delete(runtime.node.uuid);
         this._getTypeBucket(runtime.unitType).delete(unitId);
         this._battleSpatialHashSystem.unregister(BattleSpatialHashChannel.UNIT, runtime.unitId);

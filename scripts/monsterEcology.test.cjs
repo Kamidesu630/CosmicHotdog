@@ -35,7 +35,7 @@ test('四十关真实加载保留波次时间、方向数、总预算，生态�
             /** 新关卡明确配置十阶段预算；旧关仍保持源表总量。 */
             const duration = map.stageDuration === undefined ? Math.max(...Object.values(source).filter(value => !value.bossWave).map(value => value.startTime)) + 30 : map.stageDuration;
             const phase = Math.min(9, Math.floor(row.startTime / duration * 10));
-            const multiplier = map.phaseCountMultipliers === undefined || map.phaseCountMultipliers.length === 0 ? 1 : map.phaseCountMultipliers[phase];
+            const multiplier = map.waveProgressMode === 'remaining' || map.phaseCountMultipliers === undefined || map.phaseCountMultipliers.length === 0 ? 1 : map.phaseCountMultipliers[phase];
             assert.equal(wave.totalCount, row.count.reduce((sum, n, index) => sum + (units[row.enemyId[index]].unitType === 'enemy'
                 ? Math.max(1, Math.round(n * Math.max(1, row.clusterWave) * multiplier)) : n * Math.max(1, row.clusterWave)), 0));
             assert.equal(wave.enemySpawnList.reduce((sum,entry)=>sum+entry.count,0),wave.totalCount);

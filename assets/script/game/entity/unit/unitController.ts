@@ -4,7 +4,7 @@ import { AppEventType } from '../../../appEventType';
 import { BossBrain } from './bossBrain';
 import { EliteBrain } from './eliteBrain';
 import { BaseWindow } from '../../../framework/base/baseWindow';
-import { BattleUnitType } from '../../battle/systems/unitRegistrySystem';
+import { BattleUnitType, BattleWavePopulation } from '../../battle/systems/unitRegistrySystem';
 import { EnemyBrain } from './enemyBrain';
 import { BaseEnemySkill } from '../../battle/systems/battleSkillSystem/bossSkill/baseEnemySkill';
 import { enemySkillFactory } from './enemySkillFactory';
@@ -27,6 +27,8 @@ const { ccclass } = _decorator;
 
 /** 单位初始化数据 */
 export interface UnitInitData {
+    /** 本次出生对应的单波计数器，不进入普通单位存档。 */
+    wavePopulation?: BattleWavePopulation;
     /** 出生时确定的各技能等级 */
     bossSkillLevels?: Record<string, number>;
     /** 全局技能间隔的基础最小秒数 */
@@ -433,6 +435,7 @@ export class UnitController extends BaseWindow {
             this.unitStats,
             this.unitMove,
             this.views['body'],
+            this.unitData.wavePopulation,
         );
         this._unitId = runtime.unitId;
         this.unitMove.bindUnitRuntime(runtime);

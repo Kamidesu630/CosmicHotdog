@@ -16,6 +16,7 @@ const Spawn = extractClass('assets/script/game/battle/systems/spawn/enemySpawnSy
     'resumeFromSaveWave', 'validateSaveWave', 'resetWaveState', 'resetBossDeathSettlementState',
     'buildActiveWaveState', 'buildNextSpawnTime', 'getBossSaveData', 'getEnemySaveState', 'restoreSavedEnemy',
     'spawnQuestElite', 'getSaveWaveProgress', 'activateReadyWaveList', 'hasClearedPreviousEnemyForWave',
+    'activateRemainingWaveList', 'isRemainingWaveReady', 'buildSequenceWaveState',
 ], { app, Vec3, BASE_ENEMY_SPAWN_SCALING, BattleMode: { NORMAL: 'normal', ENDLESS: 'endless' }, BattleUnitType: { ENEMY: 'enemy' }, ELITE_INDICATOR_ICON_PATH: 'elite' });
 /** 正式宝箱读写和地块加载方法 */
 const Boxes = extractClass('assets/script/game/battle/systems/treasureBoxSystem.ts', [
@@ -164,7 +165,7 @@ test('独立目标恢复使用存档位置倍率血量与仇恨，不重新随�
 
 test('Boss 存档只记录存活 Boss，坐标和生成进度不会被后续运行修改', () => {
     /** 正式 Boss 保存方法实例 */
-    const system = Object.assign(new Spawn(), { _bossSpawnCountMap: new Map([['1:0', { wave: 1, entryIndex: 0, count: 1 }]]) });
+    const system = Object.assign(new Spawn(), { currentStageRuntime: { advanceByRemaining: false }, _bossSpawnCountMap: new Map([['1:0', { wave: 1, entryIndex: 0, count: 1 }]]) });
     /** 当前 Boss 的动态坐标 */
     const position = { x: 7000, y: -800, z: 0 };
     /** 存活 Boss、普通精英和已死亡 Boss */

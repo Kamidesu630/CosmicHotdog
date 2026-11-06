@@ -568,11 +568,15 @@ export class BattleSaveSystem {
                 const target = enemySpawnData.getCurrentStageRuntime().finalEliteTarget;
                 /** 独立恢复的精英状态 */
                 const entry = snapshot.bosses.finalElite;
-                if (snapshot.mapId !== 1 || snapshot.battleMode !== BattleMode.NORMAL || snapshot.bosses.finalEliteSpawned !== true
+                if (snapshot.mapId !== 1 || snapshot.battleMode !== BattleMode.NORMAL || snapshot.bosses.finalEliteSpawned !== true || target === undefined
                     || target.wave !== entry.wave || target.entryIndex !== entry.entryIndex
                     || enemySpawnData.getCurrentStageRuntime().waveMap.get(target.wave).enemySpawnList[target.entryIndex].enemyId !== entry.enemyId) {
                     throw new Error('[BattleSaveSystem] 第一关通关精英来源非法');
                 }
+            }
+            if (snapshot.bosses.sequenceSupport !== undefined && (typeof snapshot.bosses.sequenceSupport !== 'boolean'
+                || !enemySpawnData.getCurrentStageRuntime().advanceByRemaining || !saveWaveRuntime.bossWave)) {
+                throw new Error('[BattleSaveSystem] 顺序Boss支援存档标记非法');
             }
             if (snapshot.bosses.supportElapsedSeconds !== undefined
                 && (!Number.isFinite(snapshot.bosses.supportElapsedSeconds) || snapshot.bosses.supportElapsedSeconds < 0

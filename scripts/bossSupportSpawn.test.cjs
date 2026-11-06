@@ -2,6 +2,8 @@
 const { test } = require('node:test');
 /** 测试断言。 */
 const assert = require('node:assert/strict');
+/** 冻结上一版配置，专门覆盖旧表30秒支援和第一关精英通关兼容。 */
+const fs = require('node:fs');
 /** 正式方法提取和配置读取。 */
 const { extractClass, readConfig, load } = require('./phase0TestHelpers.cjs');
 /** 无引擎依赖的半场倍率与生态计算。 */
@@ -16,7 +18,8 @@ const tables = new Map();
 /** 模拟战斗入口，只替换表现和平台服务。 */
 const app = {
     dataConfig: { getTable(name) {
-        if (!tables.has(name)) tables.set(name, readConfig(name));
+        if (!tables.has(name)) tables.set(name, name === 'mapData' || /^spawnWaveData[1-9]\d*$/.test(name)
+            ? JSON.parse(fs.readFileSync(`outputs/wave-sequence-20261106/backup/runtime/${name}.json`, 'utf8')) : readConfig(name));
         return tables.get(name);
     } },
     combatData: { battleMode: BattleMode.NORMAL, mapId: 2, isEnemyRetreating: false,

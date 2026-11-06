@@ -29,21 +29,19 @@ test('迁移后的怪物资源引用同步源配置，全部单位预制体均�
     }
 });
 
-test('第1关中场和最后一分钟各生成一只鬼卷轴精英，仍为4分钟且没有Boss', () => {
+test('第1关以60秒散怪和8轮群怪规划5分钟，中后段精英附加且末波Boss', () => {
     /** 实际生态转换、波次排序与预热统计结果 */
     const runtime = stage(1);
     const elites = runtime.waveList.filter(wave => wave.enemySpawnList.some(entry => entry.enemyId === 201));
-    assert.equal(runtime.plannedDuration, 240);
+    assert.equal(runtime.plannedDuration, 300);
     assert.deepEqual(elites.map(wave => [wave.startTime, wave.enemySpawnList.map(entry => [entry.enemyId, entry.count])]),
-        [[120, [[201, 1]]], [180, [[201, 1]]]]);
-    assert.equal(runtime.waveList.some(wave => wave.bossWave), false);
+        [[180, [[201, 1]]], [240, [[201, 1]]]]);
+    assert.equal(runtime.waveList[runtime.waveList.length - 1].bossWave, true);
     assert.ok(runtime.warmupSummary.enemyIdList.includes(201));
-    for (const id of runtime.warmupSummary.enemyIdList) {
-        assert.equal(readConfig('unitData')[id].bundle, 'tutorial');
-    }
+    assert.ok(runtime.warmupSummary.enemyIdList.includes(301));
 });
 
-test('第2关起全部夜间关卡都有Boss，第2关2分30秒、第3关3分钟出场', () => {
+test('非5倍数关Boss均为末波，startTime只保留规划参考而非触发时刻', () => {
     /** 全部正式地图的昼夜规则 */
     const maps = readConfig('mapData');
     for (const [id, map] of Object.entries(maps)) {
@@ -54,8 +52,9 @@ test('第2关起全部夜间关卡都有Boss，第2关2分30秒、第3关3分钟
         assert.ok(bosses.length > 0, `夜间关卡缺少Boss：${id}`);
         if (Number(id) === 2 || Number(id) === 3) {
             assert.equal(bosses.length, 1);
-            assert.equal(runtime.plannedDuration, Number(id) === 2 ? 300 : 360);
-            assert.equal(bosses[0].startTime, Number(id) === 2 ? 150 : 180);
+            assert.equal(runtime.plannedDuration, 300);
+            assert.equal(bosses[0].startTime, 300);
+            assert.equal(runtime.waveList[runtime.waveList.length - 1], bosses[0]);
             assert.equal(bosses[0].hatred, true);
             assert.equal(bosses[0].clearPrevEnemy, false);
             assert.deepEqual(bosses[0].enemySpawnList.map(entry => [entry.enemyId, entry.count]), [[301, 1]]);
@@ -64,25 +63,25 @@ test('第2关起全部夜间关卡都有Boss，第2关2分30秒、第3关3分钟
     }
 });
 
-test('第2关2分钟及最后一分钟各有一只鬼卷轴精英，2分30秒Boss且总时长5分钟', () => {
+test('第2关中后段保留两只精英，规划基准5分钟且Boss末波推进', () => {
     /** 正式加载器处理后的第二关波次 */
     const runtime = stage(2);
     const elites = runtime.waveList.filter(wave => wave.enemySpawnList.some(entry => entry.enemyId === 201));
     const bosses = runtime.waveList.filter(wave => wave.bossWave);
     assert.equal(runtime.plannedDuration, 300);
     assert.deepEqual(elites.map(wave => [wave.startTime, wave.enemySpawnList.map(entry => [entry.enemyId, entry.count])]),
-        [[120, [[201, 1]]], [240, [[201, 1]]]]);
+        [[180, [[201, 1]]], [240, [[201, 1]]]]);
     assert.equal(bosses.length, 1);
-    assert.equal(bosses[0].startTime, 150);
+    assert.equal(bosses[0].startTime, 300);
     assert.ok(runtime.warmupSummary.enemyIdList.includes(201));
 });
 
-test('第3关首波精英改为2分30秒，末次精英仍在5分30秒', () => {
+test('第3关精英附加于群怪中后段，不额外增加规划轮次', () => {
     /** 第三关实际固定精英波次，数量和时长保留 */
     const runtime = stage(3);
     const elites = runtime.waveList.filter(wave => wave.enemySpawnList.some(entry => entry.enemyId === 201));
-    assert.equal(runtime.plannedDuration, 360);
-    assert.deepEqual(elites.map(wave => [wave.startTime, wave.totalCount]), [[150, 1], [330, 1]]);
+    assert.equal(runtime.plannedDuration, 300);
+    assert.deepEqual(elites.map(wave => [wave.startTime, wave.totalCount]), [[180, 1], [240, 1]]);
 });
 
 test('启动加载教程、入场按需加载200张常规波次，运行关卡与源JSON一致', async () => {
@@ -143,6 +142,6 @@ test('启动加载教程、入场按需加载200张常规波次，运行关卡�
     }
     assert.equal(loaded.filter(name => /^spawnWaveData\d+$/.test(name)).length, 201);
     assert.equal(new Set(loaded).size, loaded.length);
-    assert.equal(stage(180).plannedDuration, 900);
-    assert.equal(stage(200).plannedDuration, 900);
+    assert.equal(stage(180).plannedDuration, 540);
+    assert.equal(stage(200).plannedDuration, 600);
 });

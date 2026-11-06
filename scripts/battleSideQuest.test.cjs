@@ -420,7 +420,7 @@ test('实际精英生成入口复用出生点和地图倍率，携带独立任�
     spawn.spawnEnemyByInitData = async (...args) => { calls.push(['spawn', ...args]); return {}; };
     await spawn.spawnQuestElite(201, 7, () => true);
     assert.equal(calls[1][1], 201);
-    assert.equal(calls[1][3], 1);
+    assert.equal(calls[1][3], readConfig('mapData')[app.combatData.mapId].globalMultiplier);
     assert.equal(calls[1][4].battleQuestInstanceId, 7);
     assert.equal(calls[1][4].skipBossDeathSettlement, true);
     assert.equal(calls[1][4].canBeExecuted, false);

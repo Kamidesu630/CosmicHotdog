@@ -8,7 +8,9 @@ export const ENDLESS_SPAWN_WAVE_TABLE_NAME = 'endlessData';
 
 /** 地图配置 */
 interface MapRow {
-    /** 显式计划时长，用于30%群怪边界；旧表仍按末波推算。 */
+    /** remaining按配置顺序及本波剩余量推进，缺失保留旧模式。 */
+    waveProgressMode?: string;
+    /** 旧模式节奏时长；顺序模式仅保留规划参考值。 */
     stageDuration?: number;
     /** 普通怪独立属性倍率，顺序为生命、攻击、护甲、移速、经验 */
     normalAttributeMultiplier?: number[];
@@ -46,6 +48,20 @@ interface MapRow {
 
 /** 波次配置 */
 interface SpawnWaveRow {
+    /** 本波等待上限，开局散怪60秒，群怪45秒，附加精英为0。 */
+    advanceTimeout?: number;
+    /** 剩余低于该比例可提前推进；0表示只等超时。 */
+    advanceRemainingRatio?: number;
+    /** 首领阶段群怪独立生态池。 */
+    bossSupportEcologyId?: number;
+    /** 首领支援每群怪物数。 */
+    bossSupportCount?: number;
+    /** 首领支援群数。 */
+    bossSupportClusterWave?: number;
+    /** 首领支援每轮等待上限。 */
+    bossSupportTimeout?: number;
+    /** 首领支援每轮剩余推进比例。 */
+    bossSupportRemainingRatio?: number;
     /** 开局后开始刷新的绝对时间 */
     startTime?: number;
     /** 本波怪物编号列表 */
@@ -80,6 +96,12 @@ export interface SpawnEnemyRuntime {
 
 /** 单波运行时数据 */
 export interface SpawnWaveRuntime {
+    /** 剩余量模式下本波等待上限。 */
+    advanceTimeout?: number;
+    /** 允许提前推进的剩余比例。 */
+    advanceRemainingRatio?: number;
+    /** 仅供Boss阶段重复生成的独立群怪模板。 */
+    bossSupportWave?: SpawnWaveRuntime;
     /** 波次编号 */
     wave: number;
     /** 开局后开始刷新的绝对时间 */
@@ -118,6 +140,8 @@ export interface SpawnWarmupSummary {
 
 /** 关卡运行时数据 */
 export interface SpawnStageRuntime {
+    /** 使用顺序与剩余量推进，不再按绝对秒数触发。 */
+    advanceByRemaining?: boolean;
     /** 新群怪计划的首轮时刻，旧波次不配置。 */
     clusterStartTime?: number;
     /** 群怪计划及超时续刷间隔，旧波次不配置。 */
@@ -132,7 +156,7 @@ export interface SpawnStageRuntime {
     firstHalfBossScaling: Readonly<EnemySpawnScaling>;
     /** 下半场精英出生倍率 */
     secondHalfEliteScaling: Readonly<EnemySpawnScaling>;
-    /** 与倒计时一致的预定总时长 */
+    /** 新模式按60秒加群怪轮数乘30秒折算，旧模式保留原计划时长。 */
     plannedDuration: number;
     /** 下半场普通怪默认出生倍率，召唤与事件追加单位继续使用。 */
     secondHalfScaling: Readonly<EnemySpawnScaling>;
@@ -205,6 +229,9 @@ export class EnemySpawnData {
         const normalScaling = readEnemySpawnScaling(mapRow.normalAttributeMultiplier);
         const eliteScaling = readEnemySpawnScaling(mapRow.eliteAttributeMultiplier);
         const bossScaling = readEnemySpawnScaling(mapRow.bossAttributeMultiplier);
+        /** 新模式只在普通关卡显式启用。 */
+        const advanceByRemaining = this._battleMode === BattleMode.NORMAL && mapRow.waveProgressMode === 'remaining';
+        if (mapRow.waveProgressMode !== undefined && mapRow.waveProgressMode !== 'remaining') throw new Error('[EnemySpawnData] 波次推进模式非法');
         /** 新波次明确保存原定时长，不随45秒网格的末次时间漂移。 */
         const configuredDuration = this._battleMode === BattleMode.NORMAL && mapRow.stageDuration !== undefined
             ? this.parseRequiredPositiveNumber(mapRow.stageDuration, 'mapData', mapKey, 'stageDuration') : undefined;
@@ -230,8 +257,9 @@ export class EnemySpawnData {
         const secondHalfClusterScaling = overrideNormalScaling(mapRow.secondHalfClusterHealthExpMultiplier, 'secondHalfClusterHealthExpMultiplier');
         /** 当前地图怪物波次运行时数据 */
         const stageRuntime: SpawnStageRuntime = {
-            clusterStartTime: configuredDuration === undefined ? undefined : Math.ceil(configuredDuration * 0.3),
-            clusterInterval: configuredDuration === undefined ? undefined : 45,
+            advanceByRemaining,
+            clusterStartTime: configuredDuration === undefined || advanceByRemaining ? undefined : Math.ceil(configuredDuration * 0.3),
+            clusterInterval: configuredDuration === undefined || advanceByRemaining ? undefined : 45,
             plannedDuration: 0,
             firstHalfScaling: normalScaling,
             firstHalfEliteScaling: eliteScaling,
@@ -262,18 +290,44 @@ export class EnemySpawnData {
         for (let i = 0; i < waveKeyList.length; i++) {
             const waveKey = waveKeyList[i];
             const waveRow = spawnWaveTable[waveKey];
-            const waveRuntime = this.buildWaveRuntime(waveKey, waveRow, globalMultiplier);
+            const waveRuntime: SpawnWaveRuntime = this.buildWaveRuntime(waveKey, waveRow, globalMultiplier);
             if (this._battleMode === BattleMode.NORMAL && mapRow.normalWaveMultiplier !== undefined) {
                 /** 精英/Boss与杂兵使用已分开的波次，不混改大型目标数值。 */
                 const units = app.dataConfig.getTable<Record<string, { unitType: string }>>('unitData');
                 if (!Number.isFinite(mapRow.normalWaveMultiplier) || mapRow.normalWaveMultiplier <= 0) throw new Error('[EnemySpawnData] 普通波次倍率非法');
                 if (waveRuntime.enemySpawnList.every(entry => units[entry.enemyId].unitType === 'enemy')) waveRuntime.baseMultiplier *= mapRow.normalWaveMultiplier;
             }
-            if (this._battleMode === BattleMode.NORMAL && mapRow.phaseCountMultipliers !== undefined && mapRow.phaseCountMultipliers.length > 0) {
+            if (this._battleMode === BattleMode.NORMAL && !advanceByRemaining && mapRow.phaseCountMultipliers !== undefined && mapRow.phaseCountMultipliers.length > 0) {
                 this.applyPhaseBudget(waveRuntime, mapRow.phaseCountMultipliers, spawnWaveTable, configuredDuration);
             }
             if (this._battleMode === BattleMode.NORMAL && mapRow.monsterEcologyId !== undefined) {
                 this.applyMonsterEcology(waveRuntime, mapRow.monsterEcologyId);
+            }
+            if (advanceByRemaining) {
+                if (waveRuntime.advanceTimeout === undefined || waveRuntime.advanceRemainingRatio === undefined) throw new Error('[EnemySpawnData] 顺序波次缺少推进参数');
+                if (waveRuntime.bossWave) {
+                    /** 复用原解析器构建独立支援，不读取最后一波或额外减半。 */
+                    const supportCount = this.parseRequiredPositiveNumber(waveRow.bossSupportCount, 'spawnWave', waveKey, 'bossSupportCount');
+                    const supportGroups = this.parseRequiredPositiveNumber(waveRow.bossSupportClusterWave, 'spawnWave', waveKey, 'bossSupportClusterWave');
+                    const supportEcology = this.parseRequiredPositiveNumber(waveRow.bossSupportEcologyId, 'spawnWave', waveKey, 'bossSupportEcologyId');
+                    if (!Number.isInteger(supportCount) || !Number.isInteger(supportGroups) || !Number.isInteger(supportEcology)) throw new Error('[EnemySpawnData] Boss支援数量和生态编号必须为整数');
+                    const support = this.buildWaveRuntime(waveKey, { ...waveRow, startTime: Math.max(60, waveRuntime.startTime),
+                        enemyId: [110], count: [supportCount], clusterWave: supportGroups, duration: 0,
+                        bossWave: false, isClusterWave: true, clearPrevEnemy: false,
+                        advanceTimeout: waveRow.bossSupportTimeout, advanceRemainingRatio: waveRow.bossSupportRemainingRatio }, globalMultiplier);
+                    support.wave = -waveRuntime.wave;
+                    if (mapRow.normalWaveMultiplier !== undefined) support.baseMultiplier *= mapRow.normalWaveMultiplier;
+                    this.applyMonsterEcology(support, supportEcology);
+                    if (support.advanceTimeout === undefined || support.advanceTimeout <= 0 || support.advanceRemainingRatio === undefined) throw new Error('[EnemySpawnData] Boss支援缺少推进参数');
+                    waveRuntime.bossSupportWave = support;
+                }
+                /** 同时检查原始群怪与独立Boss支援的实际数量。 */
+                const groups = waveRuntime.bossSupportWave === undefined ? [waveRuntime] : [waveRuntime, waveRuntime.bossSupportWave];
+                const maxGroups = Math.min(9, 6 + Math.ceil(Math.max(0, this._mapId - 10) / 20));
+                for (const group of groups) if (group.isClusterWave) {
+                    const perGroup = group.totalCount / group.clusterCount;
+                    if (group.clusterCount > maxGroups || perGroup < 15 || perGroup > 30 || group.totalCount > 140) throw new Error('[EnemySpawnData] 群怪数量超出约束');
+                }
             }
             if (stageRuntime.waveMap.has(waveRuntime.wave)) {
                 throw new Error(`[EnemySpawnData] 波次编号重复: table=${spawnWaveTableName}, wave=${waveRuntime.wave}`);
@@ -299,12 +353,17 @@ export class EnemySpawnData {
             stageRuntime.waveMap.set(bossWave.wave, bossWave);
         }
 
-        if (this._battleMode === BattleMode.ENDLESS) {
+        if (this._battleMode === BattleMode.ENDLESS || advanceByRemaining) {
             stageRuntime.waveList.sort(this.sortEndlessWaveRuntime);
         } else {
             stageRuntime.waveList.sort(this.sortWaveRuntime);
         }
-        if (this._battleMode === BattleMode.NORMAL && this._mapId === 1) {
+        if (advanceByRemaining) {
+            /** 每关第一次群怪只允许一群，后续上限另按关卡段验证。 */
+            const firstCluster = stageRuntime.waveList.find(wave => wave.isClusterWave);
+            if (firstCluster === undefined || firstCluster.clusterCount !== 1) throw new Error('[EnemySpawnData] 首次群怪必须配置一群');
+        }
+        if (this._battleMode === BattleMode.NORMAL && this._mapId === 1 && !advanceByRemaining) {
             /** 第一关精英来源配置 */
             const units = app.dataConfig.getTable<Record<string, { unitType: string }>>('unitData');
             for (const wave of stageRuntime.waveList) {
@@ -321,8 +380,8 @@ export class EnemySpawnData {
         /** 常规波结束判定与计时面板使用相同规则，不随加时改变半场边界。 */
         const normalWaves = stageRuntime.waveList.filter(wave => !wave.bossWave);
         if (normalWaves.length === 0) throw new Error('[EnemySpawnData] 关卡缺少常规波次');
-        stageRuntime.plannedDuration = configuredDuration === undefined
-            ? Math.max(...normalWaves.map(wave => wave.startTime)) + BATTLE_CLEAR_EXTEND_SECOND : configuredDuration;
+        stageRuntime.plannedDuration = advanceByRemaining ? 60 + stageRuntime.waveList.filter(wave => wave.isClusterWave).length * 30
+            : configuredDuration === undefined ? Math.max(...normalWaves.map(wave => wave.startTime)) + BATTLE_CLEAR_EXTEND_SECOND : configuredDuration;
         this._currentStageRuntime = stageRuntime;
     }
 
@@ -368,6 +427,10 @@ export class EnemySpawnData {
         const enemyIdList = this.parseRequiredIntegerArray(waveRow.enemyId, 'spawnWave', waveKey, 'enemyId', true);
         const countList = this.parseRequiredIntegerArray(waveRow.count, 'spawnWave', waveKey, 'count', true);
         const duration = this.parseRequiredNumber(waveRow.duration, 'spawnWave', waveKey, 'duration', false);
+        /** 旧表不配置则仍使用时间调度；新表的0用于附加精英直接放行。 */
+        const advanceTimeout = waveRow.advanceTimeout === undefined ? undefined : this.parseRequiredNumber(waveRow.advanceTimeout, 'spawnWave', waveKey, 'advanceTimeout', false);
+        const advanceRemainingRatio = waveRow.advanceRemainingRatio === undefined ? undefined : this.parseRequiredNumber(waveRow.advanceRemainingRatio, 'spawnWave', waveKey, 'advanceRemainingRatio', false);
+        if ((advanceTimeout !== undefined && advanceTimeout < 0) || (advanceRemainingRatio !== undefined && (advanceRemainingRatio < 0 || advanceRemainingRatio >= 1))) throw new Error('[EnemySpawnData] 波次推进参数非法');
         /** 波次系数占关卡全局系数的比例 */
         const waveMultiplier = this.parseRequiredNumber(waveRow.baseMultiplier, 'spawnWave', waveKey, 'baseMultiplier', true);
         /** 最终怪物系数 */
@@ -402,6 +465,7 @@ export class EnemySpawnData {
         }
 
         return {
+            advanceTimeout, advanceRemainingRatio,
             wave: wave,
             startTime: startTime,
             duration: duration,
@@ -464,8 +528,10 @@ export class EnemySpawnData {
         const enemyIdSet: Set<number> = new Set();
         const maxCountByEnemyId: Map<number, number> = new Map();
 
-        for (let i = 0; i < stageRuntime.waveList.length; i++) {
-            const waveRuntime = stageRuntime.waveList[i];
+        /** Boss支援不进入主波次顺序，但必须预热它实际使用的物种。 */
+        const waves = stageRuntime.waveList.flatMap(wave => wave.bossSupportWave === undefined ? [wave] : [wave, wave.bossSupportWave]);
+        for (let i = 0; i < waves.length; i++) {
+            const waveRuntime = waves[i];
             warmupSummary.totalSpawnCount += waveRuntime.totalCount;
             if (waveRuntime.totalCount > warmupSummary.maxWaveCount) {
                 warmupSummary.maxWaveCount = waveRuntime.totalCount;

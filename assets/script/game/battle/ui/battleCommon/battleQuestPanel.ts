@@ -70,7 +70,7 @@ export class BattleQuestPanel extends BaseWindow {
             return;
         }
         /** 当前地图昼夜、精英组及精英开放时间配置 */
-        const mapRow = app.dataConfig.getTable<Record<string, { daytime: boolean; ecologyMonsterIds: number[]; eliteStartTime: number }>>('mapData')[String(app.combatData.mapId)];
+        const mapRow = app.dataConfig.getTable<Record<string, { daytime: boolean; ecologyMonsterIds: number[]; eliteStartTime: number; waveProgressMode?: string }>>('mapData')[String(app.combatData.mapId)];
         if (typeof mapRow.daytime !== 'boolean') {
             throw new Error(`[BattleQuestPanel] 地图昼夜配置非法: mapId=${app.combatData.mapId}`);
         }
@@ -93,14 +93,15 @@ export class BattleQuestPanel extends BaseWindow {
                 stageQuestTable[questId] = row;
             }
         }
-        /** 教程保持原目标，第一关击杀末尾精英，其余关卡击杀首领 */
+        /** 新顺序模式统一击杀首领，旧第一关保留末尾精英目标。 */
+        const legacyFirstStage = app.combatData.mapId === 1 && mapRow.waveProgressMode !== 'remaining';
         const objectiveType = app.combatData.mapId === 0 ? 'completeTutorial' : 'killBoss';
         if (questTable[questId].targetCount !== 1 || questTable[questId].objectiveType !== objectiveType) {
             throw new Error(`[BattleQuestPanel] 主线任务目标配置非法: questId=${questId}`);
         }
         this._mainQuest = app.combatData.mapId === 0 ? questTable[questId]
-            : { ...questTable[questId], objectiveType: app.combatData.mapId === 1 ? 'killFinalElite' : 'killBoss',
-                description: app.combatData.mapId === 1 ? '击杀最后一只精英怪物' : '击杀首领' };
+            : { ...questTable[questId], objectiveType: legacyFirstStage ? 'killFinalElite' : 'killBoss',
+                description: legacyFirstStage ? '击杀最后一只精英怪物' : '击杀首领' };
         this._mainItem = this.createItem(this._mainQuest, -1);
         this._sideQuestSystem = new BattleSideQuestSystem(stageQuestTable, mapRow.ecologyMonsterIds, {
             spawnTarget: (data, isCurrent) => data.enemyId === 1099 ? this.spawnObelisk(data, isCurrent)

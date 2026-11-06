@@ -16,7 +16,7 @@ function createDeath(){
         notification:{emit:()=>events.push('event')},taskSystem:{recordKillEnemy:()=>events.push('task')}};
     const Stats=extractClass('assets/script/game/entity/unit/unitStats.ts',['dieBySelfDestruct','onCurrentHealthZero'],{app,AppEventType:{ENEMY_DEAD_EVENT:'dead'}});
     const stats=Object.assign(new Stats(),{_isDead:false,_lastDamageCasterNode:{},_lastDamageAllowsEquipmentSet:true,node:{},
-        unitController:{campId:2,unitData:{},die:isSelf=>events.push(isSelf?'selfDeath':'normalDeath')},
+        unitController:{campId:2,unitData:{},recycleRampageEffect(){},die:isSelf=>events.push(isSelf?'selfDeath':'normalDeath')},
         recycleHpUi(){},isBossUnit:()=>false,shouldReportEnemyKilled:()=>true,shouldRecordEnemyTask:()=>true,readTaskTypeKey:()=> 'enemy_melee',
         cancelActiveEnemySkills:()=>events.push('cancelSkills'),spawnDeathDrops:()=>{events.push('drops');return 1;}});
     return {app,events,stats};
@@ -28,7 +28,8 @@ test('自爆与普通死亡共用结算且只执行一次，召唤物仍不提�
     self.stats.dieBySelfDestruct();
     self.stats.dieBySelfDestruct();
     assert.equal(self.stats._currentHealth,0);
-    assert.deepEqual(self.events,['equipment','kill','task','cancelSkills','clear','event','unregister','drops','selfDeath']);
+    // 自爆沿当前正式规则不记为玩家主动击杀任务，死亡注销和回收仍各执行一次。
+    assert.deepEqual(self.events,['equipment','kill','cancelSkills','clear','event','unregister','drops','selfDeath']);
     /** 同一对象进入下一生命周期后，普通血量归零仍使用默认死亡表现。 */
     self.stats._isDead=false;
     self.stats.onCurrentHealthZero();
@@ -46,7 +47,10 @@ test('独立自爆技能生效即伤害和死亡，不进入攻击动作阶段',
     /** 执行真实自爆组件及完整施法基类。 */
     const battle=require('./enemySkillTestHelpers.cjs').createSkillContext();
     const damages=[];
-    battle.app.combatData.unitRegistrySystem.findTargetsInRangeByWorldPosition=()=>[{stats:{takeDamage:damage=>damages.push(damage)}}];
+    /** 返回仍登记的同一目标实例，执行真实生命周期复查。 */
+    const target={node:{},stats:{isDead:false,takeDamage:damage=>damages.push(damage)}};
+    battle.app.combatData.unitRegistrySystem.findTargetsInRangeByWorldPosition=()=>[target];
+    battle.app.combatData.unitRegistrySystem.getUnitByNode=()=>target;
     const skill=battle.createSkill(301);
     assert.equal(await skill.triggerByTargetNode(battle.app.combatData.heroData.node,0),true);
     assert.deepEqual(damages,[44]);
@@ -75,7 +79,7 @@ test('自爆本体立即回收，独立特效不因本体复用移动，普通�
     assert.deepEqual({...spawned[4]},{x:5,y:8,z:0});
     skill.node.worldPosition.x=100;
     assert.equal(spawned[4].x,5);
-    battle.pending[0]({active:false});
+    battle.pending[0]({active:false,getChildByName:()=>({getComponent:()=>({width:128})}),setScale(){}});
     await Promise.resolve();await Promise.resolve();
     assert.equal(battle.events.at(-1)[0],'effectPlay');
     unit.die();
