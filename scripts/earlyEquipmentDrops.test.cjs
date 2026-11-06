@@ -18,11 +18,37 @@ test('全部关卡宝箱勾玉装备概率相等且各35%，词条降至19%', ()
         assert.equal(row.rewardWeights[1] / 300, 0.19);
     }
     assert.deepEqual(groups[1].equipmentQualityWeights, [100, 0, 0, 0, 0]);
-    assert.deepEqual(groups[2].equipmentQualityWeights, [99.5, 0.5, 0, 0, 0]);
-    for (const stage of [1, 2, 3, 4, 5]) assert.equal(getUnlockedEquipmentGrade(stage), 2);
-    assert.equal(getUnlockedEquipmentGrade(51), 3);
-    assert.equal(getUnlockedEquipmentGrade(111), 4);
-    assert.equal(getUnlockedEquipmentGrade(151), 5);
+    assert.deepEqual(groups[5].equipmentQualityWeights, [99.5, 0.5, 0, 0, 0]);
+    for (const stage of [1, 2, 3, 4]) assert.equal(getUnlockedEquipmentGrade(stage), 1);
+    for (const [stage, grade] of [[5, 2], [19, 2], [20, 3], [39, 3], [40, 4], [69, 4], [70, 5], [100, 5]]) {
+        assert.equal(getUnlockedEquipmentGrade(stage), grade);
+    }
+    /** 全部关卡的实际权重与解锁边界一致，紫橙首发仍为极低概率。 */
+    for (const [key, map] of Object.entries(readConfig('mapData'))) {
+        if (Number(key) === 0) continue;
+        const weights = groups[map.dropGroupId].equipmentQualityWeights;
+        assert.ok(Math.abs(weights.reduce((sum, weight) => sum + weight, 0) - 100) < 1e-9);
+        assert.equal(weights.findLastIndex(weight => weight > 0) + 1, getUnlockedEquipmentGrade(Number(key)));
+    }
+    assert.equal(groups[20].equipmentQualityWeights[2], 0.5);
+    assert.equal(groups[40].equipmentQualityWeights[3], 0.5);
+    assert.equal(groups[70].equipmentQualityWeights[4], 0.1);
+    for (const [start, end, grade] of [[5, 19, 2], [20, 39, 3], [40, 69, 4], [70, 200, 5]]) {
+        assert.equal(groups[end].equipmentQualityWeights[grade - 1], 80);
+        for (let stage = start + 1; stage <= end; stage++) {
+            assert.ok(groups[stage].equipmentQualityWeights[grade - 1] >= groups[stage - 1].equipmentQualityWeights[grade - 1]);
+            assert.ok(groups[stage].equipmentQualityWeights[grade - 2] <= groups[stage - 1].equipmentQualityWeights[grade - 2]);
+        }
+    }
+    for (const [stage, grade] of [[20, 3], [40, 4], [70, 5]]) {
+        /** 同一解锁关既能抽中旧品级，也能极低概率抽中新品级，不保底发放。 */
+        const data = new TreasureBoxRewardData(readConfig('mapData')[stage], groups, readConfig('equipmentData'), () => {});
+        for (const [roll, expected] of [[0, 1], [0.999999, grade]]) {
+            const rolls = [roll, 0];
+            const reward = data.rollEquipmentReward(() => rolls.shift());
+            assert.equal(readConfig('equipmentData')[reward.equipmentId].grade, expected);
+        }
+    }
 });
 
 test('普通探索箱沿用原概率，精英宝箱三类各三成，首领金币装备各四成', () => {

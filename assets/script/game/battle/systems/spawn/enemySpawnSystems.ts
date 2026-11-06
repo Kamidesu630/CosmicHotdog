@@ -1085,24 +1085,28 @@ export class EnemySpawnSystems extends BaseWindow {
             if (this.hasReachedEnemyMaxCount()) {
                 return false;
             }
+            /** 按实际战斗时间切换散怪，人口阻塞后不补刷过期的蜘蛛。 */
+            const enemyId = enemyState.enemySpawnRuntime.subsequentEnemyId !== undefined
+                && this.elapsedBattleTime - activeWaveState.spawnStartTime >= enemyState.enemySpawnRuntime.enemySwitchTime
+                ? enemyState.enemySpawnRuntime.subsequentEnemyId : enemyState.enemySpawnRuntime.enemyId;
             /** 本次怪物出生坐标 */
             let spawnPosition: Vec3 | null;
             /** 本只怪物所属的集群下标 */
             let clusterIndex = -1;
             if (activeWaveState.waveRuntime.isClusterWave
-                && this._unitAllData[String(enemyState.enemySpawnRuntime.enemyId)].unitType !== 'boss') {
+                && this._unitAllData[String(enemyId)].unitType !== 'boss') {
                 clusterIndex = enemyState.spawnedCount % activeWaveState.clusterSpawnAreas.length;
                 /** 本只怪物所属的集群出生区域 */
                 const clusterSpawnArea = activeWaveState.clusterSpawnAreas[clusterIndex];
                 spawnPosition = this.findClusterWaveSpawnWorldPosition(clusterSpawnArea);
             } else {
-                spawnPosition = this.findSpawnWorldPosition(enemyState.enemySpawnRuntime.enemyId);
+                spawnPosition = this.findSpawnWorldPosition(enemyId);
             }
             if (spawnPosition === null) {
                 return false;
             }
             /** 当前目标类型及是否需要独立保留波次生成进度 */
-            const unitType = this._unitAllData[String(enemyState.enemySpawnRuntime.enemyId)].unitType;
+            const unitType = this._unitAllData[String(enemyId)].unitType;
             const isBoss = unitType === 'boss';
             /** 只将最后一个精英条目的最后一只标记为第一关胜利目标 */
             const isFinalElite = unitType === 'elites' && app.combatData.battleMode === BattleMode.NORMAL && app.combatData.mapId === 1 && !this.currentStageRuntime.advanceByRemaining
@@ -1128,7 +1132,7 @@ export class EnemySpawnSystems extends BaseWindow {
                     wavePopulation: activeWaveState.population };
             }
             const enemyNode = await this.spawnEnemy(
-                enemyState.enemySpawnRuntime.enemyId,
+                enemyId,
                 spawnPosition,
                 activeWaveState.waveRuntime.baseMultiplier,
                 activeWaveState.waveRuntime.hatred,
@@ -1145,7 +1149,7 @@ export class EnemySpawnSystems extends BaseWindow {
                 return false;
             }
             // 清场时可能仍有跨帧取池中的小怪，只回收这类延迟生成的小怪。
-            if (this._isWaveSpawnPausedByGm && this._unitAllData[String(enemyState.enemySpawnRuntime.enemyId)].unitType === 'enemy') {
+            if (this._isWaveSpawnPausedByGm && unitType === 'enemy') {
                 app.combatData.battleEffectSystem.clearEffectsByUnitNode(enemyNode);
                 (app.combatData.unitRegistrySystem.getUnitByNode(enemyNode).controller as UnitController).recycle();
                 return false;
@@ -1156,7 +1160,7 @@ export class EnemySpawnSystems extends BaseWindow {
                 });
             }
             if (isFinalElite) this._finalEliteSpawned = true;
-            if (this._unitAllData[String(enemyState.enemySpawnRuntime.enemyId)].unitType === 'elites') {
+            if (unitType === 'elites') {
                 app.combatData.commonBattleHUD.showEnemyWaveWarning(false, '精英怪物来袭');
             }
             this.showClusterWaveArrival(activeWaveState);

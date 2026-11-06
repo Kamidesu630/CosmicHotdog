@@ -98,6 +98,10 @@ export interface SpawnEnemyRuntime {
     spawnRateStart?: number;
     /** 曲线散怪每秒增加的生成密度。 */
     spawnRateAcceleration?: number;
+    /** 散怪达到切换时间后使用的怪物编号。 */
+    subsequentEnemyId?: number;
+    /** 散怪种类切换的相对开波秒数。 */
+    enemySwitchTime?: number;
 }
 
 /** 单波运行时数据 */
@@ -327,6 +331,10 @@ export class EnemySpawnData {
                     entry.spawnRateStart = startRate;
                     entry.spawnRateAcceleration = (endRate - startRate) / waveRuntime.duration;
                     entry.count = Math.round((startRate * waveRuntime.duration + entry.count) / 2);
+                    if (this._mapId >= 11) {
+                        entry.subsequentEnemyId = 152;
+                        entry.enemySwitchTime = 15;
+                    }
                 }
                 waveRuntime.totalCount = waveRuntime.enemySpawnList.reduce((sum, entry) => sum + entry.count, 0);
             }
@@ -566,11 +574,16 @@ export class EnemySpawnData {
 
             for (let j = 0; j < waveRuntime.enemySpawnList.length; j++) {
                 const enemySpawnRuntime = waveRuntime.enemySpawnList[j];
-                enemyIdSet.add(enemySpawnRuntime.enemyId);
-
-                const oldMaxCount = maxCountByEnemyId.get(enemySpawnRuntime.enemyId);
-                if (oldMaxCount === undefined || enemySpawnRuntime.count > oldMaxCount) {
-                    maxCountByEnemyId.set(enemySpawnRuntime.enemyId, enemySpawnRuntime.count);
+                /** 分时散怪的两种单位都提前加载，不重复增加波次预算。 */
+                const enemyIds = enemySpawnRuntime.subsequentEnemyId === undefined ? [enemySpawnRuntime.enemyId]
+                    : [enemySpawnRuntime.enemyId, enemySpawnRuntime.subsequentEnemyId];
+                for (const enemyId of enemyIds) {
+                    enemyIdSet.add(enemyId);
+                    /** 本物种的预热数量上限。 */
+                    const oldMaxCount = maxCountByEnemyId.get(enemyId);
+                    if (oldMaxCount === undefined || enemySpawnRuntime.count > oldMaxCount) {
+                        maxCountByEnemyId.set(enemyId, enemySpawnRuntime.count);
+                    }
                 }
             }
         }

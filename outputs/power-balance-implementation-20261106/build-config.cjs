@@ -71,11 +71,17 @@ for (const row of economy) {
 }
 /** 教程显式零推荐战力，运行时不参与战力差修正。 */
 if (original('mapData')[0] !== undefined) mapUpdates[0] = { recommendedPower: 0 };
-for (const id of Object.keys(original('globalDropData'))) dropUpdates[id] = {
+/** 最新逐关品质曲线，20、40、70关只开启新品级的小概率抽取。 */
+const qualityWeights = require('./quality-weights.json');
+for (const id of qualityWeights.map((values, index) => String(index + 1))) {
+    mapUpdates[id].dropGroupId = Number(id);
+    dropUpdates[id] = {
+    ...original('globalDropData')[original('mapData')[id].dropGroupId],
     eliteAccessoryChance: 2, bossAccessoryChance: 3, eliteEquipmentChance: 30, bossEquipmentChance: 50,
     eliteRewardWeights: [30, 30, 5, 30, 5], bossRewardWeights: [40, 0, 10, 40, 10],
-    ...(id === '1' ? { equipmentQualityWeights: [100, 0, 0, 0, 0], description: '第1～4关装备均为白色；精英饰品合计2%，首领饰品合计3%' } : {}),
-};
+    equipmentQualityWeights: qualityWeights[Number(id) - 1],
+    };
+}
 assert.equal(mapUpdates[100].recommendedPower, 40000);
 assert.equal(mapUpdates[200].recommendedPower, 80000);
 assert.deepEqual(economy.slice(0, 4).map(row => row.recommendedPower), [200, 700, 800, 1200]);

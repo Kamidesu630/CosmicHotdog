@@ -77,6 +77,64 @@ test('全部200关开场散怪密度从每秒0.5线性提升，累计数量与�
     assert.equal(stage(0).waveList.some(wave => wave.enemySpawnList.some(entry => entry.spawnRateStart !== undefined)), false);
 });
 
+test('第11关起首波15秒切换自爆怪，资源预热包含两种怪且自爆怪可参与集群', async () => {
+    for (let id = 1; id <= 200; id++) {
+        /** 当前开场散怪及其共享出生预算。 */
+        const run = stage(id), entry = run.waveList.find(wave => wave.duration === 60).enemySpawnList[0];
+        assert.equal(entry.enemyId, 110);
+        assert.equal(entry.subsequentEnemyId, id >= 11 ? 152 : undefined);
+        assert.equal(entry.enemySwitchTime, id >= 11 ? 15 : undefined);
+        if (id >= 11) {
+            assert(run.warmupSummary.enemyIdList.includes(152));
+            assert(run.warmupSummary.maxCountByEnemyId.get(152) >= entry.count);
+            /** 自爆怪保持已解锁集群池与有效抽选权重。 */
+            const ecology = table('monsterEcologyData')[table('mapData')[id].monsterEcologyId];
+            assert(ecology.clusterWeights[ecology.clusterIds.indexOf(152)] > 0);
+        }
+    }
+    assert.equal(table('unitData')[152].canCluster, true);
+    assert(table('unitData')[152].useSkill.includes(301));
+    for (const id of [10, 11, 200]) {
+        /** 直接执行正式单波生成入口，验证15秒边界与人口阻塞后的实际种类。 */
+        const spawn = system(id), generated = [];
+        spawn.activateReadyWaveList();
+        const state = spawn._remainingWaveState;
+        spawn.waitUntilGameResumed = async () => {};
+        spawn.findSpawnWorldPosition = enemyId => ({ enemyId });
+        spawn.spawnEnemy = async (enemyId, position) => { assert.equal(position.enemyId, enemyId); generated.push(enemyId); return {}; };
+        spawn.showClusterWaveArrival = () => {};
+        spawn.tryBlockByBossWave = async () => {};
+        spawn.elapsedBattleTime = 14.99;
+        await spawn.processSingleWave(state);
+        spawn.elapsedBattleTime = 15;
+        await spawn.processSingleWave(state);
+        spawn.hasReachedEnemyMaxCount = () => true;
+        spawn.elapsedBattleTime = 20;
+        assert.equal(await spawn.processSingleWave(state), false);
+        spawn.hasReachedEnemyMaxCount = () => false;
+        spawn.elapsedBattleTime = 45;
+        await spawn.processSingleWave(state);
+        assert.deepEqual(generated, id >= 11 ? [110, 152, 152] : [110, 110, 110]);
+        assert.equal(state.population.total, state.waveRuntime.totalCount);
+    }
+});
+
+test('自爆怪集群与Boss支援走既有生态抽选，保留组数和总预算', () => {
+    /** 临时将第11关生态集群池权重集中到自爆怪，验证实际生成模板。 */
+    const ecology = table('monsterEcologyData')[table('mapData')[11].monsterEcologyId], previous = ecology.clusterWeights;
+    try {
+        ecology.clusterWeights = ecology.clusterIds.map(id => id === 152 ? 1 : 0);
+        /** 正式关卡加载结果，不替换生态分配实现。 */
+        const run = stage(11), clusters = run.waveList.filter(wave => wave.isClusterWave);
+        for (const wave of [...clusters, run.waveList.find(wave => wave.bossWave).bossSupportWave]) {
+            assert(wave.enemySpawnList.every(entry => entry.enemyId === 152));
+            assert.equal(wave.enemySpawnList.reduce((sum, entry) => sum + entry.count, 0), wave.totalCount);
+        }
+    } finally {
+        ecology.clusterWeights = previous;
+    }
+});
+
 test('前十关开场散怪结束后每秒独立补一只蜘蛛，阻塞不积压且不影响主波计数', () => {
     for (const id of [1, 5, 10, 11]) {
         /** 逐关验证补刷边界及Boss阶段。 */

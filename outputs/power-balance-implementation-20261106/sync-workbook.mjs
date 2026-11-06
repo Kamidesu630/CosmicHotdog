@@ -55,6 +55,20 @@ if (process.argv.includes('--inspect')) {
             sheet.getRangeByIndexes(0, column, 3, 1).values = [[field.key], [field.description], [field.type]];
             sheet.getRangeByIndexes(0, column, used.length, 1).format.columnWidth = 29;
         }
+        /** 新概率边界需要的独立奖励组，复用末行格式后追加完整配置。 */
+        const existingIds = new Set(used.slice(3).map(row => String(row[0])));
+        for (const [id, values] of Object.entries(updates)) {
+            if (existingIds.has(id) || id === '0') continue;
+            /** 当前新增配置的行号。 */
+            const index = used.length;
+            sheet.getRangeByIndexes(index, 0, 1, headers.length).copyFrom(sheet.getRangeByIndexes(index - 1, 0, 1, headers.length), 'all');
+            sheet.getRangeByIndexes(index, 0, 1, headers.length).values = [headers.map(key => {
+                /** 编号来自配置键，数组沿用程序源表的逗号分隔格式。 */
+                const value = key === 'id' ? Number(id) : values[key];
+                return Array.isArray(value) ? value.join(',') : value;
+            })];
+            used.push([Number(id)]);
+        }
         for (let index = 3; index < used.length; index++) {
             /** 当前数据行对应的配置编号。 */
             const id = String(used[index][0]), values = updates[id];
@@ -73,7 +87,7 @@ if (process.argv.includes('--inspect')) {
     const after = await workbook.render({ sheetName: 'mapData', range: 'X1:AG6', scale: 1.3, format: 'png' });
     await fs.writeFile(path.join(output, 'source-map-after.png'), new Uint8Array(await after.arrayBuffer()));
     /** 新增掉落字段的视觉检查。 */
-    const drops = await workbook.render({ sheetName: 'globalDropData', range: 'I1:N7', scale: 1.5, format: 'png' });
+    const drops = await workbook.render({ sheetName: 'globalDropData', range: 'A1:F15', scale: 1.2, format: 'png' });
     await fs.writeFile(path.join(output, 'source-drops-after.png'), new Uint8Array(await drops.arrayBuffer()));
     /** 先写入输出目录，经导出校验后再同步回源表。 */
     const result = await SpreadsheetFile.exportXlsx(workbook);

@@ -177,7 +177,7 @@
     "globalMultiplier": 1.2,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 1,
+    "dropGroupId": 2,
     "levelName": "1-2",
     "eliteStartTime": -1,
     "secondHalfMultiplier": [
@@ -270,7 +270,7 @@
     "globalMultiplier": 1.3,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 1,
+    "dropGroupId": 3,
     "levelName": "1-3",
     "eliteStartTime": 180,
     "secondHalfMultiplier": [
@@ -363,7 +363,7 @@
     "globalMultiplier": 1.4,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 1,
+    "dropGroupId": 4,
     "levelName": "1-4",
     "eliteStartTime": 180,
     "secondHalfMultiplier": [
@@ -456,7 +456,7 @@
     "globalMultiplier": 1.5,
     "daytime": true,
     "boxWeights": 20,
-    "dropGroupId": 2,
+    "dropGroupId": 5,
     "levelName": "1-5",
     "eliteStartTime": 180,
     "secondHalfMultiplier": [
@@ -551,7 +551,7 @@
     "globalMultiplier": 1.6,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 2,
+    "dropGroupId": 6,
     "levelName": "1-6",
     "eliteStartTime": 180,
     "secondHalfMultiplier": [
@@ -646,7 +646,7 @@
     "globalMultiplier": 1.7,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 2,
+    "dropGroupId": 7,
     "levelName": "1-7",
     "eliteStartTime": 180,
     "secondHalfMultiplier": [
@@ -741,7 +741,7 @@
     "globalMultiplier": 1.8,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 2,
+    "dropGroupId": 8,
     "levelName": "1-8",
     "eliteStartTime": 180,
     "secondHalfMultiplier": [
@@ -836,7 +836,7 @@
     "globalMultiplier": 1.9,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 2,
+    "dropGroupId": 9,
     "levelName": "1-9",
     "eliteStartTime": 180,
     "secondHalfMultiplier": [
@@ -931,7 +931,7 @@
     "globalMultiplier": 2,
     "daytime": true,
     "boxWeights": 20,
-    "dropGroupId": 2,
+    "dropGroupId": 10,
     "levelName": "1-10",
     "eliteStartTime": 180,
     "secondHalfMultiplier": [
@@ -1029,7 +1029,7 @@
     "globalMultiplier": 2.1,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 3,
+    "dropGroupId": 11,
     "levelName": "1-11",
     "eliteStartTime": 240,
     "secondHalfMultiplier": [
@@ -1127,7 +1127,7 @@
     "globalMultiplier": 2.2,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 3,
+    "dropGroupId": 12,
     "levelName": "1-12",
     "eliteStartTime": 280,
     "secondHalfMultiplier": [
@@ -1225,7 +1225,7 @@
     "globalMultiplier": 2.3,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 3,
+    "dropGroupId": 13,
     "levelName": "1-13",
     "eliteStartTime": 195,
     "secondHalfMultiplier": [
@@ -1323,7 +1323,7 @@
     "globalMultiplier": 2.4,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 3,
+    "dropGroupId": 14,
     "levelName": "1-14",
     "eliteStartTime": 210,
     "secondHalfMultiplier": [
@@ -1421,7 +1421,7 @@
     "globalMultiplier": 2.5,
     "daytime": true,
     "boxWeights": 20,
-    "dropGroupId": 3,
+    "dropGroupId": 15,
     "levelName": "1-15",
     "eliteStartTime": 185,
     "secondHalfMultiplier": [
@@ -1521,7 +1521,7 @@
     "globalMultiplier": 2.6,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 3,
+    "dropGroupId": 16,
     "levelName": "1-16",
     "eliteStartTime": 225,
     "secondHalfMultiplier": [
@@ -1621,7 +1621,7 @@
     "globalMultiplier": 2.7,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 3,
+    "dropGroupId": 17,
     "levelName": "1-17",
     "eliteStartTime": 260,
     "secondHalfMultiplier": [
@@ -1721,7 +1721,7 @@
     "globalMultiplier": 2.8,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 3,
+    "dropGroupId": 18,
     "levelName": "1-18",
     "eliteStartTime": 175,
     "secondHalfMultiplier": [
@@ -1821,7 +1821,7 @@
     "globalMultiplier": 2.9,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 3,
+    "dropGroupId": 19,
     "levelName": "1-19",
     "eliteStartTime": 220,
     "secondHalfMultiplier": [
@@ -1921,7 +1921,7 @@
     "globalMultiplier": 3,
     "daytime": true,
     "boxWeights": 20,
-    "dropGroupId": 3,
+    "dropGroupId": 20,
     "levelName": "1-20",
     "eliteStartTime": 210,
     "secondHalfMultiplier": [
@@ -2022,7 +2022,7 @@
     "globalMultiplier": 3.1,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 4,
+    "dropGroupId": 21,
     "levelName": "1-21",
     "eliteStartTime": 245,
     "secondHalfMultiplier": [
@@ -2123,7 +2123,7 @@
     "globalMultiplier": 3.2,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 4,
+    "dropGroupId": 22,
     "levelName": "1-22",
     "eliteStartTime": 285,
     "secondHalfMultiplier": [
@@ -2224,7 +2224,7 @@
     "globalMultiplier": 3.3,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 4,
+    "dropGroupId": 23,
     "levelName": "1-23",
     "eliteStartTime": 200,
     "secondHalfMultiplier": [
@@ -2325,7 +2325,7 @@
     "globalMultiplier": 3.4,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 4,
+    "dropGroupId": 24,
     "levelName": "1-24",
     "eliteStartTime": 215,
     "secondHalfMultiplier": [
@@ -2426,7 +2426,7 @@
     "globalMultiplier": 3.5,
     "daytime": true,
     "boxWeights": 20,
-    "dropGroupId": 4,
+    "dropGroupId": 25,
     "levelName": "1-25",
     "eliteStartTime": 190,
     "secondHalfMultiplier": [
@@ -2528,7 +2528,7 @@
     "globalMultiplier": 3.6,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 4,
+    "dropGroupId": 26,
     "levelName": "1-26",
     "eliteStartTime": 230,
     "secondHalfMultiplier": [
@@ -2630,7 +2630,7 @@
     "globalMultiplier": 3.7,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 4,
+    "dropGroupId": 27,
     "levelName": "1-27",
     "eliteStartTime": 270,
     "secondHalfMultiplier": [
@@ -2732,7 +2732,7 @@
     "globalMultiplier": 3.8,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 4,
+    "dropGroupId": 28,
     "levelName": "1-28",
     "eliteStartTime": 180,
     "secondHalfMultiplier": [
@@ -2834,7 +2834,7 @@
     "globalMultiplier": 3.9,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 4,
+    "dropGroupId": 29,
     "levelName": "1-29",
     "eliteStartTime": 225,
     "secondHalfMultiplier": [
@@ -2936,7 +2936,7 @@
     "globalMultiplier": 4,
     "daytime": true,
     "boxWeights": 20,
-    "dropGroupId": 4,
+    "dropGroupId": 30,
     "levelName": "1-30",
     "eliteStartTime": 215,
     "secondHalfMultiplier": [
@@ -3038,7 +3038,7 @@
     "globalMultiplier": 4.1,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 5,
+    "dropGroupId": 31,
     "levelName": "1-31",
     "eliteStartTime": 250,
     "secondHalfMultiplier": [
@@ -3140,7 +3140,7 @@
     "globalMultiplier": 4.2,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 5,
+    "dropGroupId": 32,
     "levelName": "1-32",
     "eliteStartTime": 290,
     "secondHalfMultiplier": [
@@ -3242,7 +3242,7 @@
     "globalMultiplier": 4.3,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 5,
+    "dropGroupId": 33,
     "levelName": "1-33",
     "eliteStartTime": 205,
     "secondHalfMultiplier": [
@@ -3344,7 +3344,7 @@
     "globalMultiplier": 4.4,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 5,
+    "dropGroupId": 34,
     "levelName": "1-34",
     "eliteStartTime": 220,
     "secondHalfMultiplier": [
@@ -3446,7 +3446,7 @@
     "globalMultiplier": 4.5,
     "daytime": true,
     "boxWeights": 20,
-    "dropGroupId": 5,
+    "dropGroupId": 35,
     "levelName": "1-35",
     "eliteStartTime": 190,
     "secondHalfMultiplier": [
@@ -3548,7 +3548,7 @@
     "globalMultiplier": 4.6,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 5,
+    "dropGroupId": 36,
     "levelName": "1-36",
     "eliteStartTime": 235,
     "secondHalfMultiplier": [
@@ -3650,7 +3650,7 @@
     "globalMultiplier": 4.7,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 5,
+    "dropGroupId": 37,
     "levelName": "1-37",
     "eliteStartTime": 275,
     "secondHalfMultiplier": [
@@ -3752,7 +3752,7 @@
     "globalMultiplier": 4.8,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 5,
+    "dropGroupId": 38,
     "levelName": "1-38",
     "eliteStartTime": 185,
     "secondHalfMultiplier": [
@@ -3854,7 +3854,7 @@
     "globalMultiplier": 4.9,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 5,
+    "dropGroupId": 39,
     "levelName": "1-39",
     "eliteStartTime": 230,
     "secondHalfMultiplier": [
@@ -3956,7 +3956,7 @@
     "globalMultiplier": 5,
     "daytime": true,
     "boxWeights": 20,
-    "dropGroupId": 5,
+    "dropGroupId": 40,
     "levelName": "1-40",
     "eliteStartTime": 220,
     "secondHalfMultiplier": [
@@ -4058,7 +4058,7 @@
     "globalMultiplier": 5.1,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 6,
+    "dropGroupId": 41,
     "levelName": "1-41",
     "eliteStartTime": 260,
     "secondHalfMultiplier": [
@@ -4160,7 +4160,7 @@
     "globalMultiplier": 5.2,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 6,
+    "dropGroupId": 42,
     "levelName": "1-42",
     "eliteStartTime": 300,
     "secondHalfMultiplier": [
@@ -4262,7 +4262,7 @@
     "globalMultiplier": 5.3,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 6,
+    "dropGroupId": 43,
     "levelName": "1-43",
     "eliteStartTime": 210,
     "secondHalfMultiplier": [
@@ -4364,7 +4364,7 @@
     "globalMultiplier": 5.4,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 6,
+    "dropGroupId": 44,
     "levelName": "1-44",
     "eliteStartTime": 225,
     "secondHalfMultiplier": [
@@ -4466,7 +4466,7 @@
     "globalMultiplier": 5.5,
     "daytime": true,
     "boxWeights": 20,
-    "dropGroupId": 6,
+    "dropGroupId": 45,
     "levelName": "1-45",
     "eliteStartTime": 195,
     "secondHalfMultiplier": [
@@ -4568,7 +4568,7 @@
     "globalMultiplier": 5.6,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 6,
+    "dropGroupId": 46,
     "levelName": "1-46",
     "eliteStartTime": 240,
     "secondHalfMultiplier": [
@@ -4670,7 +4670,7 @@
     "globalMultiplier": 5.7,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 6,
+    "dropGroupId": 47,
     "levelName": "1-47",
     "eliteStartTime": 280,
     "secondHalfMultiplier": [
@@ -4772,7 +4772,7 @@
     "globalMultiplier": 5.8,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 6,
+    "dropGroupId": 48,
     "levelName": "1-48",
     "eliteStartTime": 190,
     "secondHalfMultiplier": [
@@ -4874,7 +4874,7 @@
     "globalMultiplier": 5.9,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 6,
+    "dropGroupId": 49,
     "levelName": "1-49",
     "eliteStartTime": 240,
     "secondHalfMultiplier": [
@@ -4976,7 +4976,7 @@
     "globalMultiplier": 6,
     "daytime": true,
     "boxWeights": 20,
-    "dropGroupId": 6,
+    "dropGroupId": 50,
     "levelName": "1-50",
     "eliteStartTime": 225,
     "secondHalfMultiplier": [
@@ -5078,7 +5078,7 @@
     "globalMultiplier": 6.1,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 7,
+    "dropGroupId": 51,
     "levelName": "1-51",
     "eliteStartTime": 265,
     "secondHalfMultiplier": [
@@ -5180,7 +5180,7 @@
     "globalMultiplier": 6.2,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 7,
+    "dropGroupId": 52,
     "levelName": "1-52",
     "eliteStartTime": 305,
     "secondHalfMultiplier": [
@@ -5282,7 +5282,7 @@
     "globalMultiplier": 6.3,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 7,
+    "dropGroupId": 53,
     "levelName": "1-53",
     "eliteStartTime": 215,
     "secondHalfMultiplier": [
@@ -5384,7 +5384,7 @@
     "globalMultiplier": 6.4,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 7,
+    "dropGroupId": 54,
     "levelName": "1-54",
     "eliteStartTime": 235,
     "secondHalfMultiplier": [
@@ -5486,7 +5486,7 @@
     "globalMultiplier": 6.5,
     "daytime": true,
     "boxWeights": 20,
-    "dropGroupId": 7,
+    "dropGroupId": 55,
     "levelName": "1-55",
     "eliteStartTime": 200,
     "secondHalfMultiplier": [
@@ -5588,7 +5588,7 @@
     "globalMultiplier": 6.6,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 7,
+    "dropGroupId": 56,
     "levelName": "1-56",
     "eliteStartTime": 250,
     "secondHalfMultiplier": [
@@ -5690,7 +5690,7 @@
     "globalMultiplier": 6.7,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 7,
+    "dropGroupId": 57,
     "levelName": "1-57",
     "eliteStartTime": 290,
     "secondHalfMultiplier": [
@@ -5792,7 +5792,7 @@
     "globalMultiplier": 6.8,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 7,
+    "dropGroupId": 58,
     "levelName": "1-58",
     "eliteStartTime": 195,
     "secondHalfMultiplier": [
@@ -5894,7 +5894,7 @@
     "globalMultiplier": 6.9,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 7,
+    "dropGroupId": 59,
     "levelName": "1-59",
     "eliteStartTime": 245,
     "secondHalfMultiplier": [
@@ -5996,7 +5996,7 @@
     "globalMultiplier": 7,
     "daytime": true,
     "boxWeights": 20,
-    "dropGroupId": 7,
+    "dropGroupId": 60,
     "levelName": "1-60",
     "eliteStartTime": 230,
     "secondHalfMultiplier": [
@@ -6098,7 +6098,7 @@
     "globalMultiplier": 7.1,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 8,
+    "dropGroupId": 61,
     "levelName": "1-61",
     "eliteStartTime": 270,
     "secondHalfMultiplier": [
@@ -6200,7 +6200,7 @@
     "globalMultiplier": 7.2,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 8,
+    "dropGroupId": 62,
     "levelName": "1-62",
     "eliteStartTime": 315,
     "secondHalfMultiplier": [
@@ -6302,7 +6302,7 @@
     "globalMultiplier": 7.3,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 8,
+    "dropGroupId": 63,
     "levelName": "1-63",
     "eliteStartTime": 220,
     "secondHalfMultiplier": [
@@ -6404,7 +6404,7 @@
     "globalMultiplier": 7.4,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 8,
+    "dropGroupId": 64,
     "levelName": "1-64",
     "eliteStartTime": 240,
     "secondHalfMultiplier": [
@@ -6506,7 +6506,7 @@
     "globalMultiplier": 7.5,
     "daytime": true,
     "boxWeights": 20,
-    "dropGroupId": 8,
+    "dropGroupId": 65,
     "levelName": "1-65",
     "eliteStartTime": 205,
     "secondHalfMultiplier": [
@@ -6608,7 +6608,7 @@
     "globalMultiplier": 7.6,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 8,
+    "dropGroupId": 66,
     "levelName": "1-66",
     "eliteStartTime": 255,
     "secondHalfMultiplier": [
@@ -6710,7 +6710,7 @@
     "globalMultiplier": 7.7,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 8,
+    "dropGroupId": 67,
     "levelName": "1-67",
     "eliteStartTime": 300,
     "secondHalfMultiplier": [
@@ -6812,7 +6812,7 @@
     "globalMultiplier": 7.8,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 8,
+    "dropGroupId": 68,
     "levelName": "1-68",
     "eliteStartTime": 200,
     "secondHalfMultiplier": [
@@ -6914,7 +6914,7 @@
     "globalMultiplier": 7.9,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 8,
+    "dropGroupId": 69,
     "levelName": "1-69",
     "eliteStartTime": 250,
     "secondHalfMultiplier": [
@@ -7016,7 +7016,7 @@
     "globalMultiplier": 8,
     "daytime": true,
     "boxWeights": 20,
-    "dropGroupId": 8,
+    "dropGroupId": 70,
     "levelName": "1-70",
     "eliteStartTime": 240,
     "secondHalfMultiplier": [
@@ -7118,7 +7118,7 @@
     "globalMultiplier": 8.1,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 9,
+    "dropGroupId": 71,
     "levelName": "1-71",
     "eliteStartTime": 280,
     "secondHalfMultiplier": [
@@ -7220,7 +7220,7 @@
     "globalMultiplier": 8.2,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 9,
+    "dropGroupId": 72,
     "levelName": "1-72",
     "eliteStartTime": 325,
     "secondHalfMultiplier": [
@@ -7322,7 +7322,7 @@
     "globalMultiplier": 8.3,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 9,
+    "dropGroupId": 73,
     "levelName": "1-73",
     "eliteStartTime": 225,
     "secondHalfMultiplier": [
@@ -7424,7 +7424,7 @@
     "globalMultiplier": 8.4,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 9,
+    "dropGroupId": 74,
     "levelName": "1-74",
     "eliteStartTime": 250,
     "secondHalfMultiplier": [
@@ -7526,7 +7526,7 @@
     "globalMultiplier": 8.5,
     "daytime": true,
     "boxWeights": 20,
-    "dropGroupId": 9,
+    "dropGroupId": 75,
     "levelName": "1-75",
     "eliteStartTime": 215,
     "secondHalfMultiplier": [
@@ -7628,7 +7628,7 @@
     "globalMultiplier": 8.6,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 9,
+    "dropGroupId": 76,
     "levelName": "1-76",
     "eliteStartTime": 265,
     "secondHalfMultiplier": [
@@ -7730,7 +7730,7 @@
     "globalMultiplier": 8.7,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 9,
+    "dropGroupId": 77,
     "levelName": "1-77",
     "eliteStartTime": 305,
     "secondHalfMultiplier": [
@@ -7832,7 +7832,7 @@
     "globalMultiplier": 8.8,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 9,
+    "dropGroupId": 78,
     "levelName": "1-78",
     "eliteStartTime": 205,
     "secondHalfMultiplier": [
@@ -7934,7 +7934,7 @@
     "globalMultiplier": 8.9,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 9,
+    "dropGroupId": 79,
     "levelName": "1-79",
     "eliteStartTime": 260,
     "secondHalfMultiplier": [
@@ -8036,7 +8036,7 @@
     "globalMultiplier": 9,
     "daytime": true,
     "boxWeights": 20,
-    "dropGroupId": 9,
+    "dropGroupId": 80,
     "levelName": "1-80",
     "eliteStartTime": 245,
     "secondHalfMultiplier": [
@@ -8138,7 +8138,7 @@
     "globalMultiplier": 9.1,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 10,
+    "dropGroupId": 81,
     "levelName": "1-81",
     "eliteStartTime": 290,
     "secondHalfMultiplier": [
@@ -8240,7 +8240,7 @@
     "globalMultiplier": 9.2,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 10,
+    "dropGroupId": 82,
     "levelName": "1-82",
     "eliteStartTime": 335,
     "secondHalfMultiplier": [
@@ -8342,7 +8342,7 @@
     "globalMultiplier": 9.3,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 10,
+    "dropGroupId": 83,
     "levelName": "1-83",
     "eliteStartTime": 230,
     "secondHalfMultiplier": [
@@ -8444,7 +8444,7 @@
     "globalMultiplier": 9.4,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 10,
+    "dropGroupId": 84,
     "levelName": "1-84",
     "eliteStartTime": 255,
     "secondHalfMultiplier": [
@@ -8546,7 +8546,7 @@
     "globalMultiplier": 9.5,
     "daytime": true,
     "boxWeights": 20,
-    "dropGroupId": 10,
+    "dropGroupId": 85,
     "levelName": "1-85",
     "eliteStartTime": 220,
     "secondHalfMultiplier": [
@@ -8648,7 +8648,7 @@
     "globalMultiplier": 9.6,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 10,
+    "dropGroupId": 86,
     "levelName": "1-86",
     "eliteStartTime": 270,
     "secondHalfMultiplier": [
@@ -8750,7 +8750,7 @@
     "globalMultiplier": 9.7,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 10,
+    "dropGroupId": 87,
     "levelName": "1-87",
     "eliteStartTime": 315,
     "secondHalfMultiplier": [
@@ -8852,7 +8852,7 @@
     "globalMultiplier": 9.8,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 10,
+    "dropGroupId": 88,
     "levelName": "1-88",
     "eliteStartTime": 210,
     "secondHalfMultiplier": [
@@ -8954,7 +8954,7 @@
     "globalMultiplier": 9.9,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 10,
+    "dropGroupId": 89,
     "levelName": "1-89",
     "eliteStartTime": 265,
     "secondHalfMultiplier": [
@@ -9056,7 +9056,7 @@
     "globalMultiplier": 10,
     "daytime": true,
     "boxWeights": 20,
-    "dropGroupId": 10,
+    "dropGroupId": 90,
     "levelName": "1-90",
     "eliteStartTime": 250,
     "secondHalfMultiplier": [
@@ -9158,7 +9158,7 @@
     "globalMultiplier": 10.1,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 11,
+    "dropGroupId": 91,
     "levelName": "1-91",
     "eliteStartTime": 295,
     "secondHalfMultiplier": [
@@ -9260,7 +9260,7 @@
     "globalMultiplier": 10.2,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 11,
+    "dropGroupId": 92,
     "levelName": "1-92",
     "eliteStartTime": 340,
     "secondHalfMultiplier": [
@@ -9362,7 +9362,7 @@
     "globalMultiplier": 10.3,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 11,
+    "dropGroupId": 93,
     "levelName": "1-93",
     "eliteStartTime": 235,
     "secondHalfMultiplier": [
@@ -9464,7 +9464,7 @@
     "globalMultiplier": 10.4,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 11,
+    "dropGroupId": 94,
     "levelName": "1-94",
     "eliteStartTime": 260,
     "secondHalfMultiplier": [
@@ -9566,7 +9566,7 @@
     "globalMultiplier": 10.5,
     "daytime": true,
     "boxWeights": 20,
-    "dropGroupId": 11,
+    "dropGroupId": 95,
     "levelName": "1-95",
     "eliteStartTime": 225,
     "secondHalfMultiplier": [
@@ -9668,7 +9668,7 @@
     "globalMultiplier": 10.6,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 11,
+    "dropGroupId": 96,
     "levelName": "1-96",
     "eliteStartTime": 275,
     "secondHalfMultiplier": [
@@ -9770,7 +9770,7 @@
     "globalMultiplier": 10.7,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 11,
+    "dropGroupId": 97,
     "levelName": "1-97",
     "eliteStartTime": 320,
     "secondHalfMultiplier": [
@@ -9872,7 +9872,7 @@
     "globalMultiplier": 10.8,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 11,
+    "dropGroupId": 98,
     "levelName": "1-98",
     "eliteStartTime": 215,
     "secondHalfMultiplier": [
@@ -9974,7 +9974,7 @@
     "globalMultiplier": 10.9,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 11,
+    "dropGroupId": 99,
     "levelName": "1-99",
     "eliteStartTime": 270,
     "secondHalfMultiplier": [
@@ -10076,7 +10076,7 @@
     "globalMultiplier": 11,
     "daytime": true,
     "boxWeights": 20,
-    "dropGroupId": 11,
+    "dropGroupId": 100,
     "levelName": "1-100",
     "eliteStartTime": 255,
     "secondHalfMultiplier": [
@@ -10178,7 +10178,7 @@
     "globalMultiplier": 11.1,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 12,
+    "dropGroupId": 101,
     "levelName": "1-101",
     "eliteStartTime": 300,
     "secondHalfMultiplier": [
@@ -10280,7 +10280,7 @@
     "globalMultiplier": 11.2,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 12,
+    "dropGroupId": 102,
     "levelName": "1-102",
     "eliteStartTime": 345,
     "secondHalfMultiplier": [
@@ -10382,7 +10382,7 @@
     "globalMultiplier": 11.3,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 12,
+    "dropGroupId": 103,
     "levelName": "1-103",
     "eliteStartTime": 240,
     "secondHalfMultiplier": [
@@ -10484,7 +10484,7 @@
     "globalMultiplier": 11.4,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 12,
+    "dropGroupId": 104,
     "levelName": "1-104",
     "eliteStartTime": 265,
     "secondHalfMultiplier": [
@@ -10586,7 +10586,7 @@
     "globalMultiplier": 11.5,
     "daytime": true,
     "boxWeights": 20,
-    "dropGroupId": 12,
+    "dropGroupId": 105,
     "levelName": "1-105",
     "eliteStartTime": 230,
     "secondHalfMultiplier": [
@@ -10688,7 +10688,7 @@
     "globalMultiplier": 11.6,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 12,
+    "dropGroupId": 106,
     "levelName": "1-106",
     "eliteStartTime": 280,
     "secondHalfMultiplier": [
@@ -10790,7 +10790,7 @@
     "globalMultiplier": 11.7,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 12,
+    "dropGroupId": 107,
     "levelName": "1-107",
     "eliteStartTime": 330,
     "secondHalfMultiplier": [
@@ -10892,7 +10892,7 @@
     "globalMultiplier": 11.8,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 12,
+    "dropGroupId": 108,
     "levelName": "1-108",
     "eliteStartTime": 220,
     "secondHalfMultiplier": [
@@ -10994,7 +10994,7 @@
     "globalMultiplier": 11.9,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 12,
+    "dropGroupId": 109,
     "levelName": "1-109",
     "eliteStartTime": 275,
     "secondHalfMultiplier": [
@@ -11096,7 +11096,7 @@
     "globalMultiplier": 12,
     "daytime": true,
     "boxWeights": 20,
-    "dropGroupId": 12,
+    "dropGroupId": 110,
     "levelName": "1-110",
     "eliteStartTime": 260,
     "secondHalfMultiplier": [
@@ -11198,7 +11198,7 @@
     "globalMultiplier": 12.1,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 13,
+    "dropGroupId": 111,
     "levelName": "1-111",
     "eliteStartTime": 310,
     "secondHalfMultiplier": [
@@ -11300,7 +11300,7 @@
     "globalMultiplier": 12.2,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 13,
+    "dropGroupId": 112,
     "levelName": "1-112",
     "eliteStartTime": 355,
     "secondHalfMultiplier": [
@@ -11402,7 +11402,7 @@
     "globalMultiplier": 12.3,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 13,
+    "dropGroupId": 113,
     "levelName": "1-113",
     "eliteStartTime": 250,
     "secondHalfMultiplier": [
@@ -11504,7 +11504,7 @@
     "globalMultiplier": 12.4,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 13,
+    "dropGroupId": 114,
     "levelName": "1-114",
     "eliteStartTime": 275,
     "secondHalfMultiplier": [
@@ -11606,7 +11606,7 @@
     "globalMultiplier": 12.5,
     "daytime": true,
     "boxWeights": 20,
-    "dropGroupId": 13,
+    "dropGroupId": 115,
     "levelName": "1-115",
     "eliteStartTime": 235,
     "secondHalfMultiplier": [
@@ -11708,7 +11708,7 @@
     "globalMultiplier": 12.6,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 13,
+    "dropGroupId": 116,
     "levelName": "1-116",
     "eliteStartTime": 290,
     "secondHalfMultiplier": [
@@ -11810,7 +11810,7 @@
     "globalMultiplier": 12.7,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 13,
+    "dropGroupId": 117,
     "levelName": "1-117",
     "eliteStartTime": 340,
     "secondHalfMultiplier": [
@@ -11912,7 +11912,7 @@
     "globalMultiplier": 12.8,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 13,
+    "dropGroupId": 118,
     "levelName": "1-118",
     "eliteStartTime": 230,
     "secondHalfMultiplier": [
@@ -12014,7 +12014,7 @@
     "globalMultiplier": 12.9,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 13,
+    "dropGroupId": 119,
     "levelName": "1-119",
     "eliteStartTime": 285,
     "secondHalfMultiplier": [
@@ -12116,7 +12116,7 @@
     "globalMultiplier": 13,
     "daytime": true,
     "boxWeights": 20,
-    "dropGroupId": 13,
+    "dropGroupId": 120,
     "levelName": "1-120",
     "eliteStartTime": 270,
     "secondHalfMultiplier": [
@@ -12218,7 +12218,7 @@
     "globalMultiplier": 13.1,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 14,
+    "dropGroupId": 121,
     "levelName": "1-121",
     "eliteStartTime": 315,
     "secondHalfMultiplier": [
@@ -12320,7 +12320,7 @@
     "globalMultiplier": 13.2,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 14,
+    "dropGroupId": 122,
     "levelName": "1-122",
     "eliteStartTime": 365,
     "secondHalfMultiplier": [
@@ -12422,7 +12422,7 @@
     "globalMultiplier": 13.3,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 14,
+    "dropGroupId": 123,
     "levelName": "1-123",
     "eliteStartTime": 255,
     "secondHalfMultiplier": [
@@ -12524,7 +12524,7 @@
     "globalMultiplier": 13.4,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 14,
+    "dropGroupId": 124,
     "levelName": "1-124",
     "eliteStartTime": 280,
     "secondHalfMultiplier": [
@@ -12626,7 +12626,7 @@
     "globalMultiplier": 13.5,
     "daytime": true,
     "boxWeights": 20,
-    "dropGroupId": 14,
+    "dropGroupId": 125,
     "levelName": "1-125",
     "eliteStartTime": 240,
     "secondHalfMultiplier": [
@@ -12728,7 +12728,7 @@
     "globalMultiplier": 13.6,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 14,
+    "dropGroupId": 126,
     "levelName": "1-126",
     "eliteStartTime": 295,
     "secondHalfMultiplier": [
@@ -12830,7 +12830,7 @@
     "globalMultiplier": 13.7,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 14,
+    "dropGroupId": 127,
     "levelName": "1-127",
     "eliteStartTime": 345,
     "secondHalfMultiplier": [
@@ -12932,7 +12932,7 @@
     "globalMultiplier": 13.8,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 14,
+    "dropGroupId": 128,
     "levelName": "1-128",
     "eliteStartTime": 235,
     "secondHalfMultiplier": [
@@ -13034,7 +13034,7 @@
     "globalMultiplier": 13.9,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 14,
+    "dropGroupId": 129,
     "levelName": "1-129",
     "eliteStartTime": 290,
     "secondHalfMultiplier": [
@@ -13136,7 +13136,7 @@
     "globalMultiplier": 14,
     "daytime": true,
     "boxWeights": 20,
-    "dropGroupId": 14,
+    "dropGroupId": 130,
     "levelName": "1-130",
     "eliteStartTime": 275,
     "secondHalfMultiplier": [
@@ -13238,7 +13238,7 @@
     "globalMultiplier": 14.1,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 15,
+    "dropGroupId": 131,
     "levelName": "1-131",
     "eliteStartTime": 325,
     "secondHalfMultiplier": [
@@ -13340,7 +13340,7 @@
     "globalMultiplier": 14.2,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 15,
+    "dropGroupId": 132,
     "levelName": "1-132",
     "eliteStartTime": 375,
     "secondHalfMultiplier": [
@@ -13442,7 +13442,7 @@
     "globalMultiplier": 14.3,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 15,
+    "dropGroupId": 133,
     "levelName": "1-133",
     "eliteStartTime": 260,
     "secondHalfMultiplier": [
@@ -13544,7 +13544,7 @@
     "globalMultiplier": 14.4,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 15,
+    "dropGroupId": 134,
     "levelName": "1-134",
     "eliteStartTime": 285,
     "secondHalfMultiplier": [
@@ -13646,7 +13646,7 @@
     "globalMultiplier": 14.5,
     "daytime": true,
     "boxWeights": 20,
-    "dropGroupId": 15,
+    "dropGroupId": 135,
     "levelName": "1-135",
     "eliteStartTime": 245,
     "secondHalfMultiplier": [
@@ -13748,7 +13748,7 @@
     "globalMultiplier": 14.6,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 15,
+    "dropGroupId": 136,
     "levelName": "1-136",
     "eliteStartTime": 305,
     "secondHalfMultiplier": [
@@ -13850,7 +13850,7 @@
     "globalMultiplier": 14.7,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 15,
+    "dropGroupId": 137,
     "levelName": "1-137",
     "eliteStartTime": 355,
     "secondHalfMultiplier": [
@@ -13952,7 +13952,7 @@
     "globalMultiplier": 14.8,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 15,
+    "dropGroupId": 138,
     "levelName": "1-138",
     "eliteStartTime": 240,
     "secondHalfMultiplier": [
@@ -14054,7 +14054,7 @@
     "globalMultiplier": 14.9,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 15,
+    "dropGroupId": 139,
     "levelName": "1-139",
     "eliteStartTime": 300,
     "secondHalfMultiplier": [
@@ -14156,7 +14156,7 @@
     "globalMultiplier": 15,
     "daytime": true,
     "boxWeights": 20,
-    "dropGroupId": 15,
+    "dropGroupId": 140,
     "levelName": "1-140",
     "eliteStartTime": 280,
     "secondHalfMultiplier": [
@@ -14258,7 +14258,7 @@
     "globalMultiplier": 15.1,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 16,
+    "dropGroupId": 141,
     "levelName": "1-141",
     "eliteStartTime": 330,
     "secondHalfMultiplier": [
@@ -14360,7 +14360,7 @@
     "globalMultiplier": 15.2,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 16,
+    "dropGroupId": 142,
     "levelName": "1-142",
     "eliteStartTime": 385,
     "secondHalfMultiplier": [
@@ -14462,7 +14462,7 @@
     "globalMultiplier": 15.3,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 16,
+    "dropGroupId": 143,
     "levelName": "1-143",
     "eliteStartTime": 265,
     "secondHalfMultiplier": [
@@ -14564,7 +14564,7 @@
     "globalMultiplier": 15.4,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 16,
+    "dropGroupId": 144,
     "levelName": "1-144",
     "eliteStartTime": 295,
     "secondHalfMultiplier": [
@@ -14666,7 +14666,7 @@
     "globalMultiplier": 15.5,
     "daytime": true,
     "boxWeights": 20,
-    "dropGroupId": 16,
+    "dropGroupId": 145,
     "levelName": "1-145",
     "eliteStartTime": 250,
     "secondHalfMultiplier": [
@@ -14768,7 +14768,7 @@
     "globalMultiplier": 15.6,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 16,
+    "dropGroupId": 146,
     "levelName": "1-146",
     "eliteStartTime": 310,
     "secondHalfMultiplier": [
@@ -14870,7 +14870,7 @@
     "globalMultiplier": 15.7,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 16,
+    "dropGroupId": 147,
     "levelName": "1-147",
     "eliteStartTime": 365,
     "secondHalfMultiplier": [
@@ -14972,7 +14972,7 @@
     "globalMultiplier": 15.8,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 16,
+    "dropGroupId": 148,
     "levelName": "1-148",
     "eliteStartTime": 245,
     "secondHalfMultiplier": [
@@ -15074,7 +15074,7 @@
     "globalMultiplier": 15.9,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 16,
+    "dropGroupId": 149,
     "levelName": "1-149",
     "eliteStartTime": 305,
     "secondHalfMultiplier": [
@@ -15176,7 +15176,7 @@
     "globalMultiplier": 16,
     "daytime": true,
     "boxWeights": 20,
-    "dropGroupId": 16,
+    "dropGroupId": 150,
     "levelName": "1-150",
     "eliteStartTime": 290,
     "secondHalfMultiplier": [
@@ -15278,7 +15278,7 @@
     "globalMultiplier": 16.1,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 17,
+    "dropGroupId": 151,
     "levelName": "1-151",
     "eliteStartTime": 340,
     "secondHalfMultiplier": [
@@ -15380,7 +15380,7 @@
     "globalMultiplier": 16.2,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 17,
+    "dropGroupId": 152,
     "levelName": "1-152",
     "eliteStartTime": 395,
     "secondHalfMultiplier": [
@@ -15482,7 +15482,7 @@
     "globalMultiplier": 16.3,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 17,
+    "dropGroupId": 153,
     "levelName": "1-153",
     "eliteStartTime": 275,
     "secondHalfMultiplier": [
@@ -15584,7 +15584,7 @@
     "globalMultiplier": 16.4,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 17,
+    "dropGroupId": 154,
     "levelName": "1-154",
     "eliteStartTime": 300,
     "secondHalfMultiplier": [
@@ -15686,7 +15686,7 @@
     "globalMultiplier": 16.5,
     "daytime": true,
     "boxWeights": 20,
-    "dropGroupId": 17,
+    "dropGroupId": 155,
     "levelName": "1-155",
     "eliteStartTime": 260,
     "secondHalfMultiplier": [
@@ -15788,7 +15788,7 @@
     "globalMultiplier": 16.6,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 17,
+    "dropGroupId": 156,
     "levelName": "1-156",
     "eliteStartTime": 320,
     "secondHalfMultiplier": [
@@ -15890,7 +15890,7 @@
     "globalMultiplier": 16.7,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 17,
+    "dropGroupId": 157,
     "levelName": "1-157",
     "eliteStartTime": 370,
     "secondHalfMultiplier": [
@@ -15992,7 +15992,7 @@
     "globalMultiplier": 16.8,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 17,
+    "dropGroupId": 158,
     "levelName": "1-158",
     "eliteStartTime": 250,
     "secondHalfMultiplier": [
@@ -16094,7 +16094,7 @@
     "globalMultiplier": 16.9,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 17,
+    "dropGroupId": 159,
     "levelName": "1-159",
     "eliteStartTime": 315,
     "secondHalfMultiplier": [
@@ -16196,7 +16196,7 @@
     "globalMultiplier": 17,
     "daytime": true,
     "boxWeights": 20,
-    "dropGroupId": 17,
+    "dropGroupId": 160,
     "levelName": "1-160",
     "eliteStartTime": 295,
     "secondHalfMultiplier": [
@@ -16298,7 +16298,7 @@
     "globalMultiplier": 17.1,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 18,
+    "dropGroupId": 161,
     "levelName": "1-161",
     "eliteStartTime": 350,
     "secondHalfMultiplier": [
@@ -16400,7 +16400,7 @@
     "globalMultiplier": 17.2,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 18,
+    "dropGroupId": 162,
     "levelName": "1-162",
     "eliteStartTime": 405,
     "secondHalfMultiplier": [
@@ -16502,7 +16502,7 @@
     "globalMultiplier": 17.3,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 18,
+    "dropGroupId": 163,
     "levelName": "1-163",
     "eliteStartTime": 280,
     "secondHalfMultiplier": [
@@ -16604,7 +16604,7 @@
     "globalMultiplier": 17.4,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 18,
+    "dropGroupId": 164,
     "levelName": "1-164",
     "eliteStartTime": 305,
     "secondHalfMultiplier": [
@@ -16706,7 +16706,7 @@
     "globalMultiplier": 17.5,
     "daytime": true,
     "boxWeights": 20,
-    "dropGroupId": 18,
+    "dropGroupId": 165,
     "levelName": "1-165",
     "eliteStartTime": 265,
     "secondHalfMultiplier": [
@@ -16808,7 +16808,7 @@
     "globalMultiplier": 17.6,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 18,
+    "dropGroupId": 166,
     "levelName": "1-166",
     "eliteStartTime": 325,
     "secondHalfMultiplier": [
@@ -16910,7 +16910,7 @@
     "globalMultiplier": 17.7,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 18,
+    "dropGroupId": 167,
     "levelName": "1-167",
     "eliteStartTime": 380,
     "secondHalfMultiplier": [
@@ -17012,7 +17012,7 @@
     "globalMultiplier": 17.8,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 18,
+    "dropGroupId": 168,
     "levelName": "1-168",
     "eliteStartTime": 255,
     "secondHalfMultiplier": [
@@ -17114,7 +17114,7 @@
     "globalMultiplier": 17.9,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 18,
+    "dropGroupId": 169,
     "levelName": "1-169",
     "eliteStartTime": 320,
     "secondHalfMultiplier": [
@@ -17216,7 +17216,7 @@
     "globalMultiplier": 18,
     "daytime": true,
     "boxWeights": 20,
-    "dropGroupId": 18,
+    "dropGroupId": 170,
     "levelName": "1-170",
     "eliteStartTime": 300,
     "secondHalfMultiplier": [
@@ -17318,7 +17318,7 @@
     "globalMultiplier": 18.1,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 19,
+    "dropGroupId": 171,
     "levelName": "1-171",
     "eliteStartTime": 355,
     "secondHalfMultiplier": [
@@ -17420,7 +17420,7 @@
     "globalMultiplier": 18.2,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 19,
+    "dropGroupId": 172,
     "levelName": "1-172",
     "eliteStartTime": 410,
     "secondHalfMultiplier": [
@@ -17522,7 +17522,7 @@
     "globalMultiplier": 18.3,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 19,
+    "dropGroupId": 173,
     "levelName": "1-173",
     "eliteStartTime": 285,
     "secondHalfMultiplier": [
@@ -17624,7 +17624,7 @@
     "globalMultiplier": 18.4,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 19,
+    "dropGroupId": 174,
     "levelName": "1-174",
     "eliteStartTime": 310,
     "secondHalfMultiplier": [
@@ -17726,7 +17726,7 @@
     "globalMultiplier": 18.5,
     "daytime": true,
     "boxWeights": 20,
-    "dropGroupId": 19,
+    "dropGroupId": 175,
     "levelName": "1-175",
     "eliteStartTime": 270,
     "secondHalfMultiplier": [
@@ -17828,7 +17828,7 @@
     "globalMultiplier": 18.6,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 19,
+    "dropGroupId": 176,
     "levelName": "1-176",
     "eliteStartTime": 330,
     "secondHalfMultiplier": [
@@ -17930,7 +17930,7 @@
     "globalMultiplier": 18.7,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 19,
+    "dropGroupId": 177,
     "levelName": "1-177",
     "eliteStartTime": 385,
     "secondHalfMultiplier": [
@@ -18032,7 +18032,7 @@
     "globalMultiplier": 18.8,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 19,
+    "dropGroupId": 178,
     "levelName": "1-178",
     "eliteStartTime": 260,
     "secondHalfMultiplier": [
@@ -18134,7 +18134,7 @@
     "globalMultiplier": 18.9,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 19,
+    "dropGroupId": 179,
     "levelName": "1-179",
     "eliteStartTime": 325,
     "secondHalfMultiplier": [
@@ -18236,7 +18236,7 @@
     "globalMultiplier": 19,
     "daytime": true,
     "boxWeights": 20,
-    "dropGroupId": 19,
+    "dropGroupId": 180,
     "levelName": "1-180",
     "eliteStartTime": 305,
     "secondHalfMultiplier": [
@@ -18338,7 +18338,7 @@
     "globalMultiplier": 19.1,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 20,
+    "dropGroupId": 181,
     "levelName": "1-181",
     "eliteStartTime": 360,
     "secondHalfMultiplier": [
@@ -18440,7 +18440,7 @@
     "globalMultiplier": 19.2,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 20,
+    "dropGroupId": 182,
     "levelName": "1-182",
     "eliteStartTime": 415,
     "secondHalfMultiplier": [
@@ -18542,7 +18542,7 @@
     "globalMultiplier": 19.3,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 20,
+    "dropGroupId": 183,
     "levelName": "1-183",
     "eliteStartTime": 290,
     "secondHalfMultiplier": [
@@ -18644,7 +18644,7 @@
     "globalMultiplier": 19.4,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 20,
+    "dropGroupId": 184,
     "levelName": "1-184",
     "eliteStartTime": 315,
     "secondHalfMultiplier": [
@@ -18746,7 +18746,7 @@
     "globalMultiplier": 19.5,
     "daytime": true,
     "boxWeights": 20,
-    "dropGroupId": 20,
+    "dropGroupId": 185,
     "levelName": "1-185",
     "eliteStartTime": 270,
     "secondHalfMultiplier": [
@@ -18848,7 +18848,7 @@
     "globalMultiplier": 19.6,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 20,
+    "dropGroupId": 186,
     "levelName": "1-186",
     "eliteStartTime": 335,
     "secondHalfMultiplier": [
@@ -18950,7 +18950,7 @@
     "globalMultiplier": 19.7,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 20,
+    "dropGroupId": 187,
     "levelName": "1-187",
     "eliteStartTime": 385,
     "secondHalfMultiplier": [
@@ -19052,7 +19052,7 @@
     "globalMultiplier": 19.8,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 20,
+    "dropGroupId": 188,
     "levelName": "1-188",
     "eliteStartTime": 260,
     "secondHalfMultiplier": [
@@ -19154,7 +19154,7 @@
     "globalMultiplier": 19.9,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 20,
+    "dropGroupId": 189,
     "levelName": "1-189",
     "eliteStartTime": 325,
     "secondHalfMultiplier": [
@@ -19256,7 +19256,7 @@
     "globalMultiplier": 20,
     "daytime": true,
     "boxWeights": 20,
-    "dropGroupId": 20,
+    "dropGroupId": 190,
     "levelName": "1-190",
     "eliteStartTime": 305,
     "secondHalfMultiplier": [
@@ -19358,7 +19358,7 @@
     "globalMultiplier": 20.1,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 21,
+    "dropGroupId": 191,
     "levelName": "1-191",
     "eliteStartTime": 360,
     "secondHalfMultiplier": [
@@ -19460,7 +19460,7 @@
     "globalMultiplier": 20.2,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 21,
+    "dropGroupId": 192,
     "levelName": "1-192",
     "eliteStartTime": 415,
     "secondHalfMultiplier": [
@@ -19562,7 +19562,7 @@
     "globalMultiplier": 20.3,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 21,
+    "dropGroupId": 193,
     "levelName": "1-193",
     "eliteStartTime": 290,
     "secondHalfMultiplier": [
@@ -19664,7 +19664,7 @@
     "globalMultiplier": 20.4,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 21,
+    "dropGroupId": 194,
     "levelName": "1-194",
     "eliteStartTime": 315,
     "secondHalfMultiplier": [
@@ -19766,7 +19766,7 @@
     "globalMultiplier": 20.5,
     "daytime": true,
     "boxWeights": 20,
-    "dropGroupId": 21,
+    "dropGroupId": 195,
     "levelName": "1-195",
     "eliteStartTime": 270,
     "secondHalfMultiplier": [
@@ -19868,7 +19868,7 @@
     "globalMultiplier": 20.6,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 21,
+    "dropGroupId": 196,
     "levelName": "1-196",
     "eliteStartTime": 335,
     "secondHalfMultiplier": [
@@ -19970,7 +19970,7 @@
     "globalMultiplier": 20.7,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 21,
+    "dropGroupId": 197,
     "levelName": "1-197",
     "eliteStartTime": 385,
     "secondHalfMultiplier": [
@@ -20072,7 +20072,7 @@
     "globalMultiplier": 20.8,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 21,
+    "dropGroupId": 198,
     "levelName": "1-198",
     "eliteStartTime": 260,
     "secondHalfMultiplier": [
@@ -20174,7 +20174,7 @@
     "globalMultiplier": 20.9,
     "daytime": false,
     "boxWeights": 20,
-    "dropGroupId": 21,
+    "dropGroupId": 199,
     "levelName": "1-199",
     "eliteStartTime": 325,
     "secondHalfMultiplier": [
@@ -20276,7 +20276,7 @@
     "globalMultiplier": 21,
     "daytime": true,
     "boxWeights": 20,
-    "dropGroupId": 21,
+    "dropGroupId": 200,
     "levelName": "1-200",
     "eliteStartTime": 305,
     "secondHalfMultiplier": [
