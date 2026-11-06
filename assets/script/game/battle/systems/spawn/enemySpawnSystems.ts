@@ -9,7 +9,7 @@ import type { BuildingController } from '../../../entity/building/buildingContro
 import { BattleFrameTaskCategory } from '../battleFrameScheduler';
 import type { BattleFrameScheduler } from '../battleFrameScheduler';
 import { BattleMode } from '../../../../model/combatData';
-import { BASE_ENEMY_SPAWN_SCALING, EnemySpawnScaling } from './enemyStageBalance';
+import { applyCombatPowerCorrection, buildCombatPowerCorrection, BASE_ENEMY_SPAWN_SCALING, EnemySpawnScaling } from './enemyStageBalance';
 import { ELITE_INDICATOR_ICON_PATH } from '../../ui/battleCommon/enemyWaveIndicator';
 import { SummonEffect } from '../../ui/summonEffect';
 const { ccclass } = _decorator;
@@ -129,6 +129,10 @@ export class EnemySpawnSystems extends BaseWindow {
     private _remainingWaveState: ActiveWaveState = null;
     /** 已实际入场的Boss及其独立支援模板。 */
     private _sequenceBossWave: SpawnWaveRuntime = null;
+    /** 前十关独立补刷的散怪蜘蛛批次，不参与主波推进计数。 */
+    private _earlySpiderWave: ActiveWaveState = null;
+    /** 下一批散怪蜘蛛允许开始的战斗时间。 */
+    private _nextEarlySpiderTime = 0;
     /** 第一关最后一只配表精英已完成生成 */
     private _finalEliteSpawned = false;
     /** 首领战集群刷新间隔秒数 */
@@ -357,6 +361,17 @@ export class EnemySpawnSystems extends BaseWindow {
         this._mainCamera = app.combatData.heroData.node.getChildByName('mainCamera').getComponent(Camera);
         this._unitAllData = app.dataConfig.getTable('unitData');
         this.currentStageRuntime = this.enemySpawnData.getCurrentStageRuntime();
+        if (app.combatData.battleMode === BattleMode.NORMAL && data.mapId > 0) {
+            /** 只读取局外账号养成，不把局内词条和临时装备计入难度。 */
+            const heroPower = app.heroDataSystem.getHeroPower(app.userModel.useHeroId).totalPower;
+            /** 本次开局固定的生命与攻击修正。 */
+            const correction = buildCombatPowerCorrection(this.currentStageRuntime.recommendedPower, heroPower);
+            for (const key of ['firstHalfScaling', 'firstHalfEliteScaling', 'firstHalfBossScaling', 'secondHalfScaling',
+                'secondHalfNormalScaling', 'secondHalfClusterScaling', 'secondHalfClusterWolfScaling',
+                'secondHalfEliteScaling', 'secondHalfBossScaling'] as const) {
+                this.currentStageRuntime[key] = applyCombatPowerCorrection(this.currentStageRuntime[key], correction);
+            }
+        }
         this._enemyMaxCount = this.currentStageRuntime.enemyMaxCount;
         await this.loadObjectPool();
         this.resetWaveState();
@@ -620,6 +635,8 @@ export class EnemySpawnSystems extends BaseWindow {
     private resetWaveState() {
         this._remainingWaveState = null;
         this._sequenceBossWave = null;
+        this._earlySpiderWave = null;
+        this._nextEarlySpiderTime = 0;
         this._finalEliteSpawned = false;
         this._bossSupportElapsed = -1;
         this._bossSupportNextClusterTime = this._bossSupportClusterInterval;
@@ -693,7 +710,25 @@ export class EnemySpawnSystems extends BaseWindow {
         if (this.isProcessingSpawn) {
             return;
         }
+        // 暂停首波结束后的额外散怪蜘蛛刷新。
         this.processActiveWaveList();
+    }
+
+    /** 前十关开场散怪结束后每秒补一只蜘蛛，人口阻塞时不积压批次。 */
+    private updateEarlySpiderWave() {
+        if (app.combatData.battleMode !== BattleMode.NORMAL || app.combatData.mapId < 1 || app.combatData.mapId > 10
+            || this.elapsedBattleTime < this._nextEarlySpiderTime || this.hasReachedEnemyMaxCount()
+            || (this._earlySpiderWave !== null && !this.isWaveFinished(this._earlySpiderWave))) return;
+        /** 沿用本关开局散怪的基础强度，独立追加不改动主表。 */
+        const scatter = this.currentStageRuntime.waveList.find(wave => !wave.bossWave && !wave.isClusterWave && wave.duration > 0);
+        if (this.elapsedBattleTime < scatter.startTime + scatter.duration) return;
+        this._earlySpiderWave = this.buildActiveWaveState({
+            wave: 0, startTime: this.elapsedBattleTime, duration: 1, baseMultiplier: scatter.baseMultiplier,
+            enemySpawnList: [{ enemyId: 110, count: 1, spawnInterval: 1 }], totalCount: 1,
+            bossWave: false, hatred: scatter.hatred, clearPrevEnemy: false, isClusterWave: false, clusterCount: 0,
+        });
+        this._nextEarlySpiderTime = this.elapsedBattleTime + 1;
+        this.activeWaveStateList.push(this._earlySpiderWave);
     }
 
     /** 低频回收超距普通怪，同步释放单位人口及战斗调度 */
@@ -789,13 +824,9 @@ export class EnemySpawnSystems extends BaseWindow {
     /** 开局Boss关仍按主表推进，但群怪数量使用独立Boss配置。 */
     private buildSequenceWaveState(wave: SpawnWaveRuntime) {
         if (this._sequenceBossWave !== null && wave.isClusterWave) {
-            /** 每关首次实际群怪仍最多一群，后续使用Boss支援的配置群数。 */
-            const first = this.currentStageRuntime.waveList.find(value => value.isClusterWave);
+            /** Boss阶段全部群怪使用独立支援配置，首次群怪也保持相同组数。 */
             const support = this._sequenceBossWave.bossSupportWave;
-            const groups = wave.wave === first.wave ? 1 : support.clusterCount;
-            const entries = support.enemySpawnList.map(entry => ({ ...entry, count: entry.count / support.clusterCount * groups }));
-            return this.buildActiveWaveState({ ...support, wave: wave.wave, startTime: wave.startTime,
-                clusterCount: groups, enemySpawnList: entries, totalCount: entries.reduce((sum, entry) => sum + entry.count, 0) });
+            return this.buildActiveWaveState({ ...support, wave: wave.wave, startTime: wave.startTime });
         }
         return this.buildActiveWaveState(wave);
     }
@@ -818,7 +849,7 @@ export class EnemySpawnSystems extends BaseWindow {
             // 满人口或上一批支援尚未生成完时不积攒新批次，避免长Boss战无限排队。
             if (this.hasReachedEnemyMaxCount() || this.activeWaveStateList.some(state => state.isBossSupportCluster
                 && state.enemyStateList.some(entry => entry.spawnedCount < entry.enemySpawnRuntime.count))) return;
-            /** 支援使用独立配置，且由上一轮的25%或45秒条件共同驱动。 */
+            /** 支援使用独立配置，且由上一轮的剩余比例或等待上限共同驱动。 */
             const state: ActiveWaveState = this.buildActiveWaveState(this._sequenceBossWave.bossSupportWave);
             state.isBossSupportCluster = true;
             this.activeWaveStateList.push(state);
@@ -1088,7 +1119,8 @@ export class EnemySpawnSystems extends BaseWindow {
                     spawnOverride.isStageVictoryElite = true;
                     spawnOverride.canBeExecuted = false;
                 }
-            } else if (unitType === 'enemy' && activeWaveState.waveRuntime.wave > 0 && !activeWaveState.waveRuntime.bossWave) {
+            } else if (unitType === 'enemy' && (activeWaveState.waveRuntime.wave > 0 || activeWaveState === this._earlySpiderWave)
+                && !activeWaveState.waveRuntime.bossWave) {
                 spawnOverride = { normalWaveKind: activeWaveState.waveRuntime.isClusterWave ? 'cluster' : 'normal' };
             }
             if (activeWaveState.population !== undefined && unitType === 'enemy') {
@@ -1142,9 +1174,10 @@ export class EnemySpawnSystems extends BaseWindow {
         return false;
     }
 
-    /** 集群首只怪物出现时整波只播放一次警告，不再创建方向指示 */
+    /** 单波至少四组集群时，首只怪物出现后整波只播放一次警告 */
     private showClusterWaveArrival(activeWaveState: ActiveWaveState) {
-        if (!activeWaveState.waveRuntime.isClusterWave || activeWaveState.waveRuntime.bossWave) {
+        if (!activeWaveState.waveRuntime.isClusterWave || activeWaveState.waveRuntime.bossWave
+            || activeWaveState.waveRuntime.clusterCount < 4) {
             return;
         }
         if (!activeWaveState.hasShownEnemyWaveWarning) {
@@ -1170,6 +1203,12 @@ export class EnemySpawnSystems extends BaseWindow {
         enemySpawnRuntime: SpawnEnemyRuntime,
         spawnedCount: number,
     ) {
+        if (enemySpawnRuntime.spawnRateStart !== undefined) {
+            // 反解线性密度的累计数量，按出生序号直接排期，不增加逐秒调度器。
+            return spawnStartTime + 2 * spawnedCount / (enemySpawnRuntime.spawnRateStart
+                + Math.sqrt(enemySpawnRuntime.spawnRateStart * enemySpawnRuntime.spawnRateStart
+                    + 2 * enemySpawnRuntime.spawnRateAcceleration * spawnedCount));
+        }
         if (enemySpawnRuntime.spawnInterval <= 0) {
             return spawnStartTime;
         }

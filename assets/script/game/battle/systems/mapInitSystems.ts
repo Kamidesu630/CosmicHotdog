@@ -16,7 +16,7 @@ import { MapDropSystems } from './spawn/mapDropSystems';
 import { resolveMapDropSpawnType } from './spawn/mapDropSpawnType';
 import { PathfindingSystems } from './pathfindingSystems/pathfindingSystems';
 import { PlayerCollisionSystem } from './playerCollisionSystem';
-import { BattlePauseReason, BattlePauseSystem } from './battlePauseSystem';
+import { BattlePauseSystem } from './battlePauseSystem';
 import { BattleTimeSystem } from './battleTimeSystem';
 import { BattleFrameScheduler } from './battleFrameScheduler';
 import { EnemyAiScheduler } from './enemyAiScheduler';
@@ -199,16 +199,11 @@ export class MapInitSystems extends BaseWindow {
         if (app.battleSaveSystem.hasPendingResume) {
             await app.battleSaveSystem.restorePendingBattle();
         }
-        // 等待怪物、技能及续局恢复阶段新增的全部池预热完成，再放行战斗。
+        // 等待全部池预热完成；地图与HUD均就绪后由入场流程统一放行战斗。
         await app.objectPoolManager.waitForAllRegisteredPoolWarmup((completedCount, totalCount) => {
             app.uiMgr.setLoadingGameWindowDescription(`正在预热战斗资源 (${completedCount}/${totalCount})...`);
         });
         console.log(`[地图耗时] 存档恢复与剩余对象池实例化：${Date.now() - stageStartMs}ms`);
-        if (app.directPlayMgr.isActive && !app.directPlayMgr.hasPlayerEntered) {
-            app.combatData.battlePauseSystem.resetToPaused(BattlePauseReason.DIRECT_AD);
-        } else {
-            app.combatData.battlePauseSystem.resetToRunning();
-        }
         if (location.mapToken !== '') {
             // 先写本局快照，再确认局外批次；断点恢复时可安全补做同批次确认。
             app.battleSaveSystem.saveCurrentBattle();

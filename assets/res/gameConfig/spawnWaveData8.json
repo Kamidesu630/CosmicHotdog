@@ -25,8 +25,8 @@
     "hatred": true,
     "clearPrevEnemy": false,
     "baseMultiplier": 1,
-    "advanceTimeout": 45,
-    "advanceRemainingRatio": 0.25,
+    "advanceTimeout": 30,
+    "advanceRemainingRatio": 0.5,
     "startTime": 60,
     "enemyId": [
       110
@@ -38,13 +38,13 @@
   "3": {
     "duration": 0,
     "isClusterWave": true,
-    "clusterWave": 1,
+    "clusterWave": 2,
     "bossWave": false,
     "hatred": true,
     "clearPrevEnemy": false,
     "baseMultiplier": 1,
-    "advanceTimeout": 45,
-    "advanceRemainingRatio": 0.25,
+    "advanceTimeout": 30,
+    "advanceRemainingRatio": 0.5,
     "startTime": 90,
     "enemyId": [
       110
@@ -61,8 +61,8 @@
     "hatred": true,
     "clearPrevEnemy": false,
     "baseMultiplier": 1,
-    "advanceTimeout": 45,
-    "advanceRemainingRatio": 0.25,
+    "advanceTimeout": 30,
+    "advanceRemainingRatio": 0.5,
     "startTime": 120,
     "enemyId": [
       110
@@ -79,8 +79,8 @@
     "hatred": true,
     "clearPrevEnemy": false,
     "baseMultiplier": 1,
-    "advanceTimeout": 45,
-    "advanceRemainingRatio": 0.25,
+    "advanceTimeout": 30,
+    "advanceRemainingRatio": 0.5,
     "startTime": 150,
     "enemyId": [
       110
@@ -115,8 +115,8 @@
     "hatred": true,
     "clearPrevEnemy": false,
     "baseMultiplier": 1,
-    "advanceTimeout": 45,
-    "advanceRemainingRatio": 0.25,
+    "advanceTimeout": 30,
+    "advanceRemainingRatio": 0.5,
     "startTime": 180,
     "enemyId": [
       110
@@ -151,8 +151,8 @@
     "hatred": true,
     "clearPrevEnemy": false,
     "baseMultiplier": 1,
-    "advanceTimeout": 45,
-    "advanceRemainingRatio": 0.25,
+    "advanceTimeout": 30,
+    "advanceRemainingRatio": 0.5,
     "startTime": 210,
     "enemyId": [
       110
@@ -187,8 +187,8 @@
     "hatred": true,
     "clearPrevEnemy": false,
     "baseMultiplier": 1,
-    "advanceTimeout": 45,
-    "advanceRemainingRatio": 0.25,
+    "advanceTimeout": 30,
+    "advanceRemainingRatio": 0.5,
     "startTime": 240,
     "enemyId": [
       110
@@ -205,8 +205,8 @@
     "hatred": true,
     "clearPrevEnemy": false,
     "baseMultiplier": 1,
-    "advanceTimeout": 45,
-    "advanceRemainingRatio": 0.25,
+    "advanceTimeout": 30,
+    "advanceRemainingRatio": 0.5,
     "startTime": 270,
     "enemyId": [
       110
@@ -234,8 +234,8 @@
     ],
     "bossSupportEcologyId": 8,
     "bossSupportCount": 15,
-    "bossSupportClusterWave": 1,
-    "bossSupportTimeout": 45,
-    "bossSupportRemainingRatio": 0.25
+    "bossSupportClusterWave": 2,
+    "bossSupportTimeout": 30,
+    "bossSupportRemainingRatio": 0.5
   }
 }

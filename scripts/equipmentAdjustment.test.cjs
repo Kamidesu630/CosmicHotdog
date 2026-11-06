@@ -13,6 +13,7 @@ const rows = { 1: { key: 'test', name: '测试武器', desc: '随机属性测试
 function createEquipment() {
     return new EquipmentData(() => rows, () => {}, grade => growth[grade], attributes => ({
         totalPower: Object.values(attributes).reduce((sum, value) => sum + value, 0), specialEffectPower: 0,
+        attributePower: Object.values(attributes).reduce((sum, value) => sum + value, 0), breakdown: { ...attributes },
     }));
 }
 
@@ -105,15 +106,16 @@ test('拾取数值经过背包快照、续关、胜利入库不重抽且不重�
     assert.deepEqual(equipment.getWarehouseInstances().map(item => item.baseValues), expected);
 });
 
-test('精英掉一至三件、首领掉二至五件，沿用装备池且标记怪物来源', async () => {
+test('精英三成首领五成直接掉一件，未命中不生成，沿用怪物属性来源', async () => {
     /** 正式散落方法，表现生成替换为计数记录。 */
     const Treasure = extractClass('assets/script/game/battle/systems/treasureBoxSystem.ts', ['spawnMonsterEquipment'], {}, true);
     const system = new Treasure();
     const originalRandom = Math.random;
     try {
-        for (const [isBoss, roll, count] of [[false, 0, 1], [false, 0.999999, 3], [true, 0, 2], [true, 0.999999, 5]]) {
+        for (const [isBoss, roll, count] of [[false, 0.29, 1], [false, 0.3, 0], [true, 0.49, 1], [true, 0.5, 0]]) {
             const drops = [];
-            system._rewardData = { rollEquipmentReward: () => ({ kind: 'equipment', equipmentId: 1 }) };
+            system._rewardData = { rollEquipmentReward: () => ({ kind: 'equipment', equipmentId: 1 }),
+                rollMonsterEquipmentCount: boss => Math.random() < (boss ? 0.5 : 0.3) ? 1 : 0 };
             system.spawnRewardDrop = async (reward, position, source) => drops.push({ reward, source });
             Math.random = () => roll;
             await system.spawnMonsterEquipment({}, isBoss);
@@ -150,7 +152,7 @@ test('真实死亡链仅敌方非召唤精英与首领生成额外装备', () =>
     assert.deepEqual(calls, [false, true]);
 });
 
-test('所有关卡Boss箱必出装备，其他宝箱保持原抽取规则', () => {
+test('首领宝箱统一走来源奖励池，不再绕过概率必出装备', () => {
     /** 提取实际开箱流程，验证每关均命中装备抽取入口。 */
     const app = { combatData: { mapId: 1, battleSpatialHashSystem: { unregister() {} } }, taskSystem: { recordTaskProgressByAdd() {} } };
     const Box = extractClass('assets/script/game/battle/systems/treasureBoxSystem.ts', ['pickupBox'],
@@ -172,8 +174,8 @@ test('所有关卡Boss箱必出装备，其他宝箱保持原抽取规则', () =
     const ordinary = {};
     system._runtimeByBox.set(ordinary, { isBossDrop: false, isMonsterDrop: false, chunkKey: '0,0', worldPosition: {} });
     system.pickupBox(ordinary);
-    assert.equal(gearRolls, 6);
-    assert.equal(normalRolls, 1);
+    assert.equal(gearRolls, 0);
+    assert.equal(normalRolls, 7);
 });
 
 test('首关与友军不增幅，第二关起生命攻击护甲及技能伤害提高8%，恢复不叠加', () => {

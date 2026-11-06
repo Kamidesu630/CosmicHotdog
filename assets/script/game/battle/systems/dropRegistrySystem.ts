@@ -217,8 +217,8 @@ export class DropRegistrySystem extends BaseWindow {
     }
 
     /** 掉落物宝箱复用地图宝箱的奖励与地块生命周期 */
-    public spawnDroppedTreasureBox(position: Vec3, isBossDrop: boolean, spawnWorldPosition: Vec3) {
-        this._treasureBoxSystem.spawnDroppedBox(position, isBossDrop, spawnWorldPosition);
+    public spawnDroppedTreasureBox(position: Vec3, isBossDrop: boolean, spawnWorldPosition: Vec3, isBossEquipment: boolean = isBossDrop) {
+        this._treasureBoxSystem.spawnDroppedBox(position, isBossDrop, spawnWorldPosition, isBossEquipment ? 'boss' : 'elite');
     }
 
     /** 精英与首领死亡直接散落装备，沿用当前关卡品质池与装备对象池 */

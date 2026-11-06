@@ -82,3 +82,22 @@ export function calculateCombatPower(
     if (!Number.isFinite(total)) throw new Error('[CombatPowerCalculator] 战力计算溢出');
     return { attributePower, specialEffectPower, totalPower: Math.max(0, Math.round(total)), breakdown };
 }
+
+/** 养成展示统一放大十倍，保留原评分的统一取整口径。 */
+export function scaleGrowthPower(result: PowerResult): PowerResult {
+    /** 放大后的各属性贡献。 */
+    const breakdown: Record<string, number> = Object.create(null);
+    for (const key of Object.keys(result.breakdown)) breakdown[key] = result.breakdown[key] * 10;
+    return { attributePower: result.attributePower * 10, specialEffectPower: result.specialEffectPower * 10,
+        totalPower: result.totalPower * 10, breakdown };
+}
+
+/** 角色只展示局外养成贡献；裸装为零，初始一级白武为二百。 */
+export function calculateHeroGrowthPower(current: PowerResult, base: PowerResult): PowerResult {
+    /** 已扣除角色裸装基础的属性贡献。 */
+    const breakdown: Record<string, number> = Object.create(null);
+    for (const key of Object.keys(current.breakdown)) breakdown[key] = (current.breakdown[key] - base.breakdown[key]) * 10;
+    return { attributePower: (current.attributePower - base.attributePower) * 10,
+        specialEffectPower: current.specialEffectPower * 10,
+        totalPower: Math.max(0, current.totalPower - base.totalPower) * 10, breakdown };
+}

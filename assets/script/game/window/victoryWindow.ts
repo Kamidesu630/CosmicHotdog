@@ -1,16 +1,20 @@
 ﻿import { _decorator, Button, instantiate, Label, Layout, Node, RichText } from 'cc';
 import { BaseWindow } from '../../framework/base/baseWindow';
+import { Color } from 'cc';
 import app from '../../app';
 import { AppEventType } from '../../appEventType';
 import { RewardedVideoAdPlacement } from '../../framework/manager/sdkMgr';
 import { BattleMode } from '../../model/combatData';
 import { ItemIcon, ItemIconData } from '../common/itemIcon';
+import { TipsPopUpConfirmType, TipsPopUpWindowData } from './tipsPopUpWindow';
 const { ccclass } = _decorator;
 
 /** 金币物品编号 */
 const GOLD_ITEM_ID = 501;
 
 interface MapDataRow {
+    /** 下一关推荐的局外养成战力。 */
+    recommendedPower: number;
     /** 地图稳定键 */
     mapKey: string;
 }
@@ -56,7 +60,7 @@ export class VictoryWindow extends BaseWindow {
     }
 
     /** 体力充足时进入下一关，入场流程统一扣除体力 */
-    private nextLevel() {
+    private async nextLevel() {
         if (this._isActionProcessing) {
             return;
         }
@@ -73,6 +77,29 @@ export class VictoryWindow extends BaseWindow {
             return;
         }
 
+        /** 下一关推荐战力，使用账号局外养成，与准备界面保持一致。 */
+        const recommendedPower = app.dataConfig.getTable<Record<string, MapDataRow>>('mapData')[String(nextMapId)].recommendedPower;
+        if (app.heroDataSystem.getHeroPower(app.userModel.useHeroId).totalPower < recommendedPower) {
+            /** 仅确认后进入下一关，取消或关闭提示保留结算界面。 */
+            const confirmData: TipsPopUpWindowData = {
+                title: '提示',
+                content: '当前<color=#FF0000>战力低于关卡推荐值</color> 是否确定进入？',
+                confirmType: TipsPopUpConfirmType.NORMAL,
+                showPowerTips: true,
+                onConfirm: () => this.enterNextLevel(nextMapId),
+                onCancel: () => {},
+            };
+            await app.uiMgr.showUniqueWindow(AppEventType.GAME_TIPS_POP_UP_WINDOW, confirmData);
+            return;
+        }
+        this.enterNextLevel(nextMapId);
+    }
+
+    /** 确认入场后才切换关卡，重复确认不再次启动。 */
+    private enterNextLevel(nextMapId: number) {
+        if (this._isActionProcessing) {
+            return;
+        }
         this._isActionProcessing = true;
         this.setActionButtonInteractable(false);
         app.combatData.mapId = nextMapId;
@@ -82,7 +109,20 @@ export class VictoryWindow extends BaseWindow {
 
     /** 刷新下一关按钮显示状态 */
     private refreshNextLevelButtonState() {
-        this.views['btnLayout'].getChildByName('btn_1').active = this.getPlayableNextMapId() !== null;
+        /** 可进入的下一关，无下一关时隐藏整个按钮。 */
+        const nextMapId = this.getPlayableNextMapId();
+        /** 下一关按钮容器。 */
+        const nextLevelNode = this.views['btnLayout'].getChildByName('btn_1');
+        nextLevelNode.active = nextMapId !== null;
+        if (nextMapId !== null) {
+            /** 下一关推荐战力。 */
+            const recommendedPower = app.dataConfig.getTable<Record<string, MapDataRow>>('mapData')[String(nextMapId)].recommendedPower;
+            /** 下一关战力文本，直接赋值对应推荐值与颜色。 */
+            const combatLabel = nextLevelNode.getChildByName('combat').getChildByName('num').getComponent(Label);
+            combatLabel.string = String(recommendedPower);
+            combatLabel.color = app.heroDataSystem.getHeroPower(app.userModel.useHeroId).totalPower >= recommendedPower
+                ? new Color(255, 204, 0, 255) : new Color(255, 0, 0, 255);
+        }
     }
 
     /** 获取已结算且可进入的下一关编号 */

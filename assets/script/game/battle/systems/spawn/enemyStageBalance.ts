@@ -40,3 +40,18 @@ export function readEnemySpawnScaling(values: number[] | undefined): Readonly<En
         health: values[0], attack: values[1], armor: values[2], speed: values[3], experience: values[4],
     }));
 }
+
+/** 差二百为一个档位，差四百封顶；达标与超额战力不额外减弱怪物。 */
+export function buildCombatPowerCorrection(recommendedPower: number, heroPower: number) {
+    if (!Number.isFinite(recommendedPower) || recommendedPower < 0 || !Number.isFinite(heroPower) || heroPower < 0) {
+        throw new Error('[EnemyStageBalance] 推荐战力和角色战力必须为非负有限数值');
+    }
+    /** 固定差值避免高关卡推荐值稀释养成反馈。 */
+    const progress = Math.min(400, Math.max(0, recommendedPower - heroPower)) / 200;
+    return Object.freeze({ health: 1 + progress, attack: 1 + progress * 0.5 });
+}
+
+/** 仅在开局合成倍率，出生阶段直接复用，存档中的既有出生倍率不再叠加。 */
+export function applyCombatPowerCorrection(scaling: Readonly<EnemySpawnScaling>, correction: Readonly<{ health: number; attack: number }>): Readonly<EnemySpawnScaling> {
+    return Object.freeze({ ...scaling, health: scaling.health * correction.health, attack: scaling.attack * correction.attack });
+}

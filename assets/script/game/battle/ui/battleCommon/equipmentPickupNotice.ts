@@ -1,5 +1,6 @@
 ﻿import { _decorator, Label, Tween, tween, Vec3 } from 'cc';
 import app from '../../../../app';
+import { Color, Sprite } from 'cc';
 import { BaseWindow } from '../../../../framework/base/baseWindow';
 import type { EquipmentInstance } from '../../../../model/equipmentData';
 import { ItemIcon } from '../../../common/itemIcon';
@@ -94,6 +95,21 @@ export class EquipmentPickupNotice extends BaseWindow {
         this._itemIcon.setData({ itemId: data.item.itemId, enhanceLevel: data.item.enhanceLevel, tagText: '临时' });
         this.views['name'].getComponent(Label).string = data.name;
         this.views['power'].getComponent(Label).string = `装备战力${data.power}`;
+        /** 当前对局实际装备，排队期间换装后按最新穿戴比较。 */
+        const equipment = app.combatData.battleEquipment;
+        /** 新装备所属部位。 */
+        const itemType = equipment.getRow(data.item.itemId).itemType;
+        /** 当前角色同部位的穿戴实例，空槽按零战力比较。 */
+        const equipped = equipment.getSlotInstances(app.userModel.useHeroId)
+            .find(item => item !== null && equipment.getRow(item.itemId).itemType === itemType);
+        /** 同部位已穿戴装备的最终战力。 */
+        const equippedPower = equipped === undefined ? 0 : equipment.getPower(equipped.uid).totalPower;
+        /** 战力变化箭头，持平隐藏，上升橙色向上，下降红色向下。 */
+        const arrow = this.views['power'].getChildByName('arrow');
+        arrow.active = data.power !== equippedPower;
+        arrow.angle = data.power > equippedPower ? 0 : 180;
+        arrow.getComponent(Sprite).color = data.power > equippedPower
+            ? new Color(255, 133, 0, 255) : new Color(255, 0, 0, 255);
         this.refreshTips();
         this.views['root'].setPosition(this._hiddenPosition);
         tween(this.views['root'])

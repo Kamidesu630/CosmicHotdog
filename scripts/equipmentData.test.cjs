@@ -16,7 +16,10 @@ const sourcePath = path.join(__dirname, '../assets/script/model/equipmentData.ts
 const compiled = ts.transpileModule(fs.readFileSync(sourcePath, 'utf8'), {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 },
 }).outputText;
-new Function('exports', 'module', compiled)(equipmentModule.exports, equipmentModule);
+new Function('require', 'exports', 'module', compiled)(name => {
+    if (name !== './combatPowerCalculator') throw new Error(`未声明的装备测试依赖: ${name}`);
+    return require('./combatPowerTestHelpers.cjs').loadSource('assets/script/model/combatPowerCalculator.ts');
+}, equipmentModule.exports, equipmentModule);
 /** 装备数据类 */
 const { EquipmentData } = equipmentModule.exports;
 /** 正式品质成长参数 */
@@ -63,7 +66,7 @@ assert.equal(notifications, beforeAuto + 1);
 assert.deepEqual(data.getSlots(1).slice(4), [201, 200]);
 assert.deepEqual(data.warehouse, [104]);
 assert.equal(data.equipAll(1), false);
-assert.equal(data.getCombat(1), 6);
+assert.equal(data.getCombat(1), 60);
 assert.equal(data.exchange(1, 4, 0), true);
 assert.deepEqual(data.warehouse, [201]);
 assert.equal(data.getSlots(1)[4], 104);

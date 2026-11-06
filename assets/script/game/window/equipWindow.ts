@@ -121,7 +121,10 @@ export class EquipWindow extends BaseWindow {
     /** 缓存节点、加载资源并绑定界面交互 */
     private addListener(data?: EquipWindowData) {
         this._isBattle = data !== undefined && data.battle === true;
-        if (this._isBattle) this._pauseSystem = data.pauseSystem;
+        if (this._isBattle) {
+            this._pauseSystem = data.pauseSystem;
+            app.notification.on(AppEventType.HERO_DEAD_EVENT, this.onHeroDead, this);
+        }
         this.uiReady = this.initializeEquipWindow(data).then(() => true).catch((error) => {
             console.error('[EquipWindow] 界面初始化失败', error);
             return false;
@@ -511,6 +514,13 @@ export class EquipWindow extends BaseWindow {
             this._isSwitchingWindow = false;
             console.error('[EquipWindow] 切换角色界面失败', error);
         }
+    }
+
+    /** 死亡时立即隐藏整页及遮罩，不等待关闭动画。 */
+    private onHeroDead() {
+        this._isSwitchingWindow = true;
+        this.node.parent.active = false;
+        this.closeImmediately();
     }
 
     /** 关闭装备界面，返回启动界面 */

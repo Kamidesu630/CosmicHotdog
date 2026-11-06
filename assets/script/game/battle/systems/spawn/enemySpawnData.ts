@@ -8,6 +8,8 @@ export const ENDLESS_SPAWN_WAVE_TABLE_NAME = 'endlessData';
 
 /** 地图配置 */
 interface MapRow {
+    /** 当前关卡推荐的局外养成战力。 */
+    recommendedPower: number;
     /** remaining按配置顺序及本波剩余量推进，缺失保留旧模式。 */
     waveProgressMode?: string;
     /** 旧模式节奏时长；顺序模式仅保留规划参考值。 */
@@ -48,7 +50,7 @@ interface MapRow {
 
 /** 波次配置 */
 interface SpawnWaveRow {
-    /** 本波等待上限，开局散怪60秒，群怪45秒，附加精英为0。 */
+    /** 本波等待上限，开局散怪60秒，群怪30秒，附加精英为0。 */
     advanceTimeout?: number;
     /** 剩余低于该比例可提前推进；0表示只等超时。 */
     advanceRemainingRatio?: number;
@@ -92,6 +94,10 @@ export interface SpawnEnemyRuntime {
     count: number;
     /** 单只怪物生成间隔 */
     spawnInterval: number;
+    /** 曲线散怪起始每秒生成数量，未设置时沿用固定间隔。 */
+    spawnRateStart?: number;
+    /** 曲线散怪每秒增加的生成密度。 */
+    spawnRateAcceleration?: number;
 }
 
 /** 单波运行时数据 */
@@ -140,6 +146,8 @@ export interface SpawnWarmupSummary {
 
 /** 关卡运行时数据 */
 export interface SpawnStageRuntime {
+    /** 本局推荐战力，供开局锁定战力差修正。 */
+    recommendedPower: number;
     /** 使用顺序与剩余量推进，不再按绝对秒数触发。 */
     advanceByRemaining?: boolean;
     /** 新群怪计划的首轮时刻，旧波次不配置。 */
@@ -215,6 +223,9 @@ export class EnemySpawnData {
         if (!mapRow) {
             throw new Error(`[EnemySpawnData] 地图配置不存在: mapId=${this._mapId}`);
         }
+        if (this._battleMode === BattleMode.NORMAL && (!Number.isSafeInteger(mapRow.recommendedPower) || mapRow.recommendedPower < 0)) {
+            throw new Error(`[EnemySpawnData] 关卡推荐战力非法: mapId=${this._mapId}`);
+        }
         /** 当前地图统一波次配置表名称 */
         const spawnWaveTableName = this._battleMode === BattleMode.ENDLESS
             ? ENDLESS_SPAWN_WAVE_TABLE_NAME
@@ -257,6 +268,7 @@ export class EnemySpawnData {
         const secondHalfClusterScaling = overrideNormalScaling(mapRow.secondHalfClusterHealthExpMultiplier, 'secondHalfClusterHealthExpMultiplier');
         /** 当前地图怪物波次运行时数据 */
         const stageRuntime: SpawnStageRuntime = {
+            recommendedPower: this._battleMode === BattleMode.NORMAL ? mapRow.recommendedPower : 0,
             advanceByRemaining,
             clusterStartTime: configuredDuration === undefined || advanceByRemaining ? undefined : Math.ceil(configuredDuration * 0.3),
             clusterInterval: configuredDuration === undefined || advanceByRemaining ? undefined : 45,
@@ -302,6 +314,21 @@ export class EnemySpawnData {
             }
             if (this._battleMode === BattleMode.NORMAL && mapRow.monsterEcologyId !== undefined) {
                 this.applyMonsterEcology(waveRuntime, mapRow.monsterEcologyId);
+            }
+            if (advanceByRemaining && this._mapId >= 1 && this._mapId <= 200 && waveRuntime.startTime === 0 && waveRuntime.duration > 0
+                && !waveRuntime.isClusterWave && !waveRuntime.bossWave) {
+                /** 原配置平均密度作为曲线终点，开场总密度从每两秒一只线性增长。 */
+                const configuredCount = waveRuntime.totalCount;
+                for (const entry of waveRuntime.enemySpawnList) {
+                    /** 多怪物条目按原预算占比分摊起始密度。 */
+                    const startRate = 0.5 * entry.count / configuredCount;
+                    /** 原均匀密度作为一分钟曲线终点。 */
+                    const endRate = entry.count / waveRuntime.duration;
+                    entry.spawnRateStart = startRate;
+                    entry.spawnRateAcceleration = (endRate - startRate) / waveRuntime.duration;
+                    entry.count = Math.round((startRate * waveRuntime.duration + entry.count) / 2);
+                }
+                waveRuntime.totalCount = waveRuntime.enemySpawnList.reduce((sum, entry) => sum + entry.count, 0);
             }
             if (advanceByRemaining) {
                 if (waveRuntime.advanceTimeout === undefined || waveRuntime.advanceRemainingRatio === undefined) throw new Error('[EnemySpawnData] 顺序波次缺少推进参数');

@@ -1,0 +1,468 @@
+﻿✔ 临时装备可立即穿脱，账号原装备与仓库在对局失败时保持入场状态 (172.3994ms)
+✔ 胜利把穿戴中和仓库中的临时装备一次转正，随机属性和原强化等级不丢失 (81.0014ms)
+✔ 对局中额外发放的账号装备与临时编号碰撞时，胜利提交不会覆盖额外奖励 (52.836ms)
+✔ 续关恢复局内穿戴、临时标记和随机属性，局外账号仍保持原装备 (110.7704ms)
+✔ 旧版暂存装备迁移成可穿戴临时实例，已有随机属性不重抽 (52.3996ms)
+✔ 勾玉固定排首格，带入全部已有消耗品并合并临时库存，指定及随机碎片都不显示 (56.0344ms)
+✔ 同种增益重复使用扣数量且效果不叠加，不同种增益可同时使用 (48.8139ms)
+✔ 宝图重复使用照常扣库存，效果不叠加也不重置定位批次与冷却 (42.8556ms)
+✔ 局外不能预使用下局增益或宝图，原有数量保持不变 (49.2014ms)
+✔ 临时复活币和传送符优先消耗，带入物品使用后即使失败也不返还 (40.6591ms)
+✔ 局内装备图标在仓库和穿戴槽都显示临时标签，正式装备不带标签 (17.0367ms)
+✔ 原背包按钮打开局内装备页，并只持有自己的暂停来源 (17.5295ms)
+✔ 正式续关保存包含当前穿戴和临时装备，恢复入口在英雄初始化前返回同一份装备快照 (102.1687ms)
+✖ 所有第二关以后的关卡都有首领、普通怪和集群模板，首领进入预热列表 (5.5796ms)
+✖ 第一关和教程不补首领，保留原有配置波次数量 (0.5048ms)
+✖ 首领出场后替换旧波次，普通怪持续刷新，满三十秒才追加集群 (0.3214ms)
+✖ 满人口和未刷完的集群不会积攒下一批，恢复空位后不会立即补爆 (0.183ms)
+✖ 普通怪人口阻塞后按实际生成时间重新排期，首领死亡退散期间不再生成 (0.2964ms)
+✖ 续局恢复集群周期，同时存档仍指向原首领波次 (0.1566ms)
+✖ 首领生成完成后安全替换活动列表，普通关卡首领不会阻塞程序刷怪 (0.2457ms)
+✖ 完整续局入口恢复首领与集群周期，不重新生成配表首领或恢复旧普通波 (0.2501ms)
+✔ 所有关卡不再消耗倒计时，也不会触发日出胜利或狂暴 (3.9069ms)
+✖ 首领死亡恰好发生在异步取池期间，未完成的援军被回收 (0.3186ms)
+✖ 击杀首领完成主线并停止攻击，掉落结算就绪后只触发一次胜利 (42.3875ms)
+✖ 第一关只标记最后一个配表精英，其他普通怪和支线精英不会成为胜利目标 (0.3169ms)
+✖ 第一关通关精英跨后续普通波独立保存，续局恢复一次且不重新生成 (0.2446ms)
+✔ 初始化隐藏battleTime和所有时间预警，累计计时仍记录任务且暂停时冻结 (6.1052ms)
+✔ 目标精英通过真实死亡入口进入胜利拾取结算，普通精英不触发 (20.7499ms)
+✖ 第一关旧存档没有独立目标字段时，后续普通波续局仍能补回通关精英 (0.2909ms)
+✔ 所有关卡Boss宝箱固定一件随机装备，普通宝箱沿用原奖励池 (5.8146ms)
+✔ 506最小配置无需图标或效果，并跳过图标预加载 (61.697ms)
+✔ 死亡掉落506生成对应数量宝箱，普通掉落继续生成且Boss计数只包含普通掉落 (33.8186ms)
+✔ 同一地块多个506宝箱独立开箱，卸载和存档恢复不会覆盖随机宝箱 (1.0513ms)
+✔ 远处掉落只记录状态，地块加载时创建；Boss结算能收取未加载区域宝箱 (0.5613ms)
+✔ Boss宝箱收取等待开箱动画及异步奖励生成，随机宝箱不会自动打开 (6.0664ms)
+✔ 只有宝箱的Boss等待收取，第11秒保底结束未手拾宝箱的等待 (48.2721ms)
+✔ 全场磁吸不打开Boss宝箱，未手拾宝箱阻止提前完成 (23.2545ms)
+✔ 新掉落宝箱从怪物坐标播放散落动画，读档恢复只恢复落点 (0.3861ms)
+✔ 宝箱散落三段总计0.48秒，落地前不能近身拾取，Boss收取在落地后执行 (63.934ms)
+✔ 金币100必掉，经验50独立判定，命中后按count生成 (61.6805ms)
+✔ 概率合计不限制掉落项数，两个50可以同时命中或都不命中 (70.4113ms)
+✔ 零不掉落，百分之百必掉，两种固定概率不消耗随机数 (53.2624ms)
+✔ 配置允许零到一百概率，拒绝越界及非整数，不修改现有必掉数量 (30.9303ms)
+✔ 当前完整掉落配置通过正式加载器，v2普通怪只产经验 (17.0904ms)
+✔ 精英和Boss金币逐枚生成，保持各关卡奖励总量与其他掉落数量 (84.7516ms)
+✔ 正式关卡加载器与计时面板对十关时长和倍率的解释一致 (262.2651ms)
+✔ 旧关卡兼容倍率一，缺项、零值、负值和非法数字明确报错 (0.7402ms)
+✔ 全部关卡精确50%强化新怪，独立属性快照和无尽模式保持正确 (28.7059ms)
+✔ 排队跨中场按实际初始化时刻强化，已存活、配置缓存和友军召唤物不变 (1.1765ms)
+✔ 存档中的出生倍率非法时拒绝恢复，旧存档保持兼容 (1.2541ms)
+✔ 旧经验单位按比例换算，保留等级并限制旧曲线余量，不重复换算新存档 (16.911ms)
+✔ 怪物装备逐属性随机取整，覆盖七成、基准与一百三十个百分点 (2.3415ms)
+✔ 商店与地图宝箱不低于基准，系统赠品沿用基准 (61.116ms)
+✖ 随机属性经过穿脱、强化、保存恢复保持一致，预览与战力共用实际属性 (1.1285ms)
+✔ 旧装备存档保持原属性，不重新抽取；损坏属性显式报错 (1.246ms)
+✔ 拾取数值经过背包快照、续关、胜利入库不重抽且不重复发放 (44.4559ms)
+✖ 精英掉一至三件、首领掉二至五件，沿用装备池且标记怪物来源 (10.6607ms)
+✔ 真实死亡链仅敌方非召唤精英与首领生成额外装备 (20.324ms)
+✔ 所有关卡Boss箱必出装备，其他宝箱保持原抽取规则 (17.8028ms)
+✔ 首关与友军不增幅，第二关起生命攻击护甲及技能伤害提高8%，恢复不叠加 (38.082ms)
+✔ Boss磁吸只读取怪物勾玉和两类经验，装备不误吸也不进入普通物品读表 (21.9357ms)
+<anonymous_script>:6
+const combatPowerCalculator_1 = require("./combatPowerCalculator");
+                                ^
+
+ReferenceError: require is not defined
+    at eval (eval at <anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\equipmentData.test.cjs:19:1), <anonymous>:6:33)
+    at Object.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\equipmentData.test.cjs:19:44)
+    at Module._compile (node:internal/modules/cjs/loader:1812:14)
+    at Object..js (node:internal/modules/cjs/loader:1943:10)
+    at Module.load (node:internal/modules/cjs/loader:1533:32)
+    at Module._load (node:internal/modules/cjs/loader:1335:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:255:19)
+    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)
+    at node:internal/main/run_main_module:33:47
+
+Node.js v24.14.1
+✖ scripts\equipmentData.test.cjs (976.6481ms)
+✔ 按目标等级减五计算材料，四舍五入，门槛前不消耗；覆盖全套对照值 (4.2022ms)
+✔ 非法材料引用、错误类型、重复材料、缺失规则和非法系数在初始化时明确报错 (6.171ms)
+✔ 金币和朱砂与装备等级仅保存一次；材料扣光后旧存档入口可正常恢复 (106.3006ms)
+✔ 金币不足、材料不足和满级均不扣费、不保存、不增加强化任务 (159.0099ms)
+✔ 门槛前只扣金币，普通品质满级不会要求朱砂，免费金币配置仍扣材料 (68.6531ms)
+✔ 已穿戴装备同样扣除朱砂，快照保留角色槽位，材料费用不足时不能连点越级 (36.6755ms)
+✔ 保存异常完整回滚等级、金币和材料；保存后的通知异常不撤销已提交数据 (106.483ms)
+✔ 费用行随强化门槛扩容并复用，缺材料标红，满级隐藏费用与按钮 (62.2775ms)
+✔ 真实预制体展示多属性、百分比、单件战力及品质，确定按钮关闭 (1912.0395ms)
+✔ 初始化时同步播放内嵌金光及音效，不请求特效资源或新增金光节点 (10.4666ms)
+✔ 读取实例副本生成升级前后快照，弹窗加载期间连点不重复强化 (9.2123ms)
+✔ 满级、金币不足和材料不足沿用提示，不打开成功弹窗 (39.3038ms)
+✔ 装备背景明确使用无标题模式，保留关闭和遮罩交互；普通背景缺标题仍报错 (3.1226ms)
+✖ 多件装备按队列展示，弹出后倒计时3、2、1、0，收起后才展示下一件 (1.3433ms)
+✖ 弹出中点击可提前收起，重复点击不跳过下一件，空队列隐藏提示 (0.2952ms)
+✔ 入库返回每件真实装备实例的副本，提示不会改写仓库数据 (95.3545ms)
+✔ 同品质套装按2、4、5件累计，混品质不凑件，配置缺失直接报错 (4.8895ms)
+✔ 武器不计入二、四、五件套，五个套装部位无需武器即可满套 (0.3942ms)
+✔ 四件尚未激活原六件的回血和暴伤效果，五件即可激活 (377.5337ms)
+✔ 山野回血与道装临时暴伤只响应玩家直接击杀；暴伤刷新但不叠加 (201.4609ms)
+✔ 巡夜四件护盾上限20%，五件提升至35%，不受召唤物击杀触发 (192.9929ms)
+✔ 大型怪物只包括精英和首领，套装与召唤物伤害不接受法衣增伤或彩词条 (62.8005ms)
+✔ 天师概率覆盖、共享冷却、额外落雷且不会递归触发套装 (226.9268ms)
+✔ 天师雷击复用奔雷诀特效音效，特效直径与伤害范围同步且不越界命中 (76.0026ms)
+✔ 阴司开局立即召唤且永久存活，各名额死亡后独立冷却再补召 (172.8535ms)
+✔ 五件阴司两只先后死亡，分别从死亡时刻冷却且暂停不推进 (51.8939ms)
+✔ 召唤特效等待期间玩家死亡或换局，动画回调不再生成单位 (101.0895ms)
+✔ 玄甲冲击波沿途只命中一次，五件共三道且套装伤害不递归 (64.6163ms)
+✖ 玄甲使用shockwave特效，以正X为零角度并沿波方向轻度击退，致死不击退 (50.2341ms)
+✔ 伏魔印记致死命中立即爆炸，4件仅概率变化，5件扩大范围；套装击杀不连锁 (247.2716ms)
+✔ 伏魔印记超时失效；套装和召唤物击杀不能回血、加盾、加暴伤或掉金币 (48.6233ms)
+✖ 两份配置保持一致，召唤与钟馗的各档参数符合文档 (2.5078ms)
+✔ 同类4+2件混品质时，二件套不会覆盖已激活的四件触发效果 (48.4535ms)
+✔ 伏魔特效跟随body世界坐标，播放根动画，刷新复用且到期回收 (60.8057ms)
+✔ 伏魔特效死亡立即回收，加载期间致死或目标回收不残留表现 (170.4905ms)
+✔ 回收单位立即释放印记，召唤物编号消失后不会误伤其他生命周期 (84.1635ms)
+✔ 局内换装取消旧套装仍在等待的召唤，异步动画完成后不再补生旧召唤物 (51.6149ms)
+✔ 局内相同套装刷新不重置冷却，卸装立即撤销旧套装临时暴击伤害 (41.8944ms)
+✔ 全部关卡未配置独立字段和覆盖时，常规和集群倍率均严格沿用旧协议 (4021.5932ms)
+✖ 当前200关集群狼与飞龙同档强化，普通波同种怪和其他集群保持普通倍率 (12.0351ms)
+✔ 集群狼与飞龙跨中场锁定独立属性，恢复存档不受新配置覆盖 (34.7529ms)
+✔ 精英与集群狼独立配置必须是五个正数，不接受不完整或非法倍率 (19.9727ms)
+✔ 第四关后生命经验按相对上半场倍率替换，攻击护甲速度及非目标单位不变 (10.6401ms)
+✔ 第三关不启用覆盖，第四关中场前后及延迟实际初始化使用正确快照 (21.5654ms)
+✔ 存档出生快照保留，重载配置及跨半场恢复不重复叠加生命经验 (21.2602ms)
+✔ 覆盖字段为空表示关闭，配置缺项及非法值明确报错 (37.7137ms)
+✖ 正式波次生成传递常规与集群来源，月升和方尖碑事件不自动套用 (1.0135ms)
+✔ 裸装零战力、初始白武二百，评分放大不改变真实攻击 (348.4577ms)
+✔ 山野头衣两件六百八、三件七百八，四件装备各强化一级一千二百一十 (347.2516ms)
+✔ 当前满养成仍按实际属性评分，不伪造八万战力或重复累计武器 (463.7504ms)
+✔ 战力差二百为生命两倍攻击一点五倍，差四百封顶；达标不修正 (1.5806ms)
+✔ 修正在刷怪初始化只读取一次局外战力，局内换装不追涨，保存倍率不重叠 (54.5789ms)
+✔ 精英饰品精确百分之二、首领精确百分之三，品质不被部位条件改变 (624.1813ms)
+✔ 全部二百关指标和半场倍率同步，第一关白武达标且普通符箓需要两枚 (337.4313ms)
+✔ 200关均为60秒散怪及8至18轮群怪，基准5至10分钟，Boss位置和独立支援完整 (66.7171ms)
+✔ 开局散怪即使清空也保持60秒，随后不再等待参考startTime (1.0186ms)
+✔ 25%必须严格低于，未生成名额也计入；满45秒即推进且不一帧跳过多轮 (0.4397ms)
+✔ 不同波次、召唤物和对象池复用不会串计数，死亡与回收只扣一次 (16.565ms)
+✔ 非5倍数关清怪够快时Boss可提前，之后支援独立按25%或45秒连续刷新 (0.9391ms)
+✔ 5倍数开局Boss不打断60秒散怪，群怪用独立配置且首次仍一群 (0.6136ms)
+✔ 开局Boss支援阶段续局保留Boss且不重开主序列，恢复的群怪有独立计数 (1.2016ms)
+✔ 错误Boss支援数量、推进比例与首次群数在加载时明确报错 (1.0987ms)
+✔ 规划基准由实际群怪轮数折算，不依赖旧关卡时长字段 (0.4088ms)
+✔ Boss支援满人口或尚未生成完时不堆积，解除阻塞后只追加一轮 (0.6106ms)
+ℹ tests 126
+ℹ suites 0
+ℹ pass 104
+ℹ fail 22
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6452.4328
+
+✖ failing tests:
+
+test at scripts\bossSupportSpawn.test.cjs:74:1
+✖ 所有第二关以后的关卡都有首领、普通怪和集群模板，首领进入预热列表 (5.5796ms)
+  Error: [EnemySpawnData] 关卡推荐战力非法: mapId=2
+      at SourceMethods.buildSpawnRuntime (eval at extractClass (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0TestHelpers.cjs:54:12), <anonymous>:22:19)
+      at SourceMethods.addListener (eval at extractClass (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0TestHelpers.cjs:54:12), <anonymous>:10:14)
+      at SourceMethods.initUI (eval at extractClass (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0TestHelpers.cjs:54:12), <anonymous>:7:14)
+      at stage (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\bossSupportSpawn.test.cjs:47:10)
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\bossSupportSpawn.test.cjs:80:25)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.start (node:internal/test_runner/test:1015:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17)
+
+test at scripts\bossSupportSpawn.test.cjs:92:1
+✖ 第一关和教程不补首领，保留原有配置波次数量 (0.5048ms)
+  Error: [EnemySpawnData] 关卡推荐战力非法: mapId=0
+      at SourceMethods.buildSpawnRuntime (eval at extractClass (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0TestHelpers.cjs:54:12), <anonymous>:22:19)
+      at SourceMethods.addListener (eval at extractClass (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0TestHelpers.cjs:54:12), <anonymous>:10:14)
+      at SourceMethods.initUI (eval at extractClass (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0TestHelpers.cjs:54:12), <anonymous>:7:14)
+      at stage (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\bossSupportSpawn.test.cjs:47:10)
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\bossSupportSpawn.test.cjs:96:22)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+
+test at scripts\bossSupportSpawn.test.cjs:100:1
+✖ 首领出场后替换旧波次，普通怪持续刷新，满三十秒才追加集群 (0.3214ms)
+  Error: [EnemySpawnData] 关卡推荐战力非法: mapId=2
+      at SourceMethods.buildSpawnRuntime (eval at extractClass (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0TestHelpers.cjs:54:12), <anonymous>:22:19)
+      at SourceMethods.addListener (eval at extractClass (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0TestHelpers.cjs:54:12), <anonymous>:10:14)
+      at SourceMethods.initUI (eval at extractClass (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0TestHelpers.cjs:54:12), <anonymous>:7:14)
+      at stage (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\bossSupportSpawn.test.cjs:47:10)
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\bossSupportSpawn.test.cjs:102:26)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+
+test at scripts\bossSupportSpawn.test.cjs:114:1
+✖ 满人口和未刷完的集群不会积攒下一批，恢复空位后不会立即补爆 (0.183ms)
+  Error: [EnemySpawnData] 关卡推荐战力非法: mapId=2
+      at SourceMethods.buildSpawnRuntime (eval at extractClass (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0TestHelpers.cjs:54:12), <anonymous>:22:19)
+      at SourceMethods.addListener (eval at extractClass (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0TestHelpers.cjs:54:12), <anonymous>:10:14)
+      at SourceMethods.initUI (eval at extractClass (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0TestHelpers.cjs:54:12), <anonymous>:7:14)
+      at stage (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\bossSupportSpawn.test.cjs:47:10)
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\bossSupportSpawn.test.cjs:116:26)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+
+test at scripts\bossSupportSpawn.test.cjs:130:1
+✖ 普通怪人口阻塞后按实际生成时间重新排期，首领死亡退散期间不再生成 (0.2964ms)
+  Error: [EnemySpawnData] 关卡推荐战力非法: mapId=2
+      at SourceMethods.buildSpawnRuntime (eval at extractClass (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0TestHelpers.cjs:54:12), <anonymous>:22:19)
+      at SourceMethods.addListener (eval at extractClass (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0TestHelpers.cjs:54:12), <anonymous>:10:14)
+      at SourceMethods.initUI (eval at extractClass (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0TestHelpers.cjs:54:12), <anonymous>:7:14)
+      at stage (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\bossSupportSpawn.test.cjs:47:10)
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\bossSupportSpawn.test.cjs:132:26)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+
+test at scripts\bossSupportSpawn.test.cjs:145:1
+✖ 续局恢复集群周期，同时存档仍指向原首领波次 (0.1566ms)
+  Error: [EnemySpawnData] 关卡推荐战力非法: mapId=2
+      at SourceMethods.buildSpawnRuntime (eval at extractClass (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0TestHelpers.cjs:54:12), <anonymous>:22:19)
+      at SourceMethods.addListener (eval at extractClass (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0TestHelpers.cjs:54:12), <anonymous>:10:14)
+      at SourceMethods.initUI (eval at extractClass (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0TestHelpers.cjs:54:12), <anonymous>:7:14)
+      at stage (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\bossSupportSpawn.test.cjs:47:10)
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\bossSupportSpawn.test.cjs:147:26)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+
+test at scripts\bossSupportSpawn.test.cjs:157:1
+✖ 首领生成完成后安全替换活动列表，普通关卡首领不会阻塞程序刷怪 (0.2457ms)
+  Error: [EnemySpawnData] 关卡推荐战力非法: mapId=2
+      at SourceMethods.buildSpawnRuntime (eval at extractClass (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0TestHelpers.cjs:54:12), <anonymous>:22:19)
+      at SourceMethods.addListener (eval at extractClass (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0TestHelpers.cjs:54:12), <anonymous>:10:14)
+      at SourceMethods.initUI (eval at extractClass (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0TestHelpers.cjs:54:12), <anonymous>:7:14)
+      at stage (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\bossSupportSpawn.test.cjs:47:10)
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\bossSupportSpawn.test.cjs:159:26)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+
+test at scripts\bossSupportSpawn.test.cjs:170:1
+✖ 完整续局入口恢复首领与集群周期，不重新生成配表首领或恢复旧普通波 (0.2501ms)
+  Error: [EnemySpawnData] 关卡推荐战力非法: mapId=2
+      at SourceMethods.buildSpawnRuntime (eval at extractClass (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0TestHelpers.cjs:54:12), <anonymous>:22:19)
+      at SourceMethods.addListener (eval at extractClass (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0TestHelpers.cjs:54:12), <anonymous>:10:14)
+      at SourceMethods.initUI (eval at extractClass (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0TestHelpers.cjs:54:12), <anonymous>:7:14)
+      at stage (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\bossSupportSpawn.test.cjs:47:10)
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\bossSupportSpawn.test.cjs:172:26)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+
+test at scripts\bossSupportSpawn.test.cjs:219:1
+✖ 首领死亡恰好发生在异步取池期间，未完成的援军被回收 (0.3186ms)
+  Error: [EnemySpawnData] 关卡推荐战力非法: mapId=2
+      at SourceMethods.buildSpawnRuntime (eval at extractClass (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0TestHelpers.cjs:54:12), <anonymous>:22:19)
+      at SourceMethods.addListener (eval at extractClass (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0TestHelpers.cjs:54:12), <anonymous>:10:14)
+      at SourceMethods.initUI (eval at extractClass (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0TestHelpers.cjs:54:12), <anonymous>:7:14)
+      at stage (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\bossSupportSpawn.test.cjs:47:10)
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\bossSupportSpawn.test.cjs:221:26)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+
+test at scripts\bossSupportSpawn.test.cjs:231:1
+✖ 击杀首领完成主线并停止攻击，掉落结算就绪后只触发一次胜利 (42.3875ms)
+  Error: [EnemySpawnData] 关卡推荐战力非法: mapId=2
+      at SourceMethods.buildSpawnRuntime (eval at extractClass (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0TestHelpers.cjs:54:12), <anonymous>:22:19)
+      at SourceMethods.addListener (eval at extractClass (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0TestHelpers.cjs:54:12), <anonymous>:10:14)
+      at SourceMethods.initUI (eval at extractClass (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0TestHelpers.cjs:54:12), <anonymous>:7:14)
+      at stage (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\bossSupportSpawn.test.cjs:47:10)
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\bossSupportSpawn.test.cjs:243:26)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+
+test at scripts\bossSupportSpawn.test.cjs:264:1
+✖ 第一关只标记最后一个配表精英，其他普通怪和支线精英不会成为胜利目标 (0.3169ms)
+  Error: [EnemySpawnData] 关卡推荐战力非法: mapId=1
+      at SourceMethods.buildSpawnRuntime (eval at extractClass (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0TestHelpers.cjs:54:12), <anonymous>:22:19)
+      at SourceMethods.addListener (eval at extractClass (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0TestHelpers.cjs:54:12), <anonymous>:10:14)
+      at SourceMethods.initUI (eval at extractClass (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0TestHelpers.cjs:54:12), <anonymous>:7:14)
+      at stage (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\bossSupportSpawn.test.cjs:47:10)
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\bossSupportSpawn.test.cjs:266:21)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+
+test at scripts\bossSupportSpawn.test.cjs:285:1
+✖ 第一关通关精英跨后续普通波独立保存，续局恢复一次且不重新生成 (0.2446ms)
+  Error: [EnemySpawnData] 关卡推荐战力非法: mapId=1
+      at SourceMethods.buildSpawnRuntime (eval at extractClass (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0TestHelpers.cjs:54:12), <anonymous>:22:19)
+      at SourceMethods.addListener (eval at extractClass (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0TestHelpers.cjs:54:12), <anonymous>:10:14)
+      at SourceMethods.initUI (eval at extractClass (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0TestHelpers.cjs:54:12), <anonymous>:7:14)
+      at stage (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\bossSupportSpawn.test.cjs:47:10)
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\bossSupportSpawn.test.cjs:287:21)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+
+test at scripts\bossSupportSpawn.test.cjs:371:1
+✖ 第一关旧存档没有独立目标字段时，后续普通波续局仍能补回通关精英 (0.2909ms)
+  Error: [EnemySpawnData] 关卡推荐战力非法: mapId=1
+      at SourceMethods.buildSpawnRuntime (eval at extractClass (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0TestHelpers.cjs:54:12), <anonymous>:22:19)
+      at SourceMethods.addListener (eval at extractClass (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0TestHelpers.cjs:54:12), <anonymous>:10:14)
+      at SourceMethods.initUI (eval at extractClass (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0TestHelpers.cjs:54:12), <anonymous>:7:14)
+      at stage (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\bossSupportSpawn.test.cjs:47:10)
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\bossSupportSpawn.test.cjs:373:21)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+
+test at scripts\equipmentAdjustment.test.cjs:50:1
+✖ 随机属性经过穿脱、强化、保存恢复保持一致，预览与战力共用实际属性 (1.1285ms)
+  TypeError: Cannot convert undefined or null to object
+      at Object.keys (<anonymous>)
+      at scaleGrowthPower (eval at load (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0TestHelpers.cjs:28:5), <anonymous>:67:30)
+      at EquipmentData.calculateInstancePower (eval at load (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0TestHelpers.cjs:28:5), <anonymous>:767:61)
+      at EquipmentData.getEnhancePreview (eval at load (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0TestHelpers.cjs:28:5), <anonymous>:530:25)
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\equipmentAdjustment.test.cjs:58:26)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+
+test at scripts\equipmentAdjustment.test.cjs:108:1
+✖ 精英掉一至三件、首领掉二至五件，沿用装备池且标记怪物来源 (10.6607ms)
+  TypeError: this._rewardData.rollMonsterEquipmentCount is not a function
+      at SourceMethods.spawnMonsterEquipment (eval at extractClass (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0TestHelpers.cjs:54:12), <anonymous>:6:40)
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\equipmentAdjustment.test.cjs:119:26)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+
+test at scripts\equipmentData.test.cjs:1:1
+✖ scripts\equipmentData.test.cjs (976.6481ms)
+  'test failed'
+
+test at scripts\equipmentPickupNotice.test.cjs:42:1
+✖ 多件装备按队列展示，弹出后倒计时3、2、1、0，收起后才展示下一件 (1.3433ms)
+  TypeError: app.userModel.equipment.getItemPower is not a function
+      at SourceMethods.enqueue (eval at extractClass (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0TestHelpers.cjs:54:12), <anonymous>:9:48)
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\equipmentPickupNotice.test.cjs:45:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.start (node:internal/test_runner/test:1015:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17)
+
+test at scripts\equipmentPickupNotice.test.cjs:73:1
+✖ 弹出中点击可提前收起，重复点击不跳过下一件，空队列隐藏提示 (0.2952ms)
+  TypeError: app.userModel.equipment.getItemPower is not a function
+      at SourceMethods.enqueue (eval at extractClass (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0TestHelpers.cjs:54:12), <anonymous>:9:48)
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\equipmentPickupNotice.test.cjs:75:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3)
+
+test at scripts\equipmentSetEffects.test.cjs:409:1
+✖ 玄甲使用shockwave特效，以正X为零角度并沿波方向轻度击退，致死不击退 (50.2341ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  160 !== 60
+  
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\equipmentSetEffects.test.cjs:421:16)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 160,
+    expected: 60,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts\equipmentSetEffects.test.cjs:476:1
+✖ 两份配置保持一致，召唤与钟馗的各档参数符合文档 (2.5078ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  ... Skipped lines
+  
+    {
+      '1': {
+        effectDesc: [
+          '2件：防御力+10%',
+          '4件：生命恢复速度+20%',
+  ...
+        effectDesc: [
+  +       '2件：召唤1名骷髅兵，死亡后冷却30秒再召唤',
+  -       '2件：开局立即召唤1名骷髅兵，死亡后冷却30秒再召唤',
+          '4件：召唤冷却缩短为20秒',
+          '5件：额外召唤1只，每名骷髅兵独立计算死亡冷却'
+        ],
+        effectKey: 'underworldSet',
+        effectValue_1: [
+  
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\equipmentSetEffects.test.cjs:477:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { '1': { setKey: 'travelerWhite', setName: '山野行装', effectKey: 'travelerSet', effectValue_1: [Array], effectValue_2: [Array], effectValue_3: [Array], effectDesc: [Array] }, '2': { setKey: 'taoistWhite', setName: '游方道装', effectKey: 'taoistSet', effectValue_1: [Array], effectValue_2: [Array], effectValue_3: [Array], effectDesc: [Array] }, '3': { setKey: 'watchmanWhite', setName: '巡夜更衣', effectKey: 'watchmanSet', effectValue_1: [Array], effectValue_2: [Array], effectValue_3: [Array], effectDesc: [Array] }, '4': { setKey: 'shamanWhite', setName: '走阴法衣', effectKey: 'shamanSet', effectValue_1: [Array], effectValue_2: [Array], effectValue_3: [Array], effectDesc: [Array] }, '5': { setKey: 'travelerGreen', setName: '坚韧行装', effectKey: 'travelerSet', effectValue_1: [Array], effectValue_2: [Array], effectValue_3: [Array], effectDesc: [Array] }, '6': { setKey: 'taoistGreen', setName: '开光道装', effectKey: 'taoistSet', effectValue_1: [Array], effectValue_2: [Array], effectValue_3: [Array], effectDesc: [Array] }, '7': { setKey: 'watchmanGreen', setName: '守夜更衣', effectKey: 'watchmanSet', effectValue_1: [Array], effectValue_2: [Array], effectValue_3: [Array], effectDesc: [Array] }, '8': { setKey: 'shamanGreen', setName: '通幽法衣', effectKey: 'shamanSet', effectValue_1: [Array], effectValue_2: [Array], effectValue_3: [Array], effectDesc: [Array] }, '9': { setKey: 'travelerBlue', setName: '百炼行装', effectKey: 'travelerSet', effectValue_1: [Array], effectValue_2: [Array], effectValue_3: [Array], effectDesc: [Array] }, '10': { setKey: 'taoistBlue', setName: '玄门道装', effectKey: 'taoistSet', effectValue_1: [Array], effectValue_2: [Array], effectValue_3: [Array], effectDesc: [Array] }, '11': { setKey: 'watchmanBlue', setName: '镇夜更衣', effectKey: 'watchmanSet', effectValue_1: [Array], effectValue_2: [Array], effectValue_3: [Array], effectDesc: [Array] }, '12': { setKey: 'shamanBlue', setName: '摄魂法衣', effectKey: 'shamanSet', effectValue_1: [Array], effectValue_2: [Array], effectValue_3: [Array], effectDesc: [Array] }, '13': { setKey: 'tianshiSet', setName: '天师镇邪', effectKey: 'tianshiSet', effectValue_1: [Array], effectValue_2: [Array], effectValue_3: [Array], effectDesc: [Array] }, '15': { setKey: 'demonGuardSet', setName: '玄甲镇魔', effectKey: 'demonGuardSet', effectValue_1: [Array], effectValue_2: [Array], effectValue_3: [Array], effectDesc: [Array] }, '16': { setKey: 'zhongkuiSet', setName: '钟馗伏魔', effectKey: 'zhongkuiSet', effectValue_1: [Array], effectValue_2: [Array], effectValue_3: [Array], effectDesc: [Array] }, '17': { setKey: 'underworldGrowth', setName: '阴司拘魂', effectKey: 'underworldSet', effectValue_1: [Array], effectValue_2: [Array], effectValue_3: [Array], effectDesc: [Array] } },
+    expected: { '1': { setKey: 'travelerWhite', setName: '山野行装', effectKey: 'travelerSet', effectValue_1: [Array], effectValue_2: [Array], effectValue_3: [Array], effectDesc: [Array] }, '2': { setKey: 'taoistWhite', setName: '游方道装', effectKey: 'taoistSet', effectValue_1: [Array], effectValue_2: [Array], effectValue_3: [Array], effectDesc: [Array] }, '3': { setKey: 'watchmanWhite', setName: '巡夜更衣', effectKey: 'watchmanSet', effectValue_1: [Array], effectValue_2: [Array], effectValue_3: [Array], effectDesc: [Array] }, '4': { setKey: 'shamanWhite', setName: '走阴法衣', effectKey: 'shamanSet', effectValue_1: [Array], effectValue_2: [Array], effectValue_3: [Array], effectDesc: [Array] }, '5': { setKey: 'travelerGreen', setName: '坚韧行装', effectKey: 'travelerSet', effectValue_1: [Array], effectValue_2: [Array], effectValue_3: [Array], effectDesc: [Array] }, '6': { setKey: 'taoistGreen', setName: '开光道装', effectKey: 'taoistSet', effectValue_1: [Array], effectValue_2: [Array], effectValue_3: [Array], effectDesc: [Array] }, '7': { setKey: 'watchmanGreen', setName: '守夜更衣', effectKey: 'watchmanSet', effectValue_1: [Array], effectValue_2: [Array], effectValue_3: [Array], effectDesc: [Array] }, '8': { setKey: 'shamanGreen', setName: '通幽法衣', effectKey: 'shamanSet', effectValue_1: [Array], effectValue_2: [Array], effectValue_3: [Array], effectDesc: [Array] }, '9': { setKey: 'travelerBlue', setName: '百炼行装', effectKey: 'travelerSet', effectValue_1: [Array], effectValue_2: [Array], effectValue_3: [Array], effectDesc: [Array] }, '10': { setKey: 'taoistBlue', setName: '玄门道装', effectKey: 'taoistSet', effectValue_1: [Array], effectValue_2: [Array], effectValue_3: [Array], effectDesc: [Array] }, '11': { setKey: 'watchmanBlue', setName: '镇夜更衣', effectKey: 'watchmanSet', effectValue_1: [Array], effectValue_2: [Array], effectValue_3: [Array], effectDesc: [Array] }, '12': { setKey: 'shamanBlue', setName: '摄魂法衣', effectKey: 'shamanSet', effectValue_1: [Array], effectValue_2: [Array], effectValue_3: [Array], effectDesc: [Array] }, '13': { setKey: 'tianshiSet', setName: '天师镇邪', effectKey: 'tianshiSet', effectValue_1: [Array], effectValue_2: [Array], effectValue_3: [Array], effectDesc: [Array] }, '15': { setKey: 'demonGuardSet', setName: '玄甲镇魔', effectKey: 'demonGuardSet', effectValue_1: [Array], effectValue_2: [Array], effectValue_3: [Array], effectDesc: [Array] }, '16': { setKey: 'zhongkuiSet', setName: '钟馗伏魔', effectKey: 'zhongkuiSet', effectValue_1: [Array], effectValue_2: [Array], effectValue_3: [Array], effectDesc: [Array] }, '17': { setKey: 'underworldGrowth', setName: '阴司拘魂', effectKey: 'underworldSet', effectValue_1: [Array], effectValue_2: [Array], effectValue_3: [Array], effectDesc: [Array] } },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts\normalWavePhaseScaling.test.cjs:50:1
+✖ 当前200关集群狼与飞龙同档强化，普通波同种怪和其他集群保持普通倍率 (12.0351ms)
+  AssertionError [ERR_ASSERTION]: 1/enemy/normal/101/生命
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\normalWavePhaseScaling.test.cjs:69:13)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts\normalWavePhaseScaling.test.cjs:173:1
+✖ 正式波次生成传递常规与集群来源，月升和方尖碑事件不自动套用 (1.0135ms)
+  TypeError: Cannot read properties of undefined (reading 'advanceByRemaining')
+      at SourceMethods.processSingleWave (eval at extractClass (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0TestHelpers.cjs:54:12), <anonymous>:10:42)
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\normalWavePhaseScaling.test.cjs:190:34)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7)

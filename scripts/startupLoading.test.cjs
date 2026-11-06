@@ -258,7 +258,8 @@ test('关卡波次与世界资源并行加载，地图和计时界面必须等�
     const app = {
         battleSaveSystem: { hasPendingResume: false, consumeResumedRewardedAdCount: () => 0 },
         userModel: { pendingBattleBuffs: [], consumePendingBattleBuffs() {} },
-        combatData: { mapId: 200, battleMode: '普通', beginBattleEquipment() {}, initializeAffixRerollRemainCount() {}, initializeEntrySelectAdRemainCount() {} },
+        combatData: { mapId: 200, battleMode: '普通', battlePauseSystem: { resetToRunning() {} }, beginBattleEquipment() {}, initializeAffixRerollRemainCount() {}, initializeEntrySelectAdRemainCount() {} },
+        directPlayMgr: { isActive: false },
         gameRulesConfig: { defaultAffixRerollCount: 1, refreshCount: 1, rerollCount: 1 },
         skillRuntimeData: { async ensureInitialized() {} },
         dataConfig: { getTable: () => ({ 200: { spawnWave: 'spawnWaveData200' } }), ensureSpawnWaveLoaded(name) {

@@ -129,6 +129,9 @@ export class EquipPopWindow extends CommonPopupWindow {
 
     /** 记录完整初始化任务，供商店入场动画等待详情准备完成 */
     private addListener(data: EquipPopWindowData) {
+        if ('uid' in data && data.battle === true) {
+            app.notification.on(AppEventType.HERO_DEAD_EVENT, this.onHeroDead, this);
+        }
         this.uiReady = this.initializeDetails(data).then(() => true).catch(error => {
             console.error('[EquipPopWindow] 详情初始化失败', error);
             return false;
@@ -272,6 +275,13 @@ export class EquipPopWindow extends CommonPopupWindow {
             }
         }
         super.showPopUpAnimation();
+    }
+
+    /** 局内死亡时同步隐藏装备详情与遮罩，避免覆盖死亡背景。 */
+    private onHeroDead() {
+        this._closing = true;
+        this.node.parent.active = false;
+        this.closeImmediately();
     }
 
     /** 关闭时立即锁定交互，防止关闭动画期间再次确认购买 */

@@ -56,13 +56,13 @@ test('当前200关集群狼与飞龙同档强化，普通波同种怪和其他�
             secondHalfClusterWolfMultiplier: maps[id].secondHalfClusterWolfMultiplier });
         const spawn = spawnFor(runtime, runtime.plannedDuration * .5);
         for (const [type, kind, enemyId, base, health, attack] of [
-            ['enemy', 'normal', 101, runtime.firstHalfScaling, 1.35, 1.25],
-            ['enemy', 'cluster', 110, runtime.firstHalfScaling, 1.35, 1.25],
+            ['enemy', 'normal', 101, runtime.firstHalfScaling, 1.5, 1.5],
+            ['enemy', 'cluster', 110, runtime.firstHalfScaling, 1.5, 1.5],
             ['enemy', 'cluster', 101, runtime.firstHalfScaling, 1.5, 1.5],
-            ['enemy', 'normal', 108, runtime.firstHalfScaling, 1.35, 1.25],
+            ['enemy', 'normal', 108, runtime.firstHalfScaling, 1.5, 1.5],
             ['enemy', 'cluster', 108, runtime.firstHalfScaling, 1.5, 1.5],
-            ['elites', undefined, 201, runtime.firstHalfEliteScaling, 1.5, 1.3],
-            ['boss', undefined, 301, runtime.firstHalfBossScaling, 1.3, 1.2],
+            ['elites', undefined, 201, runtime.firstHalfEliteScaling, 1.5, 1.5],
+            ['boss', undefined, 301, runtime.firstHalfBossScaling, 1.5, 1.5],
         ]) {
             /** 实际出生倍率，不把集群狼倍率重复叠加普通怪强化。 */
             const scaling = spawn.getSpawnScaling(type, kind, enemyId);

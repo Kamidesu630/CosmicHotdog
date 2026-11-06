@@ -10,6 +10,18 @@ export interface TreasureBoxMapData {
 
 /** 宝箱奖励组原始配置 */
 export interface TreasureBoxRewardGroup {
+    /** 精英装备中饰品的合计百分比。 */
+    eliteAccessoryChance: number;
+    /** 首领装备中饰品的合计百分比。 */
+    bossAccessoryChance: number;
+    /** 精英死亡时直接掉落一件装备的百分比概率。 */
+    eliteEquipmentChance: number;
+    /** 首领死亡时直接掉落一件装备的百分比概率。 */
+    bossEquipmentChance: number;
+    /** 精英宝箱奖励权重，与奖励编号逐项对应。 */
+    eliteRewardWeights: number[];
+    /** 首领宝箱奖励权重，与奖励编号逐项对应。 */
+    bossRewardWeights: number[];
     /** 消耗品子池编号与权重，奖励类型3使用。 */
     consumableIds?: number[];
     /** 消耗品子池相对权重。 */
@@ -29,6 +41,9 @@ export type TreasureBoxReward =
     { kind: 'entry'; count: number } |
     { kind: 'equipment'; equipmentId: number } |
     { kind: 'item'; itemId: number; count: number };
+
+/** 装备来源决定饰品条件概率，地图探索箱保持既有部位权重。 */
+export type EquipmentDropSource = 'chest' | 'elite' | 'boss';
 
 /** 按相对权重选取下标，零权重项不会被抽中 */
 export function rollTreasureWeight(weights: readonly number[], random: () => number) {
@@ -55,6 +70,10 @@ export class TreasureBoxRewardData {
     private readonly _bossRewardWeights: number[];
     /** 按品质缓存可抽取装备编号 */
     private readonly _equipmentIdsByGrade: number[][] = [[], [], [], [], []];
+    /** 头、衣、鞋和武器的同品质候选，武器仍为单件权重一。 */
+    private readonly _standardEquipmentIdsByGrade: number[][] = [[], [], [], [], []];
+    /** 项链和护符的同品质候选，两类合计使用饰品概率。 */
+    private readonly _accessoryIdsByGrade: number[][] = [[], [], [], [], []];
 
     constructor(
         /** 当前地图宝箱配置 */
@@ -76,6 +95,16 @@ export class TreasureBoxRewardData {
         this._group = groupTable[String(mapData.dropGroupId)];
         if (this._group === undefined) {
             throw new Error(`[TreasureBoxRewardData] 奖励组不存在: id=${mapData.dropGroupId}`);
+        }
+        for (const chance of [this._group.eliteAccessoryChance, this._group.bossAccessoryChance]) {
+            if (!Number.isFinite(chance) || chance < 0 || chance > 100) throw new Error('[TreasureBoxRewardData] 怪物饰品概率非法');
+        }
+        for (const chance of [this._group.eliteEquipmentChance, this._group.bossEquipmentChance]) {
+            if (!Number.isFinite(chance) || chance < 0 || chance > 100) throw new Error('[TreasureBoxRewardData] 怪物装备掉落概率非法');
+        }
+        for (const weights of [this._group.eliteRewardWeights, this._group.bossRewardWeights]) {
+            this.validateWeights(weights, 'monsterRewardWeights');
+            if (weights.length !== this._group.rewardIds.length) throw new Error('[TreasureBoxRewardData] 怪物宝箱权重与奖励编号数量不一致');
         }
         this.validateWeights(this._group.rewardWeights, 'rewardWeights');
         if (this._group.rewardIds.length !== this._group.rewardWeights.length) {
@@ -110,8 +139,7 @@ export class TreasureBoxRewardData {
         if (this._group.rewardIds.some((id, index) => id === 4 && this._group.rewardWeights[index] > 0)) validateItem(20007);
         this._startingRewardWeights = this._group.rewardIds.map((id, index) =>
             id === 501 || id === 1 ? this._group.rewardWeights[index] : 0);
-        this._bossRewardWeights = this._group.rewardIds.map((id, index) =>
-            id === 1 ? 0 : this._group.rewardWeights[index]);
+        this._bossRewardWeights = this._group.bossRewardWeights;
         if (this._group.rewardIds.some((id, index) => id === 2 && this._group.rewardWeights[index] > 0)) {
             this.validateWeights(this._group.equipmentQualityWeights, 'equipmentQualityWeights');
             if (this._group.equipmentQualityWeights.length !== 5) {
@@ -122,12 +150,19 @@ export class TreasureBoxRewardData {
                     // 同品质单件武器权重1、其他部位2，保持品质概率不变。
                     this._equipmentIdsByGrade[row.grade - 1].push(Number(id));
                     if (row.itemType !== 'weapon') this._equipmentIdsByGrade[row.grade - 1].push(Number(id));
+                    /** 饰品与普通部位先分类，再在同一品质内抽取。 */
+                    const pool = row.itemType === 'necklace' || row.itemType === 'amulet'
+                        ? this._accessoryIdsByGrade[row.grade - 1] : this._standardEquipmentIdsByGrade[row.grade - 1];
+                    pool.push(Number(id));
+                    if (row.itemType !== 'weapon') pool.push(Number(id));
                 }
             }
             for (let index = 0; index < 5; index++) {
                 if (this._group.equipmentQualityWeights[index] > 0 && this._equipmentIdsByGrade[index].length === 0) {
                     throw new Error(`[TreasureBoxRewardData] 可抽取品质没有装备: grade=${index + 1}`);
                 }
+                if (this._group.equipmentQualityWeights[index] > 0 && (this._standardEquipmentIdsByGrade[index].length === 0
+                    || this._accessoryIdsByGrade[index].length === 0)) throw new Error(`[TreasureBoxRewardData] 怪物装备分类池缺失: grade=${index + 1}`);
             }
         }
         this.validateWeights(this._startingRewardWeights, 'startingRewardWeights');
@@ -153,17 +188,31 @@ export class TreasureBoxRewardData {
     }
 
     /** 按当前关卡品质权重抽取一件随机装备，沿用部位权重与系统装备排除规则 */
-    public rollEquipmentReward(random: () => number = Math.random): TreasureBoxReward {
+    public rollEquipmentReward(random: () => number = Math.random, source: EquipmentDropSource = 'chest'): TreasureBoxReward {
         /** 本件品质对应的装备候选 */
-        const ids = this._equipmentIdsByGrade[rollTreasureWeight(this._group.equipmentQualityWeights, random)];
+        const grade = rollTreasureWeight(this._group.equipmentQualityWeights, random);
+        /** 地图箱沿用旧池，精英与首领各自使用条件饰品概率。 */
+        const ids = source === 'chest' ? this._equipmentIdsByGrade[grade]
+            : random() * 100 < (source === 'boss' ? this._group.bossAccessoryChance : this._group.eliteAccessoryChance)
+                ? this._accessoryIdsByGrade[grade] : this._standardEquipmentIdsByGrade[grade];
         return { kind: 'equipment', equipmentId: ids[Math.floor(random() * ids.length)] };
     }
 
+    /** 死亡直接掉落只判定一次，命中固定一件，不改变品质与部位分布。 */
+    public rollMonsterEquipmentCount(isBoss: boolean, random: () => number = Math.random) {
+        /** 当前来源直接掉落装备的概率。 */
+        const chance = isBoss ? this._group.bossEquipmentChance : this._group.eliteEquipmentChance;
+        return random() * 100 < chance ? 1 : 0;
+    }
+
     /** 起始宝箱只抽金币或词条，Boss 宝箱排除词条，装备另抽品质和装备 */
-    public rollReward(random: () => number = Math.random, isStartingBox = false, isBossBox = false): TreasureBoxReward[] {
+    public rollReward(random: () => number = Math.random, isStartingBox = false, isBossBox = false,
+        source: EquipmentDropSource = isBossBox ? 'boss' : 'chest'): TreasureBoxReward[] {
         if (isBossBox) this.validateWeights(this._bossRewardWeights, 'bossRewardWeights');
         /** 本次宝箱类型对应的奖励权重 */
-        const weights = isBossBox ? this._bossRewardWeights : isStartingBox ? this._startingRewardWeights : this._group.rewardWeights;
+        const weights = source === 'elite' ? this._group.eliteRewardWeights
+            : isBossBox || source === 'boss' ? this._bossRewardWeights
+                : isStartingBox ? this._startingRewardWeights : this._group.rewardWeights;
         /** 本次抽中的奖励配置下标 */
         const index = rollTreasureWeight(weights, random);
         /** 当前奖励编号 */
@@ -183,7 +232,7 @@ export class TreasureBoxRewardData {
             /** 每件装备独立抽取后的奖励列表 */
             const rewards: TreasureBoxReward[] = [];
             for (let itemIndex = 0; itemIndex < count; itemIndex++) {
-                rewards.push(this.rollEquipmentReward(random));
+                rewards.push(this.rollEquipmentReward(random, source));
             }
             return rewards;
         }

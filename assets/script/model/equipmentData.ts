@@ -1,6 +1,7 @@
 ﻿import type { EquipmentGrowthRuntime } from '../cfg/equipmentGrowthData';
 
 import type { PowerResult } from './combatPowerCalculator';
+import { scaleGrowthPower } from './combatPowerCalculator';
 
 /** 装备静态配置，图标固定使用 common 分包 */
 export interface EquipmentRow {
@@ -599,7 +600,7 @@ export class EquipmentData {
 
     /** 装备属性统一累计后评分，仅用于装备贡献查询，不是角色总战力 */
     public getCombat(heroId: number) {
-        return this._calculatePower(this.getHeroAttributes(heroId)).totalPower;
+        return scaleGrowthPower(this._calculatePower(this.getHeroAttributes(heroId))).totalPower;
     }
 
     /** 查询单件装备战力及属性贡献明细 */
@@ -844,7 +845,8 @@ export class EquipmentData {
         const result = this._calculatePower(attributes);
         /** 强化评价补偿，不进入实际战斗属性。 */
         const enhancementPower = (enhanceLevel - 1) * 10;
-        return { ...result, specialEffectPower: result.specialEffectPower + enhancementPower, totalPower: result.totalPower + enhancementPower };
+        return scaleGrowthPower({ ...result, specialEffectPower: result.specialEffectPower + enhancementPower,
+            totalPower: result.totalPower + enhancementPower });
     }
 
     /** 校验角色编号 */

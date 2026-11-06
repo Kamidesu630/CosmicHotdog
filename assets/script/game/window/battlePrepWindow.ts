@@ -9,6 +9,10 @@ import { TipsPopUpConfirmType, TipsPopUpWindowData } from './tipsPopUpWindow';
 const { ccclass } = _decorator;
 
 interface MapDataRow {
+    /** 当前关卡装备品质使用的奖励组编号。 */
+    dropGroupId: number;
+    /** 本关推荐的局外养成战力。 */
+    recommendedPower: number;
     /** 所属大关编号 */
     bigLevel: number;
     /** 大关内的小关编号 */
@@ -39,6 +43,8 @@ export class BattlePrepWindow extends BaseWindow {
 
     /** 当前选中的关卡节点 */
     private _selectedLevelNode: Node = null;
+    /** 掉落品级节点按需扩容，切换关卡时复用。 */
+    private readonly _dropGradeNodes: Node[] = [];
 
     constructor() {
         super();
@@ -49,6 +55,7 @@ export class BattlePrepWindow extends BaseWindow {
         this.views['role'] = null;
         this.views['physicalCost'] = null;
         this.views['titleBg'] = null;
+        this.views['combat'] = null;
 
     }
 
@@ -58,6 +65,8 @@ export class BattlePrepWindow extends BaseWindow {
     }
 
     private addListener() {
+        this._dropGradeNodes.push(this.views['sceleLevel'].getChildByName('drop').getChildByName('layout').getChildByName('type_1'));
+        this._dropGradeNodes[0].active = false;
         this.bindClickEvent(this.views["btnBack"],this.onClickHome);
         this.bindClickEvent(this.views["btnReady"],this.startGame);
         this.bindClickEvent(this.views['change'], this.onClickChange);
@@ -180,7 +189,46 @@ export class BattlePrepWindow extends BaseWindow {
         /** 当前选中关卡的地图配置 */
         const mapData = app.dataConfig.getTable<Record<string, MapDataRow>>('mapData')[String(mapId)];
         this.views['titleBg'].getChildByName('txt').getComponent(Label).string = mapData.name;
+        /** 本关推荐战力文本，达标为金色，不足为红色。 */
+        const combatLabel = this.views['combat'].getChildByName('num').getComponent(Label);
+        combatLabel.string = String(mapData.recommendedPower);
+        combatLabel.color = app.heroDataSystem.getHeroPower(app.userModel.useHeroId).totalPower >= mapData.recommendedPower
+            ? new Color(255, 204, 0, 255) : new Color(255, 0, 0, 255);
         this.updatePhysicalCost();
+        this.updateDropGrades(mapId).catch(error => console.error('[BattlePrepWindow] 掉落品级图片加载失败', error));
+    }
+
+    /** 按本关真实品质权重展示可能掉落的品级，由低到高排列。 */
+    private async updateDropGrades(mapId: number) {
+        /** 固定掉落图标布局。 */
+        const layoutNode = this.views['sceleLevel'].getChildByName('drop').getChildByName('layout');
+        layoutNode.active = false;
+        /** 当前所选关卡和装备品质权重。 */
+        const mapData = app.dataConfig.getTable<Record<string, MapDataRow>>('mapData')[String(mapId)];
+        /** 零权重品级不会掉落，不在预览中展示。 */
+        const weights = app.dataConfig.getTable<Record<string, { equipmentQualityWeights: number[] }>>('globalDropData')[String(mapData.dropGroupId)].equipmentQualityWeights;
+        /** 当前关卡可能出现的品级，数组顺序天然从低到高。 */
+        const grades = weights.map((weight, index) => weight > 0 ? index + 1 : 0).filter(grade => grade > 0);
+        /** 并行读取品级图片，沿用资源管理器缓存。 */
+        const frames = await Promise.all(grades.map(grade => app.loadResMgr.loadAsset<SpriteFrame>(
+            `icon/bg_item_type_${grade}/spriteFrame`, SpriteFrame, 'common')));
+        // 图片加载期间可能关闭窗口或切换关卡，旧请求不得覆盖当前预览。
+        if (!this.isValid || this._selectedMapId !== mapId) return;
+        for (let index = 0; index < grades.length; index++) {
+            if (index === this._dropGradeNodes.length) {
+                /** 仅在所需图标数量增加时克隆模板。 */
+                const node = instantiate(this._dropGradeNodes[0]);
+                node.name = `type_${index + 1}`;
+                layoutNode.addChild(node);
+                this._dropGradeNodes.push(node);
+            }
+            this._dropGradeNodes[index].getComponent(Sprite).spriteFrame = frames[index];
+        }
+        for (let index = 0; index < this._dropGradeNodes.length; index++) {
+            this._dropGradeNodes[index].active = index < grades.length;
+        }
+        layoutNode.active = true;
+        layoutNode.getComponent(Layout).updateLayout();
     }
 
     /** 更新当前选中关卡的体力消耗文本 */
@@ -234,6 +282,10 @@ export class BattlePrepWindow extends BaseWindow {
         /** 英雄头像组件 */
         const heroHeadIcon = this.views['role'].getComponent(Sprite);
         heroHeadIcon.spriteFrame = heroHeadIconSpriteFrame;
+        /** 切换角色后按当前所选关卡重新判断战力颜色。 */
+        const recommendedPower = app.dataConfig.getTable<Record<string, MapDataRow>>('mapData')[String(this._selectedMapId)].recommendedPower;
+        this.views['combat'].getChildByName('num').getComponent(Label).color = app.heroDataSystem.getHeroPower(currentHeroId).totalPower >= recommendedPower
+            ? new Color(255, 204, 0, 255) : new Color(255, 0, 0, 255);
     }
 
     /**启动游戏*/
@@ -241,12 +293,21 @@ export class BattlePrepWindow extends BaseWindow {
         if (!this.consumeOpenActionClick('btnReady')) {
             return;
         }
-        if (app.userModel.equipment.getWeaponLoadout(app.userModel.useHeroId).entryId === 0) {
-            /** 未装备时先确认，取消不消耗体力、不清理存档 */
+        /** 缺少武器和战力不足共用一次确认，不连续弹出两个窗口。 */
+        const hasNoWeapon = app.userModel.equipment.getWeaponLoadout(app.userModel.useHeroId).entryId === 0;
+        /** 当前所选关卡的推荐战力。 */
+        const recommendedPower = app.dataConfig.getTable<Record<string, MapDataRow>>('mapData')[String(this._selectedMapId)].recommendedPower;
+        /** 按局外战力判断本次入场是否需要难度确认。 */
+        const isPowerInsufficient = app.heroDataSystem.getHeroPower(app.userModel.useHeroId).totalPower < recommendedPower;
+        if (hasNoWeapon || isPowerInsufficient) {
+            /** 确认前不消耗体力、不清理存档、不切换关卡。 */
             const confirmData: TipsPopUpWindowData = {
                 title: '提示',
-                content: '当前角色未装备武器，是否仍要进入游戏？',
+                content: isPowerInsufficient
+                    ? `${hasNoWeapon ? '当前角色未装备武器，且' : ''}当前<color=#FF0000>战力低于关卡推荐值</color> 是否确定进入？`
+                    : '当前角色未装备武器，是否仍要进入游戏？',
                 confirmType: TipsPopUpConfirmType.NORMAL,
+                showPowerTips: isPowerInsufficient,
                 onConfirm: () => this.enterSelectedBattle(),
                 onCancel: () => {},
             };

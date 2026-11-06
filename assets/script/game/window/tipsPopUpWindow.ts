@@ -1,5 +1,6 @@
 import { _decorator, isValid, Label, Sprite, SpriteFrame } from 'cc';
 import app from '../../app';
+import { RichText } from 'cc';
 import { BaseWindow } from '../../framework/base/baseWindow';
 const { ccclass } = _decorator;
 
@@ -17,6 +18,8 @@ export interface TipsPopUpWindowData {
     title: string;
     /** 内容文本 */
     content: string;
+    /** 战力不足确认时显示提升战力的小提示。 */
+    showPowerTips?: boolean;
     /** 装备分解回收金币，传入时使用第二内容区 */
     salvageGold?: number;
     /** 确认按钮类型 */
@@ -46,6 +49,7 @@ export class TipsPopUpWindow extends BaseWindow {
         this.views['btn_2'] = null;
         this.views['btn_3'] = null;
         this.views['titleTxt'] = null;
+        this.views['tips'] = null;
     }
 
     public initUI(data: TipsPopUpWindowData) {
@@ -73,9 +77,10 @@ export class TipsPopUpWindow extends BaseWindow {
     /** 初始化窗口文本 */
     private initWindow(data: TipsPopUpWindowData) {
         this.views['titleTxt'].getComponent(Label).string = data.title;
-        this.views['content'].getComponent(Label).string = data.content;
+        this.views['content'].getComponent(RichText).string = `<b><color=#000000>${data.content}</color></b>`;
         this.views['content'].active = data.salvageGold === undefined;
         this.views['content_2'].active = data.salvageGold !== undefined;
+        this.views['tips'].active = data.showPowerTips === true;
         if (data.salvageGold !== undefined) {
             this.views['txt_2'].getComponent(Label).string = `x${data.salvageGold}`;
         }

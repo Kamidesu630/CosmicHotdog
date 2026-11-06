@@ -49,10 +49,10 @@ function createBoxes(loaded = true) {
     return boxes;
 }
 
-test('所有关卡Boss宝箱固定一件随机装备，普通宝箱沿用原奖励池', () => {
-    for (const [mapId, battleMode, isBoss, expectedEquipment] of [
-        [5, 'normal', true, true], [5, 'normal', true, true],
-        [5, 'normal', false, false], [4, 'normal', true, true], [6, 'normal', true, true], [5, 'endless', true, true],
+test('所有关卡死亡宝箱沿用来源概率池，重复拾取不重复生成奖励', () => {
+    for (const [mapId, battleMode, isBoss] of [
+        [5, 'normal', true], [5, 'normal', true],
+        [5, 'normal', false], [4, 'normal', true], [6, 'normal', true], [5, 'endless', true],
     ]) {
         /** 本次开箱实际生成的奖励 */
         const spawned = [];
@@ -60,16 +60,18 @@ test('所有关卡Boss宝箱固定一件随机装备，普通宝箱沿用原奖�
         const boxes = createBoxes();
         app.combatData.mapId = mapId;
         app.combatData.battleMode = battleMode;
-        boxes._rewardData.rollEquipmentReward = () => ({ kind: 'equipment', equipmentId: 601 });
-        boxes._rewardData.rollReward = () => [{ kind: 'item', itemId: 501, count: 45 }];
+        boxes._rewardData.rollEquipmentReward = () => { throw new Error('开箱不得绕过来源概率直接生成装备'); };
+        boxes._rewardData.rollReward = (random, starting, boss, source) => {
+            assert.equal(source, isBoss ? 'boss' : 'elite');
+            return [{ kind: 'item', itemId: 501, count: 45 }];
+        };
         boxes.spawnRewardDrop = reward => { spawned.push(reward); return Promise.resolve(); };
         boxes.spawnDroppedBox(new Vec3(100, 200), isBoss);
         /** 本次追加宝箱实例 */
         const runtime = Array.from(boxes._runtimeByBox.values())[0];
         runtime.box.pickup();
         runtime.box.pickup();
-        assert.deepEqual(spawned, expectedEquipment
-            ? [{ kind: 'equipment', equipmentId: 601 }] : [{ kind: 'item', itemId: 501, count: 45 }]);
+        assert.deepEqual(spawned, [{ kind: 'item', itemId: 501, count: 45 }]);
     }
     delete app.combatData.mapId;
     delete app.combatData.battleMode;

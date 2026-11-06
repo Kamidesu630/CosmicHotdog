@@ -1,0 +1,18 @@
+[
+  "assets/script/model/combatPowerCalculator.ts",
+  "assets/script/model/equipmentData.ts",
+  "assets/script/game/entity/hero/heroDataSystem.ts",
+  "assets/script/game/battle/systems/spawn/enemyStageBalance.ts",
+  "assets/script/game/battle/systems/spawn/enemySpawnData.ts",
+  "assets/script/game/battle/systems/spawn/enemySpawnSystems.ts",
+  "assets/script/game/battle/systems/treasureBoxRewardData.ts",
+  "assets/script/game/battle/systems/treasureBoxSystem.ts",
+  "assets/script/game/battle/systems/dropRegistrySystem.ts",
+  "assets/script/game/entity/unit/unitStats.ts",
+  "assets/script/game/window/battlePrepWindow.ts",
+  "assets/res/gameConfig/mapData.json",
+  "assets/res/gameConfig/globalDropData.json",
+  "配置表_程序/gameConfig/mapData.json",
+  "配置表_程序/gameConfig/globalDropData.json",
+  "配置表_程序/地图关卡表2.xlsx"
+]

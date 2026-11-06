@@ -231,12 +231,14 @@ for (let stage = 1; stage <= 200; stage++) {
     const progress = (stage - 1) / 199, budget = stageBudget(stage), players = [player(stage, 1), player(stage, 2)];
     /** 五武器成型和局内中期参考输出。 */
     const outputs = players.map(item => ({ full: damage(item, budget.attributeLevel), available: availableDamage(item, budget), mid: damage(item, 0, 3, 3) }));
-    /** 共同敌人采用两角色中较低的输出能力校准，避免角色选择导致基础门槛不同。 */
-    const single = Math.min(...outputs.map(item => item.available.single)), crowd = Math.min(...outputs.map(item => item.available.crowd));
+    /** 用户指定只以霍燃燃的正常养成属性和输出作为敌人数值基准。 */
+    const standardHero = players[1], standardOutput = outputs[1];
+    /** 霍燃燃经验预算内的实际构筑输出。 */
+    const single = standardOutput.available.single, crowd = standardOutput.available.crowd;
     /** 精英和首领保持独立目标护甲，不再指数叠加旧倍率。 */
     const eliteArmor = Math.round(lerp(100, 300, progress)), bossArmor = Math.round(lerp(200, 700, progress));
     /** 目标击杀时间；普通怪按十目标分摊群伤的参考情景。 */
-    const normalSeconds = lerp(1, 1.8, progress), eliteSeconds = lerp(8, 15, progress), bossSeconds = lerp(45, 90, progress);
+    const normalSeconds = lerp(1, 1.8, progress), eliteSeconds = lerp(12, 24, progress), bossSeconds = lerp(75, 150, progress);
     /** 开场首领计入成型前输出折损，晚出场首领保留更高输出覆盖。 */
     const bossRamp = budget.bossAtOpening ? 0.65 : 0.9;
     /** 普通怪单只生命由参考站场时间估计。 */
@@ -248,17 +250,27 @@ for (let stage = 1; stage <= 200; stage++) {
         (1 + entry.armor * entry.waveRatio * normalArmorGrowth / 1000), 0);
     /** 主波次占用最多七成平均群体输出，给精英、首领支援和峰值留空间。 */
     const normalHpBySupply = crowd * 0.7 * budget.duration / armoredHealthSupply * 550;
-    /** 击杀时间与生命供给预算取较低者，避免仅校准单只怪而忽略出怪数量。 */
-    const normalHp = Math.max(1, Math.floor(Math.min(normalHpByTime, normalHpBySupply)));
+    /** 一级符箓单枚普通伤害；绿武定向增伤只计一次，天赋附伤在暴击乘区后独立加入。 */
+    const runeHit = standardHero.attack * skillRow('runeStrike', 1).damage[0] / 100 *
+        (standardHero.weaponGrade === 2 ? 1.2 : 1) + standardHero.talent.monsterDamageBonus;
+    /** 普通命中目标由两枚渐增至三枚；使用向下取整，避免整数生命略超两枚浮点总伤害。 */
+    const normalHpByRune = Math.floor(runeHit * lerp(2, 3, progress));
+    /** 单只蜘蛛生存门槛优先，不再为满足波次供给上限反向降低生命。 */
+    const normalHp = Math.max(Math.floor(normalHpByTime), normalHpByRune,
+        results.length === 0 ? 1 : results[results.length - 1].normal.hp);
+    /** 标准一级符箓普通与暴击伤害的击杀枚数，只用于核验，不改变暴击机制。 */
+    const runeCritical = (runeHit - standardHero.talent.monsterDamageBonus) * (1 + standardHero.critDamage / 100) + standardHero.talent.monsterDamageBonus;
+    /** 真实单枚命中次数，不将暴击期望折算成普通伤害。 */
+    const runeHits = Math.ceil(normalHp / runeHit), runeCriticalHits = Math.ceil(normalHp / runeCritical);
     /** 代表精英和首领生命，护甲已在反推时折算一次。 */
     const eliteHp = Math.round(single * 0.8 * 1000 / (1000 + eliteArmor) * eliteSeconds);
     /** 首领的均值生命锚点。 */
     const bossHp = Math.round(single * bossRamp * 1000 / (1000 + bossArmor) * bossSeconds);
     /** 普通怪十二至八次、精英六至四次、首领四至三次有效命中致死的无恢复基线。 */
     const ordinaryHits = lerp(12, 8, progress), eliteHits = lerp(6, 4, progress), bossHits = lerp(4, 3, progress);
-    /** 按两个角色中较低的承伤门槛反推原始攻击，明确计入固定天赋减伤。 */
-    const attackFor = (hits, isBoss) => Math.round(Math.min(...players.map(item => item.health / hits * (1 + item.armorValue / 1000) +
-        (isBoss ? item.talent.bossDamageReduction : item.talent.monsterDamageReduction))));
+    /** 按霍燃燃的承伤门槛反推原始攻击，明确计入固定天赋减伤。 */
+    const attackFor = (hits, isBoss) => Math.round(standardHero.health / hits * (1 + standardHero.armorValue / 1000) +
+        (isBoss ? standardHero.talent.bossDamageReduction : standardHero.talent.monsterDamageReduction));
     /** 原始攻击锚点。 */
     const normalAttack = attackFor(ordinaryHits, false), eliteAttack = attackFor(eliteHits, false), bossAttack = attackFor(bossHits, true);
     /** 当前关卡全局倍率保持原值，候选局部系数明确除去它，防止重复相乘。 */
@@ -273,7 +285,8 @@ for (let stage = 1; stage <= 200; stage++) {
     const normalPressure = armoredHealthSupply * effective.normal[0] / budget.duration / crowd;
     results.push({ stage, global, budget, players, outputs, standardSingleDps: single, standardCrowdDps: crowd,
         normal: { hp: normalHp, attack: normalAttack, referenceTargets: 10, targetSeconds: normalSeconds,
-            normalHpByTime, normalHpBySupply, normalPressure },
+            normalHpByTime, normalHpBySupply, normalHpByRune, normalPressure, runeHit, runeCritical, runeHits, runeCriticalHits,
+            supplyConflict: normalPressure > 0.7, requiredCrowdOutputMultiplier: Math.max(1, normalPressure / 0.7) },
         elite: { hp: eliteHp, attack: eliteAttack, armor: eliteArmor, targetSeconds: eliteSeconds },
         boss: { hp: bossHp, attack: bossAttack, armor: bossArmor, targetSeconds: bossSeconds, ramp: bossRamp }, coefficients });
 }
@@ -285,7 +298,8 @@ assert.ok(results.slice(0, 10).every(item => item.players.every(hero => hero.wea
 assert.equal(results[29].players[0].weaponLevel, 10);
 for (const row of results) {
     assert.ok(row.normal.hp > 0 && row.elite.hp > row.normal.hp && row.boss.hp > row.elite.hp);
-    assert.ok(row.normal.normalPressure <= 0.7 + 1e-9, `主波次供给超预算：${row.stage}`);
+    assert.ok(row.normal.runeHits >= 2, `一级符箓普通命中少于两枚：${row.stage}`);
+    if (row.stage > 1) assert.ok(row.normal.hp >= results[row.stage - 2].normal.hp, `蜘蛛生命倒退：${row.stage}`);
     for (const values of Object.values(row.coefficients)) assert.ok(values.every(value => Number.isFinite(value) && value > 0));
     assert.ok(Math.abs(row.coefficients.boss[0] * row.global * 180000 - row.boss.hp) < 0.01);
 }
@@ -297,13 +311,14 @@ const coefficient = values => '[' + values.map(value => Number(value.toPrecision
 const anchors = [1, 5, 10, 11, 20, 30, 50, 70, 100, 111, 130, 150, 175, 200];
 /** 推算报告内容，完整二百关并保留假设与边界。 */
 const lines = [
-    '# 1—200关整体战力与怪物系数推算（待实测草案）', '',
+    '# 1—200关整体战力与怪物系数推算（第二版：霍燃燃基准）', '',
     '本报告只创建推算产物；没有修改业务脚本、运行配置、源表、预制体或场景。数值是设计假设下的离线估计，不代表实战通关验证。', '',
     '## 用户指定的边界', '',
     '- 1—10关采用白板武器强化5级；11关换绿武，约30关达到绿色武器10级上限。',
     '- 第200关按五件25级橙装、10级绿武、100级天赋、5阶角色校准。',
     '- 新口径战力＝（当前完整角色整数评分－该角色裸装基础整数评分）×10；评分内保留强化与升阶评价分。裸装为0，有白武5级的入场角色不为0。',
     '- 局内成型基准为5种5级输出武器，不能理解为角色从开局就具备完整构筑。', '',
+    '- 所有关卡统一按霍燃燃正常养成数值校准；一级符箓普通命中至少2枚才能击杀首只蜘蛛，暴击不受此限制。', '',
     '## 本轮可调整假设', '',
     '- 天赋按1关0级至200关100级近似线性分布，升阶在40/80/120/160/200关达到1/2/3/4/5阶；尚未按金币与碎片获取实测验证。',
     '- 非武器装备在5—9关逐件穿白装，10关白装满级；11—23关逐件换绿、30关绿装满级；51—63关逐件换蓝、100关蓝装满级；111—123关换紫、150关紫装满级；151—163关换橙、200关橙装满级。换装时采用前一品质满级强化作为新装备基准，不是自动继承强化的业务提案。',
@@ -315,31 +330,33 @@ const lines = [
     '- 局内优先用24次升级选择完成五武器满级，再用多余选择依次购买桃木剑、五帝钱、更漏，各最多3级。预算不足时均匀分配到5种武器的相邻等级，不能按满级输出设怪。经验仅统计正式主波次、70%击杀拾取，不计宝箱、额外支援循环与精英经验；因此只是终局预算，未证明能按时抽到或提前成型。',
     '- 清群覆盖数依次为咒灵力2.5、五雷法3、灵车3、辟邪剑2.5、符箓1.5、火弓2.5、血滴子2.5、轰炸3、炎炎焰2.5，均为待校准情景。', '',
     '## 反推方法与单位', '',
-    '同关敌人使用统一数值；输出以两角色较低值校准，攻击以两角色较低生存门槛校准，不随玩家当局实时数值追涨。战力用于索引完整养成档位，不作为DPS倍率。', '',
-    '- 普通蜘蛛生命先按经验预算内构筑群体DPS÷10个同时受伤目标×目标存活时间（1→1.8秒）估计，再按主波次总生命供给上限取较低值。全部主波次保守按下半场1.35生命倍率、实际物种护甲与波次倍率折算，主波次平均消耗最多70%群体输出，剩余留给精英、首领支援与峰值。这是十目标情景，孤立目标会更快死亡。',
-    '- 鬼卷轴生命＝经验预算内构筑单体原始DPS×0.8×1000÷（1000＋精英护甲）×目标时间（8→15秒）。',
-    '- 鬼新娘生命＝经验预算内构筑单体原始DPS×成型折损×1000÷（1000＋Boss护甲）×目标时间（45→90秒）。开场Boss折损0.65、晚出场0.9；这只是成型前输出代理，未模拟升级时间。',
-    '- 原始攻击＝标准角色生命÷目标承受命中次数×（1＋标准护甲÷1000）＋对应怪物分类的天赋固定减伤。普通怪命中次数12→8、精英6→4、Boss4→3；不包含回血和护盾。',
+    '同关敌人使用统一数值；输出和承伤统一以霍燃燃的正常养成档位校准，姜世梅只列出属性供参考，不参与标定。不随玩家当局实时数值追涨。战力用于索引完整养成档位，不作为DPS倍率。', '',
+    '- 普通蜘蛛生命＝以下三者最大值：群体DPS÷10目标×参考时间（1→1.8秒）、一级符箓普通伤害×目标枚数（2→3枚）向下取整、前一关蜘蛛生命。逐关断言普通命中至少2枚，且蜘蛛基础生命不倒退。',
+    '- 一级符箓普通伤害＝霍燃燃该关攻击×85%×（绿武1.2，白武1）＋普通怪天赋固定附伤；首只蜘蛛不计局内其他属性词条。绿武的20%不重复叠加。暴击只放大技能攻击部分，不放大固定附伤。',
+    '- 清群预算只用于暴露冲突，不再用于压低生命。全部主波次保守按下半场1.35生命倍率、物种护甲与波次倍率计算，超过70%群体输出的关卡另列；不能据此认定波次已平衡。',
+    '- 鬼卷轴生命＝经验预算内构筑单体原始DPS×0.8×1000÷（1000＋精英护甲）×目标时间（12→24秒）。',
+    '- 鬼新娘生命＝经验预算内构筑单体原始DPS×成型折损×1000÷（1000＋Boss护甲）×目标时间（75→150秒）。本轮提高精英与Boss候选击杀时间，用于复核整体耐久偏低问题，仍是设计假设。开场Boss折损0.65、晚出场0.9；未模拟升级时间。',
+    '- 原始攻击＝霍燃燃生命÷目标承受命中次数×（1＋护甲÷1000）＋对应分类天赋固定减伤。普通怪命中次数12→8、精英6→4、Boss4→3；不包含回血和护盾。攻击不随生命机械倍增。',
     '- 配置候选数组＝[目标生命÷怪物基础生命÷globalMultiplier，目标攻击÷怪物基础攻击÷globalMultiplier，目标护甲÷怪物基础护甲÷globalMultiplier，1，1]。普通怪护甲使用相对成长1→1.5，保留物种基础比例。',
     '- 候选数组用于替换该关原有normal/elite/bossAttributeMultiplier，不能乘在旧数组上。保留globalMultiplier时必须除去它；局部系数小于1是有意抵消旧全局叠加。',
     '- 当前下半场、不同波次baseMultiplier和精英物种差异尚保留；本表生命与攻击锚点对应基础波次、未加下半场增幅。后半场普通怪仍乘1.35生命、1.25攻击，精英乘1.5/1.3，Boss乘1.3/1.2，狼群另按现有配置。', '',
     '## 关键关卡', '',
-    '| 关 | 姜战力 | 霍战力 | 姜攻击 | 霍攻击 | 姜生命/护甲 | 预算内单体DPS | 蜘蛛生命/攻击 | 精英生命/攻击 | Boss生命/攻击 | 经验预算等级 |',
-    '|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|',
+    '| 关 | 霍战力 | 霍攻击 | 霍生命/护甲 | 预算内单体DPS | 蜘蛛生命/攻击 | 普通命中伤害/所需枚数 | 精英生命/攻击 | Boss生命/攻击 | 经验预算等级 |',
+    '|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|',
 ];
 for (const stage of anchors) {
     /** 当前关键关卡。 */
     const row = results[stage - 1], [first, second] = row.players;
-    lines.push(`| ${stage} | ${number(first.power)} | ${number(second.power)} | ${first.attack} | ${second.attack} | ${number(first.health)}/${first.armorValue} | ${number(row.standardSingleDps)} | ${number(row.normal.hp)}/${number(row.normal.attack)} | ${number(row.elite.hp)}/${number(row.elite.attack)} | ${number(row.boss.hp)}/${number(row.boss.attack)} | ${row.budget.expectedLevel} |`);
+    lines.push(`| ${stage} | ${number(second.power)} | ${second.attack} | ${number(second.health)}/${second.armorValue} | ${number(row.standardSingleDps)} | ${number(row.normal.hp)}/${number(row.normal.attack)} | ${row.normal.runeHit.toFixed(2)}/${row.normal.runeHits}枚 | ${number(row.elite.hp)}/${number(row.elite.attack)} | ${number(row.boss.hp)}/${number(row.boss.attack)} | ${row.budget.expectedLevel} |`);
 }
 lines.push('', '## 完整二百关推算', '',
-    '生命/攻击锚点依次对应蜘蛛、鬼卷轴、鬼新娘；DPS为两角色较低值。养成战力是局外评分，不计局内词条。', '',
-    '| 关 | 姜/霍战力 | 姜/霍攻击 | 天赋/阶 | 武器品质/强化 | 预算内单体/群体DPS | 五武器满级单体DPS | 蜘蛛生命/攻击 | 精英生命/攻击 | Boss生命/攻击 |',
-    '|---:|---:|---:|---:|---|---:|---:|---:|---:|---:|');
+    '生命/攻击锚点依次对应蜘蛛、鬼卷轴、鬼新娘；DPS为霍燃燃。养成战力是局外评分，不计局内词条。', '',
+    '| 关 | 姜/霍战力 | 姜/霍攻击 | 天赋/阶 | 武器品质/强化 | 霍预算内单体/群体DPS | 霍五武器满级单体DPS | 蜘蛛生命/攻击 | 霍普通符箓命中枚数 | 精英生命/攻击 | Boss生命/攻击 |',
+    '|---:|---:|---:|---:|---|---:|---:|---:|---:|---:|---:|');
 for (const row of results) {
     /** 两位角色的完整阶段。 */
     const [first, second] = row.players;
-    lines.push(`| ${row.stage} | ${number(first.power)}/${number(second.power)} | ${first.attack}/${second.attack} | ${first.talentLevel}/${first.star} | ${first.weaponGrade === 1 ? '白' : '绿'}${first.weaponLevel}级 | ${number(row.standardSingleDps)}/${number(row.standardCrowdDps)} | ${number(Math.min(...row.outputs.map(item => item.full.single)))} | ${number(row.normal.hp)}/${number(row.normal.attack)} | ${number(row.elite.hp)}/${number(row.elite.attack)} | ${number(row.boss.hp)}/${number(row.boss.attack)} |`);
+    lines.push(`| ${row.stage} | ${number(first.power)}/${number(second.power)} | ${first.attack}/${second.attack} | ${first.talentLevel}/${first.star} | ${first.weaponGrade === 1 ? '白' : '绿'}${first.weaponLevel}级 | ${number(row.standardSingleDps)}/${number(row.standardCrowdDps)} | ${number(row.outputs[1].full.single)} | ${number(row.normal.hp)}/${number(row.normal.attack)} | ${row.normal.runeHits} | ${number(row.elite.hp)}/${number(row.elite.attack)} | ${number(row.boss.hp)}/${number(row.boss.attack)} |`);
 }
 lines.push('', '## 完整二百关候选系数', '',
     '数组顺序：生命、攻击、护甲、速度、经验。以下只是一张候选表，未写回mapData。所有关卡保留原globalMultiplier。', '',
@@ -349,11 +366,15 @@ for (const row of results) lines.push(`| ${row.stage} | ${row.global} | ${coeffi
 const insufficient = results.filter(row => !row.budget.fiveWeaponPossibleByExp).map(row => row.stage);
 /** 供给压力峰值。 */
 const maxPressure = results.reduce((best, row) => row.normal.normalPressure > best.normal.normalPressure ? row : best);
+/** 固定波次预算与新生命约束发生冲突的关卡。 */
+const supplyConflicts = results.filter(row => row.normal.supplyConflict);
 lines.push('', '## 检查结果与待实测项', '',
     '- 已核验200关齐全、系数有限正数、全局倍率逆算一致、武器阶段符合指定边界，200关两角色战力为41,030/41,050。',
+    '- 已逐关核验霍燃燃一级符箓普通命中至少2枚击杀蜘蛛，暴击不受限；蜘蛛基础生命逐关不下降。',
     `- 仅主波次70%经验预算不足以支撑五武器满级的关卡：${insufficient.length === 0 ? '无' : insufficient.join('、')}。足够仅表示终局经验预算，不表示随机选择与成型时间有保证。`,
     `- 保守主波次平均等效生命供给/群体DPS最大为${maxPressure.normal.normalPressure.toFixed(3)}（第${maxPressure.stage}关），已计物种护甲、波次倍率与全部普通怪按下半场生命增幅；未计分类抗性、首领支援循环、异步延迟出生和瞬时群怪，不能当作实战清怪压力或胜率。`,
-    '- 怪物数值并不保证逐关严格单调：属性档位、首领出场时机和经验选择预算会造成变化；部署前需要按实测输出与波次节奏平滑，再评估前后半场容错。',
+    `- 超出原70%主波次输出分配预算的关卡共${supplyConflicts.length}关。当前波次数量与清群覆盖假设不能与新生命约束同时满足旧预算，尚未完成整套关卡难度平衡。部署前应验证实际群伤覆盖、升级时序与支援节奏；若调整出怪量，必须同步重算经验和构筑，不能只减少数量。`,
+    '- 蜘蛛生命已约束逐关不倒退；精英与Boss仍会受出场时机和经验选择预算影响，部署前需按实测输出与节奏平滑，并评估前后半场容错。',
     '- 辟邪剑参考表沿用11月4日离线碰撞数据；旧脚本与当前源码常量、资源路径不同，尚未完成当前版本全量碰撞重测。其他武器基准表在本次前序只读复算中与当前配置一致。',
     '- 这是按整体战力建立的参考养成方案；同战力的偏攻击与偏防御配装仍可能有明显体验差异。未接入战力差动态修正，避免将同一养成收益重复计入。',
     '- 下轮实测优先取1/10/30/50/100/150/200关：记录成型时刻、Boss存活时间、实际受击、普通怪峰值、金光咒护盾循环及冰甲四输出构筑。', '',
@@ -375,8 +396,8 @@ fs.writeFileSync(path.join(__dirname, 'estimate.json'), JSON.stringify({ generat
 console.table(anchors.map(stage => {
     /** 控制台关键结果。 */
     const row = results[stage - 1];
-    return { 关卡: stage, 战力: row.players[0].power, 攻击: row.players[0].attack, 天赋: row.players[0].talentLevel,
-        单体DPS: Math.round(row.standardSingleDps), 蜘蛛生命: row.normal.hp, 蜘蛛攻击: row.normal.attack,
+    return { 关卡: stage, 战力: row.players[1].power, 攻击: row.players[1].attack, 天赋: row.players[1].talentLevel,
+        单体DPS: Math.round(row.standardSingleDps), 蜘蛛生命: row.normal.hp, 普通符箓枚数: row.normal.runeHits, 蜘蛛攻击: row.normal.attack,
         首领生命: row.boss.hp, 首领攻击: row.boss.attack, 预算等级: row.budget.expectedLevel };
 }));
-console.log('全部核验通过；生成完整200关表，未修改业务代码或配置。');
+console.log(`数值约束核验通过；波次供给冲突${supplyConflicts.length}关仍待校准；未修改业务代码或配置。`);

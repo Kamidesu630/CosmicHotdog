@@ -186,7 +186,8 @@ test('未装备进入普通模式先确认，取消不扣体力，确认后仅�
     let confirmData;
     const app = { userModel: { useHeroId: 1, equipment: createEquipment(),
         isFirstMapClearFree: () => false, tryConsumePhysical(count) { spent += count; return true; } },
-        dataConfig: { getTable: () => ({ '1': { physical: 2 } }) }, combatData: { isBattleFlowActive: false },
+        dataConfig: { getTable: () => ({ '1': { physical: 2, recommendedPower: 200 } }) }, combatData: { isBattleFlowActive: false },
+        heroDataSystem: { getHeroPower: () => ({ totalPower: 0 }) },
         battleSaveSystem: { clearSave() { events.push('clear'); } },
         uiMgr: { async showUniqueWindow(event, data) { confirmData = data; } },
         notification: { emit() { events.push('enter'); app.combatData.isBattleFlowActive = true; } } };
@@ -196,6 +197,8 @@ test('未装备进入普通模式先确认，取消不扣体力，确认后仅�
         { app, BattleMode: { NORMAL: 'normal' }, TipsPopUpConfirmType: { NORMAL: 0 }, AppEventType: {} });
     const window = Object.assign(new Window(), { _selectedMapId: 1, consumeOpenActionClick: () => true, closeSelf() {} });
     await window.startGame();
+    assert.match(confirmData.content, /<color=#FF0000>战力低于关卡推荐值<\/color>/);
+    assert.match(confirmData.content, /未装备武器/);
     assert.equal(spent, 0);
     assert.deepEqual(events, []);
     await confirmData.onCancel();

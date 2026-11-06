@@ -1,0 +1,425 @@
+{
+  "mapUpdates": {},
+  "dropUpdates": {
+    "1": {
+      "eliteAccessoryChance": 2,
+      "bossAccessoryChance": 3,
+      "eliteEquipmentChance": 30,
+      "bossEquipmentChance": 50,
+      "eliteRewardWeights": [
+        30,
+        30,
+        5,
+        30,
+        5
+      ],
+      "bossRewardWeights": [
+        40,
+        0,
+        10,
+        40,
+        10
+      ]
+    },
+    "2": {
+      "eliteAccessoryChance": 2,
+      "bossAccessoryChance": 3,
+      "eliteEquipmentChance": 30,
+      "bossEquipmentChance": 50,
+      "eliteRewardWeights": [
+        30,
+        30,
+        5,
+        30,
+        5
+      ],
+      "bossRewardWeights": [
+        40,
+        0,
+        10,
+        40,
+        10
+      ]
+    },
+    "3": {
+      "eliteAccessoryChance": 2,
+      "bossAccessoryChance": 3,
+      "eliteEquipmentChance": 30,
+      "bossEquipmentChance": 50,
+      "eliteRewardWeights": [
+        30,
+        30,
+        5,
+        30,
+        5
+      ],
+      "bossRewardWeights": [
+        40,
+        0,
+        10,
+        40,
+        10
+      ]
+    },
+    "4": {
+      "eliteAccessoryChance": 2,
+      "bossAccessoryChance": 3,
+      "eliteEquipmentChance": 30,
+      "bossEquipmentChance": 50,
+      "eliteRewardWeights": [
+        30,
+        30,
+        5,
+        30,
+        5
+      ],
+      "bossRewardWeights": [
+        40,
+        0,
+        10,
+        40,
+        10
+      ]
+    },
+    "5": {
+      "eliteAccessoryChance": 2,
+      "bossAccessoryChance": 3,
+      "eliteEquipmentChance": 30,
+      "bossEquipmentChance": 50,
+      "eliteRewardWeights": [
+        30,
+        30,
+        5,
+        30,
+        5
+      ],
+      "bossRewardWeights": [
+        40,
+        0,
+        10,
+        40,
+        10
+      ]
+    },
+    "6": {
+      "eliteAccessoryChance": 2,
+      "bossAccessoryChance": 3,
+      "eliteEquipmentChance": 30,
+      "bossEquipmentChance": 50,
+      "eliteRewardWeights": [
+        30,
+        30,
+        5,
+        30,
+        5
+      ],
+      "bossRewardWeights": [
+        40,
+        0,
+        10,
+        40,
+        10
+      ]
+    },
+    "7": {
+      "eliteAccessoryChance": 2,
+      "bossAccessoryChance": 3,
+      "eliteEquipmentChance": 30,
+      "bossEquipmentChance": 50,
+      "eliteRewardWeights": [
+        30,
+        30,
+        5,
+        30,
+        5
+      ],
+      "bossRewardWeights": [
+        40,
+        0,
+        10,
+        40,
+        10
+      ]
+    },
+    "8": {
+      "eliteAccessoryChance": 2,
+      "bossAccessoryChance": 3,
+      "eliteEquipmentChance": 30,
+      "bossEquipmentChance": 50,
+      "eliteRewardWeights": [
+        30,
+        30,
+        5,
+        30,
+        5
+      ],
+      "bossRewardWeights": [
+        40,
+        0,
+        10,
+        40,
+        10
+      ]
+    },
+    "9": {
+      "eliteAccessoryChance": 2,
+      "bossAccessoryChance": 3,
+      "eliteEquipmentChance": 30,
+      "bossEquipmentChance": 50,
+      "eliteRewardWeights": [
+        30,
+        30,
+        5,
+        30,
+        5
+      ],
+      "bossRewardWeights": [
+        40,
+        0,
+        10,
+        40,
+        10
+      ]
+    },
+    "10": {
+      "eliteAccessoryChance": 2,
+      "bossAccessoryChance": 3,
+      "eliteEquipmentChance": 30,
+      "bossEquipmentChance": 50,
+      "eliteRewardWeights": [
+        30,
+        30,
+        5,
+        30,
+        5
+      ],
+      "bossRewardWeights": [
+        40,
+        0,
+        10,
+        40,
+        10
+      ]
+    },
+    "11": {
+      "eliteAccessoryChance": 2,
+      "bossAccessoryChance": 3,
+      "eliteEquipmentChance": 30,
+      "bossEquipmentChance": 50,
+      "eliteRewardWeights": [
+        30,
+        30,
+        5,
+        30,
+        5
+      ],
+      "bossRewardWeights": [
+        40,
+        0,
+        10,
+        40,
+        10
+      ]
+    },
+    "12": {
+      "eliteAccessoryChance": 2,
+      "bossAccessoryChance": 3,
+      "eliteEquipmentChance": 30,
+      "bossEquipmentChance": 50,
+      "eliteRewardWeights": [
+        30,
+        30,
+        5,
+        30,
+        5
+      ],
+      "bossRewardWeights": [
+        40,
+        0,
+        10,
+        40,
+        10
+      ]
+    },
+    "13": {
+      "eliteAccessoryChance": 2,
+      "bossAccessoryChance": 3,
+      "eliteEquipmentChance": 30,
+      "bossEquipmentChance": 50,
+      "eliteRewardWeights": [
+        30,
+        30,
+        5,
+        30,
+        5
+      ],
+      "bossRewardWeights": [
+        40,
+        0,
+        10,
+        40,
+        10
+      ]
+    },
+    "14": {
+      "eliteAccessoryChance": 2,
+      "bossAccessoryChance": 3,
+      "eliteEquipmentChance": 30,
+      "bossEquipmentChance": 50,
+      "eliteRewardWeights": [
+        30,
+        30,
+        5,
+        30,
+        5
+      ],
+      "bossRewardWeights": [
+        40,
+        0,
+        10,
+        40,
+        10
+      ]
+    },
+    "15": {
+      "eliteAccessoryChance": 2,
+      "bossAccessoryChance": 3,
+      "eliteEquipmentChance": 30,
+      "bossEquipmentChance": 50,
+      "eliteRewardWeights": [
+        30,
+        30,
+        5,
+        30,
+        5
+      ],
+      "bossRewardWeights": [
+        40,
+        0,
+        10,
+        40,
+        10
+      ]
+    },
+    "16": {
+      "eliteAccessoryChance": 2,
+      "bossAccessoryChance": 3,
+      "eliteEquipmentChance": 30,
+      "bossEquipmentChance": 50,
+      "eliteRewardWeights": [
+        30,
+        30,
+        5,
+        30,
+        5
+      ],
+      "bossRewardWeights": [
+        40,
+        0,
+        10,
+        40,
+        10
+      ]
+    },
+    "17": {
+      "eliteAccessoryChance": 2,
+      "bossAccessoryChance": 3,
+      "eliteEquipmentChance": 30,
+      "bossEquipmentChance": 50,
+      "eliteRewardWeights": [
+        30,
+        30,
+        5,
+        30,
+        5
+      ],
+      "bossRewardWeights": [
+        40,
+        0,
+        10,
+        40,
+        10
+      ]
+    },
+    "18": {
+      "eliteAccessoryChance": 2,
+      "bossAccessoryChance": 3,
+      "eliteEquipmentChance": 30,
+      "bossEquipmentChance": 50,
+      "eliteRewardWeights": [
+        30,
+        30,
+        5,
+        30,
+        5
+      ],
+      "bossRewardWeights": [
+        40,
+        0,
+        10,
+        40,
+        10
+      ]
+    },
+    "19": {
+      "eliteAccessoryChance": 2,
+      "bossAccessoryChance": 3,
+      "eliteEquipmentChance": 30,
+      "bossEquipmentChance": 50,
+      "eliteRewardWeights": [
+        30,
+        30,
+        5,
+        30,
+        5
+      ],
+      "bossRewardWeights": [
+        40,
+        0,
+        10,
+        40,
+        10
+      ]
+    },
+    "20": {
+      "eliteAccessoryChance": 2,
+      "bossAccessoryChance": 3,
+      "eliteEquipmentChance": 30,
+      "bossEquipmentChance": 50,
+      "eliteRewardWeights": [
+        30,
+        30,
+        5,
+        30,
+        5
+      ],
+      "bossRewardWeights": [
+        40,
+        0,
+        10,
+        40,
+        10
+      ]
+    },
+    "21": {
+      "eliteAccessoryChance": 2,
+      "bossAccessoryChance": 3,
+      "eliteEquipmentChance": 30,
+      "bossEquipmentChance": 50,
+      "eliteRewardWeights": [
+        30,
+        30,
+        5,
+        30,
+        5
+      ],
+      "bossRewardWeights": [
+        40,
+        0,
+        10,
+        40,
+        10
+      ]
+    }
+  }
+}

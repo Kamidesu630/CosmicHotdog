@@ -248,10 +248,14 @@ test('切换托管清除旧输入，暂停清除旧方向，退出清理危险�
     assert.equal(world.controller.sources.size, 0);
 });
 
-test('托管间距固定一百五十，无需读取辟邪剑或角色范围属性', () => {
-    /** 不提供武器及角色数据，确认正式方法已解除依赖 */
-    const System = extractClass('assets/script/game/battle/systems/battleSkillSystem/battleSkillSystem.ts', ['getAutoPlayKeepDistance']);
-    assert.equal(new System().getAutoPlayKeepDistance(), 150);
+test('托管间距读取角色初始经验拾取半径，不受局内拾取范围加成影响', () => {
+    /** 配置初始半径与局内最终半径刻意不同，确认只使用初始值 */
+    const stats = { heroData: { pickupRadius: 250 }, pickupRadius: 900 };
+    const app = { combatData: { heroData: { stats } } };
+    const System = extractClass('assets/script/game/battle/systems/battleSkillSystem/battleSkillSystem.ts', ['getAutoPlayKeepDistance'], { app }, true);
+    assert.equal(new System().getAutoPlayKeepDistance(), 250);
+    stats.heroData.pickupRadius = 300;
+    assert.equal(new System().getAutoPlayKeepDistance(), 300);
 });
 
 test('经验搜索严格限制三百半径，只选择最近且尚未拾取的经验', () => {
@@ -395,12 +399,13 @@ test('自动技能默认开启，两个按钮分别控制技能和移动并独�
     const Battle = extractClass('assets/script/game/battle/ui/battleCommon/battleCommon.ts',
         ['toggleAutoAttack', 'toggleAutoSkill', 'refreshAutoAttackIcon'], { app }, true);
     const battle = Object.assign(new Battle(), { _autoCastEnabledSpriteFrame: 'enabled', _autoCastDisabledSpriteFrame: 'disabled',
+        _autoMoveEnabledSpriteFrame: 'move-enabled', _autoMoveDisabledSpriteFrame: 'move-disabled',
         _autoAttackIcon: { spriteFrame: '' }, _autoSkillIcon: { spriteFrame: '' } });
     panel.syncManualSkillCastMode();
     battle.refreshAutoAttackIcon();
     assert.equal(world.controller.enabled, false);
     assert.deepEqual([...states.values()], [true, true]);
-    assert.equal(battle._autoAttackIcon.spriteFrame, 'disabled');
+    assert.equal(battle._autoAttackIcon.spriteFrame, 'move-disabled');
     assert.equal(battle._autoSkillIcon.spriteFrame, 'enabled');
     /** 自动技能使用现有模式通知同步技能栏与图标 */
     let savedMode = true;
@@ -410,17 +415,17 @@ test('自动技能默认开启，两个按钮分别控制技能和移动并独�
     });
     battle.toggleAutoAttack();
     assert.deepEqual([...states.values()], [true, true]);
-    assert.equal(battle._autoAttackIcon.spriteFrame, 'enabled');
+    assert.equal(battle._autoAttackIcon.spriteFrame, 'move-enabled');
     battle.toggleAutoSkill();
     assert.deepEqual([...states.values()], [false, false]);
     assert.equal(world.controller.enabled, true);
-    assert.equal(battle._autoAttackIcon.spriteFrame, 'enabled');
+    assert.equal(battle._autoAttackIcon.spriteFrame, 'move-enabled');
     assert.equal(battle._autoSkillIcon.spriteFrame, 'disabled');
     battle.toggleAutoAttack();
     assert.equal(world.controller.enabled, false);
     assert.equal(app.userModel.isCastModeAuto, false);
     assert.deepEqual([...states.values()], [false, false]);
-    assert.equal(battle._autoAttackIcon.spriteFrame, 'disabled');
+    assert.equal(battle._autoAttackIcon.spriteFrame, 'move-disabled');
     battle.toggleAutoSkill();
     assert.equal(world.controller.enabled, false);
     assert.equal(battle._autoSkillIcon.spriteFrame, 'enabled');

@@ -1,0 +1,8110 @@
+{
+  "version": "七万终点，初始白武200，7关项链，10关护符",
+  "futureEquipmentBudget": 28950,
+  "rows": [
+    {
+      "stage": 1,
+      "referencePower": 200,
+      "talentLevel": 0,
+      "star": 0,
+      "weaponGrade": 1,
+      "weaponLevel": 1,
+      "armor": [],
+      "attack": 400,
+      "health": 4000,
+      "armorValue": 50,
+      "futureEquipmentPower": 0,
+      "recommendedPower": 200,
+      "increase": 200
+    },
+    {
+      "stage": 2,
+      "referencePower": 680,
+      "talentLevel": 0,
+      "star": 0,
+      "weaponGrade": 1,
+      "weaponLevel": 1,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 1,
+          "level": 1
+        },
+        {
+          "type": "clothing",
+          "grade": 1,
+          "level": 1
+        }
+      ],
+      "attack": 400,
+      "health": 4550,
+      "armorValue": 143,
+      "futureEquipmentPower": 0,
+      "recommendedPower": 700,
+      "increase": 500
+    },
+    {
+      "stage": 3,
+      "referencePower": 780,
+      "talentLevel": 0,
+      "star": 0,
+      "weaponGrade": 1,
+      "weaponLevel": 1,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 1,
+          "level": 1
+        },
+        {
+          "type": "clothing",
+          "grade": 1,
+          "level": 1
+        },
+        {
+          "type": "legs",
+          "grade": 1,
+          "level": 1
+        }
+      ],
+      "attack": 400,
+      "health": 4550,
+      "armorValue": 143,
+      "futureEquipmentPower": 0,
+      "recommendedPower": 800,
+      "increase": 100
+    },
+    {
+      "stage": 4,
+      "referencePower": 1210,
+      "talentLevel": 0,
+      "star": 0,
+      "weaponGrade": 1,
+      "weaponLevel": 2,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 1,
+          "level": 2
+        },
+        {
+          "type": "clothing",
+          "grade": 1,
+          "level": 2
+        },
+        {
+          "type": "legs",
+          "grade": 1,
+          "level": 2
+        }
+      ],
+      "attack": 402,
+      "health": 4583,
+      "armorValue": 147,
+      "futureEquipmentPower": 0,
+      "recommendedPower": 1200,
+      "increase": 400
+    },
+    {
+      "stage": 5,
+      "referencePower": 1650,
+      "talentLevel": 0,
+      "star": 0,
+      "weaponGrade": 1,
+      "weaponLevel": 3,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 1,
+          "level": 3
+        },
+        {
+          "type": "clothing",
+          "grade": 1,
+          "level": 3
+        },
+        {
+          "type": "legs",
+          "grade": 1,
+          "level": 3
+        }
+      ],
+      "attack": 404,
+      "health": 4616,
+      "armorValue": 152,
+      "futureEquipmentPower": 0,
+      "recommendedPower": 1700,
+      "increase": 500
+    },
+    {
+      "stage": 6,
+      "referencePower": 2100,
+      "talentLevel": 0,
+      "star": 0,
+      "weaponGrade": 1,
+      "weaponLevel": 4,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 1,
+          "level": 4
+        },
+        {
+          "type": "clothing",
+          "grade": 1,
+          "level": 4
+        },
+        {
+          "type": "legs",
+          "grade": 1,
+          "level": 4
+        }
+      ],
+      "attack": 407,
+      "health": 4649,
+      "armorValue": 158,
+      "futureEquipmentPower": 0,
+      "recommendedPower": 2100,
+      "increase": 400
+    },
+    {
+      "stage": 7,
+      "referencePower": 2550,
+      "talentLevel": 0,
+      "star": 0,
+      "weaponGrade": 1,
+      "weaponLevel": 4,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 1,
+          "level": 4
+        },
+        {
+          "type": "clothing",
+          "grade": 1,
+          "level": 4
+        },
+        {
+          "type": "legs",
+          "grade": 1,
+          "level": 4
+        },
+        {
+          "type": "necklace",
+          "grade": 1,
+          "level": 1
+        }
+      ],
+      "attack": 407,
+      "health": 4649,
+      "armorValue": 158,
+      "futureEquipmentPower": 0,
+      "recommendedPower": 2600,
+      "increase": 500
+    },
+    {
+      "stage": 8,
+      "referencePower": 3000,
+      "talentLevel": 0,
+      "star": 0,
+      "weaponGrade": 1,
+      "weaponLevel": 5,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 1,
+          "level": 5
+        },
+        {
+          "type": "clothing",
+          "grade": 1,
+          "level": 5
+        },
+        {
+          "type": "legs",
+          "grade": 1,
+          "level": 5
+        },
+        {
+          "type": "necklace",
+          "grade": 1,
+          "level": 1
+        }
+      ],
+      "attack": 409,
+      "health": 4682,
+      "armorValue": 163,
+      "futureEquipmentPower": 0,
+      "recommendedPower": 3000,
+      "increase": 400
+    },
+    {
+      "stage": 9,
+      "referencePower": 3000,
+      "talentLevel": 0,
+      "star": 0,
+      "weaponGrade": 1,
+      "weaponLevel": 5,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 1,
+          "level": 5
+        },
+        {
+          "type": "clothing",
+          "grade": 1,
+          "level": 5
+        },
+        {
+          "type": "legs",
+          "grade": 1,
+          "level": 5
+        },
+        {
+          "type": "necklace",
+          "grade": 1,
+          "level": 1
+        }
+      ],
+      "attack": 409,
+      "health": 4682,
+      "armorValue": 163,
+      "futureEquipmentPower": 0,
+      "recommendedPower": 3000,
+      "increase": 0
+    },
+    {
+      "stage": 10,
+      "referencePower": 3800,
+      "talentLevel": 0,
+      "star": 0,
+      "weaponGrade": 1,
+      "weaponLevel": 5,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 1,
+          "level": 5
+        },
+        {
+          "type": "clothing",
+          "grade": 1,
+          "level": 5
+        },
+        {
+          "type": "legs",
+          "grade": 1,
+          "level": 5
+        },
+        {
+          "type": "necklace",
+          "grade": 1,
+          "level": 1
+        },
+        {
+          "type": "amulet",
+          "grade": 1,
+          "level": 1
+        }
+      ],
+      "attack": 409,
+      "health": 4682,
+      "armorValue": 163,
+      "futureEquipmentPower": 0,
+      "recommendedPower": 3800,
+      "increase": 800
+    },
+    {
+      "stage": 11,
+      "referencePower": 3900,
+      "talentLevel": 1,
+      "star": 0,
+      "weaponGrade": 2,
+      "weaponLevel": 5,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 1,
+          "level": 5
+        },
+        {
+          "type": "clothing",
+          "grade": 1,
+          "level": 5
+        },
+        {
+          "type": "legs",
+          "grade": 1,
+          "level": 5
+        },
+        {
+          "type": "necklace",
+          "grade": 1,
+          "level": 1
+        },
+        {
+          "type": "amulet",
+          "grade": 1,
+          "level": 1
+        }
+      ],
+      "attack": 428,
+      "health": 4682,
+      "armorValue": 163,
+      "futureEquipmentPower": 0,
+      "recommendedPower": 3900,
+      "increase": 100
+    },
+    {
+      "stage": 12,
+      "referencePower": 4100,
+      "talentLevel": 1,
+      "star": 0,
+      "weaponGrade": 2,
+      "weaponLevel": 5,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 1,
+          "level": 5
+        },
+        {
+          "type": "clothing",
+          "grade": 1,
+          "level": 5
+        },
+        {
+          "type": "legs",
+          "grade": 1,
+          "level": 5
+        },
+        {
+          "type": "necklace",
+          "grade": 1,
+          "level": 2
+        },
+        {
+          "type": "amulet",
+          "grade": 1,
+          "level": 2
+        }
+      ],
+      "attack": 428,
+      "health": 4682,
+      "armorValue": 163,
+      "futureEquipmentPower": 0,
+      "recommendedPower": 4100,
+      "increase": 200
+    },
+    {
+      "stage": 13,
+      "referencePower": 4230,
+      "talentLevel": 2,
+      "star": 0,
+      "weaponGrade": 2,
+      "weaponLevel": 6,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 1,
+          "level": 5
+        },
+        {
+          "type": "clothing",
+          "grade": 1,
+          "level": 5
+        },
+        {
+          "type": "legs",
+          "grade": 1,
+          "level": 5
+        },
+        {
+          "type": "necklace",
+          "grade": 1,
+          "level": 2
+        },
+        {
+          "type": "amulet",
+          "grade": 1,
+          "level": 2
+        }
+      ],
+      "attack": 431,
+      "health": 4782,
+      "armorValue": 163,
+      "futureEquipmentPower": 0,
+      "recommendedPower": 4200,
+      "increase": 100
+    },
+    {
+      "stage": 14,
+      "referencePower": 4510,
+      "talentLevel": 2,
+      "star": 0,
+      "weaponGrade": 2,
+      "weaponLevel": 6,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 1,
+          "level": 5
+        },
+        {
+          "type": "clothing",
+          "grade": 1,
+          "level": 5
+        },
+        {
+          "type": "legs",
+          "grade": 1,
+          "level": 5
+        },
+        {
+          "type": "necklace",
+          "grade": 1,
+          "level": 3
+        },
+        {
+          "type": "amulet",
+          "grade": 1,
+          "level": 3
+        }
+      ],
+      "attack": 431,
+      "health": 4782,
+      "armorValue": 163,
+      "futureEquipmentPower": 0,
+      "recommendedPower": 4500,
+      "increase": 300
+    },
+    {
+      "stage": 15,
+      "referencePower": 4560,
+      "talentLevel": 3,
+      "star": 0,
+      "weaponGrade": 2,
+      "weaponLevel": 6,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 1,
+          "level": 5
+        },
+        {
+          "type": "clothing",
+          "grade": 1,
+          "level": 5
+        },
+        {
+          "type": "legs",
+          "grade": 1,
+          "level": 5
+        },
+        {
+          "type": "necklace",
+          "grade": 1,
+          "level": 3
+        },
+        {
+          "type": "amulet",
+          "grade": 1,
+          "level": 3
+        }
+      ],
+      "attack": 431,
+      "health": 4782,
+      "armorValue": 174,
+      "futureEquipmentPower": 0,
+      "recommendedPower": 4600,
+      "increase": 100
+    },
+    {
+      "stage": 16,
+      "referencePower": 4760,
+      "talentLevel": 3,
+      "star": 0,
+      "weaponGrade": 2,
+      "weaponLevel": 6,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 1,
+          "level": 5
+        },
+        {
+          "type": "clothing",
+          "grade": 1,
+          "level": 5
+        },
+        {
+          "type": "legs",
+          "grade": 1,
+          "level": 5
+        },
+        {
+          "type": "necklace",
+          "grade": 1,
+          "level": 4
+        },
+        {
+          "type": "amulet",
+          "grade": 1,
+          "level": 4
+        }
+      ],
+      "attack": 431,
+      "health": 4782,
+      "armorValue": 174,
+      "futureEquipmentPower": 0,
+      "recommendedPower": 4800,
+      "increase": 200
+    },
+    {
+      "stage": 17,
+      "referencePower": 4890,
+      "talentLevel": 4,
+      "star": 0,
+      "weaponGrade": 2,
+      "weaponLevel": 7,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 1,
+          "level": 5
+        },
+        {
+          "type": "clothing",
+          "grade": 1,
+          "level": 5
+        },
+        {
+          "type": "legs",
+          "grade": 1,
+          "level": 5
+        },
+        {
+          "type": "necklace",
+          "grade": 1,
+          "level": 4
+        },
+        {
+          "type": "amulet",
+          "grade": 1,
+          "level": 4
+        }
+      ],
+      "attack": 438,
+      "health": 4782,
+      "armorValue": 174,
+      "futureEquipmentPower": 0,
+      "recommendedPower": 4900,
+      "increase": 100
+    },
+    {
+      "stage": 18,
+      "referencePower": 5170,
+      "talentLevel": 4,
+      "star": 0,
+      "weaponGrade": 2,
+      "weaponLevel": 7,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 1,
+          "level": 5
+        },
+        {
+          "type": "clothing",
+          "grade": 1,
+          "level": 5
+        },
+        {
+          "type": "legs",
+          "grade": 1,
+          "level": 5
+        },
+        {
+          "type": "necklace",
+          "grade": 1,
+          "level": 5
+        },
+        {
+          "type": "amulet",
+          "grade": 1,
+          "level": 5
+        }
+      ],
+      "attack": 438,
+      "health": 4782,
+      "armorValue": 174,
+      "futureEquipmentPower": 0,
+      "recommendedPower": 5200,
+      "increase": 300
+    },
+    {
+      "stage": 19,
+      "referencePower": 5190,
+      "talentLevel": 5,
+      "star": 0,
+      "weaponGrade": 2,
+      "weaponLevel": 7,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 1,
+          "level": 5
+        },
+        {
+          "type": "clothing",
+          "grade": 1,
+          "level": 5
+        },
+        {
+          "type": "legs",
+          "grade": 1,
+          "level": 5
+        },
+        {
+          "type": "necklace",
+          "grade": 1,
+          "level": 5
+        },
+        {
+          "type": "amulet",
+          "grade": 1,
+          "level": 5
+        }
+      ],
+      "attack": 438,
+      "health": 4882,
+      "armorValue": 174,
+      "futureEquipmentPower": 0,
+      "recommendedPower": 5200,
+      "increase": 0
+    },
+    {
+      "stage": 20,
+      "referencePower": 5190,
+      "talentLevel": 5,
+      "star": 0,
+      "weaponGrade": 2,
+      "weaponLevel": 7,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 1,
+          "level": 5
+        },
+        {
+          "type": "clothing",
+          "grade": 1,
+          "level": 5
+        },
+        {
+          "type": "legs",
+          "grade": 1,
+          "level": 5
+        },
+        {
+          "type": "necklace",
+          "grade": 1,
+          "level": 5
+        },
+        {
+          "type": "amulet",
+          "grade": 1,
+          "level": 5
+        }
+      ],
+      "attack": 438,
+      "health": 4882,
+      "armorValue": 174,
+      "futureEquipmentPower": 0,
+      "recommendedPower": 5200,
+      "increase": 0
+    },
+    {
+      "stage": 21,
+      "referencePower": 5350,
+      "talentLevel": 6,
+      "star": 0,
+      "weaponGrade": 2,
+      "weaponLevel": 8,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 1,
+          "level": 5
+        },
+        {
+          "type": "clothing",
+          "grade": 1,
+          "level": 5
+        },
+        {
+          "type": "legs",
+          "grade": 1,
+          "level": 5
+        },
+        {
+          "type": "necklace",
+          "grade": 1,
+          "level": 5
+        },
+        {
+          "type": "amulet",
+          "grade": 1,
+          "level": 5
+        }
+      ],
+      "attack": 441,
+      "health": 4882,
+      "armorValue": 185,
+      "futureEquipmentPower": 0,
+      "recommendedPower": 5400,
+      "increase": 200
+    },
+    {
+      "stage": 22,
+      "referencePower": 5350,
+      "talentLevel": 6,
+      "star": 0,
+      "weaponGrade": 2,
+      "weaponLevel": 8,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 1,
+          "level": 5
+        },
+        {
+          "type": "clothing",
+          "grade": 1,
+          "level": 5
+        },
+        {
+          "type": "legs",
+          "grade": 1,
+          "level": 5
+        },
+        {
+          "type": "necklace",
+          "grade": 1,
+          "level": 5
+        },
+        {
+          "type": "amulet",
+          "grade": 1,
+          "level": 5
+        }
+      ],
+      "attack": 441,
+      "health": 4882,
+      "armorValue": 185,
+      "futureEquipmentPower": 0,
+      "recommendedPower": 5400,
+      "increase": 0
+    },
+    {
+      "stage": 23,
+      "referencePower": 5350,
+      "talentLevel": 7,
+      "star": 0,
+      "weaponGrade": 2,
+      "weaponLevel": 8,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 1,
+          "level": 5
+        },
+        {
+          "type": "clothing",
+          "grade": 1,
+          "level": 5
+        },
+        {
+          "type": "legs",
+          "grade": 1,
+          "level": 5
+        },
+        {
+          "type": "necklace",
+          "grade": 1,
+          "level": 5
+        },
+        {
+          "type": "amulet",
+          "grade": 1,
+          "level": 5
+        }
+      ],
+      "attack": 441,
+      "health": 4882,
+      "armorValue": 185,
+      "futureEquipmentPower": 0,
+      "recommendedPower": 5400,
+      "increase": 0
+    },
+    {
+      "stage": 24,
+      "referencePower": 5350,
+      "talentLevel": 7,
+      "star": 0,
+      "weaponGrade": 2,
+      "weaponLevel": 8,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 1,
+          "level": 5
+        },
+        {
+          "type": "clothing",
+          "grade": 1,
+          "level": 5
+        },
+        {
+          "type": "legs",
+          "grade": 1,
+          "level": 5
+        },
+        {
+          "type": "necklace",
+          "grade": 1,
+          "level": 5
+        },
+        {
+          "type": "amulet",
+          "grade": 1,
+          "level": 5
+        }
+      ],
+      "attack": 441,
+      "health": 4882,
+      "armorValue": 185,
+      "futureEquipmentPower": 0,
+      "recommendedPower": 5400,
+      "increase": 0
+    },
+    {
+      "stage": 25,
+      "referencePower": 5490,
+      "talentLevel": 8,
+      "star": 0,
+      "weaponGrade": 2,
+      "weaponLevel": 9,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 1,
+          "level": 5
+        },
+        {
+          "type": "clothing",
+          "grade": 1,
+          "level": 5
+        },
+        {
+          "type": "legs",
+          "grade": 1,
+          "level": 5
+        },
+        {
+          "type": "necklace",
+          "grade": 1,
+          "level": 5
+        },
+        {
+          "type": "amulet",
+          "grade": 1,
+          "level": 5
+        }
+      ],
+      "attack": 448,
+      "health": 4882,
+      "armorValue": 185,
+      "futureEquipmentPower": 0,
+      "recommendedPower": 5500,
+      "increase": 100
+    },
+    {
+      "stage": 26,
+      "referencePower": 5490,
+      "talentLevel": 8,
+      "star": 0,
+      "weaponGrade": 2,
+      "weaponLevel": 9,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 1,
+          "level": 5
+        },
+        {
+          "type": "clothing",
+          "grade": 1,
+          "level": 5
+        },
+        {
+          "type": "legs",
+          "grade": 1,
+          "level": 5
+        },
+        {
+          "type": "necklace",
+          "grade": 1,
+          "level": 5
+        },
+        {
+          "type": "amulet",
+          "grade": 1,
+          "level": 5
+        }
+      ],
+      "attack": 448,
+      "health": 4882,
+      "armorValue": 185,
+      "futureEquipmentPower": 0,
+      "recommendedPower": 5500,
+      "increase": 0
+    },
+    {
+      "stage": 27,
+      "referencePower": 5510,
+      "talentLevel": 9,
+      "star": 0,
+      "weaponGrade": 2,
+      "weaponLevel": 9,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 1,
+          "level": 5
+        },
+        {
+          "type": "clothing",
+          "grade": 1,
+          "level": 5
+        },
+        {
+          "type": "legs",
+          "grade": 1,
+          "level": 5
+        },
+        {
+          "type": "necklace",
+          "grade": 1,
+          "level": 5
+        },
+        {
+          "type": "amulet",
+          "grade": 1,
+          "level": 5
+        }
+      ],
+      "attack": 448,
+      "health": 4982,
+      "armorValue": 185,
+      "futureEquipmentPower": 0,
+      "recommendedPower": 5500,
+      "increase": 0
+    },
+    {
+      "stage": 28,
+      "referencePower": 5510,
+      "talentLevel": 9,
+      "star": 0,
+      "weaponGrade": 2,
+      "weaponLevel": 9,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 1,
+          "level": 5
+        },
+        {
+          "type": "clothing",
+          "grade": 1,
+          "level": 5
+        },
+        {
+          "type": "legs",
+          "grade": 1,
+          "level": 5
+        },
+        {
+          "type": "necklace",
+          "grade": 1,
+          "level": 5
+        },
+        {
+          "type": "amulet",
+          "grade": 1,
+          "level": 5
+        }
+      ],
+      "attack": 448,
+      "health": 4982,
+      "armorValue": 185,
+      "futureEquipmentPower": 0,
+      "recommendedPower": 5500,
+      "increase": 0
+    },
+    {
+      "stage": 29,
+      "referencePower": 5670,
+      "talentLevel": 10,
+      "star": 0,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 1,
+          "level": 5
+        },
+        {
+          "type": "clothing",
+          "grade": 1,
+          "level": 5
+        },
+        {
+          "type": "legs",
+          "grade": 1,
+          "level": 5
+        },
+        {
+          "type": "necklace",
+          "grade": 1,
+          "level": 5
+        },
+        {
+          "type": "amulet",
+          "grade": 1,
+          "level": 5
+        }
+      ],
+      "attack": 452,
+      "health": 4982,
+      "armorValue": 196,
+      "futureEquipmentPower": 0,
+      "recommendedPower": 5700,
+      "increase": 200
+    },
+    {
+      "stage": 30,
+      "referencePower": 5690,
+      "talentLevel": 11,
+      "star": 0,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 1,
+          "level": 5
+        },
+        {
+          "type": "clothing",
+          "grade": 1,
+          "level": 5
+        },
+        {
+          "type": "legs",
+          "grade": 1,
+          "level": 5
+        },
+        {
+          "type": "necklace",
+          "grade": 1,
+          "level": 5
+        },
+        {
+          "type": "amulet",
+          "grade": 1,
+          "level": 5
+        }
+      ],
+      "attack": 456,
+      "health": 4982,
+      "armorValue": 196,
+      "futureEquipmentPower": 0,
+      "recommendedPower": 5700,
+      "increase": 0
+    },
+    {
+      "stage": 31,
+      "referencePower": 5730,
+      "talentLevel": 11,
+      "star": 0,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 2,
+          "level": 5
+        },
+        {
+          "type": "clothing",
+          "grade": 1,
+          "level": 5
+        },
+        {
+          "type": "legs",
+          "grade": 1,
+          "level": 5
+        },
+        {
+          "type": "necklace",
+          "grade": 1,
+          "level": 5
+        },
+        {
+          "type": "amulet",
+          "grade": 1,
+          "level": 5
+        }
+      ],
+      "attack": 456,
+      "health": 5186,
+      "armorValue": 196,
+      "futureEquipmentPower": 1.0017301038062283,
+      "recommendedPower": 5700,
+      "increase": 0
+    },
+    {
+      "stage": 32,
+      "referencePower": 5750,
+      "talentLevel": 12,
+      "star": 0,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 2,
+          "level": 5
+        },
+        {
+          "type": "clothing",
+          "grade": 1,
+          "level": 5
+        },
+        {
+          "type": "legs",
+          "grade": 1,
+          "level": 5
+        },
+        {
+          "type": "necklace",
+          "grade": 1,
+          "level": 5
+        },
+        {
+          "type": "amulet",
+          "grade": 1,
+          "level": 5
+        }
+      ],
+      "attack": 456,
+      "health": 5286,
+      "armorValue": 196,
+      "futureEquipmentPower": 4.006920415224913,
+      "recommendedPower": 5800,
+      "increase": 100
+    },
+    {
+      "stage": 33,
+      "referencePower": 5860,
+      "talentLevel": 12,
+      "star": 0,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 2,
+          "level": 6
+        },
+        {
+          "type": "clothing",
+          "grade": 1,
+          "level": 5
+        },
+        {
+          "type": "legs",
+          "grade": 1,
+          "level": 5
+        },
+        {
+          "type": "necklace",
+          "grade": 1,
+          "level": 5
+        },
+        {
+          "type": "amulet",
+          "grade": 1,
+          "level": 5
+        }
+      ],
+      "attack": 456,
+      "health": 5329,
+      "armorValue": 196,
+      "futureEquipmentPower": 9.015570934256056,
+      "recommendedPower": 5900,
+      "increase": 100
+    },
+    {
+      "stage": 34,
+      "referencePower": 6140,
+      "talentLevel": 13,
+      "star": 0,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 2,
+          "level": 6
+        },
+        {
+          "type": "clothing",
+          "grade": 2,
+          "level": 5
+        },
+        {
+          "type": "legs",
+          "grade": 1,
+          "level": 5
+        },
+        {
+          "type": "necklace",
+          "grade": 1,
+          "level": 5
+        },
+        {
+          "type": "amulet",
+          "grade": 1,
+          "level": 5
+        }
+      ],
+      "attack": 456,
+      "health": 5329,
+      "armorValue": 265,
+      "futureEquipmentPower": 16.027681660899653,
+      "recommendedPower": 6200,
+      "increase": 300
+    },
+    {
+      "stage": 35,
+      "referencePower": 6140,
+      "talentLevel": 13,
+      "star": 0,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 2,
+          "level": 6
+        },
+        {
+          "type": "clothing",
+          "grade": 2,
+          "level": 5
+        },
+        {
+          "type": "legs",
+          "grade": 1,
+          "level": 5
+        },
+        {
+          "type": "necklace",
+          "grade": 1,
+          "level": 5
+        },
+        {
+          "type": "amulet",
+          "grade": 1,
+          "level": 5
+        }
+      ],
+      "attack": 456,
+      "health": 5329,
+      "armorValue": 265,
+      "futureEquipmentPower": 25.04325259515571,
+      "recommendedPower": 6200,
+      "increase": 0
+    },
+    {
+      "stage": 36,
+      "referencePower": 6270,
+      "talentLevel": 14,
+      "star": 0,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 2,
+          "level": 6
+        },
+        {
+          "type": "clothing",
+          "grade": 2,
+          "level": 6
+        },
+        {
+          "type": "legs",
+          "grade": 1,
+          "level": 5
+        },
+        {
+          "type": "necklace",
+          "grade": 1,
+          "level": 5
+        },
+        {
+          "type": "amulet",
+          "grade": 1,
+          "level": 5
+        }
+      ],
+      "attack": 456,
+      "health": 5329,
+      "armorValue": 274,
+      "futureEquipmentPower": 36.062283737024224,
+      "recommendedPower": 6300,
+      "increase": 100
+    },
+    {
+      "stage": 37,
+      "referencePower": 6420,
+      "talentLevel": 14,
+      "star": 0,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 2,
+          "level": 7
+        },
+        {
+          "type": "clothing",
+          "grade": 2,
+          "level": 6
+        },
+        {
+          "type": "legs",
+          "grade": 2,
+          "level": 5
+        },
+        {
+          "type": "necklace",
+          "grade": 1,
+          "level": 5
+        },
+        {
+          "type": "amulet",
+          "grade": 1,
+          "level": 5
+        }
+      ],
+      "attack": 456,
+      "health": 5372,
+      "armorValue": 274,
+      "futureEquipmentPower": 49.08477508650519,
+      "recommendedPower": 6500,
+      "increase": 200
+    },
+    {
+      "stage": 38,
+      "referencePower": 6420,
+      "talentLevel": 15,
+      "star": 0,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 2,
+          "level": 7
+        },
+        {
+          "type": "clothing",
+          "grade": 2,
+          "level": 6
+        },
+        {
+          "type": "legs",
+          "grade": 2,
+          "level": 5
+        },
+        {
+          "type": "necklace",
+          "grade": 1,
+          "level": 5
+        },
+        {
+          "type": "amulet",
+          "grade": 1,
+          "level": 5
+        }
+      ],
+      "attack": 456,
+      "health": 5372,
+      "armorValue": 274,
+      "futureEquipmentPower": 64.11072664359861,
+      "recommendedPower": 6500,
+      "increase": 0
+    },
+    {
+      "stage": 39,
+      "referencePower": 6650,
+      "talentLevel": 15,
+      "star": 0,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 2,
+          "level": 7
+        },
+        {
+          "type": "clothing",
+          "grade": 2,
+          "level": 7
+        },
+        {
+          "type": "legs",
+          "grade": 2,
+          "level": 6
+        },
+        {
+          "type": "necklace",
+          "grade": 1,
+          "level": 5
+        },
+        {
+          "type": "amulet",
+          "grade": 1,
+          "level": 5
+        }
+      ],
+      "attack": 456,
+      "health": 5372,
+      "armorValue": 281,
+      "futureEquipmentPower": 81.1401384083045,
+      "recommendedPower": 6700,
+      "increase": 200
+    },
+    {
+      "stage": 40,
+      "referencePower": 7820,
+      "talentLevel": 16,
+      "star": 1,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 2,
+          "level": 7
+        },
+        {
+          "type": "clothing",
+          "grade": 2,
+          "level": 7
+        },
+        {
+          "type": "legs",
+          "grade": 2,
+          "level": 6
+        },
+        {
+          "type": "necklace",
+          "grade": 2,
+          "level": 5
+        },
+        {
+          "type": "amulet",
+          "grade": 1,
+          "level": 5
+        }
+      ],
+      "attack": 473,
+      "health": 5533,
+      "armorValue": 258,
+      "futureEquipmentPower": 100.17301038062284,
+      "recommendedPower": 7900,
+      "increase": 1200
+    },
+    {
+      "stage": 41,
+      "referencePower": 8280,
+      "talentLevel": 16,
+      "star": 1,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 2,
+          "level": 8
+        },
+        {
+          "type": "clothing",
+          "grade": 2,
+          "level": 7
+        },
+        {
+          "type": "legs",
+          "grade": 2,
+          "level": 7
+        },
+        {
+          "type": "necklace",
+          "grade": 2,
+          "level": 6
+        },
+        {
+          "type": "amulet",
+          "grade": 1,
+          "level": 5
+        }
+      ],
+      "attack": 473,
+      "health": 5577,
+      "armorValue": 258,
+      "futureEquipmentPower": 121.20934256055367,
+      "recommendedPower": 8400,
+      "increase": 500
+    },
+    {
+      "stage": 42,
+      "referencePower": 8430,
+      "talentLevel": 17,
+      "star": 1,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 2,
+          "level": 8
+        },
+        {
+          "type": "clothing",
+          "grade": 2,
+          "level": 8
+        },
+        {
+          "type": "legs",
+          "grade": 2,
+          "level": 7
+        },
+        {
+          "type": "necklace",
+          "grade": 2,
+          "level": 6
+        },
+        {
+          "type": "amulet",
+          "grade": 1,
+          "level": 5
+        }
+      ],
+      "attack": 473,
+      "health": 5680,
+      "armorValue": 265,
+      "futureEquipmentPower": 144.2491349480969,
+      "recommendedPower": 8600,
+      "increase": 200
+    },
+    {
+      "stage": 43,
+      "referencePower": 8850,
+      "talentLevel": 17,
+      "star": 1,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 2,
+          "level": 8
+        },
+        {
+          "type": "clothing",
+          "grade": 2,
+          "level": 8
+        },
+        {
+          "type": "legs",
+          "grade": 2,
+          "level": 7
+        },
+        {
+          "type": "necklace",
+          "grade": 2,
+          "level": 7
+        },
+        {
+          "type": "amulet",
+          "grade": 2,
+          "level": 5
+        }
+      ],
+      "attack": 473,
+      "health": 5680,
+      "armorValue": 265,
+      "futureEquipmentPower": 169.29238754325263,
+      "recommendedPower": 9000,
+      "increase": 400
+    },
+    {
+      "stage": 44,
+      "referencePower": 9120,
+      "talentLevel": 18,
+      "star": 1,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 2,
+          "level": 8
+        },
+        {
+          "type": "clothing",
+          "grade": 2,
+          "level": 8
+        },
+        {
+          "type": "legs",
+          "grade": 2,
+          "level": 8
+        },
+        {
+          "type": "necklace",
+          "grade": 2,
+          "level": 7
+        },
+        {
+          "type": "amulet",
+          "grade": 2,
+          "level": 6
+        }
+      ],
+      "attack": 473,
+      "health": 5680,
+      "armorValue": 276,
+      "futureEquipmentPower": 196.33910034602076,
+      "recommendedPower": 9300,
+      "increase": 300
+    },
+    {
+      "stage": 45,
+      "referencePower": 9320,
+      "talentLevel": 18,
+      "star": 1,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 2,
+          "level": 9
+        },
+        {
+          "type": "clothing",
+          "grade": 2,
+          "level": 8
+        },
+        {
+          "type": "legs",
+          "grade": 2,
+          "level": 8
+        },
+        {
+          "type": "necklace",
+          "grade": 2,
+          "level": 8
+        },
+        {
+          "type": "amulet",
+          "grade": 2,
+          "level": 6
+        }
+      ],
+      "attack": 473,
+      "health": 5724,
+      "armorValue": 276,
+      "futureEquipmentPower": 225.38927335640142,
+      "recommendedPower": 9500,
+      "increase": 200
+    },
+    {
+      "stage": 46,
+      "referencePower": 9650,
+      "talentLevel": 19,
+      "star": 1,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 2,
+          "level": 9
+        },
+        {
+          "type": "clothing",
+          "grade": 2,
+          "level": 9
+        },
+        {
+          "type": "legs",
+          "grade": 2,
+          "level": 8
+        },
+        {
+          "type": "necklace",
+          "grade": 2,
+          "level": 8
+        },
+        {
+          "type": "amulet",
+          "grade": 2,
+          "level": 7
+        }
+      ],
+      "attack": 477,
+      "health": 5724,
+      "armorValue": 283,
+      "futureEquipmentPower": 256.44290657439444,
+      "recommendedPower": 9900,
+      "increase": 400
+    },
+    {
+      "stage": 47,
+      "referencePower": 10030,
+      "talentLevel": 19,
+      "star": 1,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 2,
+          "level": 9
+        },
+        {
+          "type": "clothing",
+          "grade": 2,
+          "level": 9
+        },
+        {
+          "type": "legs",
+          "grade": 2,
+          "level": 9
+        },
+        {
+          "type": "necklace",
+          "grade": 2,
+          "level": 9
+        },
+        {
+          "type": "amulet",
+          "grade": 2,
+          "level": 8
+        }
+      ],
+      "attack": 477,
+      "health": 5724,
+      "armorValue": 283,
+      "futureEquipmentPower": 289.5,
+      "recommendedPower": 10300,
+      "increase": 400
+    },
+    {
+      "stage": 48,
+      "referencePower": 10230,
+      "talentLevel": 20,
+      "star": 1,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 2,
+          "level": 9
+        },
+        {
+          "type": "clothing",
+          "grade": 2,
+          "level": 9
+        },
+        {
+          "type": "legs",
+          "grade": 2,
+          "level": 9
+        },
+        {
+          "type": "necklace",
+          "grade": 2,
+          "level": 9
+        },
+        {
+          "type": "amulet",
+          "grade": 2,
+          "level": 9
+        }
+      ],
+      "attack": 477,
+      "health": 5827,
+      "armorValue": 283,
+      "futureEquipmentPower": 324.560553633218,
+      "recommendedPower": 10600,
+      "increase": 300
+    },
+    {
+      "stage": 49,
+      "referencePower": 10890,
+      "talentLevel": 21,
+      "star": 1,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 2,
+          "level": 10
+        },
+        {
+          "type": "clothing",
+          "grade": 2,
+          "level": 10
+        },
+        {
+          "type": "legs",
+          "grade": 2,
+          "level": 10
+        },
+        {
+          "type": "necklace",
+          "grade": 2,
+          "level": 10
+        },
+        {
+          "type": "amulet",
+          "grade": 2,
+          "level": 9
+        }
+      ],
+      "attack": 477,
+      "health": 5872,
+      "armorValue": 302,
+      "futureEquipmentPower": 361.6245674740485,
+      "recommendedPower": 11300,
+      "increase": 700
+    },
+    {
+      "stage": 50,
+      "referencePower": 11070,
+      "talentLevel": 21,
+      "star": 1,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 2,
+          "level": 10
+        },
+        {
+          "type": "clothing",
+          "grade": 2,
+          "level": 10
+        },
+        {
+          "type": "legs",
+          "grade": 2,
+          "level": 10
+        },
+        {
+          "type": "necklace",
+          "grade": 2,
+          "level": 10
+        },
+        {
+          "type": "amulet",
+          "grade": 2,
+          "level": 10
+        }
+      ],
+      "attack": 477,
+      "health": 5872,
+      "armorValue": 302,
+      "futureEquipmentPower": 400.69204152249137,
+      "recommendedPower": 11500,
+      "increase": 200
+    },
+    {
+      "stage": 51,
+      "referencePower": 11140,
+      "talentLevel": 22,
+      "star": 1,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 3,
+          "level": 10
+        },
+        {
+          "type": "clothing",
+          "grade": 2,
+          "level": 10
+        },
+        {
+          "type": "legs",
+          "grade": 2,
+          "level": 10
+        },
+        {
+          "type": "necklace",
+          "grade": 2,
+          "level": 10
+        },
+        {
+          "type": "amulet",
+          "grade": 2,
+          "level": 10
+        }
+      ],
+      "attack": 477,
+      "health": 6220,
+      "armorValue": 302,
+      "futureEquipmentPower": 441.7629757785468,
+      "recommendedPower": 11600,
+      "increase": 100
+    },
+    {
+      "stage": 52,
+      "referencePower": 11140,
+      "talentLevel": 22,
+      "star": 1,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 3,
+          "level": 10
+        },
+        {
+          "type": "clothing",
+          "grade": 2,
+          "level": 10
+        },
+        {
+          "type": "legs",
+          "grade": 2,
+          "level": 10
+        },
+        {
+          "type": "necklace",
+          "grade": 2,
+          "level": 10
+        },
+        {
+          "type": "amulet",
+          "grade": 2,
+          "level": 10
+        }
+      ],
+      "attack": 477,
+      "health": 6220,
+      "armorValue": 302,
+      "futureEquipmentPower": 484.83737024221466,
+      "recommendedPower": 11600,
+      "increase": 0
+    },
+    {
+      "stage": 53,
+      "referencePower": 11160,
+      "talentLevel": 23,
+      "star": 1,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 3,
+          "level": 10
+        },
+        {
+          "type": "clothing",
+          "grade": 2,
+          "level": 10
+        },
+        {
+          "type": "legs",
+          "grade": 2,
+          "level": 10
+        },
+        {
+          "type": "necklace",
+          "grade": 2,
+          "level": 10
+        },
+        {
+          "type": "amulet",
+          "grade": 2,
+          "level": 10
+        }
+      ],
+      "attack": 482,
+      "health": 6220,
+      "armorValue": 302,
+      "futureEquipmentPower": 529.9152249134947,
+      "recommendedPower": 11700,
+      "increase": 100
+    },
+    {
+      "stage": 54,
+      "referencePower": 11570,
+      "talentLevel": 23,
+      "star": 1,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 3,
+          "level": 10
+        },
+        {
+          "type": "clothing",
+          "grade": 3,
+          "level": 10
+        },
+        {
+          "type": "legs",
+          "grade": 2,
+          "level": 10
+        },
+        {
+          "type": "necklace",
+          "grade": 2,
+          "level": 10
+        },
+        {
+          "type": "amulet",
+          "grade": 2,
+          "level": 10
+        }
+      ],
+      "attack": 482,
+      "health": 6220,
+      "armorValue": 405,
+      "futureEquipmentPower": 576.9965397923876,
+      "recommendedPower": 12100,
+      "increase": 400
+    },
+    {
+      "stage": 55,
+      "referencePower": 11590,
+      "talentLevel": 24,
+      "star": 1,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 3,
+          "level": 10
+        },
+        {
+          "type": "clothing",
+          "grade": 3,
+          "level": 10
+        },
+        {
+          "type": "legs",
+          "grade": 2,
+          "level": 10
+        },
+        {
+          "type": "necklace",
+          "grade": 2,
+          "level": 10
+        },
+        {
+          "type": "amulet",
+          "grade": 2,
+          "level": 10
+        }
+      ],
+      "attack": 482,
+      "health": 6323,
+      "armorValue": 405,
+      "futureEquipmentPower": 626.0813148788928,
+      "recommendedPower": 12200,
+      "increase": 100
+    },
+    {
+      "stage": 56,
+      "referencePower": 11710,
+      "talentLevel": 24,
+      "star": 1,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 3,
+          "level": 11
+        },
+        {
+          "type": "clothing",
+          "grade": 3,
+          "level": 10
+        },
+        {
+          "type": "legs",
+          "grade": 2,
+          "level": 10
+        },
+        {
+          "type": "necklace",
+          "grade": 2,
+          "level": 10
+        },
+        {
+          "type": "amulet",
+          "grade": 2,
+          "level": 10
+        }
+      ],
+      "attack": 482,
+      "health": 6381,
+      "armorValue": 405,
+      "futureEquipmentPower": 677.1695501730105,
+      "recommendedPower": 12400,
+      "increase": 200
+    },
+    {
+      "stage": 57,
+      "referencePower": 11810,
+      "talentLevel": 25,
+      "star": 1,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 3,
+          "level": 11
+        },
+        {
+          "type": "clothing",
+          "grade": 3,
+          "level": 10
+        },
+        {
+          "type": "legs",
+          "grade": 3,
+          "level": 10
+        },
+        {
+          "type": "necklace",
+          "grade": 2,
+          "level": 10
+        },
+        {
+          "type": "amulet",
+          "grade": 2,
+          "level": 10
+        }
+      ],
+      "attack": 482,
+      "health": 6381,
+      "armorValue": 417,
+      "futureEquipmentPower": 730.2612456747405,
+      "recommendedPower": 12500,
+      "increase": 100
+    },
+    {
+      "stage": 58,
+      "referencePower": 11810,
+      "talentLevel": 25,
+      "star": 1,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 3,
+          "level": 11
+        },
+        {
+          "type": "clothing",
+          "grade": 3,
+          "level": 10
+        },
+        {
+          "type": "legs",
+          "grade": 3,
+          "level": 10
+        },
+        {
+          "type": "necklace",
+          "grade": 2,
+          "level": 10
+        },
+        {
+          "type": "amulet",
+          "grade": 2,
+          "level": 10
+        }
+      ],
+      "attack": 482,
+      "health": 6381,
+      "armorValue": 417,
+      "futureEquipmentPower": 785.356401384083,
+      "recommendedPower": 12600,
+      "increase": 100
+    },
+    {
+      "stage": 59,
+      "referencePower": 11970,
+      "talentLevel": 26,
+      "star": 1,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 3,
+          "level": 11
+        },
+        {
+          "type": "clothing",
+          "grade": 3,
+          "level": 11
+        },
+        {
+          "type": "legs",
+          "grade": 3,
+          "level": 10
+        },
+        {
+          "type": "necklace",
+          "grade": 2,
+          "level": 10
+        },
+        {
+          "type": "amulet",
+          "grade": 2,
+          "level": 10
+        }
+      ],
+      "attack": 486,
+      "health": 6381,
+      "armorValue": 427,
+      "futureEquipmentPower": 842.4550173010382,
+      "recommendedPower": 12800,
+      "increase": 200
+    },
+    {
+      "stage": 60,
+      "referencePower": 11960,
+      "talentLevel": 26,
+      "star": 1,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 3,
+          "level": 11
+        },
+        {
+          "type": "clothing",
+          "grade": 3,
+          "level": 11
+        },
+        {
+          "type": "legs",
+          "grade": 3,
+          "level": 10
+        },
+        {
+          "type": "necklace",
+          "grade": 3,
+          "level": 10
+        },
+        {
+          "type": "amulet",
+          "grade": 2,
+          "level": 10
+        }
+      ],
+      "attack": 486,
+      "health": 6381,
+      "armorValue": 387,
+      "futureEquipmentPower": 901.5570934256057,
+      "recommendedPower": 12900,
+      "increase": 100
+    },
+    {
+      "stage": 61,
+      "referencePower": 11980,
+      "talentLevel": 27,
+      "star": 1,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 3,
+          "level": 11
+        },
+        {
+          "type": "clothing",
+          "grade": 3,
+          "level": 11
+        },
+        {
+          "type": "legs",
+          "grade": 3,
+          "level": 10
+        },
+        {
+          "type": "necklace",
+          "grade": 3,
+          "level": 10
+        },
+        {
+          "type": "amulet",
+          "grade": 2,
+          "level": 10
+        }
+      ],
+      "attack": 486,
+      "health": 6484,
+      "armorValue": 387,
+      "futureEquipmentPower": 962.6626297577855,
+      "recommendedPower": 12900,
+      "increase": 0
+    },
+    {
+      "stage": 62,
+      "referencePower": 12080,
+      "talentLevel": 27,
+      "star": 1,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 3,
+          "level": 11
+        },
+        {
+          "type": "clothing",
+          "grade": 3,
+          "level": 11
+        },
+        {
+          "type": "legs",
+          "grade": 3,
+          "level": 11
+        },
+        {
+          "type": "necklace",
+          "grade": 3,
+          "level": 10
+        },
+        {
+          "type": "amulet",
+          "grade": 2,
+          "level": 10
+        }
+      ],
+      "attack": 486,
+      "health": 6484,
+      "armorValue": 387,
+      "futureEquipmentPower": 1025.7716262975778,
+      "recommendedPower": 13100,
+      "increase": 200
+    },
+    {
+      "stage": 63,
+      "referencePower": 12610,
+      "talentLevel": 28,
+      "star": 1,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 3,
+          "level": 11
+        },
+        {
+          "type": "clothing",
+          "grade": 3,
+          "level": 11
+        },
+        {
+          "type": "legs",
+          "grade": 3,
+          "level": 11
+        },
+        {
+          "type": "necklace",
+          "grade": 3,
+          "level": 10
+        },
+        {
+          "type": "amulet",
+          "grade": 3,
+          "level": 10
+        }
+      ],
+      "attack": 486,
+      "health": 6484,
+      "armorValue": 399,
+      "futureEquipmentPower": 1090.8840830449828,
+      "recommendedPower": 13700,
+      "increase": 600
+    },
+    {
+      "stage": 64,
+      "referencePower": 12860,
+      "talentLevel": 28,
+      "star": 1,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 3,
+          "level": 11
+        },
+        {
+          "type": "clothing",
+          "grade": 3,
+          "level": 11
+        },
+        {
+          "type": "legs",
+          "grade": 3,
+          "level": 11
+        },
+        {
+          "type": "necklace",
+          "grade": 3,
+          "level": 11
+        },
+        {
+          "type": "amulet",
+          "grade": 3,
+          "level": 10
+        }
+      ],
+      "attack": 486,
+      "health": 6484,
+      "armorValue": 399,
+      "futureEquipmentPower": 1158,
+      "recommendedPower": 14000,
+      "increase": 300
+    },
+    {
+      "stage": 65,
+      "referencePower": 12860,
+      "talentLevel": 29,
+      "star": 1,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 3,
+          "level": 11
+        },
+        {
+          "type": "clothing",
+          "grade": 3,
+          "level": 11
+        },
+        {
+          "type": "legs",
+          "grade": 3,
+          "level": 11
+        },
+        {
+          "type": "necklace",
+          "grade": 3,
+          "level": 11
+        },
+        {
+          "type": "amulet",
+          "grade": 3,
+          "level": 10
+        }
+      ],
+      "attack": 486,
+      "health": 6484,
+      "armorValue": 399,
+      "futureEquipmentPower": 1227.1193771626297,
+      "recommendedPower": 14100,
+      "increase": 100
+    },
+    {
+      "stage": 66,
+      "referencePower": 12970,
+      "talentLevel": 29,
+      "star": 1,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 3,
+          "level": 12
+        },
+        {
+          "type": "clothing",
+          "grade": 3,
+          "level": 11
+        },
+        {
+          "type": "legs",
+          "grade": 3,
+          "level": 11
+        },
+        {
+          "type": "necklace",
+          "grade": 3,
+          "level": 11
+        },
+        {
+          "type": "amulet",
+          "grade": 3,
+          "level": 10
+        }
+      ],
+      "attack": 486,
+      "health": 6542,
+      "armorValue": 399,
+      "futureEquipmentPower": 1298.242214532872,
+      "recommendedPower": 14300,
+      "increase": 200
+    },
+    {
+      "stage": 67,
+      "referencePower": 13150,
+      "talentLevel": 30,
+      "star": 1,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 3,
+          "level": 12
+        },
+        {
+          "type": "clothing",
+          "grade": 3,
+          "level": 11
+        },
+        {
+          "type": "legs",
+          "grade": 3,
+          "level": 11
+        },
+        {
+          "type": "necklace",
+          "grade": 3,
+          "level": 11
+        },
+        {
+          "type": "amulet",
+          "grade": 3,
+          "level": 11
+        }
+      ],
+      "attack": 486,
+      "health": 6542,
+      "armorValue": 399,
+      "futureEquipmentPower": 1371.3685121107267,
+      "recommendedPower": 14500,
+      "increase": 200
+    },
+    {
+      "stage": 68,
+      "referencePower": 13290,
+      "talentLevel": 31,
+      "star": 1,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 3,
+          "level": 12
+        },
+        {
+          "type": "clothing",
+          "grade": 3,
+          "level": 12
+        },
+        {
+          "type": "legs",
+          "grade": 3,
+          "level": 11
+        },
+        {
+          "type": "necklace",
+          "grade": 3,
+          "level": 11
+        },
+        {
+          "type": "amulet",
+          "grade": 3,
+          "level": 11
+        }
+      ],
+      "attack": 486,
+      "health": 6542,
+      "armorValue": 408,
+      "futureEquipmentPower": 1446.498269896194,
+      "recommendedPower": 14700,
+      "increase": 200
+    },
+    {
+      "stage": 69,
+      "referencePower": 13290,
+      "talentLevel": 31,
+      "star": 1,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 3,
+          "level": 12
+        },
+        {
+          "type": "clothing",
+          "grade": 3,
+          "level": 12
+        },
+        {
+          "type": "legs",
+          "grade": 3,
+          "level": 11
+        },
+        {
+          "type": "necklace",
+          "grade": 3,
+          "level": 11
+        },
+        {
+          "type": "amulet",
+          "grade": 3,
+          "level": 11
+        }
+      ],
+      "attack": 486,
+      "health": 6542,
+      "armorValue": 408,
+      "futureEquipmentPower": 1523.631487889273,
+      "recommendedPower": 14800,
+      "increase": 100
+    },
+    {
+      "stage": 70,
+      "referencePower": 14210,
+      "talentLevel": 32,
+      "star": 1,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 3,
+          "level": 12
+        },
+        {
+          "type": "clothing",
+          "grade": 3,
+          "level": 12
+        },
+        {
+          "type": "legs",
+          "grade": 3,
+          "level": 12
+        },
+        {
+          "type": "necklace",
+          "grade": 3,
+          "level": 11
+        },
+        {
+          "type": "amulet",
+          "grade": 3,
+          "level": 11
+        }
+      ],
+      "attack": 486,
+      "health": 6542,
+      "armorValue": 408,
+      "futureEquipmentPower": 1602.7681660899655,
+      "recommendedPower": 15800,
+      "increase": 1000
+    },
+    {
+      "stage": 71,
+      "referencePower": 14210,
+      "talentLevel": 32,
+      "star": 1,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 3,
+          "level": 12
+        },
+        {
+          "type": "clothing",
+          "grade": 3,
+          "level": 12
+        },
+        {
+          "type": "legs",
+          "grade": 3,
+          "level": 12
+        },
+        {
+          "type": "necklace",
+          "grade": 3,
+          "level": 11
+        },
+        {
+          "type": "amulet",
+          "grade": 3,
+          "level": 11
+        }
+      ],
+      "attack": 486,
+      "health": 6542,
+      "armorValue": 408,
+      "futureEquipmentPower": 1683.90830449827,
+      "recommendedPower": 15900,
+      "increase": 100
+    },
+    {
+      "stage": 72,
+      "referencePower": 14410,
+      "talentLevel": 33,
+      "star": 1,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 3,
+          "level": 12
+        },
+        {
+          "type": "clothing",
+          "grade": 3,
+          "level": 12
+        },
+        {
+          "type": "legs",
+          "grade": 3,
+          "level": 12
+        },
+        {
+          "type": "necklace",
+          "grade": 3,
+          "level": 12
+        },
+        {
+          "type": "amulet",
+          "grade": 3,
+          "level": 11
+        }
+      ],
+      "attack": 486,
+      "health": 6542,
+      "armorValue": 408,
+      "futureEquipmentPower": 1767.051903114187,
+      "recommendedPower": 16200,
+      "increase": 300
+    },
+    {
+      "stage": 73,
+      "referencePower": 14410,
+      "talentLevel": 33,
+      "star": 1,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 3,
+          "level": 12
+        },
+        {
+          "type": "clothing",
+          "grade": 3,
+          "level": 12
+        },
+        {
+          "type": "legs",
+          "grade": 3,
+          "level": 12
+        },
+        {
+          "type": "necklace",
+          "grade": 3,
+          "level": 12
+        },
+        {
+          "type": "amulet",
+          "grade": 3,
+          "level": 11
+        }
+      ],
+      "attack": 486,
+      "health": 6542,
+      "armorValue": 408,
+      "futureEquipmentPower": 1852.1989619377161,
+      "recommendedPower": 16300,
+      "increase": 100
+    },
+    {
+      "stage": 74,
+      "referencePower": 14430,
+      "talentLevel": 34,
+      "star": 1,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 3,
+          "level": 12
+        },
+        {
+          "type": "clothing",
+          "grade": 3,
+          "level": 12
+        },
+        {
+          "type": "legs",
+          "grade": 3,
+          "level": 12
+        },
+        {
+          "type": "necklace",
+          "grade": 3,
+          "level": 12
+        },
+        {
+          "type": "amulet",
+          "grade": 3,
+          "level": 11
+        }
+      ],
+      "attack": 490,
+      "health": 6542,
+      "armorValue": 408,
+      "futureEquipmentPower": 1939.3494809688586,
+      "recommendedPower": 16400,
+      "increase": 100
+    },
+    {
+      "stage": 75,
+      "referencePower": 14610,
+      "talentLevel": 34,
+      "star": 1,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 3,
+          "level": 12
+        },
+        {
+          "type": "clothing",
+          "grade": 3,
+          "level": 12
+        },
+        {
+          "type": "legs",
+          "grade": 3,
+          "level": 12
+        },
+        {
+          "type": "necklace",
+          "grade": 3,
+          "level": 12
+        },
+        {
+          "type": "amulet",
+          "grade": 3,
+          "level": 12
+        }
+      ],
+      "attack": 490,
+      "health": 6542,
+      "armorValue": 408,
+      "futureEquipmentPower": 2028.5034602076125,
+      "recommendedPower": 16600,
+      "increase": 200
+    },
+    {
+      "stage": 76,
+      "referencePower": 14740,
+      "talentLevel": 35,
+      "star": 1,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 3,
+          "level": 13
+        },
+        {
+          "type": "clothing",
+          "grade": 3,
+          "level": 12
+        },
+        {
+          "type": "legs",
+          "grade": 3,
+          "level": 12
+        },
+        {
+          "type": "necklace",
+          "grade": 3,
+          "level": 12
+        },
+        {
+          "type": "amulet",
+          "grade": 3,
+          "level": 12
+        }
+      ],
+      "attack": 490,
+      "health": 6703,
+      "armorValue": 408,
+      "futureEquipmentPower": 2119.660899653979,
+      "recommendedPower": 16900,
+      "increase": 300
+    },
+    {
+      "stage": 77,
+      "referencePower": 14880,
+      "talentLevel": 35,
+      "star": 1,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 3,
+          "level": 13
+        },
+        {
+          "type": "clothing",
+          "grade": 3,
+          "level": 13
+        },
+        {
+          "type": "legs",
+          "grade": 3,
+          "level": 12
+        },
+        {
+          "type": "necklace",
+          "grade": 3,
+          "level": 12
+        },
+        {
+          "type": "amulet",
+          "grade": 3,
+          "level": 12
+        }
+      ],
+      "attack": 490,
+      "health": 6703,
+      "armorValue": 417,
+      "futureEquipmentPower": 2212.821799307959,
+      "recommendedPower": 17100,
+      "increase": 200
+    },
+    {
+      "stage": 78,
+      "referencePower": 14970,
+      "talentLevel": 36,
+      "star": 1,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 3,
+          "level": 13
+        },
+        {
+          "type": "clothing",
+          "grade": 3,
+          "level": 13
+        },
+        {
+          "type": "legs",
+          "grade": 3,
+          "level": 12
+        },
+        {
+          "type": "necklace",
+          "grade": 3,
+          "level": 12
+        },
+        {
+          "type": "amulet",
+          "grade": 3,
+          "level": 12
+        }
+      ],
+      "attack": 490,
+      "health": 6703,
+      "armorValue": 440,
+      "futureEquipmentPower": 2307.9861591695503,
+      "recommendedPower": 17300,
+      "increase": 200
+    },
+    {
+      "stage": 79,
+      "referencePower": 15070,
+      "talentLevel": 36,
+      "star": 1,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 3,
+          "level": 13
+        },
+        {
+          "type": "clothing",
+          "grade": 3,
+          "level": 13
+        },
+        {
+          "type": "legs",
+          "grade": 3,
+          "level": 13
+        },
+        {
+          "type": "necklace",
+          "grade": 3,
+          "level": 12
+        },
+        {
+          "type": "amulet",
+          "grade": 3,
+          "level": 12
+        }
+      ],
+      "attack": 490,
+      "health": 6703,
+      "armorValue": 440,
+      "futureEquipmentPower": 2405.153979238754,
+      "recommendedPower": 17500,
+      "increase": 200
+    },
+    {
+      "stage": 80,
+      "referencePower": 16520,
+      "talentLevel": 37,
+      "star": 2,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 3,
+          "level": 13
+        },
+        {
+          "type": "clothing",
+          "grade": 3,
+          "level": 13
+        },
+        {
+          "type": "legs",
+          "grade": 3,
+          "level": 13
+        },
+        {
+          "type": "necklace",
+          "grade": 3,
+          "level": 13
+        },
+        {
+          "type": "amulet",
+          "grade": 3,
+          "level": 12
+        }
+      ],
+      "attack": 513,
+      "health": 6898,
+      "armorValue": 451,
+      "futureEquipmentPower": 2504.3252595155714,
+      "recommendedPower": 19000,
+      "increase": 1500
+    },
+    {
+      "stage": 81,
+      "referencePower": 16520,
+      "talentLevel": 37,
+      "star": 2,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 3,
+          "level": 13
+        },
+        {
+          "type": "clothing",
+          "grade": 3,
+          "level": 13
+        },
+        {
+          "type": "legs",
+          "grade": 3,
+          "level": 13
+        },
+        {
+          "type": "necklace",
+          "grade": 3,
+          "level": 13
+        },
+        {
+          "type": "amulet",
+          "grade": 3,
+          "level": 12
+        }
+      ],
+      "attack": 513,
+      "health": 6898,
+      "armorValue": 451,
+      "futureEquipmentPower": 2605.5,
+      "recommendedPower": 19100,
+      "increase": 100
+    },
+    {
+      "stage": 82,
+      "referencePower": 16730,
+      "talentLevel": 38,
+      "star": 2,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 3,
+          "level": 13
+        },
+        {
+          "type": "clothing",
+          "grade": 3,
+          "level": 13
+        },
+        {
+          "type": "legs",
+          "grade": 3,
+          "level": 13
+        },
+        {
+          "type": "necklace",
+          "grade": 3,
+          "level": 13
+        },
+        {
+          "type": "amulet",
+          "grade": 3,
+          "level": 13
+        }
+      ],
+      "attack": 513,
+      "health": 7057,
+      "armorValue": 451,
+      "futureEquipmentPower": 2708.678200692042,
+      "recommendedPower": 19400,
+      "increase": 300
+    },
+    {
+      "stage": 83,
+      "referencePower": 16730,
+      "talentLevel": 38,
+      "star": 2,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 3,
+          "level": 13
+        },
+        {
+          "type": "clothing",
+          "grade": 3,
+          "level": 13
+        },
+        {
+          "type": "legs",
+          "grade": 3,
+          "level": 13
+        },
+        {
+          "type": "necklace",
+          "grade": 3,
+          "level": 13
+        },
+        {
+          "type": "amulet",
+          "grade": 3,
+          "level": 13
+        }
+      ],
+      "attack": 513,
+      "health": 7057,
+      "armorValue": 451,
+      "futureEquipmentPower": 2813.8598615916953,
+      "recommendedPower": 19500,
+      "increase": 100
+    },
+    {
+      "stage": 84,
+      "referencePower": 16830,
+      "talentLevel": 39,
+      "star": 2,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 3,
+          "level": 13
+        },
+        {
+          "type": "clothing",
+          "grade": 3,
+          "level": 13
+        },
+        {
+          "type": "legs",
+          "grade": 3,
+          "level": 13
+        },
+        {
+          "type": "necklace",
+          "grade": 3,
+          "level": 13
+        },
+        {
+          "type": "amulet",
+          "grade": 3,
+          "level": 13
+        }
+      ],
+      "attack": 513,
+      "health": 7057,
+      "armorValue": 475,
+      "futureEquipmentPower": 2921.044982698962,
+      "recommendedPower": 19800,
+      "increase": 300
+    },
+    {
+      "stage": 85,
+      "referencePower": 16830,
+      "talentLevel": 39,
+      "star": 2,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 3,
+          "level": 13
+        },
+        {
+          "type": "clothing",
+          "grade": 3,
+          "level": 13
+        },
+        {
+          "type": "legs",
+          "grade": 3,
+          "level": 13
+        },
+        {
+          "type": "necklace",
+          "grade": 3,
+          "level": 13
+        },
+        {
+          "type": "amulet",
+          "grade": 3,
+          "level": 13
+        }
+      ],
+      "attack": 513,
+      "health": 7057,
+      "armorValue": 475,
+      "futureEquipmentPower": 3030.2335640138413,
+      "recommendedPower": 19900,
+      "increase": 100
+    },
+    {
+      "stage": 86,
+      "referencePower": 16940,
+      "talentLevel": 40,
+      "star": 2,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 3,
+          "level": 14
+        },
+        {
+          "type": "clothing",
+          "grade": 3,
+          "level": 13
+        },
+        {
+          "type": "legs",
+          "grade": 3,
+          "level": 13
+        },
+        {
+          "type": "necklace",
+          "grade": 3,
+          "level": 13
+        },
+        {
+          "type": "amulet",
+          "grade": 3,
+          "level": 13
+        }
+      ],
+      "attack": 513,
+      "health": 7116,
+      "armorValue": 475,
+      "futureEquipmentPower": 3141.425605536332,
+      "recommendedPower": 20100,
+      "increase": 200
+    },
+    {
+      "stage": 87,
+      "referencePower": 17120,
+      "talentLevel": 41,
+      "star": 2,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 3,
+          "level": 14
+        },
+        {
+          "type": "clothing",
+          "grade": 3,
+          "level": 14
+        },
+        {
+          "type": "legs",
+          "grade": 3,
+          "level": 13
+        },
+        {
+          "type": "necklace",
+          "grade": 3,
+          "level": 13
+        },
+        {
+          "type": "amulet",
+          "grade": 3,
+          "level": 13
+        }
+      ],
+      "attack": 521,
+      "health": 7116,
+      "armorValue": 486,
+      "futureEquipmentPower": 3254.621107266435,
+      "recommendedPower": 20400,
+      "increase": 300
+    },
+    {
+      "stage": 88,
+      "referencePower": 17490,
+      "talentLevel": 41,
+      "star": 2,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 3,
+          "level": 14
+        },
+        {
+          "type": "clothing",
+          "grade": 3,
+          "level": 14
+        },
+        {
+          "type": "legs",
+          "grade": 3,
+          "level": 14
+        },
+        {
+          "type": "necklace",
+          "grade": 3,
+          "level": 14
+        },
+        {
+          "type": "amulet",
+          "grade": 3,
+          "level": 13
+        }
+      ],
+      "attack": 521,
+      "health": 7116,
+      "armorValue": 486,
+      "futureEquipmentPower": 3369.820069204153,
+      "recommendedPower": 20900,
+      "increase": 500
+    },
+    {
+      "stage": 89,
+      "referencePower": 17700,
+      "talentLevel": 42,
+      "star": 2,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 3,
+          "level": 14
+        },
+        {
+          "type": "clothing",
+          "grade": 3,
+          "level": 14
+        },
+        {
+          "type": "legs",
+          "grade": 3,
+          "level": 14
+        },
+        {
+          "type": "necklace",
+          "grade": 3,
+          "level": 14
+        },
+        {
+          "type": "amulet",
+          "grade": 3,
+          "level": 14
+        }
+      ],
+      "attack": 521,
+      "health": 7275,
+      "armorValue": 486,
+      "futureEquipmentPower": 3487.022491349481,
+      "recommendedPower": 21200,
+      "increase": 300
+    },
+    {
+      "stage": 90,
+      "referencePower": 17700,
+      "talentLevel": 42,
+      "star": 2,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 3,
+          "level": 14
+        },
+        {
+          "type": "clothing",
+          "grade": 3,
+          "level": 14
+        },
+        {
+          "type": "legs",
+          "grade": 3,
+          "level": 14
+        },
+        {
+          "type": "necklace",
+          "grade": 3,
+          "level": 14
+        },
+        {
+          "type": "amulet",
+          "grade": 3,
+          "level": 14
+        }
+      ],
+      "attack": 521,
+      "health": 7275,
+      "armorValue": 486,
+      "futureEquipmentPower": 3606.2283737024227,
+      "recommendedPower": 21300,
+      "increase": 100
+    },
+    {
+      "stage": 91,
+      "referencePower": 17800,
+      "talentLevel": 43,
+      "star": 2,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 3,
+          "level": 14
+        },
+        {
+          "type": "clothing",
+          "grade": 3,
+          "level": 14
+        },
+        {
+          "type": "legs",
+          "grade": 3,
+          "level": 14
+        },
+        {
+          "type": "necklace",
+          "grade": 3,
+          "level": 14
+        },
+        {
+          "type": "amulet",
+          "grade": 3,
+          "level": 14
+        }
+      ],
+      "attack": 521,
+      "health": 7275,
+      "armorValue": 509,
+      "futureEquipmentPower": 3727.437716262976,
+      "recommendedPower": 21500,
+      "increase": 200
+    },
+    {
+      "stage": 92,
+      "referencePower": 17800,
+      "talentLevel": 43,
+      "star": 2,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 3,
+          "level": 14
+        },
+        {
+          "type": "clothing",
+          "grade": 3,
+          "level": 14
+        },
+        {
+          "type": "legs",
+          "grade": 3,
+          "level": 14
+        },
+        {
+          "type": "necklace",
+          "grade": 3,
+          "level": 14
+        },
+        {
+          "type": "amulet",
+          "grade": 3,
+          "level": 14
+        }
+      ],
+      "attack": 521,
+      "health": 7275,
+      "armorValue": 509,
+      "futureEquipmentPower": 3850.650519031142,
+      "recommendedPower": 21700,
+      "increase": 200
+    },
+    {
+      "stage": 93,
+      "referencePower": 17840,
+      "talentLevel": 44,
+      "star": 2,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 3,
+          "level": 14
+        },
+        {
+          "type": "clothing",
+          "grade": 3,
+          "level": 14
+        },
+        {
+          "type": "legs",
+          "grade": 3,
+          "level": 14
+        },
+        {
+          "type": "necklace",
+          "grade": 3,
+          "level": 14
+        },
+        {
+          "type": "amulet",
+          "grade": 3,
+          "level": 14
+        }
+      ],
+      "attack": 530,
+      "health": 7275,
+      "armorValue": 509,
+      "futureEquipmentPower": 3975.866782006921,
+      "recommendedPower": 21800,
+      "increase": 100
+    },
+    {
+      "stage": 94,
+      "referencePower": 17840,
+      "talentLevel": 44,
+      "star": 2,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 3,
+          "level": 14
+        },
+        {
+          "type": "clothing",
+          "grade": 3,
+          "level": 14
+        },
+        {
+          "type": "legs",
+          "grade": 3,
+          "level": 14
+        },
+        {
+          "type": "necklace",
+          "grade": 3,
+          "level": 14
+        },
+        {
+          "type": "amulet",
+          "grade": 3,
+          "level": 14
+        }
+      ],
+      "attack": 530,
+      "health": 7275,
+      "armorValue": 509,
+      "futureEquipmentPower": 4103.086505190311,
+      "recommendedPower": 21900,
+      "increase": 100
+    },
+    {
+      "stage": 95,
+      "referencePower": 17870,
+      "talentLevel": 45,
+      "star": 2,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 3,
+          "level": 14
+        },
+        {
+          "type": "clothing",
+          "grade": 3,
+          "level": 14
+        },
+        {
+          "type": "legs",
+          "grade": 3,
+          "level": 14
+        },
+        {
+          "type": "necklace",
+          "grade": 3,
+          "level": 14
+        },
+        {
+          "type": "amulet",
+          "grade": 3,
+          "level": 14
+        }
+      ],
+      "attack": 530,
+      "health": 7434,
+      "armorValue": 509,
+      "futureEquipmentPower": 4232.309688581315,
+      "recommendedPower": 22100,
+      "increase": 200
+    },
+    {
+      "stage": 96,
+      "referencePower": 18320,
+      "talentLevel": 45,
+      "star": 2,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 3,
+          "level": 15
+        },
+        {
+          "type": "clothing",
+          "grade": 3,
+          "level": 15
+        },
+        {
+          "type": "legs",
+          "grade": 3,
+          "level": 15
+        },
+        {
+          "type": "necklace",
+          "grade": 3,
+          "level": 15
+        },
+        {
+          "type": "amulet",
+          "grade": 3,
+          "level": 14
+        }
+      ],
+      "attack": 530,
+      "health": 7494,
+      "armorValue": 519,
+      "futureEquipmentPower": 4363.536332179931,
+      "recommendedPower": 22700,
+      "increase": 600
+    },
+    {
+      "stage": 97,
+      "referencePower": 18600,
+      "talentLevel": 46,
+      "star": 2,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 3,
+          "level": 15
+        },
+        {
+          "type": "clothing",
+          "grade": 3,
+          "level": 15
+        },
+        {
+          "type": "legs",
+          "grade": 3,
+          "level": 15
+        },
+        {
+          "type": "necklace",
+          "grade": 3,
+          "level": 15
+        },
+        {
+          "type": "amulet",
+          "grade": 3,
+          "level": 15
+        }
+      ],
+      "attack": 530,
+      "health": 7494,
+      "armorValue": 542,
+      "futureEquipmentPower": 4496.766435986159,
+      "recommendedPower": 23100,
+      "increase": 400
+    },
+    {
+      "stage": 98,
+      "referencePower": 18600,
+      "talentLevel": 46,
+      "star": 2,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 3,
+          "level": 15
+        },
+        {
+          "type": "clothing",
+          "grade": 3,
+          "level": 15
+        },
+        {
+          "type": "legs",
+          "grade": 3,
+          "level": 15
+        },
+        {
+          "type": "necklace",
+          "grade": 3,
+          "level": 15
+        },
+        {
+          "type": "amulet",
+          "grade": 3,
+          "level": 15
+        }
+      ],
+      "attack": 530,
+      "health": 7494,
+      "armorValue": 542,
+      "futureEquipmentPower": 4632,
+      "recommendedPower": 23200,
+      "increase": 100
+    },
+    {
+      "stage": 99,
+      "referencePower": 18600,
+      "talentLevel": 47,
+      "star": 2,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 3,
+          "level": 15
+        },
+        {
+          "type": "clothing",
+          "grade": 3,
+          "level": 15
+        },
+        {
+          "type": "legs",
+          "grade": 3,
+          "level": 15
+        },
+        {
+          "type": "necklace",
+          "grade": 3,
+          "level": 15
+        },
+        {
+          "type": "amulet",
+          "grade": 3,
+          "level": 15
+        }
+      ],
+      "attack": 530,
+      "health": 7494,
+      "armorValue": 542,
+      "futureEquipmentPower": 4769.237024221454,
+      "recommendedPower": 23400,
+      "increase": 200
+    },
+    {
+      "stage": 100,
+      "referencePower": 18600,
+      "talentLevel": 47,
+      "star": 2,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 3,
+          "level": 15
+        },
+        {
+          "type": "clothing",
+          "grade": 3,
+          "level": 15
+        },
+        {
+          "type": "legs",
+          "grade": 3,
+          "level": 15
+        },
+        {
+          "type": "necklace",
+          "grade": 3,
+          "level": 15
+        },
+        {
+          "type": "amulet",
+          "grade": 3,
+          "level": 15
+        }
+      ],
+      "attack": 530,
+      "health": 7494,
+      "armorValue": 542,
+      "futureEquipmentPower": 4908.477508650519,
+      "recommendedPower": 23500,
+      "increase": 100
+    },
+    {
+      "stage": 101,
+      "referencePower": 18600,
+      "talentLevel": 48,
+      "star": 2,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 3,
+          "level": 15
+        },
+        {
+          "type": "clothing",
+          "grade": 3,
+          "level": 15
+        },
+        {
+          "type": "legs",
+          "grade": 3,
+          "level": 15
+        },
+        {
+          "type": "necklace",
+          "grade": 3,
+          "level": 15
+        },
+        {
+          "type": "amulet",
+          "grade": 3,
+          "level": 15
+        }
+      ],
+      "attack": 530,
+      "health": 7494,
+      "armorValue": 542,
+      "futureEquipmentPower": 5049.721453287198,
+      "recommendedPower": 23600,
+      "increase": 100
+    },
+    {
+      "stage": 102,
+      "referencePower": 18600,
+      "talentLevel": 48,
+      "star": 2,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 3,
+          "level": 15
+        },
+        {
+          "type": "clothing",
+          "grade": 3,
+          "level": 15
+        },
+        {
+          "type": "legs",
+          "grade": 3,
+          "level": 15
+        },
+        {
+          "type": "necklace",
+          "grade": 3,
+          "level": 15
+        },
+        {
+          "type": "amulet",
+          "grade": 3,
+          "level": 15
+        }
+      ],
+      "attack": 530,
+      "health": 7494,
+      "armorValue": 542,
+      "futureEquipmentPower": 5192.968858131488,
+      "recommendedPower": 23800,
+      "increase": 200
+    },
+    {
+      "stage": 103,
+      "referencePower": 18640,
+      "talentLevel": 49,
+      "star": 2,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 3,
+          "level": 15
+        },
+        {
+          "type": "clothing",
+          "grade": 3,
+          "level": 15
+        },
+        {
+          "type": "legs",
+          "grade": 3,
+          "level": 15
+        },
+        {
+          "type": "necklace",
+          "grade": 3,
+          "level": 15
+        },
+        {
+          "type": "amulet",
+          "grade": 3,
+          "level": 15
+        }
+      ],
+      "attack": 538,
+      "health": 7494,
+      "armorValue": 542,
+      "futureEquipmentPower": 5338.219723183391,
+      "recommendedPower": 24000,
+      "increase": 200
+    },
+    {
+      "stage": 104,
+      "referencePower": 18640,
+      "talentLevel": 49,
+      "star": 2,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 3,
+          "level": 15
+        },
+        {
+          "type": "clothing",
+          "grade": 3,
+          "level": 15
+        },
+        {
+          "type": "legs",
+          "grade": 3,
+          "level": 15
+        },
+        {
+          "type": "necklace",
+          "grade": 3,
+          "level": 15
+        },
+        {
+          "type": "amulet",
+          "grade": 3,
+          "level": 15
+        }
+      ],
+      "attack": 538,
+      "health": 7494,
+      "armorValue": 542,
+      "futureEquipmentPower": 5485.474048442907,
+      "recommendedPower": 24100,
+      "increase": 100
+    },
+    {
+      "stage": 105,
+      "referencePower": 18670,
+      "talentLevel": 50,
+      "star": 2,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 3,
+          "level": 15
+        },
+        {
+          "type": "clothing",
+          "grade": 3,
+          "level": 15
+        },
+        {
+          "type": "legs",
+          "grade": 3,
+          "level": 15
+        },
+        {
+          "type": "necklace",
+          "grade": 3,
+          "level": 15
+        },
+        {
+          "type": "amulet",
+          "grade": 3,
+          "level": 15
+        }
+      ],
+      "attack": 538,
+      "health": 7653,
+      "armorValue": 542,
+      "futureEquipmentPower": 5634.731833910034,
+      "recommendedPower": 24300,
+      "increase": 200
+    },
+    {
+      "stage": 106,
+      "referencePower": 18760,
+      "talentLevel": 51,
+      "star": 2,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 3,
+          "level": 15
+        },
+        {
+          "type": "clothing",
+          "grade": 3,
+          "level": 15
+        },
+        {
+          "type": "legs",
+          "grade": 3,
+          "level": 15
+        },
+        {
+          "type": "necklace",
+          "grade": 3,
+          "level": 15
+        },
+        {
+          "type": "amulet",
+          "grade": 3,
+          "level": 15
+        }
+      ],
+      "attack": 538,
+      "health": 7653,
+      "armorValue": 566,
+      "futureEquipmentPower": 5785.993079584776,
+      "recommendedPower": 24500,
+      "increase": 200
+    },
+    {
+      "stage": 107,
+      "referencePower": 18760,
+      "talentLevel": 51,
+      "star": 2,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 3,
+          "level": 15
+        },
+        {
+          "type": "clothing",
+          "grade": 3,
+          "level": 15
+        },
+        {
+          "type": "legs",
+          "grade": 3,
+          "level": 15
+        },
+        {
+          "type": "necklace",
+          "grade": 3,
+          "level": 15
+        },
+        {
+          "type": "amulet",
+          "grade": 3,
+          "level": 15
+        }
+      ],
+      "attack": 538,
+      "health": 7653,
+      "armorValue": 566,
+      "futureEquipmentPower": 5939.257785467128,
+      "recommendedPower": 24700,
+      "increase": 200
+    },
+    {
+      "stage": 108,
+      "referencePower": 18800,
+      "talentLevel": 52,
+      "star": 2,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 3,
+          "level": 15
+        },
+        {
+          "type": "clothing",
+          "grade": 3,
+          "level": 15
+        },
+        {
+          "type": "legs",
+          "grade": 3,
+          "level": 15
+        },
+        {
+          "type": "necklace",
+          "grade": 3,
+          "level": 15
+        },
+        {
+          "type": "amulet",
+          "grade": 3,
+          "level": 15
+        }
+      ],
+      "attack": 546,
+      "health": 7653,
+      "armorValue": 566,
+      "futureEquipmentPower": 6094.525951557092,
+      "recommendedPower": 24900,
+      "increase": 200
+    },
+    {
+      "stage": 109,
+      "referencePower": 18800,
+      "talentLevel": 52,
+      "star": 2,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 3,
+          "level": 15
+        },
+        {
+          "type": "clothing",
+          "grade": 3,
+          "level": 15
+        },
+        {
+          "type": "legs",
+          "grade": 3,
+          "level": 15
+        },
+        {
+          "type": "necklace",
+          "grade": 3,
+          "level": 15
+        },
+        {
+          "type": "amulet",
+          "grade": 3,
+          "level": 15
+        }
+      ],
+      "attack": 546,
+      "health": 7653,
+      "armorValue": 566,
+      "futureEquipmentPower": 6251.7975778546715,
+      "recommendedPower": 25100,
+      "increase": 200
+    },
+    {
+      "stage": 110,
+      "referencePower": 18840,
+      "talentLevel": 53,
+      "star": 2,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 3,
+          "level": 15
+        },
+        {
+          "type": "clothing",
+          "grade": 3,
+          "level": 15
+        },
+        {
+          "type": "legs",
+          "grade": 3,
+          "level": 15
+        },
+        {
+          "type": "necklace",
+          "grade": 3,
+          "level": 15
+        },
+        {
+          "type": "amulet",
+          "grade": 3,
+          "level": 15
+        }
+      ],
+      "attack": 546,
+      "health": 7812,
+      "armorValue": 566,
+      "futureEquipmentPower": 6411.072664359862,
+      "recommendedPower": 25300,
+      "increase": 200
+    },
+    {
+      "stage": 111,
+      "referencePower": 18970,
+      "talentLevel": 53,
+      "star": 2,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 4,
+          "level": 15
+        },
+        {
+          "type": "clothing",
+          "grade": 3,
+          "level": 15
+        },
+        {
+          "type": "legs",
+          "grade": 3,
+          "level": 15
+        },
+        {
+          "type": "necklace",
+          "grade": 3,
+          "level": 15
+        },
+        {
+          "type": "amulet",
+          "grade": 3,
+          "level": 15
+        }
+      ],
+      "attack": 546,
+      "health": 8455,
+      "armorValue": 566,
+      "futureEquipmentPower": 6572.351211072663,
+      "recommendedPower": 25500,
+      "increase": 200
+    },
+    {
+      "stage": 112,
+      "referencePower": 19060,
+      "talentLevel": 54,
+      "star": 2,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 4,
+          "level": 15
+        },
+        {
+          "type": "clothing",
+          "grade": 3,
+          "level": 15
+        },
+        {
+          "type": "legs",
+          "grade": 3,
+          "level": 15
+        },
+        {
+          "type": "necklace",
+          "grade": 3,
+          "level": 15
+        },
+        {
+          "type": "amulet",
+          "grade": 3,
+          "level": 15
+        }
+      ],
+      "attack": 546,
+      "health": 8455,
+      "armorValue": 590,
+      "futureEquipmentPower": 6735.63321799308,
+      "recommendedPower": 25800,
+      "increase": 300
+    },
+    {
+      "stage": 113,
+      "referencePower": 19060,
+      "talentLevel": 54,
+      "star": 2,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 4,
+          "level": 15
+        },
+        {
+          "type": "clothing",
+          "grade": 3,
+          "level": 15
+        },
+        {
+          "type": "legs",
+          "grade": 3,
+          "level": 15
+        },
+        {
+          "type": "necklace",
+          "grade": 3,
+          "level": 15
+        },
+        {
+          "type": "amulet",
+          "grade": 3,
+          "level": 15
+        }
+      ],
+      "attack": 546,
+      "health": 8455,
+      "armorValue": 590,
+      "futureEquipmentPower": 6900.918685121106,
+      "recommendedPower": 26000,
+      "increase": 200
+    },
+    {
+      "stage": 114,
+      "referencePower": 19470,
+      "talentLevel": 55,
+      "star": 2,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 4,
+          "level": 15
+        },
+        {
+          "type": "clothing",
+          "grade": 4,
+          "level": 15
+        },
+        {
+          "type": "legs",
+          "grade": 3,
+          "level": 15
+        },
+        {
+          "type": "necklace",
+          "grade": 3,
+          "level": 15
+        },
+        {
+          "type": "amulet",
+          "grade": 3,
+          "level": 15
+        }
+      ],
+      "attack": 546,
+      "health": 8455,
+      "armorValue": 693,
+      "futureEquipmentPower": 7068.207612456748,
+      "recommendedPower": 26500,
+      "increase": 500
+    },
+    {
+      "stage": 115,
+      "referencePower": 19590,
+      "talentLevel": 55,
+      "star": 2,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 4,
+          "level": 16
+        },
+        {
+          "type": "clothing",
+          "grade": 4,
+          "level": 15
+        },
+        {
+          "type": "legs",
+          "grade": 3,
+          "level": 15
+        },
+        {
+          "type": "necklace",
+          "grade": 3,
+          "level": 15
+        },
+        {
+          "type": "amulet",
+          "grade": 3,
+          "level": 15
+        }
+      ],
+      "attack": 546,
+      "health": 8536,
+      "armorValue": 693,
+      "futureEquipmentPower": 7237.5,
+      "recommendedPower": 26800,
+      "increase": 300
+    },
+    {
+      "stage": 116,
+      "referencePower": 19630,
+      "talentLevel": 56,
+      "star": 2,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 4,
+          "level": 16
+        },
+        {
+          "type": "clothing",
+          "grade": 4,
+          "level": 15
+        },
+        {
+          "type": "legs",
+          "grade": 3,
+          "level": 15
+        },
+        {
+          "type": "necklace",
+          "grade": 3,
+          "level": 15
+        },
+        {
+          "type": "amulet",
+          "grade": 3,
+          "level": 15
+        }
+      ],
+      "attack": 555,
+      "health": 8536,
+      "armorValue": 693,
+      "futureEquipmentPower": 7408.795847750865,
+      "recommendedPower": 27000,
+      "increase": 200
+    },
+    {
+      "stage": 117,
+      "referencePower": 19750,
+      "talentLevel": 56,
+      "star": 2,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 4,
+          "level": 16
+        },
+        {
+          "type": "clothing",
+          "grade": 4,
+          "level": 15
+        },
+        {
+          "type": "legs",
+          "grade": 4,
+          "level": 15
+        },
+        {
+          "type": "necklace",
+          "grade": 3,
+          "level": 15
+        },
+        {
+          "type": "amulet",
+          "grade": 3,
+          "level": 15
+        }
+      ],
+      "attack": 555,
+      "health": 8536,
+      "armorValue": 693,
+      "futureEquipmentPower": 7582.095155709341,
+      "recommendedPower": 27300,
+      "increase": 300
+    },
+    {
+      "stage": 118,
+      "referencePower": 19940,
+      "talentLevel": 57,
+      "star": 2,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 4,
+          "level": 16
+        },
+        {
+          "type": "clothing",
+          "grade": 4,
+          "level": 16
+        },
+        {
+          "type": "legs",
+          "grade": 4,
+          "level": 15
+        },
+        {
+          "type": "necklace",
+          "grade": 3,
+          "level": 15
+        },
+        {
+          "type": "amulet",
+          "grade": 3,
+          "level": 15
+        }
+      ],
+      "attack": 555,
+      "health": 8695,
+      "armorValue": 706,
+      "futureEquipmentPower": 7757.397923875435,
+      "recommendedPower": 27700,
+      "increase": 400
+    },
+    {
+      "stage": 119,
+      "referencePower": 19940,
+      "talentLevel": 57,
+      "star": 2,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 4,
+          "level": 16
+        },
+        {
+          "type": "clothing",
+          "grade": 4,
+          "level": 16
+        },
+        {
+          "type": "legs",
+          "grade": 4,
+          "level": 15
+        },
+        {
+          "type": "necklace",
+          "grade": 3,
+          "level": 15
+        },
+        {
+          "type": "amulet",
+          "grade": 3,
+          "level": 15
+        }
+      ],
+      "attack": 555,
+      "health": 8695,
+      "armorValue": 706,
+      "futureEquipmentPower": 7934.704152249135,
+      "recommendedPower": 27900,
+      "increase": 200
+    },
+    {
+      "stage": 120,
+      "referencePower": 21600,
+      "talentLevel": 58,
+      "star": 3,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 4,
+          "level": 16
+        },
+        {
+          "type": "clothing",
+          "grade": 4,
+          "level": 16
+        },
+        {
+          "type": "legs",
+          "grade": 4,
+          "level": 15
+        },
+        {
+          "type": "necklace",
+          "grade": 4,
+          "level": 15
+        },
+        {
+          "type": "amulet",
+          "grade": 3,
+          "level": 15
+        }
+      ],
+      "attack": 576,
+      "health": 9023,
+      "armorValue": 637,
+      "futureEquipmentPower": 8114.01384083045,
+      "recommendedPower": 29700,
+      "increase": 1800
+    },
+    {
+      "stage": 121,
+      "referencePower": 21700,
+      "talentLevel": 58,
+      "star": 3,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 4,
+          "level": 16
+        },
+        {
+          "type": "clothing",
+          "grade": 4,
+          "level": 16
+        },
+        {
+          "type": "legs",
+          "grade": 4,
+          "level": 16
+        },
+        {
+          "type": "necklace",
+          "grade": 4,
+          "level": 15
+        },
+        {
+          "type": "amulet",
+          "grade": 3,
+          "level": 15
+        }
+      ],
+      "attack": 576,
+      "health": 9023,
+      "armorValue": 637,
+      "futureEquipmentPower": 8295.326989619378,
+      "recommendedPower": 30000,
+      "increase": 300
+    },
+    {
+      "stage": 122,
+      "referencePower": 21750,
+      "talentLevel": 59,
+      "star": 3,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 4,
+          "level": 16
+        },
+        {
+          "type": "clothing",
+          "grade": 4,
+          "level": 16
+        },
+        {
+          "type": "legs",
+          "grade": 4,
+          "level": 16
+        },
+        {
+          "type": "necklace",
+          "grade": 4,
+          "level": 15
+        },
+        {
+          "type": "amulet",
+          "grade": 3,
+          "level": 15
+        }
+      ],
+      "attack": 585,
+      "health": 9023,
+      "armorValue": 637,
+      "futureEquipmentPower": 8478.643598615916,
+      "recommendedPower": 30200,
+      "increase": 200
+    },
+    {
+      "stage": 123,
+      "referencePower": 22990,
+      "talentLevel": 59,
+      "star": 3,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 4,
+          "level": 17
+        },
+        {
+          "type": "clothing",
+          "grade": 4,
+          "level": 16
+        },
+        {
+          "type": "legs",
+          "grade": 4,
+          "level": 16
+        },
+        {
+          "type": "necklace",
+          "grade": 4,
+          "level": 16
+        },
+        {
+          "type": "amulet",
+          "grade": 4,
+          "level": 15
+        }
+      ],
+      "attack": 585,
+      "health": 9106,
+      "armorValue": 637,
+      "futureEquipmentPower": 8663.963667820071,
+      "recommendedPower": 31700,
+      "increase": 1500
+    },
+    {
+      "stage": 124,
+      "referencePower": 23030,
+      "talentLevel": 60,
+      "star": 3,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 4,
+          "level": 17
+        },
+        {
+          "type": "clothing",
+          "grade": 4,
+          "level": 16
+        },
+        {
+          "type": "legs",
+          "grade": 4,
+          "level": 16
+        },
+        {
+          "type": "necklace",
+          "grade": 4,
+          "level": 16
+        },
+        {
+          "type": "amulet",
+          "grade": 4,
+          "level": 15
+        }
+      ],
+      "attack": 585,
+      "health": 9271,
+      "armorValue": 637,
+      "futureEquipmentPower": 8851.287197231835,
+      "recommendedPower": 31900,
+      "increase": 200
+    },
+    {
+      "stage": 125,
+      "referencePower": 23260,
+      "talentLevel": 61,
+      "star": 3,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 4,
+          "level": 17
+        },
+        {
+          "type": "clothing",
+          "grade": 4,
+          "level": 17
+        },
+        {
+          "type": "legs",
+          "grade": 4,
+          "level": 16
+        },
+        {
+          "type": "necklace",
+          "grade": 4,
+          "level": 16
+        },
+        {
+          "type": "amulet",
+          "grade": 4,
+          "level": 15
+        }
+      ],
+      "attack": 585,
+      "health": 9271,
+      "armorValue": 669,
+      "futureEquipmentPower": 9040.614186851211,
+      "recommendedPower": 32300,
+      "increase": 400
+    },
+    {
+      "stage": 126,
+      "referencePower": 23440,
+      "talentLevel": 61,
+      "star": 3,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 4,
+          "level": 17
+        },
+        {
+          "type": "clothing",
+          "grade": 4,
+          "level": 17
+        },
+        {
+          "type": "legs",
+          "grade": 4,
+          "level": 16
+        },
+        {
+          "type": "necklace",
+          "grade": 4,
+          "level": 16
+        },
+        {
+          "type": "amulet",
+          "grade": 4,
+          "level": 16
+        }
+      ],
+      "attack": 585,
+      "health": 9271,
+      "armorValue": 669,
+      "futureEquipmentPower": 9231.944636678201,
+      "recommendedPower": 32700,
+      "increase": 400
+    },
+    {
+      "stage": 127,
+      "referencePower": 23560,
+      "talentLevel": 62,
+      "star": 3,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 4,
+          "level": 17
+        },
+        {
+          "type": "clothing",
+          "grade": 4,
+          "level": 17
+        },
+        {
+          "type": "legs",
+          "grade": 4,
+          "level": 17
+        },
+        {
+          "type": "necklace",
+          "grade": 4,
+          "level": 16
+        },
+        {
+          "type": "amulet",
+          "grade": 4,
+          "level": 16
+        }
+      ],
+      "attack": 585,
+      "health": 9271,
+      "armorValue": 669,
+      "futureEquipmentPower": 9425.278546712803,
+      "recommendedPower": 33000,
+      "increase": 300
+    },
+    {
+      "stage": 128,
+      "referencePower": 23560,
+      "talentLevel": 62,
+      "star": 3,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 4,
+          "level": 17
+        },
+        {
+          "type": "clothing",
+          "grade": 4,
+          "level": 17
+        },
+        {
+          "type": "legs",
+          "grade": 4,
+          "level": 17
+        },
+        {
+          "type": "necklace",
+          "grade": 4,
+          "level": 16
+        },
+        {
+          "type": "amulet",
+          "grade": 4,
+          "level": 16
+        }
+      ],
+      "attack": 585,
+      "health": 9271,
+      "armorValue": 669,
+      "futureEquipmentPower": 9620.615916955016,
+      "recommendedPower": 33200,
+      "increase": 200
+    },
+    {
+      "stage": 129,
+      "referencePower": 23660,
+      "talentLevel": 63,
+      "star": 3,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 4,
+          "level": 17
+        },
+        {
+          "type": "clothing",
+          "grade": 4,
+          "level": 17
+        },
+        {
+          "type": "legs",
+          "grade": 4,
+          "level": 17
+        },
+        {
+          "type": "necklace",
+          "grade": 4,
+          "level": 17
+        },
+        {
+          "type": "amulet",
+          "grade": 4,
+          "level": 16
+        }
+      ],
+      "attack": 585,
+      "health": 9271,
+      "armorValue": 669,
+      "futureEquipmentPower": 9817.956747404845,
+      "recommendedPower": 33500,
+      "increase": 300
+    },
+    {
+      "stage": 130,
+      "referencePower": 23660,
+      "talentLevel": 63,
+      "star": 3,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 4,
+          "level": 17
+        },
+        {
+          "type": "clothing",
+          "grade": 4,
+          "level": 17
+        },
+        {
+          "type": "legs",
+          "grade": 4,
+          "level": 17
+        },
+        {
+          "type": "necklace",
+          "grade": 4,
+          "level": 17
+        },
+        {
+          "type": "amulet",
+          "grade": 4,
+          "level": 16
+        }
+      ],
+      "attack": 585,
+      "health": 9271,
+      "armorValue": 669,
+      "futureEquipmentPower": 10017.301038062285,
+      "recommendedPower": 33700,
+      "increase": 200
+    },
+    {
+      "stage": 131,
+      "referencePower": 24070,
+      "talentLevel": 64,
+      "star": 3,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 4,
+          "level": 18
+        },
+        {
+          "type": "clothing",
+          "grade": 4,
+          "level": 17
+        },
+        {
+          "type": "legs",
+          "grade": 4,
+          "level": 17
+        },
+        {
+          "type": "necklace",
+          "grade": 4,
+          "level": 17
+        },
+        {
+          "type": "amulet",
+          "grade": 4,
+          "level": 16
+        }
+      ],
+      "attack": 585,
+      "health": 9355,
+      "armorValue": 669,
+      "futureEquipmentPower": 10218.648788927336,
+      "recommendedPower": 34300,
+      "increase": 600
+    },
+    {
+      "stage": 132,
+      "referencePower": 24480,
+      "talentLevel": 64,
+      "star": 3,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 4,
+          "level": 18
+        },
+        {
+          "type": "clothing",
+          "grade": 4,
+          "level": 18
+        },
+        {
+          "type": "legs",
+          "grade": 4,
+          "level": 17
+        },
+        {
+          "type": "necklace",
+          "grade": 4,
+          "level": 17
+        },
+        {
+          "type": "amulet",
+          "grade": 4,
+          "level": 17
+        }
+      ],
+      "attack": 585,
+      "health": 9355,
+      "armorValue": 680,
+      "futureEquipmentPower": 10422,
+      "recommendedPower": 34900,
+      "increase": 600
+    },
+    {
+      "stage": 133,
+      "referencePower": 25280,
+      "talentLevel": 65,
+      "star": 3,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 4,
+          "level": 18
+        },
+        {
+          "type": "clothing",
+          "grade": 4,
+          "level": 18
+        },
+        {
+          "type": "legs",
+          "grade": 4,
+          "level": 17
+        },
+        {
+          "type": "necklace",
+          "grade": 4,
+          "level": 17
+        },
+        {
+          "type": "amulet",
+          "grade": 4,
+          "level": 17
+        }
+      ],
+      "attack": 585,
+      "health": 9355,
+      "armorValue": 680,
+      "futureEquipmentPower": 10627.354671280274,
+      "recommendedPower": 35900,
+      "increase": 1000
+    },
+    {
+      "stage": 134,
+      "referencePower": 25400,
+      "talentLevel": 65,
+      "star": 3,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 4,
+          "level": 18
+        },
+        {
+          "type": "clothing",
+          "grade": 4,
+          "level": 18
+        },
+        {
+          "type": "legs",
+          "grade": 4,
+          "level": 18
+        },
+        {
+          "type": "necklace",
+          "grade": 4,
+          "level": 17
+        },
+        {
+          "type": "amulet",
+          "grade": 4,
+          "level": 17
+        }
+      ],
+      "attack": 585,
+      "health": 9355,
+      "armorValue": 680,
+      "futureEquipmentPower": 10834.712802768168,
+      "recommendedPower": 36200,
+      "increase": 300
+    },
+    {
+      "stage": 135,
+      "referencePower": 25600,
+      "talentLevel": 66,
+      "star": 3,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 4,
+          "level": 18
+        },
+        {
+          "type": "clothing",
+          "grade": 4,
+          "level": 18
+        },
+        {
+          "type": "legs",
+          "grade": 4,
+          "level": 18
+        },
+        {
+          "type": "necklace",
+          "grade": 4,
+          "level": 18
+        },
+        {
+          "type": "amulet",
+          "grade": 4,
+          "level": 17
+        }
+      ],
+      "attack": 585,
+      "health": 9355,
+      "armorValue": 680,
+      "futureEquipmentPower": 11044.074394463669,
+      "recommendedPower": 36600,
+      "increase": 400
+    },
+    {
+      "stage": 136,
+      "referencePower": 25600,
+      "talentLevel": 66,
+      "star": 3,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 4,
+          "level": 18
+        },
+        {
+          "type": "clothing",
+          "grade": 4,
+          "level": 18
+        },
+        {
+          "type": "legs",
+          "grade": 4,
+          "level": 18
+        },
+        {
+          "type": "necklace",
+          "grade": 4,
+          "level": 18
+        },
+        {
+          "type": "amulet",
+          "grade": 4,
+          "level": 17
+        }
+      ],
+      "attack": 585,
+      "health": 9355,
+      "armorValue": 680,
+      "futureEquipmentPower": 11255.439446366781,
+      "recommendedPower": 36900,
+      "increase": 300
+    },
+    {
+      "stage": 137,
+      "referencePower": 25820,
+      "talentLevel": 67,
+      "star": 3,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 4,
+          "level": 18
+        },
+        {
+          "type": "clothing",
+          "grade": 4,
+          "level": 18
+        },
+        {
+          "type": "legs",
+          "grade": 4,
+          "level": 18
+        },
+        {
+          "type": "necklace",
+          "grade": 4,
+          "level": 18
+        },
+        {
+          "type": "amulet",
+          "grade": 4,
+          "level": 18
+        }
+      ],
+      "attack": 594,
+      "health": 9355,
+      "armorValue": 680,
+      "futureEquipmentPower": 11468.807958477508,
+      "recommendedPower": 37300,
+      "increase": 400
+    },
+    {
+      "stage": 138,
+      "referencePower": 25820,
+      "talentLevel": 67,
+      "star": 3,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 4,
+          "level": 18
+        },
+        {
+          "type": "clothing",
+          "grade": 4,
+          "level": 18
+        },
+        {
+          "type": "legs",
+          "grade": 4,
+          "level": 18
+        },
+        {
+          "type": "necklace",
+          "grade": 4,
+          "level": 18
+        },
+        {
+          "type": "amulet",
+          "grade": 4,
+          "level": 18
+        }
+      ],
+      "attack": 594,
+      "health": 9355,
+      "armorValue": 680,
+      "futureEquipmentPower": 11684.179930795848,
+      "recommendedPower": 37500,
+      "increase": 200
+    },
+    {
+      "stage": 139,
+      "referencePower": 25970,
+      "talentLevel": 68,
+      "star": 3,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 4,
+          "level": 19
+        },
+        {
+          "type": "clothing",
+          "grade": 4,
+          "level": 18
+        },
+        {
+          "type": "legs",
+          "grade": 4,
+          "level": 18
+        },
+        {
+          "type": "necklace",
+          "grade": 4,
+          "level": 18
+        },
+        {
+          "type": "amulet",
+          "grade": 4,
+          "level": 18
+        }
+      ],
+      "attack": 594,
+      "health": 9604,
+      "armorValue": 680,
+      "futureEquipmentPower": 11901.5553633218,
+      "recommendedPower": 37900,
+      "increase": 400
+    },
+    {
+      "stage": 140,
+      "referencePower": 26120,
+      "talentLevel": 68,
+      "star": 3,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 4,
+          "level": 19
+        },
+        {
+          "type": "clothing",
+          "grade": 4,
+          "level": 19
+        },
+        {
+          "type": "legs",
+          "grade": 4,
+          "level": 18
+        },
+        {
+          "type": "necklace",
+          "grade": 4,
+          "level": 18
+        },
+        {
+          "type": "amulet",
+          "grade": 4,
+          "level": 18
+        }
+      ],
+      "attack": 594,
+      "health": 9604,
+      "armorValue": 692,
+      "futureEquipmentPower": 12120.934256055365,
+      "recommendedPower": 38200,
+      "increase": 300
+    },
+    {
+      "stage": 141,
+      "referencePower": 26550,
+      "talentLevel": 69,
+      "star": 3,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 4,
+          "level": 19
+        },
+        {
+          "type": "clothing",
+          "grade": 4,
+          "level": 19
+        },
+        {
+          "type": "legs",
+          "grade": 4,
+          "level": 19
+        },
+        {
+          "type": "necklace",
+          "grade": 4,
+          "level": 19
+        },
+        {
+          "type": "amulet",
+          "grade": 4,
+          "level": 18
+        }
+      ],
+      "attack": 594,
+      "health": 9604,
+      "armorValue": 712,
+      "futureEquipmentPower": 12342.316608996542,
+      "recommendedPower": 38900,
+      "increase": 700
+    },
+    {
+      "stage": 142,
+      "referencePower": 26730,
+      "talentLevel": 69,
+      "star": 3,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 4,
+          "level": 19
+        },
+        {
+          "type": "clothing",
+          "grade": 4,
+          "level": 19
+        },
+        {
+          "type": "legs",
+          "grade": 4,
+          "level": 19
+        },
+        {
+          "type": "necklace",
+          "grade": 4,
+          "level": 19
+        },
+        {
+          "type": "amulet",
+          "grade": 4,
+          "level": 19
+        }
+      ],
+      "attack": 594,
+      "health": 9604,
+      "armorValue": 712,
+      "futureEquipmentPower": 12565.702422145328,
+      "recommendedPower": 39300,
+      "increase": 400
+    },
+    {
+      "stage": 143,
+      "referencePower": 26770,
+      "talentLevel": 70,
+      "star": 3,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 4,
+          "level": 19
+        },
+        {
+          "type": "clothing",
+          "grade": 4,
+          "level": 19
+        },
+        {
+          "type": "legs",
+          "grade": 4,
+          "level": 19
+        },
+        {
+          "type": "necklace",
+          "grade": 4,
+          "level": 19
+        },
+        {
+          "type": "amulet",
+          "grade": 4,
+          "level": 19
+        }
+      ],
+      "attack": 602,
+      "health": 9604,
+      "armorValue": 712,
+      "futureEquipmentPower": 12791.09169550173,
+      "recommendedPower": 39600,
+      "increase": 300
+    },
+    {
+      "stage": 144,
+      "referencePower": 26810,
+      "talentLevel": 71,
+      "star": 3,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 4,
+          "level": 19
+        },
+        {
+          "type": "clothing",
+          "grade": 4,
+          "level": 19
+        },
+        {
+          "type": "legs",
+          "grade": 4,
+          "level": 19
+        },
+        {
+          "type": "necklace",
+          "grade": 4,
+          "level": 19
+        },
+        {
+          "type": "amulet",
+          "grade": 4,
+          "level": 19
+        }
+      ],
+      "attack": 602,
+      "health": 9824,
+      "armorValue": 712,
+      "futureEquipmentPower": 13018.48442906574,
+      "recommendedPower": 39800,
+      "increase": 200
+    },
+    {
+      "stage": 145,
+      "referencePower": 26810,
+      "talentLevel": 71,
+      "star": 3,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 4,
+          "level": 19
+        },
+        {
+          "type": "clothing",
+          "grade": 4,
+          "level": 19
+        },
+        {
+          "type": "legs",
+          "grade": 4,
+          "level": 19
+        },
+        {
+          "type": "necklace",
+          "grade": 4,
+          "level": 19
+        },
+        {
+          "type": "amulet",
+          "grade": 4,
+          "level": 19
+        }
+      ],
+      "attack": 602,
+      "health": 9824,
+      "armorValue": 712,
+      "futureEquipmentPower": 13247.880622837372,
+      "recommendedPower": 40100,
+      "increase": 300
+    },
+    {
+      "stage": 146,
+      "referencePower": 26940,
+      "talentLevel": 72,
+      "star": 3,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 4,
+          "level": 19
+        },
+        {
+          "type": "clothing",
+          "grade": 4,
+          "level": 19
+        },
+        {
+          "type": "legs",
+          "grade": 4,
+          "level": 19
+        },
+        {
+          "type": "necklace",
+          "grade": 4,
+          "level": 19
+        },
+        {
+          "type": "amulet",
+          "grade": 4,
+          "level": 19
+        }
+      ],
+      "attack": 602,
+      "health": 9824,
+      "armorValue": 743,
+      "futureEquipmentPower": 13479.280276816611,
+      "recommendedPower": 40400,
+      "increase": 300
+    },
+    {
+      "stage": 147,
+      "referencePower": 27420,
+      "talentLevel": 72,
+      "star": 3,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 4,
+          "level": 20
+        },
+        {
+          "type": "clothing",
+          "grade": 4,
+          "level": 20
+        },
+        {
+          "type": "legs",
+          "grade": 4,
+          "level": 20
+        },
+        {
+          "type": "necklace",
+          "grade": 4,
+          "level": 20
+        },
+        {
+          "type": "amulet",
+          "grade": 4,
+          "level": 19
+        }
+      ],
+      "attack": 602,
+      "health": 9907,
+      "armorValue": 754,
+      "futureEquipmentPower": 13712.683391003458,
+      "recommendedPower": 41100,
+      "increase": 700
+    },
+    {
+      "stage": 148,
+      "referencePower": 27680,
+      "talentLevel": 73,
+      "star": 3,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 4,
+          "level": 20
+        },
+        {
+          "type": "clothing",
+          "grade": 4,
+          "level": 20
+        },
+        {
+          "type": "legs",
+          "grade": 4,
+          "level": 20
+        },
+        {
+          "type": "necklace",
+          "grade": 4,
+          "level": 20
+        },
+        {
+          "type": "amulet",
+          "grade": 4,
+          "level": 20
+        }
+      ],
+      "attack": 602,
+      "health": 9907,
+      "armorValue": 754,
+      "futureEquipmentPower": 13948.089965397923,
+      "recommendedPower": 41600,
+      "increase": 500
+    },
+    {
+      "stage": 149,
+      "referencePower": 27680,
+      "talentLevel": 73,
+      "star": 3,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 4,
+          "level": 20
+        },
+        {
+          "type": "clothing",
+          "grade": 4,
+          "level": 20
+        },
+        {
+          "type": "legs",
+          "grade": 4,
+          "level": 20
+        },
+        {
+          "type": "necklace",
+          "grade": 4,
+          "level": 20
+        },
+        {
+          "type": "amulet",
+          "grade": 4,
+          "level": 20
+        }
+      ],
+      "attack": 602,
+      "health": 9907,
+      "armorValue": 754,
+      "futureEquipmentPower": 14185.5,
+      "recommendedPower": 41900,
+      "increase": 300
+    },
+    {
+      "stage": 150,
+      "referencePower": 27750,
+      "talentLevel": 74,
+      "star": 3,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 4,
+          "level": 20
+        },
+        {
+          "type": "clothing",
+          "grade": 4,
+          "level": 20
+        },
+        {
+          "type": "legs",
+          "grade": 4,
+          "level": 20
+        },
+        {
+          "type": "necklace",
+          "grade": 4,
+          "level": 20
+        },
+        {
+          "type": "amulet",
+          "grade": 4,
+          "level": 20
+        }
+      ],
+      "attack": 616,
+      "health": 9907,
+      "armorValue": 754,
+      "futureEquipmentPower": 14424.91349480969,
+      "recommendedPower": 42200,
+      "increase": 300
+    },
+    {
+      "stage": 151,
+      "referencePower": 27930,
+      "talentLevel": 74,
+      "star": 3,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 5,
+          "level": 20
+        },
+        {
+          "type": "clothing",
+          "grade": 4,
+          "level": 20
+        },
+        {
+          "type": "legs",
+          "grade": 4,
+          "level": 20
+        },
+        {
+          "type": "necklace",
+          "grade": 4,
+          "level": 20
+        },
+        {
+          "type": "amulet",
+          "grade": 4,
+          "level": 20
+        }
+      ],
+      "attack": 616,
+      "health": 10813,
+      "armorValue": 754,
+      "futureEquipmentPower": 14666.330449826992,
+      "recommendedPower": 42600,
+      "increase": 400
+    },
+    {
+      "stage": 152,
+      "referencePower": 27970,
+      "talentLevel": 75,
+      "star": 3,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 5,
+          "level": 20
+        },
+        {
+          "type": "clothing",
+          "grade": 4,
+          "level": 20
+        },
+        {
+          "type": "legs",
+          "grade": 4,
+          "level": 20
+        },
+        {
+          "type": "necklace",
+          "grade": 4,
+          "level": 20
+        },
+        {
+          "type": "amulet",
+          "grade": 4,
+          "level": 20
+        }
+      ],
+      "attack": 616,
+      "health": 11033,
+      "armorValue": 754,
+      "futureEquipmentPower": 14909.750865051905,
+      "recommendedPower": 42900,
+      "increase": 300
+    },
+    {
+      "stage": 153,
+      "referencePower": 27970,
+      "talentLevel": 75,
+      "star": 3,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 5,
+          "level": 20
+        },
+        {
+          "type": "clothing",
+          "grade": 4,
+          "level": 20
+        },
+        {
+          "type": "legs",
+          "grade": 4,
+          "level": 20
+        },
+        {
+          "type": "necklace",
+          "grade": 4,
+          "level": 20
+        },
+        {
+          "type": "amulet",
+          "grade": 4,
+          "level": 20
+        }
+      ],
+      "attack": 616,
+      "health": 11033,
+      "armorValue": 754,
+      "futureEquipmentPower": 15155.174740484428,
+      "recommendedPower": 43100,
+      "increase": 200
+    },
+    {
+      "stage": 154,
+      "referencePower": 28590,
+      "talentLevel": 76,
+      "star": 3,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 5,
+          "level": 20
+        },
+        {
+          "type": "clothing",
+          "grade": 5,
+          "level": 20
+        },
+        {
+          "type": "legs",
+          "grade": 4,
+          "level": 20
+        },
+        {
+          "type": "necklace",
+          "grade": 4,
+          "level": 20
+        },
+        {
+          "type": "amulet",
+          "grade": 4,
+          "level": 20
+        }
+      ],
+      "attack": 616,
+      "health": 11033,
+      "armorValue": 909,
+      "futureEquipmentPower": 15402.602076124567,
+      "recommendedPower": 44000,
+      "increase": 900
+    },
+    {
+      "stage": 155,
+      "referencePower": 28590,
+      "talentLevel": 76,
+      "star": 3,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 5,
+          "level": 20
+        },
+        {
+          "type": "clothing",
+          "grade": 5,
+          "level": 20
+        },
+        {
+          "type": "legs",
+          "grade": 4,
+          "level": 20
+        },
+        {
+          "type": "necklace",
+          "grade": 4,
+          "level": 20
+        },
+        {
+          "type": "amulet",
+          "grade": 4,
+          "level": 20
+        }
+      ],
+      "attack": 616,
+      "health": 11033,
+      "armorValue": 909,
+      "futureEquipmentPower": 15652.03287197232,
+      "recommendedPower": 44200,
+      "increase": 200
+    },
+    {
+      "stage": 156,
+      "referencePower": 28780,
+      "talentLevel": 77,
+      "star": 3,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 5,
+          "level": 21
+        },
+        {
+          "type": "clothing",
+          "grade": 5,
+          "level": 20
+        },
+        {
+          "type": "legs",
+          "grade": 4,
+          "level": 20
+        },
+        {
+          "type": "necklace",
+          "grade": 4,
+          "level": 20
+        },
+        {
+          "type": "amulet",
+          "grade": 4,
+          "level": 20
+        }
+      ],
+      "attack": 629,
+      "health": 11143,
+      "armorValue": 909,
+      "futureEquipmentPower": 15903.467128027683,
+      "recommendedPower": 44700,
+      "increase": 500
+    },
+    {
+      "stage": 157,
+      "referencePower": 29080,
+      "talentLevel": 77,
+      "star": 3,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 5,
+          "level": 21
+        },
+        {
+          "type": "clothing",
+          "grade": 5,
+          "level": 20
+        },
+        {
+          "type": "legs",
+          "grade": 5,
+          "level": 20
+        },
+        {
+          "type": "necklace",
+          "grade": 4,
+          "level": 20
+        },
+        {
+          "type": "amulet",
+          "grade": 4,
+          "level": 20
+        }
+      ],
+      "attack": 629,
+      "health": 11143,
+      "armorValue": 909,
+      "futureEquipmentPower": 16156.904844290659,
+      "recommendedPower": 45200,
+      "increase": 500
+    },
+    {
+      "stage": 158,
+      "referencePower": 29120,
+      "talentLevel": 78,
+      "star": 3,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 5,
+          "level": 21
+        },
+        {
+          "type": "clothing",
+          "grade": 5,
+          "level": 20
+        },
+        {
+          "type": "legs",
+          "grade": 5,
+          "level": 20
+        },
+        {
+          "type": "necklace",
+          "grade": 4,
+          "level": 20
+        },
+        {
+          "type": "amulet",
+          "grade": 4,
+          "level": 20
+        }
+      ],
+      "attack": 629,
+      "health": 11363,
+      "armorValue": 909,
+      "futureEquipmentPower": 16412.346020761244,
+      "recommendedPower": 45500,
+      "increase": 300
+    },
+    {
+      "stage": 159,
+      "referencePower": 29280,
+      "talentLevel": 78,
+      "star": 3,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 5,
+          "level": 21
+        },
+        {
+          "type": "clothing",
+          "grade": 5,
+          "level": 21
+        },
+        {
+          "type": "legs",
+          "grade": 5,
+          "level": 20
+        },
+        {
+          "type": "necklace",
+          "grade": 4,
+          "level": 20
+        },
+        {
+          "type": "amulet",
+          "grade": 4,
+          "level": 20
+        }
+      ],
+      "attack": 629,
+      "health": 11363,
+      "armorValue": 924,
+      "futureEquipmentPower": 16669.790657439444,
+      "recommendedPower": 45900,
+      "increase": 400
+    },
+    {
+      "stage": 160,
+      "referencePower": 31650,
+      "talentLevel": 79,
+      "star": 4,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 5,
+          "level": 21
+        },
+        {
+          "type": "clothing",
+          "grade": 5,
+          "level": 21
+        },
+        {
+          "type": "legs",
+          "grade": 5,
+          "level": 20
+        },
+        {
+          "type": "necklace",
+          "grade": 5,
+          "level": 20
+        },
+        {
+          "type": "amulet",
+          "grade": 4,
+          "level": 20
+        }
+      ],
+      "attack": 652,
+      "health": 11776,
+      "armorValue": 992,
+      "futureEquipmentPower": 16929.23875432526,
+      "recommendedPower": 48600,
+      "increase": 2700
+    },
+    {
+      "stage": 161,
+      "referencePower": 31650,
+      "talentLevel": 79,
+      "star": 4,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 5,
+          "level": 21
+        },
+        {
+          "type": "clothing",
+          "grade": 5,
+          "level": 21
+        },
+        {
+          "type": "legs",
+          "grade": 5,
+          "level": 20
+        },
+        {
+          "type": "necklace",
+          "grade": 5,
+          "level": 20
+        },
+        {
+          "type": "amulet",
+          "grade": 4,
+          "level": 20
+        }
+      ],
+      "attack": 652,
+      "health": 11776,
+      "armorValue": 992,
+      "futureEquipmentPower": 17190.690311418686,
+      "recommendedPower": 48800,
+      "increase": 200
+    },
+    {
+      "stage": 162,
+      "referencePower": 31770,
+      "talentLevel": 80,
+      "star": 4,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 5,
+          "level": 21
+        },
+        {
+          "type": "clothing",
+          "grade": 5,
+          "level": 21
+        },
+        {
+          "type": "legs",
+          "grade": 5,
+          "level": 21
+        },
+        {
+          "type": "necklace",
+          "grade": 5,
+          "level": 20
+        },
+        {
+          "type": "amulet",
+          "grade": 4,
+          "level": 20
+        }
+      ],
+      "attack": 652,
+      "health": 11776,
+      "armorValue": 992,
+      "futureEquipmentPower": 17454.145328719726,
+      "recommendedPower": 49200,
+      "increase": 400
+    },
+    {
+      "stage": 163,
+      "referencePower": 32970,
+      "talentLevel": 81,
+      "star": 4,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 5,
+          "level": 21
+        },
+        {
+          "type": "clothing",
+          "grade": 5,
+          "level": 21
+        },
+        {
+          "type": "legs",
+          "grade": 5,
+          "level": 21
+        },
+        {
+          "type": "necklace",
+          "grade": 5,
+          "level": 20
+        },
+        {
+          "type": "amulet",
+          "grade": 5,
+          "level": 20
+        }
+      ],
+      "attack": 652,
+      "health": 11776,
+      "armorValue": 992,
+      "futureEquipmentPower": 17719.603806228373,
+      "recommendedPower": 50700,
+      "increase": 1500
+    },
+    {
+      "stage": 164,
+      "referencePower": 33070,
+      "talentLevel": 81,
+      "star": 4,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 5,
+          "level": 21
+        },
+        {
+          "type": "clothing",
+          "grade": 5,
+          "level": 21
+        },
+        {
+          "type": "legs",
+          "grade": 5,
+          "level": 21
+        },
+        {
+          "type": "necklace",
+          "grade": 5,
+          "level": 21
+        },
+        {
+          "type": "amulet",
+          "grade": 5,
+          "level": 20
+        }
+      ],
+      "attack": 652,
+      "health": 11776,
+      "armorValue": 992,
+      "futureEquipmentPower": 17987.065743944637,
+      "recommendedPower": 51100,
+      "increase": 400
+    },
+    {
+      "stage": 165,
+      "referencePower": 33140,
+      "talentLevel": 82,
+      "star": 4,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 5,
+          "level": 21
+        },
+        {
+          "type": "clothing",
+          "grade": 5,
+          "level": 21
+        },
+        {
+          "type": "legs",
+          "grade": 5,
+          "level": 21
+        },
+        {
+          "type": "necklace",
+          "grade": 5,
+          "level": 21
+        },
+        {
+          "type": "amulet",
+          "grade": 5,
+          "level": 20
+        }
+      ],
+      "attack": 665,
+      "health": 11776,
+      "armorValue": 992,
+      "futureEquipmentPower": 18256.531141868512,
+      "recommendedPower": 51400,
+      "increase": 300
+    },
+    {
+      "stage": 166,
+      "referencePower": 33260,
+      "talentLevel": 82,
+      "star": 4,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 5,
+          "level": 22
+        },
+        {
+          "type": "clothing",
+          "grade": 5,
+          "level": 21
+        },
+        {
+          "type": "legs",
+          "grade": 5,
+          "level": 21
+        },
+        {
+          "type": "necklace",
+          "grade": 5,
+          "level": 21
+        },
+        {
+          "type": "amulet",
+          "grade": 5,
+          "level": 20
+        }
+      ],
+      "attack": 665,
+      "health": 11887,
+      "armorValue": 992,
+      "futureEquipmentPower": 18528,
+      "recommendedPower": 51800,
+      "increase": 400
+    },
+    {
+      "stage": 167,
+      "referencePower": 33570,
+      "talentLevel": 83,
+      "star": 4,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 5,
+          "level": 22
+        },
+        {
+          "type": "clothing",
+          "grade": 5,
+          "level": 21
+        },
+        {
+          "type": "legs",
+          "grade": 5,
+          "level": 21
+        },
+        {
+          "type": "necklace",
+          "grade": 5,
+          "level": 21
+        },
+        {
+          "type": "amulet",
+          "grade": 5,
+          "level": 21
+        }
+      ],
+      "attack": 665,
+      "health": 12115,
+      "armorValue": 992,
+      "futureEquipmentPower": 18801.4723183391,
+      "recommendedPower": 52400,
+      "increase": 600
+    },
+    {
+      "stage": 168,
+      "referencePower": 33730,
+      "talentLevel": 83,
+      "star": 4,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 5,
+          "level": 22
+        },
+        {
+          "type": "clothing",
+          "grade": 5,
+          "level": 22
+        },
+        {
+          "type": "legs",
+          "grade": 5,
+          "level": 21
+        },
+        {
+          "type": "necklace",
+          "grade": 5,
+          "level": 21
+        },
+        {
+          "type": "amulet",
+          "grade": 5,
+          "level": 21
+        }
+      ],
+      "attack": 665,
+      "health": 12115,
+      "armorValue": 1007,
+      "futureEquipmentPower": 19076.948096885815,
+      "recommendedPower": 52800,
+      "increase": 400
+    },
+    {
+      "stage": 169,
+      "referencePower": 33860,
+      "talentLevel": 84,
+      "star": 4,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 5,
+          "level": 22
+        },
+        {
+          "type": "clothing",
+          "grade": 5,
+          "level": 22
+        },
+        {
+          "type": "legs",
+          "grade": 5,
+          "level": 21
+        },
+        {
+          "type": "necklace",
+          "grade": 5,
+          "level": 21
+        },
+        {
+          "type": "amulet",
+          "grade": 5,
+          "level": 21
+        }
+      ],
+      "attack": 665,
+      "health": 12115,
+      "armorValue": 1040,
+      "futureEquipmentPower": 19354.427335640135,
+      "recommendedPower": 53200,
+      "increase": 400
+    },
+    {
+      "stage": 170,
+      "referencePower": 34000,
+      "talentLevel": 84,
+      "star": 4,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 5,
+          "level": 22
+        },
+        {
+          "type": "clothing",
+          "grade": 5,
+          "level": 22
+        },
+        {
+          "type": "legs",
+          "grade": 5,
+          "level": 22
+        },
+        {
+          "type": "necklace",
+          "grade": 5,
+          "level": 21
+        },
+        {
+          "type": "amulet",
+          "grade": 5,
+          "level": 21
+        }
+      ],
+      "attack": 665,
+      "health": 12115,
+      "armorValue": 1040,
+      "futureEquipmentPower": 19633.910034602075,
+      "recommendedPower": 53600,
+      "increase": 400
+    },
+    {
+      "stage": 171,
+      "referencePower": 34070,
+      "talentLevel": 85,
+      "star": 4,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 5,
+          "level": 22
+        },
+        {
+          "type": "clothing",
+          "grade": 5,
+          "level": 22
+        },
+        {
+          "type": "legs",
+          "grade": 5,
+          "level": 22
+        },
+        {
+          "type": "necklace",
+          "grade": 5,
+          "level": 21
+        },
+        {
+          "type": "amulet",
+          "grade": 5,
+          "level": 21
+        }
+      ],
+      "attack": 679,
+      "health": 12115,
+      "armorValue": 1040,
+      "futureEquipmentPower": 19915.39619377163,
+      "recommendedPower": 54000,
+      "increase": 400
+    },
+    {
+      "stage": 172,
+      "referencePower": 34320,
+      "talentLevel": 85,
+      "star": 4,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 5,
+          "level": 22
+        },
+        {
+          "type": "clothing",
+          "grade": 5,
+          "level": 22
+        },
+        {
+          "type": "legs",
+          "grade": 5,
+          "level": 22
+        },
+        {
+          "type": "necklace",
+          "grade": 5,
+          "level": 22
+        },
+        {
+          "type": "amulet",
+          "grade": 5,
+          "level": 21
+        }
+      ],
+      "attack": 679,
+      "health": 12115,
+      "armorValue": 1040,
+      "futureEquipmentPower": 20198.88581314879,
+      "recommendedPower": 54500,
+      "increase": 500
+    },
+    {
+      "stage": 173,
+      "referencePower": 34360,
+      "talentLevel": 86,
+      "star": 4,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 5,
+          "level": 22
+        },
+        {
+          "type": "clothing",
+          "grade": 5,
+          "level": 22
+        },
+        {
+          "type": "legs",
+          "grade": 5,
+          "level": 22
+        },
+        {
+          "type": "necklace",
+          "grade": 5,
+          "level": 22
+        },
+        {
+          "type": "amulet",
+          "grade": 5,
+          "level": 21
+        }
+      ],
+      "attack": 679,
+      "health": 12343,
+      "armorValue": 1040,
+      "futureEquipmentPower": 20484.378892733566,
+      "recommendedPower": 54800,
+      "increase": 300
+    },
+    {
+      "stage": 174,
+      "referencePower": 34360,
+      "talentLevel": 86,
+      "star": 4,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 5,
+          "level": 22
+        },
+        {
+          "type": "clothing",
+          "grade": 5,
+          "level": 22
+        },
+        {
+          "type": "legs",
+          "grade": 5,
+          "level": 22
+        },
+        {
+          "type": "necklace",
+          "grade": 5,
+          "level": 22
+        },
+        {
+          "type": "amulet",
+          "grade": 5,
+          "level": 21
+        }
+      ],
+      "attack": 679,
+      "health": 12343,
+      "armorValue": 1040,
+      "futureEquipmentPower": 20771.87543252595,
+      "recommendedPower": 55100,
+      "increase": 300
+    },
+    {
+      "stage": 175,
+      "referencePower": 34670,
+      "talentLevel": 87,
+      "star": 4,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 5,
+          "level": 22
+        },
+        {
+          "type": "clothing",
+          "grade": 5,
+          "level": 22
+        },
+        {
+          "type": "legs",
+          "grade": 5,
+          "level": 22
+        },
+        {
+          "type": "necklace",
+          "grade": 5,
+          "level": 22
+        },
+        {
+          "type": "amulet",
+          "grade": 5,
+          "level": 22
+        }
+      ],
+      "attack": 679,
+      "health": 12343,
+      "armorValue": 1072,
+      "futureEquipmentPower": 21061.37543252595,
+      "recommendedPower": 55700,
+      "increase": 600
+    },
+    {
+      "stage": 176,
+      "referencePower": 34790,
+      "talentLevel": 87,
+      "star": 4,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 5,
+          "level": 23
+        },
+        {
+          "type": "clothing",
+          "grade": 5,
+          "level": 22
+        },
+        {
+          "type": "legs",
+          "grade": 5,
+          "level": 22
+        },
+        {
+          "type": "necklace",
+          "grade": 5,
+          "level": 22
+        },
+        {
+          "type": "amulet",
+          "grade": 5,
+          "level": 22
+        }
+      ],
+      "attack": 679,
+      "health": 12456,
+      "armorValue": 1072,
+      "futureEquipmentPower": 21352.878892733563,
+      "recommendedPower": 56100,
+      "increase": 400
+    },
+    {
+      "stage": 177,
+      "referencePower": 34950,
+      "talentLevel": 88,
+      "star": 4,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 5,
+          "level": 23
+        },
+        {
+          "type": "clothing",
+          "grade": 5,
+          "level": 23
+        },
+        {
+          "type": "legs",
+          "grade": 5,
+          "level": 22
+        },
+        {
+          "type": "necklace",
+          "grade": 5,
+          "level": 22
+        },
+        {
+          "type": "amulet",
+          "grade": 5,
+          "level": 22
+        }
+      ],
+      "attack": 679,
+      "health": 12456,
+      "armorValue": 1087,
+      "futureEquipmentPower": 21646.38581314879,
+      "recommendedPower": 56600,
+      "increase": 500
+    },
+    {
+      "stage": 178,
+      "referencePower": 34950,
+      "talentLevel": 88,
+      "star": 4,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 5,
+          "level": 23
+        },
+        {
+          "type": "clothing",
+          "grade": 5,
+          "level": 23
+        },
+        {
+          "type": "legs",
+          "grade": 5,
+          "level": 22
+        },
+        {
+          "type": "necklace",
+          "grade": 5,
+          "level": 22
+        },
+        {
+          "type": "amulet",
+          "grade": 5,
+          "level": 22
+        }
+      ],
+      "attack": 679,
+      "health": 12456,
+      "armorValue": 1087,
+      "futureEquipmentPower": 21941.896193771627,
+      "recommendedPower": 56900,
+      "increase": 300
+    },
+    {
+      "stage": 179,
+      "referencePower": 35160,
+      "talentLevel": 89,
+      "star": 4,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 5,
+          "level": 23
+        },
+        {
+          "type": "clothing",
+          "grade": 5,
+          "level": 23
+        },
+        {
+          "type": "legs",
+          "grade": 5,
+          "level": 23
+        },
+        {
+          "type": "necklace",
+          "grade": 5,
+          "level": 22
+        },
+        {
+          "type": "amulet",
+          "grade": 5,
+          "level": 22
+        }
+      ],
+      "attack": 693,
+      "health": 12456,
+      "armorValue": 1087,
+      "futureEquipmentPower": 22239.41003460208,
+      "recommendedPower": 57400,
+      "increase": 500
+    },
+    {
+      "stage": 180,
+      "referencePower": 35260,
+      "talentLevel": 89,
+      "star": 4,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 5,
+          "level": 23
+        },
+        {
+          "type": "clothing",
+          "grade": 5,
+          "level": 23
+        },
+        {
+          "type": "legs",
+          "grade": 5,
+          "level": 23
+        },
+        {
+          "type": "necklace",
+          "grade": 5,
+          "level": 23
+        },
+        {
+          "type": "amulet",
+          "grade": 5,
+          "level": 22
+        }
+      ],
+      "attack": 693,
+      "health": 12456,
+      "armorValue": 1087,
+      "futureEquipmentPower": 22538.927335640135,
+      "recommendedPower": 57800,
+      "increase": 400
+    },
+    {
+      "stage": 181,
+      "referencePower": 35310,
+      "talentLevel": 90,
+      "star": 4,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 5,
+          "level": 23
+        },
+        {
+          "type": "clothing",
+          "grade": 5,
+          "level": 23
+        },
+        {
+          "type": "legs",
+          "grade": 5,
+          "level": 23
+        },
+        {
+          "type": "necklace",
+          "grade": 5,
+          "level": 23
+        },
+        {
+          "type": "amulet",
+          "grade": 5,
+          "level": 22
+        }
+      ],
+      "attack": 693,
+      "health": 12684,
+      "armorValue": 1087,
+      "futureEquipmentPower": 22840.44809688581,
+      "recommendedPower": 58200,
+      "increase": 400
+    },
+    {
+      "stage": 182,
+      "referencePower": 35700,
+      "talentLevel": 91,
+      "star": 4,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 5,
+          "level": 23
+        },
+        {
+          "type": "clothing",
+          "grade": 5,
+          "level": 23
+        },
+        {
+          "type": "legs",
+          "grade": 5,
+          "level": 23
+        },
+        {
+          "type": "necklace",
+          "grade": 5,
+          "level": 23
+        },
+        {
+          "type": "amulet",
+          "grade": 5,
+          "level": 23
+        }
+      ],
+      "attack": 693,
+      "health": 12684,
+      "armorValue": 1119,
+      "futureEquipmentPower": 23143.972318339103,
+      "recommendedPower": 58800,
+      "increase": 600
+    },
+    {
+      "stage": 183,
+      "referencePower": 35700,
+      "talentLevel": 91,
+      "star": 4,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 5,
+          "level": 23
+        },
+        {
+          "type": "clothing",
+          "grade": 5,
+          "level": 23
+        },
+        {
+          "type": "legs",
+          "grade": 5,
+          "level": 23
+        },
+        {
+          "type": "necklace",
+          "grade": 5,
+          "level": 23
+        },
+        {
+          "type": "amulet",
+          "grade": 5,
+          "level": 23
+        }
+      ],
+      "attack": 693,
+      "health": 12684,
+      "armorValue": 1119,
+      "futureEquipmentPower": 23449.5,
+      "recommendedPower": 59100,
+      "increase": 300
+    },
+    {
+      "stage": 184,
+      "referencePower": 35760,
+      "talentLevel": 92,
+      "star": 4,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 5,
+          "level": 23
+        },
+        {
+          "type": "clothing",
+          "grade": 5,
+          "level": 23
+        },
+        {
+          "type": "legs",
+          "grade": 5,
+          "level": 23
+        },
+        {
+          "type": "necklace",
+          "grade": 5,
+          "level": 23
+        },
+        {
+          "type": "amulet",
+          "grade": 5,
+          "level": 23
+        }
+      ],
+      "attack": 706,
+      "health": 12684,
+      "armorValue": 1119,
+      "futureEquipmentPower": 23757.031141868512,
+      "recommendedPower": 59500,
+      "increase": 400
+    },
+    {
+      "stage": 185,
+      "referencePower": 35760,
+      "talentLevel": 92,
+      "star": 4,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 5,
+          "level": 23
+        },
+        {
+          "type": "clothing",
+          "grade": 5,
+          "level": 23
+        },
+        {
+          "type": "legs",
+          "grade": 5,
+          "level": 23
+        },
+        {
+          "type": "necklace",
+          "grade": 5,
+          "level": 23
+        },
+        {
+          "type": "amulet",
+          "grade": 5,
+          "level": 23
+        }
+      ],
+      "attack": 706,
+      "health": 12684,
+      "armorValue": 1119,
+      "futureEquipmentPower": 24066.565743944633,
+      "recommendedPower": 59800,
+      "increase": 300
+    },
+    {
+      "stage": 186,
+      "referencePower": 35930,
+      "talentLevel": 93,
+      "star": 4,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 5,
+          "level": 24
+        },
+        {
+          "type": "clothing",
+          "grade": 5,
+          "level": 23
+        },
+        {
+          "type": "legs",
+          "grade": 5,
+          "level": 23
+        },
+        {
+          "type": "necklace",
+          "grade": 5,
+          "level": 23
+        },
+        {
+          "type": "amulet",
+          "grade": 5,
+          "level": 23
+        }
+      ],
+      "attack": 706,
+      "health": 13026,
+      "armorValue": 1119,
+      "futureEquipmentPower": 24378.10380622837,
+      "recommendedPower": 60300,
+      "increase": 500
+    },
+    {
+      "stage": 187,
+      "referencePower": 36100,
+      "talentLevel": 93,
+      "star": 4,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 5,
+          "level": 24
+        },
+        {
+          "type": "clothing",
+          "grade": 5,
+          "level": 24
+        },
+        {
+          "type": "legs",
+          "grade": 5,
+          "level": 23
+        },
+        {
+          "type": "necklace",
+          "grade": 5,
+          "level": 23
+        },
+        {
+          "type": "amulet",
+          "grade": 5,
+          "level": 23
+        }
+      ],
+      "attack": 706,
+      "health": 13026,
+      "armorValue": 1135,
+      "futureEquipmentPower": 24691.645328719726,
+      "recommendedPower": 60800,
+      "increase": 500
+    },
+    {
+      "stage": 188,
+      "referencePower": 36590,
+      "talentLevel": 94,
+      "star": 4,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 5,
+          "level": 24
+        },
+        {
+          "type": "clothing",
+          "grade": 5,
+          "level": 24
+        },
+        {
+          "type": "legs",
+          "grade": 5,
+          "level": 24
+        },
+        {
+          "type": "necklace",
+          "grade": 5,
+          "level": 24
+        },
+        {
+          "type": "amulet",
+          "grade": 5,
+          "level": 23
+        }
+      ],
+      "attack": 706,
+      "health": 13026,
+      "armorValue": 1167,
+      "futureEquipmentPower": 25007.190311418686,
+      "recommendedPower": 61600,
+      "increase": 800
+    },
+    {
+      "stage": 189,
+      "referencePower": 36850,
+      "talentLevel": 94,
+      "star": 4,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 5,
+          "level": 24
+        },
+        {
+          "type": "clothing",
+          "grade": 5,
+          "level": 24
+        },
+        {
+          "type": "legs",
+          "grade": 5,
+          "level": 24
+        },
+        {
+          "type": "necklace",
+          "grade": 5,
+          "level": 24
+        },
+        {
+          "type": "amulet",
+          "grade": 5,
+          "level": 24
+        }
+      ],
+      "attack": 706,
+      "health": 13026,
+      "armorValue": 1167,
+      "futureEquipmentPower": 25324.73875432526,
+      "recommendedPower": 62200,
+      "increase": 600
+    },
+    {
+      "stage": 190,
+      "referencePower": 36850,
+      "talentLevel": 95,
+      "star": 4,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 5,
+          "level": 24
+        },
+        {
+          "type": "clothing",
+          "grade": 5,
+          "level": 24
+        },
+        {
+          "type": "legs",
+          "grade": 5,
+          "level": 24
+        },
+        {
+          "type": "necklace",
+          "grade": 5,
+          "level": 24
+        },
+        {
+          "type": "amulet",
+          "grade": 5,
+          "level": 24
+        }
+      ],
+      "attack": 706,
+      "health": 13026,
+      "armorValue": 1167,
+      "futureEquipmentPower": 25644.290657439447,
+      "recommendedPower": 62500,
+      "increase": 300
+    },
+    {
+      "stage": 191,
+      "referencePower": 36850,
+      "talentLevel": 95,
+      "star": 4,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 5,
+          "level": 24
+        },
+        {
+          "type": "clothing",
+          "grade": 5,
+          "level": 24
+        },
+        {
+          "type": "legs",
+          "grade": 5,
+          "level": 24
+        },
+        {
+          "type": "necklace",
+          "grade": 5,
+          "level": 24
+        },
+        {
+          "type": "amulet",
+          "grade": 5,
+          "level": 24
+        }
+      ],
+      "attack": 706,
+      "health": 13026,
+      "armorValue": 1167,
+      "futureEquipmentPower": 25965.846020761244,
+      "recommendedPower": 62800,
+      "increase": 300
+    },
+    {
+      "stage": 192,
+      "referencePower": 36850,
+      "talentLevel": 96,
+      "star": 4,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 5,
+          "level": 24
+        },
+        {
+          "type": "clothing",
+          "grade": 5,
+          "level": 24
+        },
+        {
+          "type": "legs",
+          "grade": 5,
+          "level": 24
+        },
+        {
+          "type": "necklace",
+          "grade": 5,
+          "level": 24
+        },
+        {
+          "type": "amulet",
+          "grade": 5,
+          "level": 24
+        }
+      ],
+      "attack": 706,
+      "health": 13026,
+      "armorValue": 1167,
+      "futureEquipmentPower": 26289.404844290653,
+      "recommendedPower": 63100,
+      "increase": 300
+    },
+    {
+      "stage": 193,
+      "referencePower": 36850,
+      "talentLevel": 96,
+      "star": 4,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 5,
+          "level": 24
+        },
+        {
+          "type": "clothing",
+          "grade": 5,
+          "level": 24
+        },
+        {
+          "type": "legs",
+          "grade": 5,
+          "level": 24
+        },
+        {
+          "type": "necklace",
+          "grade": 5,
+          "level": 24
+        },
+        {
+          "type": "amulet",
+          "grade": 5,
+          "level": 24
+        }
+      ],
+      "attack": 706,
+      "health": 13026,
+      "armorValue": 1167,
+      "futureEquipmentPower": 26614.967128027685,
+      "recommendedPower": 63500,
+      "increase": 400
+    },
+    {
+      "stage": 194,
+      "referencePower": 37150,
+      "talentLevel": 97,
+      "star": 4,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 5,
+          "level": 24
+        },
+        {
+          "type": "clothing",
+          "grade": 5,
+          "level": 24
+        },
+        {
+          "type": "legs",
+          "grade": 5,
+          "level": 24
+        },
+        {
+          "type": "necklace",
+          "grade": 5,
+          "level": 24
+        },
+        {
+          "type": "amulet",
+          "grade": 5,
+          "level": 24
+        }
+      ],
+      "attack": 706,
+      "health": 13026,
+      "armorValue": 1167,
+      "futureEquipmentPower": 26942.53287197232,
+      "recommendedPower": 64100,
+      "increase": 600
+    },
+    {
+      "stage": 195,
+      "referencePower": 37150,
+      "talentLevel": 97,
+      "star": 4,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 5,
+          "level": 24
+        },
+        {
+          "type": "clothing",
+          "grade": 5,
+          "level": 24
+        },
+        {
+          "type": "legs",
+          "grade": 5,
+          "level": 24
+        },
+        {
+          "type": "necklace",
+          "grade": 5,
+          "level": 24
+        },
+        {
+          "type": "amulet",
+          "grade": 5,
+          "level": 24
+        }
+      ],
+      "attack": 706,
+      "health": 13026,
+      "armorValue": 1167,
+      "futureEquipmentPower": 27272.102076124567,
+      "recommendedPower": 64400,
+      "increase": 300
+    },
+    {
+      "stage": 196,
+      "referencePower": 38460,
+      "talentLevel": 98,
+      "star": 4,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 5,
+          "level": 25
+        },
+        {
+          "type": "clothing",
+          "grade": 5,
+          "level": 25
+        },
+        {
+          "type": "legs",
+          "grade": 5,
+          "level": 25
+        },
+        {
+          "type": "necklace",
+          "grade": 5,
+          "level": 25
+        },
+        {
+          "type": "amulet",
+          "grade": 5,
+          "level": 24
+        }
+      ],
+      "attack": 706,
+      "health": 13139,
+      "armorValue": 1182,
+      "futureEquipmentPower": 27603.674740484425,
+      "recommendedPower": 66100,
+      "increase": 1700
+    },
+    {
+      "stage": 197,
+      "referencePower": 38720,
+      "talentLevel": 98,
+      "star": 4,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 5,
+          "level": 25
+        },
+        {
+          "type": "clothing",
+          "grade": 5,
+          "level": 25
+        },
+        {
+          "type": "legs",
+          "grade": 5,
+          "level": 25
+        },
+        {
+          "type": "necklace",
+          "grade": 5,
+          "level": 25
+        },
+        {
+          "type": "amulet",
+          "grade": 5,
+          "level": 25
+        }
+      ],
+      "attack": 706,
+      "health": 13139,
+      "armorValue": 1182,
+      "futureEquipmentPower": 27937.2508650519,
+      "recommendedPower": 66700,
+      "increase": 600
+    },
+    {
+      "stage": 198,
+      "referencePower": 38820,
+      "talentLevel": 99,
+      "star": 4,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 5,
+          "level": 25
+        },
+        {
+          "type": "clothing",
+          "grade": 5,
+          "level": 25
+        },
+        {
+          "type": "legs",
+          "grade": 5,
+          "level": 25
+        },
+        {
+          "type": "necklace",
+          "grade": 5,
+          "level": 25
+        },
+        {
+          "type": "amulet",
+          "grade": 5,
+          "level": 25
+        }
+      ],
+      "attack": 706,
+      "health": 13139,
+      "armorValue": 1182,
+      "futureEquipmentPower": 28272.830449826994,
+      "recommendedPower": 67100,
+      "increase": 400
+    },
+    {
+      "stage": 199,
+      "referencePower": 38820,
+      "talentLevel": 99,
+      "star": 4,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 5,
+          "level": 25
+        },
+        {
+          "type": "clothing",
+          "grade": 5,
+          "level": 25
+        },
+        {
+          "type": "legs",
+          "grade": 5,
+          "level": 25
+        },
+        {
+          "type": "necklace",
+          "grade": 5,
+          "level": 25
+        },
+        {
+          "type": "amulet",
+          "grade": 5,
+          "level": 25
+        }
+      ],
+      "attack": 706,
+      "health": 13139,
+      "armorValue": 1182,
+      "futureEquipmentPower": 28610.413494809687,
+      "recommendedPower": 67400,
+      "increase": 300
+    },
+    {
+      "stage": 200,
+      "referencePower": 41050,
+      "talentLevel": 100,
+      "star": 5,
+      "weaponGrade": 2,
+      "weaponLevel": 10,
+      "armor": [
+        {
+          "type": "head",
+          "grade": 5,
+          "level": 25
+        },
+        {
+          "type": "clothing",
+          "grade": 5,
+          "level": 25
+        },
+        {
+          "type": "legs",
+          "grade": 5,
+          "level": 25
+        },
+        {
+          "type": "necklace",
+          "grade": 5,
+          "level": 25
+        },
+        {
+          "type": "amulet",
+          "grade": 5,
+          "level": 25
+        }
+      ],
+      "attack": 744,
+      "health": 13831,
+      "armorValue": 1237,
+      "futureEquipmentPower": 28950,
+      "recommendedPower": 70000,
+      "increase": 2600
+    }
+  ]
+}

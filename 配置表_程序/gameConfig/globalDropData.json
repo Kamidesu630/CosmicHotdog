@@ -22,13 +22,13 @@
       1
     ],
     "equipmentQualityWeights": [
-      99.5,
-      0.5,
+      100,
+      0,
       0,
       0,
       0
     ],
-    "description": "第1～4关，普通宝箱勾玉与装备各35%；品质同第1章",
+    "description": "第1～4关装备均为白色；精英饰品合计2%，首领饰品合计3%",
     "consumableIds": [
       20004,
       20005,
@@ -48,6 +48,24 @@
       3,
       4,
       3
+    ],
+    "eliteAccessoryChance": 2,
+    "bossAccessoryChance": 3,
+    "eliteEquipmentChance": 30,
+    "bossEquipmentChance": 50,
+    "eliteRewardWeights": [
+      30,
+      30,
+      5,
+      30,
+      5
+    ],
+    "bossRewardWeights": [
+      40,
+      0,
+      10,
+      40,
+      10
     ]
   },
   "2": {
@@ -99,6 +117,24 @@
       3,
       4,
       3
+    ],
+    "eliteAccessoryChance": 2,
+    "bossAccessoryChance": 3,
+    "eliteEquipmentChance": 30,
+    "bossEquipmentChance": 50,
+    "eliteRewardWeights": [
+      30,
+      30,
+      5,
+      30,
+      5
+    ],
+    "bossRewardWeights": [
+      40,
+      0,
+      10,
+      40,
+      10
     ]
   },
   "3": {
@@ -150,6 +186,24 @@
       3,
       4,
       3
+    ],
+    "eliteAccessoryChance": 2,
+    "bossAccessoryChance": 3,
+    "eliteEquipmentChance": 30,
+    "bossEquipmentChance": 50,
+    "eliteRewardWeights": [
+      30,
+      30,
+      5,
+      30,
+      5
+    ],
+    "bossRewardWeights": [
+      40,
+      0,
+      10,
+      40,
+      10
     ]
   },
   "4": {
@@ -201,6 +255,24 @@
       3,
       4,
       3
+    ],
+    "eliteAccessoryChance": 2,
+    "bossAccessoryChance": 3,
+    "eliteEquipmentChance": 30,
+    "bossEquipmentChance": 50,
+    "eliteRewardWeights": [
+      30,
+      30,
+      5,
+      30,
+      5
+    ],
+    "bossRewardWeights": [
+      40,
+      0,
+      10,
+      40,
+      10
     ]
   },
   "5": {
@@ -252,6 +324,24 @@
       3,
       4,
       3
+    ],
+    "eliteAccessoryChance": 2,
+    "bossAccessoryChance": 3,
+    "eliteEquipmentChance": 30,
+    "bossEquipmentChance": 50,
+    "eliteRewardWeights": [
+      30,
+      30,
+      5,
+      30,
+      5
+    ],
+    "bossRewardWeights": [
+      40,
+      0,
+      10,
+      40,
+      10
     ]
   },
   "6": {
@@ -303,6 +393,24 @@
       3,
       4,
       3
+    ],
+    "eliteAccessoryChance": 2,
+    "bossAccessoryChance": 3,
+    "eliteEquipmentChance": 30,
+    "bossEquipmentChance": 50,
+    "eliteRewardWeights": [
+      30,
+      30,
+      5,
+      30,
+      5
+    ],
+    "bossRewardWeights": [
+      40,
+      0,
+      10,
+      40,
+      10
     ]
   },
   "7": {
@@ -354,6 +462,24 @@
       3,
       4,
       3
+    ],
+    "eliteAccessoryChance": 2,
+    "bossAccessoryChance": 3,
+    "eliteEquipmentChance": 30,
+    "bossEquipmentChance": 50,
+    "eliteRewardWeights": [
+      30,
+      30,
+      5,
+      30,
+      5
+    ],
+    "bossRewardWeights": [
+      40,
+      0,
+      10,
+      40,
+      10
     ]
   },
   "8": {
@@ -405,6 +531,24 @@
       3,
       4,
       3
+    ],
+    "eliteAccessoryChance": 2,
+    "bossAccessoryChance": 3,
+    "eliteEquipmentChance": 30,
+    "bossEquipmentChance": 50,
+    "eliteRewardWeights": [
+      30,
+      30,
+      5,
+      30,
+      5
+    ],
+    "bossRewardWeights": [
+      40,
+      0,
+      10,
+      40,
+      10
     ]
   },
   "9": {
@@ -456,6 +600,24 @@
       3,
       4,
       3
+    ],
+    "eliteAccessoryChance": 2,
+    "bossAccessoryChance": 3,
+    "eliteEquipmentChance": 30,
+    "bossEquipmentChance": 50,
+    "eliteRewardWeights": [
+      30,
+      30,
+      5,
+      30,
+      5
+    ],
+    "bossRewardWeights": [
+      40,
+      0,
+      10,
+      40,
+      10
     ]
   },
   "10": {
@@ -507,6 +669,24 @@
       3,
       4,
       3
+    ],
+    "eliteAccessoryChance": 2,
+    "bossAccessoryChance": 3,
+    "eliteEquipmentChance": 30,
+    "bossEquipmentChance": 50,
+    "eliteRewardWeights": [
+      30,
+      30,
+      5,
+      30,
+      5
+    ],
+    "bossRewardWeights": [
+      40,
+      0,
+      10,
+      40,
+      10
     ]
   },
   "11": {
@@ -558,6 +738,24 @@
       3,
       4,
       3
+    ],
+    "eliteAccessoryChance": 2,
+    "bossAccessoryChance": 3,
+    "eliteEquipmentChance": 30,
+    "bossEquipmentChance": 50,
+    "eliteRewardWeights": [
+      30,
+      30,
+      5,
+      30,
+      5
+    ],
+    "bossRewardWeights": [
+      40,
+      0,
+      10,
+      40,
+      10
     ]
   },
   "12": {
@@ -609,6 +807,24 @@
       3,
       4,
       3
+    ],
+    "eliteAccessoryChance": 2,
+    "bossAccessoryChance": 3,
+    "eliteEquipmentChance": 30,
+    "bossEquipmentChance": 50,
+    "eliteRewardWeights": [
+      30,
+      30,
+      5,
+      30,
+      5
+    ],
+    "bossRewardWeights": [
+      40,
+      0,
+      10,
+      40,
+      10
     ]
   },
   "13": {
@@ -660,6 +876,24 @@
       3,
       4,
       3
+    ],
+    "eliteAccessoryChance": 2,
+    "bossAccessoryChance": 3,
+    "eliteEquipmentChance": 30,
+    "bossEquipmentChance": 50,
+    "eliteRewardWeights": [
+      30,
+      30,
+      5,
+      30,
+      5
+    ],
+    "bossRewardWeights": [
+      40,
+      0,
+      10,
+      40,
+      10
     ]
   },
   "14": {
@@ -711,6 +945,24 @@
       3,
       4,
       3
+    ],
+    "eliteAccessoryChance": 2,
+    "bossAccessoryChance": 3,
+    "eliteEquipmentChance": 30,
+    "bossEquipmentChance": 50,
+    "eliteRewardWeights": [
+      30,
+      30,
+      5,
+      30,
+      5
+    ],
+    "bossRewardWeights": [
+      40,
+      0,
+      10,
+      40,
+      10
     ]
   },
   "15": {
@@ -762,6 +1014,24 @@
       3,
       4,
       3
+    ],
+    "eliteAccessoryChance": 2,
+    "bossAccessoryChance": 3,
+    "eliteEquipmentChance": 30,
+    "bossEquipmentChance": 50,
+    "eliteRewardWeights": [
+      30,
+      30,
+      5,
+      30,
+      5
+    ],
+    "bossRewardWeights": [
+      40,
+      0,
+      10,
+      40,
+      10
     ]
   },
   "16": {
@@ -813,6 +1083,24 @@
       3,
       4,
       3
+    ],
+    "eliteAccessoryChance": 2,
+    "bossAccessoryChance": 3,
+    "eliteEquipmentChance": 30,
+    "bossEquipmentChance": 50,
+    "eliteRewardWeights": [
+      30,
+      30,
+      5,
+      30,
+      5
+    ],
+    "bossRewardWeights": [
+      40,
+      0,
+      10,
+      40,
+      10
     ]
   },
   "17": {
@@ -864,6 +1152,24 @@
       3,
       4,
       3
+    ],
+    "eliteAccessoryChance": 2,
+    "bossAccessoryChance": 3,
+    "eliteEquipmentChance": 30,
+    "bossEquipmentChance": 50,
+    "eliteRewardWeights": [
+      30,
+      30,
+      5,
+      30,
+      5
+    ],
+    "bossRewardWeights": [
+      40,
+      0,
+      10,
+      40,
+      10
     ]
   },
   "18": {
@@ -915,6 +1221,24 @@
       3,
       4,
       3
+    ],
+    "eliteAccessoryChance": 2,
+    "bossAccessoryChance": 3,
+    "eliteEquipmentChance": 30,
+    "bossEquipmentChance": 50,
+    "eliteRewardWeights": [
+      30,
+      30,
+      5,
+      30,
+      5
+    ],
+    "bossRewardWeights": [
+      40,
+      0,
+      10,
+      40,
+      10
     ]
   },
   "19": {
@@ -966,6 +1290,24 @@
       3,
       4,
       3
+    ],
+    "eliteAccessoryChance": 2,
+    "bossAccessoryChance": 3,
+    "eliteEquipmentChance": 30,
+    "bossEquipmentChance": 50,
+    "eliteRewardWeights": [
+      30,
+      30,
+      5,
+      30,
+      5
+    ],
+    "bossRewardWeights": [
+      40,
+      0,
+      10,
+      40,
+      10
     ]
   },
   "20": {
@@ -1017,6 +1359,24 @@
       3,
       4,
       3
+    ],
+    "eliteAccessoryChance": 2,
+    "bossAccessoryChance": 3,
+    "eliteEquipmentChance": 30,
+    "bossEquipmentChance": 50,
+    "eliteRewardWeights": [
+      30,
+      30,
+      5,
+      30,
+      5
+    ],
+    "bossRewardWeights": [
+      40,
+      0,
+      10,
+      40,
+      10
     ]
   },
   "21": {
@@ -1068,6 +1428,24 @@
       3,
       4,
       3
+    ],
+    "eliteAccessoryChance": 2,
+    "bossAccessoryChance": 3,
+    "eliteEquipmentChance": 30,
+    "bossEquipmentChance": 50,
+    "eliteRewardWeights": [
+      30,
+      30,
+      5,
+      30,
+      5
+    ],
+    "bossRewardWeights": [
+      40,
+      0,
+      10,
+      40,
+      10
     ]
   }
 }

@@ -424,6 +424,12 @@ export class GameView extends BaseView {
         await app.uiMgr.showView(AppEventType.GAME_TOUCH_WINDOW, this.node);
         await app.uiMgr.showView(AppEventType.GAME_BATTLE_COMMON_UI_WINDOW, this.node);
         await mapInitScript.waitUntilReady();
+        // 地图和HUD同时就绪才启动分帧任务，避免重开时地图先完成并访问未创建的界面。
+        if (app.directPlayMgr.isActive && !app.directPlayMgr.hasPlayerEntered) {
+            app.combatData.battlePauseSystem.resetToPaused(BattlePauseReason.DIRECT_AD);
+        } else {
+            app.combatData.battlePauseSystem.resetToRunning();
+        }
         if (!isResumingBattle) app.userModel.consumePendingBattleBuffs(app.combatData.battleBuffs);
         if (app.combatData.mapId === 0) {
             await app.combatData.commonBattleHUD.startNoviceTutorial();

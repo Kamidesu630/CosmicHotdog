@@ -17,31 +17,38 @@ test('全部关卡宝箱勾玉装备概率相等且各35%，词条降至19%', ()
         assert.equal(row.rewardWeights[0], row.rewardWeights[3]);
         assert.equal(row.rewardWeights[1] / 300, 0.19);
     }
-    assert.deepEqual(groups[1].equipmentQualityWeights, groups[2].equipmentQualityWeights);
+    assert.deepEqual(groups[1].equipmentQualityWeights, [100, 0, 0, 0, 0]);
+    assert.deepEqual(groups[2].equipmentQualityWeights, [99.5, 0.5, 0, 0, 0]);
     for (const stage of [1, 2, 3, 4, 5]) assert.equal(getUnlockedEquipmentGrade(stage), 2);
     assert.equal(getUnlockedEquipmentGrade(51), 3);
     assert.equal(getUnlockedEquipmentGrade(111), 4);
     assert.equal(getUnlockedEquipmentGrade(151), 5);
 });
 
-test('前五关普通宝箱装备35%、Boss宝箱装备105/243，起始宝箱不抽装备', () => {
+test('普通探索箱沿用原概率，精英宝箱三类各三成，首领金币装备各四成', () => {
     /** 使用实际地图、掉落与装备表构建奖励池 */
     const groups = readConfig('globalDropData');
     const gear = readConfig('equipmentData');
     for (const id of [1, 2, 3, 4, 5]) {
         const data = new TreasureBoxRewardData(readConfig('mapData')[id], groups, gear, () => {});
-        for (const boss of [false, true]) {
+        for (const [source, boss, total, expected] of [['chest', false, 300, 105], ['elite', false, 100, 30], ['boss', true, 100, 40], ['elite', true, 100, 30]]) {
             /** 均匀覆盖每个整数权重单位，直接验证真实抽取结果 */
-            const total = boss ? 243 : 300;
             let equipment = 0;
+            /** 各类实际奖励的命中次数。 */
+            const types = {};
             for (let sample = 0; sample < total; sample++) {
-                const rolls = [(sample + 0.5) / total, 0, 0];
-                const rewards = data.rollReward(() => rolls.shift(), false, boss);
+                const rolls = [(sample + 0.5) / total, 0, 0, 0];
+                const rewards = data.rollReward(() => rolls.shift(), false, boss, source);
                 assert.equal(rewards.length, 1);
+                /** 金币、词条、装备、碎片与消耗品独立统计。 */
+                const key = rewards[0].kind === 'item' ? rewards[0].itemId === 501 ? 'gold' : rewards[0].itemId === 20007 ? 'fragment' : 'consumable' : rewards[0].kind;
+                types[key] = (types[key] || 0) + 1;
                 if (rewards[0].kind === 'equipment') equipment++;
-                if (boss) assert.notEqual(rewards[0].kind, 'entry');
+                if (source === 'boss') assert.notEqual(rewards[0].kind, 'entry');
             }
-            assert.equal(equipment, 105);
+            assert.equal(equipment, expected);
+            if (source === 'elite') assert.deepEqual(types, { gold: 30, entry: 30, consumable: 5, equipment: 30, fragment: 5 });
+            if (source === 'boss') assert.deepEqual(types, { gold: 40, consumable: 10, equipment: 40, fragment: 10 });
         }
         for (const chance of [0, 0.49, 0.5, 0.99999]) {
             assert.notEqual(data.rollReward(() => chance, true, false)[0].kind, 'equipment');
@@ -49,7 +56,7 @@ test('前五关普通宝箱装备35%、Boss宝箱装备105/243，起始宝箱不
     }
 });
 
-test('前五关抽到装备后仍按99.5%白灰装、0.5%绿装分配，不混入系统专属装备', () => {
+test('前四关掉落白装，第五关保留百分之零点五绿装，不混入系统专属装备', () => {
     /** 当前品质边界与真实装备配置 */
     const groups = readConfig('globalDropData');
     const gear = readConfig('equipmentData');
@@ -59,7 +66,7 @@ test('前五关抽到装备后仍按99.5%白灰装、0.5%绿装分配，不混�
             const rolls = [0.7, quality, 0.5];
             const reward = data.rollReward(() => rolls.shift())[0];
             assert.equal(reward.kind, 'equipment');
-            assert.equal(gear[reward.equipmentId].grade, expectedGrade);
+            assert.equal(gear[reward.equipmentId].grade, id <= 4 ? 1 : expectedGrade);
             assert.notEqual(gear[reward.equipmentId].systemOnly, true);
         }
     }

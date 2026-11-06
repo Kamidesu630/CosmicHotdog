@@ -238,11 +238,11 @@ async function openConfirmation() {
     assert.equal(confirmData.title, '确认分解');
     assert.equal(confirmData.salvageGold, 550);
     /** 使用正式确认与取消方法的弹窗类 */
-    const Tips = extractClass('assets/script/game/window/tipsPopUpWindow.ts', ['initWindow', 'onClickConfirm', 'onClickCancel', 'onClickClose'], { Label: 'Label', TipsPopUpConfirmType });
+    const Tips = extractClass('assets/script/game/window/tipsPopUpWindow.ts', ['initWindow', 'onClickConfirm', 'onClickCancel', 'onClickClose'], { Label: 'Label', RichText: 'RichText', TipsPopUpConfirmType });
     /** 当前确认弹窗 */
     const tips = new Tips();
     tips.views = {};
-    for (const name of ['titleTxt', 'content', 'content_2', 'txt_2', 'btn_2', 'btn_3']) tips.views[name] = { getComponent() { return this; } };
+    for (const name of ['titleTxt', 'content', 'content_2', 'txt_2', 'btn_2', 'btn_3', 'tips']) tips.views[name] = { getComponent() { return this; } };
     tips.closeSelf = () => {};
     tips._data = confirmData;
     tips._isActionProcessing = false;
@@ -275,7 +275,8 @@ test('确认只分解一次，删除前解除详情刷新监听，原有普通�
     assert.equal(detail.closed, true);
     tips.initWindow({ title: '提示', content: '原有内容', confirmType: 0 });
     assert.equal(tips.views.content.active, true);
-    assert.equal(tips.views.content.string, '原有内容');
+    assert.equal(tips.views.content.string, '<b><color=#000000>原有内容</color></b>');
     assert.equal(tips.views.content_2.active, false);
+    assert.equal(tips.views.tips.active, false);
 });
 

@@ -73,7 +73,9 @@ test('第0关结算展示下一关和双倍入口，完整观看广告后金币�
     const settlement = createSettlement(0);
     settlement.view.grantMapReward(false);
     /** 结算按钮、广告请求与奖励图标更新记录 */
-    const buttons = { btn_1: { active: false, getChildByName() { return {}; } },
+    /** 下一关战力标签对应固定combat/num层级。 */
+    const combatLabel = { string: '', color: null };
+    const buttons = { btn_1: { active: false, getChildByName() { return { getChildByName: () => ({ getComponent: () => combatLabel }) }; } },
         btn_2: { active: false, getChildByName() { return {}; } } };
     const placements = [];
     const iconUpdates = [];
@@ -81,10 +83,12 @@ test('第0关结算展示下一关和双倍入口，完整观看广告后金币�
         sdkMgr: { trackRewardedVideoAdPlacementShow: placement => placements.push(placement), playRewardedVideo: async () => true },
         notification: { emit: () => settlement.view.doubleMapReward() } });
     settlement.app.combatData.settledBattleGoldReward = 0;
+    settlement.app.heroDataSystem.getHeroPower = () => ({ totalPower: 200 });
     /** 执行正式结算窗口显示与广告领奖方法 */
     const Window = extractClass('assets/script/game/window/victoryWindow.ts', [
         'addListener', 'refreshNextLevelButtonState', 'getPlayableNextMapId', 'doubleReward',
     ], { app: settlement.app, BattleMode: { ENDLESS: 'endless' }, RewardedVideoAdPlacement: { GOLD: 4 },
+        Label: class {}, Color: class { constructor(r, g, b, a) { Object.assign(this, { r, g, b, a }); } },
         AppEventType: { GAME_DOUBLE_MAP_REWARD_EVENT: 'double' }, GOLD_ITEM_ID: 501 });
     const window = Object.assign(new Window(), { views: { btnLayout: { getChildByName: name => buttons[name] },
         home: { getChildByName: () => ({ getChildByName: () => ({}) }) } },
@@ -92,6 +96,8 @@ test('第0关结算展示下一关和双倍入口，完整观看广告后金币�
         _mapGoldRewardIcon: { setData: data => iconUpdates.push(data) } });
     window.addListener();
     assert.equal(buttons.btn_1.active, true);
+    assert.equal(combatLabel.string, '200');
+    assert.deepEqual({ ...combatLabel.color }, { r: 255, g: 204, b: 0, a: 255 });
     assert.equal(buttons.btn_2.active, true);
     assert.deepEqual(placements, [4]);
     await window.doubleReward();
@@ -100,23 +106,34 @@ test('第0关结算展示下一关和双倍入口，完整观看广告后金币�
     assert.deepEqual(iconUpdates, [{ itemId: 501, count: 100, tagText: '关卡奖励' }]);
 });
 
-test('第0关下一关直接选择第1关，体力不足不切换，充足时发起统一入场', () => {
+test('第0关下一关选择第1关，体力不足不切换，战力不足确认后仅进入一次', async () => {
     /** 当前教程结算状态与跳转记录 */
     const events = [];
+    /** 捕获战力不足确认框，验证取消与确认的入场边界。 */
+    let confirmData;
     const app = { directPlayMgr: { isActive: false }, combatData: { mapId: 0, battleMode: 'normal' },
-        userModel: { physical: { physical: 14 } }, dataConfig: { getTable: () => readConfig('mapData') },
-        uiMgr: { showTopWindow: () => events.push('体力不足') }, notification: { emit: event => events.push(event) } };
+        userModel: { useHeroId: 1, physical: { physical: 14 } }, dataConfig: { getTable: () => readConfig('mapData') },
+        heroDataSystem: { getHeroPower: () => ({ totalPower: 199 }) },
+        uiMgr: { showTopWindow: () => events.push('体力不足'), showUniqueWindow: async (event, data) => { confirmData = data; } },
+        notification: { emit: event => events.push(event) } };
     /** 正式下一关按钮方法 */
-    const Window = extractClass('assets/script/game/window/victoryWindow.ts', ['getPlayableNextMapId', 'nextLevel'], {
-        app, BattleMode: { ENDLESS: 'endless' }, AppEventType: { GAME_RESTART_EVENT: 'restart' },
+    const Window = extractClass('assets/script/game/window/victoryWindow.ts', ['getPlayableNextMapId', 'nextLevel', 'enterNextLevel'], {
+        app, BattleMode: { ENDLESS: 'endless' }, AppEventType: { GAME_RESTART_EVENT: 'restart' }, TipsPopUpConfirmType: { NORMAL: 0 },
     });
     const window = Object.assign(new Window(), { setActionButtonInteractable() {}, closeSelf: () => events.push('关闭结算') });
     assert.equal(window.getPlayableNextMapId(), 1);
-    window.nextLevel();
+    await window.nextLevel();
     assert.equal(app.combatData.mapId, 0);
     assert.deepEqual(events, ['体力不足']);
     app.userModel.physical.physical = 15;
-    window.nextLevel();
+    await window.nextLevel();
+    assert.match(confirmData.content, /<color=#FF0000>战力低于关卡推荐值<\/color>/);
+    assert.equal(app.combatData.mapId, 0);
+    await confirmData.onCancel();
+    assert.deepEqual(events, ['体力不足']);
+    assert.equal(app.userModel.physical.physical, 15);
+    await confirmData.onConfirm();
+    await confirmData.onConfirm();
     assert.equal(app.combatData.mapId, 1);
     assert.deepEqual(events, ['体力不足', '关闭结算', 'restart']);
     assert.equal(app.userModel.physical.physical, 15);

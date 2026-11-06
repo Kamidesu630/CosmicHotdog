@@ -252,9 +252,9 @@ export class BattleSkillSystem extends BaseWindow {
         record.isSkillLevelInitialized = true;
     }
 
-    /** 托管固定保持一百五十的碰撞边缘间距，不受武器及范围词条影响 */
+    /** 托管边缘间距与角色配置的初始经验拾取半径一致，不叠加局内拾取范围加成 */
     public getAutoPlayKeepDistance() {
-        return 150;
+        return app.combatData.heroData.stats.heroData.pickupRadius;
     }
 
     /** 获取技能等级 */

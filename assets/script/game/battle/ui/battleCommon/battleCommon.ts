@@ -66,6 +66,12 @@ const AUTO_CAST_ENABLED_ICON_PATH = 'img/icon_battleCommon_autoSkill/spriteFrame
 /** 自动施法关闭图标路径 */
 const AUTO_CAST_DISABLED_ICON_PATH = 'img/icon_battleCommon_autoSkill2/spriteFrame';
 
+/** 移动托管开启图标路径 */
+const AUTO_MOVE_ENABLED_ICON_PATH = 'img/icon_battleCommon_autoMove/spriteFrame';
+
+/** 移动托管关闭图标路径 */
+const AUTO_MOVE_DISABLED_ICON_PATH = 'img/icon_battleCommon_autoMove2/spriteFrame';
+
 /** 战斗通用资源包名 */
 const BATTLE_COMMON_BUNDLE_NAME = 'battleCommon';
 
@@ -207,6 +213,12 @@ export class BattleCommon extends BaseWindow {
     /** 自动施法关闭图标资源 */
     private _autoCastDisabledSpriteFrame: SpriteFrame = null;
 
+    /** 移动托管开启图标资源 */
+    private _autoMoveEnabledSpriteFrame: SpriteFrame = null;
+
+    /** 移动托管关闭图标资源 */
+    private _autoMoveDisabledSpriteFrame: SpriteFrame = null;
+
     /** 自动施法图标加载批次号 */
     private _autoAttackIconLoadVersion: number = 0;
 
@@ -321,6 +333,8 @@ export class BattleCommon extends BaseWindow {
         this._expPanel = new ExpPanel(this.views['exp']);
         // 每次进入战斗默认开启自动技能，移动托管保持独立。
         if (!app.userModel.isCastModeAuto) app.userModel.isCastModeAuto = true;
+        // 普通对局开局默认开启移动托管，教程保留摇杆操作教学。
+        app.combatData.autoPlay.setEnabled(app.combatData.mapId !== 0);
         this._skillPanel = new SkillPanel(this.views['skill'], this.views['touch']);
         this._timerPanel = new TimerPanel(
             this.views['battleTime'],
@@ -599,10 +613,10 @@ export class BattleCommon extends BaseWindow {
         app.userModel.isCastModeAuto = !app.userModel.isCastModeAuto;
     }
 
-    /** 托管与自动技能共用开启和关闭图标，只加载一次 */
+    /** 并行加载移动托管与自动技能各自的开关图标 */
     private async loadAutoAttackIcon() {
         const loadVersion = ++this._autoAttackIconLoadVersion;
-        const [enabledSpriteFrame, disabledSpriteFrame] = await Promise.all([
+        const [enabledSpriteFrame, disabledSpriteFrame, moveEnabledSpriteFrame, moveDisabledSpriteFrame] = await Promise.all([
             app.loadResMgr.loadAsset<SpriteFrame>(
                 AUTO_CAST_ENABLED_ICON_PATH,
                 SpriteFrame,
@@ -613,12 +627,24 @@ export class BattleCommon extends BaseWindow {
                 SpriteFrame,
                 BATTLE_COMMON_BUNDLE_NAME,
             ),
+            app.loadResMgr.loadAsset<SpriteFrame>(
+                AUTO_MOVE_ENABLED_ICON_PATH,
+                SpriteFrame,
+                BATTLE_COMMON_BUNDLE_NAME,
+            ),
+            app.loadResMgr.loadAsset<SpriteFrame>(
+                AUTO_MOVE_DISABLED_ICON_PATH,
+                SpriteFrame,
+                BATTLE_COMMON_BUNDLE_NAME,
+            ),
         ]);
         if (loadVersion !== this._autoAttackIconLoadVersion) {
             return;
         }
         this._autoCastEnabledSpriteFrame = enabledSpriteFrame;
         this._autoCastDisabledSpriteFrame = disabledSpriteFrame;
+        this._autoMoveEnabledSpriteFrame = moveEnabledSpriteFrame;
+        this._autoMoveDisabledSpriteFrame = moveDisabledSpriteFrame;
         this.refreshAutoAttackIcon();
     }
 
@@ -628,8 +654,8 @@ export class BattleCommon extends BaseWindow {
             return;
         }
         this._autoAttackIcon.spriteFrame = app.combatData.autoPlay.enabled
-            ? this._autoCastEnabledSpriteFrame
-            : this._autoCastDisabledSpriteFrame;
+            ? this._autoMoveEnabledSpriteFrame
+            : this._autoMoveDisabledSpriteFrame;
         this._autoSkillIcon.spriteFrame = app.userModel.isCastModeAuto
             ? this._autoCastEnabledSpriteFrame
             : this._autoCastDisabledSpriteFrame;
@@ -766,6 +792,9 @@ export class BattleCommon extends BaseWindow {
 
     /** 玩家死亡时中断瞄准并隐藏词条选择层，保留奖励流程等待复活 */
     private onHeroDead() {
+        // 死亡后取消尚未完成的背包与装备详情加载，避免晚到的窗口遮住死亡界面。
+        app.uiMgr.invalidateWindowRequests(AppEventType.GAME_EQUIP_WINDOW);
+        app.uiMgr.invalidateWindowRequests(AppEventType.GAME_EQUIP_POP_WINDOW);
         this._skillPanel.cancelAimSessionByExternalPause();
         this.setEntrySelectVisible(false);
     }

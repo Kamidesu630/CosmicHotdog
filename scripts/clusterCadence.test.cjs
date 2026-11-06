@@ -7,6 +7,8 @@ const plan = JSON.parse(fs.readFileSync('outputs/wave-cadence-20261105/plan.json
 const units = table('unitData');
 /** 本文件保留上一版30%切换配置的兼容回归，新顺序规则由waveSequence覆盖。 */
 const legacyMaps = JSON.parse(fs.readFileSync('outputs/wave-sequence-20261106/backup/runtime/mapData.json', 'utf8'));
+// 旧波次快照补入当前必填战力字段，兼容测试仍保留旧版刷怪参数。
+for (const id of Object.keys(legacyMaps)) legacyMaps[id].recommendedPower = table('mapData')[id].recommendedPower;
 Object.assign(table('mapData'), legacyMaps);
 for (let id = 1; id <= 200; id++) {
     /** 同一测试子进程内使用冻结波次，不改写正式配置文件。 */

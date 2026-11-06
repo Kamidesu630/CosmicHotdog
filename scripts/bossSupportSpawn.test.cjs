@@ -44,6 +44,8 @@ const SpawnSystem = extractClass('assets/script/game/battle/systems/spawn/enemyS
 function stage(mapId, mode = BattleMode.NORMAL) {
     /** 实际配置构建器。 */
     const data = new SpawnData();
+    /** 旧波次夹具补入新增战力字段，其他历史波次数据保持原样。 */
+    app.dataConfig.getTable('mapData')[mapId].recommendedPower = readConfig('mapData')[mapId].recommendedPower;
     data.initUI(mapId, mode);
     return data.getCurrentStageRuntime();
 }

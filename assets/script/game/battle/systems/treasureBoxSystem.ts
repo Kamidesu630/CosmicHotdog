@@ -7,11 +7,13 @@ import { TreasureBox, TREASURE_BOX_POOL_KEY, TreasureBoxInitData } from '../comm
 import { BattleSpatialHashChannel } from './battleSpatialHashSystem';
 import type { ChunkCoordinate, ChunkStreamingWorld } from './mapGeneration/chunkStreamingWorld';
 import { CHUNK_SIZE } from './mapGeneration/worldGenerationRules';
-import { TreasureBoxMapData, TreasureBoxReward, TreasureBoxRewardData, TreasureBoxRewardGroup } from './treasureBoxRewardData';
+import { EquipmentDropSource, TreasureBoxMapData, TreasureBoxReward, TreasureBoxRewardData, TreasureBoxRewardGroup } from './treasureBoxRewardData';
 import type { TreasureLocationTarget } from './treasureLocationData';
 
 /** 已探索地块的宝箱记录，不预生成未知地块 */
 export interface TreasureBoxSaveEntry {
+    /** 实际装备来源，与是否参与胜利结算的标记分开保存。 */
+    equipmentSource?: EquipmentDropSource;
     /** 地块坐标键 */
     chunkKey: string;
     /** 宝箱位置，空表示该地块已抽取但没有宝箱 */
@@ -28,6 +30,8 @@ export interface TreasureBoxSaveEntry {
 
 /** 当前地面宝箱的空间与地块索引 */
 export interface TreasureBoxRuntime {
+    /** 真实来源用于恢复精英与首领各自的饰品概率。 */
+    equipmentSource?: EquipmentDropSource;
     /** 空间哈希编号 */
     id: number;
     /** 当前地块实例编号 */
@@ -225,7 +229,8 @@ export class TreasureBoxSystem {
                     if (!Number.isSafeInteger(entry.boxId) || entry.boxId <= 0 || entry.position === null
                         || this._extraBoxMap.has(entry.boxId)
                         || (entry.isBossDrop !== undefined && typeof entry.isBossDrop !== 'boolean')
-                        || (entry.isMonsterDrop !== undefined && typeof entry.isMonsterDrop !== 'boolean')) {
+                        || (entry.isMonsterDrop !== undefined && typeof entry.isMonsterDrop !== 'boolean')
+                        || (entry.equipmentSource !== undefined && !['chest', 'elite', 'boss'].includes(entry.equipmentSource))) {
                         throw new Error('[TreasureBoxSystem] 追加宝箱存档非法');
                     }
                     this.addExtraBoxRecord({ ...entry, position: { ...entry.position } });
@@ -278,7 +283,8 @@ export class TreasureBoxSystem {
     }
 
     /** 物品506在掉落位置生成宝箱，未加载地块只保存记录 */
-    public spawnDroppedBox(position: Vec3, isBossDrop: boolean, spawnWorldPosition?: Vec3) {
+    public spawnDroppedBox(position: Vec3, isBossDrop: boolean, spawnWorldPosition?: Vec3,
+        equipmentSource: EquipmentDropSource = isBossDrop ? 'boss' : 'elite') {
         /** 掉落位置所属地块 */
         const coordinate = this._streamingWorld.worldToChunk(position.x, position.y);
         /** 当前目标地块实例，远处掉落没有实体 */
@@ -288,7 +294,7 @@ export class TreasureBoxSystem {
             ? this.findSpawnPosition(coordinate) : position;
         /** 当前掉落宝箱的独立记录 */
         const entry: TreasureBoxSaveEntry = {
-            boxId: this._nextExtraBoxId++, chunkKey: `${coordinate.x},${coordinate.y}`, opened: false, isBossDrop, isMonsterDrop: true,
+            boxId: this._nextExtraBoxId++, chunkKey: `${coordinate.x},${coordinate.y}`, opened: false, isBossDrop, isMonsterDrop: true, equipmentSource,
             position: { x: spawnPosition.x, y: spawnPosition.y, z: spawnPosition.z },
         };
         this.addExtraBoxRecord(entry);
@@ -349,6 +355,7 @@ export class TreasureBoxSystem {
         /** 当前宝箱运行时 */
         const runtime: TreasureBoxRuntime = { id: this._nextBoxId++, chunkInstanceId: instanceId, chunkKey: key,
             worldPosition: worldPosition, box: box, extraBoxId,
+            equipmentSource: extraBoxId === undefined ? 'chest' : this._extraBoxMap.get(extraBoxId).equipmentSource,
             isBossDrop: extraBoxId !== undefined && this._extraBoxMap.get(extraBoxId).isBossDrop === true,
             isMonsterDrop: extraBoxId !== undefined && (this._extraBoxMap.get(extraBoxId).isMonsterDrop === true
                 || this._extraBoxMap.get(extraBoxId).isBossDrop === true) };
@@ -427,11 +434,12 @@ export class TreasureBoxSystem {
         }
         this.removeChunkBox(runtime);
         app.combatData.battleSpatialHashSystem.unregister(BattleSpatialHashChannel.TREASURE_BOX, runtime.id);
-        /** 所有 Boss 宝箱固定开出一件装备，品质与部位权重沿用本关配置 */
-        const rewards = runtime.isBossDrop
-            ? [this._rewardData.rollEquipmentReward()]
-            : this._rewardData.rollReward(Math.random,
-                runtime.extraBoxId === undefined && runtime.chunkKey === this._startingChunkKey, runtime.isBossDrop);
+        /** 旧存档未记录来源时仅沿用旧标记，新存档不将胜利精英误判为首领。 */
+        const equipmentSource = runtime.equipmentSource === undefined
+            ? runtime.isMonsterDrop ? (runtime.isBossDrop ? 'boss' : 'elite') : 'chest' : runtime.equipmentSource;
+        /** 精英和首领按真实来源抽取各自宝箱奖励，胜利收取标记不改变概率。 */
+        const rewards = this._rewardData.rollReward(Math.random,
+            runtime.extraBoxId === undefined && runtime.chunkKey === this._startingChunkKey, runtime.isBossDrop, equipmentSource);
         app.taskSystem.recordTaskProgressByAdd('openChest', 'inGame', 1);
         /** 本次开箱异步生成的奖励，Boss 收取需要等待这些节点 */
         const rewardTasks: Promise<void>[] = [];
@@ -506,13 +514,13 @@ export class TreasureBoxSystem {
 
     /** 每次击杀独立抽取数量与装备，额外保留原死亡宝箱及其他掉落 */
     public async spawnMonsterEquipment(position: Vec3, isBoss: boolean) {
-        /** 精英均匀抽取一至三件，首领均匀抽取二至五件 */
-        const count = isBoss ? 2 + Math.floor(Math.random() * 4) : 1 + Math.floor(Math.random() * 3);
+        /** 精英30%、首领50%概率掉落一件，未命中时不生成装备。 */
+        const count = this._rewardData.rollMonsterEquipmentCount(isBoss);
         /** 低频死亡事件并行生成少量掉落，不新增逐帧调度 */
         const tasks: Promise<void>[] = [];
         for (let index = 0; index < count; index++) {
             /** 复用现有品质与部位抽取结果 */
-            const reward = this._rewardData.rollEquipmentReward();
+            const reward = this._rewardData.rollEquipmentReward(Math.random, isBoss ? 'boss' : 'elite');
             if (reward.kind !== 'equipment') throw new Error('[TreasureBoxSystem] 装备池返回了非装备奖励');
             tasks.push(this.spawnRewardDrop(reward, position, 'monster'));
         }

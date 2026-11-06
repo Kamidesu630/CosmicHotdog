@@ -458,7 +458,7 @@ export class UnitStats extends BattleAttributeStats {
             const itemRuntime = app.itemRuntimeData.getItemRuntime(itemId);
             if (itemRuntime.itemType === 'box') {
                 app.combatData.dropRegistrySystem.spawnDroppedTreasureBox(targetWorldPosition,
-                    this.isBossUnit() || this.unitController.unitData.isStageVictoryElite === true, this._dropSpawnWorldPosition);
+                    this.isBossUnit() || this.unitController.unitData.isStageVictoryElite === true, this._dropSpawnWorldPosition, this.isBossUnit());
                 continue;
             }
             /** 当前掉落初始化参数 */
