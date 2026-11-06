@@ -17,6 +17,7 @@ const Spawn = extractClass('assets/script/game/battle/systems/spawn/enemySpawnSy
     'buildActiveWaveState', 'buildNextSpawnTime', 'getBossSaveData', 'getEnemySaveState', 'restoreSavedEnemy',
     'spawnQuestElite', 'getSaveWaveProgress', 'activateReadyWaveList', 'hasClearedPreviousEnemyForWave',
     'activateRemainingWaveList', 'isRemainingWaveReady', 'buildSequenceWaveState',
+    'tryActivateDaytimeBossAfterMainWaves',
 ], { app, Vec3, BASE_ENEMY_SPAWN_SCALING, BattleMode: { NORMAL: 'normal', ENDLESS: 'endless' }, BattleUnitType: { ENEMY: 'enemy' }, ELITE_INDICATOR_ICON_PATH: 'elite' });
 /** 正式宝箱读写和地块加载方法 */
 const Boxes = extractClass('assets/script/game/battle/systems/treasureBoxSystem.ts', [

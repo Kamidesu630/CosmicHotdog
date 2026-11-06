@@ -44,7 +44,8 @@ export const SPAWN_CHUNK_RANGE = 10;
 const CHUNK_TYPE_WEIGHT_LIST: readonly ChunkTypeWeight[] = [
     { type: ChunkType.Open, weight: 70 },
     { type: ChunkType.Forest, weight: 20 },
-    { type: ChunkType.Ruins, weight: 10 },
+    // 石头林暂时停用，保留配置便于恢复。
+    { type: ChunkType.Ruins, weight: 0 },
 ];
 
 /** 计算指定坐标的稳定地块 Seed */

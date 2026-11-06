@@ -5,6 +5,7 @@ import app from '../../../../app';
 import { AppEventType } from '../../../../appEventType';
 import { BattleUnitType, BattleWavePopulation } from '../unitRegistrySystem';
 import type { UnitController, UnitInitData } from '../../../entity/unit/unitController';
+import type { BossBrain } from '../../../entity/unit/bossBrain';
 import type { BuildingController } from '../../../entity/building/buildingController';
 import { BattleFrameTaskCategory } from '../battleFrameScheduler';
 import type { BattleFrameScheduler } from '../battleFrameScheduler';
@@ -97,6 +98,8 @@ interface ActiveSpawnEnemyState {
 
 /** 激活中的波次状态 */
 interface ActiveWaveState {
+    /** 主表波次清场计数，附加精英也计入，循环支援不计入。 */
+    mainPopulation?: BattleWavePopulation;
     /** 当前波独立剩余量，旧波和事件追加不设置。 */
     population?: BattleWavePopulation;
     /** 首领战集群同一时刻最多保留一批，避免人口满后累积 */
@@ -129,6 +132,10 @@ export class EnemySpawnSystems extends BaseWindow {
     private _remainingWaveState: ActiveWaveState = null;
     /** 已实际入场的Boss及其独立支援模板。 */
     private _sequenceBossWave: SpawnWaveRuntime = null;
+    /** 已激活主表波次的剩余名额，死亡与回收沿用单位登记计数。 */
+    private _mainWavePopulations: BattleWavePopulation[] = [];
+    /** 本局白天清场强制入战只触发一次。 */
+    private _hasForcedDaytimeBossBattle = false;
     /** 前十关独立补刷的散怪蜘蛛批次，不参与主波推进计数。 */
     private _earlySpiderWave: ActiveWaveState = null;
     /** 下一批散怪蜘蛛允许开始的战斗时间。 */
@@ -635,6 +642,8 @@ export class EnemySpawnSystems extends BaseWindow {
     private resetWaveState() {
         this._remainingWaveState = null;
         this._sequenceBossWave = null;
+        this._mainWavePopulations = [];
+        this._hasForcedDaytimeBossBattle = false;
         this._earlySpiderWave = null;
         this._nextEarlySpiderTime = 0;
         this._finalEliteSpawned = false;
@@ -833,6 +842,7 @@ export class EnemySpawnSystems extends BaseWindow {
 
     /** 按表顺序一次只推进一个普通波；精英附加波不延长30秒规划基准。 */
     private activateRemainingWaveList() {
+        this.tryActivateDaytimeBossAfterMainWaves();
         if (this._isBossWaveBlocked || !this.isRemainingWaveReady()) return;
         while (this.nextWaveIndex < this.currentStageRuntime.waveList.length) {
             /** 当前待激活的配置波。 */
@@ -974,6 +984,24 @@ export class EnemySpawnSystems extends BaseWindow {
         this.isFinished = false;
     }
 
+    /** 白天主表怪物全部清完后入战，循环支援不阻止触发，也不重复清零冷却。 */
+    private tryActivateDaytimeBossAfterMainWaves() {
+        if (this._hasForcedDaytimeBossBattle || this._sequenceBossWave === null
+            || this.nextWaveIndex < this.currentStageRuntime.waveList.length || app.combatData.isEnemyRetreating
+            || app.dataConfig.getTable('mapData')[String(app.combatData.mapId)].daytime !== true
+            || this._mainWavePopulations.some(population => population.remaining > 0)) return;
+        for (const runtime of app.combatData.unitRegistrySystem.getUnitsByType(BattleUnitType.ENEMY)) {
+            /** 当前仍存活的主线首领控制器。 */
+            const controller = runtime.controller as UnitController;
+            if (controller.unitData.unitType === 'boss' && !runtime.stats.isDead && controller.unitData.skipBossDeathSettlement !== true) {
+                if ((controller.unitBrain as BossBrain).activateAfterMainWavesCleared()) {
+                    this._hasForcedDaytimeBossBattle = true;
+                    return;
+                }
+            }
+        }
+    }
+
     /** 构建激活波次状态 */
     private buildActiveWaveState(waveRuntime: SpawnWaveRuntime) {
         const spawnStartTime = this.currentStageRuntime.advanceByRemaining ? this.elapsedBattleTime : waveRuntime.startTime;
@@ -1008,9 +1036,16 @@ export class EnemySpawnSystems extends BaseWindow {
                     : this.buildNextSpawnTime(spawnStartTime, enemySpawnRuntime, bossProgress.count),
             });
         }
+        /** 控制主波推进的原始计数，附加精英不参与推进等待。 */
+        const population = this.currentStageRuntime.advanceByRemaining && !waveRuntime.bossWave && waveRuntime.advanceTimeout > 0
+            ? { total: waveRuntime.totalCount, remaining: waveRuntime.totalCount } : undefined;
+        /** 主表清场同时统计附加精英，正数波号以外的事件和支援不登记。 */
+        const mainPopulation = this.currentStageRuntime.advanceByRemaining && waveRuntime.wave > 0 && !waveRuntime.bossWave
+            ? population === undefined ? { total: waveRuntime.totalCount, remaining: waveRuntime.totalCount } : population : undefined;
+        if (mainPopulation !== undefined) this._mainWavePopulations.push(mainPopulation);
         return {
-            population: this.currentStageRuntime.advanceByRemaining && !waveRuntime.bossWave && waveRuntime.advanceTimeout > 0
-                ? { total: waveRuntime.totalCount, remaining: waveRuntime.totalCount } : undefined,
+            mainPopulation,
+            population,
             waveRuntime: waveRuntime,
             spawnStartTime: spawnStartTime,
             enemyStateList: enemyStateList,
@@ -1130,6 +1165,8 @@ export class EnemySpawnSystems extends BaseWindow {
             if (activeWaveState.population !== undefined && unitType === 'enemy') {
                 spawnOverride = { ...spawnOverride, normalWaveKind: activeWaveState.waveRuntime.isClusterWave ? 'cluster' : 'normal',
                     wavePopulation: activeWaveState.population };
+            } else if (activeWaveState.mainPopulation !== undefined && unitType === 'elites') {
+                spawnOverride = { ...spawnOverride, wavePopulation: activeWaveState.mainPopulation };
             }
             const enemyNode = await this.spawnEnemy(
                 enemyId,

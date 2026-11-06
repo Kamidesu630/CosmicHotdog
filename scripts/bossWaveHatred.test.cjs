@@ -12,8 +12,10 @@ const heroNode = {};
 const bossPresentationEvents = [];
 /** 受控战斗上下文。 */
 const app = {
+    dataConfig: { getTable: () => ({ 2: { daytime: false } }) },
     commonModel: { gameStatus: true },
     combatData: {
+        mapId: 2,
         heroData: { node: heroNode },
         unitRegistrySystem:{getUnitWorldPositionByNode:()=>({})},
         battleMode: BattleMode.NORMAL,
@@ -48,14 +50,14 @@ const EnemyBrain = extractClass('assets/script/game/entity/unit/enemyBrain.ts', 
 /** 精英仅提供策略，基础流程来自正式普通脑。 */
 const EliteBrain = extractClass('assets/script/game/entity/unit/eliteBrain.ts', [
     'addListener','tryCastReadySkill','updateDecisionTimers','onSkillFinished','usesEliteCombatRules',
-    'unregisterFromCurrentAiScheduler',
+    'unregisterFromCurrentAiScheduler', 'selectReadySkill',
 ], {app,Vec3:{squaredDistance:()=>10000},Math:skillMath});
 Object.setPrototypeOf(EliteBrain.prototype,EnemyBrain.prototype);
 EliteBrain.prototype.registerToCurrentAiScheduler=function(){this.registrations++;};
 /** Boss 仇恨激活及过场控制的正式方法。 */
 const BossBrain = extractClass('assets/script/game/entity/unit/bossBrain.ts', [
-    'addListener', 'activateHatredByPlayerAttack', 'processFrameTask', 'registerToCurrentAiScheduler',
-], { app });
+    'addListener', 'activateHatredByPlayerAttack', 'processFrameTask', 'registerToCurrentAiScheduler', 'processDaytimeWander',
+], { app, UnitStatus });
 // 恢复正式源码的继承关系，使 super 调用进入真实精英方法。
 Object.setPrototypeOf(BossBrain.prototype, EliteBrain.prototype);
 /** 单位受击的正式方法；锁血模式只隔离父类扣血。 */
@@ -109,7 +111,7 @@ test('普通模式 Boss 波不阻塞，同时激活到时的后续波；无尽�
         /** 到时的 Boss 波和普通波。 */
         const waves = [{ wave: 1, startTime: 2, bossWave: true }, { wave: 2, startTime: 3, bossWave: false }];
         /** 本轮波次调度。 */
-        const system = new SpawnSystem();
+        const system = Object.assign(new SpawnSystem(), { currentStageRuntime: {} });
         Object.assign(system, {
             _isBossWaveBlocked: false, _blockingBossNode: null, nextWaveIndex: 0,
             elapsedBattleTime: 4, currentStageRuntime: { waveList: waves }, activeWaveStateList: [],
@@ -205,7 +207,8 @@ test('Boss 排除冷却中及超范围技能，施法完成后等待随机间隔
     boss._skills = [skill(103, true, 200, false)];
     boss.processFrameTask(4.5);
     await Promise.resolve();
-    assert.equal(boss._skillCastIntervalRemaining, 4.5);
+    // 未完成的施法沿当前规则不追加成功施法间隔。
+    assert.equal(boss._skillCastIntervalRemaining, 0);
 });
 
 test('精英与 Boss 共用随机选技规则，并覆盖施法间隔的上下界', async () => {
@@ -301,7 +304,7 @@ test('被动 Boss 出生仅显示指示器，主动 Boss 保留警告和血条',
     for (const hatred of [false, true]) {
         bossPresentationEvents.length = 0;
         /** 本轮 Boss 波表现入口。 */
-        const system = new SpawnSystem();
+        const system = Object.assign(new SpawnSystem(), { currentStageRuntime: {} });
         await system.tryBlockByBossWave({ bossWave: true, hatred }, {});
         assert.deepEqual(bossPresentationEvents, hatred ? ['warning', 'indicator', 'battle'] : ['indicator']);
     }

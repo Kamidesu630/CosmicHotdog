@@ -87,6 +87,18 @@ export class BossBrain extends EliteBrain {
         return this._hasHatred;
     }
 
+    /** 白天主表清场后立即入战，并让死亡传送重新进入可选状态。 */
+    public activateAfterMainWavesCleared() {
+        // 续局首领可能仍在异步装配技能，待装配完成后由波次调度重试。
+        if (!this._skillsReady) return false;
+        /** 所有主线首领都持有的死亡传送技能。 */
+        const teleport = this._skills.find(skill => skill.configSkillId === 110);
+        teleport.resetSkillCooldown();
+        this._skillCastIntervalRemaining = 0;
+        this.activateHatredByPlayerAttack(this._heroNode);
+        return true;
+    }
+
     /** 玩家首次攻击激活仇恨并开始 Boss 决策 */
     public activateHatredByPlayerAttack(casterNode: Node | undefined) {
         if (this._hasHatred || casterNode !== this._heroNode) {

@@ -11,18 +11,21 @@ const Spawn = extractClass('assets/script/game/battle/systems/spawn/enemySpawnSy
     'buildActiveWaveState', 'buildNextSpawnTime', 'tryBlockByBossWave', 'processSingleWave',
     'getSaveWaveProgress', 'getBossSaveData', 'resumeFromSaveWave', 'resetWaveState', 'validateSaveWave',
     'updateEarlySpiderWave', 'isWaveFinished', 'showClusterWaveArrival',
+    'tryActivateDaytimeBossAfterMainWaves',
 ], { app, BattleMode: { NORMAL: 'normal', ENDLESS: 'endless' }, BattleUnitType: { ENEMY: 'enemy' } });
 /** 创建一个可直接推进战斗时钟的调度器。 */
 function system(id) {
     const spawn = Object.assign(new Spawn(), { currentStageRuntime: stage(id), _unitAllData: table('unitData'),
         elapsedBattleTime: 0, nextWaveIndex: 0, activeWaveStateList: [], _remainingWaveState: null, _sequenceBossWave: null,
         _earlySpiderWave: null, _nextEarlySpiderTime: 0,
+        _mainWavePopulations: [], _hasForcedDaytimeBossBattle: false,
         _bossSupportSourceWave: null, _bossSupportElapsed: -1, _bossSupportClusterInterval: 30,
         _bossSpawnCountMap: new Map(), _finalEliteSpawned: false, _isBossWaveBlocked: false,
         isReady: true, isFinished: false, buildClusterWaveSpawnAreas: count => Array.from({ length: count }, () => ({})),
         hasReachedEnemyMaxCount: () => false,
         resetBossDeathSettlementState() {}, restoreSavedEnemy: async () => ({}) });
     app.combatData.mapId = id; app.combatData.isBossWaveReached = false; app.combatData.isEnemyRetreating = false;
+    app.combatData.unitRegistrySystem = { getUnitsByType: () => [] };
     return spawn;
 }
 test('200关均为60秒散怪及8至18轮群怪，基准5至10分钟，Boss位置和独立支援完整', () => {
@@ -133,6 +136,88 @@ test('自爆怪集群与Boss支援走既有生态抽选，保留组数和总预�
     } finally {
         ecology.clusterWeights = previous;
     }
+});
+
+test('白天主表全部生成并清完含精英才强制Boss入战，支援不阻止且只触发一次', () => {
+    /** 实际白天关卡主表、附加精英和独立支援。 */
+    const spawn = system(5), boss = spawn.currentStageRuntime.waveList.find(wave => wave.bossWave);
+    /** 强制入战触发次数。 */
+    let activations = 0;
+    app.combatData.unitRegistrySystem = { getUnitsByType: () => [{ stats: { isDead: false }, controller: {
+        unitData: { unitType: 'boss' }, unitBrain: { activateAfterMainWavesCleared() { activations++; return true; } },
+    } }] };
+    for (const wave of spawn.currentStageRuntime.waveList) spawn.buildActiveWaveState(wave);
+    spawn._sequenceBossWave = boss;
+    for (const population of spawn._mainWavePopulations) population.remaining = 0;
+    spawn.tryActivateDaytimeBossAfterMainWaves();
+    assert.equal(activations, 0);
+    spawn.nextWaveIndex = spawn.currentStageRuntime.waveList.length;
+    /** 主表附加精英即使不参与推进等待，仍必须清除。 */
+    const eliteWave = spawn.currentStageRuntime.waveList.find(wave => wave.enemySpawnList.some(entry => table('unitData')[entry.enemyId].unitType === 'elites'));
+    const eliteState = spawn.buildActiveWaveState(eliteWave);
+    assert.equal(eliteState.population, undefined);
+    spawn.tryActivateDaytimeBossAfterMainWaves();
+    assert.equal(activations, 0);
+    eliteState.mainPopulation.remaining = 0;
+    /** 循环支援拥有独立计数，但不加入主表清场列表。 */
+    const tracked = spawn._mainWavePopulations.length;
+    const support = spawn.buildActiveWaveState(boss.bossSupportWave);
+    assert.equal(spawn._mainWavePopulations.length, tracked);
+    assert(support.population.remaining > 0);
+    spawn.tryActivateDaytimeBossAfterMainWaves();
+    spawn.tryActivateDaytimeBossAfterMainWaves();
+    assert.equal(activations, 1);
+    spawn.resetWaveState();
+    assert.equal(spawn._mainWavePopulations.length, 0);
+    assert.equal(spawn._hasForcedDaytimeBossBattle, false);
+});
+
+test('夜晚主表清完不强制入战，主表精英出生时绑定独立清场计数', async () => {
+    /** 夜晚关卡不会调用白天专属入战入口。 */
+    const night = system(4);
+    night._sequenceBossWave = night.currentStageRuntime.waveList.find(wave => wave.bossWave);
+    night.nextWaveIndex = night.currentStageRuntime.waveList.length;
+    app.combatData.unitRegistrySystem.getUnitsByType = () => { throw new Error('夜晚不得查询强制入战目标'); };
+    night.tryActivateDaytimeBossAfterMainWaves();
+    /** 白天主表精英实际出生参数要持有清场计数引用。 */
+    const spawn = system(5), wave = spawn.currentStageRuntime.waveList.find(value => value.enemySpawnList.some(entry => table('unitData')[entry.enemyId].unitType === 'elites'));
+    const state = spawn.buildActiveWaveState(wave);
+    spawn.waitUntilGameResumed = async () => {};
+    spawn.findSpawnWorldPosition = () => ({});
+    spawn.elapsedBattleTime = state.spawnStartTime;
+    spawn.showClusterWaveArrival = () => {};
+    spawn.tryBlockByBossWave = async () => {};
+    spawn.spawnEnemy = async (id, position, multiplier, hatred, data) => {
+        assert.equal(data.wavePopulation, state.mainPopulation);
+        assert.equal(data.normalWaveKind, undefined);
+        return {};
+    };
+    assert.equal(await spawn.processSingleWave(state), true);
+});
+
+test('白天清场激活Boss仇恨并清零真实死亡传送冷却，其他技能不重置', () => {
+    /** 冷却仍执行正式技能基类的方法。 */
+    const Skill = extractClass('assets/script/game/battle/systems/battleSkillSystem/bossSkill/baseEnemySkill.ts', ['resetSkillCooldown', 'resetCooldownState']);
+    const teleport = Object.assign(new Skill(), { configSkillId: 110, _cooldownRemaining: 50 });
+    /** 入战表现调用次数。 */
+    let hudCalls = 0;
+    const bossApp = { combatData: { commonBattleHUD: { startBossBattleByHatred() { hudCalls++; } } } };
+    /** 使用正式Boss入战与仇恨入口，不隔离核心状态修改。 */
+    const Brain = extractClass('assets/script/game/entity/unit/bossBrain.ts', ['activateAfterMainWavesCleared', 'activateHatredByPlayerAttack'],
+        { app: bossApp, UnitStatus: { IDLE: 'idle' } });
+    const brain = Object.assign(new Brain(), { _skillsReady: false, _skills: [teleport, { configSkillId: 101, _cooldownRemaining: 30 }],
+        _heroNode: {}, _hasHatred: false, _skillCastIntervalRemaining: 6, unitStats: {},
+        unitController: { setStatus() {} }, registerToCurrentAiScheduler() {} });
+    assert.equal(brain.activateAfterMainWavesCleared(), false);
+    assert.equal(teleport._cooldownRemaining, 50);
+    assert.equal(hudCalls, 0);
+    brain._skillsReady = true;
+    assert.equal(brain.activateAfterMainWavesCleared(), true);
+    assert.equal(brain._hasHatred, true);
+    assert.equal(teleport._cooldownRemaining, 0);
+    assert.equal(brain._skills[1]._cooldownRemaining, 30);
+    assert.equal(brain._skillCastIntervalRemaining, 0);
+    assert.equal(hudCalls, 1);
 });
 
 test('前十关开场散怪结束后每秒独立补一只蜘蛛，阻塞不积压且不影响主波计数', () => {
