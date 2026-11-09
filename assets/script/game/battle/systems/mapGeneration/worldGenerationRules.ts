@@ -18,6 +18,18 @@ export interface ChunkConnectionSet {
     top: EdgeConnectionData;
 }
 
+/** 地块各侧是否需要预留障碍边界净空 */
+export interface ChunkObstacleBoundary {
+    /** 左侧存在非森林交界 */
+    left: boolean;
+    /** 右侧存在非森林交界 */
+    right: boolean;
+    /** 下侧存在非森林交界 */
+    bottom: boolean;
+    /** 上侧存在非森林交界 */
+    top: boolean;
+}
+
 /** 地块类型权重 */
 interface ChunkTypeWeight {
     type: ChunkType;
@@ -74,6 +86,32 @@ export function getChunkType(chunkSeed: number, chunkX: number, chunkY: number, 
         }
     }
     throw new Error('[WorldGenerationRules] 地块类型权重选择结果越界');
+}
+
+/** 根据相邻八块地形确定边界留白，包含斜角且不依赖加载顺序 */
+export function getChunkObstacleBoundary(worldSeed: number, chunkX: number, chunkY: number, spawnChunkX = 0, spawnChunkY = 0): ChunkObstacleBoundary {
+    /** 当前地块是否需要实际碰撞净空 */
+    const requiresClearance = getChunkType(getChunkSeed(worldSeed, chunkX, chunkY), chunkX, chunkY, spawnChunkX, spawnChunkY) !== ChunkType.Forest;
+    /** 非森林地块四侧都留白，森林仅处理与非森林相邻的边及角 */
+    const boundary = { left: requiresClearance, right: requiresClearance, bottom: requiresClearance, top: requiresClearance };
+    if (requiresClearance) {
+        return boundary;
+    }
+    for (let offsetY = -1; offsetY <= 1; offsetY++) {
+        for (let offsetX = -1; offsetX <= 1; offsetX++) {
+            /** 相邻地块横坐标 */
+            const neighborX = chunkX + offsetX;
+            /** 相邻地块纵坐标 */
+            const neighborY = chunkY + offsetY;
+            if (getChunkType(getChunkSeed(worldSeed, neighborX, neighborY), neighborX, neighborY, spawnChunkX, spawnChunkY) !== ChunkType.Forest) {
+                if (offsetX < 0) boundary.left = true;
+                if (offsetX > 0) boundary.right = true;
+                if (offsetY < 0) boundary.bottom = true;
+                if (offsetY > 0) boundary.top = true;
+            }
+        }
+    }
+    return boundary;
 }
 
 /** 获取地块四边的共享连接数据 */

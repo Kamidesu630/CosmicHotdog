@@ -1,5 +1,6 @@
 import { BoxCollider2D, Node, UITransform, Vec2, Vec3 } from 'cc';
-import { ChunkGenerationProfile, SpawnItemConfig, SpawnRule } from './chunkGenerationProfile';
+import { ChunkGenerationProfile, ChunkType, SpawnItemConfig, SpawnRule } from './chunkGenerationProfile';
+import type { ChunkObstacleBoundary } from './worldGenerationRules';
 import { deriveSeed, SeededRandom } from './seededRandom';
 import { isSpawnCircleIntersectReservedArea, ReservedArea } from './reservedArea';
 
@@ -21,6 +22,8 @@ export interface ChunkGeneratorConfig {
     connectivityCellSize: number;
     /** 连通性检测通行余量 */
     connectivityClearance: number;
+    /** 四侧障碍边界留白规则 */
+    obstacleBoundary: ChunkObstacleBoundary;
     /** 障碍注册器 */
     obstacleRegistry: ChunkObstacleRegistry;
     /** 地块世界中心横坐标 */
@@ -43,6 +46,18 @@ export interface ChunkGeneratorConfig {
     onBeforeRecycleNode(node: Node, occludesPlayer: boolean): void;
 }
 
+/** 缩放及翻转后的碰撞包围盒 */
+interface ObstacleBounds {
+    /** 最小横坐标 */
+    minX: number;
+    /** 最大横坐标 */
+    maxX: number;
+    /** 最小纵坐标 */
+    minY: number;
+    /** 最大纵坐标 */
+    maxY: number;
+}
+
 /** 已生成障碍占用记录 */
 interface SpawnedObstacle {
     /** 世界横坐标 */
@@ -53,6 +68,8 @@ interface SpawnedObstacle {
     spawnRadius: number;
     /** 是否为石头，用于预留额外通行间距 */
     isStone: boolean;
+    /** 地块本地坐标中的实际碰撞包围盒 */
+    bounds: ObstacleBounds;
 }
 
 /** 聚集区域记录 */
@@ -99,6 +116,10 @@ interface GenerationRuleRuntime {
 
 /** 单 Chunk 确定性地图生成器 */
 export class ChunkGenerator {
+    /** 非森林障碍碰撞边界之间的最小净空 */
+    private readonly _obstacleClearance = 80;
+    /** 当前地块是否使用实际碰撞净空规则 */
+    private _useColliderSpacing = false;
     /** 石头与树木、石头与石头之间额外增加的间距 */
     private readonly _stoneSpacingPadding = 75;
     /** 实体层根节点 */
@@ -138,6 +159,7 @@ export class ChunkGenerator {
     public beginGenerate(seed: number, profile: ChunkGenerationProfile) {
         this.clear();
         this._generationSeed = seed;
+        this._useColliderSpacing = profile.type !== ChunkType.Forest;
         this._generationRuleIndex = 0;
         this.pushGenerationRule(seed, profile, 'tree', profile.treeRule);
         this.pushGenerationRule(seed, profile, 'stone', profile.stoneRule);
@@ -293,14 +315,24 @@ export class ChunkGenerator {
         const spawnRadius = item.spawnRadius * scaleFactor;
         /** 当前元素是否为石头 */
         const isStone = elementType === 'stone';
-        if (!this.tryPlaceItem(node, colliderList, rule, random, clusterList, useCluster, spawnRadius, isStone)) {
+        /** 单次计算缩放和翻转后的碰撞轮廓，供本次全部候选点复用 */
+        const bounds = item.obstacle ? this.collectObstacleBounds(node, colliderList) : null;
+        if (!this.tryPlaceItem(node, colliderList, rule, random, clusterList, useCluster, spawnRadius, isStone, bounds)) {
             this._config.recyclePooledNode(item.poolKey, node);
             return;
         }
         /** 当前节点障碍编号列表 */
         const obstacleSourceIdList = this.registerObstacleList(seed, elementType, spawnIndex, colliderList);
         if (item.obstacle) {
-            this._spawnedObstacleList.push({ x: node.position.x - this._config.originX, y: node.position.y - this._config.originY, spawnRadius, isStone });
+            /** 成功放置后的地块本地横坐标 */
+            const x = node.position.x - this._config.originX;
+            /** 成功放置后的地块本地纵坐标 */
+            const y = node.position.y - this._config.originY;
+            bounds.minX += x;
+            bounds.maxX += x;
+            bounds.minY += y;
+            bounds.maxY += y;
+            this._spawnedObstacleList.push({ x, y, spawnRadius, isStone, bounds });
         }
         this._generatedNodeList.push({
             node: node,
@@ -315,7 +347,7 @@ export class ChunkGenerator {
     /** 尝试寻找合法且保持连通的位置 */
     private tryPlaceItem(
         node: Node, colliderList: BoxCollider2D[], rule: SpawnRule, random: SeededRandom,
-        clusterList: SpawnCluster[], useCluster: boolean, spawnRadius: number, isStone: boolean
+        clusterList: SpawnCluster[], useCluster: boolean, spawnRadius: number, isStone: boolean, bounds: ObstacleBounds
     ) {
         /** 横向均匀生成范围 */
         const rangeX = this._config.width * 0.5 - rule.mapPadding;
@@ -337,7 +369,10 @@ export class ChunkGenerator {
             if (colliderList.length > 0 && this.isColliderInsideOriginCircle(colliderList, rule.spawnExclusionRadius)) {
                 continue;
             }
-            if (colliderList.length > 0 && !this.isSpacingValid(candidate.x, candidate.y, spawnRadius, isStone)) {
+            if (colliderList.length > 0 && !this.isColliderClearanceValid(candidate.x, candidate.y, bounds)) {
+                continue;
+            }
+            if (colliderList.length > 0 && !this._useColliderSpacing && !this.isSpacingValid(candidate.x, candidate.y, spawnRadius, isStone)) {
                 continue;
             }
             if (colliderList.length > 0 && !this.isConnectivityPreserved(candidate.x, candidate.y, spawnRadius)) {
@@ -369,7 +404,62 @@ export class ChunkGenerator {
         return new Vec2(cluster.x + Math.cos(angle) * radius, cluster.y + Math.sin(angle) * radius);
     }
 
-    /** 检查候选障碍生成间距 */
+    /** 检查实际碰撞净空，四侧各留一半间距保证跨地块通行 */
+    private isColliderClearanceValid(x: number, y: number, bounds: ObstacleBounds) {
+        /** 当前候选碰撞包围盒的最小横坐标 */
+        const minX = x + bounds.minX;
+        /** 当前候选碰撞包围盒的最大横坐标 */
+        const maxX = x + bounds.maxX;
+        /** 当前候选碰撞包围盒的最小纵坐标 */
+        const minY = y + bounds.minY;
+        /** 当前候选碰撞包围盒的最大纵坐标 */
+        const maxY = y + bounds.maxY;
+        /** 地块左右允许的碰撞边界范围 */
+        const limitX = this._config.width * 0.5 - this._obstacleClearance * 0.5;
+        /** 地块上下允许的碰撞边界范围 */
+        const limitY = this._config.height * 0.5 - this._obstacleClearance * 0.5;
+        /** 与非森林相邻的边及角需要保留的边界 */
+        const boundary = this._config.obstacleBoundary;
+        if ((boundary.left && minX < -limitX) || (boundary.right && maxX > limitX)
+            || (boundary.bottom && minY < -limitY) || (boundary.top && maxY > limitY)) {
+            return false;
+        }
+        if (this._useColliderSpacing) {
+            for (let index = 0; index < this._spawnedObstacleList.length; index++) {
+                /** 已生成障碍的实际碰撞包围盒 */
+                const other = this._spawnedObstacleList[index].bounds;
+                /** 两包围盒横向净空 */
+                const gapX = Math.max(0, minX - other.maxX, other.minX - maxX);
+                /** 两包围盒纵向净空 */
+                const gapY = Math.max(0, minY - other.maxY, other.minY - maxY);
+                if (gapX * gapX + gapY * gapY < this._obstacleClearance * this._obstacleClearance) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    /** 每个生成元素仅计算一次相对节点原点的实际碰撞包围盒 */
+    private collectObstacleBounds(node: Node, colliderList: BoxCollider2D[]): ObstacleBounds {
+        /** 节点世界坐标，用于消除对象池上次位置的影响 */
+        const origin = node.worldPosition;
+        /** 合并所有子碰撞器后的相对包围盒 */
+        const bounds = { minX: Infinity, maxX: -Infinity, minY: Infinity, maxY: -Infinity };
+        for (let index = 0; index < colliderList.length; index++) {
+            /** 当前碰撞器的实际世界顶点 */
+            const points = this.collectBoxWorldPoints(colliderList[index]);
+            for (let pointIndex = 0; pointIndex < points.length; pointIndex++) {
+                bounds.minX = Math.min(bounds.minX, points[pointIndex].x - origin.x);
+                bounds.maxX = Math.max(bounds.maxX, points[pointIndex].x - origin.x);
+                bounds.minY = Math.min(bounds.minY, points[pointIndex].y - origin.y);
+                bounds.maxY = Math.max(bounds.maxY, points[pointIndex].y - origin.y);
+            }
+        }
+        return bounds;
+    }
+
+    /** 森林保留原有占用圆和石头额外间距规则 */
     private isSpacingValid(x: number, y: number, radius: number, isStone: boolean) {
         for (let index = 0; index < this._spawnedObstacleList.length; index++) {
             /** 当前已有障碍 */

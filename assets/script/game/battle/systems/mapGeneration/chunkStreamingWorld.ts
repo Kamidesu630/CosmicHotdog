@@ -2,7 +2,7 @@ import { Node, Prefab, Vec2 } from 'cc';
 import { ChunkPrefabSet, ChunkType, createChunkGenerationProfile } from './chunkGenerationProfile';
 import { ChunkGenerator, ChunkObstacleRegistry } from './chunkGenerator';
 import { ReservedArea } from './reservedArea';
-import { CHUNK_SIZE, CONNECTION_DEPTH, createConnectionReservedAreaList, getChunkConnectionSet, getChunkSeed, getChunkType, SPAWN_SAFE_RADIUS } from './worldGenerationRules';
+import { CHUNK_SIZE, CONNECTION_DEPTH, createConnectionReservedAreaList, getChunkConnectionSet, getChunkObstacleBoundary, getChunkSeed, getChunkType, SPAWN_SAFE_RADIUS } from './worldGenerationRules';
 
 /** 地块坐标 */
 export interface ChunkCoordinate {
@@ -347,6 +347,7 @@ export class ChunkStreamingWorld {
             height: CHUNK_SIZE,
             connectivityCellSize: 64,
             connectivityClearance: 25,
+            obstacleBoundary: getChunkObstacleBoundary(this._worldSeed, chunkX, chunkY, this._spawnChunkX, this._spawnChunkY),
             obstacleRegistry: this._config.obstacleRegistry,
             originX: originX,
             originY: originY,
