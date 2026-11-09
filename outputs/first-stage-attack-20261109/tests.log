@@ -1,0 +1,114 @@
+﻿TAP version 13
+# Subtest: 正式关卡加载器与计时面板对十关时长和倍率的解释一致
+ok 1 - 正式关卡加载器与计时面板对十关时长和倍率的解释一致
+  ---
+  duration_ms: 192.8871
+  type: 'test'
+  ...
+# Subtest: 旧关卡兼容倍率一，缺项、零值、负值和非法数字明确报错
+ok 2 - 旧关卡兼容倍率一，缺项、零值、负值和非法数字明确报错
+  ---
+  duration_ms: 0.7443
+  type: 'test'
+  ...
+# Subtest: 全部关卡精确50%强化新怪，独立属性快照和无尽模式保持正确
+ok 3 - 全部关卡精确50%强化新怪，独立属性快照和无尽模式保持正确
+  ---
+  duration_ms: 32.1569
+  type: 'test'
+  ...
+# Subtest: 排队跨中场按实际初始化时刻强化，已存活、配置缓存和友军召唤物不变
+ok 4 - 排队跨中场按实际初始化时刻强化，已存活、配置缓存和友军召唤物不变
+  ---
+  duration_ms: 1.0289
+  type: 'test'
+  ...
+# Subtest: 存档中的出生倍率非法时拒绝恢复，旧存档保持兼容
+ok 5 - 存档中的出生倍率非法时拒绝恢复，旧存档保持兼容
+  ---
+  duration_ms: 0.4166
+  type: 'test'
+  ...
+# Subtest: 旧经验单位按比例换算，保留等级并限制旧曲线余量，不重复换算新存档
+ok 6 - 旧经验单位按比例换算，保留等级并限制旧曲线余量，不重复换算新存档
+  ---
+  duration_ms: 13.7507
+  type: 'test'
+  ...
+# Subtest: 全部关卡未配置独立字段和覆盖时，常规和集群倍率均严格沿用旧协议
+ok 7 - 全部关卡未配置独立字段和覆盖时，常规和集群倍率均严格沿用旧协议
+  ---
+  duration_ms: 3876.4375
+  type: 'test'
+  ...
+# Subtest: 当前200关集群狼与飞龙同档强化，普通波同种怪和其他集群保持普通倍率
+ok 8 - 当前200关集群狼与飞龙同档强化，普通波同种怪和其他集群保持普通倍率
+  ---
+  duration_ms: 3241.4899
+  type: 'test'
+  ...
+# Subtest: 集群狼与飞龙跨中场锁定独立属性，恢复存档不受新配置覆盖
+ok 9 - 集群狼与飞龙跨中场锁定独立属性，恢复存档不受新配置覆盖
+  ---
+  duration_ms: 35.3223
+  type: 'test'
+  ...
+# Subtest: 精英与集群狼独立配置必须是五个正数，不接受不完整或非法倍率
+ok 10 - 精英与集群狼独立配置必须是五个正数，不接受不完整或非法倍率
+  ---
+  duration_ms: 19.7638
+  type: 'test'
+  ...
+# Subtest: 第四关后生命经验按相对上半场倍率替换，攻击护甲速度及非目标单位不变
+ok 11 - 第四关后生命经验按相对上半场倍率替换，攻击护甲速度及非目标单位不变
+  ---
+  duration_ms: 11.8185
+  type: 'test'
+  ...
+# Subtest: 第三关不启用覆盖，第四关中场前后及延迟实际初始化使用正确快照
+ok 12 - 第三关不启用覆盖，第四关中场前后及延迟实际初始化使用正确快照
+  ---
+  duration_ms: 24.5025
+  type: 'test'
+  ...
+# Subtest: 存档出生快照保留，重载配置及跨半场恢复不重复叠加生命经验
+ok 13 - 存档出生快照保留，重载配置及跨半场恢复不重复叠加生命经验
+  ---
+  duration_ms: 24.7711
+  type: 'test'
+  ...
+# Subtest: 覆盖字段为空表示关闭，配置缺项及非法值明确报错
+ok 14 - 覆盖字段为空表示关闭，配置缺项及非法值明确报错
+  ---
+  duration_ms: 42.0173
+  type: 'test'
+  ...
+# Subtest: 正式波次生成传递常规与集群来源，月升和方尖碑事件不自动套用
+not ok 15 - 正式波次生成传递常规与集群来源，月升和方尖碑事件不自动套用
+  ---
+  duration_ms: 0.8691
+  type: 'test'
+  location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\normalWavePhaseScaling.test.cjs:173:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of undefined (reading 'advanceByRemaining')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    SourceMethods.processSingleWave (eval at extractClass (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0TestHelpers.cjs:54:12), <anonymous>:10:42)
+    TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\normalWavePhaseScaling.test.cjs:190:34)
+    Test.runInAsyncScope (node:async_hooks:228:14)
+    Test.run (node:internal/test_runner/test:1118:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+    Test.postRun (node:internal/test_runner/test:1247:19)
+    Test.run (node:internal/test_runner/test:1175:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+  ...
+1..15
+# tests 15
+# suites 0
+# pass 14
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 7956.191
