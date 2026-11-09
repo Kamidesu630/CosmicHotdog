@@ -36,8 +36,10 @@ interface GameRulesRow {
     reviveInvincibility: number;
     /** 抖音分享素材模板编号 */
     templateId: string;
-    /** 装备分解回收基础价值的百分比 */
+    /** 已强化装备分解回收价值的百分比 */
     salvageMultiplier: number;
+    /** 未强化装备分解回收基础价值的百分比 */
+    salvageUnenhancedMultiplier: number;
     /** 非经验物品和宝箱共用的拾取半径 */
     itemPickupRadius: number;
     /** 常规狼相对玩家当前移速的追速倍率 */
@@ -105,8 +107,10 @@ export class GameRulesConfig {
 
     /** 抖音分享素材模板编号 */
     private _templateId: string = '';
-    /** 装备分解回收基础价值的百分比 */
+    /** 已强化装备分解回收价值的百分比 */
     private _salvageMultiplier = 0;
+    /** 未强化装备分解回收基础价值的百分比 */
+    private _salvageUnenhancedMultiplier = 0;
     /** 非经验物品和宝箱共用的拾取半径 */
     private _itemPickupRadius = 0;
     /** 常规狼的动态追速倍率 */
@@ -152,6 +156,10 @@ export class GameRulesConfig {
             throw new Error(`[GameRulesConfig] 装备分解回收百分比非法: salvageMultiplier=${gameRules.salvageMultiplier}`);
         }
         this._salvageMultiplier = gameRules.salvageMultiplier;
+        if (!Number.isFinite(gameRules.salvageUnenhancedMultiplier) || gameRules.salvageUnenhancedMultiplier < 0 || gameRules.salvageUnenhancedMultiplier > 100) {
+            throw new Error(`[GameRulesConfig] 未强化装备分解回收百分比非法: salvageUnenhancedMultiplier=${gameRules.salvageUnenhancedMultiplier}`);
+        }
+        this._salvageUnenhancedMultiplier = gameRules.salvageUnenhancedMultiplier;
         this._itemPickupRadius = this.readIntegerRule(gameRules.itemPickupRadius, 'itemPickupRadius', 0);
         /** 远端调参必须完整提供正数，字段缺失或非法直接暴露配置错误。 */
         for (const field of ['wolfPlayerSpeedMultiplier', 'dragonPlayerSpeedMultiplier',
@@ -188,9 +196,14 @@ export class GameRulesConfig {
         return this._chasePlayerBaseSpeedLimitMultiplier;
     }
 
-    /** 获取装备分解回收基础价值的百分比 */
+    /** 获取已强化装备分解回收价值的百分比 */
     public get salvageMultiplier() {
         return this._salvageMultiplier;
+    }
+
+    /** 获取未强化装备分解回收基础价值的百分比 */
+    public get salvageUnenhancedMultiplier() {
+        return this._salvageUnenhancedMultiplier;
     }
 
     /** 获取非经验物品和宝箱共用的拾取半径 */

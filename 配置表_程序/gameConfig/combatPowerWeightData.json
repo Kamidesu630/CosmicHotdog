@@ -14,13 +14,13 @@
   "1003": {
     "name": "暴击率",
     "key": "critRate",
-    "weight": 15,
+    "weight": 5,
     "unit": "percentPoint"
   },
   "1004": {
     "name": "额外暴击伤害增量",
     "key": "critDamage",
-    "weight": 8,
+    "weight": 3,
     "unit": "percentPoint"
   },
   "1005": {

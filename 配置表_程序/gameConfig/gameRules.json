@@ -13,13 +13,14 @@
     "reviveInvincibility": 3,
     "refreshCount": 2,
     "rerollCount": 2,
-    "salvageMultiplier": 50,
+    "salvageMultiplier": 20,
     "physicalAdDailyLimit": 3,
     "shopRefreshLimit": 3,
     "itemPickupRadius": 75,
     "wolfPlayerSpeedMultiplier": 0.75,
     "dragonPlayerSpeedMultiplier": 1.1,
     "moonriseWolfPlayerSpeedMultiplier": 0.85,
-    "chasePlayerBaseSpeedLimitMultiplier": 2
+    "chasePlayerBaseSpeedLimitMultiplier": 2,
+    "salvageUnenhancedMultiplier": 15
   }
 }

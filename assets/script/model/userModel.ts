@@ -638,7 +638,10 @@ export class UserModel{
                 materialGold += material.price * cost.count;
             }
         }
-        return this.equipment.getSalvageGold(uid, app.gameRulesConfig.salvageMultiplier, materialGold);
+        /** 高于装备初始等级才算已强化，系统赠送的初始等级不算付费升级。 */
+        const multiplier = item.enhanceLevel > row.initEnhanceLevel
+            ? app.gameRulesConfig.salvageMultiplier : app.gameRulesConfig.salvageUnenhancedMultiplier;
+        return this.equipment.getSalvageGold(uid, multiplier, materialGold);
     }
 
     /** 装备删除与回收金币同步保存，再统一通知金币变化 */

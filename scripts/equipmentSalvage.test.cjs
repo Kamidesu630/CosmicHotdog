@@ -35,7 +35,8 @@ function createUser() {
     const app = {
         dataConfig: { getTable: readConfig },
         equipmentGrowthData: materialCosts,
-        gameRulesConfig: { salvageMultiplier: readConfig('gameRules')[1].salvageMultiplier },
+        gameRulesConfig: { salvageMultiplier: readConfig('gameRules')[1].salvageMultiplier,
+            salvageUnenhancedMultiplier: readConfig('gameRules')[1].salvageUnenhancedMultiplier },
         notification: {
             on(type, handler, target) { listeners.set(target, { type, handler }); },
             off(type, handler, target) { listeners.delete(target); },
@@ -64,21 +65,23 @@ function createUser() {
 
 test('正式规则读取回收百分比，允许小数，缺失或超出百分比范围直接报错', async () => {
     /** 正式规则字段读取与校验方法 */
-    const Rules = extractClass('assets/script/game/battle/config/gameRulesConfig.ts', ['ensureInitialized', 'readIntegerRule', 'salvageMultiplier'], {
+    const Rules = extractClass('assets/script/game/battle/config/gameRulesConfig.ts', ['ensureInitialized', 'readIntegerRule', 'salvageMultiplier', 'salvageUnenhancedMultiplier'], {
         BATTLE_ENTRY_SLOT_CAPACITY: 6, BATTLE_WEAPON_SLOT_CAPACITY: 5,
     });
-    for (const value of [50, 12.5, 0, 100, undefined, -1, 101, NaN]) {
-        /** 本轮规则配置 */
-        const table = readConfig('gameRules');
-        table['1'].salvageMultiplier = value;
-        /** 使用本轮配置的规则实例 */
-        const rules = new Rules();
-        rules._dataConfig = { getTable: () => table };
-        if (Number.isFinite(value) && value >= 0 && value <= 100) {
-            await rules.ensureInitialized();
-            assert.equal(rules.salvageMultiplier, value);
-        } else {
-            await assert.rejects(rules.ensureInitialized(), /回收百分比非法/);
+    for (const field of ['salvageMultiplier', 'salvageUnenhancedMultiplier']) {
+        for (const value of [20, 15, 12.5, 0, 100, undefined, -1, 101, NaN]) {
+            /** 本轮规则配置 */
+            const table = readConfig('gameRules');
+            table['1'][field] = value;
+            /** 使用本轮配置的规则实例 */
+            const rules = new Rules();
+            rules._dataConfig = { getTable: () => table };
+            if (Number.isFinite(value) && value >= 0 && value <= 100) {
+                await rules.ensureInitialized();
+                assert.equal(rules[field], value);
+            } else {
+                await assert.rejects(rules.ensureInitialized(), /回收百分比非法/);
+            }
         }
     }
 });
@@ -117,17 +120,17 @@ test('报价不改数据，分解仓库实例与金币一起保存，同配置�
     const [item, other] = user.equipment.getWarehouseInstances();
     /** 确认前完整存档 */
     const before = user.equipment.snapshot();
-    assert.equal(user.getEquipmentSalvageGold(item.uid), 550);
+    assert.equal(user.getEquipmentSalvageGold(item.uid), 198);
     assert.deepEqual(user.equipment.snapshot(), before);
     /** 分解前保存次数 */
     const saveCount = saves.length;
-    assert.equal(user.decomposeEquipment(item.uid), 550);
-    assert.equal(user._gold, 10550);
+    assert.equal(user.decomposeEquipment(item.uid), 198);
+    assert.equal(user._gold, 10198);
     assert.equal(saves.length, saveCount + 1);
-    assert.equal(saves.at(-1).gold, 10550);
+    assert.equal(saves.at(-1).gold, 10198);
     assert.deepEqual(saves.at(-1).equipment.warehouse, [other]);
     assert.throws(() => user.decomposeEquipment(item.uid), /装备实例不存在/);
-    assert.equal(user._gold, 10550);
+    assert.equal(user._gold, 10198);
     /** 重新读取存档后的装备数据 */
     const reloaded = createUser().user.equipment;
     reloaded.restore(saves.at(-1).equipment);
@@ -146,15 +149,17 @@ test('累计逐级强化勾玉和材料定价后统一折现，免费初始等�
     /** 按真实材料规则累计的材料数量 */
     let materialSpent = 0;
     /** 未强化时仅回收装备基础价格 */
-    assert.equal(user.getEquipmentSalvageGold(item.uid), Math.floor(table['605'].price * 0.5));
+    assert.equal(user.getEquipmentSalvageGold(item.uid), Math.floor(table['605'].price * 0.15));
     while (user.equipment.getInstance(item.uid).enhanceLevel < 8) {
         /** 当前实际强化的目标等级 */
         const targetLevel = user.equipment.getInstance(item.uid).enhanceLevel + 1;
         materialSpent += app.equipmentGrowthData.getEnhanceMaterialCosts(targetLevel).reduce((sum, cost) => sum + cost.count, 0);
         assert.equal(user.equipment.enhance(item.uid, 1000000, cost => goldSpent += cost), 'SUCCESS');
+        assert.equal(user.getEquipmentSalvageGold(item.uid), Math.floor((table['605'].price + goldSpent
+            + materialSpent * readConfig('consumableData')['20004'].price) * 0.2));
     }
     /** 累计基础价格、强化勾玉和材料价值后的预期回收量 */
-    const expected = Math.floor((table['605'].price + goldSpent + materialSpent * readConfig('consumableData')['20004'].price) * 0.5);
+    const expected = Math.floor((table['605'].price + goldSpent + materialSpent * readConfig('consumableData')['20004'].price) * 0.2);
     /** 报价前的完整装备快照 */
     const snapshot = user.equipment.snapshot();
     assert.equal(user.getEquipmentSalvageGold(item.uid), expected);
@@ -176,7 +181,7 @@ test('分解已穿戴装备清空所属槽位，百分比支持小数和零，�
     const item = user.equipment.getWarehouseInstances()[0];
     user.equipment.equip(2, item.uid);
     table['601'].price = 1001;
-    app.gameRulesConfig.salvageMultiplier = 12.5;
+    app.gameRulesConfig.salvageUnenhancedMultiplier = 12.5;
     assert.equal(user.getEquipmentSalvageGold(item.uid), 125);
     assert.equal(user.equipment.getSalvageGold(item.uid, 29), 290);
     for (const percent of [-1, 101, NaN]) assert.throws(() => user.equipment.getSalvageGold(item.uid, percent), /比例非法/);
@@ -184,7 +189,7 @@ test('分解已穿戴装备清空所属槽位，百分比支持小数和零，�
     assert.throws(() => user.decomposeEquipment(item.uid), /价格或比例非法/);
     assert.equal(user.equipment.getSlotInstances(2)[0].uid, item.uid);
     table['601'].price = 1001;
-    app.gameRulesConfig.salvageMultiplier = 0;
+    app.gameRulesConfig.salvageUnenhancedMultiplier = 0;
     events.length = 0;
     assert.equal(user.decomposeEquipment(item.uid), 0);
     assert.equal(user.equipment.getSlotInstances(2)[0], null);
@@ -236,7 +241,7 @@ async function openConfirmation() {
     await Promise.all([detail.onDecompose(), detail.onDecompose()]);
     assert.equal(openCount, 1);
     assert.equal(confirmData.title, '确认分解');
-    assert.equal(confirmData.salvageGold, 550);
+    assert.equal(confirmData.salvageGold, 198);
     /** 使用正式确认与取消方法的弹窗类 */
     const Tips = extractClass('assets/script/game/window/tipsPopUpWindow.ts', ['initWindow', 'onClickConfirm', 'onClickCancel', 'onClickClose'], { Label: 'Label', RichText: 'RichText', TipsPopUpConfirmType });
     /** 当前确认弹窗 */
@@ -249,7 +254,7 @@ async function openConfirmation() {
     tips.initWindow(confirmData);
     assert.equal(tips.views.content.active, false);
     assert.equal(tips.views.content_2.active, true);
-    assert.equal(tips.views.txt_2.string, 'x550');
+    assert.equal(tips.views.txt_2.string, 'x198');
     return { ...context, tips, detail, uid };
 }
 
@@ -270,7 +275,7 @@ test('确认只分解一次，删除前解除详情刷新监听，原有普通�
     /** 当前确认流程 */
     const { user, tips, detail, uid } = await openConfirmation();
     await Promise.all([tips.onClickConfirm(), tips.onClickConfirm()]);
-    assert.equal(user._gold, 10550);
+    assert.equal(user._gold, 10198);
     assert.throws(() => user.equipment.getInstance(uid), /装备实例不存在/);
     assert.equal(detail.closed, true);
     tips.initWindow({ title: '提示', content: '原有内容', confirmType: 0 });

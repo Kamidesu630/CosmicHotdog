@@ -38,13 +38,15 @@ test('真实百级配置连续解锁，越级、重复和满级点击不扣费',
 });
 
 test('金币不足无修改，恰好够用只扣一次', () => {
+    /** 当前第一级价格用于检查差一勾玉与恰好够用的边界。 */
+    const firstPrice = readConfig('talentData')[1].price;
     /** 金币不足账号 */
-    const poor = account(107);
+    const poor = account(firstPrice - 1);
     assert.equal(poor.talent.evolve(1), 'insufficientGold');
     assert.equal(poor.talent.level, 0);
     assert.equal(poor.saved(), null);
     /** 恰好够用账号 */
-    const exact = account(108);
+    const exact = account(firstPrice);
     assert.equal(exact.talent.evolve(1), 'success');
     assert.equal(exact.gold(), 0);
     assert.equal(exact.talent.evolve(1), 'unavailable');
@@ -120,7 +122,7 @@ test('实际用户扣费方法一次保存金币和进度，保存失败时两�
     });
     /** 本次账号 */
     const user = new User();
-    user._gold = 108;
+    user._gold = readConfig('talentData')[1].price;
     user.talent = new TalentData(() => readConfig('talentData'), price => user.purchaseTalent(price), () => user._gold);
     /** 实际落盘内容 */
     let saved = null;

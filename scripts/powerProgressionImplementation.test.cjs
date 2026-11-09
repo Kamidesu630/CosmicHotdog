@@ -93,9 +93,17 @@ test('当前满养成仍按实际属性评分，不伪造八万战力或重复�
         const id = Number(Object.keys(read('equipmentData')).find(key => read('equipmentData')[key].itemType === type && read('equipmentData')[key].grade === 5));
         equip(world, id, 25);
     }
-    assert.equal(world.heroes.getHeroPower(2).totalPower, 41050);
+    assert.equal(world.heroes.getHeroPower(2).totalPower, 32700);
     assert.equal(world.heroes.getHeroPreviewAttributes(2).attack, 744);
     assert.equal(read('mapData')[200].recommendedPower, 80000);
+    /** 基准满级绿装按新暴击权重评分，真实暴击属性保持原值。 */
+    const green = createHero();
+    for (const id of [30011, 605, 621, 637, 669, 685]) equip(green, id, 10);
+    assert.equal(green.heroes.getHeroPower(2).totalPower, 7760);
+    assert.equal(green.equipment.getPower(green.equipment.getSlotInstances(2)[4].uid).totalPower, 1200);
+    assert.equal(green.equipment.getPower(green.equipment.getSlotInstances(2)[5].uid).totalPower, 1500);
+    assert.equal(green.heroes.getHeroPreviewAttributes(2).powerAttributes.critRate, 26);
+    assert.equal(green.heroes.getHeroPreviewAttributes(2).displayAttributes.critDamage, 70);
 });
 
 test('战力差二百为生命两倍攻击一点五倍，差四百封顶；达标不修正', () => {
@@ -230,7 +238,7 @@ test('胜利精英的装备来源跨存档保留，开箱仍使用精英饰品�
         { app, BattleSpatialHashChannel: { TREASURE_BOX: 1 } }, true);
     /** 未加载地块的掉落只保存记录。 */
     const create = () => Object.assign(new Box(), { _chunkRollMap: new Map(), _extraBoxMap: new Map(),
-        _extraBoxesByChunk: new Map(), _openedChunkSet: new Set(), _runtimeByBox: new Map(), _nextExtraBoxId: 1,
+        _extraBoxesByChunk: new Map(), _openedChunkSet: new Set(), _runtimeByBox: new Map(), _targetLootByBoxId: new Map(), _nextExtraBoxId: 1,
         locationRevision: 0, _pendingBossBoxRewards: 0, removeChunkBox() {},
         _streamingWorld: { worldToChunk: () => ({ x: 0, y: 0 }), getLoadedChunkInstanceId: () => null } });
     /** 胜利精英参与首领收取，但真实掉落来源仍为精英。 */
