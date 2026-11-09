@@ -4,6 +4,8 @@ const DOUYIN_RANK_TITLE = '关卡排行榜';
 const DOUYIN_RANK_SUFFIX = '关';
 /** 抖音原生排行榜线上分区 */
 const DOUYIN_RANK_ZONE_ID = 'default';
+/** 抖音原生战力排行榜分区，与关卡榜隔离 */
+const DOUYIN_POWER_RANK_ZONE_ID = 'power';
 
 /** 抖音原生排行榜管理器 */
 export class DouyinRankMgr {
@@ -13,17 +15,37 @@ export class DouyinRankMgr {
     /** 当前抖音登录任务 */
     private _loginPromise: Promise<void> = null;
 
-    /** 打开抖音原生关卡总榜 */
-    public async openTotalRank() {
+    /** 选择并打开抖音原生关卡榜或战力榜 */
+    public async openRank() {
+        /** 用户选择的榜单序号，取消时为负一 */
+        const index = await new Promise<number>((resolve, reject) => {
+            tt.showActionSheet({
+                itemList: ['关卡榜', '战力榜'],
+                success: (result) => resolve(result.tapIndex),
+                fail: (error) => {
+                    if (/cancel/i.test(error.errMsg)) {
+                        resolve(-1);
+                    } else {
+                        reject(new Error(`[DouyinRankMgr] 选择抖音排行榜失败: ${error.errMsg}`));
+                    }
+                },
+            });
+        });
+        if (index === -1) return;
+        await this.openTotalRank(index === 1 ? 'power' : 'all');
+    }
+
+    /** 打开指定类型的抖音原生总榜，默认沿用关卡榜 */
+    public async openTotalRank(type: 'all' | 'power' = 'all') {
         await this.ensureLogin();
         return new Promise<void>((resolve, reject) => {
             tt.getImRankList({
                 rankType: 'all',
-                rankTitle: DOUYIN_RANK_TITLE,
+                rankTitle: type === 'power' ? '战力排行榜' : DOUYIN_RANK_TITLE,
                 dataType: 0,
                 relationType: 'default',
-                suffix: DOUYIN_RANK_SUFFIX,
-                zoneId: DOUYIN_RANK_ZONE_ID,
+                suffix: type === 'power' ? '战力' : DOUYIN_RANK_SUFFIX,
+                zoneId: type === 'power' ? DOUYIN_POWER_RANK_ZONE_ID : DOUYIN_RANK_ZONE_ID,
                 success: () => resolve(),
                 fail: (error) => reject(new Error(`[DouyinRankMgr] 打开抖音排行榜失败: ${error.errMsg}`)),
             });
@@ -35,16 +57,29 @@ export class DouyinRankMgr {
         if (!Number.isInteger(level) || level <= 0) {
             throw new Error(`[DouyinRankMgr] 排行榜关卡编号非法: level=${level}`);
         }
+        await this.reportRankData(level, DOUYIN_RANK_ZONE_ID);
+    }
+
+    /** 上报已持有角色中的最高局外整数战力 */
+    public async reportPowerRank(power: number) {
+        if (!Number.isInteger(power) || power < 0 || power >= 2147483647) {
+            throw new Error(`[DouyinRankMgr] 排行榜战力数值非法: power=${power}`);
+        }
+        await this.reportRankData(power, DOUYIN_POWER_RANK_ZONE_ID);
+    }
+
+    /** 登录后向指定排行榜分区写入成绩 */
+    private async reportRankData(value: number, zoneId: string) {
         await this.ensureLogin();
         return new Promise<void>((resolve, reject) => {
             tt.setImRankData({
                 dataType: 0,
-                value: String(level),
+                value: String(value),
                 priority: 0,
                 extra: '',
-                zoneId: DOUYIN_RANK_ZONE_ID,
+                zoneId,
                 success: () => resolve(),
-                fail: (error) => reject(new Error(`[DouyinRankMgr] 上报抖音排行榜失败: ${error.errMsg}`)),
+                fail: (error) => reject(new Error(`[DouyinRankMgr] 上报抖音排行榜失败: zoneId=${zoneId}, value=${value}, ${error.errMsg}`)),
             });
         });
     }

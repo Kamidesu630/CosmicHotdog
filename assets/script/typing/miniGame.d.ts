@@ -86,6 +86,15 @@ declare global {
         }): void;
         /** 发起小游戏分享 */
         shareAppMessage(options: ShareAppMessageOptions): void;
+        /** 显示原生操作选择菜单 */
+        showActionSheet(options: {
+            /** 用户可选择的操作名称 */
+            itemList: string[];
+            /** 用户选中操作后的回调 */
+            success: (result: { tapIndex: number }) => void;
+            /** 取消或展示失败的回调 */
+            fail: (error: { errMsg: string }) => void;
+        }): void;
         /** 打开原生排行榜 */
         getImRankList(options: {
             rankType: 'all';

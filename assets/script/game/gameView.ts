@@ -199,6 +199,12 @@ export class GameView extends BaseView {
         }
         if (power === this._lastReportedPower) return;
         this._lastReportedPower = power;
+        if (typeof tt !== 'undefined') {
+            app.douyinRankMgr.reportPowerRank(power).catch((error) => {
+                if (this._lastReportedPower === power) this._lastReportedPower = null;
+                console.warn('[GameView] 抖音战力排行榜上报失败', error);
+            });
+        }
         app.iaaMgr.reportPowerLog(app.heroRuntimeData.getHeroRuntime(heroId).name, power).catch((error) => {
             if (this._lastReportedPower === power) this._lastReportedPower = null;
             console.warn('[GameView] 战力变化日志上报失败', error);

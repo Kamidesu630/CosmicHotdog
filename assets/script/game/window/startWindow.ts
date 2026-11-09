@@ -203,7 +203,7 @@ export class StartWindow extends BaseWindow {
     public async openRankWindow() {
         if (typeof tt !== 'undefined') {
             try {
-                await app.douyinRankMgr.openTotalRank();
+                await app.douyinRankMgr.openRank();
             } catch (error) {
                 console.warn('[StartWindow] 打开抖音排行榜失败', error);
             }
