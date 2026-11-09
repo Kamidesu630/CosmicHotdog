@@ -128,7 +128,7 @@ test('精英三成首领五成直接掉一件，未命中不生成，沿用怪�
 test('真实死亡链仅敌方非召唤精英与首领生成额外装备', () => {
     /** 死亡掉落最小依赖，保留正式方法和位置传递。 */
     const calls = [];
-    const app = { combatData: { dropRegistrySystem: {
+    const app = { combatData: { autoPlay: { beginTargetLoot: () => null }, dropRegistrySystem: {
         spawnMonsterEquipment: async (position, isBoss) => calls.push(isBoss), pickupAllExperienceByHero() {},
     } } };
     const Stats = extractClass('assets/script/game/entity/unit/unitStats.ts', ['spawnDeathDrops'], { app }, true);

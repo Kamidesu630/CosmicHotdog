@@ -7,7 +7,7 @@ export interface BattleDangerSource {
 /** 托管使用的逻辑危险区域，与表现节点生命周期无关 */
 interface DangerZone {
     /** 区域类型 */
-    shape: 'circle' | 'ring' | 'box' | 'projectile';
+    shape: 'circle' | 'ring' | 'box' | 'projectile' | 'avoidance' | 'unit';
     /** 中心横坐标 */
     x: number;
     /** 中心纵坐标 */
@@ -66,6 +66,30 @@ export class BattleDangerZones {
         zone.remaining = remaining;
     }
 
+    /** 精英和首领的近身避让区，评分低于真实伤害区域 */
+    public avoidanceCircle(x: number, y: number, radius: number) {
+        if (Math.hypot(x - this._centerX, y - this._centerY) > radius + this._reach) return;
+        /** 本轮复用的持续避让区域 */
+        const zone = this.next();
+        zone.shape = 'avoidance';
+        zone.x = x;
+        zone.y = y;
+        zone.radius = radius;
+        zone.remaining = 0.3;
+    }
+
+    /** 单位身体与技能伤害分开记录，脱困时身体接触由动态路径预测负责 */
+    public unitCircle(x: number, y: number, radius: number) {
+        if (Math.hypot(x - this._centerX, y - this._centerY) > radius + this._reach) return;
+        /** 本轮复用的单位身体区域 */
+        const zone = this.next();
+        zone.shape = 'unit';
+        zone.x = x;
+        zone.y = y;
+        zone.radius = radius;
+        zone.remaining = 0;
+    }
+
     /** 添加有向矩形，方向为矩形长轴 */
     public box(x: number, y: number, directionX: number, directionY: number, length: number, width: number, remaining: number) {
         if (Math.hypot(x - this._centerX, y - this._centerY) > Math.hypot(length, width) * 0.5 + this._reach) return;
@@ -95,12 +119,13 @@ export class BattleDangerZones {
     }
 
     /** 计算候选速度造成的危险分值，负值越大越危险 */
-    public score(x: number, y: number, velocityX: number, velocityY: number, heroRadius: number) {
+    public score(x: number, y: number, velocityX: number, velocityY: number, heroRadius: number, includeProximity = true) {
         /** 所有危险区域的累计惩罚 */
         let score = 0;
         for (let index = 0; index < this._count; index++) {
             /** 当前危险区域 */
             const zone = this._zones[index];
+            if (!includeProximity && (zone.shape === 'avoidance' || zone.shape === 'unit')) continue;
             /** 候选轨迹与区域之间的安全余量 */
             let clearance: number;
             if (zone.shape === 'projectile') {
@@ -135,7 +160,8 @@ export class BattleDangerZones {
                 }
             }
             // 预留少量安全边界，临近生效的技能优先级更高。
-            if (clearance < 8) score += (clearance - 8) * (zone.shape === 'projectile' ? 40 : 8 + 8 / Math.max(0.2, zone.remaining));
+            if (clearance < 8) score += (clearance - 8) * (zone.shape === 'avoidance' ? 4
+                : zone.shape === 'projectile' ? 40 : 8 + 8 / Math.max(0.2, zone.remaining));
         }
         return score;
     }

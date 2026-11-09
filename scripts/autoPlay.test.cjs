@@ -20,6 +20,7 @@ class Vec3 {
     static squaredDistance(a, b) { return (a.x - b.x) ** 2 + (a.y - b.y) ** 2 + (a.z - b.z) ** 2; }
     static distance(a, b) { return Math.sqrt(this.squaredDistance(a, b)); }
     length() { return Math.hypot(this.x, this.y, this.z); }
+    clone() { return new Vec3(this.x, this.y, this.z); }
 }
 
 /** 为每个测试创建独立应用，避免相互污染 */
@@ -28,13 +29,13 @@ function createWorld(enemies = []) {
     const modules = new Map();
     /** 玩家坐标与属性 */
     const position = new Vec3();
-    const stats = { speed: 100, size: 10 };
+    const stats = { speed: 100, size: 10, pickupRadius: 250 };
     /** 当前战斗依赖 */
     const app = { combatData: {
         heroData: { stats, node: { worldPosition: position, getWorldPosition(out) { out.set(position); } } },
         joystickData: { joystickDir: new Vec3(), joystickRawDir: new Vec3() },
         battleSkillSystem: { getAutoPlayKeepDistance: () => 150 },
-        dropRegistrySystem: { findNearestExperience: () => null },
+        dropRegistrySystem: { findNearestExperience: () => null, tryPickupTargetLoot() {} },
         playerCollisionSystem: { isDirectPathClear: () => true, resolveWorldMovement(start, end, radius, out) { out.set(end); } },
         mapPathfindingSystems: { isDirectPathClear: () => true },
     }, userModel: { isCastModeAuto: true } };
@@ -85,7 +86,8 @@ function createWorld(enemies = []) {
 function enemy(id, x, y = 0) {
     /** 敌人位置 */
     const position = new Vec3(x, y);
-    return { unitId: id, worldPosition: position, useWorldPositionCache: true,
+    return { unitId: id, worldPosition: position, useWorldPositionCache: true, controller: { unitType: 'enemy' },
+        move: { writeCurrentVelocity: out => out.set(0, 0, 0) },
         node: { worldPosition: position, activeInHierarchy: true,
             getWorldPosition(out = new Vec3()) { return out.set(this.worldPosition); } }, stats: { size: 10, isDead: false } };
 }
@@ -456,4 +458,439 @@ test('设置页不重复提供自动技能开关，其他设置仍正常绑定',
     setting.initSetting();
     assert.equal(views.castModeBtn.active, false);
     assert.deepEqual(bound, ['musicBtn', 'soundBtn', 'joystickBtn', 'vibrationBtn', 'layoutBtn']);
+});
+
+test('当前目标死亡后先收完该批掉落，期间不重新索敌或转向其他经验', () => {
+    /** 已锁定目标与下一只反方向敌人 */
+    const target = enemy(1, 500);
+    const next = enemy(2, -600);
+    const world = createWorld([target, next]);
+    world.controller.setEnabled(true);
+    assert(world.controller.getDirection(0.1, world.stats).x > 0.9);
+    assert.equal(world.controller.beginTargetLoot(next.stats), null);
+    /** 死亡回调同步创建批次，掉落落地前也保留真实落点 */
+    const collection = world.controller.beginTargetLoot(target.stats);
+    const first = { position: new Vec3(500, 0), isCollected: false, rewardId: 1 };
+    const second = { position: new Vec3(550, 0), isCollected: false, rewardId: 2 };
+    collection.entries.push(first, second);
+    world.enemies.shift();
+    world.app.combatData.dropRegistrySystem.findNearestExperience = () => { throw new Error('收取目标掉落时不应转向其他经验'); };
+    /** 收取期间不允许提前查询下一只敌人 */
+    const originalSearch = world.app.combatData.unitRegistrySystem.findNearestEnemyNodeByPosition;
+    world.app.combatData.unitRegistrySystem.findNearestEnemyNodeByPosition = () => { throw new Error('收取未结束，不应重新索敌'); };
+    assert(world.controller.getDirection(0.101, world.stats).x > 0.9);
+    first.isCollected = true;
+    assert(world.controller.getDirection(0.101, world.stats).x > 0.9);
+    world.controller.setJoystickTouchActive(true);
+    world.controller.setJoystickTouchActive(false);
+    assert(world.controller.getDirection(0.101, world.stats).x > 0.9);
+    second.isCollected = true;
+    world.app.combatData.unitRegistrySystem.findNearestEnemyNodeByPosition = originalSearch;
+    world.app.combatData.dropRegistrySystem.findNearestExperience = () => null;
+    assert(world.controller.getDirection(0.101, world.stats).x < -0.9);
+});
+
+test('目标零掉落立即继续索敌，关闭托管丢弃旧收取批次且旧回调不影响新目标', () => {
+    /** 当前目标与后续敌人 */
+    const target = enemy(1, 500);
+    const next = enemy(2, -600);
+    const world = createWorld([target, next]);
+    world.controller.setEnabled(true);
+    world.controller.getDirection(0.1, world.stats);
+    assert.equal(world.controller.beginTargetLoot(target.stats).entries.length, 0);
+    world.enemies.shift();
+    assert(world.controller.getDirection(0.101, world.stats).x < -0.9);
+    /** 模拟旧节点回收后迟到的拾取回调 */
+    const oldCollection = world.controller.beginTargetLoot(next.stats);
+    oldCollection.entries.push({ position: new Vec3(-600, 0), isCollected: false, rewardId: 1 });
+    world.controller.setEnabled(false);
+    world.enemies.splice(0, 1, enemy(3, 500));
+    world.controller.setEnabled(true);
+    assert(world.controller.getDirection(0.101, world.stats).x > 0.9);
+    oldCollection.entries[0].isCollected = true;
+    assert(world.controller.getDirection(0.101, world.stats).x > 0.9);
+});
+
+test('收取目标掉落时仍优先规避即将命中的技能', () => {
+    /** 当前目标在右，危险区覆盖追击路线 */
+    const target = enemy(1, 500);
+    const world = createWorld([target]);
+    world.controller.setEnabled(true);
+    world.controller.getDirection(0.1, world.stats);
+    world.controller.beginTargetLoot(target.stats).entries.push({ position: new Vec3(500, 0), isCollected: false, rewardId: 1 });
+    world.enemies.length = 0;
+    world.controller.sources.add({ collectAutoPlayDangers(zones) { zones.circle(50, 0, 100, 0.2); } });
+    assert(world.controller.getDirection(0.101, world.stats).x < -0.9);
+});
+
+test('目标掉落账本按正常拾取半径收取排队奖励，经验飞抵前保持未完成且不重复领取', () => {
+    /** 发奖与经验飞行的引擎边界 */
+    const applied = [];
+    const arrivals = [];
+    const app = { gameRulesConfig: { itemPickupRadius: 75 }, itemRuntimeData: {
+        getItemRuntime: id => ({ itemId: id, itemType: id === 502 ? 'exp' : 'gold', key: 'gold' }),
+    }, combatData: { mapId: 1, heroData: { node: {} }, battleItemSystem: { applyItemRuntime: item => applied.push(item.itemId) } },
+    audioMgr: { playPickUpClip() {} }, taskSystem: { recordTaskProgressByAdd() {} }, notification: { emit() {} } };
+    /** 正式账本、范围检查及完成入口 */
+    const Registry = extractClass('assets/script/game/battle/systems/dropRegistrySystem.ts',
+        ['trackTargetLoot', 'trackLogicalReward', 'claimLogicalReward', 'tryPickupTargetLoot', 'collectLogicalRewards', 'isExpDrop', 'rewardKey', 'finishDropPickup'],
+        { app, Vec3, AppEventType: { HERO_PICKUP_ITEM_EVENT: 'pickup' } }, true);
+    const registry = Object.assign(new Registry(), { _logicalRewards: new Map(), _nextLogicalRewardId: 1,
+        _hudPickupRewardIds: new Set(), _dropMap: new Map(), _pendingSpawnDrops: new Set(), _activePickupCount: 1, tryFinishPickupAllDrops() {},
+        startExpHudPickup(reward, position, ids) {
+            for (const id of ids) this._hudPickupRewardIds.add(id);
+            arrivals.push(() => { for (const id of ids) { this.claimLogicalReward(id); this._hudPickupRewardIds.delete(id); } });
+        } });
+    /** 所有表现尚未出池，账本已经同步登记 */
+    const collection = { entries: [] };
+    const coin = registry.trackTargetLoot(collection, new Vec3(100, 0));
+    const exp = registry.trackTargetLoot(collection, new Vec3(150, 0));
+    registry.trackLogicalReward({ itemId: 501, count: 1, experienceMultiplier: 1, source: 'monster', targetLoot: coin }, coin.position);
+    registry.trackLogicalReward({ itemId: 502, count: 1, experienceMultiplier: 1, source: 'monster', targetLoot: exp }, exp.position);
+    const unrelated = registry.trackLogicalReward({ itemId: 501, count: 1, experienceMultiplier: 1, source: 'monster' }, new Vec3());
+    registry.tryPickupTargetLoot(coin, new Vec3(), 250);
+    assert.equal(coin.isCollected, false);
+    /** 已出池但未落地时先结束原出生流程，不重复从账本直接发奖 */
+    let landed = 0;
+    const pendingDrop = { logicalRewardId: coin.rewardId, finishPendingSpawn() { landed++; } };
+    registry._pendingSpawnDrops.add(pendingDrop);
+    registry.tryPickupTargetLoot(coin, new Vec3(30, 0), 250);
+    assert.equal(landed, 1);
+    assert.equal(coin.isCollected, false);
+    assert.deepEqual(applied, []);
+    registry._pendingSpawnDrops.delete(pendingDrop);
+    registry.tryPickupTargetLoot(coin, new Vec3(30, 0), 250);
+    registry.tryPickupTargetLoot(coin, new Vec3(30, 0), 250);
+    assert.equal(coin.isCollected, true);
+    assert.deepEqual(applied, [501]);
+    assert.equal(registry._logicalRewards.has(unrelated), true);
+    registry.tryPickupTargetLoot(exp, new Vec3(), 250);
+    registry.tryPickupTargetLoot(exp, new Vec3(), 250);
+    assert.equal(arrivals.length, 1);
+    assert.equal(exp.isCollected, false);
+    arrivals[0]();
+    assert.equal(exp.isCollected, true);
+    /** 装备和已有地面节点等待原拾取动画完成 */
+    const equipment = registry.trackTargetLoot(collection, new Vec3());
+    registry.finishDropPickup({ itemId: 601, isBossDrop: false, targetLoot: equipment });
+    assert.equal(equipment.isCollected, true);
+});
+
+test('正式死亡掉落在对象池异步生成之前绑定同一目标批次与真实散落点', () => {
+    /** 当前敌人及其真实死亡掉落方法 */
+    const target = enemy(1, 500);
+    const world = createWorld([target, enemy(2, -600)]);
+    const app = world.app;
+    const Stats = extractClass('assets/script/game/entity/unit/unitStats.ts', ['spawnDeathDrops'],
+        { app, getDropItemPoolKey: () => 'dropItem' }, true);
+    const stats = Object.assign(new Stats(), { size: 10, isDead: false, node: target.node,
+        unitController: { campId: 2, unitType: 'enemy', unitData: { dropPoolId: 1 } },
+        _dropSpawnWorldPosition: new Vec3(), _deathExperienceDropMultiplier: 1,
+        buildDropResultList: () => [{ itemId: 501, count: 1 }, { itemId: 502, count: 3 }],
+        readExperienceDropMultiplier: () => 1, isBossUnit: () => false, resolveDeathDropItemId: id => id,
+        buildScatterWorldPosition: position => new Vec3(position.x + 50, position.y, 0),
+    });
+    target.stats = stats;
+    /** 正式入队登记与引擎生成边界 */
+    const Registry = extractClass('assets/script/game/battle/systems/dropRegistrySystem.ts', ['trackTargetLoot', 'trackLogicalReward'], {}, true);
+    const registry = Object.assign(new Registry(), { _logicalRewards: new Map(), _nextLogicalRewardId: 1,
+        findNearestExperience: () => null, tryPickupTargetLoot() {} });
+    app.combatData.dropRegistrySystem = registry;
+    app.combatData.worldRoot = { entityRoot: {} };
+    app.itemRuntimeData = { getItemRuntime: id => ({ itemId: id, itemType: id === 502 ? 'exp' : 'gold' }) };
+    /** 尚未生成任何实体时已经提供完整收取记录 */
+    const spawned = [];
+    app.objectPoolManager = { spawnAndInit(key, data) { spawned.push(data); return Promise.resolve({}); } };
+    world.controller.setEnabled(true);
+    world.controller.getDirection(0.1, world.stats);
+    assert.equal(stats.spawnDeathDrops(), 2);
+    assert.equal(spawned.length, 2);
+    for (const data of spawned) {
+        assert.equal(data.targetLoot.position.x, 550);
+        assert.equal(data.targetLoot.rewardId, data.logicalRewardId);
+        assert.equal(registry._logicalRewards.get(data.logicalRewardId).targetLoot, data.targetLoot);
+    }
+    world.enemies.shift();
+    assert(world.controller.getDirection(0.101, world.stats).x > 0.9);
+    for (const data of spawned) data.targetLoot.isCollected = true;
+    assert(world.controller.getDirection(0.101, world.stats).x < -0.9);
+});
+
+test('装备异步生成失败显式抛错并撤销未生成的收取等待', async () => {
+    /** 装备对象池失败边界及正式目标记录创建入口 */
+    const Registry = extractClass('assets/script/game/battle/systems/dropRegistrySystem.ts', ['trackTargetLoot'], {}, true);
+    const app = { combatData: { worldRoot: { entityRoot: {} }, dropRegistrySystem: new Registry() },
+        objectPoolManager: { spawnAndInit: async () => { throw new Error('装备生成失败'); } } };
+    const System = extractClass('assets/script/game/battle/systems/treasureBoxSystem.ts', ['spawnRewardDrop'],
+        { app, Vec3, TREASURE_EQUIPMENT_DROP_POOL_KEY: 'equipment' }, true);
+    const system = Object.assign(new System(), { _equipmentSpriteMap: new Map([[601, 'icon']]) });
+    const collection = { entries: [] };
+    await assert.rejects(system.spawnRewardDrop({ kind: 'equipment', equipmentId: 601 }, new Vec3(), 'monster', collection), /装备生成失败/);
+    assert.equal(collection.entries.length, 0);
+});
+
+test('附近精英优先于更近的普通怪和经验，过近时后退保持安全距离', () => {
+    /** 更近普通怪在左，接近的精英在右 */
+    const normal = enemy(1, -100);
+    const elite = enemy(2, 260);
+    elite.controller.unitType = 'elites';
+    const world = createWorld([normal, elite]);
+    world.controller.setEnabled(true);
+    world.app.combatData.dropRegistrySystem.findNearestExperience = () => { throw new Error('精英优先锁定时不应转向经验'); };
+    assert(world.controller.getDirection(0.101, world.stats).x > 0.9);
+    assert.equal(world.controller.beginTargetLoot(normal.stats), null);
+    elite.worldPosition.x = 100;
+    world.controller.suspend();
+    assert(world.controller.getDirection(0.101, world.stats).x < -0.9);
+    assert.notEqual(world.controller.beginTargetLoot(elite.stats), null);
+});
+
+test('精英或首领优先目标保持稳定，离开解除范围后才切换到另一只', () => {
+    /** 先锁定右侧精英，随后更近的首领从左侧接近 */
+    const elite = enemy(1, 260);
+    elite.controller.unitType = 'elites';
+    const world = createWorld([elite]);
+    world.controller.setEnabled(true);
+    world.controller.getDirection(0.101, world.stats);
+    const boss = enemy(2, -200);
+    boss.controller.unitType = 'boss';
+    world.enemies.push(boss);
+    world.controller.getDirection(0.101, world.stats);
+    assert.equal(world.controller.beginTargetLoot(boss.stats), null);
+    // 超过接管范围仍在解除范围内，保持原目标避免边界反复切换。
+    elite.worldPosition.x = 350;
+    world.controller.getDirection(0.101, world.stats);
+    assert.equal(world.controller.beginTargetLoot(boss.stats), null);
+    elite.worldPosition.x = 500;
+    world.controller.getDirection(0.101, world.stats);
+    assert.equal(world.controller.beginTargetLoot(elite.stats), null);
+    assert.notEqual(world.controller.beginTargetLoot(boss.stats), null);
+});
+
+test('精英接近时暂停追逐掉落，离开后继续原批次，精英死亡奖励也不覆盖旧掉落', () => {
+    /** 正在收取左侧普通怪的掉落 */
+    const normal = enemy(1, -500);
+    const world = createWorld([normal]);
+    world.controller.setEnabled(true);
+    world.controller.getDirection(0.101, world.stats);
+    const collection = world.controller.beginTargetLoot(normal.stats);
+    const oldEntry = { position: new Vec3(-550, 0), isCollected: false, rewardId: 1 };
+    collection.entries.push(oldEntry);
+    world.enemies.length = 0;
+    assert(world.controller.getDirection(0.101, world.stats).x < -0.9);
+    /** 精英靠近收取路线时优先向反方向拉开间隔 */
+    const elite = enemy(2, -100);
+    elite.controller.unitType = 'elites';
+    world.enemies.push(elite);
+    assert(world.controller.getDirection(0.101, world.stats).x > 0.9);
+    assert.equal(oldEntry.isCollected, false);
+    elite.worldPosition.x = -1000;
+    assert(world.controller.getDirection(0.101, world.stats).x < -0.9);
+    elite.worldPosition.x = -100;
+    world.controller.getDirection(0.101, world.stats);
+    /** 同一收取批次继续追加优先目标的新掉落 */
+    const eliteLoot = world.controller.beginTargetLoot(elite.stats);
+    assert.equal(eliteLoot, collection);
+    eliteLoot.entries.push({ position: new Vec3(-100, 0), isCollected: false, rewardId: 2 });
+    assert.equal(collection.entries[0], oldEntry);
+    assert.equal(collection.entries.length, 2);
+});
+
+test('远处精英不抢占普通怪目标，优先目标死亡回收后不沿用旧出生身份', () => {
+    /** 远处首领仍未进入接管范围 */
+    const normal = enemy(1, 500);
+    const boss = enemy(2, -700);
+    boss.controller.unitType = 'boss';
+    const world = createWorld([normal, boss]);
+    world.controller.setEnabled(true);
+    assert(world.controller.getDirection(0.101, world.stats).x > 0.9);
+    assert.equal(world.controller.beginTargetLoot(boss.stats), null);
+    boss.worldPosition.x = -100;
+    assert(world.controller.getDirection(0.101, world.stats).x > 0.9);
+    world.enemies.pop();
+    const reused = enemy(3, -500);
+    reused.node = boss.node;
+    reused.node.worldPosition = reused.worldPosition;
+    world.enemies.push(reused);
+    world.controller.getDirection(0.101, world.stats);
+    assert.equal(world.controller.beginTargetLoot(boss.stats), null);
+});
+
+test('真实危险技能规避高于精英距离控制，优先目标也支持无坐标缓存', () => {
+    /** 精英位于右侧，技能危险区在左侧，逃生需要短暂偏离安全间距 */
+    const elite = enemy(1, 100);
+    elite.controller.unitType = 'elites';
+    elite.worldPosition = null;
+    elite.useWorldPositionCache = false;
+    const world = createWorld([elite]);
+    world.controller.setEnabled(true);
+    world.controller.sources.add({ collectAutoPlayDangers(zones) { zones.circle(-50, 0, 100, 0.2); } });
+    assert(world.controller.getDirection(0.101, world.stats).x > 0.9);
+    assert.notEqual(world.controller.beginTargetLoot(elite.stats), null);
+});
+
+test('左右上三面受围时选择下方出口，敌群轻微变化不会来回横跳', () => {
+    /** 三面敌人阻挡目标，后方保留可通行出口 */
+    const left = enemy(1, -55, 0);
+    const right = enemy(2, 55, 0);
+    const upper = enemy(3, 0, 55);
+    const world = createWorld([left, right, upper]);
+    world.app.combatData.dropRegistrySystem.findNearestExperience = () => ({ worldPosition: new Vec3(0, 150) });
+    world.controller.setEnabled(true);
+    /** 连续推进真实位置，检查首次撤退与后续方向持续性 */
+    let previous = new Vec3();
+    for (let tick = 0; tick < 6; tick++) {
+        left.worldPosition.y = tick % 2 === 0 ? 1 : -1;
+        right.worldPosition.y = -left.worldPosition.y;
+        const direction = world.controller.getDirection(0.101, world.stats);
+        assert(direction.y < -0.7, '三面包围应向后方开口突围');
+        if (tick > 0) assert(direction.x * previous.x + direction.y * previous.y > 0.5, '轻微变化不应反复掉头');
+        previous.set(direction);
+        world.position.x += direction.x * world.stats.speed * 0.101;
+        world.position.y += direction.y * world.stats.speed * 0.101;
+    }
+    assert(world.position.y < -45);
+});
+
+test('短时间反复反向或持续受压停留会触发脱困，正常远处站立不触发', () => {
+    /** 正式状态检测器与一侧近身压力 */
+    const Escape = createWorld().load('autoPlayEscape').AutoPlayEscape;
+    const escape = new Escape();
+    const origin = new Vec3();
+    const velocity = new Vec3();
+    const proposed = [new Vec3(1, 0), new Vec3(-1, 0), new Vec3(1, 0)];
+    for (let index = 0; index < proposed.length; index++) {
+        escape.begin(origin, 100, 10, 0.1);
+        escape.addEnemy(new Vec3(65, 0), 10, velocity);
+        assert.equal(escape.shouldEscape(proposed[index].x, proposed[index].y), index === 2);
+        escape.recordDirection(proposed[index]);
+    }
+    escape.reset();
+    for (let tick = 0; tick < 8; tick++) {
+        escape.begin(origin, 100, 10, 0.1);
+        assert.equal(escape.shouldEscape(0, 0), false);
+        escape.recordDirection(origin);
+    }
+    for (let tick = 0; tick < 4; tick++) {
+        escape.begin(origin, 100, 10, 0.1);
+        escape.addEnemy(new Vec3(65, 0), 10, velocity);
+        assert.equal(escape.shouldEscape(0, 0), tick === 3);
+        escape.recordDirection(origin);
+    }
+});
+
+test('实际位移不足可识别顶墙，保持正常前进时不会误判为受困', () => {
+    /** 同一方向持续输出，分别模拟未移动与真实前进 */
+    const Escape = createWorld().load('autoPlayEscape').AutoPlayEscape;
+    for (const moving of [false, true]) {
+        const escape = new Escape();
+        const position = new Vec3();
+        const direction = new Vec3(-1, 0);
+        let triggered = false;
+        for (let tick = 0; tick < 7; tick++) {
+            escape.begin(position, 100, 10, 0.101);
+            escape.addEnemy(new Vec3(position.x + 65, 0), 10, new Vec3());
+            triggered = escape.shouldEscape(-1, 0) || triggered;
+            escape.recordDirection(direction);
+            if (moving) position.x -= 10.1;
+        }
+        assert.equal(triggered, !moving);
+    }
+});
+
+test('突围预测避开正在闭合的缺口，并可被新危险技能打断承诺方向', () => {
+    /** 移动敌人会在前方拦截，当前距离并不能代表路线安全 */
+    const world = createWorld();
+    const escape = new (world.load('autoPlayEscape').AutoPlayEscape)();
+    const zones = new (world.load('battleDangerZones').BattleDangerZones)();
+    const collision = world.app.combatData.playerCollisionSystem;
+    const options = [new Vec3(1, 0), new Vec3(0, -1), new Vec3(-1, 0), new Vec3(0, 1)];
+    escape.begin(new Vec3(), 100, 10, 0.1);
+    escape.addEnemy(new Vec3(100, 0), 10, new Vec3(-100, 0));
+    escape.choose(options, collision, zones);
+    assert(escape.direction.x < 0 || escape.direction.y !== 0, '不应冲向即将闭合的前方缺口');
+    /** 固定三面包围，先选后方出口 */
+    escape.reset();
+    escape.begin(new Vec3(), 100, 10, 0.1);
+    for (const point of [new Vec3(-55, 0), new Vec3(55, 0), new Vec3(0, 55)]) escape.addEnemy(point, 10, new Vec3());
+    assert.equal(escape.shouldEscape(0, 0), true);
+    escape.choose(options, collision, zones);
+    assert.equal(escape.direction.y, -1);
+    zones.circle(0, -80, 60, 0.2);
+    escape.choose(options, collision, zones);
+    assert.notEqual(escape.direction.y, -1, '新危险出现后不能机械保持原突围方向');
+});
+
+test('脱困路径不能穿墙，开阔环境不执行额外突围路径预测', () => {
+    /** 下方有静态障碍，右侧仍可通行 */
+    const world = createWorld();
+    const escape = new (world.load('autoPlayEscape').AutoPlayEscape)();
+    const zones = new (world.load('battleDangerZones').BattleDangerZones)();
+    const collision = {
+        isDirectPathClear(start, end) { return end.y >= -5; },
+        resolveWorldMovement(start, end, radius, out) { out.set(end.x, Math.max(-5, end.y), 0); },
+    };
+    escape.begin(new Vec3(), 100, 10, 0.1);
+    escape.choose([new Vec3(0, -1), new Vec3(1, 0)], collision, zones);
+    assert.equal(escape.direction.x, 1);
+    /** 无敌人时只执行原有十六方向的普通预测 */
+    let queries = 0;
+    world.app.combatData.playerCollisionSystem.isDirectPathClear = () => { queries++; return true; };
+    world.controller.getDirection(0.101, world.stats);
+    assert.equal(queries, 16);
+});
+
+test('突围保留原目标掉落批次，脱离敌群后继续收取，手动接管清理旧方向', () => {
+    /** 先绑定一个目标的死亡掉落，再生成三面包围 */
+    const target = enemy(1, 0, 500);
+    const world = createWorld([target]);
+    world.controller.setEnabled(true);
+    world.controller.getDirection(0.101, world.stats);
+    const batch = world.controller.beginTargetLoot(target.stats);
+    const entry = { position: new Vec3(0, 150), rewardId: 1, isCollected: false };
+    batch.entries.push(entry);
+    world.enemies.splice(0, 1, enemy(2, -55), enemy(3, 55), enemy(4, 0, 55));
+    assert(world.controller.getDirection(0.101, world.stats).y < -0.7);
+    world.enemies.length = 0;
+    for (let tick = 0; tick < 4; tick++) {
+        const direction = world.controller.getDirection(0.101, world.stats);
+        world.position.y += direction.y * 10.1;
+    }
+    assert(world.controller.getDirection(0.101, world.stats).y > 0.7);
+    assert.equal(entry.isCollected, false);
+    world.controller.setJoystickTouchActive(true);
+    world.controller.setJoystickTouchActive(false);
+    entry.isCollected = true;
+    assert.equal(world.controller.getDirection(0.101, world.stats).length(), 0);
+});
+
+test('普通避让中左右评分只差少量收益时保持方向，避免每轮反向', () => {
+    /** 水平通道前方有敌人，左右出口几乎对称 */
+    const front = enemy(1, -0.2, 18);
+    const world = createWorld([front]);
+    world.app.combatData.dropRegistrySystem.findNearestExperience = () => ({ worldPosition: new Vec3(0, 100) });
+    world.app.combatData.playerCollisionSystem = {
+        isDirectPathClear(start, end) { return end.y === 0; },
+        resolveWorldMovement(start, end, radius, out) { out.set(end.x, 0, 0); },
+    };
+    world.controller.setEnabled(true);
+    assert(world.controller.getDirection(0.101, world.stats).x > 0.9);
+    front.worldPosition.x = 0.2;
+    assert(world.controller.getDirection(0.101, world.stats).x > 0.9, '微小评分反转不应立即反向');
+});
+
+test('六十帧调用时按真实累计时间识别受阻，不将决策间隔误当成单帧时间', () => {
+    /** 角色输出移动但实际未推进，模拟贴墙或受推挤 */
+    const world = createWorld([enemy(1, 65)]);
+    world.controller.setEnabled(true);
+    /** 脱困预测比普通十六方向多出的通路查询可作为执行边界 */
+    let queries = 0;
+    let firstEscapeTime = 0;
+    world.app.combatData.playerCollisionSystem.isDirectPathClear = () => { queries++; return true; };
+    for (let frame = 0; frame < 54; frame++) {
+        queries = 0;
+        world.controller.getDirection(1 / 60, world.stats);
+        if (queries > 30 && firstEscapeTime === 0) firstEscapeTime = (frame + 1) / 60;
+    }
+    assert(firstEscapeTime >= 0.5 && firstEscapeTime <= 0.85, '约半秒的真实停滞应触发脱困');
 });

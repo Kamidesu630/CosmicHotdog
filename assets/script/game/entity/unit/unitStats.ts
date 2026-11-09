@@ -415,6 +415,8 @@ export class UnitStats extends BattleAttributeStats {
 
     /** 生成死亡掉落 */
     private spawnDeathDrops() {
+        /** 只有当前托管目标死亡才创建收取批次，零掉落会在下轮立即结束 */
+        const targetLootCollection = app.combatData.autoPlay.beginTargetLoot(this);
         /** 当前单位掉落池编号 */
         const dropPoolId = Number(this.unitController.unitData.dropPoolId);
         if (!Number.isFinite(dropPoolId)) {
@@ -440,7 +442,7 @@ export class UnitStats extends BattleAttributeStats {
         this.node.getWorldPosition(this._dropSpawnWorldPosition);
         if (this.unitController.campId === 2 && this.unitController.unitData.summonerUnitId === undefined
             && (this.unitController.unitType === 'elites' || this.isBossUnit())) {
-            app.combatData.dropRegistrySystem.spawnMonsterEquipment(this._dropSpawnWorldPosition.clone(), this.isBossUnit())
+            app.combatData.dropRegistrySystem.spawnMonsterEquipment(this._dropSpawnWorldPosition.clone(), this.isBossUnit(), targetLootCollection)
                 .catch(error => console.error('[UnitStats] 怪物装备掉落生成失败', error));
         }
         /** 掉落生成任务列表 */
@@ -458,13 +460,17 @@ export class UnitStats extends BattleAttributeStats {
             const itemRuntime = app.itemRuntimeData.getItemRuntime(itemId);
             if (itemRuntime.itemType === 'box') {
                 app.combatData.dropRegistrySystem.spawnDroppedTreasureBox(targetWorldPosition,
-                    this.isBossUnit() || this.unitController.unitData.isStageVictoryElite === true, this._dropSpawnWorldPosition, this.isBossUnit());
+                    this.isBossUnit() || this.unitController.unitData.isStageVictoryElite === true, this._dropSpawnWorldPosition, this.isBossUnit(), targetLootCollection);
                 continue;
             }
-            /** 当前掉落初始化参数 */
+            /** 当前掉落所属的托管收取记录 */
+            const targetLoot = targetLootCollection === null ? undefined
+                : app.combatData.dropRegistrySystem.trackTargetLoot(targetLootCollection, targetWorldPosition);
+            /** 生成前同时绑定账本和真实散落点，异步出池不能漏记 */
             const initData: DropItemInitData = {
+                targetLoot,
                 logicalRewardId: app.combatData.dropRegistrySystem.trackLogicalReward({ itemId, count: dropResult.count,
-                    experienceMultiplier: finalExperienceDropMultiplier, source: 'monster' }, this._dropSpawnWorldPosition),
+                    experienceMultiplier: finalExperienceDropMultiplier, source: 'monster', targetLoot }, this._dropSpawnWorldPosition),
                 itemId: itemId,
                 count: dropResult.count,
                 spawnWorldPosition: this._dropSpawnWorldPosition.clone(),

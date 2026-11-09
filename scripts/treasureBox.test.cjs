@@ -156,7 +156,7 @@ function createBoxSystem(shouldSpawn = true) {
     Object.assign(system, {
         _startingChunkKey: '0,0',
         _chunkRollMap: new Map(), _openedChunkSet: new Set(), _boxByChunkInstance: new Map(), _runtimeByBox: new Map(), _candidateBoxes: [], _nextBoxId: 1,
-        _extraBoxMap: new Map(), _extraBoxesByChunk: new Map(), _activeExtraBoxIds: new Set(), _nextExtraBoxId: 1,
+        _extraBoxMap: new Map(), _extraBoxesByChunk: new Map(), _activeExtraBoxIds: new Set(), _nextExtraBoxId: 1, _targetLootByBoxId: new Map(),
         _rewardData: { shouldSpawn() { calls.rolls++; return shouldSpawn; }, rollReward() { return [{ kind: 'entry', count: 1 }]; } },
         findSpawnPosition() { return new Vec3(0, 0, 0); },
     });

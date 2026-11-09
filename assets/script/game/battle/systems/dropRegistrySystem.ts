@@ -12,6 +12,22 @@ const { ccclass } = _decorator;
 /** 场上可拾取掉落物全局上限 */
 const MAX_ACTIVE_DROP_COUNT = 100;
 
+/** 当前托管目标死亡后需要完成的一批掉落 */
+export interface TargetLootCollection {
+    /** 本批掉落及开箱后追加的奖励 */
+    entries: TargetLootEntry[];
+}
+
+/** 与表现节点生命周期隔离的单份收取记录 */
+export interface TargetLootEntry {
+    /** 实际散落目标位置 */
+    position: Vec3;
+    /** 已入账或已完成装备、宝箱拾取 */
+    isCollected: boolean;
+    /** 普通奖励账本编号，装备与宝箱为零 */
+    rewardId: number;
+}
+
 /** 续局保存的聚合怪物奖励，位置采用组内首个真实掉落点。 */
 export interface LogicalDropSave extends DropRewardPayload {
     /** 原始世界坐标，不使用玩家位置补造掉落。 */
@@ -25,6 +41,8 @@ export interface LogicalDropSave extends DropRewardPayload {
  * - 供拾取检测、回收、动画回调等链路复用。
  */
 export interface DropRuntime {
+    /** 当前托管目标的掉落收取记录，普通掉落不附加 */
+    targetLoot?: TargetLootEntry;
     /** 怪物、地图或宝箱来源，用于结算筛选。 */
     source: 'monster' | 'map' | 'chest';
     /** 掉落唯一编号 */
@@ -65,7 +83,41 @@ export class DropRegistrySystem extends BaseWindow {
         /** 本次独立奖励编号。 */
         const id = this._nextLogicalRewardId++;
         this._logicalRewards.set(id, { ...reward, position: position.clone() });
+        if (reward.targetLoot !== undefined) reward.targetLoot.rewardId = id;
         return id;
+    }
+
+    /** 只为正在收取的目标记录真实落点，不登记全场怪物 */
+    public trackTargetLoot(collection: TargetLootCollection, position: Vec3) {
+        /** 本次收取与节点回收、复用无关 */
+        const entry: TargetLootEntry = { position: position.clone(), isCollected: false, rewardId: 0 };
+        collection.entries.push(entry);
+        return entry;
+    }
+
+    /** 接近目标掉落时复用正常拾取；尚未出池或已满池回收的奖励按账本收取 */
+    public tryPickupTargetLoot(entry: TargetLootEntry, heroPosition: Vec3, experienceRadius: number) {
+        if (entry.rewardId === 0 || this._hudPickupRewardIds.has(entry.rewardId)) return;
+        /** 原掉落可能已进入拾取动画，等待原完成入口更新记录 */
+        const reward = this._logicalRewards.get(entry.rewardId);
+        if (reward === undefined) return;
+        /** 与正常拾取相同的经验、普通物品半径 */
+        const radius = this.isExpDrop(reward.itemId) ? experienceRadius : app.gameRulesConfig.itemPickupRadius;
+        if (Vec3.squaredDistance(heroPosition, entry.position) > radius * radius) return;
+        for (const runtime of this._dropMap.values()) {
+            if (runtime.dropItem.logicalRewardId === entry.rewardId) {
+                this.pickupDrop(runtime, app.combatData.heroData.node);
+                return;
+            }
+        }
+        for (const drop of this._pendingSpawnDrops) {
+            if (drop.logicalRewardId === entry.rewardId) {
+                // 已出池但仍在散落动画中的奖励沿用原落地注册与拾取流程。
+                drop.finishPendingSpawn();
+                return;
+            }
+        }
+        this.collectLogicalRewards(false, entry.rewardId);
     }
     /** 迟到的视觉节点只检查已有账本，不重新创建奖励。 */
     public hasLogicalReward(id: number) { return this._logicalRewards.has(id); }
@@ -74,7 +126,14 @@ export class DropRegistrySystem extends BaseWindow {
         return this._logicalRewards.has(id) && !this._hudPickupRewardIds.has(id);
     }
     /** 单个视觉节点领取时先撤销逻辑账本，重复回调无效。 */
-    private claimLogicalReward(id: number) { return this._logicalRewards.delete(id); }
+    private claimLogicalReward(id: number, completeTargetLoot = true) {
+        /** 账本领取与收取记录共用唯一完成入口 */
+        const reward = this._logicalRewards.get(id);
+        if (reward === undefined) return false;
+        this._logicalRewards.delete(id);
+        if (completeTargetLoot && reward.targetLoot !== undefined) reward.targetLoot.isCollected = true;
+        return true;
+    }
 
     /** 保存未领取账本，包括尚在对象池队列中的奖励；已领取项已删除。 */
     public getLogicalRewardSaveData() {
@@ -115,13 +174,16 @@ export class DropRegistrySystem extends BaseWindow {
     }
 
     /** 磁吸补收对象池队列中的奖励，经验仍等待 HUD 飞抵后入账 */
-    private collectLogicalRewards(experienceOnly: boolean) {
+    private collectLogicalRewards(experienceOnly: boolean, onlyRewardId = 0) {
         /** 同来源、同倍率成批发奖，保持原单件取整语义。 */
         const groups = new Map<string, DropRewardPayload & { position: Vec3; rewardIds: number[] }>();
-        for (const [id, reward] of this._logicalRewards) {
+        /** 单份目标奖励直接按编号读取，避免扫描全场尚未领取的账本 */
+        const rewards = onlyRewardId > 0 ? [[onlyRewardId, this._logicalRewards.get(onlyRewardId)] as const] : this._logicalRewards;
+        for (const [id, reward] of rewards) {
             // 已有 HUD 代理的经验等待飞抵结算，磁吸不能提前重复入账。
             if (this._hudPickupRewardIds.has(id)) continue;
-            if (experienceOnly ? !this.isExpDrop(reward.itemId) : reward.source !== 'monster' || (reward.itemId !== 501 && !this.isExpDrop(reward.itemId))) continue;
+            if (onlyRewardId > 0 ? id !== onlyRewardId
+                : experienceOnly ? !this.isExpDrop(reward.itemId) : reward.source !== 'monster' || (reward.itemId !== 501 && !this.isExpDrop(reward.itemId))) continue;
             /** 保留来源与倍率的奖励聚合键。 */
             const key = this.rewardKey(reward);
             /** 已有的同类奖励批次。 */
@@ -131,7 +193,7 @@ export class DropRegistrySystem extends BaseWindow {
                 previous.count += reward.count;
                 previous.rewardIds.push(id);
             }
-            if (!this.isExpDrop(reward.itemId)) this._logicalRewards.delete(id);
+            if (!this.isExpDrop(reward.itemId)) this.claimLogicalReward(id);
         }
         for (const reward of groups.values()) {
             if (this.isExpDrop(reward.itemId)) {
@@ -217,13 +279,14 @@ export class DropRegistrySystem extends BaseWindow {
     }
 
     /** 掉落物宝箱复用地图宝箱的奖励与地块生命周期 */
-    public spawnDroppedTreasureBox(position: Vec3, isBossDrop: boolean, spawnWorldPosition: Vec3, isBossEquipment: boolean = isBossDrop) {
-        this._treasureBoxSystem.spawnDroppedBox(position, isBossDrop, spawnWorldPosition, isBossEquipment ? 'boss' : 'elite');
+    public spawnDroppedTreasureBox(position: Vec3, isBossDrop: boolean, spawnWorldPosition: Vec3, isBossEquipment: boolean = isBossDrop,
+        targetLootCollection: TargetLootCollection = null) {
+        this._treasureBoxSystem.spawnDroppedBox(position, isBossDrop, spawnWorldPosition, isBossEquipment ? 'boss' : 'elite', targetLootCollection);
     }
 
     /** 精英与首领死亡直接散落装备，沿用当前关卡品质池与装备对象池 */
-    public spawnMonsterEquipment(position: Vec3, isBoss: boolean) {
-        return this._treasureBoxSystem.spawnMonsterEquipment(position, isBoss);
+    public spawnMonsterEquipment(position: Vec3, isBoss: boolean, targetLootCollection: TargetLootCollection = null) {
+        return this._treasureBoxSystem.spawnMonsterEquipment(position, isBoss, targetLootCollection);
     }
 
     /** Boss 宝箱及其奖励是否仍在完成过程中 */
@@ -417,6 +480,7 @@ export class DropRegistrySystem extends BaseWindow {
         const worldPosition = node.getWorldPosition(new Vec3());
         /** 掉落运行时缓存 */
         const runtime: DropRuntime = {
+            targetLoot: dropItem.targetLoot,
             dropId: dropId,
             itemId: itemId,
             count: count,
@@ -683,7 +747,7 @@ export class DropRegistrySystem extends BaseWindow {
         }
         this.unregisterDrop(runtime.dropId);
         this._activePickupCount += 1;
-        if (runtime.dropItem.logicalRewardId > 0 && !this.claimLogicalReward(runtime.dropItem.logicalRewardId)) {
+        if (runtime.dropItem.logicalRewardId > 0 && !this.claimLogicalReward(runtime.dropItem.logicalRewardId, false)) {
             // 全场磁吸已完成逻辑结算，迟到表现只播放飞行，不再重复发奖。
             runtime.dropItem.playPickupAnimation(heroNode, () => {}, () => {
                 runtime.dropItem.recycleSelf();
@@ -726,11 +790,12 @@ export class DropRegistrySystem extends BaseWindow {
     }
 
     /** 记录单个掉落物完成拾取动画与效果结算 */
-    private finishDropPickup(runtime: Pick<DropRuntime, 'itemId' | 'isBossDrop'>) {
+    private finishDropPickup(runtime: Pick<DropRuntime, 'itemId' | 'isBossDrop' | 'targetLoot'>, completeTargetLoot = true) {
         if (this._activePickupCount <= 0) {
             throw new Error('[DropRegistrySystem] 掉落拾取完成计数异常');
         }
         this._activePickupCount -= 1;
+        if (completeTargetLoot && runtime.targetLoot !== undefined) runtime.targetLoot.isCollected = true;
         app.audioMgr.playPickUpClip();
         if (app.combatData.mapId === 0 && runtime.itemId === 20011) app.combatData.noviceTutorial.onTutorialItemPicked();
         if (runtime.isBossDrop) {
@@ -810,7 +875,7 @@ export class DropRegistrySystem extends BaseWindow {
         /** 本批经验绑定的角色，不能在异步抵达后读取新一局的角色 */
         const heroNode = app.combatData.heroData.node;
         /** 完成计数所需的独立信息 */
-        const completion = { itemId: reward.itemId, isBossDrop };
+        const completion = { itemId: reward.itemId, isBossDrop, targetLoot: reward.targetLoot };
         this._activePickupCount++;
         /** 本批飞行绑定的全部逻辑奖励编号 */
         for (const id of rewardIds) this._hudPickupRewardIds.add(id);
@@ -849,7 +914,7 @@ export class DropRegistrySystem extends BaseWindow {
                     if (previous === undefined) this._reservedRewards.set(key, { ...reward, position });
                     else previous.count += reward.count;
                 }
-                this.finishDropPickup(completion);
+                this.finishDropPickup(completion, false);
             }
             console.error(`[DropRegistrySystem] 经验 HUD 拾取动画失败: itemId=${reward.itemId}`, error);
         });

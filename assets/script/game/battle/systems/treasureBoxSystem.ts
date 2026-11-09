@@ -9,6 +9,7 @@ import type { ChunkCoordinate, ChunkStreamingWorld } from './mapGeneration/chunk
 import { CHUNK_SIZE } from './mapGeneration/worldGenerationRules';
 import { EquipmentDropSource, TreasureBoxMapData, TreasureBoxReward, TreasureBoxRewardData, TreasureBoxRewardGroup } from './treasureBoxRewardData';
 import type { TreasureLocationTarget } from './treasureLocationData';
+import type { TargetLootCollection, TargetLootEntry } from './dropRegistrySystem';
 
 /** 已探索地块的宝箱记录，不预生成未知地块 */
 export interface TreasureBoxSaveEntry {
@@ -52,6 +53,8 @@ export interface TreasureBoxRuntime {
 
 /** 事件驱动的宝箱生成、近身拾取与奖励系统 */
 export class TreasureBoxSystem {
+    /** 仅当前托管目标的死亡宝箱保留批次，不进入存档 */
+    private readonly _targetLootByBoxId = new Map<number, { entry: TargetLootEntry; collection: TargetLootCollection }>();
     /** 宝箱记录变化编号，定位就绪时按需重新查询 */
     public locationRevision = 0;
 
@@ -284,7 +287,7 @@ export class TreasureBoxSystem {
 
     /** 物品506在掉落位置生成宝箱，未加载地块只保存记录 */
     public spawnDroppedBox(position: Vec3, isBossDrop: boolean, spawnWorldPosition?: Vec3,
-        equipmentSource: EquipmentDropSource = isBossDrop ? 'boss' : 'elite') {
+        equipmentSource: EquipmentDropSource = isBossDrop ? 'boss' : 'elite', targetLootCollection: TargetLootCollection = null) {
         /** 掉落位置所属地块 */
         const coordinate = this._streamingWorld.worldToChunk(position.x, position.y);
         /** 当前目标地块实例，远处掉落没有实体 */
@@ -298,6 +301,12 @@ export class TreasureBoxSystem {
             position: { x: spawnPosition.x, y: spawnPosition.y, z: spawnPosition.z },
         };
         this.addExtraBoxRecord(entry);
+        if (targetLootCollection !== null) {
+            this._targetLootByBoxId.set(entry.boxId, {
+                entry: app.combatData.dropRegistrySystem.trackTargetLoot(targetLootCollection, spawnPosition),
+                collection: targetLootCollection,
+            });
+        }
         if (instanceId !== null) {
             /** 新掉落宝箱实体，读档与地块重载不重播掉落动画 */
             const box = this.spawnBox(entry.chunkKey, instanceId, spawnPosition, entry.boxId);
@@ -427,6 +436,8 @@ export class TreasureBoxSystem {
         this.locationRevision++;
         /** 已注册的宝箱运行时 */
         const runtime = this._runtimeByBox.get(box);
+        /** 已绑定的目标宝箱批次，随机地块宝箱没有此记录 */
+        const targetLoot = runtime.extraBoxId === undefined ? undefined : this._targetLootByBoxId.get(runtime.extraBoxId);
         if (runtime.extraBoxId === undefined) {
             this._openedChunkSet.add(runtime.chunkKey);
         } else {
@@ -448,7 +459,8 @@ export class TreasureBoxSystem {
         }
         for (const reward of rewards) {
             if (reward.kind !== 'entry') {
-                rewardTasks.push(this.spawnRewardDrop(reward, runtime.worldPosition, runtime.isMonsterDrop ? 'monster' : 'chest').catch(error => {
+                rewardTasks.push(this.spawnRewardDrop(reward, runtime.worldPosition, runtime.isMonsterDrop ? 'monster' : 'chest',
+                    targetLoot === undefined ? null : targetLoot.collection).catch(error => {
                     console.error('[TreasureBoxSystem] 宝箱奖励掉落生成失败', error);
                 }));
             }
@@ -460,6 +472,10 @@ export class TreasureBoxSystem {
                         app.notification.emit(AppEventType.TRIGGER_REWARD_THREE_EVENT, '宝箱词条奖励');
                     }
                 }
+            }
+            if (targetLoot !== undefined) {
+                targetLoot.entry.isCollected = true;
+                this._targetLootByBoxId.delete(runtime.extraBoxId);
             }
             if (runtime.isBossDrop) {
                 Promise.all(rewardTasks).then(() => {
@@ -473,10 +489,11 @@ export class TreasureBoxSystem {
     }
 
     /** 普通物品与装备复用怪物死亡散落动画，并显示奖励光柱 */
-    private async spawnRewardDrop(reward: Exclude<TreasureBoxReward, { kind: 'entry' }>, origin: Vec3, source: 'monster' | 'chest' = 'chest') {
+    private async spawnRewardDrop(reward: Exclude<TreasureBoxReward, { kind: 'entry' }>, origin: Vec3, source: 'monster' | 'chest' = 'chest',
+        targetLootCollection: TargetLootCollection = null) {
         if (reward.kind === 'item' && app.itemRuntimeData.getItemRuntime(reward.itemId).itemType === 'box') {
             for (let index = 0; index < reward.count; index++) {
-                this.spawnDroppedBox(origin, false, origin);
+                this.spawnDroppedBox(origin, false, origin, 'elite', targetLootCollection);
             }
             return;
         }
@@ -497,6 +514,9 @@ export class TreasureBoxSystem {
             isBossDrop: false,
             source: reward.kind === 'equipment' ? source : 'chest',
         };
+        if (targetLootCollection !== null) {
+            data.targetLoot = app.combatData.dropRegistrySystem.trackTargetLoot(targetLootCollection, data.targetWorldPosition);
+        }
         /** 本次奖励使用的掉落对象池键 */
         let poolKey = 'dropItem';
         if (reward.kind === 'equipment') {
@@ -505,15 +525,23 @@ export class TreasureBoxSystem {
         } else {
             poolKey = getDropItemPoolKey(app.itemRuntimeData.getItemRuntime(reward.itemId));
         }
-        /** 已生成的奖励掉落节点 */
-        const node = await app.objectPoolManager.spawnAndInit(poolKey, data, app.combatData.worldRoot.entityRoot, origin);
-        if (this._isShutdown && node.isValid) {
-            app.objectPoolManager.getCachedScript<DropItem>(node).recycleSelf();
+        try {
+            /** 已生成的奖励掉落节点 */
+            const node = await app.objectPoolManager.spawnAndInit(poolKey, data, app.combatData.worldRoot.entityRoot, origin);
+            if (this._isShutdown && node.isValid) {
+                app.objectPoolManager.getCachedScript<DropItem>(node).recycleSelf();
+            }
+        } catch (error) {
+            // 生成失败没有可拾取实体，撤销本条等待并向原调用方暴露错误。
+            if (data.targetLoot !== undefined) {
+                targetLootCollection.entries.splice(targetLootCollection.entries.indexOf(data.targetLoot), 1);
+            }
+            throw error;
         }
     }
 
     /** 每次击杀独立抽取数量与装备，额外保留原死亡宝箱及其他掉落 */
-    public async spawnMonsterEquipment(position: Vec3, isBoss: boolean) {
+    public async spawnMonsterEquipment(position: Vec3, isBoss: boolean, targetLootCollection: TargetLootCollection = null) {
         /** 精英30%、首领50%概率掉落一件，未命中时不生成装备。 */
         const count = this._rewardData.rollMonsterEquipmentCount(isBoss);
         /** 低频死亡事件并行生成少量掉落，不新增逐帧调度 */
@@ -522,7 +550,7 @@ export class TreasureBoxSystem {
             /** 复用现有品质与部位抽取结果 */
             const reward = this._rewardData.rollEquipmentReward(Math.random, isBoss ? 'boss' : 'elite');
             if (reward.kind !== 'equipment') throw new Error('[TreasureBoxSystem] 装备池返回了非装备奖励');
-            tasks.push(this.spawnRewardDrop(reward, position, 'monster'));
+            tasks.push(this.spawnRewardDrop(reward, position, 'monster', targetLootCollection));
         }
         await Promise.all(tasks);
     }
@@ -566,6 +594,7 @@ export class TreasureBoxSystem {
         this._chunkRollMap.clear();
         this._openedChunkSet.clear();
         this._extraBoxMap.clear();
+        this._targetLootByBoxId.clear();
         this._extraBoxesByChunk.clear();
         this._activeExtraBoxIds.clear();
         this._candidateBoxes.length = 0;

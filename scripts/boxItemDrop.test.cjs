@@ -28,7 +28,7 @@ function createBoxes(loaded = true) {
     /** 宝箱系统实例 */
     const boxes = Object.assign(new Boxes(), {
         _startingChunkKey: '0,0',
-        _extraBoxMap: new Map(), _extraBoxesByChunk: new Map(), _activeExtraBoxIds: new Set(),
+        _extraBoxMap: new Map(), _extraBoxesByChunk: new Map(), _activeExtraBoxIds: new Set(), _targetLootByBoxId: new Map(),
         _chunkRollMap: new Map(), _openedChunkSet: new Set(), _runtimeByBox: new Map(), _boxByChunkInstance: new Map(),
         _nextExtraBoxId: 1, _nextBoxId: 1, _pendingBossBoxRewards: 0, _isShutdown: false, spawnRewardDrop: async () => {},
         _streamingWorld: { worldToChunk: () => ({ x: 0, y: 0 }), getLoadedChunkInstanceId: () => loaded ? 1 : null },
@@ -48,6 +48,32 @@ function createBoxes(loaded = true) {
     app.objectPoolManager.getCachedScript = node => node.box;
     return boxes;
 }
+
+test('托管死亡宝箱开出的装备继续绑定同一收取批次，存档不保存临时等待状态', () => {
+    /** 使用正式掉落登记方法创建独立收取记录 */
+    const Registry = extractClass('assets/script/game/battle/systems/dropRegistrySystem.ts', ['trackTargetLoot'], {}, true);
+    const registry = new Registry();
+    app.combatData.dropRegistrySystem.trackTargetLoot = registry.trackTargetLoot.bind(registry);
+    /** 被追踪的死亡宝箱及其奖励 */
+    const boxes = createBoxes();
+    const collection = { entries: [] };
+    boxes._rewardData.rollReward = () => [{ kind: 'equipment', equipmentId: 601 }];
+    boxes.spawnRewardDrop = async (reward, origin, source, batch) => {
+        assert.equal(batch, collection);
+        registry.trackTargetLoot(batch, origin);
+    };
+    boxes.spawnDroppedBox(new Vec3(100, 200), false, undefined, 'elite', collection);
+    assert.equal(collection.entries.length, 1);
+    assert.equal(collection.entries[0].isCollected, false);
+    /** 开箱动画完成前后，奖励实体都仍属于本批收取 */
+    const runtime = Array.from(boxes._runtimeByBox.values())[0];
+    runtime.box.pickup();
+    assert.equal(collection.entries.length, 2);
+    runtime.box.finished();
+    assert.equal(collection.entries[0].isCollected, true);
+    assert.equal(collection.entries[1].isCollected, false);
+    assert.equal(JSON.stringify(boxes.getSaveData()).includes('targetLoot'), false);
+});
 
 test('所有关卡死亡宝箱沿用来源概率池，重复拾取不重复生成奖励', () => {
     for (const [mapId, battleMode, isBoss] of [
@@ -101,7 +127,7 @@ test('死亡掉落506生成对应数量宝箱，普通掉落继续生成且Boss�
     /** 正式死亡掉落方法 */
     const Stats = extractClass('assets/script/game/entity/unit/unitStats.ts', ['spawnDeathDrops'], {
         app: { itemRuntimeData: { getItemRuntime: id => ({ itemType: id === 506 ? 'box' : 'currency' }) },
-            combatData: { worldRoot: { entityRoot: {} }, dropRegistrySystem: {
+            combatData: { autoPlay: { beginTargetLoot: () => null }, worldRoot: { entityRoot: {} }, dropRegistrySystem: {
                 trackLogicalReward: () => 1,
                 spawnDroppedTreasureBox: (position, isBossDrop) => boxDrops.push({ position, isBossDrop }) } },
             objectPoolManager: { spawnAndInit: (key, data) => { normalDrops.push(data.itemId); return Promise.resolve({}); } } },

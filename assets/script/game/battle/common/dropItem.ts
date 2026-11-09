@@ -4,6 +4,7 @@ import { AppEventType } from '../../../appEventType';
 import { ItemRuntime } from '../../../cfg/itemRuntimeData';
 import { BaseWindow } from '../../../framework/base/baseWindow';
 import { DeopHeal } from './deopHeal';
+import type { TargetLootEntry } from '../systems/dropRegistrySystem';
 const { ccclass } = _decorator;
 
 /** Boss 掉落金色光柱特效对象池键名 */
@@ -25,6 +26,8 @@ export function getDropItemPoolKey(itemRuntime: ItemRuntime) {
 
 /** 掉落物初始化参数 */
 export interface DropItemInitData {
+    /** 当前托管目标的可选收取记录 */
+    targetLoot?: TargetLootEntry;
     /** 自然落地并完成注册后回调，用于衔接后续拾取流程 */
     onSpawnFinished?: () => void;
     /** 生成请求进入对象池队列前已登记的逻辑奖励编号。 */
@@ -55,6 +58,8 @@ export interface DropItemInitData {
 
 /** 逻辑奖励载荷，用于对象池满载时聚合，不能依赖视觉节点存活。 */
 export interface DropRewardPayload {
+    /** 逻辑奖励保留托管收取记录，表现回收不丢失 */
+    targetLoot?: TargetLootEntry;
     /** 物品编号。 */
     itemId: number;
     /** 尚未发放数量。 */
@@ -71,12 +76,14 @@ export class DropItem extends BaseWindow {
     private _onSpawnFinished: (() => void) | null = null;
     /** 未登记逻辑账本的地图旧入口使用0。 */
     public logicalRewardId = 0;
+    /** 本次出生绑定的托管收取记录 */
+    public targetLoot: TargetLootEntry = undefined;
     /** 拾取效果已记账后，只剩表现完成回调，满池可安全结束。 */
     private _pickupComplete: (() => void) | null = null;
 
     /** 奖励载荷与表现节点隔离，旧节点回收不会丢数量。 */
     public get rewardPayload(): DropRewardPayload {
-        return { itemId: this._itemId, count: this._count, experienceMultiplier: this._experienceMultiplier, source: this.source };
+        return { itemId: this._itemId, count: this._count, experienceMultiplier: this._experienceMultiplier, source: this.source, targetLoot: this.targetLoot };
     }
 
     /** 聚合进同一个节点后同步逻辑数量，下一次回收仍能完整转移。 */
@@ -320,6 +327,7 @@ export class DropItem extends BaseWindow {
 
     /** 初始化掉落运行时数据 */
     private initDropData(initData: DropItemInitData) {
+        this.targetLoot = initData.targetLoot;
         this.logicalRewardId = initData.logicalRewardId === undefined ? 0 : initData.logicalRewardId;
         this.source = initData.source === undefined ? (initData.isBossDrop ? 'monster' : 'map') : initData.source;
         this._itemId = initData.itemId | 0;

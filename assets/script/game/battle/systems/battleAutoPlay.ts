@@ -4,7 +4,9 @@ import type { HeroStats } from '../../entity/hero/heroStats';
 import { BattleDangerZones, type BattleDangerSource } from './battleDangerZones';
 import { BattleUnitType, type BattleUnitRuntime } from './unitRegistrySystem';
 import { AutoPlayNavigation } from './autoPlayNavigation';
-import type { DropRuntime } from './dropRegistrySystem';
+import { AutoPlayEscape } from './autoPlayEscape';
+import type { DropRuntime, TargetLootCollection } from './dropRegistrySystem';
+import type { UnitController } from '../../entity/unit/unitController';
 
 /** 本局托管控制器，只在开启时由角色移动入口推进 */
 export class BattleAutoPlay {
@@ -22,10 +24,22 @@ export class BattleAutoPlay {
     private readonly _zones = new BattleDangerZones();
     /** 受阻时才启用的有界局部寻路 */
     private readonly _navigation = new AutoPlayNavigation();
+    /** 方向稳定、受困检测与短程突围预测 */
+    private readonly _escape = new AutoPlayEscape();
     /** 附近单位查询缓存 */
     private readonly _nearby: BattleUnitRuntime[] = [];
     /** 当前目标及其出生身份 */
     private _target: BattleUnitRuntime = null;
+    /** 附近优先锁定的精英或首领，离开解除范围前保持目标稳定 */
+    private _priorityTarget: BattleUnitRuntime = null;
+    /** 接近到两倍安全间隔时优先锁定精英或首领 */
+    private readonly _priorityAcquireScale = 2;
+    /** 离开稍大的范围才解除优先锁定，减少边界反复切换 */
+    private readonly _priorityReleaseScale = 2.5;
+    /** 当前死亡目标的收取批次，精英或首领接近时保留收取进度 */
+    private _targetLoot: TargetLootCollection = null;
+    /** 当前正在靠近的掉落点，切换掉落时立即重算绕行 */
+    private _lootPosition: Vec3 = null;
     /** 当前输出方向 */
     private readonly _direction = new Vec3();
     /** 玩家坐标缓存 */
@@ -34,6 +48,8 @@ export class BattleAutoPlay {
     private readonly _targetPosition = new Vec3();
     /** 索敌与避让共用的敌人坐标，统一支持缓存坐标与节点实时坐标 */
     private readonly _enemyPosition = new Vec3();
+    /** 敌人实际速度复用缓存，供动态通道预测使用 */
+    private readonly _enemyVelocity = new Vec3();
     /** 候选移动坐标 */
     private readonly _candidate = new Vec3();
     /** 碰撞修正后的坐标 */
@@ -42,6 +58,8 @@ export class BattleAutoPlay {
     private readonly _step = new Vec3();
     /** 下一次移动决策剩余秒数 */
     private _decisionRemaining = 0;
+    /** 两次决策之间的实际累计时间 */
+    private _decisionElapsed = 0;
     /** 下一次重新索敌剩余秒数 */
     private _searchRemaining = 0;
     /** 预先计算的十六个候选方向 */
@@ -64,10 +82,15 @@ export class BattleAutoPlay {
     public setEnabled(enabled: boolean) {
         this.enabled = enabled;
         this._target = null;
+        this._priorityTarget = null;
+        this._targetLoot = null;
+        this._lootPosition = null;
         this._experienceTarget = null;
         this._navigation.reset();
+        this._escape.reset();
         this._direction.set(0, 0, 0);
         this._decisionRemaining = 0;
+        this._decisionElapsed = 0;
         this._searchRemaining = 0;
         app.combatData.joystickData.joystickDir.set(0, 0, 0);
         app.combatData.joystickData.joystickRawDir.set(0, 0, 0);
@@ -80,37 +103,129 @@ export class BattleAutoPlay {
         this._experienceTarget = null;
         this.sources.clear();
         this._navigation.reset();
+        this._escape.reset();
         this._zones.clear();
         this._nearby.length = 0;
         this._target = null;
+        this._priorityTarget = null;
+        this._targetLoot = null;
+        this._lootPosition = null;
         this._direction.set(0, 0, 0);
         this._decisionRemaining = 0;
+        this._decisionElapsed = 0;
         this._searchRemaining = 0;
     }
 
     /** 只暂停决策，不跨暂停阶段沿用旧方向 */
     public suspend() {
         this._navigation.reset();
+        this._escape.reset();
         this._decisionRemaining = 0;
+        this._decisionElapsed = 0;
         this._direction.set(0, 0, 0);
     }
 
-    /** 每秒最多十次决策，目标搜索每秒最多五次 */
+    /** 在死亡掉落入队前锁定当前目标，按属性实例身份隔离其他怪物 */
+    public beginTargetLoot(ownerStats: object) {
+        if (!this.enabled || this._target === null || this._target.stats !== ownerStats) return null;
+        if (this._targetLoot === null) this._targetLoot = { entries: [] };
+        this._lootPosition = null;
+        this._target = null;
+        this._priorityTarget = null;
+        this._experienceTarget = null;
+        this._searchRemaining = 0;
+        this.suspend();
+        return this._targetLoot;
+    }
+
+    /** 每秒最多十次决策与优先目标检测，普通索敌每秒最多五次 */
     public getDirection(deltaTime: number, stats: HeroStats) {
+        this._decisionElapsed += deltaTime;
         this._decisionRemaining -= deltaTime;
         this._searchRemaining -= deltaTime;
         if (this._decisionRemaining > 0) return this._direction;
         this._decisionRemaining = 0.1;
+        /** 完整决策间隔用于受困检测和导航刷新 */
+        const decisionDelta = this._decisionElapsed;
+        this._decisionElapsed = 0;
         app.combatData.heroData.node.getWorldPosition(this._position);
+        this._escape.begin(this._position, stats.speed, stats.size, decisionDelta);
         /** 当前战斗的单位索引 */
         const registry = app.combatData.unitRegistrySystem;
+        /** 沿用角色初始经验拾取半径作为安全间隔 */
+        const safeDistance = app.combatData.battleSkillSystem.getAutoPlayKeepDistance();
+        /** 空间查询同时供优先目标识别与近身避让复用 */
+        const nearbyRadius = Math.max(800, safeDistance * this._priorityReleaseScale + stats.size + 120);
+        registry.getUnitsByTypeNearWorldPosition(this._position, nearbyRadius, BattleUnitType.ENEMY, this._nearby);
+        /** 本轮开始时的优先目标，变化时立即丢弃旧绕行 */
+        const previousPriority = this._priorityTarget;
+        if (this._priorityTarget !== null) {
+            // 检查出生身份，死亡或回池后的旧单位不能继续保持锁定。
+            if (registry.getUnit(this._priorityTarget.unitId) !== this._priorityTarget
+                || this._priorityTarget.stats.isDead || !this._priorityTarget.node.activeInHierarchy) {
+                this._priorityTarget = null;
+            } else {
+                registry.getUnitWorldPositionByNode(this._priorityTarget.node, this._enemyPosition);
+                /** 解除范围按双方碰撞边缘计算 */
+                const releaseDistance = safeDistance * this._priorityReleaseScale + stats.size + this._priorityTarget.stats.size;
+                if (Vec3.squaredDistance(this._position, this._enemyPosition) > releaseDistance * releaseDistance) this._priorityTarget = null;
+            }
+        }
+        if (this._priorityTarget === null) {
+            /** 初次接管时选择范围内最近的精英或首领 */
+            let nearestPrioritySq = Infinity;
+            for (const enemy of this._nearby) {
+                if (enemy.stats.isDead || !enemy.node.activeInHierarchy) continue;
+                /** 固定注册的单位控制器决定怪物类型 */
+                const controller = enemy.controller as UnitController;
+                if (controller.unitType !== 'elites' && controller.unitType !== 'boss') continue;
+                registry.getUnitWorldPositionByNode(enemy.node, this._enemyPosition);
+                /** 接管范围与当前候选的实际距离平方 */
+                const acquireDistance = safeDistance * this._priorityAcquireScale + stats.size + enemy.stats.size;
+                const distanceSq = Vec3.squaredDistance(this._position, this._enemyPosition);
+                if (distanceSq <= acquireDistance * acquireDistance && distanceSq < nearestPrioritySq) {
+                    nearestPrioritySq = distanceSq;
+                    this._priorityTarget = enemy;
+                }
+            }
+        }
+        if (previousPriority !== this._priorityTarget) {
+            this._target = this._priorityTarget;
+            this._searchRemaining = 0;
+            this._navigation.reset();
+        }
+        if (this._priorityTarget !== null) this._target = this._priorityTarget;
+        /** 当前批次中最近的未完成掉落位置 */
+        let lootPosition: Vec3 = null;
+        if (this._targetLoot !== null) {
+            /** 同一批次优先靠近最近的剩余掉落 */
+            let nearestLootSq = Infinity;
+            for (const entry of this._targetLoot.entries) {
+                if (entry.isCollected) continue;
+                app.combatData.dropRegistrySystem.tryPickupTargetLoot(entry, this._position, stats.pickupRadius);
+                if (entry.isCollected) continue;
+                /** 当前掉落的距离平方 */
+                const distanceSq = Vec3.squaredDistance(this._position, entry.position);
+                if (distanceSq < nearestLootSq) {
+                    nearestLootSq = distanceSq;
+                    lootPosition = entry.position;
+                }
+            }
+            if (lootPosition === null) {
+                this._targetLoot = null;
+                this._searchRemaining = 0;
+                this._navigation.reset();
+            }
+        }
+        if (lootPosition !== this._lootPosition) this._navigation.reset();
+        this._lootPosition = lootPosition;
         // 死亡和对象池复用属于明确的跨帧生命周期变化，旧出生身份不能继续追踪。
         if (this._target !== null && (registry.getUnit(this._target.unitId) !== this._target || this._target.stats.isDead)) {
             this._target = null;
             this._navigation.reset();
             this._searchRemaining = 0;
         }
-        if (this._searchRemaining <= 0) {
+        if (this._priorityTarget === null && this._targetLoot === null && this._searchRemaining <= 0) {
             /** 本轮搜索前的目标身份 */
             const previousTarget = this._target;
             this._searchRemaining = 0.2;
@@ -138,29 +253,37 @@ export class BattleAutoPlay {
         else this._targetPosition.set(this._position);
 
         /** 每轮重新查询地面经验，拾取、回收后不会追踪旧实例 */
-        const experience = app.combatData.dropRegistrySystem.findNearestExperience(this._position, this._experienceSearchRadius);
+        const experience = this._priorityTarget === null && this._targetLoot === null
+            ? app.combatData.dropRegistrySystem.findNearestExperience(this._position, this._experienceSearchRadius) : null;
         if (experience !== this._experienceTarget) this._navigation.reset();
         this._experienceTarget = experience;
-        /** 经验存在时优先抵达掉落点，否则继续与敌人保持间隔 */
-        const targetPosition = experience === null ? this._targetPosition : experience.worldPosition;
+        /** 精英或首领优先保持距离，安全后继续原收取批次 */
+        const targetPosition = this._priorityTarget !== null ? this._targetPosition
+            : lootPosition !== null ? lootPosition : experience === null ? this._targetPosition : experience.worldPosition;
         /** 当前是否有需要靠近的目标 */
-        const hasTarget = experience !== null || this._target !== null;
+        const hasTarget = lootPosition !== null || experience !== null || this._target !== null;
 
         this._zones.begin(this._position.x, this._position.y, stats.speed * 0.5 + stats.size + 8);
         for (const source of this.sources) source.collectAutoPlayDangers(this._zones);
-        registry.getUnitsByTypeNearWorldPosition(this._position, stats.speed * 0.5 + stats.size + 120, BattleUnitType.ENEMY, this._nearby);
         for (const enemy of this._nearby) {
             if (enemy.stats.isDead) continue;
             registry.getUnitWorldPositionByNode(enemy.node, this._enemyPosition);
-            this._zones.circle(this._enemyPosition.x, this._enemyPosition.y, enemy.stats.size, 0);
+            enemy.move.writeCurrentVelocity(this._enemyVelocity);
+            this._escape.addEnemy(this._enemyPosition, enemy.stats.size, this._enemyVelocity);
+            this._zones.unitCircle(this._enemyPosition.x, this._enemyPosition.y, enemy.stats.size);
+            /** 多只精英或首领同时接近时，也避开非当前目标的近身区域 */
+            const controller = enemy.controller as UnitController;
+            if (controller.unitType === 'elites' || controller.unitType === 'boss') {
+                this._zones.avoidanceCircle(this._enemyPosition.x, this._enemyPosition.y, enemy.stats.size + safeDistance);
+            }
         }
         /** 以碰撞边缘计算间隔，避免大型首领与角色重叠 */
-        const keepDistance = experience !== null ? 0 : app.combatData.battleSkillSystem.getAutoPlayKeepDistance()
-            + stats.size + (this._target === null ? 0 : this._target.stats.size);
+        const keepDistance = this._priorityTarget === null && (lootPosition !== null || experience !== null)
+            ? 0 : safeDistance + stats.size + (this._target === null ? 0 : this._target.stats.size);
         /** 当前目标距离 */
         const currentDistance = Vec3.distance(this._position, targetPosition);
         if (hasTarget && currentDistance > keepDistance + 8) {
-            this._navigation.update(0.1, this._position, targetPosition, stats.size, app.combatData.playerCollisionSystem);
+            this._navigation.update(decisionDelta, this._position, targetPosition, stats.size, app.combatData.playerCollisionSystem);
         } else this._navigation.reset();
         /** 绕行期间以路点为追击方向，安全评分仍使用真实危险区 */
         const goal = this._navigation.active ? this._navigation.waypoint : targetPosition;
@@ -169,6 +292,8 @@ export class BattleAutoPlay {
         /** 候选速度的最终选择 */
         let bestX = 0;
         let bestY = 0;
+        /** 上轮方向本轮的实际评分，用于抑制收益很小的大角度改向 */
+        let previousDirectionScore = -Infinity;
         /** 原地停留评分，保持距离时不会不断左右摆动 */
         let bestScore = this._zones.score(this._position.x, this._position.y, 0, 0, stats.size)
             - (hasTarget ? Math.max(0, Math.abs(Vec3.distance(this._position, goal) - goalDistance) - 8) : 0);
@@ -200,13 +325,26 @@ export class BattleAutoPlay {
             const score = this._zones.score(this._position.x, this._position.y, velocityX, velocityY, stats.size)
                 - distanceError + (direction.x * this._direction.x + direction.y * this._direction.y) * 2
                 - (stats.speed - Math.hypot(velocityX, velocityY)) * 0.2 - 1;
+            if (direction.x * this._direction.x + direction.y * this._direction.y > 0.999) previousDirectionScore = score;
             if (score > bestScore) {
                 bestScore = score;
                 bestX = direction.x;
                 bestY = direction.y;
             }
         }
+        // 只有移动方向之间的小收益切换才保持原方向，正常到达目标仍允许停下。
+        if ((bestX !== 0 || bestY !== 0) && previousDirectionScore !== -Infinity
+            && bestX * this._direction.x + bestY * this._direction.y < 0.5 && bestScore - previousDirectionScore <= 8) {
+            bestX = this._direction.x;
+            bestY = this._direction.y;
+        }
+        if (this._escape.shouldEscape(bestX, bestY)) {
+            this._escape.choose(this._directions, app.combatData.playerCollisionSystem, this._zones);
+            bestX = this._escape.direction.x;
+            bestY = this._escape.direction.y;
+        }
         this._direction.set(bestX, bestY, 0);
+        this._escape.recordDirection(this._direction);
         return this._direction;
     }
 }

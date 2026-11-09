@@ -209,6 +209,10 @@ test('HUD 加载失败显式报错并释放计数，未领取经验仍可存档�
     const { registry, app, calls, pending, createDrop } = setup();
     /** 失败后仍应留在地面的经验节点 */
     const drop = createDrop();
+    /** 托管收取必须等待真正入账，失败不能标记完成 */
+    const targetLoot = { position: drop.worldPosition, isCollected: false, rewardId: 1 };
+    drop.targetLoot = targetLoot;
+    registry._logicalRewards.get(1).targetLoot = targetLoot;
     registry.pickupDrop(drop, app.combatData.heroData.node);
     pending.shift().reject(new Error('测试 HUD 生成失败'));
     await flush();
@@ -218,11 +222,13 @@ test('HUD 加载失败显式报错并释放计数，未领取经验仍可存档�
     assert.equal(registry.getLogicalRewardSaveData()[0].count, 3);
     assert.equal(calls.rawRecycled, 0);
     assert.equal(drop.isPicking, false);
+    assert.equal(targetLoot.isCollected, false);
     registry.pickupDrop(drop, app.combatData.heroData.node);
     pending.shift().resolve({});
     await flush();
     calls.flights[0].onArrive();
     assert.equal(calls.granted.length, 1);
+    assert.equal(targetLoot.isCollected, true);
 });
 
 test('HUD 就绪前满池回收地面经验，旧交接不会误回收复用节点或把同一奖励重复存入聚合账本', async () => {
