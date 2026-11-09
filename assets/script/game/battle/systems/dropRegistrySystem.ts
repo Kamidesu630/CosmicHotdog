@@ -285,8 +285,10 @@ export class DropRegistrySystem extends BaseWindow {
     }
 
     /** 精英与首领死亡直接散落装备，沿用当前关卡品质池与装备对象池 */
-    public spawnMonsterEquipment(position: Vec3, isBoss: boolean, targetLootCollection: TargetLootCollection = null) {
-        return this._treasureBoxSystem.spawnMonsterEquipment(position, isBoss, targetLootCollection);
+    public spawnMonsterEquipment(position: Vec3, isBoss: boolean, targetLootCollection: TargetLootCollection = null,
+        /** 首关通关精英使用本关首领的必掉概率，仍保留真实装备来源。 */
+        isStageVictoryElite = false) {
+        return this._treasureBoxSystem.spawnMonsterEquipment(position, isBoss, targetLootCollection, isStageVictoryElite);
     }
 
     /** Boss 宝箱及其奖励是否仍在完成过程中 */

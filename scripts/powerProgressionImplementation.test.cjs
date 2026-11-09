@@ -180,7 +180,7 @@ test('普通宝箱和精英饰品精确百分之二、首领精确百分之三�
         }
         assert.equal(accessories, expected);
     }
-    for (const [boss, expected] of [[false, 30], [true, 50]]) {
+    for (const [boss, expected] of [[false, 30], [true, 100]]) {
         /** 覆盖全部百分位分箱，命中只能一件，未命中为零件。 */
         const counts = Array.from({ length: 100 }, (_, index) => data.rollMonsterEquipmentCount(boss, () => (index + 0.5) / 100));
         assert.ok(counts.every(count => count === 0 || count === 1));
@@ -225,7 +225,7 @@ test('全部二百关指标和半场倍率同步，第一关白武达标且普�
         assert.equal(row.eliteAccessoryChance, 2);
         assert.equal(row.bossAccessoryChance, 3);
         assert.equal(row.eliteEquipmentChance, Number(id) < 5 ? 30 : 20);
-        assert.equal(row.bossEquipmentChance, Number(id) < 5 ? 50 : 30);
+        assert.equal(row.bossEquipmentChance, Number(id) === 1 ? 100 : Number(id) < 5 ? 50 : 30);
     }
 });
 

@@ -52,7 +52,7 @@
     "eliteAccessoryChance": 2,
     "bossAccessoryChance": 3,
     "eliteEquipmentChance": 30,
-    "bossEquipmentChance": 50,
+    "bossEquipmentChance": 100,
     "eliteRewardWeights": [
       60,
       60,

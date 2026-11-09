@@ -442,7 +442,8 @@ export class UnitStats extends BattleAttributeStats {
         this.node.getWorldPosition(this._dropSpawnWorldPosition);
         if (this.unitController.campId === 2 && this.unitController.unitData.summonerUnitId === undefined
             && (this.unitController.unitType === 'elites' || this.isBossUnit())) {
-            app.combatData.dropRegistrySystem.spawnMonsterEquipment(this._dropSpawnWorldPosition.clone(), this.isBossUnit(), targetLootCollection)
+            app.combatData.dropRegistrySystem.spawnMonsterEquipment(this._dropSpawnWorldPosition.clone(), this.isBossUnit(), targetLootCollection,
+                this.unitController.unitData.isStageVictoryElite === true)
                 .catch(error => console.error('[UnitStats] 怪物装备掉落生成失败', error));
         }
         /** 掉落生成任务列表 */

@@ -541,9 +541,11 @@ export class TreasureBoxSystem {
     }
 
     /** 每次击杀独立抽取数量与装备，额外保留原死亡宝箱及其他掉落 */
-    public async spawnMonsterEquipment(position: Vec3, isBoss: boolean, targetLootCollection: TargetLootCollection = null) {
-        /** 精英30%、首领50%概率掉落一件，未命中时不生成装备。 */
-        const count = this._rewardData.rollMonsterEquipmentCount(isBoss);
+    public async spawnMonsterEquipment(position: Vec3, isBoss: boolean, targetLootCollection: TargetLootCollection = null,
+        /** 首关通关精英只切换数量判定，不把精英饰品概率改成首领概率。 */
+        isStageVictoryElite = false) {
+        /** 首关通关目标使用首领概率保底一件，其他目标按本关配置抽取。 */
+        const count = this._rewardData.rollMonsterEquipmentCount(isBoss || isStageVictoryElite);
         /** 低频死亡事件并行生成少量掉落，不新增逐帧调度 */
         const tasks: Promise<void>[] = [];
         for (let index = 0; index < count; index++) {
