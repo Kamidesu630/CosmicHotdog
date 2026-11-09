@@ -178,6 +178,13 @@ test('普通宝箱和精英饰品精确百分之二、首领精确百分之三�
         assert.ok(counts.every(count => count === 0 || count === 1));
         assert.equal(counts.reduce((sum, count) => sum + count, 0), expected);
     }
+    /** 第五关起采用削减后的直接掉装率，前四关保留新手供应。 */
+    const afterBeginner = new TreasureBoxRewardData(read('mapData')[5], read('globalDropData'), read('equipmentData'), () => {});
+    for (const [boss, expected] of [[false, 20], [true, 30]]) {
+        /** 均匀覆盖第五关开始采用的新概率。 */
+        const counts = Array.from({ length: 100 }, (_, index) => afterBeginner.rollMonsterEquipmentCount(boss, () => (index + 0.5) / 100));
+        assert.equal(counts.reduce((sum, count) => sum + count, 0), expected);
+    }
 });
 
 test('全部二百关指标和半场倍率同步，第一关白武达标且普通符箓需要两枚', () => {
@@ -206,11 +213,11 @@ test('全部二百关指标和半场倍率同步，第一关白武达标且普�
     assert.ok(Math.abs(hp - 680) < 0.01);
     assert.equal(Math.ceil(hp / (400 * 0.85)), 2);
     assert.deepEqual(buildCombatPowerCorrection(maps[1].recommendedPower, 200), { health: 1, attack: 1 });
-    for (const row of Object.values(drops)) {
+    for (const [id, row] of Object.entries(drops)) {
         assert.equal(row.eliteAccessoryChance, 2);
         assert.equal(row.bossAccessoryChance, 3);
-        assert.equal(row.eliteEquipmentChance, 30);
-        assert.equal(row.bossEquipmentChance, 50);
+        assert.equal(row.eliteEquipmentChance, Number(id) < 5 ? 30 : 20);
+        assert.equal(row.bossEquipmentChance, Number(id) < 5 ? 50 : 30);
     }
 });
 

@@ -450,16 +450,14 @@ export class GameView extends BaseView {
         if (app.combatData.mapId !== 1 || app.combatData.battleMode !== BattleMode.NORMAL
             || app.directPlayMgr.isActive || app.userModel.hasReportedTutorialStart) return;
         app.sdkMgr.trackTutorialStart();
-        app.userModel.markTutorialStartReported();
     }
 
     /** 第一关正式结算时上报一次引导结束，与教程跳过状态分开保存 */
     private trackFirstLevelTutorialFinish() {
         if (app.combatData.mapId !== 1 || app.combatData.battleMode !== BattleMode.NORMAL
-            || app.directPlayMgr.isActive || !app.userModel.hasReportedTutorialStart
+            || app.directPlayMgr.isActive
             || app.userModel.hasReportedTutorialFinish) return;
         app.sdkMgr.trackTutorialFinish();
-        app.userModel.markTutorialFinishReported();
     }
 
     /** 启动正常游戏模式 */

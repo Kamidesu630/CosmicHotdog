@@ -31,6 +31,15 @@ export class SdkMgr {
     /** 当前平台的小游戏 SDK 实例 */
     private _sdk: MiniGameSdk = null;
 
+    /** SDK 初始化与登录是否均已完成 */
+    private _isSdkReady = false;
+
+    /** 等待 SDK 就绪的新手引导开始事件 */
+    private _pendingTutorialStart = false;
+
+    /** 等待 SDK 就绪的新手引导结束事件 */
+    private _pendingTutorialFinish = false;
+
     /** 广告id */
     private _auditID: string = 'ad_id';
 
@@ -74,7 +83,11 @@ export class SdkMgr {
                 if (res.status === 0) {
                     this._sdk.login(() => {
                         console.log('小游戏 SDK 登录成功');
+                        this._isSdkReady = true;
+                        this.flushTutorialReports();
                     });
+                } else {
+                    console.warn('[SdkMgr] 小游戏 SDK 初始化失败', res);
                 }
             });
         }
@@ -129,12 +142,33 @@ export class SdkMgr {
 
     /** 上报第一关战斗就绪的新手引导开始行为 */
     public trackTutorialStart() {
-        this.track('TUTORIAL_START', {});
+        if (app.userModel.hasReportedTutorialStart) return;
+        this._pendingTutorialStart = true;
+        this.flushTutorialReports();
     }
 
     /** 上报第一关结算的新手引导结束行为 */
     public trackTutorialFinish() {
-        this.track('TUTORIAL_FINISH', {});
+        if ((!app.userModel.hasReportedTutorialStart && !this._pendingTutorialStart)
+            || app.userModel.hasReportedTutorialFinish) return;
+        this._pendingTutorialFinish = true;
+        this.flushTutorialReports();
+    }
+
+    /** SDK 就绪后按开始、结束顺序上报，并固化已上报状态 */
+    private flushTutorialReports() {
+        if (this._isSdkReady) {
+            if (this._pendingTutorialStart) {
+                this._sdk.track('TUTORIAL_START', {});
+                app.userModel.markTutorialStartReported();
+                this._pendingTutorialStart = false;
+            }
+            if (this._pendingTutorialFinish) {
+                this._sdk.track('TUTORIAL_FINISH', {});
+                app.userModel.markTutorialFinishReported();
+                this._pendingTutorialFinish = false;
+            }
+        }
     }
 
     /** 播放指定广告位的激励视频 */

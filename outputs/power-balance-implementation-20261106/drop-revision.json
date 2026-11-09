@@ -1,575 +1,805 @@
 {
-  "mapUpdates": {
+  "mapUpdates": {},
+  "dropUpdates": {
+    "1": {
+      "eliteEquipmentChance": 30,
+      "bossEquipmentChance": 50
+    },
+    "2": {
+      "eliteEquipmentChance": 30,
+      "bossEquipmentChance": 50
+    },
+    "3": {
+      "eliteEquipmentChance": 30,
+      "bossEquipmentChance": 50
+    },
+    "4": {
+      "eliteEquipmentChance": 30,
+      "bossEquipmentChance": 50
+    },
+    "5": {
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
+    },
+    "6": {
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
+    },
+    "7": {
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
+    },
+    "8": {
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
+    },
+    "9": {
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
+    },
+    "10": {
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
+    },
     "11": {
-      "recommendedPower": 4400
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "12": {
-      "recommendedPower": 4800
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "13": {
-      "recommendedPower": 5200
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "14": {
-      "recommendedPower": 5600
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "15": {
-      "recommendedPower": 6000
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "16": {
-      "recommendedPower": 6400
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "17": {
-      "recommendedPower": 6800
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "18": {
-      "recommendedPower": 7200
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "19": {
-      "recommendedPower": 7600
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "20": {
-      "recommendedPower": 8000
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "21": {
-      "recommendedPower": 8400
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "22": {
-      "recommendedPower": 8800
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "23": {
-      "recommendedPower": 9200
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "24": {
-      "recommendedPower": 9600
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "25": {
-      "recommendedPower": 10000
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "26": {
-      "recommendedPower": 10400
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "27": {
-      "recommendedPower": 10800
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "28": {
-      "recommendedPower": 11200
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "29": {
-      "recommendedPower": 11600
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "30": {
-      "recommendedPower": 12000
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "31": {
-      "recommendedPower": 12400
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "32": {
-      "recommendedPower": 12800
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "33": {
-      "recommendedPower": 13200
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "34": {
-      "recommendedPower": 13600
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "35": {
-      "recommendedPower": 14000
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "36": {
-      "recommendedPower": 14400
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "37": {
-      "recommendedPower": 14800
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "38": {
-      "recommendedPower": 15200
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "39": {
-      "recommendedPower": 15600
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "40": {
-      "recommendedPower": 16000
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "41": {
-      "recommendedPower": 16400
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "42": {
-      "recommendedPower": 16800
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "43": {
-      "recommendedPower": 17200
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "44": {
-      "recommendedPower": 17600
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "45": {
-      "recommendedPower": 18000
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "46": {
-      "recommendedPower": 18400
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "47": {
-      "recommendedPower": 18800
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "48": {
-      "recommendedPower": 19200
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "49": {
-      "recommendedPower": 19600
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "50": {
-      "recommendedPower": 20000
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "51": {
-      "recommendedPower": 20400
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "52": {
-      "recommendedPower": 20800
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "53": {
-      "recommendedPower": 21200
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "54": {
-      "recommendedPower": 21600
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "55": {
-      "recommendedPower": 22000
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "56": {
-      "recommendedPower": 22400
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "57": {
-      "recommendedPower": 22800
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "58": {
-      "recommendedPower": 23200
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "59": {
-      "recommendedPower": 23600
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "60": {
-      "recommendedPower": 24000
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "61": {
-      "recommendedPower": 24400
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "62": {
-      "recommendedPower": 24800
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "63": {
-      "recommendedPower": 25200
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "64": {
-      "recommendedPower": 25600
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "65": {
-      "recommendedPower": 26000
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "66": {
-      "recommendedPower": 26400
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "67": {
-      "recommendedPower": 26800
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "68": {
-      "recommendedPower": 27200
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "69": {
-      "recommendedPower": 27600
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "70": {
-      "recommendedPower": 28000
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "71": {
-      "recommendedPower": 28400
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "72": {
-      "recommendedPower": 28800
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "73": {
-      "recommendedPower": 29200
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "74": {
-      "recommendedPower": 29600
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "75": {
-      "recommendedPower": 30000
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "76": {
-      "recommendedPower": 30400
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "77": {
-      "recommendedPower": 30800
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "78": {
-      "recommendedPower": 31200
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "79": {
-      "recommendedPower": 31600
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "80": {
-      "recommendedPower": 32000
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "81": {
-      "recommendedPower": 32400
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "82": {
-      "recommendedPower": 32800
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "83": {
-      "recommendedPower": 33200
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "84": {
-      "recommendedPower": 33600
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "85": {
-      "recommendedPower": 34000
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "86": {
-      "recommendedPower": 34400
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "87": {
-      "recommendedPower": 34800
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "88": {
-      "recommendedPower": 35200
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "89": {
-      "recommendedPower": 35600
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "90": {
-      "recommendedPower": 36000
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "91": {
-      "recommendedPower": 36400
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "92": {
-      "recommendedPower": 36800
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "93": {
-      "recommendedPower": 37200
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "94": {
-      "recommendedPower": 37600
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "95": {
-      "recommendedPower": 38000
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "96": {
-      "recommendedPower": 38400
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "97": {
-      "recommendedPower": 38800
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "98": {
-      "recommendedPower": 39200
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "99": {
-      "recommendedPower": 39600
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "100": {
-      "recommendedPower": 40000
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "101": {
-      "recommendedPower": 40400
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "102": {
-      "recommendedPower": 40800
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "103": {
-      "recommendedPower": 41200
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "104": {
-      "recommendedPower": 41600
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "105": {
-      "recommendedPower": 42000
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "106": {
-      "recommendedPower": 42400
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "107": {
-      "recommendedPower": 42800
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "108": {
-      "recommendedPower": 43200
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "109": {
-      "recommendedPower": 43600
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "110": {
-      "recommendedPower": 44000
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "111": {
-      "recommendedPower": 44400
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "112": {
-      "recommendedPower": 44800
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "113": {
-      "recommendedPower": 45200
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "114": {
-      "recommendedPower": 45600
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "115": {
-      "recommendedPower": 46000
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "116": {
-      "recommendedPower": 46400
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "117": {
-      "recommendedPower": 46800
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "118": {
-      "recommendedPower": 47200
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "119": {
-      "recommendedPower": 47600
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "120": {
-      "recommendedPower": 48000
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "121": {
-      "recommendedPower": 48400
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "122": {
-      "recommendedPower": 48800
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "123": {
-      "recommendedPower": 49200
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "124": {
-      "recommendedPower": 49600
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "125": {
-      "recommendedPower": 50000
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "126": {
-      "recommendedPower": 50400
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "127": {
-      "recommendedPower": 50800
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "128": {
-      "recommendedPower": 51200
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "129": {
-      "recommendedPower": 51600
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "130": {
-      "recommendedPower": 52000
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "131": {
-      "recommendedPower": 52400
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "132": {
-      "recommendedPower": 52800
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "133": {
-      "recommendedPower": 53200
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "134": {
-      "recommendedPower": 53600
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "135": {
-      "recommendedPower": 54000
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "136": {
-      "recommendedPower": 54400
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "137": {
-      "recommendedPower": 54800
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "138": {
-      "recommendedPower": 55200
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "139": {
-      "recommendedPower": 55600
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "140": {
-      "recommendedPower": 56000
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "141": {
-      "recommendedPower": 56400
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "142": {
-      "recommendedPower": 56800
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "143": {
-      "recommendedPower": 57200
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "144": {
-      "recommendedPower": 57600
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "145": {
-      "recommendedPower": 58000
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "146": {
-      "recommendedPower": 58400
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "147": {
-      "recommendedPower": 58800
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "148": {
-      "recommendedPower": 59200
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "149": {
-      "recommendedPower": 59600
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "150": {
-      "recommendedPower": 60000
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "151": {
-      "recommendedPower": 60400
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "152": {
-      "recommendedPower": 60800
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "153": {
-      "recommendedPower": 61200
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "154": {
-      "recommendedPower": 61600
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "155": {
-      "recommendedPower": 62000
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "156": {
-      "recommendedPower": 62400
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "157": {
-      "recommendedPower": 62800
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "158": {
-      "recommendedPower": 63200
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "159": {
-      "recommendedPower": 63600
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "160": {
-      "recommendedPower": 64000
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "161": {
-      "recommendedPower": 64400
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "162": {
-      "recommendedPower": 64800
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "163": {
-      "recommendedPower": 65200
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "164": {
-      "recommendedPower": 65600
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "165": {
-      "recommendedPower": 66000
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "166": {
-      "recommendedPower": 66400
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "167": {
-      "recommendedPower": 66800
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "168": {
-      "recommendedPower": 67200
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "169": {
-      "recommendedPower": 67600
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "170": {
-      "recommendedPower": 68000
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "171": {
-      "recommendedPower": 68400
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "172": {
-      "recommendedPower": 68800
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "173": {
-      "recommendedPower": 69200
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "174": {
-      "recommendedPower": 69600
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "175": {
-      "recommendedPower": 70000
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "176": {
-      "recommendedPower": 70400
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "177": {
-      "recommendedPower": 70800
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "178": {
-      "recommendedPower": 71200
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "179": {
-      "recommendedPower": 71600
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "180": {
-      "recommendedPower": 72000
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "181": {
-      "recommendedPower": 72400
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "182": {
-      "recommendedPower": 72800
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "183": {
-      "recommendedPower": 73200
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "184": {
-      "recommendedPower": 73600
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "185": {
-      "recommendedPower": 74000
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "186": {
-      "recommendedPower": 74400
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "187": {
-      "recommendedPower": 74800
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "188": {
-      "recommendedPower": 75200
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "189": {
-      "recommendedPower": 75600
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "190": {
-      "recommendedPower": 76000
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "191": {
-      "recommendedPower": 76400
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "192": {
-      "recommendedPower": 76800
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "193": {
-      "recommendedPower": 77200
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "194": {
-      "recommendedPower": 77600
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "195": {
-      "recommendedPower": 78000
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "196": {
-      "recommendedPower": 78400
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "197": {
-      "recommendedPower": 78800
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "198": {
-      "recommendedPower": 79200
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "199": {
-      "recommendedPower": 79600
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     },
     "200": {
-      "recommendedPower": 80000
+      "eliteEquipmentChance": 20,
+      "bossEquipmentChance": 30
     }
-  },
-  "dropUpdates": {}
+  }
 }

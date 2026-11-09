@@ -87,7 +87,7 @@ if (process.argv.includes('--inspect')) {
     const after = await workbook.render({ sheetName: 'mapData', range: process.argv.includes('--power-curve') ? 'AE1:AG25' : 'X1:AG6', scale: 1.3, format: 'png' });
     await fs.writeFile(path.join(output, 'source-map-after.png'), new Uint8Array(await after.arrayBuffer()));
     /** 新增掉落字段的视觉检查。 */
-    const drops = await workbook.render({ sheetName: 'globalDropData', range: 'A1:F15', scale: 1.2, format: 'png' });
+    const drops = await workbook.render({ sheetName: 'globalDropData', range: process.argv.includes('--monster-drop') ? 'I1:L11' : 'A1:F15', scale: 1.2, format: 'png' });
     await fs.writeFile(path.join(output, 'source-drops-after.png'), new Uint8Array(await drops.arrayBuffer()));
     /** 先写入输出目录，经导出校验后再同步回源表。 */
     const result = await SpreadsheetFile.exportXlsx(workbook);

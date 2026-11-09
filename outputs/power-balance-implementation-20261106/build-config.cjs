@@ -77,7 +77,7 @@ for (const id of qualityWeights.map((values, index) => String(index + 1))) {
     mapUpdates[id].dropGroupId = Number(id);
     dropUpdates[id] = {
     ...original('globalDropData')[original('mapData')[id].dropGroupId],
-    eliteAccessoryChance: 2, bossAccessoryChance: 3, eliteEquipmentChance: 30, bossEquipmentChance: 50,
+    eliteAccessoryChance: 2, bossAccessoryChance: 3, eliteEquipmentChance: Number(id) < 5 ? 30 : 20, bossEquipmentChance: Number(id) < 5 ? 50 : 30,
     eliteRewardWeights: [30, 30, 5, 30, 5], bossRewardWeights: [40, 0, 10, 40, 10],
     equipmentQualityWeights: qualityWeights[Number(id) - 1],
     };
