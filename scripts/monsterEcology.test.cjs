@@ -166,8 +166,8 @@ test('辟邪剑和进化是唯一近战技能，分类减伤与护甲及天赋�
 
 test('环形弹幕配置引用有效，逐级错位轮次且达到性能上限后停止加量',()=>{
     /** 实际弹幕表。 */
-    const rows=Object.values(readConfig('radialBarrage')).filter(row=>row.skillId===108);
-    assert.deepEqual(rows.map(row=>row.rounds),[1,1,2,2,3,3,3,3]);
+    const rows=Object.values(readConfig('radialBarrage')).filter(row=>row.skillId===108).sort((left,right)=>left.level-right.level);
+    assert.deepEqual(rows.map(row=>row.rounds),[1,1,1,2,2,3,3,3,3]);
     assert.ok(rows.every(row=>row.projectileCount<=24&&row.rounds<=3
         &&Number.isFinite(row.projectileSpeed)&&row.projectileSpeed>0));
     assert.ok(rows.every((row,index)=>index===0||row.projectileSpeed>=rows[index-1].projectileSpeed));

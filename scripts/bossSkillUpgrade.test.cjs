@@ -53,6 +53,56 @@ async function flush() {
     for (let index = 0; index < 80; index++) await Promise.resolve();
 }
 
+test('第一关入门冲撞前摇增加零点二五秒且伤害降低两成，环形实发八枚，第二关沿用原效果', async () => {
+    /** 首领出生入口及技能成长使用正式实现 */
+    const battle = createBattle();
+    const { load } = require('./phase0TestHelpers.cjs');
+    const { getBrideSkillProgress } = load('assets/script/game/battle/systems/spawn/monsterEcology.ts');
+    const Controller = extractClass('assets/script/game/entity/unit/unitController.ts', ['buildSpawnData'], { getBrideSkillProgress });
+    const Spawn = extractClass('assets/script/game/battle/systems/spawn/enemySpawnSystems.ts', ['getEnemyObject'], { app: battle.app });
+    const controller = new Controller();
+    const spawn = Object.assign(new Spawn(), { _unitAllData: readConfig('unitData'), _pendingEnemySpawnCount: 0 });
+    /** 拦截首领对象池边界，保留弹幕的正式发射链路 */
+    const spawnObject = battle.app.objectPoolManager.spawnAndInit;
+    const generated = [];
+    battle.app.objectPoolManager.spawnAndInit = async (key, ...args) => {
+        if (key === 'enemy_boss_1') { generated.push(args[0]); return {}; }
+        return spawnObject(key, ...args);
+    };
+    battle.app.combatData.commonBattleHUD = { activateNightBossQuest() {} };
+    battle.app.audioMgr.playBossLaughClip = () => {};
+    /** 重试与存档恢复共用不改变属性的出生倍率 */
+    const scaling = { health: 1, attack: 1, armor: 1, speed: 1, experience: 1 };
+    for (const mapId of [1, 2]) {
+        battle.app.combatData.mapId = mapId;
+        for (const override of [{}, { bossAppearanceCount: 99 }, { skipBossDeathSettlement: true }]) {
+            await spawn.getEnemyObject(301, {}, 1, { ...override, spawnScaling: scaling });
+            /** 当前关卡出生及序列化后重建的技能等级 */
+            const data = controller.buildSpawnData(generated.at(-1));
+            const restored = controller.buildSpawnData(JSON.parse(JSON.stringify(data)));
+            assert.deepEqual(restored.bossSkillLevels, data.bossSkillLevels);
+            assert.equal(data.bossLevel, 1);
+            assert.equal(data.isFirstMapBoss, mapId === 1);
+            /** 实际冲锋组件的前摇与伤害 */
+            const charge = await battle.create(101, data.bossSkillLevels[101]);
+            assert.equal(charge.configReactionDuration, mapId === 1 ? 1.45 : 1.2);
+            assert.equal(charge.configDamage, mapId === 1 ? 800 : 1000);
+            assert.equal(charge.configChargeCount, 1);
+            /** 通过正式发射器统计每轮实际生成的弹丸 */
+            const radial = await battle.create(108, data.bossSkillLevels[108]);
+            const beforeCount = battle.bullets.length;
+            const result = radial.triggerByTargetNode(battle.hero.node);
+            radial.update(0.01);
+            await flush();
+            radial.update(0.5);
+            assert.equal(await result, true);
+            assert.equal(battle.bullets.length - beforeCount, mapId === 1 ? 8 : 12);
+            assert.equal(radial.configProjectileSpeed, 168);
+            assert.equal(radial.configDamage, 780);
+        }
+    }
+});
+
 test('单位停用时完成冲锋清理，不再通过技能onDestroy访问已销毁的控制器', async () => {
     /** 实际冲锋与完整技能继承链 */
     const battle = createBattle();
@@ -213,8 +263,8 @@ test('施法完成后仍可分裂，取消、死亡和战斗切换后不再追�
     }
 });
 
-test('死亡冲撞二至四级段数、缩短前摇及后续倍率与每段终点固定一级环形弹幕', async () => {
-    for (const [level, rounds] of [[2, 2], [3, 3], [4, 3]]) {
+test('死亡冲撞三至五级段数、缩短前摇及后续倍率与每段终点固定二级环形弹幕', async () => {
+    for (const [level, rounds] of [[3, 2], [4, 3], [5, 3]]) {
         const battle = createBattle();
         const skill = await battle.create(101, level);
         const result = skill.triggerByTargetNode(battle.hero.node);
@@ -233,8 +283,8 @@ test('死亡冲撞二至四级段数、缩短前摇及后续倍率与每段终�
             await flush();
         }
         assert.equal(await result, true);
-        assert.equal(battle.bullets.length, level === 4 ? 36 : 0);
-        if (level === 4) assert.equal(battle.bullets[12].position.x, 100);
+        assert.equal(battle.bullets.length, level === 5 ? 36 : 0);
+        if (level === 5) assert.equal(battle.bullets[12].position.x, 100);
     }
 });
 
@@ -302,7 +352,7 @@ test('波纹齐射四级首轮特效延迟出池仍保持首轮方向，两轮�
     assert.equal(await result, true);
 });
 
-test('地火每次实际触发只追加一次，三级半数量一级环形、四级替换为一级散弹', async () => {
+test('地火每次实际触发只追加一次，三级半数量二级环形、四级替换为一级散弹', async () => {
     for (const [level, count, split] of [[3, 6, false], [4, 6, true]]) {
         const battle = createBattle();
         const skill = await battle.create(106, level);
@@ -317,13 +367,13 @@ test('地火每次实际触发只追加一次，三级半数量一级环形、�
         await flush();
         assert.equal(battle.bullets.length, count);
         assert.equal(battle.bullets[0].script.onFlightEnd !== null, split);
-        assert.equal(skill.configExtraBarrageLevel, 1);
+        assert.equal(skill.configExtraBarrageLevel, level === 3 ? 2 : 1);
         skill.cancelSkill();
         assert.equal(await result, false);
     }
 });
 
-test('钢铁冲击与月环冲击蓄力时只附加一次固定一级弹幕，原技能继续运行', async () => {
+test('钢铁冲击与月环冲击附加弹幕保持原数量，原技能继续运行', async () => {
     for (const [id, count, split] of [[103, 12, false], [104, 6, true]]) {
         const battle = createBattle();
         const skill = await battle.create(id, 2);
@@ -353,7 +403,7 @@ test('节点独立解锁与升级、超过实现上限截断，旧配置保持�
     assert.deepEqual(controller.buildSpawnData({...data,bossLevel: 6}).useSkill, [101,108,109]);
     assert.equal(controller.buildSpawnData({unitType:'boss',useSkill:[101]}).bossSkillLevels, undefined);
     const { clampEnemySkillLevel } = battle.load('assets/script/game/entity/unit/enemySkillConfig.ts');
-    assert.equal(clampEnemySkillLevel(101, 20), 4);
+    assert.equal(clampEnemySkillLevel(101, 20), 5);
     assert.throws(()=>controller.buildSpawnData({...data,bossSkill101Levels:[3,2]}),/递增/);
 });
 
@@ -387,7 +437,7 @@ test('正式关卡从Boss一级到一百级按独立节点解锁升级，全部�
         if (level === 5) assert.deepEqual(data.useSkill, [101, 108, 110, 103, 104, 105, 106]);
         if (level === 8) assert.ok(!data.useSkill.includes(109));
         if (level === 9) assert.ok(data.useSkill.includes(109));
-        if (level >= 40) assert.deepEqual(data.bossSkillLevels, { 101: 4, 103: 2, 104: 2, 105: 4, 106: 4, 108: 8, 109: 8 });
+        if (level >= 40) assert.deepEqual(data.bossSkillLevels, { 101: 5, 103: 2, 104: 2, 105: 4, 106: 4, 108: 9, 109: 8 });
     }
 });
 
@@ -417,7 +467,7 @@ test('Boss技能源表经正式Excel导表后与资源、发布JSON逐字段一�
     const convert = new Function('require','exports','console',compiled+'\nreturn processExcelData;')(
         name=>name==='xlsx'?XLSX:require(name),{}, {log(){},error:console.error});
     for (const [file,name] of [['!怪物技能索引表','enemySkillData'],['101_死亡冲撞','deathCharge'],['103_钢铁冲击','shockwave'],
-        ['104_月环冲击','donutBlast'],['105_波纹齐射','waveBarrage'],['106_地火','groundFire'],['109_散弹弹幕','scatterBarrage'],
+        ['104_月环冲击','donutBlast'],['105_波纹齐射','waveBarrage'],['106_地火','groundFire'],['108_环形低速弹幕','radialBarrage'],['109_散弹弹幕','scatterBarrage'],
         ['110_死亡传送','deathTransference'],['../../子弹表','bulletData']]) {
         /** 当前技能源表 */
         const book = XLSX.readFile(`配置表_程序/技能系统/怪物技能/${file}.xlsx`);

@@ -1691,6 +1691,7 @@ export class EnemySpawnSystems extends BaseWindow {
             /** 地图等级为唯一配置来源，读档不使用旧遭遇记录。 */
             const map = app.dataConfig.getTable<Record<string, { bossLevel: number }>>('mapData')[String(app.combatData.mapId)];
             spawnEnemyData.bossLevel = map.bossLevel;
+            spawnEnemyData.isFirstMapBoss = app.combatData.mapId === 1;
         }
         this._pendingEnemySpawnCount += 1;
         try {

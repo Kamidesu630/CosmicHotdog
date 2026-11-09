@@ -67,7 +67,7 @@ function createBattle(overrides = {}) {
     /** 环形弹幕组件提供当前技能等级，发射流程仍执行正式源码 */
     const radial = node.addComponent(battle.BaseEnemySkill);
     radial.configSkillId = 108;
-    radial.configLevel = 2;
+    radial.configLevel = 3;
     /** 正式首领大脑，使用实际继承链和选技方法 */
     const { BossBrain } = battle.load('assets/script/game/entity/unit/bossBrain.ts');
     const brain = new BossBrain();

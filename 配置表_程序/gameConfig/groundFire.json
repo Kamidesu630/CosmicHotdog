@@ -38,7 +38,7 @@
     "spawnIntervalSeconds": 1.5,
     "radius": 150,
     "extraBarrageId": 108,
-    "extraBarrageLevel": 1,
+    "extraBarrageLevel": 2,
     "extraBarrageCountScale": 0.5
   },
   "4": {

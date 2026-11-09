@@ -1,0 +1,406 @@
+﻿TAP version 13
+# Subtest: 白天首领异步准备传送资源时保持禁用，绑定施法者后才启用更新
+ok 1 - 白天首领异步准备传送资源时保持禁用，绑定施法者后才启用更新
+  ---
+  duration_ms: 513.0712
+  type: 'test'
+  ...
+# Subtest: 传送资源等待期间出生失效或加载失败时不启用未初始化组件
+ok 2 - 传送资源等待期间出生失效或加载失败时不启用未初始化组件
+  ---
+  duration_ms: 710.0188
+  type: 'test'
+  ...
+# Subtest: 初始技能入场冷却十五秒，无仇恨、暂停和过场不推进
+ok 3 - 初始技能入场冷却十五秒，无仇恨、暂停和过场不推进
+  ---
+  duration_ms: 324.5148
+  type: 'test'
+  ...
+# Subtest: 前后摇各一点五秒保持待机，前摇结束读取玩家新位置，完成仅刷新其他技能
+not ok 4 - 前后摇各一点五秒保持待机，前摇结束读取玩家新位置，完成仅刷新其他技能
+  ---
+  duration_ms: 282.0382
+  type: 'test'
+  location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\bossDeathTransference.test.cjs:163:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The expression evaluated to a falsy value:
+    
+      assert.ok(battle.events.filter(row => row[0] === 'barrageBullet').every(row => row[1].script.attack === barrageRow.damage))
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\bossDeathTransference.test.cjs:204:12)
+    async Test.run (node:internal/test_runner/test:1125:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+  ...
+# Subtest: 没有有效摇杆输入时沿用圆内随机落点，不使用历史移动方向
+ok 5 - 没有有效摇杆输入时沿用圆内随机落点，不使用历史移动方向
+  ---
+  duration_ms: 372.6392
+  type: 'test'
+  ...
+# Subtest: 距离两百至一千对应零至百分百线性概率，冷却期间不选
+ok 6 - 距离两百至一千对应零至百分百线性概率，冷却期间不选
+  ---
+  duration_ms: 230.1694
+  type: 'test'
+  ...
+# Subtest: 修改距离与概率端点后使用新增长曲线，非法参数明确报错
+ok 7 - 修改距离与概率端点后使用新增长曲线，非法参数明确报错
+  ---
+  duration_ms: 680.0762
+  type: 'test'
+  ...
+# Subtest: 前摇及后摇死亡立即回收粒子、恢复颜色和行为锁，不刷新其他技能
+ok 8 - 前摇及后摇死亡立即回收粒子、恢复颜色和行为锁，不刷新其他技能
+  ---
+  duration_ms: 433.1052
+  type: 'test'
+  ...
+# Subtest: 对象池迟到节点在取消后只回池，不播放动画或开始传送
+ok 9 - 对象池迟到节点在取消后只回池，不播放动画或开始传送
+  ---
+  duration_ms: 153.4355
+  type: 'test'
+  ...
+# Subtest: 单位停用时完成冲锋清理，不再通过技能onDestroy访问已销毁的控制器
+ok 10 - 单位停用时完成冲锋清理，不再通过技能onDestroy访问已销毁的控制器
+  ---
+  duration_ms: 786.0356
+  type: 'test'
+  ...
+# Subtest: 散弹六颗母弹环形分布，终点分裂三颗且子弹不再分裂；时间模式换算射程
+not ok 11 - 散弹六颗母弹环形分布，终点分裂三颗且子弹不再分裂；时间模式换算射程
+  ---
+  duration_ms: 750.788
+  type: 'test'
+  location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\bossSkillUpgrade.test.cjs:86:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The expression evaluated to a falsy value:
+    
+      assert.ok(battle.bullets.every(node => node.poolKey === 'bullet_3' && node.script.attack === 780 && node.script.damageRange === 0))
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\bossSkillUpgrade.test.cjs:93:12)
+    async Test.run (node:internal/test_runner/test:1125:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+  ...
+# Subtest: 散弹子弹速度始终是本次母弹速度的一点五倍，伤害沿用标准技能缩放
+not ok 12 - 散弹子弹速度始终是本次母弹速度的一点五倍，伤害沿用标准技能缩放
+  ---
+  duration_ms: 290.7538
+  type: 'test'
+  location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\bossSkillUpgrade.test.cjs:116:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    NaN !== 1950
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 1950
+  actual: NaN
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\bossSkillUpgrade.test.cjs:127:12)
+    async Test.run (node:internal/test_runner/test:1125:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+  ...
+# Subtest: 弹丸对象池跨帧返回前取消施法，迟到节点回收且不继续生成
+ok 13 - 弹丸对象池跨帧返回前取消施法，迟到节点回收且不继续生成
+  ---
+  duration_ms: 394.5853
+  type: 'test'
+  ...
+# Subtest: 取消后重新施法，旧预警异步结果不能替换新预警
+ok 14 - 取消后重新施法，旧预警异步结果不能替换新预警
+  ---
+  duration_ms: 476.9689
+  type: 'test'
+  ...
+# Subtest: 母弹末段先检测命中；终点回调仅执行一次，命中与回收不触发分裂
+ok 15 - 母弹末段先检测命中；终点回调仅执行一次，命中与回收不触发分裂
+  ---
+  duration_ms: 8.1905
+  type: 'test'
+  ...
+# Subtest: 施法完成后仍可分裂，取消、死亡和战斗切换后不再追加子弹
+ok 16 - 施法完成后仍可分裂，取消、死亡和战斗切换后不再追加子弹
+  ---
+  duration_ms: 1344.932
+  type: 'test'
+  ...
+# Subtest: 死亡冲撞二至四级段数、缩短前摇及后续倍率与每段终点固定一级环形弹幕
+ok 17 - 死亡冲撞二至四级段数、缩短前摇及后续倍率与每段终点固定一级环形弹幕
+  ---
+  duration_ms: 465.5814
+  type: 'test'
+  ...
+# Subtest: 波纹齐射二轮各自预警、旋转半个方向间距，四级长度翻倍且只消费一次冷却
+ok 18 - 波纹齐射二轮各自预警、旋转半个方向间距，四级长度翻倍且只消费一次冷却
+  ---
+  duration_ms: 122.8405
+  type: 'test'
+  ...
+# Subtest: 波纹齐射四级首轮特效延迟出池仍保持首轮方向，两轮各条位置独立
+ok 19 - 波纹齐射四级首轮特效延迟出池仍保持首轮方向，两轮各条位置独立
+  ---
+  duration_ms: 140.4777
+  type: 'test'
+  ...
+# Subtest: 地火每次实际触发只追加一次，三级半数量一级环形、四级替换为一级散弹
+not ok 20 - 地火每次实际触发只追加一次，三级半数量一级环形、四级替换为一级散弹
+  ---
+  duration_ms: 139.0702
+  type: 'test'
+  location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\bossSkillUpgrade.test.cjs:305:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The expression evaluated to a falsy value:
+    
+      assert.ok(Math.abs(skill.configSpawnIntervalSeconds - 0.6) < 1e-10)
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\bossSkillUpgrade.test.cjs:311:16)
+    async Test.run (node:internal/test_runner/test:1125:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+  ...
+# Subtest: 钢铁冲击与月环冲击蓄力时只附加一次固定一级弹幕，原技能继续运行
+ok 21 - 钢铁冲击与月环冲击蓄力时只附加一次固定一级弹幕，原技能继续运行
+  ---
+  duration_ms: 263.7983
+  type: 'test'
+  ...
+# Subtest: 节点独立解锁与升级、超过实现上限截断，旧配置保持原技能池
+ok 22 - 节点独立解锁与升级、超过实现上限截断，旧配置保持原技能池
+  ---
+  duration_ms: 135.0236
+  type: 'test'
+  ...
+# Subtest: 正式关卡从Boss一级到一百级按独立节点解锁升级，全部引用可解析且不回退
+ok 23 - 正式关卡从Boss一级到一百级按独立节点解锁升级，全部引用可解析且不回退
+  ---
+  duration_ms: 302.1033
+  type: 'test'
+  ...
+# Subtest: 难度倍率只改变全局间隔，旧配置保留三至六秒且倍率不得随难度上升
+ok 24 - 难度倍率只改变全局间隔，旧配置保留三至六秒且倍率不得随难度上升
+  ---
+  duration_ms: 12.1852
+  type: 'test'
+  ...
+# Subtest: Boss技能源表经正式Excel导表后与资源、发布JSON逐字段一致
+ok 25 - Boss技能源表经正式Excel导表后与资源、发布JSON逐字段一致
+  ---
+  duration_ms: 157.0435
+  type: 'test'
+  ...
+# Subtest: 冲锋在当前地图开放区域正常移动，沿途同一目标只受伤一次，完成后解除状态锁
+ok 26 - 冲锋在当前地图开放区域正常移动，沿途同一目标只受伤一次，完成后解除状态锁
+  ---
+  duration_ms: 4.512
+  type: 'test'
+  ...
+# Subtest: 单帧高速冲锋不会穿过薄墙，撞墙后仍正常结束
+ok 27 - 单帧高速冲锋不会穿过薄墙，撞墙后仍正常结束
+  ---
+  duration_ms: 3.3324
+  type: 'test'
+  ...
+# Subtest: 斜向冲锋贴墙时保留切向位移，碰撞检测和伤害均使用实际路径
+ok 28 - 斜向冲锋贴墙时保留切向位移，碰撞检测和伤害均使用实际路径
+  ---
+  duration_ms: 3.0613
+  type: 'test'
+  ...
+# Subtest: 零前摇配置也进入冲锋，不会永久停留在原地施法
+ok 29 - 零前摇配置也进入冲锋，不会永久停留在原地施法
+  ---
+  duration_ms: 1.139
+  type: 'test'
+  ...
+# Subtest: 精英在远离原点的动态地块蓄力结束后沿指定方向冲锋，不被拉回旧地图边界
+ok 30 - 精英在远离原点的动态地块蓄力结束后沿指定方向冲锋，不被拉回旧地图边界
+  ---
+  duration_ms: 0.7856
+  type: 'test'
+  ...
+# Subtest: 序列帧及Spine技能攻击动作不触发普攻，恢复普通攻击后判定正常
+ok 31 - 序列帧及Spine技能攻击动作不触发普攻，恢复普通攻击后判定正常
+  ---
+  duration_ms: 104.6253
+  type: 'test'
+  ...
+# Subtest: 独立技能效果结算一次后锁定攻击动作0.5秒，暂停冻结且回收取消
+ok 32 - 独立技能效果结算一次后锁定攻击动作0.5秒，暂停冻结且回收取消
+  ---
+  duration_ms: 612.145
+  type: 'test'
+  ...
+# Subtest: 所有主动技能默认配置0.5秒，环形弹幕末轮等待动作完成且不多发弹丸
+not ok 33 - 所有主动技能默认配置0.5秒，环形弹幕末轮等待动作完成且不多发弹丸
+  ---
+  duration_ms: 4.2393
+  type: 'test'
+  location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\enemySkillAnimation.test.cjs:64:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    0.4 !== 0.5
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0.5
+  actual: 0.4
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\enemySkillAnimation.test.cjs:67:73)
+    Test.runInAsyncScope (node:async_hooks:228:14)
+    Test.run (node:internal/test_runner/test:1118:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+    Test.postRun (node:internal/test_runner/test:1247:19)
+    Test.run (node:internal/test_runner/test:1175:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+  ...
+# Subtest: 普通怪通过统一技能工厂加载四个独立技能，单位表不持有技能参数
+ok 34 - 普通怪通过统一技能工厂加载四个独立技能，单位表不持有技能参数
+  ---
+  duration_ms: 989.9711
+  type: 'test'
+  ...
+# Subtest: 召唤参数由独立表应用，非法目标、数组或半径明确报错
+ok 35 - 召唤参数由独立表应用，非法目标、数组或半径明确报错
+  ---
+  duration_ms: 1260.0963
+  type: 'test'
+  ...
+# Subtest: 编号和等级共同缓存，缺失、重复、非法激活方式及未映射字段明确报错
+ok 36 - 编号和等级共同缓存，缺失、重复、非法激活方式及未映射字段明确报错
+  ---
+  duration_ms: 334.0314
+  type: 'test'
+  ...
+# Subtest: 独立减伤被动按来源合并、撤销和复用，不进入精英主动列表
+ok 37 - 独立减伤被动按来源合并、撤销和复用，不进入精英主动列表
+  ---
+  duration_ms: 95.5219
+  type: 'test'
+  ...
+# Subtest: 混合召唤沿用普通强度，异步等待期间施法者消失则停止
+ok 38 - 混合召唤沿用普通强度，异步等待期间施法者消失则停止
+  ---
+  duration_ms: 21.1701
+  type: 'test'
+  ...
+# Subtest: 四十关真实加载保留波次时间、方向数、总预算，生态与支线池独立
+not ok 39 - 四十关真实加载保留波次时间、方向数、总预算，生态与支线池独立
+  ---
+  duration_ms: 146.8615
+  type: 'test'
+  location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\monsterEcology.test.cjs:21:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    60 !== 90
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 90
+  actual: 60
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\monsterEcology.test.cjs:39:20)
+    Test.runInAsyncScope (node:async_hooks:228:14)
+    Test.run (node:internal/test_runner/test:1118:25)
+    Test.start (node:internal/test_runner/test:1015:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17)
+  ...
+# Subtest: 基础生态边界及零散解锁正确，已解锁青铜与钟怪允许集群而召唤怪排除
+ok 40 - 基础生态边界及零散解锁正确，已解锁青铜与钟怪允许集群而召唤怪排除
+  ---
+  duration_ms: 27.0836
+  type: 'test'
+  ...
+# Subtest: 地图显式首领等级控制解锁与弹幕，非法配置直接报错
+ok 41 - 地图显式首领等级控制解锁与弹幕，非法配置直接报错
+  ---
+  duration_ms: 0.5681
+  type: 'test'
+  ...
+# Subtest: 首领普通生成、重试、读档及GM均读取当前地图配置，不读取旧遭遇次数
+ok 42 - 首领普通生成、重试、读档及GM均读取当前地图配置，不读取旧遭遇次数
+  ---
+  duration_ms: 274.4806
+  type: 'test'
+  ...
+# Subtest: 每两关提高Boss一级，200关达到100级且源配置与运行配置一致
+ok 43 - 每两关提高Boss一级，200关达到100级且源配置与运行配置一致
+  ---
+  duration_ms: 10.7489
+  type: 'test'
+  ...
+# Subtest: 飞龙追速函数按当前配置保留基础下限和两倍上限
+ok 44 - 飞龙追速函数按当前配置保留基础下限和两倍上限
+  ---
+  duration_ms: 0.6496
+  type: 'test'
+  ...
+# Subtest: 辟邪剑和进化是唯一近战技能，分类减伤与护甲及天赋正确相乘
+ok 45 - 辟邪剑和进化是唯一近战技能，分类减伤与护甲及天赋正确相乘
+  ---
+  duration_ms: 92.3206
+  type: 'test'
+  ...
+# Subtest: 环形弹幕配置引用有效，逐级错位轮次且达到性能上限后停止加量
+ok 46 - 环形弹幕配置引用有效，逐级错位轮次且达到性能上限后停止加量
+  ---
+  duration_ms: 30.4992
+  type: 'test'
+  ...
+# Subtest: 灯笼暂停冻结、击杀取消；钟怪独立技能结算范围伤害和共享减速
+ok 47 - 灯笼暂停冻结、击杀取消；钟怪独立技能结算范围伤害和共享减速
+  ---
+  duration_ms: 576.0882
+  type: 'test'
+  ...
+# Subtest: 环形弹幕实际生成均匀直线弹丸，第二轮错位，取消跨帧生成不留下孤立弹丸
+ok 48 - 环形弹幕实际生成均匀直线弹丸，第二轮错位，取消跨帧生成不留下孤立弹丸
+  ---
+  duration_ms: 41.7843
+  type: 'test'
+  ...
+# Subtest: 召唤遵守人口上限，名额释放后才继续生成
+ok 49 - 召唤遵守人口上限，名额释放后才继续生成
+  ---
+  duration_ms: 31.575
+  type: 'test'
+  ...
+1..49
+# tests 49
+# suites 0
+# pass 43
+# fail 6
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6794.2534

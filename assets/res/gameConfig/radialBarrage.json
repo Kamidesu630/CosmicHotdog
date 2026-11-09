@@ -1,7 +1,7 @@
 {
   "1": {
     "skillId": 108,
-    "level": 1,
+    "level": 2,
     "name": "环形低速弹幕",
     "reaction": 0,
     "damage": 780,
@@ -15,7 +15,7 @@
   },
   "2": {
     "skillId": 108,
-    "level": 2,
+    "level": 3,
     "name": "环形低速弹幕",
     "reaction": 0,
     "damage": 780,
@@ -29,7 +29,7 @@
   },
   "3": {
     "skillId": 108,
-    "level": 3,
+    "level": 4,
     "name": "环形低速弹幕",
     "reaction": 0,
     "damage": 780,
@@ -43,7 +43,7 @@
   },
   "4": {
     "skillId": 108,
-    "level": 4,
+    "level": 5,
     "name": "环形低速弹幕",
     "reaction": 0,
     "damage": 780,
@@ -57,7 +57,7 @@
   },
   "5": {
     "skillId": 108,
-    "level": 5,
+    "level": 6,
     "name": "环形低速弹幕",
     "reaction": 0,
     "damage": 780,
@@ -71,7 +71,7 @@
   },
   "6": {
     "skillId": 108,
-    "level": 6,
+    "level": 7,
     "name": "环形低速弹幕",
     "reaction": 0,
     "damage": 780,
@@ -85,7 +85,7 @@
   },
   "7": {
     "skillId": 108,
-    "level": 7,
+    "level": 8,
     "name": "环形低速弹幕",
     "reaction": 0,
     "damage": 780,
@@ -99,7 +99,7 @@
   },
   "8": {
     "skillId": 108,
-    "level": 8,
+    "level": 9,
     "name": "环形低速弹幕",
     "reaction": 0,
     "damage": 780,
@@ -109,6 +109,20 @@
     "projectileSpeed": 238,
     "rounds": 3,
     "roundInterval": 1,
+    "triggeredAnimationDuration": 0.5
+  },
+  "9": {
+    "skillId": 108,
+    "level": 1,
+    "name": "环形低速弹幕",
+    "reaction": 0,
+    "damage": 780,
+    "cooldown": 9,
+    "searchRange": 650,
+    "projectileCount": 8,
+    "projectileSpeed": 168,
+    "rounds": 1,
+    "roundInterval": 1.2,
     "triggeredAnimationDuration": 0.5
   },
   "10": {

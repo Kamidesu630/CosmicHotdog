@@ -53,6 +53,8 @@ export interface UnitInitData {
     normalWaveKind?: 'normal' | 'cluster';
     /** 地图显式配置的首领阶段等级，不记录账号遭遇次数。 */
     bossLevel?: number;
+    /** 第一关首领使用新增的入门技能等级，随出生数据保留。 */
+    isFirstMapBoss?: boolean;
     /** 单位对象池键 */
     key: string;
     /** 单位名称 */
@@ -387,6 +389,10 @@ export class UnitController extends BaseWindow {
                 } else {
                     if (index < 0) skills.push(Number(skillId));
                     levels[skillId] = level;
+                    if (data.battleEnemyId === 301 && (skillId === '101' || skillId === '108')) {
+                        // 两项技能新增入门一级，第二关起沿用原效果，原强化节点保持不变。
+                        levels[skillId] = data.isFirstMapBoss === true ? 1 : level + 1;
+                    }
                 }
             }
             data = { ...data, useSkill: skills, bossSkillLevels: levels };
