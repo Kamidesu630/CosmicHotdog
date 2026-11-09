@@ -14,7 +14,8 @@ const ENTER_MARGIN_CELLS = 4;
 const EXIT_MARGIN_CELLS = 2;
 const TARGET_RECOVERY_MAX_RADIUS = 4;
 const RECOVERY_MAX_RADIUS = 6;
-const NAV_AGENT_RADIUS = 15;
+/** 通行检测半径，与狼和蜘蛛的实际碰撞半径保持一致 */
+const NAV_AGENT_RADIUS = 25;
 const BLOCKED = 0;
 const NORMAL_COST = 1;
 const UNREACHABLE = 0xffff;

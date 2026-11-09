@@ -56,7 +56,7 @@ for (const row of economy) {
     const elite = [eliteHp / 10000 / global, eliteAttack / 380 / global, eliteArmor / 100 / global, 1, 1];
     /** 鬼新娘作为首领参考。 */
     const boss = [bossHp / 180000 / global, bossAttack / 650 / global, bossArmor / 200 / global, 1, 1];
-    mapUpdates[stage] = { recommendedPower: row.recommendedPower,
+    mapUpdates[stage] = { recommendedPower: stage <= 10 ? row.recommendedPower : stage * 400,
         normalAttributeMultiplier: normal.map(value => Number(value.toPrecision(6))),
         eliteAttributeMultiplier: elite.map(value => Number(value.toPrecision(6))),
         bossAttributeMultiplier: boss.map(value => Number(value.toPrecision(6))),

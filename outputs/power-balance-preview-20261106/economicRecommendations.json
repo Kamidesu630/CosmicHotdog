@@ -1691,7 +1691,7 @@
       "cumulativeTalentSpent": 4283,
       "cash": 239,
       "growthEnvelope": 4140,
-      "recommendedPower": 4100
+      "recommendedPower": 4400
     },
     {
       "stage": 12,
@@ -1713,7 +1713,7 @@
       "cumulativeTalentSpent": 4283,
       "cash": 379,
       "growthEnvelope": 4410,
-      "recommendedPower": 4400
+      "recommendedPower": 4800
     },
     {
       "stage": 13,
@@ -1735,7 +1735,7 @@
       "cumulativeTalentSpent": 4283,
       "cash": 727,
       "growthEnvelope": 4530,
-      "recommendedPower": 4500
+      "recommendedPower": 5200
     },
     {
       "stage": 14,
@@ -1757,7 +1757,7 @@
       "cumulativeTalentSpent": 4283,
       "cash": 1225,
       "growthEnvelope": 4810,
-      "recommendedPower": 4800
+      "recommendedPower": 5600
     },
     {
       "stage": 15,
@@ -1779,7 +1779,7 @@
       "cumulativeTalentSpent": 4283,
       "cash": 1980,
       "growthEnvelope": 4810,
-      "recommendedPower": 4800
+      "recommendedPower": 6000
     },
     {
       "stage": 16,
@@ -1801,7 +1801,7 @@
       "cumulativeTalentSpent": 4283,
       "cash": 2521,
       "growthEnvelope": 5010,
-      "recommendedPower": 5000
+      "recommendedPower": 6400
     },
     {
       "stage": 17,
@@ -1823,7 +1823,7 @@
       "cumulativeTalentSpent": 4283,
       "cash": 2954,
       "growthEnvelope": 5120,
-      "recommendedPower": 5100
+      "recommendedPower": 6800
     },
     {
       "stage": 18,
@@ -1845,7 +1845,7 @@
       "cumulativeTalentSpent": 4283,
       "cash": 3546,
       "growthEnvelope": 5400,
-      "recommendedPower": 5400
+      "recommendedPower": 7200
     },
     {
       "stage": 19,
@@ -1867,7 +1867,7 @@
       "cumulativeTalentSpent": 4283,
       "cash": 4441,
       "growthEnvelope": 5400,
-      "recommendedPower": 5400
+      "recommendedPower": 7600
     },
     {
       "stage": 20,
@@ -1889,7 +1889,7 @@
       "cumulativeTalentSpent": 11032,
       "cash": 117,
       "growthEnvelope": 5530,
-      "recommendedPower": 5500
+      "recommendedPower": 8000
     },
     {
       "stage": 21,
@@ -1911,7 +1911,7 @@
       "cumulativeTalentSpent": 11032,
       "cash": 1281,
       "growthEnvelope": 5640,
-      "recommendedPower": 5600
+      "recommendedPower": 8400
     },
     {
       "stage": 22,
@@ -1933,7 +1933,7 @@
       "cumulativeTalentSpent": 11032,
       "cash": 2316,
       "growthEnvelope": 5640,
-      "recommendedPower": 5600
+      "recommendedPower": 8800
     },
     {
       "stage": 23,
@@ -1955,7 +1955,7 @@
       "cumulativeTalentSpent": 11032,
       "cash": 3406,
       "growthEnvelope": 5640,
-      "recommendedPower": 5600
+      "recommendedPower": 9200
     },
     {
       "stage": 24,
@@ -1977,7 +1977,7 @@
       "cumulativeTalentSpent": 11032,
       "cash": 4521,
       "growthEnvelope": 5640,
-      "recommendedPower": 5600
+      "recommendedPower": 9600
     },
     {
       "stage": 25,
@@ -1999,7 +1999,7 @@
       "cumulativeTalentSpent": 11032,
       "cash": 5213,
       "growthEnvelope": 5760,
-      "recommendedPower": 5800
+      "recommendedPower": 10000
     },
     {
       "stage": 26,
@@ -2021,7 +2021,7 @@
       "cumulativeTalentSpent": 11032,
       "cash": 6413,
       "growthEnvelope": 5760,
-      "recommendedPower": 5800
+      "recommendedPower": 10400
     },
     {
       "stage": 27,
@@ -2043,7 +2043,7 @@
       "cumulativeTalentSpent": 11032,
       "cash": 7653,
       "growthEnvelope": 5760,
-      "recommendedPower": 5800
+      "recommendedPower": 10800
     },
     {
       "stage": 28,
@@ -2065,7 +2065,7 @@
       "cumulativeTalentSpent": 11032,
       "cash": 8948,
       "growthEnvelope": 5760,
-      "recommendedPower": 5800
+      "recommendedPower": 11200
     },
     {
       "stage": 29,
@@ -2087,7 +2087,7 @@
       "cumulativeTalentSpent": 11032,
       "cash": 9773,
       "growthEnvelope": 5880,
-      "recommendedPower": 5900
+      "recommendedPower": 11600
     },
     {
       "stage": 30,
@@ -2109,7 +2109,7 @@
       "cumulativeTalentSpent": 22376,
       "cash": 409,
       "growthEnvelope": 6050,
-      "recommendedPower": 6100
+      "recommendedPower": 12000
     },
     {
       "stage": 31,
@@ -2131,7 +2131,7 @@
       "cumulativeTalentSpent": 22376,
       "cash": 724,
       "growthEnvelope": 6090,
-      "recommendedPower": 6100
+      "recommendedPower": 12400
     },
     {
       "stage": 32,
@@ -2153,7 +2153,7 @@
       "cumulativeTalentSpent": 22376,
       "cash": 2204,
       "growthEnvelope": 6090,
-      "recommendedPower": 6100
+      "recommendedPower": 12800
     },
     {
       "stage": 33,
@@ -2175,7 +2175,7 @@
       "cumulativeTalentSpent": 22376,
       "cash": 3392,
       "growthEnvelope": 6200,
-      "recommendedPower": 6400
+      "recommendedPower": 13200
     },
     {
       "stage": 34,
@@ -2197,7 +2197,7 @@
       "cumulativeTalentSpent": 22376,
       "cash": 3837,
       "growthEnvelope": 6440,
-      "recommendedPower": 7000
+      "recommendedPower": 13600
     },
     {
       "stage": 35,
@@ -2219,7 +2219,7 @@
       "cumulativeTalentSpent": 22376,
       "cash": 5447,
       "growthEnvelope": 6440,
-      "recommendedPower": 7000
+      "recommendedPower": 14000
     },
     {
       "stage": 36,
@@ -2241,7 +2241,7 @@
       "cumulativeTalentSpent": 22376,
       "cash": 6745,
       "growthEnvelope": 6580,
-      "recommendedPower": 7300
+      "recommendedPower": 14400
     },
     {
       "stage": 37,
@@ -2263,7 +2263,7 @@
       "cumulativeTalentSpent": 22376,
       "cash": 6933,
       "growthEnvelope": 6730,
-      "recommendedPower": 7600
+      "recommendedPower": 14800
     },
     {
       "stage": 38,
@@ -2285,7 +2285,7 @@
       "cumulativeTalentSpent": 22376,
       "cash": 8683,
       "growthEnvelope": 6730,
-      "recommendedPower": 7600
+      "recommendedPower": 15200
     },
     {
       "stage": 39,
@@ -2307,7 +2307,7 @@
       "cumulativeTalentSpent": 22376,
       "cash": 9749,
       "growthEnvelope": 6960,
-      "recommendedPower": 8200
+      "recommendedPower": 15600
     },
     {
       "stage": 40,
@@ -2329,7 +2329,7 @@
       "cumulativeTalentSpent": 33835,
       "cash": 1720,
       "growthEnvelope": 8950,
-      "recommendedPower": 12800
+      "recommendedPower": 16000
     },
     {
       "stage": 41,
@@ -2351,7 +2351,7 @@
       "cumulativeTalentSpent": 33835,
       "cash": 2495,
       "growthEnvelope": 9410,
-      "recommendedPower": 13800
+      "recommendedPower": 16400
     },
     {
       "stage": 42,
@@ -2373,7 +2373,7 @@
       "cumulativeTalentSpent": 33835,
       "cash": 4119,
       "growthEnvelope": 9540,
-      "recommendedPower": 14100
+      "recommendedPower": 16800
     },
     {
       "stage": 43,
@@ -2395,7 +2395,7 @@
       "cumulativeTalentSpent": 33835,
       "cash": 4782,
       "growthEnvelope": 9960,
-      "recommendedPower": 15100
+      "recommendedPower": 17200
     },
     {
       "stage": 44,
@@ -2417,7 +2417,7 @@
       "cumulativeTalentSpent": 33835,
       "cash": 6234,
       "growthEnvelope": 10180,
-      "recommendedPower": 15600
+      "recommendedPower": 17600
     },
     {
       "stage": 45,
@@ -2439,7 +2439,7 @@
       "cumulativeTalentSpent": 33835,
       "cash": 7680,
       "growthEnvelope": 10390,
-      "recommendedPower": 16100
+      "recommendedPower": 18000
     },
     {
       "stage": 46,
@@ -2461,7 +2461,7 @@
       "cumulativeTalentSpent": 33835,
       "cash": 9260,
       "growthEnvelope": 10690,
-      "recommendedPower": 16800
+      "recommendedPower": 18400
     },
     {
       "stage": 47,
@@ -2483,7 +2483,7 @@
       "cumulativeTalentSpent": 33835,
       "cash": 10423,
       "growthEnvelope": 11070,
-      "recommendedPower": 17700
+      "recommendedPower": 18800
     },
     {
       "stage": 48,
@@ -2505,7 +2505,7 @@
       "cumulativeTalentSpent": 33835,
       "cash": 12600,
       "growthEnvelope": 11250,
-      "recommendedPower": 18100
+      "recommendedPower": 19200
     },
     {
       "stage": 49,
@@ -2527,7 +2527,7 @@
       "cumulativeTalentSpent": 33835,
       "cash": 13295,
       "growthEnvelope": 11860,
-      "recommendedPower": 19500
+      "recommendedPower": 19600
     },
     {
       "stage": 50,
@@ -2549,7 +2549,7 @@
       "cumulativeTalentSpent": 48466,
       "cash": 2499,
       "growthEnvelope": 12310,
-      "recommendedPower": 20500
+      "recommendedPower": 20000
     },
     {
       "stage": 51,
@@ -2571,7 +2571,7 @@
       "cumulativeTalentSpent": 48466,
       "cash": 456,
       "growthEnvelope": 12310,
-      "recommendedPower": 20500
+      "recommendedPower": 20400
     },
     {
       "stage": 52,
@@ -2593,7 +2593,7 @@
       "cumulativeTalentSpent": 48466,
       "cash": 1127,
       "growthEnvelope": 12310,
-      "recommendedPower": 20500
+      "recommendedPower": 20800
     },
     {
       "stage": 53,
@@ -2615,7 +2615,7 @@
       "cumulativeTalentSpent": 48466,
       "cash": 2948,
       "growthEnvelope": 12380,
-      "recommendedPower": 20700
+      "recommendedPower": 21200
     },
     {
       "stage": 54,
@@ -2637,7 +2637,7 @@
       "cumulativeTalentSpent": 48466,
       "cash": 78,
       "growthEnvelope": 12540,
-      "recommendedPower": 21100
+      "recommendedPower": 21600
     },
     {
       "stage": 55,
@@ -2659,7 +2659,7 @@
       "cumulativeTalentSpent": 48466,
       "cash": 812,
       "growthEnvelope": 12820,
-      "recommendedPower": 21700
+      "recommendedPower": 22000
     },
     {
       "stage": 56,
@@ -2681,7 +2681,7 @@
       "cumulativeTalentSpent": 48466,
       "cash": 2769,
       "growthEnvelope": 12930,
-      "recommendedPower": 22000
+      "recommendedPower": 22400
     },
     {
       "stage": 57,
@@ -2703,7 +2703,7 @@
       "cumulativeTalentSpent": 48466,
       "cash": 209,
       "growthEnvelope": 12930,
-      "recommendedPower": 22000
+      "recommendedPower": 22800
     },
     {
       "stage": 58,
@@ -2725,7 +2725,7 @@
       "cumulativeTalentSpent": 48466,
       "cash": 1283,
       "growthEnvelope": 12990,
-      "recommendedPower": 22100
+      "recommendedPower": 23200
     },
     {
       "stage": 59,
@@ -2747,7 +2747,7 @@
       "cumulativeTalentSpent": 48466,
       "cash": 3610,
       "growthEnvelope": 13130,
-      "recommendedPower": 22400
+      "recommendedPower": 23600
     },
     {
       "stage": 60,
@@ -2769,7 +2769,7 @@
       "cumulativeTalentSpent": 48466,
       "cash": 728,
       "growthEnvelope": 13130,
-      "recommendedPower": 22400
+      "recommendedPower": 24000
     },
     {
       "stage": 61,
@@ -2791,7 +2791,7 @@
       "cumulativeTalentSpent": 48466,
       "cash": 3384,
       "growthEnvelope": 13130,
-      "recommendedPower": 22400
+      "recommendedPower": 24400
     },
     {
       "stage": 62,
@@ -2813,7 +2813,7 @@
       "cumulativeTalentSpent": 48466,
       "cash": 6026,
       "growthEnvelope": 13230,
-      "recommendedPower": 22700
+      "recommendedPower": 24800
     },
     {
       "stage": 63,
@@ -2835,7 +2835,7 @@
       "cumulativeTalentSpent": 48466,
       "cash": 1505,
       "growthEnvelope": 13540,
-      "recommendedPower": 23400
+      "recommendedPower": 25200
     },
     {
       "stage": 64,
@@ -2857,7 +2857,7 @@
       "cumulativeTalentSpent": 48466,
       "cash": 4372,
       "growthEnvelope": 13940,
-      "recommendedPower": 24300
+      "recommendedPower": 25600
     },
     {
       "stage": 65,
@@ -2879,7 +2879,7 @@
       "cumulativeTalentSpent": 48466,
       "cash": 8872,
       "growthEnvelope": 13940,
-      "recommendedPower": 24300
+      "recommendedPower": 26000
     },
     {
       "stage": 66,
@@ -2901,7 +2901,7 @@
       "cumulativeTalentSpent": 48466,
       "cash": 11781,
       "growthEnvelope": 14050,
-      "recommendedPower": 24600
+      "recommendedPower": 26400
     },
     {
       "stage": 67,
@@ -2923,7 +2923,7 @@
       "cumulativeTalentSpent": 48466,
       "cash": 14973,
       "growthEnvelope": 14230,
-      "recommendedPower": 25000
+      "recommendedPower": 26800
     },
     {
       "stage": 68,
@@ -2945,7 +2945,7 @@
       "cumulativeTalentSpent": 48466,
       "cash": 18147,
       "growthEnvelope": 14360,
-      "recommendedPower": 25300
+      "recommendedPower": 27200
     },
     {
       "stage": 69,
@@ -2967,7 +2967,7 @@
       "cumulativeTalentSpent": 48466,
       "cash": 23142,
       "growthEnvelope": 14360,
-      "recommendedPower": 25300
+      "recommendedPower": 27600
     },
     {
       "stage": 70,
@@ -2989,7 +2989,7 @@
       "cumulativeTalentSpent": 74862,
       "cash": 750,
       "growthEnvelope": 14810,
-      "recommendedPower": 26300
+      "recommendedPower": 28000
     },
     {
       "stage": 71,
@@ -3011,7 +3011,7 @@
       "cumulativeTalentSpent": 74862,
       "cash": 5935,
       "growthEnvelope": 14810,
-      "recommendedPower": 26300
+      "recommendedPower": 28400
     },
     {
       "stage": 72,
@@ -3033,7 +3033,7 @@
       "cumulativeTalentSpent": 74862,
       "cash": 9569,
       "growthEnvelope": 14910,
-      "recommendedPower": 26600
+      "recommendedPower": 28800
     },
     {
       "stage": 73,
@@ -3055,7 +3055,7 @@
       "cumulativeTalentSpent": 74862,
       "cash": 15029,
       "growthEnvelope": 14910,
-      "recommendedPower": 26600
+      "recommendedPower": 29200
     },
     {
       "stage": 74,
@@ -3077,7 +3077,7 @@
       "cumulativeTalentSpent": 74862,
       "cash": 20589,
       "growthEnvelope": 14910,
-      "recommendedPower": 26600
+      "recommendedPower": 29600
     },
     {
       "stage": 75,
@@ -3099,7 +3099,7 @@
       "cumulativeTalentSpent": 74862,
       "cash": 24563,
       "growthEnvelope": 15090,
-      "recommendedPower": 27000
+      "recommendedPower": 30000
     },
     {
       "stage": 76,
@@ -3121,7 +3121,7 @@
       "cumulativeTalentSpent": 74862,
       "cash": 28468,
       "growthEnvelope": 15210,
-      "recommendedPower": 27200
+      "recommendedPower": 30400
     },
     {
       "stage": 77,
@@ -3143,7 +3143,7 @@
       "cumulativeTalentSpent": 74862,
       "cash": 32513,
       "growthEnvelope": 15340,
-      "recommendedPower": 27500
+      "recommendedPower": 30800
     },
     {
       "stage": 78,
@@ -3165,7 +3165,7 @@
       "cumulativeTalentSpent": 74862,
       "cash": 38553,
       "growthEnvelope": 15340,
-      "recommendedPower": 27500
+      "recommendedPower": 31200
     },
     {
       "stage": 79,
@@ -3187,7 +3187,7 @@
       "cumulativeTalentSpent": 74862,
       "cash": 42883,
       "growthEnvelope": 15440,
-      "recommendedPower": 27800
+      "recommendedPower": 31600
     },
     {
       "stage": 80,
@@ -3209,7 +3209,7 @@
       "cumulativeTalentSpent": 120102,
       "cash": 2673,
       "growthEnvelope": 17220,
-      "recommendedPower": 31900
+      "recommendedPower": 32000
     },
     {
       "stage": 81,
@@ -3231,7 +3231,7 @@
       "cumulativeTalentSpent": 120102,
       "cash": 9148,
       "growthEnvelope": 17220,
-      "recommendedPower": 31900
+      "recommendedPower": 32400
     },
     {
       "stage": 82,
@@ -3253,7 +3253,7 @@
       "cumulativeTalentSpent": 120102,
       "cash": 13963,
       "growthEnvelope": 17400,
-      "recommendedPower": 32300
+      "recommendedPower": 32800
     },
     {
       "stage": 83,
@@ -3275,7 +3275,7 @@
       "cumulativeTalentSpent": 120102,
       "cash": 20838,
       "growthEnvelope": 17400,
-      "recommendedPower": 32300
+      "recommendedPower": 33200
     },
     {
       "stage": 84,
@@ -3297,7 +3297,7 @@
       "cumulativeTalentSpent": 120102,
       "cash": 27823,
       "growthEnvelope": 17400,
-      "recommendedPower": 32300
+      "recommendedPower": 33600
     },
     {
       "stage": 85,
@@ -3319,7 +3319,7 @@
       "cumulativeTalentSpent": 120102,
       "cash": 35008,
       "growthEnvelope": 17400,
-      "recommendedPower": 32300
+      "recommendedPower": 34000
     },
     {
       "stage": 86,
@@ -3341,7 +3341,7 @@
       "cumulativeTalentSpent": 120102,
       "cash": 40308,
       "growthEnvelope": 17510,
-      "recommendedPower": 32600
+      "recommendedPower": 34400
     },
     {
       "stage": 87,
@@ -3363,7 +3363,7 @@
       "cumulativeTalentSpent": 120102,
       "cash": 45768,
       "growthEnvelope": 17650,
-      "recommendedPower": 32900
+      "recommendedPower": 34800
     },
     {
       "stage": 88,
@@ -3385,7 +3385,7 @@
       "cumulativeTalentSpent": 120102,
       "cash": 49388,
       "growthEnvelope": 18020,
-      "recommendedPower": 33800
+      "recommendedPower": 35200
     },
     {
       "stage": 89,
@@ -3407,7 +3407,7 @@
       "cumulativeTalentSpent": 120102,
       "cash": 55253,
       "growthEnvelope": 18200,
-      "recommendedPower": 34200
+      "recommendedPower": 35600
     },
     {
       "stage": 90,
@@ -3429,7 +3429,7 @@
       "cumulativeTalentSpent": 179540,
       "cash": 4480,
       "growthEnvelope": 18640,
-      "recommendedPower": 35200
+      "recommendedPower": 36000
     },
     {
       "stage": 91,
@@ -3451,7 +3451,7 @@
       "cumulativeTalentSpent": 179540,
       "cash": 12695,
       "growthEnvelope": 18640,
-      "recommendedPower": 35200
+      "recommendedPower": 36400
     },
     {
       "stage": 92,
@@ -3473,7 +3473,7 @@
       "cumulativeTalentSpent": 179540,
       "cash": 21120,
       "growthEnvelope": 18640,
-      "recommendedPower": 35200
+      "recommendedPower": 36800
     },
     {
       "stage": 93,
@@ -3495,7 +3495,7 @@
       "cumulativeTalentSpent": 179540,
       "cash": 29755,
       "growthEnvelope": 18640,
-      "recommendedPower": 35200
+      "recommendedPower": 37200
     },
     {
       "stage": 94,
@@ -3517,7 +3517,7 @@
       "cumulativeTalentSpent": 179540,
       "cash": 38495,
       "growthEnvelope": 18640,
-      "recommendedPower": 35200
+      "recommendedPower": 37600
     },
     {
       "stage": 95,
@@ -3539,7 +3539,7 @@
       "cumulativeTalentSpent": 179540,
       "cash": 47455,
       "growthEnvelope": 18640,
-      "recommendedPower": 35200
+      "recommendedPower": 38000
     },
     {
       "stage": 96,
@@ -3561,7 +3561,7 @@
       "cumulativeTalentSpent": 179540,
       "cash": 47599,
       "growthEnvelope": 19090,
-      "recommendedPower": 36200
+      "recommendedPower": 38400
     },
     {
       "stage": 97,
@@ -3583,7 +3583,7 @@
       "cumulativeTalentSpent": 179540,
       "cash": 54630,
       "growthEnvelope": 19270,
-      "recommendedPower": 36600
+      "recommendedPower": 38800
     },
     {
       "stage": 98,
@@ -3605,7 +3605,7 @@
       "cumulativeTalentSpent": 179540,
       "cash": 64115,
       "growthEnvelope": 19270,
-      "recommendedPower": 36600
+      "recommendedPower": 39200
     },
     {
       "stage": 99,
@@ -3627,7 +3627,7 @@
       "cumulativeTalentSpent": 179540,
       "cash": 73825,
       "growthEnvelope": 19270,
-      "recommendedPower": 36600
+      "recommendedPower": 39600
     },
     {
       "stage": 100,

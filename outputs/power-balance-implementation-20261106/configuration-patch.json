@@ -534,7 +534,7 @@
       "dropGroupId": 10
     },
     "11": {
-      "recommendedPower": 4100,
+      "recommendedPower": 4400,
       "normalAttributeMultiplier": [
         0.765368,
         1.80272,
@@ -587,7 +587,7 @@
       "dropGroupId": 11
     },
     "12": {
-      "recommendedPower": 4400,
+      "recommendedPower": 4800,
       "normalAttributeMultiplier": [
         0.758678,
         1.72403,
@@ -640,7 +640,7 @@
       "dropGroupId": 12
     },
     "13": {
-      "recommendedPower": 4500,
+      "recommendedPower": 5200,
       "normalAttributeMultiplier": [
         0.732806,
         1.65217,
@@ -693,7 +693,7 @@
       "dropGroupId": 13
     },
     "14": {
-      "recommendedPower": 4800,
+      "recommendedPower": 5600,
       "normalAttributeMultiplier": [
         0.704545,
         1.58631,
@@ -746,7 +746,7 @@
       "dropGroupId": 14
     },
     "15": {
-      "recommendedPower": 4800,
+      "recommendedPower": 6000,
       "normalAttributeMultiplier": [
         0.678545,
         1.52286,
@@ -799,7 +799,7 @@
       "dropGroupId": 15
     },
     "16": {
-      "recommendedPower": 5000,
+      "recommendedPower": 6400,
       "normalAttributeMultiplier": [
         0.653846,
         1.46703,
@@ -852,7 +852,7 @@
       "dropGroupId": 16
     },
     "17": {
-      "recommendedPower": 5100,
+      "recommendedPower": 6800,
       "normalAttributeMultiplier": [
         0.635017,
         1.41534,
@@ -905,7 +905,7 @@
       "dropGroupId": 17
     },
     "18": {
-      "recommendedPower": 5400,
+      "recommendedPower": 7200,
       "normalAttributeMultiplier": [
         0.615584,
         1.36735,
@@ -958,7 +958,7 @@
       "dropGroupId": 18
     },
     "19": {
-      "recommendedPower": 5400,
+      "recommendedPower": 7600,
       "normalAttributeMultiplier": [
         0.595611,
         1.32266,
@@ -1011,7 +1011,7 @@
       "dropGroupId": 19
     },
     "20": {
-      "recommendedPower": 5500,
+      "recommendedPower": 8000,
       "normalAttributeMultiplier": [
         0.584242,
         1.34286,
@@ -1064,7 +1064,7 @@
       "dropGroupId": 20
     },
     "21": {
-      "recommendedPower": 5600,
+      "recommendedPower": 8400,
       "normalAttributeMultiplier": [
         0.567742,
         1.30184,
@@ -1117,7 +1117,7 @@
       "dropGroupId": 21
     },
     "22": {
-      "recommendedPower": 5600,
+      "recommendedPower": 8800,
       "normalAttributeMultiplier": [
         0.551136,
         1.26339,
@@ -1170,7 +1170,7 @@
       "dropGroupId": 22
     },
     "23": {
-      "recommendedPower": 5600,
+      "recommendedPower": 9200,
       "normalAttributeMultiplier": [
         0.534435,
         1.22727,
@@ -1223,7 +1223,7 @@
       "dropGroupId": 23
     },
     "24": {
-      "recommendedPower": 5600,
+      "recommendedPower": 9600,
       "normalAttributeMultiplier": [
         0.518717,
         1.19328,
@@ -1276,7 +1276,7 @@
       "dropGroupId": 24
     },
     "25": {
-      "recommendedPower": 5800,
+      "recommendedPower": 10000,
       "normalAttributeMultiplier": [
         0.506494,
         1.16122,
@@ -1329,7 +1329,7 @@
       "dropGroupId": 25
     },
     "26": {
-      "recommendedPower": 5800,
+      "recommendedPower": 10400,
       "normalAttributeMultiplier": [
         0.492424,
         1.13095,
@@ -1382,7 +1382,7 @@
       "dropGroupId": 26
     },
     "27": {
-      "recommendedPower": 5800,
+      "recommendedPower": 10800,
       "normalAttributeMultiplier": [
         0.479115,
         1.10232,
@@ -1435,7 +1435,7 @@
       "dropGroupId": 27
     },
     "28": {
-      "recommendedPower": 5800,
+      "recommendedPower": 11200,
       "normalAttributeMultiplier": [
         0.466507,
         1.07519,
@@ -1488,7 +1488,7 @@
       "dropGroupId": 28
     },
     "29": {
-      "recommendedPower": 5900,
+      "recommendedPower": 11600,
       "normalAttributeMultiplier": [
         0.456876,
         1.04945,
@@ -1541,7 +1541,7 @@
       "dropGroupId": 29
     },
     "30": {
-      "recommendedPower": 6100,
+      "recommendedPower": 12000,
       "normalAttributeMultiplier": [
         0.453636,
         1.08036,
@@ -1594,7 +1594,7 @@
       "dropGroupId": 30
     },
     "31": {
-      "recommendedPower": 6100,
+      "recommendedPower": 12400,
       "normalAttributeMultiplier": [
         0.443459,
         1.09582,
@@ -1647,7 +1647,7 @@
       "dropGroupId": 31
     },
     "32": {
-      "recommendedPower": 6100,
+      "recommendedPower": 12800,
       "normalAttributeMultiplier": [
         0.433766,
         1.07143,
@@ -1700,7 +1700,7 @@
       "dropGroupId": 32
     },
     "33": {
-      "recommendedPower": 6400,
+      "recommendedPower": 13200,
       "normalAttributeMultiplier": [
         0.424524,
         1.05648,
@@ -1753,7 +1753,7 @@
       "dropGroupId": 33
     },
     "34": {
-      "recommendedPower": 7000,
+      "recommendedPower": 13600,
       "normalAttributeMultiplier": [
         0.416116,
         1.08442,
@@ -1806,7 +1806,7 @@
       "dropGroupId": 34
     },
     "35": {
-      "recommendedPower": 7000,
+      "recommendedPower": 14000,
       "normalAttributeMultiplier": [
         0.407677,
         1.0619,
@@ -1859,7 +1859,7 @@
       "dropGroupId": 35
     },
     "36": {
-      "recommendedPower": 7300,
+      "recommendedPower": 14400,
       "normalAttributeMultiplier": [
         0.399605,
         1.04814,
@@ -1912,7 +1912,7 @@
       "dropGroupId": 36
     },
     "37": {
-      "recommendedPower": 7600,
+      "recommendedPower": 14800,
       "normalAttributeMultiplier": [
         0.392263,
         1.03495,
@@ -1965,7 +1965,7 @@
       "dropGroupId": 37
     },
     "38": {
-      "recommendedPower": 7600,
+      "recommendedPower": 15200,
       "normalAttributeMultiplier": [
         0.384848,
         1.01488,
@@ -2018,7 +2018,7 @@
       "dropGroupId": 38
     },
     "39": {
-      "recommendedPower": 8200,
+      "recommendedPower": 15600,
       "normalAttributeMultiplier": [
         0.377737,
         1.00146,
@@ -2071,7 +2071,7 @@
       "dropGroupId": 39
     },
     "40": {
-      "recommendedPower": 12800,
+      "recommendedPower": 16000,
       "normalAttributeMultiplier": [
         0.392364,
         1.00143,
@@ -2124,7 +2124,7 @@
       "dropGroupId": 40
     },
     "41": {
-      "recommendedPower": 13800,
+      "recommendedPower": 16400,
       "normalAttributeMultiplier": [
         0.387879,
         0.990196,
@@ -2177,7 +2177,7 @@
       "dropGroupId": 41
     },
     "42": {
-      "recommendedPower": 14100,
+      "recommendedPower": 16800,
       "normalAttributeMultiplier": [
         0.381469,
         0.978022,
@@ -2230,7 +2230,7 @@
       "dropGroupId": 42
     },
     "43": {
-      "recommendedPower": 15100,
+      "recommendedPower": 17200,
       "normalAttributeMultiplier": [
         0.378045,
         0.960916,
@@ -2283,7 +2283,7 @@
       "dropGroupId": 43
     },
     "44": {
-      "recommendedPower": 15600,
+      "recommendedPower": 17600,
       "normalAttributeMultiplier": [
         0.376768,
         0.945767,
@@ -2336,7 +2336,7 @@
       "dropGroupId": 44
     },
     "45": {
-      "recommendedPower": 16100,
+      "recommendedPower": 18000,
       "normalAttributeMultiplier": [
         0.370579,
         0.936364,
@@ -2389,7 +2389,7 @@
       "dropGroupId": 45
     },
     "46": {
-      "recommendedPower": 16800,
+      "recommendedPower": 18400,
       "normalAttributeMultiplier": [
         0.365584,
         0.92602,
@@ -2442,7 +2442,7 @@
       "dropGroupId": 46
     },
     "47": {
-      "recommendedPower": 17700,
+      "recommendedPower": 18800,
       "normalAttributeMultiplier": [
         0.360766,
         0.911028,
@@ -2495,7 +2495,7 @@
       "dropGroupId": 47
     },
     "48": {
-      "recommendedPower": 18100,
+      "recommendedPower": 19200,
       "normalAttributeMultiplier": [
         0.355799,
         0.896552,
@@ -2548,7 +2548,7 @@
       "dropGroupId": 48
     },
     "49": {
-      "recommendedPower": 19500,
+      "recommendedPower": 19600,
       "normalAttributeMultiplier": [
         0.353159,
         0.894673,
@@ -2601,7 +2601,7 @@
       "dropGroupId": 49
     },
     "50": {
-      "recommendedPower": 20500,
+      "recommendedPower": 20000,
       "normalAttributeMultiplier": [
         0.357273,
         0.911905,
@@ -2654,7 +2654,7 @@
       "dropGroupId": 50
     },
     "51": {
-      "recommendedPower": 20500,
+      "recommendedPower": 20400,
       "normalAttributeMultiplier": [
         0.35231,
         0.898126,
@@ -2707,7 +2707,7 @@
       "dropGroupId": 51
     },
     "52": {
-      "recommendedPower": 20500,
+      "recommendedPower": 20800,
       "normalAttributeMultiplier": [
         0.347507,
         0.885945,
@@ -2760,7 +2760,7 @@
       "dropGroupId": 52
     },
     "53": {
-      "recommendedPower": 20700,
+      "recommendedPower": 21200,
       "normalAttributeMultiplier": [
         0.342569,
         0.921769,
@@ -2813,7 +2813,7 @@
       "dropGroupId": 53
     },
     "54": {
-      "recommendedPower": 21100,
+      "recommendedPower": 21600,
       "normalAttributeMultiplier": [
         0.338068,
         0.967634,
@@ -2866,7 +2866,7 @@
       "dropGroupId": 54
     },
     "55": {
-      "recommendedPower": 21700,
+      "recommendedPower": 22000,
       "normalAttributeMultiplier": [
         0.333427,
         0.967033,
@@ -2919,7 +2919,7 @@
       "dropGroupId": 55
     },
     "56": {
-      "recommendedPower": 22000,
+      "recommendedPower": 22400,
       "normalAttributeMultiplier": [
         0.329201,
         0.963203,
@@ -2972,7 +2972,7 @@
       "dropGroupId": 56
     },
     "57": {
-      "recommendedPower": 22000,
+      "recommendedPower": 22800,
       "normalAttributeMultiplier": [
         0.325102,
         0.949893,
@@ -3025,7 +3025,7 @@
       "dropGroupId": 57
     },
     "58": {
-      "recommendedPower": 22100,
+      "recommendedPower": 23200,
       "normalAttributeMultiplier": [
         0.321123,
         0.938025,
@@ -3078,7 +3078,7 @@
       "dropGroupId": 58
     },
     "59": {
-      "recommendedPower": 22400,
+      "recommendedPower": 23600,
       "normalAttributeMultiplier": [
         0.316996,
         0.932712,
@@ -3131,7 +3131,7 @@
       "dropGroupId": 59
     },
     "60": {
-      "recommendedPower": 22400,
+      "recommendedPower": 24000,
       "normalAttributeMultiplier": [
         0.312468,
         0.921429,
@@ -3184,7 +3184,7 @@
       "dropGroupId": 60
     },
     "61": {
-      "recommendedPower": 22400,
+      "recommendedPower": 24400,
       "normalAttributeMultiplier": [
         0.308067,
         0.910463,
@@ -3237,7 +3237,7 @@
       "dropGroupId": 61
     },
     "62": {
-      "recommendedPower": 22700,
+      "recommendedPower": 24800,
       "normalAttributeMultiplier": [
         0.30404,
         0.89881,
@@ -3290,7 +3290,7 @@
       "dropGroupId": 62
     },
     "63": {
-      "recommendedPower": 23400,
+      "recommendedPower": 25200,
       "normalAttributeMultiplier": [
         0.300125,
         0.862035,
@@ -3343,7 +3343,7 @@
       "dropGroupId": 63
     },
     "64": {
-      "recommendedPower": 24300,
+      "recommendedPower": 25600,
       "normalAttributeMultiplier": [
         0.296069,
         0.852317,
@@ -3396,7 +3396,7 @@
       "dropGroupId": 64
     },
     "65": {
-      "recommendedPower": 24300,
+      "recommendedPower": 26000,
       "normalAttributeMultiplier": [
         0.292121,
         0.841905,
@@ -3449,7 +3449,7 @@
       "dropGroupId": 65
     },
     "66": {
-      "recommendedPower": 24600,
+      "recommendedPower": 26400,
       "normalAttributeMultiplier": [
         0.288278,
         0.840226,
@@ -3502,7 +3502,7 @@
       "dropGroupId": 66
     },
     "67": {
-      "recommendedPower": 25000,
+      "recommendedPower": 26800,
       "normalAttributeMultiplier": [
         0.284534,
         0.830241,
@@ -3555,7 +3555,7 @@
       "dropGroupId": 67
     },
     "68": {
-      "recommendedPower": 25300,
+      "recommendedPower": 27200,
       "normalAttributeMultiplier": [
         0.280886,
         0.826923,
@@ -3608,7 +3608,7 @@
       "dropGroupId": 68
     },
     "69": {
-      "recommendedPower": 25300,
+      "recommendedPower": 27600,
       "normalAttributeMultiplier": [
         0.27733,
         0.81736,
@@ -3661,7 +3661,7 @@
       "dropGroupId": 69
     },
     "70": {
-      "recommendedPower": 26300,
+      "recommendedPower": 28000,
       "normalAttributeMultiplier": [
         0.283182,
         0.891071,
@@ -3714,7 +3714,7 @@
       "dropGroupId": 70
     },
     "71": {
-      "recommendedPower": 26300,
+      "recommendedPower": 28400,
       "normalAttributeMultiplier": [
         0.280359,
         0.881834,
@@ -3767,7 +3767,7 @@
       "dropGroupId": 71
     },
     "72": {
-      "recommendedPower": 26600,
+      "recommendedPower": 28800,
       "normalAttributeMultiplier": [
         0.277605,
         0.871951,
@@ -3820,7 +3820,7 @@
       "dropGroupId": 72
     },
     "73": {
-      "recommendedPower": 26600,
+      "recommendedPower": 29200,
       "normalAttributeMultiplier": [
         0.274699,
         0.863167,
@@ -3873,7 +3873,7 @@
       "dropGroupId": 73
     },
     "74": {
-      "recommendedPower": 26600,
+      "recommendedPower": 29600,
       "normalAttributeMultiplier": [
         0.272078,
         0.854592,
@@ -3926,7 +3926,7 @@
       "dropGroupId": 74
     },
     "75": {
-      "recommendedPower": 27000,
+      "recommendedPower": 30000,
       "normalAttributeMultiplier": [
         0.269519,
         0.846218,
@@ -3979,7 +3979,7 @@
       "dropGroupId": 75
     },
     "76": {
-      "recommendedPower": 27200,
+      "recommendedPower": 30400,
       "normalAttributeMultiplier": [
         0.266808,
         0.844684,
@@ -4032,7 +4032,7 @@
       "dropGroupId": 76
     },
     "77": {
-      "recommendedPower": 27500,
+      "recommendedPower": 30800,
       "normalAttributeMultiplier": [
         0.264368,
         0.841544,
@@ -4085,7 +4085,7 @@
       "dropGroupId": 77
     },
     "78": {
-      "recommendedPower": 27500,
+      "recommendedPower": 31200,
       "normalAttributeMultiplier": [
         0.261777,
         0.833604,
@@ -4138,7 +4138,7 @@
       "dropGroupId": 78
     },
     "79": {
-      "recommendedPower": 27800,
+      "recommendedPower": 31600,
       "normalAttributeMultiplier": [
         0.259448,
         0.825843,
@@ -4191,7 +4191,7 @@
       "dropGroupId": 79
     },
     "80": {
-      "recommendedPower": 31900,
+      "recommendedPower": 32000,
       "normalAttributeMultiplier": [
         0.272525,
         0.930159,
@@ -4244,7 +4244,7 @@
       "dropGroupId": 80
     },
     "81": {
-      "recommendedPower": 31900,
+      "recommendedPower": 32400,
       "normalAttributeMultiplier": [
         0.27013,
         0.921507,
@@ -4297,7 +4297,7 @@
       "dropGroupId": 81
     },
     "82": {
-      "recommendedPower": 32300,
+      "recommendedPower": 32800,
       "normalAttributeMultiplier": [
         0.267787,
         0.91382,
@@ -4350,7 +4350,7 @@
       "dropGroupId": 82
     },
     "83": {
-      "recommendedPower": 32300,
+      "recommendedPower": 33200,
       "normalAttributeMultiplier": [
         0.265494,
         0.90553,
@@ -4403,7 +4403,7 @@
       "dropGroupId": 83
     },
     "84": {
-      "recommendedPower": 32300,
+      "recommendedPower": 33600,
       "normalAttributeMultiplier": [
         0.263056,
         0.897416,
@@ -4456,7 +4456,7 @@
       "dropGroupId": 84
     },
     "85": {
-      "recommendedPower": 32300,
+      "recommendedPower": 34000,
       "normalAttributeMultiplier": [
         0.260861,
         0.889474,
@@ -4509,7 +4509,7 @@
       "dropGroupId": 85
     },
     "86": {
-      "recommendedPower": 32600,
+      "recommendedPower": 34400,
       "normalAttributeMultiplier": [
         0.258712,
         0.889137,
@@ -4562,7 +4562,7 @@
       "dropGroupId": 86
     },
     "87": {
-      "recommendedPower": 32900,
+      "recommendedPower": 34800,
       "normalAttributeMultiplier": [
         0.256607,
         0.886598,
@@ -4615,7 +4615,7 @@
       "dropGroupId": 87
     },
     "88": {
-      "recommendedPower": 33800,
+      "recommendedPower": 35200,
       "normalAttributeMultiplier": [
         0.254545,
         0.879738,
@@ -4668,7 +4668,7 @@
       "dropGroupId": 88
     },
     "89": {
-      "recommendedPower": 34200,
+      "recommendedPower": 35600,
       "normalAttributeMultiplier": [
         0.252342,
         0.872294,
@@ -4721,7 +4721,7 @@
       "dropGroupId": 89
     },
     "90": {
-      "recommendedPower": 35200,
+      "recommendedPower": 36000,
       "normalAttributeMultiplier": [
         0.258182,
         0.94,
@@ -4774,7 +4774,7 @@
       "dropGroupId": 90
     },
     "91": {
-      "recommendedPower": 35200,
+      "recommendedPower": 36400,
       "normalAttributeMultiplier": [
         0.256166,
         0.932107,
@@ -4827,7 +4827,7 @@
       "dropGroupId": 91
     },
     "92": {
-      "recommendedPower": 35200,
+      "recommendedPower": 36800,
       "normalAttributeMultiplier": [
         0.254189,
         0.92507,
@@ -4880,7 +4880,7 @@
       "dropGroupId": 92
     },
     "93": {
-      "recommendedPower": 35200,
+      "recommendedPower": 37200,
       "normalAttributeMultiplier": [
         0.252074,
         0.917476,
@@ -4933,7 +4933,7 @@
       "dropGroupId": 93
     },
     "94": {
-      "recommendedPower": 35200,
+      "recommendedPower": 37600,
       "normalAttributeMultiplier": [
         0.250175,
         0.910714,
@@ -4986,7 +4986,7 @@
       "dropGroupId": 94
     },
     "95": {
-      "recommendedPower": 35200,
+      "recommendedPower": 38000,
       "normalAttributeMultiplier": [
         0.248485,
         0.904082,
@@ -5039,7 +5039,7 @@
       "dropGroupId": 95
     },
     "96": {
-      "recommendedPower": 36200,
+      "recommendedPower": 38400,
       "normalAttributeMultiplier": [
         0.246655,
         0.90903,
@@ -5092,7 +5092,7 @@
       "dropGroupId": 96
     },
     "97": {
-      "recommendedPower": 36600,
+      "recommendedPower": 38800,
       "normalAttributeMultiplier": [
         0.24469,
         0.902537,
@@ -5145,7 +5145,7 @@
       "dropGroupId": 97
     },
     "98": {
-      "recommendedPower": 36600,
+      "recommendedPower": 39200,
       "normalAttributeMultiplier": [
         0.242929,
         0.895503,
@@ -5198,7 +5198,7 @@
       "dropGroupId": 98
     },
     "99": {
-      "recommendedPower": 36600,
+      "recommendedPower": 39600,
       "normalAttributeMultiplier": [
         0.241201,
         0.889253,
@@ -10614,11 +10614,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         40,
@@ -10660,11 +10660,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -10683,11 +10683,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         40,
@@ -10729,11 +10729,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -10752,11 +10752,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         40,
@@ -10798,11 +10798,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -10821,11 +10821,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         40,
@@ -10867,11 +10867,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -10890,11 +10890,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         45,
@@ -10910,7 +10910,7 @@
         0,
         0
       ],
-      "description": "第1章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第1章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -10936,11 +10936,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -10959,11 +10959,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         45,
@@ -10979,7 +10979,7 @@
         0,
         0
       ],
-      "description": "第1章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第1章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -11005,11 +11005,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -11028,11 +11028,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         45,
@@ -11048,7 +11048,7 @@
         0,
         0
       ],
-      "description": "第1章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第1章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -11074,11 +11074,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -11097,11 +11097,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         45,
@@ -11117,7 +11117,7 @@
         0,
         0
       ],
-      "description": "第1章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第1章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -11143,11 +11143,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -11166,11 +11166,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         45,
@@ -11186,7 +11186,7 @@
         0,
         0
       ],
-      "description": "第1章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第1章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -11212,11 +11212,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -11235,11 +11235,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         45,
@@ -11255,7 +11255,7 @@
         0,
         0
       ],
-      "description": "第1章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第1章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -11281,11 +11281,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -11304,11 +11304,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         60,
@@ -11324,7 +11324,7 @@
         0,
         0
       ],
-      "description": "第2章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第2章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -11350,11 +11350,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -11373,11 +11373,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         60,
@@ -11393,7 +11393,7 @@
         0,
         0
       ],
-      "description": "第2章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第2章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -11419,11 +11419,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -11442,11 +11442,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         60,
@@ -11462,7 +11462,7 @@
         0,
         0
       ],
-      "description": "第2章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第2章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -11488,11 +11488,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -11511,11 +11511,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         60,
@@ -11531,7 +11531,7 @@
         0,
         0
       ],
-      "description": "第2章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第2章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -11557,11 +11557,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -11580,11 +11580,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         60,
@@ -11600,7 +11600,7 @@
         0,
         0
       ],
-      "description": "第2章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第2章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -11626,11 +11626,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -11649,11 +11649,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         60,
@@ -11669,7 +11669,7 @@
         0,
         0
       ],
-      "description": "第2章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第2章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -11695,11 +11695,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -11718,11 +11718,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         60,
@@ -11738,7 +11738,7 @@
         0,
         0
       ],
-      "description": "第2章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第2章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -11764,11 +11764,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -11787,11 +11787,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         60,
@@ -11807,7 +11807,7 @@
         0,
         0
       ],
-      "description": "第2章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第2章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -11833,11 +11833,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -11856,11 +11856,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         60,
@@ -11876,7 +11876,7 @@
         0,
         0
       ],
-      "description": "第2章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第2章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -11902,11 +11902,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -11925,11 +11925,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         60,
@@ -11945,7 +11945,7 @@
         0,
         0
       ],
-      "description": "第2章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第2章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -11971,11 +11971,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -11994,11 +11994,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         80,
@@ -12014,7 +12014,7 @@
         0,
         0
       ],
-      "description": "第3章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第3章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -12040,11 +12040,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -12063,11 +12063,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         80,
@@ -12083,7 +12083,7 @@
         0,
         0
       ],
-      "description": "第3章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第3章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -12109,11 +12109,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -12132,11 +12132,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         80,
@@ -12152,7 +12152,7 @@
         0,
         0
       ],
-      "description": "第3章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第3章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -12178,11 +12178,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -12201,11 +12201,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         80,
@@ -12221,7 +12221,7 @@
         0,
         0
       ],
-      "description": "第3章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第3章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -12247,11 +12247,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -12270,11 +12270,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         80,
@@ -12290,7 +12290,7 @@
         0,
         0
       ],
-      "description": "第3章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第3章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -12316,11 +12316,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -12339,11 +12339,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         80,
@@ -12359,7 +12359,7 @@
         0,
         0
       ],
-      "description": "第3章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第3章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -12385,11 +12385,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -12408,11 +12408,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         80,
@@ -12428,7 +12428,7 @@
         0,
         0
       ],
-      "description": "第3章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第3章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -12454,11 +12454,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -12477,11 +12477,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         80,
@@ -12497,7 +12497,7 @@
         0,
         0
       ],
-      "description": "第3章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第3章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -12523,11 +12523,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -12546,11 +12546,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         80,
@@ -12566,7 +12566,7 @@
         0,
         0
       ],
-      "description": "第3章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第3章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -12592,11 +12592,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -12615,11 +12615,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         80,
@@ -12635,7 +12635,7 @@
         0,
         0
       ],
-      "description": "第3章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第3章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -12661,11 +12661,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -12684,11 +12684,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         105,
@@ -12704,7 +12704,7 @@
         0,
         0
       ],
-      "description": "第4章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第4章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -12730,11 +12730,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -12753,11 +12753,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         105,
@@ -12773,7 +12773,7 @@
         0,
         0
       ],
-      "description": "第4章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第4章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -12799,11 +12799,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -12822,11 +12822,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         105,
@@ -12842,7 +12842,7 @@
         0,
         0
       ],
-      "description": "第4章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第4章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -12868,11 +12868,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -12891,11 +12891,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         105,
@@ -12911,7 +12911,7 @@
         0,
         0
       ],
-      "description": "第4章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第4章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -12937,11 +12937,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -12960,11 +12960,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         105,
@@ -12980,7 +12980,7 @@
         0,
         0
       ],
-      "description": "第4章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第4章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -13006,11 +13006,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -13029,11 +13029,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         105,
@@ -13049,7 +13049,7 @@
         0,
         0
       ],
-      "description": "第4章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第4章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -13075,11 +13075,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -13098,11 +13098,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         105,
@@ -13118,7 +13118,7 @@
         0,
         0
       ],
-      "description": "第4章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第4章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -13144,11 +13144,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -13167,11 +13167,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         105,
@@ -13187,7 +13187,7 @@
         0,
         0
       ],
-      "description": "第4章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第4章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -13213,11 +13213,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -13236,11 +13236,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         105,
@@ -13256,7 +13256,7 @@
         0,
         0
       ],
-      "description": "第4章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第4章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -13282,11 +13282,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -13305,11 +13305,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         105,
@@ -13325,7 +13325,7 @@
         0.5,
         0
       ],
-      "description": "第4章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第4章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -13351,11 +13351,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -13374,11 +13374,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         145,
@@ -13394,7 +13394,7 @@
         3.241,
         0
       ],
-      "description": "第5章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第5章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -13420,11 +13420,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -13443,11 +13443,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         145,
@@ -13463,7 +13463,7 @@
         5.983,
         0
       ],
-      "description": "第5章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第5章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -13489,11 +13489,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -13512,11 +13512,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         145,
@@ -13532,7 +13532,7 @@
         8.724,
         0
       ],
-      "description": "第5章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第5章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -13558,11 +13558,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -13581,11 +13581,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         145,
@@ -13601,7 +13601,7 @@
         11.466,
         0
       ],
-      "description": "第5章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第5章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -13627,11 +13627,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -13650,11 +13650,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         145,
@@ -13670,7 +13670,7 @@
         14.207,
         0
       ],
-      "description": "第5章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第5章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -13696,11 +13696,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -13719,11 +13719,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         145,
@@ -13739,7 +13739,7 @@
         16.948,
         0
       ],
-      "description": "第5章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第5章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -13765,11 +13765,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -13788,11 +13788,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         145,
@@ -13808,7 +13808,7 @@
         19.69,
         0
       ],
-      "description": "第5章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第5章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -13834,11 +13834,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -13857,11 +13857,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         145,
@@ -13877,7 +13877,7 @@
         22.431,
         0
       ],
-      "description": "第5章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第5章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -13903,11 +13903,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -13926,11 +13926,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         145,
@@ -13946,7 +13946,7 @@
         25.172,
         0
       ],
-      "description": "第5章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第5章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -13972,11 +13972,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -13995,11 +13995,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         145,
@@ -14015,7 +14015,7 @@
         27.914,
         0
       ],
-      "description": "第5章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第5章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -14041,11 +14041,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -14064,11 +14064,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         195,
@@ -14084,7 +14084,7 @@
         30.655,
         0
       ],
-      "description": "第6章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第6章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -14110,11 +14110,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -14133,11 +14133,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         195,
@@ -14153,7 +14153,7 @@
         33.397,
         0
       ],
-      "description": "第6章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第6章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -14179,11 +14179,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -14202,11 +14202,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         195,
@@ -14222,7 +14222,7 @@
         36.138,
         0
       ],
-      "description": "第6章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第6章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -14248,11 +14248,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -14271,11 +14271,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         195,
@@ -14291,7 +14291,7 @@
         38.879,
         0
       ],
-      "description": "第6章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第6章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -14317,11 +14317,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -14340,11 +14340,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         195,
@@ -14360,7 +14360,7 @@
         41.621,
         0
       ],
-      "description": "第6章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第6章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -14386,11 +14386,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -14409,11 +14409,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         195,
@@ -14429,7 +14429,7 @@
         44.362,
         0
       ],
-      "description": "第6章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第6章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -14455,11 +14455,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -14478,11 +14478,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         195,
@@ -14498,7 +14498,7 @@
         47.103,
         0
       ],
-      "description": "第6章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第6章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -14524,11 +14524,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -14547,11 +14547,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         195,
@@ -14567,7 +14567,7 @@
         49.845,
         0
       ],
-      "description": "第6章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第6章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -14593,11 +14593,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -14616,11 +14616,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         195,
@@ -14636,7 +14636,7 @@
         52.586,
         0
       ],
-      "description": "第6章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第6章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -14662,11 +14662,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -14685,11 +14685,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         195,
@@ -14705,7 +14705,7 @@
         55.328,
         0
       ],
-      "description": "第6章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第6章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -14731,11 +14731,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -14754,11 +14754,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         245,
@@ -14774,7 +14774,7 @@
         58.069,
         0
       ],
-      "description": "第7章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第7章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -14800,11 +14800,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -14823,11 +14823,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         245,
@@ -14843,7 +14843,7 @@
         60.81,
         0
       ],
-      "description": "第7章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第7章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -14869,11 +14869,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -14892,11 +14892,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         245,
@@ -14912,7 +14912,7 @@
         63.552,
         0
       ],
-      "description": "第7章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第7章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -14938,11 +14938,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -14961,11 +14961,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         245,
@@ -14981,7 +14981,7 @@
         66.293,
         0
       ],
-      "description": "第7章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第7章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -15007,11 +15007,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -15030,11 +15030,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         245,
@@ -15050,7 +15050,7 @@
         69.034,
         0
       ],
-      "description": "第7章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第7章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -15076,11 +15076,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -15099,11 +15099,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         245,
@@ -15119,7 +15119,7 @@
         71.776,
         0
       ],
-      "description": "第7章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第7章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -15145,11 +15145,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -15168,11 +15168,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         245,
@@ -15188,7 +15188,7 @@
         74.517,
         0
       ],
-      "description": "第7章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第7章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -15214,11 +15214,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -15237,11 +15237,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         245,
@@ -15257,7 +15257,7 @@
         77.259,
         0
       ],
-      "description": "第7章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第7章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -15283,11 +15283,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -15306,11 +15306,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         245,
@@ -15326,7 +15326,7 @@
         80,
         0
       ],
-      "description": "第7章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第7章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -15352,11 +15352,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -15375,11 +15375,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         245,
@@ -15395,7 +15395,7 @@
         79.9,
         0.1
       ],
-      "description": "第7章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第7章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -15421,11 +15421,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -15444,11 +15444,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         295,
@@ -15464,7 +15464,7 @@
         79.378,
         0.715
       ],
-      "description": "第8章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第8章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -15490,11 +15490,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -15513,11 +15513,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         295,
@@ -15533,7 +15533,7 @@
         78.855,
         1.329
       ],
-      "description": "第8章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第8章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -15559,11 +15559,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -15582,11 +15582,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         295,
@@ -15602,7 +15602,7 @@
         78.333,
         1.944
       ],
-      "description": "第8章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第8章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -15628,11 +15628,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -15651,11 +15651,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         295,
@@ -15671,7 +15671,7 @@
         77.811,
         2.558
       ],
-      "description": "第8章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第8章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -15697,11 +15697,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -15720,11 +15720,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         295,
@@ -15740,7 +15740,7 @@
         77.288,
         3.173
       ],
-      "description": "第8章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第8章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -15766,11 +15766,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -15789,11 +15789,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         295,
@@ -15809,7 +15809,7 @@
         76.766,
         3.788
       ],
-      "description": "第8章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第8章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -15835,11 +15835,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -15858,11 +15858,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         295,
@@ -15878,7 +15878,7 @@
         76.244,
         4.402
       ],
-      "description": "第8章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第8章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -15904,11 +15904,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -15927,11 +15927,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         295,
@@ -15947,7 +15947,7 @@
         75.722,
         5.017
       ],
-      "description": "第8章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第8章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -15973,11 +15973,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -15996,11 +15996,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         295,
@@ -16016,7 +16016,7 @@
         75.199,
         5.632
       ],
-      "description": "第8章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第8章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -16042,11 +16042,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -16065,11 +16065,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         295,
@@ -16085,7 +16085,7 @@
         74.677,
         6.246
       ],
-      "description": "第8章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第8章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -16111,11 +16111,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -16134,11 +16134,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         360,
@@ -16154,7 +16154,7 @@
         74.155,
         6.861
       ],
-      "description": "第9章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第9章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -16180,11 +16180,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -16203,11 +16203,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         360,
@@ -16223,7 +16223,7 @@
         73.632,
         7.475
       ],
-      "description": "第9章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第9章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -16249,11 +16249,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -16272,11 +16272,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         360,
@@ -16292,7 +16292,7 @@
         73.11,
         8.09
       ],
-      "description": "第9章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第9章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -16318,11 +16318,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -16341,11 +16341,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         360,
@@ -16361,7 +16361,7 @@
         72.588,
         8.705
       ],
-      "description": "第9章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第9章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -16387,11 +16387,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -16410,11 +16410,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         360,
@@ -16430,7 +16430,7 @@
         72.065,
         9.319
       ],
-      "description": "第9章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第9章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -16456,11 +16456,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -16479,11 +16479,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         360,
@@ -16499,7 +16499,7 @@
         71.543,
         9.934
       ],
-      "description": "第9章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第9章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -16525,11 +16525,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -16548,11 +16548,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         360,
@@ -16568,7 +16568,7 @@
         71.021,
         10.548
       ],
-      "description": "第9章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第9章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -16594,11 +16594,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -16617,11 +16617,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         360,
@@ -16637,7 +16637,7 @@
         70.498,
         11.163
       ],
-      "description": "第9章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第9章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -16663,11 +16663,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -16686,11 +16686,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         360,
@@ -16706,7 +16706,7 @@
         69.976,
         11.778
       ],
-      "description": "第9章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第9章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -16732,11 +16732,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -16755,11 +16755,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         360,
@@ -16775,7 +16775,7 @@
         69.454,
         12.392
       ],
-      "description": "第9章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第9章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -16801,11 +16801,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -16824,11 +16824,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         435,
@@ -16844,7 +16844,7 @@
         68.932,
         13.007
       ],
-      "description": "第10章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第10章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -16870,11 +16870,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -16893,11 +16893,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         435,
@@ -16913,7 +16913,7 @@
         68.409,
         13.622
       ],
-      "description": "第10章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第10章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -16939,11 +16939,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -16962,11 +16962,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         435,
@@ -16982,7 +16982,7 @@
         67.887,
         14.236
       ],
-      "description": "第10章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第10章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -17008,11 +17008,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -17031,11 +17031,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         435,
@@ -17051,7 +17051,7 @@
         67.365,
         14.851
       ],
-      "description": "第10章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第10章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -17077,11 +17077,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -17100,11 +17100,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         435,
@@ -17120,7 +17120,7 @@
         66.842,
         15.465
       ],
-      "description": "第10章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第10章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -17146,11 +17146,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -17169,11 +17169,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         435,
@@ -17189,7 +17189,7 @@
         66.32,
         16.08
       ],
-      "description": "第10章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第10章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -17215,11 +17215,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -17238,11 +17238,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         435,
@@ -17258,7 +17258,7 @@
         65.798,
         16.695
       ],
-      "description": "第10章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第10章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -17284,11 +17284,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -17307,11 +17307,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         435,
@@ -17327,7 +17327,7 @@
         65.275,
         17.309
       ],
-      "description": "第10章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第10章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -17353,11 +17353,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -17376,11 +17376,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         435,
@@ -17396,7 +17396,7 @@
         64.753,
         17.924
       ],
-      "description": "第10章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第10章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -17422,11 +17422,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -17445,11 +17445,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         435,
@@ -17465,7 +17465,7 @@
         64.231,
         18.538
       ],
-      "description": "第10章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第10章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -17491,11 +17491,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -17514,11 +17514,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         510,
@@ -17534,7 +17534,7 @@
         63.708,
         19.153
       ],
-      "description": "第11章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第11章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -17560,11 +17560,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -17583,11 +17583,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         510,
@@ -17603,7 +17603,7 @@
         63.186,
         19.768
       ],
-      "description": "第11章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第11章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -17629,11 +17629,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -17652,11 +17652,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         510,
@@ -17672,7 +17672,7 @@
         62.664,
         20.382
       ],
-      "description": "第11章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第11章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -17698,11 +17698,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -17721,11 +17721,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         510,
@@ -17741,7 +17741,7 @@
         62.142,
         20.997
       ],
-      "description": "第11章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第11章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -17767,11 +17767,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -17790,11 +17790,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         510,
@@ -17810,7 +17810,7 @@
         61.619,
         21.612
       ],
-      "description": "第11章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第11章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -17836,11 +17836,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -17859,11 +17859,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         510,
@@ -17879,7 +17879,7 @@
         61.097,
         22.226
       ],
-      "description": "第11章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第11章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -17905,11 +17905,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -17928,11 +17928,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         510,
@@ -17948,7 +17948,7 @@
         60.575,
         22.841
       ],
-      "description": "第11章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第11章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -17974,11 +17974,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -17997,11 +17997,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         510,
@@ -18017,7 +18017,7 @@
         60.052,
         23.455
       ],
-      "description": "第11章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第11章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -18043,11 +18043,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -18066,11 +18066,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         510,
@@ -18086,7 +18086,7 @@
         59.53,
         24.07
       ],
-      "description": "第11章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第11章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -18112,11 +18112,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -18135,11 +18135,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         510,
@@ -18155,7 +18155,7 @@
         59.008,
         24.685
       ],
-      "description": "第11章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第11章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -18181,11 +18181,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -18204,11 +18204,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         585,
@@ -18224,7 +18224,7 @@
         58.485,
         25.299
       ],
-      "description": "第12章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第12章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -18250,11 +18250,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -18273,11 +18273,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         585,
@@ -18293,7 +18293,7 @@
         57.963,
         25.914
       ],
-      "description": "第12章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第12章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -18319,11 +18319,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -18342,11 +18342,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         585,
@@ -18362,7 +18362,7 @@
         57.441,
         26.528
       ],
-      "description": "第12章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第12章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -18388,11 +18388,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -18411,11 +18411,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         585,
@@ -18431,7 +18431,7 @@
         56.918,
         27.143
       ],
-      "description": "第12章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第12章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -18457,11 +18457,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -18480,11 +18480,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         585,
@@ -18500,7 +18500,7 @@
         56.396,
         27.758
       ],
-      "description": "第12章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第12章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -18526,11 +18526,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -18549,11 +18549,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         585,
@@ -18569,7 +18569,7 @@
         55.874,
         28.372
       ],
-      "description": "第12章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第12章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -18595,11 +18595,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -18618,11 +18618,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         585,
@@ -18638,7 +18638,7 @@
         55.352,
         28.987
       ],
-      "description": "第12章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第12章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -18664,11 +18664,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -18687,11 +18687,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         585,
@@ -18707,7 +18707,7 @@
         54.829,
         29.602
       ],
-      "description": "第12章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第12章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -18733,11 +18733,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -18756,11 +18756,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         585,
@@ -18776,7 +18776,7 @@
         54.307,
         30.216
       ],
-      "description": "第12章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第12章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -18802,11 +18802,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -18825,11 +18825,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         585,
@@ -18845,7 +18845,7 @@
         53.785,
         30.831
       ],
-      "description": "第12章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第12章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -18871,11 +18871,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -18894,11 +18894,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         660,
@@ -18914,7 +18914,7 @@
         53.262,
         31.445
       ],
-      "description": "第13章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第13章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -18940,11 +18940,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -18963,11 +18963,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         660,
@@ -18983,7 +18983,7 @@
         52.74,
         32.06
       ],
-      "description": "第13章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第13章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -19009,11 +19009,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -19032,11 +19032,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         660,
@@ -19052,7 +19052,7 @@
         52.218,
         32.675
       ],
-      "description": "第13章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第13章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -19078,11 +19078,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -19101,11 +19101,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         660,
@@ -19121,7 +19121,7 @@
         51.695,
         33.289
       ],
-      "description": "第13章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第13章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -19147,11 +19147,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -19170,11 +19170,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         660,
@@ -19190,7 +19190,7 @@
         51.173,
         33.904
       ],
-      "description": "第13章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第13章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -19216,11 +19216,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -19239,11 +19239,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         660,
@@ -19259,7 +19259,7 @@
         50.651,
         34.518
       ],
-      "description": "第13章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第13章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -19285,11 +19285,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -19308,11 +19308,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         660,
@@ -19328,7 +19328,7 @@
         50.128,
         35.133
       ],
-      "description": "第13章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第13章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -19354,11 +19354,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -19377,11 +19377,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         660,
@@ -19397,7 +19397,7 @@
         49.606,
         35.748
       ],
-      "description": "第13章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第13章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -19423,11 +19423,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -19446,11 +19446,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         660,
@@ -19466,7 +19466,7 @@
         49.084,
         36.362
       ],
-      "description": "第13章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第13章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -19492,11 +19492,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -19515,11 +19515,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         660,
@@ -19535,7 +19535,7 @@
         48.562,
         36.977
       ],
-      "description": "第13章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第13章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -19561,11 +19561,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -19584,11 +19584,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         735,
@@ -19604,7 +19604,7 @@
         48.039,
         37.592
       ],
-      "description": "第14章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第14章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -19630,11 +19630,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -19653,11 +19653,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         735,
@@ -19673,7 +19673,7 @@
         47.517,
         38.206
       ],
-      "description": "第14章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第14章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -19699,11 +19699,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -19722,11 +19722,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         735,
@@ -19742,7 +19742,7 @@
         46.995,
         38.821
       ],
-      "description": "第14章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第14章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -19768,11 +19768,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -19791,11 +19791,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         735,
@@ -19811,7 +19811,7 @@
         46.472,
         39.435
       ],
-      "description": "第14章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第14章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -19837,11 +19837,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -19860,11 +19860,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         735,
@@ -19880,7 +19880,7 @@
         45.95,
         40.05
       ],
-      "description": "第14章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第14章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -19906,11 +19906,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -19929,11 +19929,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         735,
@@ -19949,7 +19949,7 @@
         45.428,
         40.665
       ],
-      "description": "第14章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第14章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -19975,11 +19975,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -19998,11 +19998,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         735,
@@ -20018,7 +20018,7 @@
         44.905,
         41.279
       ],
-      "description": "第14章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第14章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -20044,11 +20044,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -20067,11 +20067,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         735,
@@ -20087,7 +20087,7 @@
         44.383,
         41.894
       ],
-      "description": "第14章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第14章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -20113,11 +20113,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -20136,11 +20136,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         735,
@@ -20156,7 +20156,7 @@
         43.861,
         42.508
       ],
-      "description": "第14章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第14章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -20182,11 +20182,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -20205,11 +20205,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         735,
@@ -20225,7 +20225,7 @@
         43.338,
         43.123
       ],
-      "description": "第14章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第14章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -20251,11 +20251,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -20274,11 +20274,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         810,
@@ -20294,7 +20294,7 @@
         42.816,
         43.738
       ],
-      "description": "第15章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第15章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -20320,11 +20320,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -20343,11 +20343,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         810,
@@ -20363,7 +20363,7 @@
         42.294,
         44.352
       ],
-      "description": "第15章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第15章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -20389,11 +20389,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -20412,11 +20412,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         810,
@@ -20432,7 +20432,7 @@
         41.772,
         44.967
       ],
-      "description": "第15章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第15章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -20458,11 +20458,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -20481,11 +20481,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         810,
@@ -20501,7 +20501,7 @@
         41.249,
         45.582
       ],
-      "description": "第15章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第15章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -20527,11 +20527,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -20550,11 +20550,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         810,
@@ -20570,7 +20570,7 @@
         40.727,
         46.196
       ],
-      "description": "第15章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第15章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -20596,11 +20596,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -20619,11 +20619,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         810,
@@ -20639,7 +20639,7 @@
         40.205,
         46.811
       ],
-      "description": "第15章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第15章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -20665,11 +20665,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -20688,11 +20688,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         810,
@@ -20708,7 +20708,7 @@
         39.682,
         47.425
       ],
-      "description": "第15章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第15章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -20734,11 +20734,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -20757,11 +20757,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         810,
@@ -20777,7 +20777,7 @@
         39.16,
         48.04
       ],
-      "description": "第15章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第15章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -20803,11 +20803,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -20826,11 +20826,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         810,
@@ -20846,7 +20846,7 @@
         38.638,
         48.655
       ],
-      "description": "第15章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第15章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -20872,11 +20872,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -20895,11 +20895,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         810,
@@ -20915,7 +20915,7 @@
         38.115,
         49.269
       ],
-      "description": "第15章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第15章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -20941,11 +20941,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -20964,11 +20964,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         895,
@@ -20984,7 +20984,7 @@
         37.593,
         49.884
       ],
-      "description": "第16章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第16章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -21010,11 +21010,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -21033,11 +21033,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         895,
@@ -21053,7 +21053,7 @@
         37.071,
         50.498
       ],
-      "description": "第16章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第16章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -21079,11 +21079,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -21102,11 +21102,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         895,
@@ -21122,7 +21122,7 @@
         36.548,
         51.113
       ],
-      "description": "第16章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第16章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -21148,11 +21148,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -21171,11 +21171,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         895,
@@ -21191,7 +21191,7 @@
         36.026,
         51.728
       ],
-      "description": "第16章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第16章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -21217,11 +21217,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -21240,11 +21240,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         895,
@@ -21260,7 +21260,7 @@
         35.504,
         52.342
       ],
-      "description": "第16章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第16章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -21286,11 +21286,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -21309,11 +21309,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         895,
@@ -21329,7 +21329,7 @@
         34.982,
         52.957
       ],
-      "description": "第16章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第16章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -21355,11 +21355,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -21378,11 +21378,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         895,
@@ -21398,7 +21398,7 @@
         34.459,
         53.572
       ],
-      "description": "第16章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第16章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -21424,11 +21424,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -21447,11 +21447,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         895,
@@ -21467,7 +21467,7 @@
         33.937,
         54.186
       ],
-      "description": "第16章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第16章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -21493,11 +21493,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -21516,11 +21516,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         895,
@@ -21536,7 +21536,7 @@
         33.415,
         54.801
       ],
-      "description": "第16章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第16章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -21562,11 +21562,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -21585,11 +21585,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         895,
@@ -21605,7 +21605,7 @@
         32.892,
         55.415
       ],
-      "description": "第16章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第16章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -21631,11 +21631,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -21654,11 +21654,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         985,
@@ -21674,7 +21674,7 @@
         32.37,
         56.03
       ],
-      "description": "第17章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第17章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -21700,11 +21700,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -21723,11 +21723,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         985,
@@ -21743,7 +21743,7 @@
         31.848,
         56.645
       ],
-      "description": "第17章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第17章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -21769,11 +21769,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -21792,11 +21792,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         985,
@@ -21812,7 +21812,7 @@
         31.325,
         57.259
       ],
-      "description": "第17章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第17章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -21838,11 +21838,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -21861,11 +21861,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         985,
@@ -21881,7 +21881,7 @@
         30.803,
         57.874
       ],
-      "description": "第17章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第17章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -21907,11 +21907,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -21930,11 +21930,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         985,
@@ -21950,7 +21950,7 @@
         30.281,
         58.488
       ],
-      "description": "第17章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第17章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -21976,11 +21976,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -21999,11 +21999,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         985,
@@ -22019,7 +22019,7 @@
         29.758,
         59.103
       ],
-      "description": "第17章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第17章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -22045,11 +22045,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -22068,11 +22068,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         985,
@@ -22088,7 +22088,7 @@
         29.236,
         59.718
       ],
-      "description": "第17章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第17章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -22114,11 +22114,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -22137,11 +22137,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         985,
@@ -22157,7 +22157,7 @@
         28.714,
         60.332
       ],
-      "description": "第17章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第17章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -22183,11 +22183,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -22206,11 +22206,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         985,
@@ -22226,7 +22226,7 @@
         28.192,
         60.947
       ],
-      "description": "第17章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第17章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -22252,11 +22252,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -22275,11 +22275,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         985,
@@ -22295,7 +22295,7 @@
         27.669,
         61.562
       ],
-      "description": "第17章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第17章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -22321,11 +22321,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -22344,11 +22344,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         1075,
@@ -22364,7 +22364,7 @@
         27.147,
         62.176
       ],
-      "description": "第18章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第18章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -22390,11 +22390,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -22413,11 +22413,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         1075,
@@ -22433,7 +22433,7 @@
         26.625,
         62.791
       ],
-      "description": "第18章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第18章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -22459,11 +22459,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -22482,11 +22482,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         1075,
@@ -22502,7 +22502,7 @@
         26.102,
         63.405
       ],
-      "description": "第18章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第18章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -22528,11 +22528,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -22551,11 +22551,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         1075,
@@ -22571,7 +22571,7 @@
         25.58,
         64.02
       ],
-      "description": "第18章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第18章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -22597,11 +22597,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -22620,11 +22620,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         1075,
@@ -22640,7 +22640,7 @@
         25.058,
         64.635
       ],
-      "description": "第18章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第18章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -22666,11 +22666,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -22689,11 +22689,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         1075,
@@ -22709,7 +22709,7 @@
         24.535,
         65.249
       ],
-      "description": "第18章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第18章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -22735,11 +22735,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -22758,11 +22758,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         1075,
@@ -22778,7 +22778,7 @@
         24.013,
         65.864
       ],
-      "description": "第18章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第18章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -22804,11 +22804,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -22827,11 +22827,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         1075,
@@ -22847,7 +22847,7 @@
         23.491,
         66.478
       ],
-      "description": "第18章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第18章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -22873,11 +22873,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -22896,11 +22896,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         1075,
@@ -22916,7 +22916,7 @@
         22.968,
         67.093
       ],
-      "description": "第18章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第18章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -22942,11 +22942,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -22965,11 +22965,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         1075,
@@ -22985,7 +22985,7 @@
         22.446,
         67.708
       ],
-      "description": "第18章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第18章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -23011,11 +23011,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -23034,11 +23034,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         1165,
@@ -23054,7 +23054,7 @@
         21.924,
         68.322
       ],
-      "description": "第19章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第19章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -23080,11 +23080,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -23103,11 +23103,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         1165,
@@ -23123,7 +23123,7 @@
         21.402,
         68.937
       ],
-      "description": "第19章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第19章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -23149,11 +23149,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -23172,11 +23172,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         1165,
@@ -23192,7 +23192,7 @@
         20.879,
         69.552
       ],
-      "description": "第19章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第19章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -23218,11 +23218,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -23241,11 +23241,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         1165,
@@ -23261,7 +23261,7 @@
         20.357,
         70.166
       ],
-      "description": "第19章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第19章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -23287,11 +23287,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -23310,11 +23310,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         1165,
@@ -23330,7 +23330,7 @@
         19.835,
         70.781
       ],
-      "description": "第19章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第19章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -23356,11 +23356,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -23379,11 +23379,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         1165,
@@ -23399,7 +23399,7 @@
         19.312,
         71.395
       ],
-      "description": "第19章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第19章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -23425,11 +23425,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -23448,11 +23448,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         1165,
@@ -23468,7 +23468,7 @@
         18.79,
         72.01
       ],
-      "description": "第19章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第19章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -23494,11 +23494,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -23517,11 +23517,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         1165,
@@ -23537,7 +23537,7 @@
         18.268,
         72.625
       ],
-      "description": "第19章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第19章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -23563,11 +23563,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -23586,11 +23586,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         1165,
@@ -23606,7 +23606,7 @@
         17.745,
         73.239
       ],
-      "description": "第19章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第19章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -23632,11 +23632,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -23655,11 +23655,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         1165,
@@ -23675,7 +23675,7 @@
         17.223,
         73.854
       ],
-      "description": "第19章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第19章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -23701,11 +23701,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -23724,11 +23724,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         1255,
@@ -23744,7 +23744,7 @@
         16.701,
         74.468
       ],
-      "description": "第20章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第20章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -23770,11 +23770,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -23793,11 +23793,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         1255,
@@ -23813,7 +23813,7 @@
         16.178,
         75.083
       ],
-      "description": "第20章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第20章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -23839,11 +23839,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -23862,11 +23862,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         1255,
@@ -23882,7 +23882,7 @@
         15.656,
         75.698
       ],
-      "description": "第20章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第20章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -23908,11 +23908,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -23931,11 +23931,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         1255,
@@ -23951,7 +23951,7 @@
         15.134,
         76.312
       ],
-      "description": "第20章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第20章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -23977,11 +23977,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -24000,11 +24000,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         1255,
@@ -24020,7 +24020,7 @@
         14.612,
         76.927
       ],
-      "description": "第20章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第20章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -24046,11 +24046,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -24069,11 +24069,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         1255,
@@ -24089,7 +24089,7 @@
         14.089,
         77.542
       ],
-      "description": "第20章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第20章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -24115,11 +24115,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -24138,11 +24138,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         1255,
@@ -24158,7 +24158,7 @@
         13.567,
         78.156
       ],
-      "description": "第20章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第20章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -24184,11 +24184,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -24207,11 +24207,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         1255,
@@ -24227,7 +24227,7 @@
         13.045,
         78.771
       ],
-      "description": "第20章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第20章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -24253,11 +24253,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -24276,11 +24276,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         1255,
@@ -24296,7 +24296,7 @@
         12.522,
         79.385
       ],
-      "description": "第20章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第20章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -24322,11 +24322,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,
@@ -24345,11 +24345,11 @@
         4
       ],
       "rewardWeights": [
-        105,
-        57,
-        22,
-        105,
-        11
+        210,
+        114,
+        59,
+        180,
+        37
       ],
       "rewardNum": [
         1255,
@@ -24365,7 +24365,7 @@
         12,
         80
       ],
-      "description": "第20章，普通宝箱勾玉与装备各35%；品质为装备条件分布",
+      "description": "第20章，普通宝箱金币35%、装备30%；品质为装备条件分布",
       "consumableIds": [
         20004,
         20005,
@@ -24391,11 +24391,11 @@
       "eliteEquipmentChance": 30,
       "bossEquipmentChance": 50,
       "eliteRewardWeights": [
-        30,
-        30,
-        5,
-        30,
-        5
+        60,
+        60,
+        15,
+        50,
+        15
       ],
       "bossRewardWeights": [
         40,

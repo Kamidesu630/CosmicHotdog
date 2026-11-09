@@ -84,7 +84,7 @@ if (process.argv.includes('--inspect')) {
     workbook.recalculate();
     console.log((await workbook.inspect({ kind: 'table', range: 'mapData!AG1:AG7', include: 'values,formulas', tableMaxRows: 7, tableMaxCols: 1, maxChars: 900 })).ndjson);
     /** 修改后只渲染受影响的配置区域。 */
-    const after = await workbook.render({ sheetName: 'mapData', range: 'X1:AG6', scale: 1.3, format: 'png' });
+    const after = await workbook.render({ sheetName: 'mapData', range: process.argv.includes('--power-curve') ? 'AE1:AG25' : 'X1:AG6', scale: 1.3, format: 'png' });
     await fs.writeFile(path.join(output, 'source-map-after.png'), new Uint8Array(await after.arrayBuffer()));
     /** 新增掉落字段的视觉检查。 */
     const drops = await workbook.render({ sheetName: 'globalDropData', range: 'A1:F15', scale: 1.2, format: 'png' });

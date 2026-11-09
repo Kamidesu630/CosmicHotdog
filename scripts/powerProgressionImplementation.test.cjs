@@ -152,10 +152,10 @@ test('修正在刷怪初始化只读取一次局外战力，局内换装不追�
     assert.equal(restored.attack, 140);
 });
 
-test('精英饰品精确百分之二、首领精确百分之三，品质不被部位条件改变', () => {
+test('普通宝箱和精英饰品精确百分之二、首领精确百分之三，品质不被部位条件改变', () => {
     /** 第一关装备均为白色。 */
     const data = new TreasureBoxRewardData(read('mapData')[1], read('globalDropData'), read('equipmentData'), () => {});
-    for (const [source, expected] of [['elite', 20], ['boss', 30]]) {
+    for (const [source, expected] of [['chest', 20], ['elite', 20], ['boss', 30]]) {
         /** 均匀覆盖千分位概率分箱，不靠随机统计近似断言。 */
         let accessories = 0;
         for (let sample = 0; sample < 1000; sample++) {
@@ -191,9 +191,14 @@ test('全部二百关指标和半场倍率同步，第一关白武达标且普�
         for (const key of ['normalAttributeMultiplier', 'eliteAttributeMultiplier', 'bossAttributeMultiplier', 'secondHalfMultiplier',
             'secondHalfEliteMultiplier', 'secondHalfBossMultiplier', 'secondHalfClusterWolfMultiplier']) assert.deepEqual(maps[stage][key], source[key]);
         assert.deepEqual(maps[stage].secondHalfMultiplier.slice(0, 2), [1.5, 1.5]);
-        if (stage > 100) assert.equal(maps[stage].recommendedPower, 40000 + (stage - 100) * 400);
+        if (stage > 10) assert.equal(maps[stage].recommendedPower, stage * 400);
+        if (stage > 11) assert.equal(maps[stage].recommendedPower - maps[stage - 1].recommendedPower, 400);
     }
     assert.deepEqual([1, 2, 3, 4].map(stage => maps[stage].recommendedPower), [200, 700, 800, 1200]);
+    assert.deepEqual(Array.from({ length: 10 }, (_, index) => maps[index + 1].recommendedPower), [200, 700, 800, 1200, 1700, 2100, 2600, 3000, 3000, 4100]);
+    assert.equal(maps[11].recommendedPower, 4400);
+    assert.equal(maps[50].recommendedPower, 20000);
+    assert.equal(maps[150].recommendedPower, 60000);
     assert.equal(maps[100].recommendedPower, 40000);
     assert.equal(maps[200].recommendedPower, 80000);
     /** 实际初始化的蜘蛛生命，配置为六位有效数字，允许微小舍入。 */

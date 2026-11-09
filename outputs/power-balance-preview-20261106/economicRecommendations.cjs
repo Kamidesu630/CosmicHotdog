@@ -229,18 +229,11 @@ for (let day = 1; day <= 20; day++) {
     assert.ok(ledger.cash >= 0);
     if (talent.level < talent.rows.length) assert.ok(ledger.cash < talent.rows[talent.level].price);
 }
-/** 前一百关保留实际经济成长包络，未来装备补足固定目标节点。 */
-for (const row of rows) row.growthEnvelope = row.stage === 1 ? row.power : Math.max(row.power, rows[row.stage - 2].growthEnvelope);
-/** 三十关后对齐四万，后一百关按每关四百平滑增加至八万。 */
-const anchor30 = rows[29].growthEnvelope, anchor100 = rows[99].growthEnvelope, anchor200 = rows[199].growthEnvelope;
-assert.ok(anchor100 > anchor30 && anchor200 > anchor100);
+/** 前十关保留已确认的新手装备节奏，不跟随模拟金币与套装变化重算。 */
+const beginnerRecommendedPower = [200, 700, 800, 1200, 1700, 2100, 2600, 3000, 3000, 4100];
 for (const row of rows) {
-    /** 目标分段比例，只增加未来装备空间，不修改当前角色实际评分。 */
-    const target = row.stage <= 30 ? row.growthEnvelope : row.stage <= 100
-        ? anchor30 + (40000 - anchor30) * (row.growthEnvelope - anchor30) / (anchor100 - anchor30)
-        : 40000 + (row.stage - 100) * 400;
-    row.recommendedPower = Math.round(target / 100) * 100;
-    if (row.stage > 1) row.recommendedPower = Math.max(row.recommendedPower, rows[row.stage - 2].recommendedPower);
+    // 推荐指标独立于模拟养成跳点，第十一关起严格按每关四百线性增长。
+    row.recommendedPower = row.stage <= 10 ? beginnerRecommendedPower[row.stage - 1] : row.stage * 400;
 }
 assert.deepEqual(rows.slice(0, 4).map(row => row.recommendedPower), [200, 700, 800, 1200]);
 assert.equal(rows[99].recommendedPower, 40000);

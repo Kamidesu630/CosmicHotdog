@@ -1035,7 +1035,7 @@
     ],
     "stageDuration": 300,
     "waveProgressMode": "remaining",
-    "recommendedPower": 4100
+    "recommendedPower": 4400
   },
   "12": {
     "bigLevel": 1,
@@ -1133,7 +1133,7 @@
     ],
     "stageDuration": 300,
     "waveProgressMode": "remaining",
-    "recommendedPower": 4400
+    "recommendedPower": 4800
   },
   "13": {
     "bigLevel": 1,
@@ -1231,7 +1231,7 @@
     ],
     "stageDuration": 300,
     "waveProgressMode": "remaining",
-    "recommendedPower": 4500
+    "recommendedPower": 5200
   },
   "14": {
     "bigLevel": 1,
@@ -1329,7 +1329,7 @@
     ],
     "stageDuration": 300,
     "waveProgressMode": "remaining",
-    "recommendedPower": 4800
+    "recommendedPower": 5600
   },
   "15": {
     "bigLevel": 1,
@@ -1427,7 +1427,7 @@
     ],
     "stageDuration": 300,
     "waveProgressMode": "remaining",
-    "recommendedPower": 4800
+    "recommendedPower": 6000
   },
   "16": {
     "bigLevel": 1,
@@ -1527,7 +1527,7 @@
     ],
     "stageDuration": 300,
     "waveProgressMode": "remaining",
-    "recommendedPower": 5000
+    "recommendedPower": 6400
   },
   "17": {
     "bigLevel": 1,
@@ -1627,7 +1627,7 @@
     ],
     "stageDuration": 300,
     "waveProgressMode": "remaining",
-    "recommendedPower": 5100
+    "recommendedPower": 6800
   },
   "18": {
     "bigLevel": 1,
@@ -1727,7 +1727,7 @@
     ],
     "stageDuration": 300,
     "waveProgressMode": "remaining",
-    "recommendedPower": 5400
+    "recommendedPower": 7200
   },
   "19": {
     "bigLevel": 1,
@@ -1827,7 +1827,7 @@
     ],
     "stageDuration": 300,
     "waveProgressMode": "remaining",
-    "recommendedPower": 5400
+    "recommendedPower": 7600
   },
   "20": {
     "bigLevel": 1,
@@ -1927,7 +1927,7 @@
     ],
     "stageDuration": 300,
     "waveProgressMode": "remaining",
-    "recommendedPower": 5500
+    "recommendedPower": 8000
   },
   "21": {
     "bigLevel": 1,
@@ -2028,7 +2028,7 @@
     ],
     "stageDuration": 330,
     "waveProgressMode": "remaining",
-    "recommendedPower": 5600
+    "recommendedPower": 8400
   },
   "22": {
     "bigLevel": 1,
@@ -2129,7 +2129,7 @@
     ],
     "stageDuration": 330,
     "waveProgressMode": "remaining",
-    "recommendedPower": 5600
+    "recommendedPower": 8800
   },
   "23": {
     "bigLevel": 1,
@@ -2230,7 +2230,7 @@
     ],
     "stageDuration": 330,
     "waveProgressMode": "remaining",
-    "recommendedPower": 5600
+    "recommendedPower": 9200
   },
   "24": {
     "bigLevel": 1,
@@ -2331,7 +2331,7 @@
     ],
     "stageDuration": 330,
     "waveProgressMode": "remaining",
-    "recommendedPower": 5600
+    "recommendedPower": 9600
   },
   "25": {
     "bigLevel": 1,
@@ -2432,7 +2432,7 @@
     ],
     "stageDuration": 330,
     "waveProgressMode": "remaining",
-    "recommendedPower": 5800
+    "recommendedPower": 10000
   },
   "26": {
     "bigLevel": 1,
@@ -2534,7 +2534,7 @@
     ],
     "stageDuration": 330,
     "waveProgressMode": "remaining",
-    "recommendedPower": 5800
+    "recommendedPower": 10400
   },
   "27": {
     "bigLevel": 1,
@@ -2636,7 +2636,7 @@
     ],
     "stageDuration": 330,
     "waveProgressMode": "remaining",
-    "recommendedPower": 5800
+    "recommendedPower": 10800
   },
   "28": {
     "bigLevel": 1,
@@ -2738,7 +2738,7 @@
     ],
     "stageDuration": 330,
     "waveProgressMode": "remaining",
-    "recommendedPower": 5800
+    "recommendedPower": 11200
   },
   "29": {
     "bigLevel": 1,
@@ -2840,7 +2840,7 @@
     ],
     "stageDuration": 330,
     "waveProgressMode": "remaining",
-    "recommendedPower": 5900
+    "recommendedPower": 11600
   },
   "30": {
     "bigLevel": 1,
@@ -2942,7 +2942,7 @@
     ],
     "stageDuration": 330,
     "waveProgressMode": "remaining",
-    "recommendedPower": 6100
+    "recommendedPower": 12000
   },
   "31": {
     "bigLevel": 1,
@@ -3044,7 +3044,7 @@
     ],
     "stageDuration": 330,
     "waveProgressMode": "remaining",
-    "recommendedPower": 6100
+    "recommendedPower": 12400
   },
   "32": {
     "bigLevel": 1,
@@ -3146,7 +3146,7 @@
     ],
     "stageDuration": 330,
     "waveProgressMode": "remaining",
-    "recommendedPower": 6100
+    "recommendedPower": 12800
   },
   "33": {
     "bigLevel": 1,
@@ -3248,7 +3248,7 @@
     ],
     "stageDuration": 330,
     "waveProgressMode": "remaining",
-    "recommendedPower": 6400
+    "recommendedPower": 13200
   },
   "34": {
     "bigLevel": 1,
@@ -3350,7 +3350,7 @@
     ],
     "stageDuration": 330,
     "waveProgressMode": "remaining",
-    "recommendedPower": 7000
+    "recommendedPower": 13600
   },
   "35": {
     "bigLevel": 1,
@@ -3452,7 +3452,7 @@
     ],
     "stageDuration": 330,
     "waveProgressMode": "remaining",
-    "recommendedPower": 7000
+    "recommendedPower": 14000
   },
   "36": {
     "bigLevel": 1,
@@ -3554,7 +3554,7 @@
     ],
     "stageDuration": 330,
     "waveProgressMode": "remaining",
-    "recommendedPower": 7300
+    "recommendedPower": 14400
   },
   "37": {
     "bigLevel": 1,
@@ -3656,7 +3656,7 @@
     ],
     "stageDuration": 330,
     "waveProgressMode": "remaining",
-    "recommendedPower": 7600
+    "recommendedPower": 14800
   },
   "38": {
     "bigLevel": 1,
@@ -3758,7 +3758,7 @@
     ],
     "stageDuration": 330,
     "waveProgressMode": "remaining",
-    "recommendedPower": 7600
+    "recommendedPower": 15200
   },
   "39": {
     "bigLevel": 1,
@@ -3860,7 +3860,7 @@
     ],
     "stageDuration": 330,
     "waveProgressMode": "remaining",
-    "recommendedPower": 8200
+    "recommendedPower": 15600
   },
   "40": {
     "bigLevel": 1,
@@ -3962,7 +3962,7 @@
     ],
     "stageDuration": 330,
     "waveProgressMode": "remaining",
-    "recommendedPower": 12800
+    "recommendedPower": 16000
   },
   "41": {
     "bigLevel": 1,
@@ -4064,7 +4064,7 @@
     ],
     "stageDuration": 360,
     "waveProgressMode": "remaining",
-    "recommendedPower": 13800
+    "recommendedPower": 16400
   },
   "42": {
     "bigLevel": 1,
@@ -4166,7 +4166,7 @@
     ],
     "stageDuration": 360,
     "waveProgressMode": "remaining",
-    "recommendedPower": 14100
+    "recommendedPower": 16800
   },
   "43": {
     "bigLevel": 1,
@@ -4268,7 +4268,7 @@
     ],
     "stageDuration": 360,
     "waveProgressMode": "remaining",
-    "recommendedPower": 15100
+    "recommendedPower": 17200
   },
   "44": {
     "bigLevel": 1,
@@ -4370,7 +4370,7 @@
     ],
     "stageDuration": 360,
     "waveProgressMode": "remaining",
-    "recommendedPower": 15600
+    "recommendedPower": 17600
   },
   "45": {
     "bigLevel": 1,
@@ -4472,7 +4472,7 @@
     ],
     "stageDuration": 360,
     "waveProgressMode": "remaining",
-    "recommendedPower": 16100
+    "recommendedPower": 18000
   },
   "46": {
     "bigLevel": 1,
@@ -4574,7 +4574,7 @@
     ],
     "stageDuration": 360,
     "waveProgressMode": "remaining",
-    "recommendedPower": 16800
+    "recommendedPower": 18400
   },
   "47": {
     "bigLevel": 1,
@@ -4676,7 +4676,7 @@
     ],
     "stageDuration": 360,
     "waveProgressMode": "remaining",
-    "recommendedPower": 17700
+    "recommendedPower": 18800
   },
   "48": {
     "bigLevel": 1,
@@ -4778,7 +4778,7 @@
     ],
     "stageDuration": 360,
     "waveProgressMode": "remaining",
-    "recommendedPower": 18100
+    "recommendedPower": 19200
   },
   "49": {
     "bigLevel": 1,
@@ -4880,7 +4880,7 @@
     ],
     "stageDuration": 360,
     "waveProgressMode": "remaining",
-    "recommendedPower": 19500
+    "recommendedPower": 19600
   },
   "50": {
     "bigLevel": 1,
@@ -4982,7 +4982,7 @@
     ],
     "stageDuration": 360,
     "waveProgressMode": "remaining",
-    "recommendedPower": 20500
+    "recommendedPower": 20000
   },
   "51": {
     "bigLevel": 1,
@@ -5084,7 +5084,7 @@
     ],
     "stageDuration": 360,
     "waveProgressMode": "remaining",
-    "recommendedPower": 20500
+    "recommendedPower": 20400
   },
   "52": {
     "bigLevel": 1,
@@ -5186,7 +5186,7 @@
     ],
     "stageDuration": 360,
     "waveProgressMode": "remaining",
-    "recommendedPower": 20500
+    "recommendedPower": 20800
   },
   "53": {
     "bigLevel": 1,
@@ -5288,7 +5288,7 @@
     ],
     "stageDuration": 360,
     "waveProgressMode": "remaining",
-    "recommendedPower": 20700
+    "recommendedPower": 21200
   },
   "54": {
     "bigLevel": 1,
@@ -5390,7 +5390,7 @@
     ],
     "stageDuration": 360,
     "waveProgressMode": "remaining",
-    "recommendedPower": 21100
+    "recommendedPower": 21600
   },
   "55": {
     "bigLevel": 1,
@@ -5492,7 +5492,7 @@
     ],
     "stageDuration": 360,
     "waveProgressMode": "remaining",
-    "recommendedPower": 21700
+    "recommendedPower": 22000
   },
   "56": {
     "bigLevel": 1,
@@ -5594,7 +5594,7 @@
     ],
     "stageDuration": 360,
     "waveProgressMode": "remaining",
-    "recommendedPower": 22000
+    "recommendedPower": 22400
   },
   "57": {
     "bigLevel": 1,
@@ -5696,7 +5696,7 @@
     ],
     "stageDuration": 360,
     "waveProgressMode": "remaining",
-    "recommendedPower": 22000
+    "recommendedPower": 22800
   },
   "58": {
     "bigLevel": 1,
@@ -5798,7 +5798,7 @@
     ],
     "stageDuration": 360,
     "waveProgressMode": "remaining",
-    "recommendedPower": 22100
+    "recommendedPower": 23200
   },
   "59": {
     "bigLevel": 1,
@@ -5900,7 +5900,7 @@
     ],
     "stageDuration": 360,
     "waveProgressMode": "remaining",
-    "recommendedPower": 22400
+    "recommendedPower": 23600
   },
   "60": {
     "bigLevel": 1,
@@ -6002,7 +6002,7 @@
     ],
     "stageDuration": 360,
     "waveProgressMode": "remaining",
-    "recommendedPower": 22400
+    "recommendedPower": 24000
   },
   "61": {
     "bigLevel": 1,
@@ -6104,7 +6104,7 @@
     ],
     "stageDuration": 390,
     "waveProgressMode": "remaining",
-    "recommendedPower": 22400
+    "recommendedPower": 24400
   },
   "62": {
     "bigLevel": 1,
@@ -6206,7 +6206,7 @@
     ],
     "stageDuration": 390,
     "waveProgressMode": "remaining",
-    "recommendedPower": 22700
+    "recommendedPower": 24800
   },
   "63": {
     "bigLevel": 1,
@@ -6308,7 +6308,7 @@
     ],
     "stageDuration": 390,
     "waveProgressMode": "remaining",
-    "recommendedPower": 23400
+    "recommendedPower": 25200
   },
   "64": {
     "bigLevel": 1,
@@ -6410,7 +6410,7 @@
     ],
     "stageDuration": 390,
     "waveProgressMode": "remaining",
-    "recommendedPower": 24300
+    "recommendedPower": 25600
   },
   "65": {
     "bigLevel": 1,
@@ -6512,7 +6512,7 @@
     ],
     "stageDuration": 390,
     "waveProgressMode": "remaining",
-    "recommendedPower": 24300
+    "recommendedPower": 26000
   },
   "66": {
     "bigLevel": 1,
@@ -6614,7 +6614,7 @@
     ],
     "stageDuration": 390,
     "waveProgressMode": "remaining",
-    "recommendedPower": 24600
+    "recommendedPower": 26400
   },
   "67": {
     "bigLevel": 1,
@@ -6716,7 +6716,7 @@
     ],
     "stageDuration": 390,
     "waveProgressMode": "remaining",
-    "recommendedPower": 25000
+    "recommendedPower": 26800
   },
   "68": {
     "bigLevel": 1,
@@ -6818,7 +6818,7 @@
     ],
     "stageDuration": 390,
     "waveProgressMode": "remaining",
-    "recommendedPower": 25300
+    "recommendedPower": 27200
   },
   "69": {
     "bigLevel": 1,
@@ -6920,7 +6920,7 @@
     ],
     "stageDuration": 390,
     "waveProgressMode": "remaining",
-    "recommendedPower": 25300
+    "recommendedPower": 27600
   },
   "70": {
     "bigLevel": 1,
@@ -7022,7 +7022,7 @@
     ],
     "stageDuration": 390,
     "waveProgressMode": "remaining",
-    "recommendedPower": 26300
+    "recommendedPower": 28000
   },
   "71": {
     "bigLevel": 1,
@@ -7124,7 +7124,7 @@
     ],
     "stageDuration": 390,
     "waveProgressMode": "remaining",
-    "recommendedPower": 26300
+    "recommendedPower": 28400
   },
   "72": {
     "bigLevel": 1,
@@ -7226,7 +7226,7 @@
     ],
     "stageDuration": 390,
     "waveProgressMode": "remaining",
-    "recommendedPower": 26600
+    "recommendedPower": 28800
   },
   "73": {
     "bigLevel": 1,
@@ -7328,7 +7328,7 @@
     ],
     "stageDuration": 390,
     "waveProgressMode": "remaining",
-    "recommendedPower": 26600
+    "recommendedPower": 29200
   },
   "74": {
     "bigLevel": 1,
@@ -7430,7 +7430,7 @@
     ],
     "stageDuration": 390,
     "waveProgressMode": "remaining",
-    "recommendedPower": 26600
+    "recommendedPower": 29600
   },
   "75": {
     "bigLevel": 1,
@@ -7532,7 +7532,7 @@
     ],
     "stageDuration": 390,
     "waveProgressMode": "remaining",
-    "recommendedPower": 27000
+    "recommendedPower": 30000
   },
   "76": {
     "bigLevel": 1,
@@ -7634,7 +7634,7 @@
     ],
     "stageDuration": 390,
     "waveProgressMode": "remaining",
-    "recommendedPower": 27200
+    "recommendedPower": 30400
   },
   "77": {
     "bigLevel": 1,
@@ -7736,7 +7736,7 @@
     ],
     "stageDuration": 390,
     "waveProgressMode": "remaining",
-    "recommendedPower": 27500
+    "recommendedPower": 30800
   },
   "78": {
     "bigLevel": 1,
@@ -7838,7 +7838,7 @@
     ],
     "stageDuration": 390,
     "waveProgressMode": "remaining",
-    "recommendedPower": 27500
+    "recommendedPower": 31200
   },
   "79": {
     "bigLevel": 1,
@@ -7940,7 +7940,7 @@
     ],
     "stageDuration": 390,
     "waveProgressMode": "remaining",
-    "recommendedPower": 27800
+    "recommendedPower": 31600
   },
   "80": {
     "bigLevel": 1,
@@ -8042,7 +8042,7 @@
     ],
     "stageDuration": 390,
     "waveProgressMode": "remaining",
-    "recommendedPower": 31900
+    "recommendedPower": 32000
   },
   "81": {
     "bigLevel": 1,
@@ -8144,7 +8144,7 @@
     ],
     "stageDuration": 420,
     "waveProgressMode": "remaining",
-    "recommendedPower": 31900
+    "recommendedPower": 32400
   },
   "82": {
     "bigLevel": 1,
@@ -8246,7 +8246,7 @@
     ],
     "stageDuration": 420,
     "waveProgressMode": "remaining",
-    "recommendedPower": 32300
+    "recommendedPower": 32800
   },
   "83": {
     "bigLevel": 1,
@@ -8348,7 +8348,7 @@
     ],
     "stageDuration": 420,
     "waveProgressMode": "remaining",
-    "recommendedPower": 32300
+    "recommendedPower": 33200
   },
   "84": {
     "bigLevel": 1,
@@ -8450,7 +8450,7 @@
     ],
     "stageDuration": 420,
     "waveProgressMode": "remaining",
-    "recommendedPower": 32300
+    "recommendedPower": 33600
   },
   "85": {
     "bigLevel": 1,
@@ -8552,7 +8552,7 @@
     ],
     "stageDuration": 420,
     "waveProgressMode": "remaining",
-    "recommendedPower": 32300
+    "recommendedPower": 34000
   },
   "86": {
     "bigLevel": 1,
@@ -8654,7 +8654,7 @@
     ],
     "stageDuration": 420,
     "waveProgressMode": "remaining",
-    "recommendedPower": 32600
+    "recommendedPower": 34400
   },
   "87": {
     "bigLevel": 1,
@@ -8756,7 +8756,7 @@
     ],
     "stageDuration": 420,
     "waveProgressMode": "remaining",
-    "recommendedPower": 32900
+    "recommendedPower": 34800
   },
   "88": {
     "bigLevel": 1,
@@ -8858,7 +8858,7 @@
     ],
     "stageDuration": 420,
     "waveProgressMode": "remaining",
-    "recommendedPower": 33800
+    "recommendedPower": 35200
   },
   "89": {
     "bigLevel": 1,
@@ -8960,7 +8960,7 @@
     ],
     "stageDuration": 420,
     "waveProgressMode": "remaining",
-    "recommendedPower": 34200
+    "recommendedPower": 35600
   },
   "90": {
     "bigLevel": 1,
@@ -9062,7 +9062,7 @@
     ],
     "stageDuration": 420,
     "waveProgressMode": "remaining",
-    "recommendedPower": 35200
+    "recommendedPower": 36000
   },
   "91": {
     "bigLevel": 1,
@@ -9164,7 +9164,7 @@
     ],
     "stageDuration": 420,
     "waveProgressMode": "remaining",
-    "recommendedPower": 35200
+    "recommendedPower": 36400
   },
   "92": {
     "bigLevel": 1,
@@ -9266,7 +9266,7 @@
     ],
     "stageDuration": 420,
     "waveProgressMode": "remaining",
-    "recommendedPower": 35200
+    "recommendedPower": 36800
   },
   "93": {
     "bigLevel": 1,
@@ -9368,7 +9368,7 @@
     ],
     "stageDuration": 420,
     "waveProgressMode": "remaining",
-    "recommendedPower": 35200
+    "recommendedPower": 37200
   },
   "94": {
     "bigLevel": 1,
@@ -9470,7 +9470,7 @@
     ],
     "stageDuration": 420,
     "waveProgressMode": "remaining",
-    "recommendedPower": 35200
+    "recommendedPower": 37600
   },
   "95": {
     "bigLevel": 1,
@@ -9572,7 +9572,7 @@
     ],
     "stageDuration": 420,
     "waveProgressMode": "remaining",
-    "recommendedPower": 35200
+    "recommendedPower": 38000
   },
   "96": {
     "bigLevel": 1,
@@ -9674,7 +9674,7 @@
     ],
     "stageDuration": 420,
     "waveProgressMode": "remaining",
-    "recommendedPower": 36200
+    "recommendedPower": 38400
   },
   "97": {
     "bigLevel": 1,
@@ -9776,7 +9776,7 @@
     ],
     "stageDuration": 420,
     "waveProgressMode": "remaining",
-    "recommendedPower": 36600
+    "recommendedPower": 38800
   },
   "98": {
     "bigLevel": 1,
@@ -9878,7 +9878,7 @@
     ],
     "stageDuration": 420,
     "waveProgressMode": "remaining",
-    "recommendedPower": 36600
+    "recommendedPower": 39200
   },
   "99": {
     "bigLevel": 1,
@@ -9980,7 +9980,7 @@
     ],
     "stageDuration": 420,
     "waveProgressMode": "remaining",
-    "recommendedPower": 36600
+    "recommendedPower": 39600
   },
   "100": {
     "bigLevel": 1,

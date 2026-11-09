@@ -10,7 +10,7 @@ export interface TreasureBoxMapData {
 
 /** 宝箱奖励组原始配置 */
 export interface TreasureBoxRewardGroup {
-    /** 精英装备中饰品的合计百分比。 */
+    /** 普通宝箱及精英装备中饰品的合计百分比。 */
     eliteAccessoryChance: number;
     /** 首领装备中饰品的合计百分比。 */
     bossAccessoryChance: number;
@@ -42,7 +42,7 @@ export type TreasureBoxReward =
     { kind: 'equipment'; equipmentId: number } |
     { kind: 'item'; itemId: number; count: number };
 
-/** 装备来源决定饰品条件概率，地图探索箱保持既有部位权重。 */
+/** 装备来源决定饰品条件概率，普通宝箱沿用精英的低饰品概率。 */
 export type EquipmentDropSource = 'chest' | 'elite' | 'boss';
 
 /** 按相对权重选取下标，零权重项不会被抽中 */
@@ -191,10 +191,9 @@ export class TreasureBoxRewardData {
     public rollEquipmentReward(random: () => number = Math.random, source: EquipmentDropSource = 'chest'): TreasureBoxReward {
         /** 本件品质对应的装备候选 */
         const grade = rollTreasureWeight(this._group.equipmentQualityWeights, random);
-        /** 地图箱沿用旧池，精英与首领各自使用条件饰品概率。 */
-        const ids = source === 'chest' ? this._equipmentIdsByGrade[grade]
-            : random() * 100 < (source === 'boss' ? this._group.bossAccessoryChance : this._group.eliteAccessoryChance)
-                ? this._accessoryIdsByGrade[grade] : this._standardEquipmentIdsByGrade[grade];
+        /** 先抽品质，再判定饰品；普通探索箱与精英合计2%，首领合计3%。 */
+        const ids = random() * 100 < (source === 'boss' ? this._group.bossAccessoryChance : this._group.eliteAccessoryChance)
+            ? this._accessoryIdsByGrade[grade] : this._standardEquipmentIdsByGrade[grade];
         return { kind: 'equipment', equipmentId: ids[Math.floor(random() * ids.length)] };
     }
 

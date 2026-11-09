@@ -7,15 +7,15 @@ const { load, readConfig } = require('./phase0TestHelpers.cjs');
 const { TreasureBoxRewardData } = load('assets/script/game/battle/systems/treasureBoxRewardData.ts');
 const { getUnlockedEquipmentGrade } = load('assets/script/model/balanceProgression.ts');
 
-test('全部关卡宝箱勾玉装备概率相等且各35%，词条降至19%', () => {
+test('全部关卡探索宝箱装备三成，勾玉三成五与词条一成九不变', () => {
     /** 全部正式奖励池 */
     const groups = readConfig('globalDropData');
     for (const row of Object.values(groups)) {
         assert.deepEqual(row.rewardIds, [501, 1, 3, 2, 4]);
-        assert.deepEqual(row.rewardWeights, [105, 57, 22, 105, 11]);
-        assert.equal(row.rewardWeights[3] / row.rewardWeights.reduce((sum, weight) => sum + weight, 0), 0.35);
-        assert.equal(row.rewardWeights[0], row.rewardWeights[3]);
-        assert.equal(row.rewardWeights[1] / 300, 0.19);
+        assert.deepEqual(row.rewardWeights, [210, 114, 59, 180, 37]);
+        assert.equal(row.rewardWeights[3] / row.rewardWeights.reduce((sum, weight) => sum + weight, 0), 0.30);
+        assert.equal(row.rewardWeights[0] / 600, 0.35);
+        assert.equal(row.rewardWeights[1] / 600, 0.19);
     }
     assert.deepEqual(groups[1].equipmentQualityWeights, [100, 0, 0, 0, 0]);
     assert.deepEqual(groups[5].equipmentQualityWeights, [99.5, 0.5, 0, 0, 0]);
@@ -44,20 +44,20 @@ test('全部关卡宝箱勾玉装备概率相等且各35%，词条降至19%', ()
         /** 同一解锁关既能抽中旧品级，也能极低概率抽中新品级，不保底发放。 */
         const data = new TreasureBoxRewardData(readConfig('mapData')[stage], groups, readConfig('equipmentData'), () => {});
         for (const [roll, expected] of [[0, 1], [0.999999, grade]]) {
-            const rolls = [roll, 0];
+            const rolls = [roll, 0.5, 0];
             const reward = data.rollEquipmentReward(() => rolls.shift());
             assert.equal(readConfig('equipmentData')[reward.equipmentId].grade, expected);
         }
     }
 });
 
-test('普通探索箱沿用原概率，精英宝箱三类各三成，首领金币装备各四成', () => {
+test('探索箱装备三成、精英两成五、首领四成，起始箱不出装备', () => {
     /** 使用实际地图、掉落与装备表构建奖励池 */
     const groups = readConfig('globalDropData');
     const gear = readConfig('equipmentData');
     for (const id of [1, 2, 3, 4, 5]) {
         const data = new TreasureBoxRewardData(readConfig('mapData')[id], groups, gear, () => {});
-        for (const [source, boss, total, expected] of [['chest', false, 300, 105], ['elite', false, 100, 30], ['boss', true, 100, 40], ['elite', true, 100, 30]]) {
+        for (const [source, boss, total, expected] of [['chest', false, 600, 180], ['elite', false, 200, 50], ['boss', true, 100, 40], ['elite', true, 200, 50]]) {
             /** 均匀覆盖每个整数权重单位，直接验证真实抽取结果 */
             let equipment = 0;
             /** 各类实际奖励的命中次数。 */
@@ -73,7 +73,7 @@ test('普通探索箱沿用原概率，精英宝箱三类各三成，首领金�
                 if (source === 'boss') assert.notEqual(rewards[0].kind, 'entry');
             }
             assert.equal(equipment, expected);
-            if (source === 'elite') assert.deepEqual(types, { gold: 30, entry: 30, consumable: 5, equipment: 30, fragment: 5 });
+            if (source === 'elite') assert.deepEqual(types, { gold: 60, entry: 60, consumable: 15, equipment: 50, fragment: 15 });
             if (source === 'boss') assert.deepEqual(types, { gold: 40, consumable: 10, equipment: 40, fragment: 10 });
         }
         for (const chance of [0, 0.49, 0.5, 0.99999]) {
@@ -89,7 +89,7 @@ test('前四关掉落白装，第五关保留百分之零点五绿装，不混�
     for (const id of [1, 2, 3, 4, 5]) {
         const data = new TreasureBoxRewardData(readConfig('mapData')[id], groups, gear, () => {});
         for (const [quality, expectedGrade] of [[0, 1], [0.99499, 1], [0.995, 2], [0.99999, 2]]) {
-            const rolls = [0.7, quality, 0.5];
+            const rolls = [0.7, quality, 0.5, 0.5];
             const reward = data.rollReward(() => rolls.shift())[0];
             assert.equal(reward.kind, 'equipment');
             assert.equal(gear[reward.equipmentId].grade, id <= 4 ? 1 : expectedGrade);
