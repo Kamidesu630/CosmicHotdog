@@ -164,7 +164,7 @@
   "10": {
     "duration": 0,
     "isClusterWave": true,
-    "clusterWave": 4,
+    "clusterWave": 2,
     "bossWave": false,
     "hatred": true,
     "clearPrevEnemy": false,
@@ -182,7 +182,7 @@
   "11": {
     "duration": 0,
     "isClusterWave": true,
-    "clusterWave": 4,
+    "clusterWave": 2,
     "bossWave": false,
     "hatred": true,
     "clearPrevEnemy": false,
@@ -216,7 +216,7 @@
     ],
     "bossSupportEcologyId": 1,
     "bossSupportCount": 15,
-    "bossSupportClusterWave": 2,
+    "bossSupportClusterWave": 1,
     "bossSupportTimeout": 30,
     "bossSupportRemainingRatio": 0.5
   }

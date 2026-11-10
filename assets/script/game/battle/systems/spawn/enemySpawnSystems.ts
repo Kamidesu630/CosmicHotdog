@@ -144,6 +144,8 @@ export class EnemySpawnSystems extends BaseWindow {
     private _finalEliteSpawned = false;
     /** 首领战集群刷新间隔秒数 */
     private readonly _bossSupportClusterInterval = 30;
+    /** Boss集群最小刷新间隔，开局按关卡计算后复用 */
+    private _bossSupportClusterMinInterval = 10;
     /** 首领战程序刷怪已进行秒数，负数表示尚未开始 */
     private _bossSupportElapsed = -1;
     /** 下一次集群刷新的首领战秒数 */
@@ -640,6 +642,11 @@ export class EnemySpawnSystems extends BaseWindow {
 
     /** 重置关卡波次状态 */
     private resetWaveState() {
+        /** 第一关10秒、第二十五关5秒、第五十关起0秒，区间内线性递减。 */
+        const mapId = app.combatData.mapId;
+        this._bossSupportClusterMinInterval = mapId <= 25
+            ? 10 - Math.max(0, mapId - 1) * 5 / 24
+            : Math.max(0, (50 - mapId) / 5);
         this._remainingWaveState = null;
         this._sequenceBossWave = null;
         this._mainWavePopulations = [];
@@ -826,7 +833,11 @@ export class EnemySpawnSystems extends BaseWindow {
         if (this._remainingWaveState === null) return true;
         /** 固定等待上限与当前波剩余名额。 */
         const state = this._remainingWaveState;
-        return this.elapsedBattleTime - state.spawnStartTime >= state.waveRuntime.advanceTimeout
+        /** Boss阶段即使提前清完集群，也必须等待最小刷新间隔。 */
+        const elapsed = this.elapsedBattleTime - state.spawnStartTime;
+        if (this._sequenceBossWave !== null && state.waveRuntime.isClusterWave
+            && elapsed < this._bossSupportClusterMinInterval) return false;
+        return elapsed >= state.waveRuntime.advanceTimeout
             || state.population.remaining < state.population.total * state.waveRuntime.advanceRemainingRatio;
     }
 

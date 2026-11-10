@@ -1,5 +1,6 @@
 import { _decorator, Node, Vec3 } from 'cc';
 import app from '../../../../../app';
+import { BattleMode } from '../../../../../model/combatData';
 import { EffectRuntime } from '../../../../../cfg/effectRuntimeData';
 import type { BattleDangerZones } from '../../battleDangerZones';
 import { BaseWindow } from '../../../../../framework/base/baseWindow';
@@ -48,6 +49,9 @@ export abstract class BaseEnemySkill extends BaseWindow {
 
     /** 所属单位控制器 */
     private _unitController: UnitController = null;
+
+    /** 普通模式第一关Boss技能伤害保留比例 */
+    private readonly _firstLevelBossSkillDamageMultiplier = 0.75;
 
     /** 当前技能流程是否实际锁定了施法者状态 */
     private _isSkillStateLocked: boolean = false;
@@ -383,7 +387,12 @@ export abstract class BaseEnemySkill extends BaseWindow {
         const baseMultiplier = this._unitController.baseMultiplier;
         /** 老入口及友军没有半场字段，敌方出生时锁定的攻击倍率只应用一次。 */
         const scaling = this._unitController.unitData.spawnScaling;
-        return baseDamage * baseMultiplier * this._unitController.stageAttributeMultiplier * (scaling === undefined ? 1 : scaling.attack);
+        /** 第一关Boss技能独立减伤，不改变单位普攻与其他关卡技能。 */
+        const skillDamageMultiplier = this._unitController.unitData.unitType === 'boss'
+            && app.combatData.battleMode === BattleMode.NORMAL && app.combatData.mapId === 1
+            ? this._firstLevelBossSkillDamageMultiplier : 1;
+        return baseDamage * baseMultiplier * this._unitController.stageAttributeMultiplier
+            * (scaling === undefined ? 1 : scaling.attack) * skillDamageMultiplier;
     }
 
     /** 构建标准伤害效果 */
