@@ -35,6 +35,7 @@ function createBattle() {
     /** 游戏上下文 */
     const app = { commonModel: { gameStatus: true }, combatData: {
         heroData: { node: hero },
+        battleTimeSystem: { elapsedSeconds: 0 },
         battleEffectSystem: { isUnitHardControlled: () => hardControlled },
         unitRegistrySystem: {
             hasUnit: id => units.has(id),
@@ -72,7 +73,9 @@ function createBattle() {
     const brain = new SummonBrain();
     const node = new Node();
     /** 当前单位数值 */
-    const stats = { isDead: false, attackRange: 50, chaseRange: 500, attackInterval: 1 };
+    const stats = { isDead: false, attackRange: 50, chaseRange: 500, attackInterval: 1, currentHp: 40, maxHealth: 100,
+        heal(amount) { this.currentHp = Math.min(this.maxHealth, this.currentHp + amount); } };
+    controller.unitData = { naturalHpRegen: 10 };
     controller.unitStats = stats;
     controller.unitBrain = brain;
     controller.unitMove = {
@@ -99,6 +102,40 @@ function createBattle() {
     return { brain, controller, node, hero, stats, units, moves, animations, app, UnitStatus, enemy,
         get queries() { return queries; }, setHardControlled(value) { hardControlled = value; } };
 }
+
+test('骷髅兵按战斗整秒继承回血，硬控不停回血，暂停死亡及重新初始化不补算旧时间', () => {
+    /** 使用完整召唤物更新入口推进战斗时钟 */
+    const battle = createBattle();
+    battle.app.combatData.battleTimeSystem.elapsedSeconds = 0.99;
+    battle.brain.update(0.1);
+    assert.equal(battle.stats.currentHp, 40);
+    battle.app.combatData.battleTimeSystem.elapsedSeconds = 1;
+    battle.setHardControlled(true);
+    battle.brain.update(0.1);
+    assert.equal(battle.stats.currentHp, 50);
+    battle.brain.update(0.1);
+    assert.equal(battle.stats.currentHp, 50);
+    battle.app.commonModel.gameStatus = false;
+    battle.brain.update(10);
+    assert.equal(battle.stats.currentHp, 50);
+    battle.app.commonModel.gameStatus = true;
+    battle.app.combatData.battleTimeSystem.elapsedSeconds = 4;
+    battle.brain.update(0.1);
+    assert.equal(battle.stats.currentHp, 80);
+    battle.app.combatData.battleTimeSystem.elapsedSeconds = 10;
+    battle.brain.update(0.1);
+    assert.equal(battle.stats.currentHp, 100);
+    battle.stats.isDead = true;
+    battle.stats.currentHp = 0;
+    battle.app.combatData.battleTimeSystem.elapsedSeconds = 20;
+    battle.brain.update(0.1);
+    assert.equal(battle.stats.currentHp, 0);
+    battle.stats.isDead = false;
+    battle.stats.currentHp = 40;
+    battle.brain.initUI();
+    battle.brain.update(0.1);
+    assert.equal(battle.stats.currentHp, 40);
+});
 
 test('召唤后攻击附近敌人，攻击冷却期间不重复起手', () => {
     /** 当前测试战斗与攻击目标 */

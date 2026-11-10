@@ -160,6 +160,8 @@ export class UnitStats extends BattleAttributeStats {
     /** 受到伤害 */
     public takeDamage(damage: number, casterNode?: Node, isCritical: boolean = false, sourceId: number = 0,
         isEquipmentSetDamage: boolean = false, targetBonusesApplied = false, damageType: 'MELEE' | 'RANGED' = 'RANGED') {
+        // 中立傀儡任务尚未转化时不参与交战，也不接受直接技能伤害。
+        if (this.unitController.unitData.untargetable === true) return 0;
         if (this._isDead) {
             return 0;
         }

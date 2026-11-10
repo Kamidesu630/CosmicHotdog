@@ -1,4 +1,4 @@
-import { Node, Prefab, Vec2 } from 'cc';
+import { Node, Prefab, Vec2, Vec3 } from 'cc';
 import { ChunkPrefabSet, ChunkType, createChunkGenerationProfile } from './chunkGenerationProfile';
 import { ChunkGenerator, ChunkObstacleRegistry } from './chunkGenerator';
 import { ReservedArea } from './reservedArea';
@@ -190,6 +190,36 @@ export class ChunkStreamingWorld {
         for (const instance of this._loadedChunkMap.values()) {
             callback(instance.coordinate, instance.instanceId);
         }
+    }
+
+    /** 查询距玩家最近且已生成完成的空地中心，仅在支线生成时遍历已加载地块 */
+    public findNearestOpenChunkWorldPosition(position: Vec3) {
+        /** 当前最近空地中心及其边界、中心距离平方 */
+        let nearest: ChunkCoordinate = null;
+        let nearestDistanceSq = Infinity;
+        let nearestCenterDistanceSq = Infinity;
+        for (const instance of this._loadedChunkMap.values()) {
+            if (!instance.generationComplete) continue;
+            /** 当前实际加载地块的确定性类型 */
+            const coordinate = instance.coordinate;
+            const type = getChunkType(getChunkSeed(this._worldSeed, coordinate.x, coordinate.y),
+                coordinate.x, coordinate.y, this._spawnChunkX, this._spawnChunkY);
+            if (type !== ChunkType.Open) continue;
+            /** 玩家到地块中心与矩形边界的距离，位于地块内时边界距离为零 */
+            const dx = Math.abs(position.x - coordinate.x * CHUNK_SIZE);
+            const dy = Math.abs(position.y - coordinate.y * CHUNK_SIZE);
+            const edgeX = Math.max(0, dx - CHUNK_SIZE * 0.5);
+            const edgeY = Math.max(0, dy - CHUNK_SIZE * 0.5);
+            const distanceSq = edgeX * edgeX + edgeY * edgeY;
+            const centerDistanceSq = dx * dx + dy * dy;
+            if (distanceSq < nearestDistanceSq || distanceSq === nearestDistanceSq && centerDistanceSq < nearestCenterDistanceSq) {
+                nearest = coordinate;
+                nearestDistanceSq = distanceSq;
+                nearestCenterDistanceSq = centerDistanceSq;
+            }
+        }
+        // 附近空地可能还在分帧生成，调用方等待后重新查询。
+        return nearest === null ? null : new Vec3(nearest.x * CHUNK_SIZE, nearest.y * CHUNK_SIZE, position.z);
     }
 
     /** 查询目标坐标是否已有地块实例，远处掉落可延迟创建实体 */

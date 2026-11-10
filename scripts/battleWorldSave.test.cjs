@@ -17,7 +17,7 @@ const Spawn = extractClass('assets/script/game/battle/systems/spawn/enemySpawnSy
     'buildActiveWaveState', 'buildNextSpawnTime', 'getBossSaveData', 'getEnemySaveState', 'restoreSavedEnemy',
     'spawnQuestElite', 'getSaveWaveProgress', 'activateReadyWaveList', 'hasClearedPreviousEnemyForWave',
     'activateRemainingWaveList', 'isRemainingWaveReady', 'buildSequenceWaveState',
-    'tryActivateDaytimeBossAfterMainWaves',
+    'tryActivateDaytimeBossAfterMainWaves', 'triggerFirstStageSkeletonQuest',
 ], { app, Vec3, BASE_ENEMY_SPAWN_SCALING, BattleMode: { NORMAL: 'normal', ENDLESS: 'endless' }, BattleUnitType: { ENEMY: 'enemy' }, ELITE_INDICATOR_ICON_PATH: 'elite' });
 /** 正式宝箱读写和地块加载方法 */
 const Boxes = extractClass('assets/script/game/battle/systems/treasureBoxSystem.ts', [
@@ -256,7 +256,7 @@ test('只记录有效任务精英，普通精英忽略，再次保存不沿用�
     app.combatData.unitRegistrySystem.getUnitsByType = () => controllers.map(controller => ({ controller }));
     app.combatData.enemySpawnSystems = { getEnemySaveState: controller => ({ hp: controller.unitStats.currentHp }) };
     /** 正式面板存档实例 */
-    const panel = Object.assign(new Panel(), { _sideQuestSystem: { getSaveData: () => ({ entries }) }, _obelisks: new Map() });
+    const panel = Object.assign(new Panel(), { _sideQuestSystem: { getSaveData: () => ({ entries }) }, _obelisks: new Map(), _skeletonQuests: new Map() });
     assert.deepEqual(panel.getSideQuestSaveData().entries[0].targetState, { hp: 77 });
     app.combatData.unitRegistrySystem.getUnitsByType = () => [];
     assert.equal(panel.getSideQuestSaveData().entries[0].targetState, undefined);

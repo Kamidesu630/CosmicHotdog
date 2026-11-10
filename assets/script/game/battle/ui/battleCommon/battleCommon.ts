@@ -33,6 +33,8 @@ import {
 interface TargetIndicatorData {
     /** 本次跟踪的目标节点 */
     targetNode: Node;
+    /** 视野内悬浮位置，骷髅兵传入固定的 hpPos 节点 */
+    inScreenTargetNode?: Node;
     /** 对应目标类型的图标路径 */
     iconPath: string;
     /** 资源加载后确认目标仍属于本次生命周期 */
@@ -437,6 +439,11 @@ export class BattleCommon extends BaseWindow {
         return await this._questPanel.triggerSideQuestByGm();
     }
 
+    /** 第一关指定波次的固定傀儡任务入口 */
+    public async triggerFirstStageSkeletonQuest() {
+        await this._questPanel.triggerFirstStageSkeletonQuest();
+    }
+
     /** 获取局内奖励任务存档 */
     public getSideQuestSaveData() {
         return this._questPanel.getSideQuestSaveData();
@@ -445,6 +452,11 @@ export class BattleCommon extends BaseWindow {
     /** 恢复局内奖励任务 */
     public async restoreSideQuests(data: SideQuestSaveData | undefined, elapsedSeconds: number) {
         await this._questPanel.restoreSideQuests(data, elapsedSeconds);
+    }
+
+    /** 托管读取最近的非精英支线目标及占领范围 */
+    public getAutoPlaySideQuestTarget(position: Vec3, out: Vec3) {
+        return this._questPanel.getAutoPlaySideQuestTarget(position, out);
     }
 
     /** 当前昼夜主线任务是否完成 */
@@ -568,6 +580,7 @@ export class BattleCommon extends BaseWindow {
                 this.views['waringIndicator'],
                 {
                     targetNode: targetNode,
+                    inScreenTargetNode: data.inScreenTargetNode,
                     iconSpriteFrame: iconSpriteFrame,
                     onRecycled: () => this._targetIndicatorMap.delete(targetNode),
                 },

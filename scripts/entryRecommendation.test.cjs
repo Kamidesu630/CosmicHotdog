@@ -11,7 +11,7 @@ const { extractClass, load, readConfig } = require('./phase0TestHelpers.cjs');
 const types = load('assets/script/game/battle/ui/EntrySelect/entrySelectTypes.ts');
 const directory = 'assets/script/game/battle/ui/EntrySelect/';
 /** 卡牌使用正式显隐、展示重置和回收方法 */
-const Card = extractClass(directory + 'entrySelectCard.ts', ['setRecommended', 'prepareDisplay', 'resetForRecycle']);
+const Card = extractClass(directory + 'entrySelectCard.ts', ['setRecommended', 'prepareDisplay', 'resetForRecycle'], { Animation: class {} });
 /** 界面基础类替身，仅隔离引擎依赖 */
 class BaseWindow {
     constructor() { this.views = {}; }
@@ -55,8 +55,10 @@ function stats(key, nextLevel = 1) {
 
 /** 使用正式卡牌显隐方法，初始状态故意保留旧标签以检查刷新 */
 function card() {
+    /** 推荐标签动画播放状态 */
+    const animation = { isPlaying: false, play() { this.isPlaying = true; }, stop() { this.isPlaying = false; } };
     /** 固定层级 entry/tag 中的推荐标签 */
-    const tag = { active: true };
+    const tag = { active: true, getComponent() { return animation; } };
     return Object.assign(new Card(), { views: { entry: { getChildByName(name) {
         assert.equal(name, 'tag');
         return tag;
@@ -137,10 +139,13 @@ test('刷新重新比较，卡牌回收和重新展示清除旧标签，彩词�
     const reusedCard = window._displayedCardRuntimeList[2].card;
     reusedCard.resetForRecycle();
     assert.equal(reusedCard.views.entry.getChildByName('tag').active, false);
+    assert.equal(reusedCard.views.entry.getChildByName('tag').getComponent().isPlaying, false);
     assert.equal(reusedCard._clickHandler, null);
     reusedCard.setRecommended(true);
+    assert.equal(reusedCard.views.entry.getChildByName('tag').getComponent().isPlaying, true);
     reusedCard.prepareDisplay(() => true);
     assert.equal(reusedCard.views.entry.getChildByName('tag').active, false);
+    assert.equal(reusedCard.views.entry.getChildByName('tag').getComponent().isPlaying, false);
     assert.deepEqual(tags(display(types.entryWindowModel.colorAffix, [{ type: 3 }, { type: 3 }])), [false, false]);
     assert.deepEqual(tags(display(types.entryWindowModel.mixing, [{ type: 3 }, { type: 1, statsEntryCandidate: stats('pickupRange') }])), [false, true]);
 });
@@ -152,7 +157,10 @@ test('三个实际卡牌预制体均提供唯一的推荐标签节点', () => {
         const nodes = prefab.filter(item => item.__type__ === 'cc.Node' && item._name === 'tag');
         assert.equal(nodes.length, 1, name);
         assert.equal(prefab[nodes[0]._parent.__id__]._name, 'entry');
-        assert.ok(nodes[0]._components.some(ref => prefab[ref.__id__].__type__ === 'cc.Sprite'));
+        /** 推荐根节点的动画组件 */
+        const animation = nodes[0]._components.map(ref => prefab[ref.__id__]).find(item => item.__type__ === 'cc.Animation');
+        assert.ok(animation._defaultClip.__uuid__);
+        assert.equal(animation.playOnLoad, false);
     }
 });
 

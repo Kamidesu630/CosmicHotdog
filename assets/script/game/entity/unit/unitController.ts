@@ -1,5 +1,6 @@
 ﻿import { _decorator, Node, Vec3 } from 'cc';
 import app from '../../../app';
+import { Color, Sprite } from 'cc';
 import { AppEventType } from '../../../appEventType';
 import { BossBrain } from './bossBrain';
 import { EliteBrain } from './eliteBrain';
@@ -63,6 +64,8 @@ export interface UnitInitData {
     unitType: string;
     /** 基础倍率 */
     baseMultiplier?: number;
+    /** 友军骷髅兵出生时继承的每秒自然回血量 */
+    naturalHpRegen?: number;
     /** 配表默认阵营 */
     campId?: number;
     /** 运行时覆盖阵营 */
@@ -83,6 +86,8 @@ export interface UnitInitData {
     skipBossDeathSettlement?: boolean;
     /** 本次生成绑定的局内精英任务实例编号 */
     battleQuestInstanceId?: number;
+    /** 中立任务士兵不参与索敌或受击 */
+    untargetable?: boolean;
     /** Boss 是否出生即追击，关闭时等待玩家攻击后激活 */
     hatred?: boolean;
     /** 存档恢复使用的怪物配置编号 */
@@ -265,11 +270,19 @@ export class UnitController extends BaseWindow {
         
         this.unitStats.initUI();
         this.unitBrain.initUI();
+        // 中立大脑在转化时会停用，再次从池中生成时恢复待机。
+        if (this.unitBrain instanceof NeutralBrain) this.unitBrain.enabled = true;
         this.initializePassiveSkills();
         this.resetEnemySkillBehaviorLock();
         this.unitMove.initUI();
         this.unitAnimation.initUI();
         this.registerUnit();
+
+        // 任务和套装共用901对象池，每次生成重置阵营光色。
+        if (this.unitData.key === 'enemy_melee_901') {
+            this.node.getChildByName('enemy').getChildByName('light').getComponent(Sprite).color =
+                this._campId === 1 ? new Color(53, 182, 255, 156) : Color.WHITE;
+        }
 
         this.setStatus(UnitStatus.IDLE);
         if (this._campId === 2) {
@@ -742,6 +755,21 @@ export class UnitController extends BaseWindow {
             return;
         }
         this.unitAttack.executeAttack();
+    }
+
+    /** 傀儡转化时切换阵营和大脑，重新登记索敌与空间索引 */
+    public convertToPlayerSummon() {
+        /** 转化前的生命，切换大脑不恢复受损生命 */
+        const hp = this.unitStats.currentHp;
+        /** 保留出生属性，取消任务回收标记 */
+        const data = { ...this.unitData, runtimeCampId: 1, brainTypeOverride: 'summon', untargetable: false };
+        delete data.battleQuestInstanceId;
+        this.unitMove.stop();
+        this.unitBrain.onRecycle();
+        this.unitBrain.enabled = false;
+        app.combatData.unitRegistrySystem.unregisterUnitByNode(this.node);
+        this.initUI(data);
+        this.unitStats.currentHp = hp;
     }
 
     /** 单位回收 */

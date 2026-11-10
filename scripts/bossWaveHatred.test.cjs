@@ -37,6 +37,7 @@ const WaveData = extractClass('assets/script/game/battle/systems/spawn/enemySpaw
 /** 波次调度的正式方法。 */
 const SpawnSystem = extractClass('assets/script/game/battle/systems/spawn/enemySpawnSystems.ts', [
     'activateReadyWaveList', 'tryBlockByBossWave', 'spawnEnemy', 'spawnBossByGm',
+    'triggerFirstStageSkeletonQuest',
 ], { app, BattleMode });
 /** Boss 状态常量。 */
 const UnitStatus = { DIE: 'die', IDLE: 'idle', CHASE: 'chase', ATTACK: 'attack' };

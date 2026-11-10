@@ -63,9 +63,19 @@ export class EntrySelectCard extends BaseWindow {
         this.setRecommended(false);
     }
 
-    /** 显示或隐藏当前卡牌的推荐标签 */
+    /** 显示推荐标签并播放动画，隐藏时停止动画 */
     public setRecommended(isRecommended: boolean) {
-        this.views['entry'].getChildByName('tag').active = isRecommended;
+        /** 推荐标签根节点 */
+        const tag = this.views['entry'].getChildByName('tag');
+        /** 推荐标签动画组件 */
+        const animation = tag.getComponent(Animation);
+        tag.active = isRecommended;
+        if (isRecommended) {
+            animation.play();
+        }
+        else {
+            animation.stop();
+        }
     }
 
     /** 触摸取消时仍命中卡牌，则确认选择 */

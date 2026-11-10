@@ -28,6 +28,8 @@ export class SummonBrain extends UnitBrainBase {
     private _targetCheckTimer = 0;
     /** 普通攻击累计冷却 */
     private _attackTimer = 0;
+    /** 上次结算自然回血的战斗整秒数，回池和转化后重新初始化 */
+    private _lastNaturalHpRegenSecond = 0;
     /** 目标受击位置缓存 */
     private readonly _targetPosition = new Vec3();
 
@@ -42,6 +44,7 @@ export class SummonBrain extends UnitBrainBase {
         this._isReturning = false;
         this._targetCheckTimer = 0;
         this._attackTimer = this.unitStats.attackInterval;
+        this._lastNaturalHpRegenSecond = Math.floor(app.combatData.battleTimeSystem.elapsedSeconds);
         this.unitController.unitMove.setLocalFlowNavigationEnabled(false);
         this.enabled = true;
     }
@@ -50,6 +53,7 @@ export class SummonBrain extends UnitBrainBase {
     update(dt: number) {
         if (!app.commonModel.gameStatus || this.unitStats.isDead
             || this.unitController.getCurrentStatus() === UnitStatus.DIE) return;
+        this.updateNaturalHpRegen();
         if (app.combatData.battleEffectSystem.isUnitHardControlled(this.node)) {
             this.unitController.forceStunIdleState();
             return;
@@ -105,6 +109,18 @@ export class SummonBrain extends UnitBrainBase {
         } else {
             this.unitController.setStatus(UnitStatus.IDLE);
         }
+    }
+
+    /** 沿用玩家的战斗整秒结算方式，暂停不计时，硬控期间仍正常回血 */
+    private updateNaturalHpRegen() {
+        /** 本轮战斗整秒与尚未结算的秒数 */
+        const currentSecond = Math.floor(app.combatData.battleTimeSystem.elapsedSeconds);
+        const elapsedSeconds = currentSecond - this._lastNaturalHpRegenSecond;
+        if (elapsedSeconds <= 0) return;
+        this._lastNaturalHpRegenSecond = currentSecond;
+        /** 骷髅兵实际生成时继承的每秒回血量 */
+        const naturalHpRegen = this.unitController.unitData.naturalHpRegen;
+        if (naturalHpRegen > 0) this.unitStats.heal(naturalHpRegen * elapsedSeconds);
     }
 
     /** 跟随和追敌共用现有移动组件，同一时刻只保留一个移动目标。 */

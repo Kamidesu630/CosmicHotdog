@@ -4,12 +4,24 @@ import { AppEventType } from '../../../../appEventType';
 import { BaseWindow } from '../../../../framework/base/baseWindow';
 import { BattleMode, GameOverReason } from '../../../../model/combatData';
 import type { UnitController } from '../../../entity/unit/unitController';
-import { BattleSideQuestSystem, SideQuestSaveData, SideQuestRow, SideQuestSaveEntry, ObeliskSaveEntry } from '../../systems/battleSideQuestSystem';
+import { BattleSideQuestSystem, SideQuestSaveData, SideQuestRow, SideQuestSaveEntry, ObeliskSaveEntry, SkeletonQuestSaveEntry } from '../../systems/battleSideQuestSystem';
 import { BuildingController, BuildingData } from '../../../entity/building/buildingController';
 import { BattleQuestItem } from './battleQuestItem';
-import { BattleUnitType } from '../../systems/unitRegistrySystem';
-import { OBELISK_INDICATOR_ICON_PATH } from './enemyWaveIndicator';
+import { BattleUnitType, type BattleUnitRuntime } from '../../systems/unitRegistrySystem';
+import { OBELISK_INDICATOR_ICON_PATH, SOLDIER_INDICATOR_ICON_PATH } from './enemyWaveIndicator';
+import { SummonEffect } from '../summonEffect';
+import { CHUNK_SIZE } from '../../systems/mapGeneration/worldGenerationRules';
 const { ccclass } = _decorator;
+
+/** 傀儡任务单个士兵的当前出生实例 */
+interface QuestSkeleton {
+    /** 可直接写入存档的属性和转化进度 */
+    state: SkeletonQuestSaveEntry;
+    /** 当前出生实例，生成前或已死亡时为空 */
+    runtime: BattleUnitRuntime | null;
+    /** 召唤动画是否已在播放，避免重复触发 */
+    pending: boolean;
+}
 
 /** 局内任务基础显示配置 */
 export interface BattleQuestRow {
@@ -48,6 +60,14 @@ export class BattleQuestPanel extends BaseWindow {
     private _obelisks = new Map<number, BuildingController>();
     /** 恢复时任务目标的位置及修复进度 */
     private _restoreObelisks = new Map<number, ObeliskSaveEntry>();
+    /** 尚未完成的傀儡任务及其全部士兵 */
+    private _skeletonQuests = new Map<number, QuestSkeleton[]>();
+    /** 当前托管使用的支线目标，复用对象避免决策分配 */
+    private readonly _autoQuestTarget = { node: null as Node, radius: 0 };
+    /** 生成时的圆形区域半径 */
+    private readonly _skeletonSpawnRadius = 500;
+    /** 玩家靠近后触发转化的距离平方 */
+    private readonly _skeletonConvertDistanceSq = 50 * 50;
     /** 场景退出后阻止异步建筑挂载 */
     private _disposed = false;
 
@@ -105,12 +125,15 @@ export class BattleQuestPanel extends BaseWindow {
         this._mainItem = this.createItem(this._mainQuest, -1);
         this._sideQuestSystem = new BattleSideQuestSystem(stageQuestTable, mapRow.ecologyMonsterIds, {
             spawnTarget: (data, isCurrent) => data.enemyId === 1099 ? this.spawnObelisk(data, isCurrent)
+                : data.enemyId === 901 ? this.spawnSkeletonQuest(data, isCurrent)
                 : app.combatData.enemySpawnSystems.spawnQuestElite(data.enemyId, data.instanceId, isCurrent, data.targetState),
             addItem: (data, row, isNewTask) => {
                 this._sideItemMap.set(data.instanceId, this.createItem(row, data.remainSeconds));
                 if (isNewTask) {
                     if (row.objectiveType === 'repairObelisk') {
                         app.combatData.commonBattleHUD.showEventNotice('存在破损方尖碑');
+                    } else if (row.objectiveType === 'recruitSkeleton') {
+                        app.combatData.commonBattleHUD.showEventNotice('发现傀儡骷髅兵');
                     } else {
                         app.combatData.commonBattleHUD.showEnemyWaveWarning(false, '精英怪物来袭');
                     }
@@ -126,6 +149,8 @@ export class BattleQuestPanel extends BaseWindow {
             expireTarget: data => {
                 if (data.enemyId === 1099) {
                     this.expireObelisk(data.instanceId);
+                } else if (data.enemyId === 901) {
+                    this.clearSkeletonQuest(data.instanceId);
                 }
             },
             removeItem: instanceId => {
@@ -142,7 +167,199 @@ export class BattleQuestPanel extends BaseWindow {
         app.notification.on(AppEventType.BATTLE_OBELISK_REPAIRED, this.onObeliskRepaired, this);
     }
 
-    /** 方尖碑沿用 Boss 外圆可行走点生成，独立于波次事件生命周期 */
+    /** 在最近空地内选取无障碍出生点，预留任务区域边界，地块尚未就绪时低频重试 */
+    private async findSideQuestSpawnPosition(radius: number, isCurrent: () => boolean) {
+        /** 避免任务区域越过空地地块边界 */
+        const halfSize = CHUNK_SIZE * 0.5 - radius;
+        while (isCurrent()) {
+            /** 玩家附近最近的已生成空地中心 */
+            const center = app.combatData.chunkStreamingWorld.findNearestOpenChunkWorldPosition(app.combatData.heroData.node.worldPosition);
+            if (center !== null) {
+                for (let attempt = 0; attempt < 64; attempt++) {
+                    /** 当前候选区域中心，独立持有坐标 */
+                    const position = new Vec3(center.x + (Math.random() * 2 - 1) * halfSize,
+                        center.y + (Math.random() * 2 - 1) * halfSize, center.z);
+                    if (app.combatData.playerCollisionSystem.isWorldPositionWalkable(position, 25)) return position;
+                }
+            }
+            await new Promise<void>(resolve => this.scheduleOnce(resolve, 0.1));
+        }
+        return null;
+    }
+
+    /** 最近的空地内选中心，圆内均匀选出二至四个可行走出生点 */
+    private async spawnSkeletonQuest(data: SideQuestSaveEntry, isCurrent: () => boolean) {
+        await app.combatData.enemySpawnSystems.waitUntilReady();
+        if (!isCurrent()) return;
+        if (data.skeletons === undefined) {
+            /** 当前任务出生区域中心 */
+            const center = await this.findSideQuestSpawnPosition(this._skeletonSpawnRadius + 25, isCurrent);
+            if (!isCurrent()) return;
+            /** 按触发时的玩家属性锁定本次全部士兵数值 */
+            const hero = app.combatData.heroData.stats;
+            /** 本次随机生成的士兵数量 */
+            const count = 2 + Math.floor(Math.random() * 3);
+            /** 完整选点后才写入任务，避免跨帧存到半组士兵 */
+            const states: SkeletonQuestSaveEntry[] = [];
+            for (let index = 0; index < count; index++) {
+                /** 当前士兵的独立出生点 */
+                let position: Vec3 = null;
+                while (isCurrent() && position === null) {
+                    for (let attempt = 0; attempt < 32; attempt++) {
+                        /** 均匀圆采样的角度和半径 */
+                        const angle = Math.random() * Math.PI * 2;
+                        const radius = Math.sqrt(Math.random()) * this._skeletonSpawnRadius;
+                        /** 避免生成在障碍内部或与本任务其他士兵重叠 */
+                        const candidate = new Vec3(center.x + Math.cos(angle) * radius, center.y + Math.sin(angle) * radius, center.z);
+                        if (app.combatData.playerCollisionSystem.isWorldPositionWalkable(candidate, 25)
+                            && states.every(soldier => Vec3.squaredDistance(candidate, soldier.position as Vec3) >= 50 * 50)) {
+                            position = candidate;
+                            break;
+                        }
+                    }
+                    if (position === null) await new Promise<void>(resolve => this.scheduleOnce(resolve, 0));
+                }
+                if (!isCurrent()) return;
+                states.push({ position: { x: position.x, y: position.y, z: position.z }, converted: false,
+                    hp: hero.maxHealth * 3, health: hero.maxHealth * 3, attack: hero.attack, armor: hero.armor,
+                    speed: hero.speed, naturalHpRegen: hero.naturalHpRegen });
+            }
+            data.skeletons = states;
+        }
+        /** 正在创建的整组士兵，先登记以便超时和退出能够取消 */
+        const soldiers: QuestSkeleton[] = data.skeletons.map(state => ({ state, runtime: null, pending: false }));
+        this._skeletonQuests.set(data.instanceId, soldiers);
+        try {
+            for (const soldier of soldiers) {
+                if (!isCurrent()) return;
+                if (soldier.state.converted && soldier.state.hp === 0) continue;
+                /** 本次生成沿用存档中的位置与出生属性 */
+                const state = soldier.state;
+                // 旧支线存档未记录移动速度，恢复时补记当前角色移速。
+                if (state.speed === undefined) state.speed = app.combatData.heroData.stats.speed;
+                // 旧支线存档未记录回血量，恢复时补记当前角色的自然回血量。
+                if (state.naturalHpRegen === undefined) state.naturalHpRegen = app.combatData.heroData.stats.naturalHpRegen;
+                const position = new Vec3(state.position.x, state.position.y, state.position.z);
+                soldier.runtime = await app.combatData.enemySpawnSystems.spawnQuestSkeleton(position, {
+                    health: state.health, attack: state.attack, armor: state.armor, speed: state.speed, naturalHpRegen: state.naturalHpRegen,
+                    runtimeCampId: state.converted ? 1 : 3, brainTypeOverride: state.converted ? 'summon' : 'neutral',
+                    untargetable: !state.converted,
+                }, isCurrent);
+                if (!isCurrent()) return;
+                /** 已完成生成的士兵控制器 */
+                const controller = soldier.runtime.controller as UnitController;
+                controller.unitStats.currentHp = state.hp;
+                if (!state.converted) {
+                    await app.combatData.commonBattleHUD.showTargetIndicator({ targetNode: controller.node,
+                        inScreenTargetNode: controller.node.getChildByName('hpPos'), iconPath: SOLDIER_INDICATOR_ICON_PATH,
+                        isCurrent: () => isCurrent() && !state.converted && soldier.runtime !== null
+                            && app.combatData.unitRegistrySystem.getUnit(soldier.runtime.unitId) === soldier.runtime });
+                }
+            }
+        } catch (error) {
+            this.clearSkeletonQuest(data.instanceId);
+            throw error;
+        }
+    }
+
+    /** 检查距离并在召唤动画事件帧转化，每个士兵只触发一次 */
+    private updateSkeletonQuests() {
+        /** 当前玩家位置与出生索引 */
+        const position = app.combatData.heroData.node.worldPosition;
+        const registry = app.combatData.unitRegistrySystem;
+        for (const [instanceId, soldiers] of this._skeletonQuests) {
+            for (const soldier of soldiers) {
+                if (soldier.state.converted || soldier.pending || soldier.runtime === null) continue;
+                // GM清场和对象池回收属于跨帧生命周期变化，取消失效任务。
+                if (registry.getUnit(soldier.runtime.unitId) !== soldier.runtime) {
+                    this._sideQuestSystem.failTarget(instanceId);
+                    this.clearSkeletonQuest(instanceId);
+                    break;
+                }
+                if (Vec3.squaredDistance(position, soldier.runtime.node.worldPosition) > this._skeletonConvertDistanceSq) continue;
+                soldier.pending = true;
+                SummonEffect.play(soldier.runtime.node.worldPosition.clone(), async () => {
+                    if (this._disposed || this._skeletonQuests.get(instanceId) !== soldiers
+                        || registry !== app.combatData.unitRegistrySystem
+                        || registry.getUnit(soldier.runtime.unitId) !== soldier.runtime) return;
+                    /** 转化完成的位置同时作为最终任务宝箱掉落点 */
+                    const dropPosition = soldier.runtime.node.worldPosition.clone();
+                    const controller = soldier.runtime.controller as UnitController;
+                    try {
+                        controller.convertToPlayerSummon();
+                        soldier.runtime = registry.getUnitByNode(controller.node);
+                        soldier.state.converted = true;
+                        soldier.pending = false;
+                        app.combatData.commonBattleHUD.removeTargetIndicator(controller.node);
+                        if (soldiers.every(value => value.state.converted)) {
+                            this._skeletonQuests.delete(instanceId);
+                            if (this._sideQuestSystem.completeTarget(instanceId, app.combatData.battleTimeSystem.elapsedSeconds)) {
+                                app.combatData.dropRegistrySystem.spawnDroppedTreasureBox(dropPosition, false, dropPosition);
+                            }
+                        }
+                    } catch (error) {
+                        this._sideQuestSystem.failTarget(instanceId);
+                        this.clearSkeletonQuest(instanceId);
+                        throw error;
+                    }
+                }).catch(error => {
+                    this._sideQuestSystem.failTarget(instanceId);
+                    this.clearSkeletonQuest(instanceId);
+                    console.error('[BattleQuestPanel] 傀儡转化特效失败', error);
+                });
+            }
+        }
+    }
+
+    /** 失败或超时只清理中立士兵，已经招募的友军继续参战 */
+    private clearSkeletonQuest(instanceId: number) {
+        /** 尚未生成完毕或仍在转化中的任务 */
+        const soldiers = this._skeletonQuests.get(instanceId);
+        this._skeletonQuests.delete(instanceId);
+        if (soldiers === undefined) return;
+        for (const soldier of soldiers) {
+            if (soldier.runtime !== null && !soldier.state.converted
+                && app.combatData.unitRegistrySystem.getUnit(soldier.runtime.unitId) === soldier.runtime) {
+                app.combatData.commonBattleHUD.removeTargetIndicator(soldier.runtime.node);
+                (soldier.runtime.controller as UnitController).recycle();
+            }
+        }
+    }
+
+    /** 托管选最近的非精英任务目标，已到达的占领圈保持目标稳定 */
+    public getAutoPlaySideQuestTarget(position: Vec3, out: Vec3) {
+        /** 当前最佳目标距离平方 */
+        let nearestSq = Infinity;
+        this._autoQuestTarget.node = null;
+        for (const controller of this._obelisks.values()) {
+            if (controller.capturePoint.isFinished) continue;
+            /** 以圈内为已到达，优先继续完成当前占点 */
+            const distanceSq = controller.capturePoint.isPlayerInRange ? -1 : Vec3.squaredDistance(position, controller.node.worldPosition);
+            if (distanceSq < nearestSq) {
+                nearestSq = distanceSq;
+                this._autoQuestTarget.node = controller.node;
+                this._autoQuestTarget.radius = Number(controller.buildingData.ring);
+            }
+        }
+        for (const soldiers of this._skeletonQuests.values()) {
+            for (const soldier of soldiers) {
+                if (soldier.state.converted || soldier.runtime === null
+                    || app.combatData.unitRegistrySystem.getUnit(soldier.runtime.unitId) !== soldier.runtime) continue;
+                /** 最近的尚未转化士兵距离 */
+                const distanceSq = Vec3.squaredDistance(position, soldier.runtime.node.worldPosition);
+                if (distanceSq < nearestSq) {
+                    nearestSq = distanceSq;
+                    this._autoQuestTarget.node = soldier.runtime.node;
+                    this._autoQuestTarget.radius = 0;
+                }
+            }
+        }
+        if (this._autoQuestTarget.node === null) return null;
+        this._autoQuestTarget.node.getWorldPosition(out);
+        return this._autoQuestTarget;
+    }
+
+    /** 方尖碑在玩家最近的空地内生成，保留读档坐标和修复进度 */
     private async spawnObelisk(data: SideQuestSaveEntry, isCurrent: () => boolean) {
         /** 方尖碑建筑配置 */
         const row = app.dataConfig.getTable<Record<string, BuildingData>>('buildingData')['1099'];
@@ -160,16 +377,7 @@ export class BattleQuestPanel extends BaseWindow {
         if (saved !== undefined) {
             position = new Vec3(saved.position.x, saved.position.y, saved.position.z);
         } else {
-            // 找不到可行走点时跨帧重试，同时检查任务是否已经结束。
-            while (isCurrent()) {
-                /** 本帧候选出生位置 */
-                const candidate = app.combatData.enemySpawnSystems.findOuterCircleWalkableWorldPosition(app.combatData.enemySpawnSystems.getOuterCircleRadius(true));
-                if (candidate !== null) {
-                    position = candidate.clone();
-                    break;
-                }
-                await new Promise<void>(resolve => this.scheduleOnce(resolve, 0));
-            }
+            position = await this.findSideQuestSpawnPosition(Number(row.ring), isCurrent);
             if (!isCurrent()) {
                 return;
             }
@@ -242,6 +450,12 @@ export class BattleQuestPanel extends BaseWindow {
             return;
         }
         this._sideQuestSystem.tick(app.combatData.battleTimeSystem.elapsedSeconds);
+        this.updateSkeletonQuests();
+    }
+
+    /** 波次固定事件直接触发傀儡任务，不参与随机任务抽取 */
+    public async triggerFirstStageSkeletonQuest() {
+        await this._sideQuestSystem.triggerFirstStageSkeletonQuest(app.combatData.battleTimeSystem.elapsedSeconds);
     }
 
     /** GM强制生成支线，普通关卡结算及靶场期间不可触发 */
@@ -263,6 +477,18 @@ export class BattleQuestPanel extends BaseWindow {
         // 任务运行时可能继承上次存档数据，每次保存都以当前场上目标为准。
         for (const entry of data.entries) {
             delete entry.targetState;
+            if (this._skeletonQuests.has(entry.instanceId)) {
+                entry.skeletons = this._skeletonQuests.get(entry.instanceId).map(soldier => {
+                    /** 仅使用仍对应本次出生的士兵状态，避免读到回池后其他单位 */
+                    const runtime = soldier.runtime;
+                    if (runtime !== null && app.combatData.unitRegistrySystem.getUnit(runtime.unitId) === runtime) {
+                        /** 存档使用独立坐标对象 */
+                        const position = runtime.node.worldPosition;
+                        return { ...soldier.state, position: { x: position.x, y: position.y, z: position.z }, hp: runtime.stats.currentHp };
+                    }
+                    return { ...soldier.state, hp: soldier.state.converted ? 0 : soldier.state.hp };
+                });
+            }
         }
         for (const runtime of app.combatData.unitRegistrySystem.getUnitsByType(BattleUnitType.ENEMY)) {
             /** 当前敌方目标控制器 */
@@ -341,6 +567,7 @@ export class BattleQuestPanel extends BaseWindow {
 
     protected onDestroy() {
         this._disposed = true;
+        this._skeletonQuests.clear();
         this._obelisks.clear();
         this._restoreObelisks.clear();
         // 初始化失败或无尽模式下没有创建任务系统，销毁时只清理已创建的调度器。

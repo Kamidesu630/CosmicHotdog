@@ -108,6 +108,19 @@
     "weight": 30,
     "hideInUI": false
   },
+  "3004": {
+    "questKey": "recruit_skeleton",
+    "questCategory": "side",
+    "objectiveType": "recruitSkeleton",
+    "targetCount": 1,
+    "required": false,
+    "completionAction": "reward",
+    "startTime": 0,
+    "duration": 90,
+    "description": "傀儡骷髅兵",
+    "weight": 30,
+    "hideInUI": false
+  },
   "3003": {
     "questKey": "kill_elite",
     "questCategory": "side",

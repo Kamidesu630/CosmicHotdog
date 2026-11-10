@@ -115,11 +115,11 @@ test('同一卡牌复用时，一次性词条隐藏星级及New，普通词条�
     const app = { loadResMgr: { loadAsset: async () => ({}) } };
     const Card = methods('assets/script/game/battle/ui/EntrySelect/entrySelectCard.ts',
         ['initializeStatsEntry', 'prepareDisplay', 'updateStarSlots', 'setRecommended'], {
-            app, SpriteFrame: class {}, Label: class {}, Sprite: class {}, RichText: class {},
+            app, Animation: class {}, SpriteFrame: class {}, Label: class {}, Sprite: class {}, RichText: class {},
             EntrySelectDescBuilder: { buildEffectNameText: () => '', buildStatsDescription: () => '', wrapWeaponDescRichText: value => value },
         });
     /** 固定节点结构，仅保存被正式方法更新的状态。 */
-    const node = () => ({ active: true, string: '', getComponent() { return this; }, getChildByName() { return this; }, get node() { return this; } });
+    const node = () => ({ active: true, string: '', play() {}, stop() {}, getComponent() { return this; }, getChildByName() { return this; }, get node() { return this; } });
     const host = { _displayVersion: 0, _starLayout: { active: true }, _starSlots: [],
         views: Object.fromEntries(['level', 'icon', 'light', 'txt', 'txt_1', 'txt_2', 'entry'].map(name => [name, node()])),
         loadEntryLight: async () => ({}), initializeStarSlots() {} };

@@ -820,6 +820,7 @@ export class EnemySpawnSystems extends BaseWindow {
             this.activeWaveStateList.push(activeWaveState);
             this.nextWaveIndex += 1;
             app.combatData.currentBattleWave = waveRuntime.wave;
+            this.triggerFirstStageSkeletonQuest(waveRuntime);
             // 波次开始时写入重开点，闪退后从当前波重新开始
             app.battleSaveSystem.saveCurrentBattle();
             if (waveRuntime.bossWave && app.combatData.battleMode === BattleMode.ENDLESS) {
@@ -862,6 +863,7 @@ export class EnemySpawnSystems extends BaseWindow {
             this.activeWaveStateList.push(state);
             this.nextWaveIndex += 1;
             app.combatData.currentBattleWave = wave.wave;
+            this.triggerFirstStageSkeletonQuest(wave);
             if (state.population !== undefined) this._remainingWaveState = state;
             app.battleSaveSystem.saveCurrentBattle();
             if (state.population !== undefined || wave.bossWave && this.nextWaveIndex === this.currentStageRuntime.waveList.length) return;
@@ -1224,6 +1226,16 @@ export class EnemySpawnSystems extends BaseWindow {
             return true;
         }
         return false;
+    }
+
+    /** 第一关第二个配表集群波次激活时触发固定事件，附加狼群和Boss支援不计入 */
+    private triggerFirstStageSkeletonQuest(wave: SpawnWaveRuntime) {
+        if (app.combatData.mapId !== 1 || app.combatData.battleMode !== BattleMode.NORMAL || !wave.isClusterWave || wave.bossWave) return;
+        /** 主波次表中的第二个普通集群波次 */
+        const secondClusterWave = this.currentStageRuntime.waveList.filter(value => value.isClusterWave && !value.bossWave)[1];
+        if (wave !== secondClusterWave) return;
+        app.combatData.commonBattleHUD.triggerFirstStageSkeletonQuest()
+            .catch(error => console.error('[EnemySpawnSystems] 第一关固定傀儡任务触发失败', error));
     }
 
     /** 单波至少四组集群时，首只怪物出现后整波只播放一次警告 */
@@ -1598,6 +1610,26 @@ export class EnemySpawnSystems extends BaseWindow {
         enemyObject.setWorldPosition(spawnWorldPosition);
         app.combatData.sorting2DSystem.markSiblingOrderDirty(enemyObject);
         return enemyObject;
+    }
+
+    /** 傀儡任务按固定属性生成士兵，不参与波次和随机掉落 */
+    public async spawnQuestSkeleton(position: Vec3, data: Partial<UnitInitData>, isCurrent: () => boolean) {
+        await this.waitUntilReady();
+        await this.ensureEnemyPoolLoaded(901);
+        if (!isCurrent()) return null;
+        /** 本次请求所属注册表，换局后取消异步生成 */
+        const registry = app.combatData.unitRegistrySystem;
+        /** 按玩家属性快照初始化的骷髅兵 */
+        const node = await this.spawnEnemyByInitData(901, position, 1, {
+            excludeFromVictoryCondition: true, dropPoolId: 0, experienceDropMultiplier: 0,
+            useHeroFallback: false, canBeExecuted: false, spawnScaling: BASE_ENEMY_SPAWN_SCALING, ...data,
+        });
+        if (!isCurrent()) {
+            if (registry !== app.combatData.unitRegistrySystem) node.destroy();
+            else (registry.getUnitByNode(node).controller as UnitController).recycle();
+            return null;
+        }
+        return registry.getUnitByNode(node);
     }
 
     /** 复用 Boss 出生点及对象池生成精英，不进入 Boss 波次和胜利结算 */

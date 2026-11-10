@@ -21,6 +21,7 @@ import type { EnemyAiScheduler } from "../game/battle/systems/enemyAiScheduler";
 import type { UnitMovementSystem } from "../game/battle/systems/unitMovementSystem";
 import type { DamageNumberSystem } from "../game/battle/systems/damageNumberSystem";
 import type { EnemySpawnSystems } from "../game/battle/systems/spawn/enemySpawnSystems";
+import type { ChunkStreamingWorld } from '../game/battle/systems/mapGeneration/chunkStreamingWorld';
 import type { HeroWeapon } from "../game/entity/hero/heroWeapon";
 import type { HeroSkillController } from "../game/entity/hero/heroSkillController";
 import type { LocalFlowFieldManager } from "../game/battle/systems/localFlowField/localFlowFieldManager";
@@ -583,6 +584,8 @@ export class CombatData{
     public worldSeed = 0;
     /** 本局出生地块，玩家移动和续局后保持不变 */
     public spawnChunk = { x: 0, y: 0 };
+    /** 当前地图已加载的程序化地块，供支线按空地类型选点 */
+    public chunkStreamingWorld: ChunkStreamingWorld = null;
     /**世界根节点*/
     private _worldRoot:{mapRoot:Node,mapLightRoot:Node,entityRoot:Node,bulletRoot:Node,effectRoot:Node,uiRoot:Node} = null;
     /**设置地图根节点*/
@@ -966,6 +969,7 @@ export class CombatData{
             currentSkillLevelMap: new Map(),
         };
         this._worldRoot = null;
+        this.chunkStreamingWorld = null;
         this._commonBattleHUD = null;
         this._battlePauseSystem = null;
         this._battleFrameScheduler = null;

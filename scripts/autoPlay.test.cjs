@@ -35,6 +35,7 @@ function createWorld(enemies = []) {
         heroData: { stats, node: { worldPosition: position, getWorldPosition(out) { out.set(position); } } },
         joystickData: { joystickDir: new Vec3(), joystickRawDir: new Vec3() },
         battleSkillSystem: { getAutoPlayKeepDistance: () => 150 },
+        commonBattleHUD: { getAutoPlaySideQuestTarget: () => null },
         dropRegistrySystem: { findNearestExperience: () => null, tryPickupTargetLoot() {} },
         playerCollisionSystem: { isDirectPathClear: () => true, resolveWorldMovement(start, end, radius, out) { out.set(end); } },
         mapPathfindingSystems: { isDirectPathClear: () => true },
@@ -91,6 +92,38 @@ function enemy(id, x, y = 0) {
         node: { worldPosition: position, activeInHierarchy: true,
             getWorldPosition(out = new Vec3()) { return out.set(this.worldPosition); } }, stats: { size: 10, isDead: false } };
 }
+
+test('非精英支线优先于精英、经验与普通追敌，目标完成后恢复原目标', () => {
+    /** 左侧近处精英与右侧待转化士兵 */
+    const elite = enemy(1, -350);
+    elite.controller.unitType = 'elites';
+    /** 完整托管环境与任务目标 */
+    const world = createWorld([elite]);
+    const quest = { node: {}, radius: 0 };
+    world.app.combatData.commonBattleHUD.getAutoPlaySideQuestTarget = (position, out) => { out.set(600, 0, 0); return quest; };
+    world.app.combatData.dropRegistrySystem.findNearestExperience = () => ({ worldPosition: new Vec3(-200, 0) });
+    assert(world.controller.getDirection(0.1, world.stats).x > 0);
+    assert.equal(world.controller._experienceTarget, null);
+    world.app.combatData.commonBattleHUD.getAutoPlaySideQuestTarget = () => null;
+    world.controller.suspend();
+    assert(world.controller.getDirection(0.1, world.stats).x < 0);
+});
+
+test('占领圈内安全时停留，危险覆盖整圈时允许自动撤出', () => {
+    /** 玩家已位于占领圈中心 */
+    const world = createWorld();
+    world.app.combatData.commonBattleHUD.getAutoPlaySideQuestTarget = (position, out) => { out.set(0, 0, 0); return { node: world, radius: 150 }; };
+    assert.equal(world.controller.getDirection(0.1, world.stats).length(), 0);
+    world.controller.sources.add({ collectAutoPlayDangers(zones) { zones.circle(0, 0, 300, 1); } });
+    world.controller.suspend();
+    /** 持续危险下执行真实预测和碰撞解算，允许越过占领边界 */
+    for (let frame = 0; frame < 35; frame++) {
+        const direction = world.controller.getDirection(0.1, world.stats);
+        world.position.x += direction.x * world.stats.speed * 0.1;
+        world.position.y += direction.y * world.stats.speed * 0.1;
+    }
+    assert(world.position.length() > 150);
+});
 
 test('远处敌人未启用坐标缓存时，托管使用实时位置索敌且不访问空缓存', () => {
     /** 注册后尚未启用坐标缓存的远处敌人 */

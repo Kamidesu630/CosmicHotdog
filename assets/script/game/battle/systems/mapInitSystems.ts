@@ -977,6 +977,7 @@ export class MapInitSystems extends BaseWindow {
             },
         });
         this._treasureBoxSystem.bindStreamingWorld(this._streamingWorld);
+        app.combatData.chunkStreamingWorld = this._streamingWorld;
         this._streamingWorld.initialize(app.combatData.worldSeed, this._heroSpawnPosition.x, this._heroSpawnPosition.y,
             app.combatData.spawnChunk.x, app.combatData.spawnChunk.y);
         this._streamingWorld.completeInitialChunkGenerationDuringLoading();

@@ -32,10 +32,34 @@ export interface SideQuestSaveEntry {
     remainSeconds: number;
     /** 支线精英的存档状态，方尖碑及旧存档没有此字段 */
     targetState?: BattleEnemySaveState;
+    /** 傀儡任务士兵状态，生成前及旧存档没有此字段 */
+    skeletons?: SkeletonQuestSaveEntry[];
+}
+
+/** 傀儡士兵的独立存档 */
+export interface SkeletonQuestSaveEntry {
+    /** 士兵世界位置 */
+    position: { x: number; y: number; z: number };
+    /** 是否已经加入玩家阵营 */
+    converted: boolean;
+    /** 当前生命 */
+    hp: number;
+    /** 出生时锁定的最大生命 */
+    health: number;
+    /** 出生时锁定的攻击 */
+    attack: number;
+    /** 出生时锁定的防御 */
+    armor: number;
+    /** 出生时继承的角色移动速度，旧存档没有此字段 */
+    speed?: number;
+    /** 出生时继承的每秒回血量，旧存档没有此字段 */
+    naturalHpRegen?: number;
 }
 
 /** 奖励任务系统存档 */
 export interface SideQuestSaveData {
+    /** 第一关第二个集群波次的固定傀儡事件是否已触发，旧存档没有此字段 */
+    firstStageSkeletonTriggered?: boolean;
     /** 有效修复任务的方尖碑状态；旧存档没有此字段 */
     obelisks?: ObeliskSaveEntry[];
     /** 下一次任务概率判定时间 */
@@ -96,7 +120,7 @@ export class BattleSideQuestSystem {
     private readonly _checkInterval = 30;
     /** 每次事件触发概率 */
     private readonly _eventProbability = 0.05;
-    /** 同时存在的奖励任务上限 */
+    /** 随机奖励任务并发上限，固定波次事件可额外占用一个名额 */
     private readonly _maxTaskCount = 2;
     /** 下一次事件判定时间 */
     private _nextCheckSecond = 30;
@@ -116,16 +140,18 @@ export class BattleSideQuestSystem {
     private _random: () => number;
     /** 当前任务系统是否已经退出本局 */
     private _disposed = false;
+    /** 固定波次事件只触发一次，独立于随机支线的名额与概率 */
+    private _firstStageSkeletonTriggered = false;
 
     constructor(table: Record<string, SideQuestRow>, enemyIds: number[], callbacks: SideQuestCallbacks, random = Math.random) {
         this._enemyIds = enemyIds;
         this._callbacks = callbacks;
         this._random = random;
-        // 奖励池目前支持精英击杀与方尖碑修复。
+        // 奖励池支持精英击杀、方尖碑修复与骷髅兵转化。
         for (const questId in table) {
             /** 当前任务配置 */
             const row = table[questId];
-            if (row.completionAction !== 'reward' || (row.objectiveType !== 'killElite' && row.objectiveType !== 'repairObelisk')) {
+            if (row.completionAction !== 'reward' || !['killElite', 'repairObelisk', 'recruitSkeleton'].includes(row.objectiveType)) {
                 continue;
             }
             if (!Number.isFinite(row.startTime) || row.startTime < 0 || !Number.isFinite(row.weight) || row.weight < 0
@@ -183,7 +209,7 @@ export class BattleSideQuestSystem {
                 weightTicket -= candidate.row.weight;
                 if (weightTicket < 0) {
                     /** 从地图生态怪物组中等概率选择的目标 */
-                    const enemyId = candidate.row.objectiveType === 'repairObelisk' ? 1099 : this._enemyIds[Math.floor(this._random() * this._enemyIds.length)];
+                    const enemyId = this.selectTargetId(candidate.row);
                     /** 本次任务的初始存档数据 */
                     const data: SideQuestSaveEntry = {
                         instanceId: this._nextInstanceId++, questId: candidate.questId, enemyId, remainSeconds: candidate.row.duration,
@@ -215,7 +241,7 @@ export class BattleSideQuestSystem {
             weightTicket -= candidate.row.weight;
             if (weightTicket < 0) {
                 /** 随机选出的地图精英目标编号 */
-                const enemyId = candidate.row.objectiveType === 'repairObelisk' ? 1099 : this._enemyIds[Math.floor(this._random() * this._enemyIds.length)];
+                const enemyId = this.selectTargetId(candidate.row);
                 /** 本次强制触发的任务数据 */
                 const data: SideQuestSaveEntry = {
                     instanceId: this._nextInstanceId++, questId: candidate.questId, enemyId, remainSeconds: candidate.row.duration,
@@ -225,6 +251,18 @@ export class BattleSideQuestSystem {
             }
         }
         throw new Error('[BattleSideQuestSystem] GM任务权重抽取未命中候选');
+    }
+
+    /** 第一关第二个集群波次必定触发傀儡任务，随机任务满额也不阻挡固定事件 */
+    public async triggerFirstStageSkeletonQuest(elapsedSeconds: number) {
+        if (this._disposed || this._firstStageSkeletonTriggered) return;
+        /** 已实现的傀儡任务配置，缺失时直接暴露配置错误 */
+        const candidate = this._candidates.find(value => value.row.objectiveType === 'recruitSkeleton');
+        if (candidate === undefined) throw new Error('[BattleSideQuestSystem] 缺少固定波次傀儡任务配置');
+        this._firstStageSkeletonTriggered = true;
+        this._elapsedSeconds = elapsedSeconds;
+        await this.startTask({ instanceId: this._nextInstanceId++, questId: candidate.questId,
+            enemyId: 901, remainSeconds: candidate.row.duration }, candidate.row);
     }
 
     /** 根据本次生成的目标实例完成任务；过期或重复死亡不再发奖 */
@@ -270,6 +308,7 @@ export class BattleSideQuestSystem {
         }
         // 存档可能在主线完成或开发靶场期间保存，不补抽已经过去的事件。
         return {
+            ...(this._firstStageSkeletonTriggered ? { firstStageSkeletonTriggered: true } : {}),
             nextCheckSecond: Math.max(this._nextCheckSecond, (Math.floor(elapsedSeconds / this._checkInterval) + 1) * this._checkInterval),
             nextInstanceId: this._nextInstanceId, entries,
         };
@@ -285,11 +324,13 @@ export class BattleSideQuestSystem {
         }
         if (!Number.isInteger(data.nextInstanceId) || data.nextInstanceId <= 0
             || !Number.isFinite(data.nextCheckSecond) || data.nextCheckSecond <= elapsedSeconds
-            || !Array.isArray(data.entries) || data.entries.length > this._maxTaskCount) {
+            || data.firstStageSkeletonTriggered !== undefined && typeof data.firstStageSkeletonTriggered !== 'boolean'
+            || !Array.isArray(data.entries) || data.entries.length > this._maxTaskCount + (data.firstStageSkeletonTriggered === true ? 1 : 0)) {
             throw new Error('[BattleSideQuestSystem] 支线任务存档结构非法');
         }
         this._nextCheckSecond = data.nextCheckSecond;
         this._nextInstanceId = data.nextInstanceId;
+        this._firstStageSkeletonTriggered = data.firstStageSkeletonTriggered === true;
         /** 恢复时的目标生成任务列表 */
         const spawnTasks: Promise<void>[] = [];
         for (const entry of data.entries) {
@@ -297,9 +338,28 @@ export class BattleSideQuestSystem {
             const candidate = this._candidates.find(value => value.questId === entry.questId);
             if (candidate === undefined || !Number.isInteger(entry.instanceId) || entry.instanceId <= 0
                 || entry.instanceId >= data.nextInstanceId || this._tasks.has(entry.instanceId)
-                || (candidate.row.objectiveType === 'repairObelisk' ? entry.enemyId !== 1099 : !this._enemyIds.includes(entry.enemyId)) || !Number.isFinite(entry.remainSeconds)
+                || (candidate.row.objectiveType === 'repairObelisk' ? entry.enemyId !== 1099
+                    : candidate.row.objectiveType === 'recruitSkeleton' ? entry.enemyId !== 901 : !this._enemyIds.includes(entry.enemyId)) || !Number.isFinite(entry.remainSeconds)
                 || (candidate.row.duration === -1 ? entry.remainSeconds !== -1 : entry.remainSeconds <= 0 || entry.remainSeconds > candidate.row.duration)) {
                 throw new Error(`[BattleSideQuestSystem] 支线任务存档条目非法: instanceId=${entry.instanceId}`);
+            }
+            if (entry.skeletons !== undefined) {
+                if (candidate.row.objectiveType !== 'recruitSkeleton' || !Array.isArray(entry.skeletons)
+                    || entry.skeletons.length < 2 || entry.skeletons.length > 4
+                    || entry.skeletons.every(soldier => soldier.converted)) {
+                    throw new Error(`[BattleSideQuestSystem] 傀儡任务存档数量或进度非法: instanceId=${entry.instanceId}`);
+                }
+                for (const soldier of entry.skeletons) {
+                    if (typeof soldier.converted !== 'boolean' || !Number.isFinite(soldier.health) || soldier.health <= 0
+                        || !Number.isFinite(soldier.hp) || soldier.hp < 0 || soldier.hp > soldier.health
+                        || !soldier.converted && soldier.hp === 0
+                        || !Number.isFinite(soldier.attack) || soldier.attack < 0 || !Number.isFinite(soldier.armor) || soldier.armor < 0
+                        || soldier.speed !== undefined && (!Number.isFinite(soldier.speed) || soldier.speed < 0)
+                        || soldier.naturalHpRegen !== undefined && (!Number.isFinite(soldier.naturalHpRegen) || soldier.naturalHpRegen < 0)
+                        || !Number.isFinite(soldier.position.x) || !Number.isFinite(soldier.position.y) || !Number.isFinite(soldier.position.z)) {
+                        throw new Error(`[BattleSideQuestSystem] 傀儡士兵存档属性非法: instanceId=${entry.instanceId}`);
+                    }
+                }
             }
             spawnTasks.push(this.startTask({ ...entry }, candidate.row, false));
         }
@@ -310,6 +370,13 @@ export class BattleSideQuestSystem {
     public dispose() {
         this._disposed = true;
         this._tasks.clear();
+    }
+
+    /** 固定建筑和骷髅兵不消耗地图精英组随机值 */
+    private selectTargetId(row: SideQuestRow) {
+        if (row.objectiveType === 'repairObelisk') return 1099;
+        if (row.objectiveType === 'recruitSkeleton') return 901;
+        return this._enemyIds[Math.floor(this._random() * this._enemyIds.length)];
     }
 
     /** 预留任务名额后生成目标；新任务通知界面弹出提示，读档恢复不重复提示 */

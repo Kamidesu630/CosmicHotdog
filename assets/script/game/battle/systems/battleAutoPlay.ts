@@ -1,6 +1,7 @@
 import { Vec3 } from 'cc';
 import app from '../../../app';
 import type { HeroStats } from '../../entity/hero/heroStats';
+import type { Node } from 'cc';
 import { BattleDangerZones, type BattleDangerSource } from './battleDangerZones';
 import { BattleUnitType, type BattleUnitRuntime } from './unitRegistrySystem';
 import { AutoPlayNavigation } from './autoPlayNavigation';
@@ -46,6 +47,10 @@ export class BattleAutoPlay {
     private readonly _position = new Vec3();
     /** 目标坐标缓存 */
     private readonly _targetPosition = new Vec3();
+    /** 非精英支线目标的世界坐标缓存 */
+    private readonly _sideQuestPosition = new Vec3();
+    /** 上次决策的支线目标，目标变更后重置绕行 */
+    private _sideQuestTargetNode: Node = null;
     /** 索敌与避让共用的敌人坐标，统一支持缓存坐标与节点实时坐标 */
     private readonly _enemyPosition = new Vec3();
     /** 敌人实际速度复用缓存，供动态通道预测使用 */
@@ -80,6 +85,7 @@ export class BattleAutoPlay {
 
     /** 按钮只切换移动托管，自动技能由独立按钮控制 */
     public setEnabled(enabled: boolean) {
+        this._sideQuestTargetNode = null;
         this.enabled = enabled;
         this._target = null;
         this._priorityTarget = null;
@@ -98,6 +104,7 @@ export class BattleAutoPlay {
 
     /** 战斗退出时清理引用，不将托管状态带入下一局 */
     public reset() {
+        this._sideQuestTargetNode = null;
         this.enabled = false;
         this._joystickTouchActive = false;
         this._experienceTarget = null;
@@ -118,6 +125,7 @@ export class BattleAutoPlay {
 
     /** 只暂停决策，不跨暂停阶段沿用旧方向 */
     public suspend() {
+        this._sideQuestTargetNode = null;
         this._navigation.reset();
         this._escape.reset();
         this._decisionRemaining = 0;
@@ -252,16 +260,22 @@ export class BattleAutoPlay {
         if (this._target !== null) registry.getUnitWorldPositionByNode(this._target.node, this._targetPosition);
         else this._targetPosition.set(this._position);
 
-        /** 每轮重新查询地面经验，拾取、回收后不会追踪旧实例 */
-        const experience = this._priorityTarget === null && this._targetLoot === null
+        /** 每轮读取有效支线目标，转化完成后立即切换下一位士兵 */
+        const sideQuest = app.combatData.commonBattleHUD.getAutoPlaySideQuestTarget(this._position, this._sideQuestPosition);
+        if ((sideQuest === null ? null : sideQuest.node) !== this._sideQuestTargetNode) this._navigation.reset();
+        this._sideQuestTargetNode = sideQuest === null ? null : sideQuest.node;
+        /** 有非精英支线时先完成交互，避免被沿途经验反复引走 */
+        const experience = sideQuest === null && this._priorityTarget === null && this._targetLoot === null
             ? app.combatData.dropRegistrySystem.findNearestExperience(this._position, this._experienceSearchRadius) : null;
         if (experience !== this._experienceTarget) this._navigation.reset();
         this._experienceTarget = experience;
-        /** 精英或首领优先保持距离，安全后继续原收取批次 */
-        const targetPosition = this._priorityTarget !== null ? this._targetPosition
+        /** 非精英支线优先前往，危险仍统一交给避让评分处理 */
+        const targetPosition = sideQuest !== null ? this._sideQuestPosition : this._priorityTarget !== null ? this._targetPosition
             : lootPosition !== null ? lootPosition : experience === null ? this._targetPosition : experience.worldPosition;
         /** 当前是否有需要靠近的目标 */
-        const hasTarget = lootPosition !== null || experience !== null || this._target !== null;
+        const hasTarget = sideQuest !== null || lootPosition !== null || experience !== null || this._target !== null;
+        /** 圈内自由避让，靠近边缘时增加柔性代价，真实危险仍可驱动出圈 */
+        const captureRadius = sideQuest === null ? 0 : Math.max(0, sideQuest.radius - stats.size);
 
         this._zones.begin(this._position.x, this._position.y, stats.speed * 0.5 + stats.size + 8);
         for (const source of this.sources) source.collectAutoPlayDangers(this._zones);
@@ -278,11 +292,11 @@ export class BattleAutoPlay {
             }
         }
         /** 以碰撞边缘计算间隔，避免大型首领与角色重叠 */
-        const keepDistance = this._priorityTarget === null && (lootPosition !== null || experience !== null)
+        const keepDistance = sideQuest !== null || this._priorityTarget === null && (lootPosition !== null || experience !== null)
             ? 0 : safeDistance + stats.size + (this._target === null ? 0 : this._target.stats.size);
         /** 当前目标距离 */
         const currentDistance = Vec3.distance(this._position, targetPosition);
-        if (hasTarget && currentDistance > keepDistance + 8) {
+        if (hasTarget && currentDistance > Math.max(captureRadius, keepDistance) + 8) {
             this._navigation.update(decisionDelta, this._position, targetPosition, stats.size, app.combatData.playerCollisionSystem);
         } else this._navigation.reset();
         /** 绕行期间以路点为追击方向，安全评分仍使用真实危险区 */
@@ -296,7 +310,7 @@ export class BattleAutoPlay {
         let previousDirectionScore = -Infinity;
         /** 原地停留评分，保持距离时不会不断左右摆动 */
         let bestScore = this._zones.score(this._position.x, this._position.y, 0, 0, stats.size)
-            - (hasTarget ? Math.max(0, Math.abs(Vec3.distance(this._position, goal) - goalDistance) - 8) : 0);
+            - this.getGoalPenalty(this._position, goal, goalDistance, captureRadius, hasTarget);
         /** 使用现有碰撞解算预测三百毫秒移动，不穿越薄障碍 */
         const duration = 0.3;
         /** 单步不超过现有角色移动步长 */
@@ -320,7 +334,7 @@ export class BattleAutoPlay {
             const velocityX = (this._resolved.x - this._position.x) / duration;
             const velocityY = (this._resolved.y - this._position.y) / duration;
             /** 与目标距离的误差，安全评分优先于追击 */
-            const distanceError = hasTarget ? Math.max(0, Math.abs(Vec3.distance(this._resolved, goal) - goalDistance) - 8) : 0;
+            const distanceError = this.getGoalPenalty(this._resolved, goal, goalDistance, captureRadius, hasTarget);
             /** 连续方向略加权，减少临界状态抖动；堵墙方向扣分 */
             const score = this._zones.score(this._position.x, this._position.y, velocityX, velocityY, stats.size)
                 - distanceError + (direction.x * this._direction.x + direction.y * this._direction.y) * 2
@@ -346,5 +360,14 @@ export class BattleAutoPlay {
         this._direction.set(bestX, bestY, 0);
         this._escape.recordDirection(this._direction);
         return this._direction;
+    }
+
+    /** 占领范围内不强迫回圆心，危险惩罚超过出圈代价时允许撤离 */
+    private getGoalPenalty(position: Vec3, goal: Vec3, goalDistance: number, captureRadius: number, hasTarget: boolean) {
+        if (!hasTarget) return 0;
+        if (captureRadius > 0 && !this._navigation.active) {
+            return Math.max(0, Vec3.distance(position, this._sideQuestPosition) - captureRadius) * 3;
+        }
+        return Math.max(0, Math.abs(Vec3.distance(position, goal) - goalDistance) - 8);
     }
 }

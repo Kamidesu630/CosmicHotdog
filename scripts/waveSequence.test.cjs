@@ -5,13 +5,13 @@ const { extractClass } = require('./phase0TestHelpers.cjs');
 /** 仅隔离引擎表现、平台存档和对象池；核心调度直接执行正式方法。 */
 const app = { dataConfig: { getTable: table }, battleSaveSystem: { saveCurrentBattle() {} },
     combatData: { battleMode: 'normal', mapId: 1, isBossWaveReached: false, isEnemyRetreating: false,
-        commonBattleHUD: { showEnemyWaveWarning() {}, async showBossWaveIndicator() {}, async startBossBattle() {} } } };
+        commonBattleHUD: { showEnemyWaveWarning() {}, async showBossWaveIndicator() {}, async startBossBattle() {}, async triggerFirstStageSkeletonQuest() {} } } };
 const Spawn = extractClass('assets/script/game/battle/systems/spawn/enemySpawnSystems.ts', [
     'activateReadyWaveList', 'activateRemainingWaveList', 'isRemainingWaveReady', 'buildSequenceWaveState',
     'buildActiveWaveState', 'buildNextSpawnTime', 'tryBlockByBossWave', 'processSingleWave',
     'getSaveWaveProgress', 'getBossSaveData', 'resumeFromSaveWave', 'resetWaveState', 'validateSaveWave',
     'updateEarlySpiderWave', 'isWaveFinished', 'showClusterWaveArrival',
-    'tryActivateDaytimeBossAfterMainWaves',
+    'tryActivateDaytimeBossAfterMainWaves', 'triggerFirstStageSkeletonQuest',
 ], { app, BattleMode: { NORMAL: 'normal', ENDLESS: 'endless' }, BattleUnitType: { ENEMY: 'enemy' } });
 /** 创建一个可直接推进战斗时钟的调度器。 */
 function system(id) {
@@ -29,6 +29,44 @@ function system(id) {
     spawn.resetWaveState();
     return spawn;
 }
+test('第一关第二个集群波次激活时固定触发傀儡任务，其他波次和关卡不触发', () => {
+    /** 记录真实激活链路发出的任务调用及存档先后顺序 */
+    const events = [];
+    const originalTrigger = app.combatData.commonBattleHUD.triggerFirstStageSkeletonQuest;
+    const originalSave = app.battleSaveSystem.saveCurrentBattle;
+    try {
+        app.combatData.commonBattleHUD.triggerFirstStageSkeletonQuest = async () => events.push('quest');
+        app.battleSaveSystem.saveCurrentBattle = () => events.push('save');
+        /** 使用正式第一关配置推进至第二个集群波次 */
+        const spawn = system(1);
+        const clusters = spawn.currentStageRuntime.waveList.filter(wave => wave.isClusterWave && !wave.bossWave);
+        spawn.activateReadyWaveList();
+        spawn.elapsedBattleTime = 60;
+        spawn.activateReadyWaveList();
+        assert.equal(spawn._remainingWaveState.waveRuntime.wave, clusters[0].wave);
+        assert.equal(events.includes('quest'), false);
+        spawn._remainingWaveState.population.remaining = 0;
+        spawn.elapsedBattleTime = 61;
+        spawn.activateReadyWaveList();
+        assert.equal(spawn._remainingWaveState.waveRuntime.wave, clusters[1].wave);
+        assert.deepEqual(events.slice(-2), ['quest', 'save']);
+        spawn.activateReadyWaveList();
+        assert.equal(events.filter(event => event === 'quest').length, 1);
+        /** 后续集群和其他地图保持原波次行为 */
+        spawn.triggerFirstStageSkeletonQuest(clusters[2]);
+        app.combatData.mapId = 2;
+        spawn.triggerFirstStageSkeletonQuest(clusters[1]);
+        app.combatData.mapId = 1;
+        app.combatData.battleMode = 'endless';
+        spawn.triggerFirstStageSkeletonQuest(clusters[1]);
+        assert.equal(events.filter(event => event === 'quest').length, 1);
+    } finally {
+        app.combatData.battleMode = 'normal';
+        app.combatData.commonBattleHUD.triggerFirstStageSkeletonQuest = originalTrigger;
+        app.battleSaveSystem.saveCurrentBattle = originalSave;
+    }
+});
+
 test('200关均为60秒散怪及8至18轮群怪，基准5至10分钟，Boss位置和独立支援完整', () => {
     for (let id = 1; id <= 200; id++) {
         const run = stage(id), clusters = run.waveList.filter(wave => wave.isClusterWave);

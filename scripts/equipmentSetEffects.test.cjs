@@ -70,7 +70,7 @@ function createBattle(setIds, count = 5) {
         }
     }
     /** 测试英雄及可观察属性 */
-    const hero = { node: new Node(), attack: 100, maxHealth: 1000, armor: 80, currentHp: 500, critBonus: 0, healed: 0,
+    const hero = { node: new Node(), attack: 100, maxHealth: 1000, armor: 80, currentHp: 500, critBonus: 0, healed: 0, naturalHpRegen: 10,
         addCritDamage(value) { this.critBonus += value; }, heal(value) { this.healed += value; },
         addEquipmentSetShield(value, cap) { this.shield = Math.min(cap, (this.shield === undefined ? 0 : this.shield) + value); },
         getTalentDamageBonus() { return 500; } };
@@ -349,7 +349,7 @@ test('阴司开局立即召唤且永久存活，各名额死亡后独立冷却�
     }
 });
 
-test('阴司在实际生成时继承角色25%攻击生命护甲，补召重新取值且保持原移速攻速', async () => {
+test('阴司在实际生成时继承角色400%生命和100%攻击护甲移速，补召重新取值且保持原攻速', async () => {
     /** 动画开始后改变角色属性，确认使用实际生成帧的数值。 */
     const state = createBattle([17], 2);
     state.advance(0.01);
@@ -357,26 +357,32 @@ test('阴司在实际生成时继承角色25%攻击生命护甲，补召重新�
     state.hero.maxHealth = 1600;
     state.hero.currentHp = 100;
     state.hero.armor = 120;
+    state.hero.speed = 180;
     await state.summonEffects[0].onSummon();
     /** 当前骷髅兵模板和实际初始化属性。 */
     const template = readConfig('unitData')['901'], first = state.spawns[0].data;
-    assert.equal(first.attack, 60);
-    assert.equal(first.health, 400);
-    assert.equal(first.armor, 30);
-    assert.equal(first.speed, template.speed);
+    assert.equal(first.attack, 240);
+    assert.equal(first.health, 6400);
+    assert.equal(first.armor, 120);
+    assert.equal(first.speed, 180);
+    assert.equal(first.naturalHpRegen, 10);
     assert.equal(first.attackInterval, template.attackInterval);
     state.hero.attack = 400;
     state.hero.maxHealth = 2000;
     state.hero.armor = 0;
-    assert.equal(first.attack, 60);
+    state.hero.speed = 260;
+    state.hero.naturalHpRegen = 20;
+    assert.equal(first.attack, 240);
     /** 正式死亡入口释放名额，冷却结束后重新召唤。 */
     const unit = Array.from(state.units.values())[0];
     unit.stats.takeDamage(1e9, state.hero.node, false, 0, true);
     state.advance(30.01);
     await state.summonEffects.at(-1).onSummon();
-    assert.equal(state.spawns[1].data.attack, 100);
-    assert.equal(state.spawns[1].data.health, 500);
+    assert.equal(state.spawns[1].data.attack, 400);
+    assert.equal(state.spawns[1].data.health, 8000);
     assert.equal(state.spawns[1].data.armor, 0);
+    assert.equal(state.spawns[1].data.speed, 260);
+    assert.equal(state.spawns[1].data.naturalHpRegen, 20);
 });
 
 test('五件阴司两只先后死亡，分别从死亡时刻冷却且暂停不推进', async () => {

@@ -1420,7 +1420,9 @@ export class UnitRegistrySystem extends BaseWindow {
             return false;
         }
 
-        const controller = targetRuntime.controller as { buildingData?: { invulnerable?: unknown } };
+        const controller = targetRuntime.controller as { buildingData?: { invulnerable?: unknown }; unitData?: { untargetable?: boolean } };
+        // 中立任务士兵是正常的不可交战状态，避免被范围技能提前击杀。
+        if (controller.unitData !== undefined && controller.unitData.untargetable === true) return false;
         if (controller.buildingData) {
             return controller.buildingData.invulnerable !== true;
         }

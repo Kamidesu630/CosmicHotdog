@@ -148,6 +148,8 @@ test('实际修复完成入口：限时内只发一次支线词条，组件不�
 
 /** 创建可控概率、真实配置和场景回调记录 */
 function setup({ table = readConfig('questData'), random = () => 0, spawn = async () => {}, includeObelisk = false, isCountdownPaused = () => false } = {}) {
+    // 原精英与方尖碑用例固定旧候选集合，傀儡任务由独立用例覆盖。
+    if (table['3004'] !== undefined && table['3004'].objectiveType === 'recruitSkeleton') delete table['3004'];
     // 精英回归用例固定精英候选池，v3 用例显式保留方尖碑候选。
     if (!includeObelisk) delete table['3001'];
     /** 场景操作记录 */
@@ -199,7 +201,7 @@ test('旧方尖碑存档只恢复有效任务的位置和进度，不恢复已�
     /** 两座方尖碑各自的当前位置和进度 */
     const obelisks = new Map([1, 2].map(id => [id, { node: { isValid: true, worldPosition: { x: id * 100, y: 20, z: 0 } }, capturePoint: { isFinished: false, captureSeconds: id } }]));
     /** 保存前面板 */
-    const before = Object.assign(new Panel(), { _sideQuestSystem: first.system, _obelisks: obelisks });
+    const before = Object.assign(new Panel(), { _sideQuestSystem: first.system, _obelisks: obelisks, _skeletonQuests: new Map() });
     /** 实际存档结果 */
     const snapshot = before.getSideQuestSaveData();
     assert.deepEqual(snapshot.entries.map(entry => entry.instanceId), [2]);

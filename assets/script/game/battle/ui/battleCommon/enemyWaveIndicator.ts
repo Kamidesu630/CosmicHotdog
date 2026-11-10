@@ -19,6 +19,9 @@ export const OBELISK_INDICATOR_ICON_PATH = 'img/icon_battle_obelisk/spriteFrame'
 /** 支线精英图标路径 */
 export const ELITE_INDICATOR_ICON_PATH = 'img/icon_battle_elite/spriteFrame';
 
+/** 傀儡骷髅兵图标路径 */
+export const SOLDIER_INDICATOR_ICON_PATH = 'img/icon_battle_soldier/spriteFrame';
+
 /** Boss 图标路径 */
 export const BOSS_INDICATOR_ICON_PATH = 'img/icon_battle_boss/spriteFrame';
 
@@ -29,6 +32,8 @@ export const ENEMY_WAVE_INDICATOR_BUNDLE_NAME = 'battleCommon';
 export type EnemyWaveIndicatorInitData = {
     /** 当前跟踪的目标节点 */
     targetNode: Node;
+    /** 视野内的悬浮锚点，仅需要头顶提示的任务传入 */
+    inScreenTargetNode?: Node;
     /** 当前指示图标 */
     iconSpriteFrame: SpriteFrame;
     /** 回收时移除界面中的目标记录 */
@@ -67,6 +72,9 @@ export class EnemyWaveIndicator extends BaseWindow {
 
     /** 当前持续跟踪的目标节点 */
     private _targetNode: Node = null;
+
+    /** 当前目标在视野内使用的头顶锚点 */
+    private _inScreenTargetNode: Node = null;
 
     /** 当前目标回收通知 */
     private _onRecycled: () => void = null;
@@ -138,6 +146,7 @@ export class EnemyWaveIndicator extends BaseWindow {
         this._iconSprite.spriteFrame = data.iconSpriteFrame;
         this.node.active = true;
         this._targetNode = data.targetNode;
+        this._inScreenTargetNode = data.inScreenTargetNode === undefined ? null : data.inScreenTargetNode;
         this._onRecycled = data.onRecycled;
         this._targetNode.getWorldPosition(this._targetWorldPosition);
         this.refreshIndicator(this._targetWorldPosition);
@@ -170,6 +179,7 @@ export class EnemyWaveIndicator extends BaseWindow {
         this.unschedule(this.playWarningAnimation);
         this._animation.stop();
         this._targetNode = null;
+        this._inScreenTargetNode = null;
         this._onRecycled();
         this._onRecycled = null;
         this._pointerNode.active = false;
@@ -222,10 +232,18 @@ export class EnemyWaveIndicator extends BaseWindow {
             || targetX > this._rawRight
             || targetY < this._rawBottom
             || targetY > this._rawTop;
-        this._pointerNode.active = isOutsideScreen;
-        this.views['img'].active = isOutsideScreen;
-        this.views['ring'].active = isOutsideScreen;
+        /** 带头顶锚点的目标在视野内也完整显示指针、图标和光圈 */
+        const isVisible = isOutsideScreen || this._inScreenTargetNode !== null;
+        this._pointerNode.active = isVisible;
+        this.views['img'].active = isVisible;
+        this.views['ring'].active = isVisible;
         if (!isOutsideScreen) {
+            if (this._inScreenTargetNode !== null) {
+                this._inScreenTargetNode.getWorldPosition(this._targetWorldPosition);
+                this._mainCamera.convertToUINode(this._targetWorldPosition, this.node.parent, this._targetHudPosition);
+                this.node.setPosition(this._targetHudPosition);
+                this._pointerNode.setRotationFromEuler(0, 0, -90);
+            }
             return;
         }
 
