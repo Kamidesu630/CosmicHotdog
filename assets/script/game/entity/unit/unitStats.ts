@@ -118,7 +118,7 @@ export class UnitStats extends BattleAttributeStats {
         this._basePickupRadius = this.readUnitOptionalNumber('pickupRadius', 0);
         this._resetBattleAttributeState();
         this._currentHealth = this.maxHealth;
-        if (this.unitController.unitType === 'elites' || this.isBossUnit()) {
+        if (this.unitController.unitType === 'elites' || this.isBossUnit() || this.isPlayerSummon()) {
             this.showHpUi();
         }
     }
@@ -285,7 +285,7 @@ export class UnitStats extends BattleAttributeStats {
             app.combatData.commonBattleHUD.refreshBossHp(this);
             return;
         }
-        if (this.unitController.unitType === 'elites') {
+        if (this.unitController.unitType === 'elites' || this.isPlayerSummon()) {
             this.showHpUi();
         }
     }
@@ -335,12 +335,17 @@ export class UnitStats extends BattleAttributeStats {
         this.unitController.die(isSelfDestruct);
     }
 
+    /** 友军召唤物常驻显示头顶HP，中立任务士兵不显示 */
+    private isPlayerSummon() {
+        return this.unitController.campId === 1 && this.unitController.unitData.brainTypeOverride === 'summon';
+    }
+
     /** 显示血条 */
     private async showHpUi() {
         if (this._isDead) {
             return;
         }
-        if (this.unitController.unitType !== 'elites' && !this.isBossUnit()) {
+        if (this.unitController.unitType !== 'elites' && !this.isBossUnit() && !this.isPlayerSummon()) {
             return;
         }
 
@@ -363,9 +368,10 @@ export class UnitStats extends BattleAttributeStats {
             curHp: this.currentHp,
             isBoss: this.isBossUnit(),
             showMarking: this.unitController.unitData.battleQuestInstanceId !== undefined,
+            isPlayerSummon: this.isPlayerSummon(),
         };
         try {
-            /** 精英使用血条，Boss 使用独立常驻标识 */
+            /** 精英与召唤物复用血条池，Boss 使用独立常驻标识 */
             const hpUiNode = await app.objectPoolManager.spawnAndInit(data.isBoss ? 'marking' : 'enemyHpBar', data, app.combatData.worldRoot.uiRoot);
             /** 当前血条脚本 */
             const hpBar = app.objectPoolManager.getCachedScript<EnemyHpBar>(hpUiNode);

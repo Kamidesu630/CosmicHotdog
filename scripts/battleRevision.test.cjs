@@ -189,6 +189,65 @@ test('精英与 Boss 满血时可分别创建血条与独立标识', async () =>
         assert.notEqual(battle.stats.hpUiNode, null);
     }
 });
+
+test('友军召唤物满血初始化即创建头顶HP，生命变化刷新，中立士兵不显示', async () => {
+    /** 正式属性初始化只隔离基础数值读取，保留血条创建与生命周期 */
+    const battle = unitDisplay();
+    battle.stats.unitController.campId = 1;
+    battle.stats.unitController.unitData.brainTypeOverride = 'summon';
+    battle.stats.readBaseMultiplier = () => 1;
+    battle.stats.readUnitNumber = name => name === 'health' ? 100 : 1;
+    battle.stats.readUnitOptionalNumber = () => 0;
+    battle.stats._resetBattleAttributeState = () => {};
+    battle.stats.initUnitAttribute();
+    await Promise.resolve();
+    assert.equal(battle.calls.spawns.length, 1);
+    assert.equal(battle.calls.spawns[0].key, 'enemyHpBar');
+    assert.equal(battle.calls.spawns[0].data.isPlayerSummon, true);
+    assert.equal(battle.calls.spawns[0].data.target, battle.stats._hpPosNode);
+    assert.equal(battle.calls.spawns[0].data.curHp, 100);
+    /** 受伤和回血通过原有属性通知刷新，不增加逐帧数值更新 */
+    const values = [];
+    battle.stats.hpUiNode.script.refreshHp = (hp, maxHp) => values.push([hp, maxHp]);
+    battle.stats._currentHealth = 45;
+    battle.stats.onCurrentHealthChanged();
+    battle.stats._currentHealth = 60;
+    battle.stats.onCurrentHealthChanged();
+    assert.deepEqual(values, [[45, 100], [60, 100]]);
+    battle.stats.recycleHpUi();
+    battle.stats.unitController.campId = 3;
+    battle.stats.unitController.unitData.brainTypeOverride = 'neutral';
+    await battle.stats.showHpUi();
+    assert.equal(battle.calls.spawns.length, 1);
+});
+
+test('召唤物只刷新绿色血条进度，回池再用于精英时恢复红色', () => {
+    /** 仅提供血条固定节点，不提供数值标签或动态节点创建能力 */
+    const battle = unitDisplay();
+    class Color { constructor(r, g, b, a) { Object.assign(this, { r, g, b, a }); } }
+    const { EnemyHpBar } = load('assets/script/game/battle/ui/enemyHpBar.ts', battle.app,
+        { cc: { ...cc, Color }, '../../../framework/base/baseWindow': { BaseWindow } });
+    const bar = new EnemyHpBar();
+    const fill = {};
+    bar.node = { layer: 1, setWorldPosition() {} };
+    bar.views.hpFill = { getComponent: () => fill };
+    bar.views.marking = {};
+    const data = { target: battle.stats._hpPosNode, ownerStats: battle.stats, maxHp: 300, curHp: 250,
+        isBoss: false, showMarking: false, isPlayerSummon: true };
+    bar.initUI(data);
+    assert.equal(fill.fillRange, 250 / 300);
+    assert.equal(fill.color.g, 210);
+    bar.refreshHp(120, 300);
+    assert.equal(fill.fillRange, 0.4);
+    bar.refreshHp(350, 300);
+    assert.equal(fill.fillRange, 1);
+    bar.recycleSelf();
+    bar.initUI({ ...data, isPlayerSummon: false, showMarking: true });
+    assert.equal(fill.color.r, 255);
+    assert.equal(fill.color.g, 0);
+    bar.initUI(data);
+    assert.equal(fill.color.g, 210);
+});
 test('异步创建期间怪物被回收时，旧血条不会附着到新生命周期', async () => {
     /** 正在创建精英血条的单位 */
     const battle = unitDisplay();

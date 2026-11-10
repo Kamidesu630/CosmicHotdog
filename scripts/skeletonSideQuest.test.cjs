@@ -32,7 +32,7 @@ function createWorld() {
         commonBattleHUD: { showTargetIndicator: async data => calls.indicators.push(data), removeTargetIndicator: node => calls.removed.push(node) },
         dropRegistrySystem: { spawnDroppedTreasureBox: position => calls.boxes.push(position.clone()) },
     } };
-    app.combatData.enemySpawnSystems = { waitUntilReady: async () => {},
+    app.combatData.enemySpawnSystems = { waitUntilReady: async () => {}, getOuterCircleRadius: isBoss => { assert.equal(isBoss, true); return 800; },
         async spawnQuestSkeleton(position, data) {
             /** 单位节点和属性由引擎边界创建，转化时模拟重新登记出生身份 */
             const node = { worldPosition: position, getWorldPosition: out => out.set(position), getChildByName: name => ({ name }) };
@@ -111,6 +111,7 @@ test('真实傀儡任务生成二至四个中立士兵，继承300%生命和100%
     for (const spawn of world.calls.spawned) {
         assert(Math.abs(spawn.position.x - 2048) <= 1024 - 25);
         assert(Math.abs(spawn.position.y) <= 1024 - 25);
+        assert(Vec3.squaredDistance(spawn.position, world.heroPosition) > 800 ** 2);
         assert.equal(spawn.data.health, 3000);
         assert.equal(spawn.data.attack, 200);
         assert.equal(spawn.data.armor, 80);

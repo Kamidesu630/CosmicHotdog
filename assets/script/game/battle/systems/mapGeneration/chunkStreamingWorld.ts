@@ -192,8 +192,11 @@ export class ChunkStreamingWorld {
         }
     }
 
-    /** 查询距玩家最近且已生成完成的空地中心，仅在支线生成时遍历已加载地块 */
-    public findNearestOpenChunkWorldPosition(position: Vec3) {
+    /** 查询排除半径之外最近的已生成空地，边界留白用于容纳整个任务区域 */
+    public findNearestOpenChunkWorldPosition(position: Vec3, minDistance = 0, margin = 0) {
+        /** 地块内可放置区域中心的半宽与排除距离平方 */
+        const halfSize = CHUNK_SIZE * 0.5 - margin;
+        const minDistanceSq = minDistance * minDistance;
         /** 当前最近空地中心及其边界、中心距离平方 */
         let nearest: ChunkCoordinate = null;
         let nearestDistanceSq = Infinity;
@@ -208,9 +211,11 @@ export class ChunkStreamingWorld {
             /** 玩家到地块中心与矩形边界的距离，位于地块内时边界距离为零 */
             const dx = Math.abs(position.x - coordinate.x * CHUNK_SIZE);
             const dy = Math.abs(position.y - coordinate.y * CHUNK_SIZE);
-            const edgeX = Math.max(0, dx - CHUNK_SIZE * 0.5);
-            const edgeY = Math.max(0, dy - CHUNK_SIZE * 0.5);
-            const distanceSq = edgeX * edgeX + edgeY * edgeY;
+            // 地块中心可以位于排除圈内，只要留白后的地块仍有圈外可用位置。
+            if ((dx + halfSize) ** 2 + (dy + halfSize) ** 2 <= minDistanceSq) continue;
+            const edgeX = Math.max(0, dx - halfSize);
+            const edgeY = Math.max(0, dy - halfSize);
+            const distanceSq = Math.max(minDistanceSq, edgeX * edgeX + edgeY * edgeY);
             const centerDistanceSq = dx * dx + dy * dy;
             if (distanceSq < nearestDistanceSq || distanceSq === nearestDistanceSq && centerDistanceSq < nearestCenterDistanceSq) {
                 nearest = coordinate;

@@ -167,18 +167,22 @@ export class BattleQuestPanel extends BaseWindow {
         app.notification.on(AppEventType.BATTLE_OBELISK_REPAIRED, this.onObeliskRepaired, this);
     }
 
-    /** 在最近空地内选取无障碍出生点，预留任务区域边界，地块尚未就绪时低频重试 */
+    /** 在Boss生成半径之外的最近空地选点，整个任务区域均保留在圈外及地块内 */
     private async findSideQuestSpawnPosition(radius: number, isCurrent: () => boolean) {
         /** 避免任务区域越过空地地块边界 */
         const halfSize = CHUNK_SIZE * 0.5 - radius;
         while (isCurrent()) {
-            /** 玩家附近最近的已生成空地中心 */
-            const center = app.combatData.chunkStreamingWorld.findNearestOpenChunkWorldPosition(app.combatData.heroData.node.worldPosition);
+            /** 本轮玩家位置与容纳完整任务区域所需的最小中心距离 */
+            const playerPosition = app.combatData.heroData.node.worldPosition;
+            const minDistance = app.combatData.enemySpawnSystems.getOuterCircleRadius(true) + radius;
+            /** Boss范围外仍有可用位置的最近已生成空地 */
+            const center = app.combatData.chunkStreamingWorld.findNearestOpenChunkWorldPosition(playerPosition, minDistance, radius);
             if (center !== null) {
                 for (let attempt = 0; attempt < 64; attempt++) {
                     /** 当前候选区域中心，独立持有坐标 */
                     const position = new Vec3(center.x + (Math.random() * 2 - 1) * halfSize,
                         center.y + (Math.random() * 2 - 1) * halfSize, center.z);
+                    if ((position.x - playerPosition.x) ** 2 + (position.y - playerPosition.y) ** 2 <= minDistance * minDistance) continue;
                     if (app.combatData.playerCollisionSystem.isWorldPositionWalkable(position, 25)) return position;
                 }
             }
