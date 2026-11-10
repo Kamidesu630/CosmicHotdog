@@ -18,7 +18,8 @@ class BaseWindow {
 }
 /** 窗口模块明确依赖，排序方法和常量使用完整正式源码 */
 const dependencies = {
-    cc: { _decorator: { ccclass: () => value => value } },
+    cc: { _decorator: { ccclass: () => value => value },
+        Node: { EventType: { TOUCH_START: 'touch-start', TOUCH_MOVE: 'touch-move', TOUCH_END: 'touch-end' } } },
     '../../../../framework/base/baseWindow': { BaseWindow },
     '../../../../app': { default: {} },
     '../../../entity/hero/heroController': {},
@@ -148,4 +149,103 @@ test('三个实际卡牌预制体均提供唯一的推荐标签节点', () => {
         assert.equal(prefab[nodes[0]._parent.__id__]._name, 'content');
         assert.ok(nodes[0]._components.some(ref => prefab[ref.__id__].__type__ === 'cc.Sprite'));
     }
+});
+
+/** 构造可控时钟，只替换引擎定时、节点与动画接口 */
+function idleHintWindow() {
+    /** 当前窗口、定时任务及触摸监听 */
+    const window = new Window();
+    const timers = new Map();
+    const listeners = [];
+    /** 当前时刻、动画播放次数与停止次数 */
+    let now = 0;
+    let plays = 0;
+    let stops = 0;
+    window.views.btn_2 = {
+        scale: 1,
+        setScale(x, y, z) { assert.equal(x, y); assert.equal(y, z); this.scale = x; },
+        getComponent() { return window._takeAllHintAnimation; },
+        getChildByName(name) { assert.equal(name, 'touch'); return window._takeAllHintTouch; },
+    };
+    window._takeAllHintTouch = { active: false };
+    window._takeAllHintAnimation = {
+        stop() { stops++; },
+        play() { plays++; window.views.btn_2.scale = 1.25; },
+    };
+    window.node = { on(event, callback, target, capture) { listeners.push({ event, callback, target, capture }); } };
+    window.bindClickEvent = () => {};
+    window.refreshActionButtonState = () => window.resetTakeAllIdleHint();
+    window._statsEntryCandidateList = [stats('attack')];
+    window.scheduleOnce = (callback, delay) => timers.set(callback, now + delay);
+    window.unschedule = callback => timers.delete(callback);
+    return { window, timers, listeners, get plays() { return plays; }, get stops() { return stops; },
+        advance(seconds) {
+            now += seconds;
+            for (const [callback, due] of timers) {
+                if (due <= now) { timers.delete(callback); callback.call(window); }
+            }
+        } };
+}
+
+test('无操作满三秒只播放一次，触摸后停止动画、恢复缩放并从零计时', () => {
+    /** 正式提示逻辑及可控时钟 */
+    const state = idleHintWindow();
+    state.window.bindActionButtons();
+    assert.equal(state.listeners.length, 3);
+    assert.ok(state.listeners.every(listener => listener.capture === true));
+    state.advance(2.9);
+    assert.equal(state.plays, 0);
+    state.advance(0.1);
+    assert.equal(state.plays, 1);
+    assert.equal(state.window._takeAllHintTouch.active, true);
+    state.advance(10);
+    assert.equal(state.plays, 1);
+    state.listeners[0].callback.call(state.window);
+    assert.equal(state.window.views.btn_2.scale, 1);
+    assert.equal(state.window._takeAllHintTouch.active, false);
+    state.advance(2);
+    state.listeners[1].callback.call(state.window);
+    state.advance(2);
+    assert.equal(state.plays, 1);
+    state.advance(1);
+    assert.equal(state.plays, 2);
+});
+
+test('选择或刷新期间取消提示，恢复可选后重新等待三秒，关闭清除定时', () => {
+    /** 已经触发提示的窗口 */
+    const state = idleHintWindow();
+    state.window.resetTakeAllIdleHint();
+    state.advance(3);
+    state.window._isProcessing = true;
+    state.window.refreshActionButtonState();
+    assert.equal(state.timers.size, 0);
+    assert.equal(state.window.views.btn_2.scale, 1);
+    assert.equal(state.window._takeAllHintTouch.active, false);
+    state.advance(10);
+    assert.equal(state.plays, 1);
+    state.window._isProcessing = false;
+    state.window.refreshActionButtonState();
+    state.advance(2.9);
+    assert.equal(state.plays, 1);
+    state.advance(0.1);
+    assert.equal(state.plays, 2);
+    state.window.stopTakeAllIdleHint();
+    assert.equal(state.timers.size, 0);
+    assert.equal(state.window.views.btn_2.scale, 1);
+    assert.equal(state.window._takeAllHintTouch.active, false);
+    state.window._statsEntryCandidateList = [];
+    state.window.resetTakeAllIdleHint();
+    assert.equal(state.timers.size, 0);
+});
+
+test('全领按钮预制体提供默认动画及初始隐藏的手势节点', () => {
+    /** 实际窗口预制体、按钮和动画组件 */
+    const prefab = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../assets/res/battle/battleCommon/prefab/window/entrySelectWindow.prefab'), 'utf8'));
+    const button = prefab.find(item => item.__type__ === 'cc.Node' && item._name === 'btn_2');
+    const animation = button._components.map(ref => prefab[ref.__id__]).find(item => item.__type__ === 'cc.Animation');
+    const touch = button._children.map(ref => prefab[ref.__id__]).find(item => item._name === 'touch');
+    assert.equal(touch._active, false);
+    assert.equal(animation.playOnLoad, false);
+    assert.equal(animation._defaultClip.__uuid__, animation._clips[0].__uuid__);
+    assert.equal(button._lscale.x, 1);
 });

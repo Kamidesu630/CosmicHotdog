@@ -1,4 +1,4 @@
-﻿import { _decorator, Button, Label, Node, RichText, tween, Vec3 } from 'cc';
+﻿import { _decorator, Animation, Button, Label, Node, RichText, tween, Vec3 } from 'cc';
 import { BaseWindow } from '../../../../framework/base/baseWindow';
 import app from '../../../../app';
 import { HeroController } from '../../../entity/hero/heroController';
@@ -47,6 +47,13 @@ export class EntrySelectWindow extends BaseWindow {
     /** 卡牌选择动画时长秒数 */
     private _cardClickAnimationDurationSeconds: number = 0.4;
 
+    /** 全领按钮无操作提示等待秒数 */
+    private _takeAllHintDelaySeconds: number = 3;
+    /** 全领按钮提示动画组件 */
+    private _takeAllHintAnimation: Animation = null;
+    /** 全领按钮手势提示节点 */
+    private _takeAllHintTouch: Node = null;
+
     /** 池子模式 */
     public model: entryWindowModel = entryWindowModel.stats;
 
@@ -88,38 +95,39 @@ export class EntrySelectWindow extends BaseWindow {
     }
 
     public initUI(data?: any) {
-        super.initUI();
+        super.initUI(data);
         this.addListener(data);
-        this.resetWindowState();
-        this.refreshTitle();
-        this.bindActionButtons();
-        this.reloadCurrentCandidates();
     }
 
-    public addListener(data: EntrySelectWindowInitData | number) {
+    private addListener(data: EntrySelectWindowInitData | number) {
         if (typeof data === 'number') {
             this.model = Number(data) as entryWindowModel;
             this._titleText = '等级升级奖励';
             this._onClosed = null;
             this._grantAllOnCardSelect = false;
-            return;
-        }
-
-        /** 窗口初始化参数 */
-        const initData = data as EntrySelectWindowInitData;
-        this.model = Number(initData.mode) as entryWindowModel;
-        this._grantAllOnCardSelect = initData.grantAllOnCardSelect === true;
-        if (typeof initData.titleText === 'string') {
-            this._titleText = initData.titleText;
         }
         else {
-            this._titleText = '等级升级奖励';
+            /** 窗口初始化参数 */
+            const initData = data as EntrySelectWindowInitData;
+            this.model = Number(initData.mode) as entryWindowModel;
+            this._grantAllOnCardSelect = initData.grantAllOnCardSelect === true;
+            if (typeof initData.titleText === 'string') {
+                this._titleText = initData.titleText;
+            }
+            else {
+                this._titleText = '等级升级奖励';
+            }
+            if (typeof initData.onClosed === 'function') {
+                this._onClosed = initData.onClosed;
+            }
+            else {
+                this._onClosed = null;
+            }
         }
-        if (typeof initData.onClosed === 'function') {
-            this._onClosed = initData.onClosed;
-            return;
-        }
-        this._onClosed = null;
+        this.resetWindowState();
+        this.refreshTitle();
+        this.bindActionButtons();
+        this.reloadCurrentCandidates();
     }
 
     /** 判断指定模式当前是否存在可抽候选 */
@@ -158,6 +166,11 @@ export class EntrySelectWindow extends BaseWindow {
 
     /** 绑定功能按钮 */
     private bindActionButtons() {
+        this._takeAllHintAnimation = this.views['btn_2'].getComponent(Animation);
+        this._takeAllHintTouch = this.views['btn_2'].getChildByName('touch');
+        this.node.on(Node.EventType.TOUCH_START, this.resetTakeAllIdleHint, this, true);
+        this.node.on(Node.EventType.TOUCH_MOVE, this.resetTakeAllIdleHint, this, true);
+        this.node.on(Node.EventType.TOUCH_END, this.resetTakeAllIdleHint, this, true);
         this.bindClickEvent(this.views['btn_1'], this.onClickRefreshButton, true);
         this.bindClickEvent(this.views['btn_2'], this.onClickTakeAllButton, true);
         this.refreshActionButtonState();
@@ -226,6 +239,29 @@ export class EntrySelectWindow extends BaseWindow {
         // takeAllTipsNode.getComponent(RichText).string = this.buildRemainCountRichText(app.combatData.takeAllAdRemainCount);
         refreshButton.interactable = !this._isProcessing;
         takeAllButton.interactable = !this._isProcessing && this.hasDisplayedCandidate();
+        this.resetTakeAllIdleHint();
+    }
+
+    /** 取消提示定时并还原动画缩放，防止刷新或关闭后残留 */
+    private stopTakeAllIdleHint() {
+        this.unschedule(this.showTakeAllIdleHint);
+        this._takeAllHintAnimation.stop();
+        this.views['btn_2'].setScale(1, 1, 1);
+        this._takeAllHintTouch.active = false;
+    }
+
+    /** 操作后重新等待三秒，仅在卡牌可选时启动一次定时 */
+    private resetTakeAllIdleHint() {
+        this.stopTakeAllIdleHint();
+        if (!this._isProcessing && this.hasDisplayedCandidate()) {
+            this.scheduleOnce(this.showTakeAllIdleHint, this._takeAllHintDelaySeconds);
+        }
+    }
+
+    /** 无操作达到三秒后显示手势并播放按钮默认动画 */
+    private showTakeAllIdleHint() {
+        this._takeAllHintTouch.active = true;
+        this._takeAllHintAnimation.play();
     }
 
     /** 构建广告剩余次数富文本 */
@@ -990,6 +1026,7 @@ export class EntrySelectWindow extends BaseWindow {
 
     /** 播放关闭弹窗动画并销毁 */
     public hidePopUpWindowAnimation() {
+        this.stopTakeAllIdleHint();
         tween(this.node)
             .to(0.3, { scale: new Vec3(0, 0, 0) }, { easing: 'backInOut' })
             .call(() => {
