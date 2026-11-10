@@ -72,6 +72,8 @@ export class EquipmentSetController {
     private _critBonus = 0;
     /** 固定召唤名额，按生命周期编号独立维护死亡冷却 */
     private readonly _summons: SetSummon[] = [];
+    /** 阴司骷髅兵继承角色攻击、最大生命与护甲的比例 */
+    private readonly _summonAttributeRatio = 0.25;
     /** 有效伏魔印记 */
     private readonly _marks = new Map<number, SetMark>();
     /** 伏魔印记特效对象池键 */
@@ -526,12 +528,17 @@ export class EquipmentSetController {
         /** 骷髅兵出生位置，分散在玩家左右 */
         const position = heroNode.worldPosition.clone();
         position.x += (index % 2 === 0 ? 1 : -1) * 40;
-        /** 友军初始化参数 */
-        const data: UnitInitData = { ...row, runtimeCampId: 1, brainTypeOverride: 'summon', useHeroFallback: false, excludeFromVictoryCondition: true, dropPoolId: 0 };
         await SummonEffect.play(position, async () => {
             try {
                 // 动画跨帧后已换局或玩家死亡，本次召唤正常取消。
                 if (version !== this._setVersion || registry !== app.combatData.unitRegistrySystem || !heroNode.isValid || this._hero.isDead) return;
+                /** 在实际生成时锁定角色属性，移速与攻击间隔沿用骷髅兵配置。 */
+                const data: UnitInitData = { ...row,
+                    attack: this._hero.attack * this._summonAttributeRatio,
+                    health: this._hero.maxHealth * this._summonAttributeRatio,
+                    armor: this._hero.armor * this._summonAttributeRatio,
+                    runtimeCampId: 1, brainTypeOverride: 'summon', useHeroFallback: false,
+                    excludeFromVictoryCondition: true, dropPoolId: 0 };
                 /** 在动画事件帧从对象池取出的骷髅兵 */
                 const node = await app.objectPoolManager.spawnAndInit(row.key, data, combat.worldRoot.entityRoot, position);
                 // 对象池生成跨帧，战斗根节点销毁或玩家死亡后取消生成。
