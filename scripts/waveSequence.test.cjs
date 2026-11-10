@@ -141,7 +141,7 @@ test('自爆怪集群与Boss支援走既有生态抽选，保留组数和总预�
 
 test('白天主表全部生成并清完含精英才强制Boss入战，支援不阻止且只触发一次', () => {
     /** 实际白天关卡主表、附加精英和独立支援。 */
-    const spawn = system(5), boss = spawn.currentStageRuntime.waveList.find(wave => wave.bossWave);
+    const spawn = system(10), boss = spawn.currentStageRuntime.waveList.find(wave => wave.bossWave);
     /** 强制入战触发次数。 */
     let activations = 0;
     app.combatData.unitRegistrySystem = { getUnitsByType: () => [{ stats: { isDead: false }, controller: {
@@ -175,13 +175,13 @@ test('白天主表全部生成并清完含精英才强制Boss入战，支援不�
 
 test('夜晚主表清完不强制入战，主表精英出生时绑定独立清场计数', async () => {
     /** 夜晚关卡不会调用白天专属入战入口。 */
-    const night = system(4);
+    const night = system(3);
     night._sequenceBossWave = night.currentStageRuntime.waveList.find(wave => wave.bossWave);
     night.nextWaveIndex = night.currentStageRuntime.waveList.length;
     app.combatData.unitRegistrySystem.getUnitsByType = () => { throw new Error('夜晚不得查询强制入战目标'); };
     night.tryActivateDaytimeBossAfterMainWaves();
     /** 白天主表精英实际出生参数要持有清场计数引用。 */
-    const spawn = system(5), wave = spawn.currentStageRuntime.waveList.find(value => value.enemySpawnList.some(entry => table('unitData')[entry.enemyId].unitType === 'elites'));
+    const spawn = system(10), wave = spawn.currentStageRuntime.waveList.find(value => value.enemySpawnList.some(entry => table('unitData')[entry.enemyId].unitType === 'elites'));
     const state = spawn.buildActiveWaveState(wave);
     spawn.waitUntilGameResumed = async () => {};
     spawn.findSpawnWorldPosition = () => ({});

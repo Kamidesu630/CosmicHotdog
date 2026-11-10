@@ -110,7 +110,7 @@
       165
     ],
     "globalMultiplier": 1.2,
-    "daytime": false,
+    "daytime": true,
     "boxWeights": 5,
     "dropGroupId": 2,
     "levelName": "1-2",
@@ -296,7 +296,7 @@
       270
     ],
     "globalMultiplier": 1.4,
-    "daytime": false,
+    "daytime": true,
     "boxWeights": 5,
     "dropGroupId": 4,
     "levelName": "1-4",
@@ -389,7 +389,7 @@
       330
     ],
     "globalMultiplier": 1.5,
-    "daytime": true,
+    "daytime": false,
     "boxWeights": 5,
     "dropGroupId": 5,
     "levelName": "1-5",
@@ -484,7 +484,7 @@
       395
     ],
     "globalMultiplier": 1.6,
-    "daytime": false,
+    "daytime": true,
     "boxWeights": 5,
     "dropGroupId": 6,
     "levelName": "1-6",
@@ -674,7 +674,7 @@
       495
     ],
     "globalMultiplier": 1.8,
-    "daytime": false,
+    "daytime": true,
     "boxWeights": 5,
     "dropGroupId": 8,
     "levelName": "1-8",
