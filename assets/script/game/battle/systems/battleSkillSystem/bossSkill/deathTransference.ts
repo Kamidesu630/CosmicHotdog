@@ -81,7 +81,6 @@ export class DeathTransference extends BaseEnemySkill {
         this._animation = this.node.getComponent(Animation);
         this._skeleton = this.caster.views['enemyAnim'].getComponent(sp.Skeleton);
         this._light = this.node.getChildByName('enemy').getChildByName('light').getComponent(Sprite);
-        this.consumeCooldown();
         this.enabled = true;
     }
 
@@ -99,7 +98,7 @@ export class DeathTransference extends BaseEnemySkill {
             + (this.configMaxTriggerProbability - this.configTriggerProbability) * progress) / 100;
     }
 
-    /** 白天无仇恨及过场期间不推进首次冷却 */
+    /** 白天无仇恨及过场期间暂停技能计时 */
     protected shouldPauseSkillUpdate() {
         return super.shouldPauseSkillUpdate() || !(this.caster.unitBrain as BossBrain).hasHatred
             || app.combatData.isBattleTransitionPlaying;

@@ -121,7 +121,7 @@ test('同一卡牌复用时，一次性词条隐藏星级及New，普通词条�
     /** 固定节点结构，仅保存被正式方法更新的状态。 */
     const node = () => ({ active: true, string: '', getComponent() { return this; }, getChildByName() { return this; }, get node() { return this; } });
     const host = { _displayVersion: 0, _starLayout: { active: true }, _starSlots: [],
-        views: Object.fromEntries(['level', 'icon', 'light', 'txt', 'txt_1', 'txt_2', 'tag'].map(name => [name, node()])),
+        views: Object.fromEntries(['level', 'icon', 'light', 'txt', 'txt_1', 'txt_2', 'entry'].map(name => [name, node()])),
         loadEntryLight: async () => ({}), initializeStarSlots() {} };
     host.prepareDisplay = Card.prototype.prepareDisplay;
     host.setRecommended = Card.prototype.setRecommended;
@@ -134,7 +134,7 @@ test('同一卡牌复用时，一次性词条隐藏星级及New，普通词条�
         }, () => true);
         assert.equal(host._starLayout.active, id !== 114);
         assert.equal(host.views.level.active, id !== 114);
-        assert.equal(host.views.tag.active, false);
+        assert.equal(host.views.entry.getChildByName('tag').active, false);
     }
 });
 

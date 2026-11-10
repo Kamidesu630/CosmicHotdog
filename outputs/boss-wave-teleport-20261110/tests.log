@@ -1,0 +1,200 @@
+﻿TAP version 13
+# Subtest: 白天首领异步准备传送资源时保持禁用，绑定施法者后才启用更新
+ok 1 - 白天首领异步准备传送资源时保持禁用，绑定施法者后才启用更新
+  ---
+  duration_ms: 497.5182
+  type: 'test'
+  ...
+# Subtest: 传送资源等待期间出生失效或加载失败时不启用未初始化组件
+ok 2 - 传送资源等待期间出生失效或加载失败时不启用未初始化组件
+  ---
+  duration_ms: 594.9551
+  type: 'test'
+  ...
+# Subtest: 初始技能冷却已完成，复用时清零，施放后十五秒冷却仍受无仇恨、暂停和过场控制
+ok 3 - 初始技能冷却已完成，复用时清零，施放后十五秒冷却仍受无仇恨、暂停和过场控制
+  ---
+  duration_ms: 265.2697
+  type: 'test'
+  ...
+# Subtest: 前后摇各一点五秒保持待机，前摇结束读取玩家新位置，完成仅刷新其他技能
+not ok 4 - 前后摇各一点五秒保持待机，前摇结束读取玩家新位置，完成仅刷新其他技能
+  ---
+  duration_ms: 244.2434
+  type: 'test'
+  location: 'F:\\GameProjectSVN\\game_2\\cocosGame\\CosmicHotdog\\scripts\\bossDeathTransference.test.cjs:168:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    16 !== 12
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 12
+  actual: 16
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\bossDeathTransference.test.cjs:208:12)
+    async Test.run (node:internal/test_runner/test:1125:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+  ...
+# Subtest: 没有有效摇杆输入时沿用圆内随机落点，不使用历史移动方向
+ok 5 - 没有有效摇杆输入时沿用圆内随机落点，不使用历史移动方向
+  ---
+  duration_ms: 210.1708
+  type: 'test'
+  ...
+# Subtest: 距离两百至一千对应零至百分百线性概率，冷却期间不选
+ok 6 - 距离两百至一千对应零至百分百线性概率，冷却期间不选
+  ---
+  duration_ms: 247.4435
+  type: 'test'
+  ...
+# Subtest: 修改距离与概率端点后使用新增长曲线，非法参数明确报错
+ok 7 - 修改距离与概率端点后使用新增长曲线，非法参数明确报错
+  ---
+  duration_ms: 1064.0038
+  type: 'test'
+  ...
+# Subtest: 前摇及后摇死亡立即回收粒子、恢复颜色和行为锁，不刷新其他技能
+ok 8 - 前摇及后摇死亡立即回收粒子、恢复颜色和行为锁，不刷新其他技能
+  ---
+  duration_ms: 434.6931
+  type: 'test'
+  ...
+# Subtest: 对象池迟到节点在取消后只回池，不播放动画或开始传送
+ok 9 - 对象池迟到节点在取消后只回池，不播放动画或开始传送
+  ---
+  duration_ms: 183.7593
+  type: 'test'
+  ...
+# Subtest: 200关均为60秒散怪及8至18轮群怪，基准5至10分钟，Boss位置和独立支援完整
+ok 10 - 200关均为60秒散怪及8至18轮群怪，基准5至10分钟，Boss位置和独立支援完整
+  ---
+  duration_ms: 68.4195
+  type: 'test'
+  ...
+# Subtest: 全部200关开场散怪密度从每秒0.5线性提升，累计数量与出生排期使用同一曲线
+ok 11 - 全部200关开场散怪密度从每秒0.5线性提升，累计数量与出生排期使用同一曲线
+  ---
+  duration_ms: 22.9395
+  type: 'test'
+  ...
+# Subtest: 第11关起首波15秒切换自爆怪，资源预热包含两种怪且自爆怪可参与集群
+ok 12 - 第11关起首波15秒切换自爆怪，资源预热包含两种怪且自爆怪可参与集群
+  ---
+  duration_ms: 13.0777
+  type: 'test'
+  ...
+# Subtest: 自爆怪集群与Boss支援走既有生态抽选，保留组数和总预算
+ok 13 - 自爆怪集群与Boss支援走既有生态抽选，保留组数和总预算
+  ---
+  duration_ms: 0.5037
+  type: 'test'
+  ...
+# Subtest: 白天主表全部生成并清完含精英才强制Boss入战，支援不阻止且只触发一次
+ok 14 - 白天主表全部生成并清完含精英才强制Boss入战，支援不阻止且只触发一次
+  ---
+  duration_ms: 0.7228
+  type: 'test'
+  ...
+# Subtest: 夜晚主表清完不强制入战，主表精英出生时绑定独立清场计数
+ok 15 - 夜晚主表清完不强制入战，主表精英出生时绑定独立清场计数
+  ---
+  duration_ms: 0.5512
+  type: 'test'
+  ...
+# Subtest: 白天清场激活Boss仇恨并清零真实死亡传送冷却，其他技能不重置
+ok 16 - 白天清场激活Boss仇恨并清零真实死亡传送冷却，其他技能不重置
+  ---
+  duration_ms: 11.8143
+  type: 'test'
+  ...
+# Subtest: 前十关开场散怪结束后每秒独立补一只蜘蛛，阻塞不积压且不影响主波计数
+ok 17 - 前十关开场散怪结束后每秒独立补一只蜘蛛，阻塞不积压且不影响主波计数
+  ---
+  duration_ms: 1.1111
+  type: 'test'
+  ...
+# Subtest: 敌群仅在单波至少四组时警告一次，散怪蜘蛛不触发
+ok 18 - 敌群仅在单波至少四组时警告一次，散怪蜘蛛不触发
+  ---
+  duration_ms: 0.387
+  type: 'test'
+  ...
+# Subtest: 开局散怪即使清空也保持60秒，随后不再等待参考startTime
+ok 19 - 开局散怪即使清空也保持60秒，随后不再等待参考startTime
+  ---
+  duration_ms: 0.3832
+  type: 'test'
+  ...
+# Subtest: 50%必须严格低于，未生成名额也计入；满30秒即推进且不一帧跳过多轮
+ok 20 - 50%必须严格低于，未生成名额也计入；满30秒即推进且不一帧跳过多轮
+  ---
+  duration_ms: 0.3138
+  type: 'test'
+  ...
+# Subtest: 不同波次、召唤物和对象池复用不会串计数，死亡与回收只扣一次
+ok 21 - 不同波次、召唤物和对象池复用不会串计数，死亡与回收只扣一次
+  ---
+  duration_ms: 27.4119
+  type: 'test'
+  ...
+# Subtest: Boss集群冷却随关卡线性递减，达到对应冷却才放行且第五十关起无额外等待
+ok 22 - Boss集群冷却随关卡线性递减，达到对应冷却才放行且第五十关起无额外等待
+  ---
+  duration_ms: 1.2628
+  type: 'test'
+  ...
+# Subtest: 非5倍数关Boss支援满足原条件且满10秒才刷新，每轮重新计时
+ok 23 - 非5倍数关Boss支援满足原条件且满10秒才刷新，每轮重新计时
+  ---
+  duration_ms: 0.8024
+  type: 'test'
+  ...
+# Subtest: Boss集群满10秒仍需满足剩余比例或30秒上限，普通波不增加冷却
+ok 24 - Boss集群满10秒仍需满足剩余比例或30秒上限，普通波不增加冷却
+  ---
+  duration_ms: 0.3497
+  type: 'test'
+  ...
+# Subtest: 5倍数开局Boss不打断60秒散怪，Boss阶段包括首次群怪均使用独立组数配置
+ok 25 - 5倍数开局Boss不打断60秒散怪，Boss阶段包括首次群怪均使用独立组数配置
+  ---
+  duration_ms: 0.3804
+  type: 'test'
+  ...
+# Subtest: 开局Boss支援阶段续局保留Boss且不重开主序列，恢复的群怪有独立计数
+ok 26 - 开局Boss支援阶段续局保留Boss且不重开主序列，恢复的群怪有独立计数
+  ---
+  duration_ms: 0.8322
+  type: 'test'
+  ...
+# Subtest: 错误Boss支援数量、推进比例与首次群数在加载时明确报错
+ok 27 - 错误Boss支援数量、推进比例与首次群数在加载时明确报错
+  ---
+  duration_ms: 0.8682
+  type: 'test'
+  ...
+# Subtest: 规划基准由实际群怪轮数折算，不依赖旧关卡时长字段
+ok 28 - 规划基准由实际群怪轮数折算，不依赖旧关卡时长字段
+  ---
+  duration_ms: 0.2478
+  type: 'test'
+  ...
+# Subtest: Boss支援满人口或尚未生成完时不堆积，解除阻塞后只追加一轮
+ok 29 - Boss支援满人口或尚未生成完时不堆积，解除阻塞后只追加一轮
+  ---
+  duration_ms: 0.4158
+  type: 'test'
+  ...
+1..29
+# tests 29
+# suites 0
+# pass 28
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4162.9778

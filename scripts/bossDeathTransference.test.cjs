@@ -102,7 +102,7 @@ test('白天首领异步准备传送资源时保持禁用，绑定施法者后�
     assert.equal(skill.caster, battle.caster);
     assert.equal(skill.enabled, true);
     skill.update(20);
-    assert.equal(skill.isSkillReady(), false);
+    assert.equal(skill.isSkillReady(), true);
     battle.caster.unitBrain.hasHatred = true;
     skill.update(15);
     assert.equal(skill.isSkillReady(), true);
@@ -139,11 +139,16 @@ test('传送资源等待期间出生失效或加载失败时不启用未初始�
     }
 });
 
-test('初始技能入场冷却十五秒，无仇恨、暂停和过场不推进', () => {
+test('初始技能冷却已完成，复用时清零，施放后十五秒冷却仍受无仇恨、暂停和过场控制', () => {
     /** 正式技能及战斗状态 */
     const battle = createBattle();
     const { skill, caster, app } = battle;
+    assert.equal(skill.isSkillReady(), true);
+    skill.consumeCooldown();
     assert.equal(skill.isSkillReady(), false);
+    skill.initUI();
+    assert.equal(skill.isSkillReady(), true);
+    skill.consumeCooldown();
     caster.unitBrain.hasHatred = false;
     skill.update(20);
     caster.unitBrain.hasHatred = true;

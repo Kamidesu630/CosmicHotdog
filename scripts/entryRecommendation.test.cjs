@@ -55,7 +55,12 @@ function stats(key, nextLevel = 1) {
 
 /** 使用正式卡牌显隐方法，初始状态故意保留旧标签以检查刷新 */
 function card() {
-    return Object.assign(new Card(), { views: { tag: { active: true } }, _displayVersion: 0 });
+    /** 固定层级 entry/tag 中的推荐标签 */
+    const tag = { active: true };
+    return Object.assign(new Card(), { views: { entry: { getChildByName(name) {
+        assert.equal(name, 'tag');
+        return tag;
+    } } }, _displayVersion: 0 });
 }
 
 /** 按真实窗口模式配置候选，再运行正式推荐逻辑 */
@@ -73,7 +78,7 @@ function display(mode, candidates) {
 
 /** 读取当前标签显隐状态 */
 function tags(window) {
-    return window._displayedCardRuntimeList.map(runtime => runtime.card.views.tag.active);
+    return window._displayedCardRuntimeList.map(runtime => runtime.card.views.entry.getChildByName('tag').active);
 }
 
 test('全部十种武器按指定顺序比较，高等级始终优先，进化沿用来源顺序', () => {
@@ -131,11 +136,11 @@ test('刷新重新比较，卡牌回收和重新展示清除旧标签，彩词�
     /** 上一轮推荐卡牌，继续验证回收与重新展示 */
     const reusedCard = window._displayedCardRuntimeList[2].card;
     reusedCard.resetForRecycle();
-    assert.equal(reusedCard.views.tag.active, false);
+    assert.equal(reusedCard.views.entry.getChildByName('tag').active, false);
     assert.equal(reusedCard._clickHandler, null);
     reusedCard.setRecommended(true);
     reusedCard.prepareDisplay(() => true);
-    assert.equal(reusedCard.views.tag.active, false);
+    assert.equal(reusedCard.views.entry.getChildByName('tag').active, false);
     assert.deepEqual(tags(display(types.entryWindowModel.colorAffix, [{ type: 3 }, { type: 3 }])), [false, false]);
     assert.deepEqual(tags(display(types.entryWindowModel.mixing, [{ type: 3 }, { type: 1, statsEntryCandidate: stats('pickupRange') }])), [false, true]);
 });
@@ -146,7 +151,7 @@ test('三个实际卡牌预制体均提供唯一的推荐标签节点', () => {
         const prefab = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../assets/res/battle/battleCommon/prefab/common', name + '.prefab'), 'utf8'));
         const nodes = prefab.filter(item => item.__type__ === 'cc.Node' && item._name === 'tag');
         assert.equal(nodes.length, 1, name);
-        assert.equal(prefab[nodes[0]._parent.__id__]._name, 'content');
+        assert.equal(prefab[nodes[0]._parent.__id__]._name, 'entry');
         assert.ok(nodes[0]._components.some(ref => prefab[ref.__id__].__type__ === 'cc.Sprite'));
     }
 });

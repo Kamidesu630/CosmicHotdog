@@ -42,7 +42,6 @@ export class EntrySelectCard extends BaseWindow {
         this.views['star'] = null;
         this.views['entry'] = null;
         this.views['light'] = null;
-        this.views['tag'] = null;
     }
 
     /** 初始化卡牌基础视图和一次性组件缓存 */
@@ -66,7 +65,7 @@ export class EntrySelectCard extends BaseWindow {
 
     /** 显示或隐藏当前卡牌的推荐标签 */
     public setRecommended(isRecommended: boolean) {
-        this.views['tag'].active = isRecommended;
+        this.views['entry'].getChildByName('tag').active = isRecommended;
     }
 
     /** 触摸取消时仍命中卡牌，则确认选择 */
