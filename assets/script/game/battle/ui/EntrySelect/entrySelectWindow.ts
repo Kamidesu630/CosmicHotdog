@@ -19,6 +19,13 @@ import {
 } from './entrySelectTypes';
 const { ccclass } = _decorator;
 
+/** 同等级武器推荐顺序，进化武器沿用来源武器的顺序 */
+const WEAPON_RECOMMENDATION_ORDER = [1001, 1009, 1010, 1005, 1003, 1007, 1002, 1006, 1011, 1008];
+/** 属性推荐顺序，其余功能性属性并列排在末尾 */
+const STATS_RECOMMENDATION_ORDER = [
+    'attack', 'critRate', 'moveSpeed', 'cooldownReduce', 'skillRange', 'duration', 'damageReduction', 'healthRegen',
+];
+
 /** 当前展示卡牌运行时数据 */
 interface DisplayedEntryCardRuntime {
     /** 所属对象池键 */
@@ -259,12 +266,79 @@ export class EntrySelectWindow extends BaseWindow {
 
         try {
             await this.initializeWindow();
+            this.refreshRecommendation();
             await this.playDisplayedCardEnterSequence();
         }
         finally {
             this._isProcessing = false;
             this.refreshActionButtonState();
         }
+    }
+
+    /** 只在候选加载完成后比较一次，同优先级保留靠前的卡牌 */
+    private refreshRecommendation() {
+        /** 本轮唯一推荐卡牌下标，彩词条没有推荐规则 */
+        let recommendedIndex = -1;
+        /** 当前最高推荐值，普通功能性属性为零 */
+        let bestValue = -1;
+        for (let i = 0; i < this._displayedCardRuntimeList.length; i++) {
+            /** 当前卡牌推荐值 */
+            const value = this.getCandidateRecommendationValue(i);
+            if (value > bestValue) {
+                bestValue = value;
+                recommendedIndex = i;
+            }
+        }
+        for (let i = 0; i < this._displayedCardRuntimeList.length; i++) {
+            this._displayedCardRuntimeList[i].card.setRecommended(i === recommendedIndex);
+        }
+    }
+
+    /** 取得当前模式指定卡牌的推荐值 */
+    private getCandidateRecommendationValue(candidateIndex: number) {
+        switch (this.model) {
+            case entryWindowModel.stats:
+                return this.getStatsRecommendationValue(this._statsEntryCandidateList[candidateIndex]);
+            case entryWindowModel.weapon:
+            case entryWindowModel.advanceWeapon:
+                return this.getWeaponRecommendationValue(this._weaponEntryCandidateList[candidateIndex]);
+            case entryWindowModel.mixing:
+            case entryWindowModel.colorAffix: {
+                /** 当前混合候选 */
+                const candidate = this._mixedEntryCandidateList[candidateIndex];
+                switch (candidate.type) {
+                    case MixedEntryCandidateType.stats:
+                        return this.getStatsRecommendationValue(candidate.statsEntryCandidate);
+                    case MixedEntryCandidateType.weapon:
+                        return this.getWeaponRecommendationValue(candidate.weaponEntryCandidate);
+                    case MixedEntryCandidateType.colorAffix:
+                        return -1;
+                }
+                throw new Error(`[EntrySelectWindow] 未支持的推荐词条类型: type=${candidate.type}`);
+            }
+        }
+        throw new Error(`[EntrySelectWindow] 未支持的推荐窗口模式: mode=${this.model}`);
+    }
+
+    /** 属性忽略等级，其他功能性属性统一为零 */
+    private getStatsRecommendationValue(candidate: StatsEntryCandidate) {
+        /** 当前属性在固定推荐顺序中的位置 */
+        const orderIndex = STATS_RECOMMENDATION_ORDER.indexOf(candidate.entryRuntime.key);
+        return orderIndex === -1 ? 0 : STATS_RECOMMENDATION_ORDER.length - orderIndex;
+    }
+
+    /** 武器按展示等级优先、同级按种类排序，最低一级也高于所有属性 */
+    private getWeaponRecommendationValue(candidate: WeaponEntryCandidate) {
+        /** 进化武器使用来源武器编号匹配推荐顺序 */
+        const weaponId = candidate.weaponEntryRuntime.isAdvance
+            ? candidate.weaponEntryRuntime.sourceWeaponEntryId
+            : candidate.weaponEntryRuntime.entryId;
+        /** 当前武器在固定推荐顺序中的位置 */
+        const orderIndex = WEAPON_RECOMMENDATION_ORDER.indexOf(weaponId);
+        if (orderIndex === -1) {
+            throw new Error(`[EntrySelectWindow] 武器未配置推荐顺序: entryId=${weaponId}`);
+        }
+        return (candidate.nextLevel + 1) * WEAPON_RECOMMENDATION_ORDER.length - orderIndex;
     }
 
     /** 初始化属性词条三选一 */

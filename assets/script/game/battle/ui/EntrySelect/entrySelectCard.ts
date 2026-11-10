@@ -42,13 +42,13 @@ export class EntrySelectCard extends BaseWindow {
         this.views['star'] = null;
         this.views['entry'] = null;
         this.views['light'] = null;
+        this.views['tag'] = null;
     }
 
     /** 初始化卡牌基础视图和一次性组件缓存 */
     public initUI(data?: any) {
         super.initUI(data);
         this.addListener();
-        this.initializeStarSlots();
     }
     private addListener() {
         if (this._isBaseComponentInitialized) {
@@ -60,6 +60,13 @@ export class EntrySelectCard extends BaseWindow {
 
         this._animation = this.node.getComponent(Animation);
         this._button = this.node.getComponent(Button);
+        this.initializeStarSlots();
+        this.setRecommended(false);
+    }
+
+    /** 显示或隐藏当前卡牌的推荐标签 */
+    public setRecommended(isRecommended: boolean) {
+        this.views['tag'].active = isRecommended;
     }
 
     /** 触摸取消时仍命中卡牌，则确认选择 */
@@ -233,12 +240,14 @@ export class EntrySelectCard extends BaseWindow {
     public resetForRecycle() {
         this._displayVersion += 1;
         this._clickHandler = null;
+        this.setRecommended(false);
     }
 
     /** 准备本次卡牌展示 */
     private prepareDisplay(clickHandler: EntrySelectCardClickHandler) {
         this._displayVersion += 1;
         this._clickHandler = clickHandler;
+        this.setRecommended(false);
         return this._displayVersion;
     }
 
@@ -249,10 +258,7 @@ export class EntrySelectCard extends BaseWindow {
         }
         const entry = this.views['entry'];
         const layout = entry.getChildByName('layout');
-        const template = layout?.getChildByName('levelStart');
-        if (!template || !template.getChildByName('empty') || !template.getChildByName('startLighten')) {
-            throw new Error('[EntrySelectCard] 星位模板 entry/layout/levelStart 缺少 empty 或 startLighten 节点');
-        }
+        const template = layout.getChildByName('levelStart');
         this._starLayout = layout;
         this._starSlots.push(template);
         for (let i = 1; i < 6; i++) {

@@ -114,16 +114,17 @@ test('同一卡牌复用时，一次性词条隐藏星级及New，普通词条�
     await runtime.ensureInitialized();
     const app = { loadResMgr: { loadAsset: async () => ({}) } };
     const Card = methods('assets/script/game/battle/ui/EntrySelect/entrySelectCard.ts',
-        ['initializeStatsEntry', 'prepareDisplay', 'updateStarSlots'], {
+        ['initializeStatsEntry', 'prepareDisplay', 'updateStarSlots', 'setRecommended'], {
             app, SpriteFrame: class {}, Label: class {}, Sprite: class {}, RichText: class {},
             EntrySelectDescBuilder: { buildEffectNameText: () => '', buildStatsDescription: () => '', wrapWeaponDescRichText: value => value },
         });
     /** 固定节点结构，仅保存被正式方法更新的状态。 */
     const node = () => ({ active: true, string: '', getComponent() { return this; }, getChildByName() { return this; }, get node() { return this; } });
     const host = { _displayVersion: 0, _starLayout: { active: true }, _starSlots: [],
-        views: Object.fromEntries(['level', 'icon', 'light', 'txt', 'txt_1', 'txt_2'].map(name => [name, node()])),
+        views: Object.fromEntries(['level', 'icon', 'light', 'txt', 'txt_1', 'txt_2', 'tag'].map(name => [name, node()])),
         loadEntryLight: async () => ({}), initializeStarSlots() {} };
     host.prepareDisplay = Card.prototype.prepareDisplay;
+    host.setRecommended = Card.prototype.setRecommended;
     host.updateStarSlots = Card.prototype.updateStarSlots;
     for (const id of [101, 114, 101]) {
         /** 每轮使用当前真实词条运行时，验证对象池重复使用。 */
@@ -133,6 +134,7 @@ test('同一卡牌复用时，一次性词条隐藏星级及New，普通词条�
         }, () => true);
         assert.equal(host._starLayout.active, id !== 114);
         assert.equal(host.views.level.active, id !== 114);
+        assert.equal(host.views.tag.active, false);
     }
 });
 
