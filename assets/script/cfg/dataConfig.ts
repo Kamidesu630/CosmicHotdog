@@ -9,7 +9,7 @@ const LOCAL_GAME_CONFIG_BUNDLE_NAME = 'gameConfig';
  * https://cdn.taozigame.com/lt/iaa2/CosmicHotdog/production/wx/9.01/gameConfig
  * https://cdn.taozigame.com/lt/iaa2/CosmicHotdog/gameConfig
 */
-const GAME_CONFIG_CDN_URL = 'https://cdn.taozigame.com/lt/iaa2/CosmicHotdog/production/wx/1.0.20/gameConfig';
+const GAME_CONFIG_CDN_URL = 'https://cdn.taozigame.com/lt/iaa2/CosmicHotdog/production/dy/0.0.6/gameConfig';
 /** 单张配置表下载超时时间（毫秒） */
 const CONFIG_REQUEST_TIMEOUT = 3000;
 /** 配置表并发下载数量，抖音小游戏按平台请求上限使用十五路 */
@@ -341,8 +341,8 @@ export class DataConfig {
                 continue;
             }
             try {
-                /** 本地缓存解析结果 */
-                const rawTable = JSON.parse(content) as unknown;
+                /** 仅移除正文开头的 UTF-8 BOM，兼容已缓存的带标记配置 */
+                const rawTable = JSON.parse(content.charCodeAt(0) === 0xFEFF ? content.slice(1) : content) as unknown;
                 this.validateRawTable(tableName, rawTable);
                 cachedTableList.push({ tableName, rawTable, content, needPersist: false });
             } catch (error) {
@@ -463,8 +463,8 @@ export class DataConfig {
     /** 解析并校验远程 JSON 内容。 */
     private parseRemoteTable(tableName: string, content: string): unknown {
         try {
-            /** JSON 解析结果 */
-            const rawTable = JSON.parse(content) as unknown;
+            /** 仅移除正文开头的 UTF-8 BOM，配置正文仍按标准 JSON 严格解析 */
+            const rawTable = JSON.parse(content.charCodeAt(0) === 0xFEFF ? content.slice(1) : content) as unknown;
             this.validateRawTable(tableName, rawTable);
             return rawTable;
         } catch (error) {
