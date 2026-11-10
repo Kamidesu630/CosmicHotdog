@@ -132,3 +132,32 @@ test('普攻组件按配置选择近战或远程，巫婆弹丸数量与散射�
         }
     }
 });
+
+test('远程起手后目标失效时取消发射并解除攻击锁，有效目标仍正常生成弹丸', async () => {
+    for (const reason of ['empty', 'unregistered', 'valid']) {
+        /** 记录索引访问、攻击取消和实际弹丸生成 */
+        const events = [];
+        const target = {};
+        const app = { combatData: { unitRegistrySystem: {
+            getUnitByNode(node) {
+                assert.notEqual(node, null, '远程发射不得查询空目标');
+                events.push('lookup');
+                return reason === 'unregistered' ? null : { node: target };
+            },
+        } } };
+        const Attack = extractClass('assets/script/game/entity/unit/unitRangedAttack.ts', ['executeAttack'], {
+            app, Vec3: { subtract() {} },
+        });
+        const attack = Object.assign(new Attack(), {
+            unitBrain: { attackTarget: reason === 'empty' ? null : target, attackTargetPosition: {} },
+            unitController: { campId: 1, forceAiIdleState() { events.push('cancel'); },
+                views: { body: { getWorldPosition() {} } } },
+            _fireWorldPosition: {}, _targetWorldPosition: { set() {} }, _singleBulletDirection: { normalize() {} },
+            _buildShotCombatData: () => ({ attack: 25 }),
+            async _spawnBulletsByDirection(direction, data, node) { assert.equal(node, target); events.push('bullet'); },
+        });
+        await attack.executeAttack();
+        assert.deepEqual(events, reason === 'empty' ? ['cancel']
+            : reason === 'unregistered' ? ['lookup', 'cancel'] : ['lookup', 'bullet']);
+    }
+});

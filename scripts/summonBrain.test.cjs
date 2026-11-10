@@ -32,12 +32,22 @@ function createBattle() {
     const animations = [];
     let queries = 0;
     let hardControlled = false;
+    /** 命中时访问单位索引的次数 */
+    let attackLookups = 0;
+    /** 待机分离入口调用次数，用于验证攻击和暂停状态 */
+    let separationUpdates = 0;
     /** 游戏上下文 */
     const app = { commonModel: { gameStatus: true }, combatData: {
         heroData: { node: hero },
         battleTimeSystem: { elapsedSeconds: 0 },
         battleEffectSystem: { isUnitHardControlled: () => hardControlled },
         unitRegistrySystem: {
+            getUnitByNode(node) {
+                assert.notEqual(node, null, '空攻击目标不得传入固定单位索引接口');
+                attackLookups++;
+                for (const unit of units.values()) if (unit.node === node) return unit;
+                return null;
+            },
             hasUnit: id => units.has(id),
             getUnitWorldPositionByNode: (node, out) => node.getWorldPosition(out),
             findTargetsInRangeByWorldPosition(position, camp, radius) {
@@ -69,17 +79,20 @@ function createBattle() {
     /** 正式控制器与召唤物决策 */
     const { UnitController } = load('unitController');
     const { SummonBrain } = load('summonBrain');
+    const { UnitMeleeAttack } = load('unitMeleeAttack');
     const controller = new UnitController();
     const brain = new SummonBrain();
     const node = new Node();
     /** 当前单位数值 */
-    const stats = { isDead: false, attackRange: 50, chaseRange: 500, attackInterval: 1, currentHp: 40, maxHealth: 100,
+    const stats = { isDead: false, attack: 25, attackRange: 50, chaseRange: 500, attackInterval: 1, currentHp: 40, maxHealth: 100,
         heal(amount) { this.currentHp = Math.min(this.maxHealth, this.currentHp + amount); } };
     controller.unitData = { naturalHpRegen: 10 };
     controller.unitStats = stats;
     controller.unitBrain = brain;
+    controller.unitAttack = Object.assign(new UnitMeleeAttack(), { unitController: controller, unitBrain: brain, unitStats: stats, node });
     controller.unitMove = {
         setLocalFlowNavigationEnabled() {}, stop() { moves.push('stop'); }, faceTarget() {},
+        processStationarySeparation() { separationUpdates++; },
         moveToAttackRange(position, range) { moves.push({ x: position.x, y: position.y, range }); },
     };
     controller.unitAnimation = {
@@ -95,11 +108,14 @@ function createBattle() {
     /** 添加具有独立出生编号的候选目标 */
     function enemy(x, y = 0, campId = 2) {
         /** 新出生的单位 */
-        const unit = { unitId: units.size + 1, node: new Node(x, y), campId, stats: { isDead: false }, body: null };
+        const unit = { unitId: units.size + 1, node: new Node(x, y), campId,
+            stats: { isDead: false, damage: 0, takeDamage(amount) { this.damage += amount; } }, body: null };
         units.set(unit.unitId, unit);
         return unit;
     }
     return { brain, controller, node, hero, stats, units, moves, animations, app, UnitStatus, enemy,
+        get attackLookups() { return attackLookups; },
+        get separationUpdates() { return separationUpdates; },
         get queries() { return queries; }, setHardControlled(value) { hardControlled = value; } };
 }
 
@@ -135,6 +151,62 @@ test('骷髅兵按战斗整秒继承回血，硬控不停回血，暂停死亡�
     battle.brain.initUI();
     battle.brain.update(0.1);
     assert.equal(battle.stats.currentHp, 40);
+});
+
+test('骷髅起手后目标死亡、回收或越界，动画命中时取消攻击并解除锁，不查询空节点', () => {
+    for (const reason of ['dead', 'recycled', 'outOfRange']) {
+        /** 正式召唤决策和近战组件串联，命中前不再推进一次AI更新 */
+        const battle = createBattle();
+        const target = battle.enemy(30);
+        battle.brain.update(0.016);
+        assert.equal(battle.controller.isBusy(), true);
+        if (reason === 'dead') target.stats.isDead = true;
+        if (reason === 'recycled') battle.units.delete(target.unitId);
+        if (reason === 'outOfRange') battle.hero.worldPosition.x = 1000;
+        assert.equal(battle.brain.attackTarget, null);
+        battle.controller.executeAttack();
+        assert.equal(battle.attackLookups, 0);
+        assert.equal(target.stats.damage, 0);
+        assert.equal(battle.controller.isBusy(), false);
+        assert.equal(battle.controller.getCurrentStatus(), battle.UnitStatus.IDLE);
+        assert(battle.animations.includes('cancel'));
+    }
+});
+
+test('近战命中正常结算一次伤害，缓存目标在注销后解除攻击锁而不结算', () => {
+    /** 正常命中执行真实近战入口 */
+    const battle = createBattle();
+    const target = battle.enemy(30);
+    battle.brain.update(0.016);
+    battle.controller.executeAttack();
+    assert.equal(target.stats.damage, 25);
+    assert.equal(battle.attackLookups, 1);
+    /** 模拟普通脑仍保留已注销节点，区别于召唤脑主动返回空目标 */
+    battle.units.delete(target.unitId);
+    Object.defineProperty(battle.brain, 'attackTarget', { value: target.node });
+    battle.controller.executeAttack();
+    assert.equal(target.stats.damage, 25);
+    assert.equal(battle.controller.isBusy(), false);
+    assert.equal(battle.controller.getCurrentStatus(), battle.UnitStatus.IDLE);
+});
+
+test('召唤物攻击忙碌时仍应用待机分离，暂停、硬控和死亡时不分离', () => {
+    /** 骷髅进入攻击动画后继续保持单位间距 */
+    const battle = createBattle();
+    battle.enemy(30);
+    battle.brain.update(0.016);
+    assert.equal(battle.controller.isBusy(), true);
+    battle.brain.update(0.016);
+    assert.equal(battle.separationUpdates, 2);
+    battle.app.commonModel.gameStatus = false;
+    battle.brain.update(0.016);
+    battle.app.commonModel.gameStatus = true;
+    battle.setHardControlled(true);
+    battle.brain.update(0.016);
+    battle.setHardControlled(false);
+    battle.stats.isDead = true;
+    battle.brain.update(0.016);
+    assert.equal(battle.separationUpdates, 2);
 });
 
 test('召唤后攻击附近敌人，攻击冷却期间不重复起手', () => {

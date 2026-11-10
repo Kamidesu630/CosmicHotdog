@@ -38,7 +38,7 @@ function loadMovement(relativePath, app) {
         if (name === 'cc') return { _decorator: { ccclass: () => value => value }, Component: class {}, Vec3: TestVector };
         if (name.endsWith('/app')) return { default: app };
         if (name.endsWith('/baseWindow')) return { BaseWindow: class { views = {}; } };
-        if (name.endsWith('/unitRegistrySystem')) return { BattleUnitType: { ENEMY: 'enemy' } };
+        if (name.endsWith('/unitRegistrySystem')) return { BattleUnitType: { ENEMY: 'enemy', ALLY: 'ally' } };
         if (name.endsWith('/radialCrowdSolver')) return { RadialCrowdSolver };
         if (name.endsWith('/localFlowFieldTypes')) return { MonsterNavigationMode: { DIRECT: 0 } };
         throw new Error(`未声明的移动测试依赖: ${name}`);
@@ -54,7 +54,7 @@ function movementBattle() {
     const app = { commonModel: { gameStatus: true }, combatData: {
         isSunriseVictoryPending: false,
         heroData: { node: { getWorldPosition(out) { return out.set(0, 0, 0); } } },
-        unitRegistrySystem: { getUnitsByType: () => [...units.values()], getUnit: id => units.get(id) },
+        unitRegistrySystem: { getUnitsByType: type => [...units.values()].filter(runtime => runtime.controller.campId === (type === 'ally' ? 1 : 2)), getUnit: id => units.get(id) },
         battleVisualCullingSystem: { isWorldPositionInsideRvoRange: () => true },
         battleEffectSystem: { isUnitHardControlled: () => false, isUnitKnockedBack: () => false },
         playerCollisionSystem: { isDirectPathClear: () => true },
@@ -66,13 +66,14 @@ function movementBattle() {
     const system = new UnitMovementSystem();
     app.combatData.unitMovementSystem = system;
     /** 创建并登记真实移动组件 */
-    function add(id, x, y) {
+    function add(id, x, y, summon = false) {
         /** 当前怪物的正式移动组件 */
         const move = new UnitMove();
         move.node = { activeInHierarchy: true, getWorldPosition: out => out.set(x, y, 0) };
         move.unitStats = { size: 15, speed: 100, isDead: false,
-            unitController: { unitType: 'enemy', campId: 2, unitData: {}, isEnemySkillBehaviorLocked: false } };
-        move._localFlowNavigationEnabled = true;
+            unitController: { unitType: 'enemy', campId: summon ? 1 : 2,
+                unitData: summon ? { brainTypeOverride: 'summon' } : {}, isEnemySkillBehaviorLocked: false } };
+        move._localFlowNavigationEnabled = !summon;
         /** 当前出生身份 */
         const runtime = { unitId: id, move, controller: move.unitStats.unitController };
         move.bindUnitRuntime(runtime);
@@ -307,4 +308,103 @@ test('地图阻塞会阻止修正和原导航速度穿墙，硬控和过期结�
     const expired = new TestVector(-100, 0, 0);
     move.applyRadialCrowdVelocity(expired, 1 / 60);
     assert.equal(expired.y, 0);
+});
+
+test('完全重叠的召唤物待机后逐渐分开，复用既有空间分桶且不与敌群互推', () => {
+    /** 四只友军与同位置的普通敌人 */
+    const battle = movementBattle();
+    const positions = [];
+    const summons = [];
+    for (let index = 0; index < 4; index++) {
+        /** 模拟实际节点坐标，位移和分离仍由正式移动组件计算 */
+        const position = new TestVector(100, 0, 0);
+        const move = battle.add(index + 1, 100, 0, true);
+        move.node.getWorldPosition = out => out.set(position);
+        move.applyWorldPosition = next => position.set(next);
+        positions.push(position);
+        summons.push(move);
+    }
+    const enemy = battle.add(10, 100, 0);
+    for (let frame = 0; frame < 300; frame++) {
+        battle.system.update(1 / 60);
+        for (const move of summons) move.processStationarySeparation(1 / 60);
+    }
+    assert.equal(enemy._crowdCorrection.lengthSqr(), 0);
+    assert.equal(battle.system._crowdAgents.filter(agent => agent.group === 3).length, 4);
+    for (let first = 0; first < positions.length; first++) {
+        for (let second = first + 1; second < positions.length; second++) {
+            assert(Math.hypot(positions[first].x - positions[second].x, positions[first].y - positions[second].y) >= 43);
+        }
+    }
+});
+
+test('召唤物跟随或追敌时应用分流，移动速度受限且无需启用玩家流场', () => {
+    /** 使用真实移动入口推进两只靠近的召唤物 */
+    const battle = movementBattle();
+    const moves = [battle.add(1, 100, -10, true), battle.add(2, 100, 10, true)];
+    const positions = [new TestVector(100, -10, 0), new TestVector(100, 10, 0)];
+    for (let index = 0; index < moves.length; index++) {
+        /** 仅替换场景写坐标与左右翻转，保留全部移动速度和地图检查 */
+        const move = moves[index];
+        move.node.getWorldPosition = out => out.set(positions[index]);
+        move.applyWorldPosition = next => positions[index].set(next);
+        move.updateFacingByX = () => {};
+        move._isMoving = true;
+        move._flowDirection.set(-1, 0, 0);
+        move._targetWorldPosition.set(0, 0, 0);
+        move._attackRange = 10;
+    }
+    battle.system.update(0.1);
+    for (const move of moves) {
+        assert.equal(move._localFlowNavigationEnabled, false);
+        assert.equal(move._playerFlowTargetActive, false);
+        move.processMovement(0.1);
+        assert(move._currentVelocity.lengthSqr() <= move.unitStats.speed ** 2 + 1e-7);
+    }
+    assert(positions[0].y < -10);
+    assert(positions[1].y > 10);
+});
+
+test('召唤物离屏和敌群退散时仍保持间距，硬控、击退及障碍禁止额外位移', () => {
+    /** 离屏的两只召唤物和一只退散敌人 */
+    const battle = movementBattle();
+    const first = battle.add(1, 100, -10, true);
+    battle.add(2, 100, 10, true);
+    battle.add(3, 100, 0);
+    battle.app.combatData.isEnemyRetreating = true;
+    battle.app.combatData.battleVisualCullingSystem.isWorldPositionInsideRvoRange = () => false;
+    battle.system.update(0.1);
+    assert.equal(battle.system._crowdAgents.length, 2);
+    assert(first._crowdCorrection.lengthSqr() > 0);
+    /** 已算好的修正在受控状态和碰撞阻塞时不能改变节点 */
+    let writes = 0;
+    first.applyWorldPosition = () => writes++;
+    battle.app.combatData.battleEffectSystem.isUnitHardControlled = () => true;
+    first.processStationarySeparation(0.1);
+    battle.app.combatData.battleEffectSystem.isUnitHardControlled = () => false;
+    battle.app.combatData.battleEffectSystem.isUnitKnockedBack = () => true;
+    first.processStationarySeparation(0.1);
+    battle.app.combatData.battleEffectSystem.isUnitKnockedBack = () => false;
+    battle.app.combatData.playerCollisionSystem.isDirectPathClear = () => false;
+    first.processStationarySeparation(0.1);
+    assert.equal(writes, 0);
+});
+
+test('高速召唤物不扩大敌群邻居扫描，混合求解操作数等于两个独立分组之和', () => {
+    /** 完成真实求解并累计空间格与配对操作数 */
+    function work(agents) {
+        const solver = new RadialCrowdSolver();
+        solver.begin(agents, 0, 0);
+        let operations = 0;
+        while (!solver.isComplete) operations += solver.process(4096);
+        return { operations, agents };
+    }
+    /** 普通敌群与移速显著更高的一只召唤物 */
+    const enemies = Array.from({ length: 24 }, (_, index) => agent(index + 1, 50 + index % 6 * 30, Math.floor(index / 6) * 30));
+    const summon = agent(100, 80, 0, { group: 3, speed: 2000 });
+    const enemyWork = work(enemies.map(value => ({ ...value })));
+    const summonWork = work([{ ...summon }]);
+    const mixedWork = work([...enemies.map(value => ({ ...value })), { ...summon }]);
+    assert.equal(mixedWork.operations, enemyWork.operations + summonWork.operations);
+    assert.deepEqual(mixedWork.agents.filter(value => value.group === 0), enemyWork.agents);
 });

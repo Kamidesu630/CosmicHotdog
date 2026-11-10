@@ -21,7 +21,7 @@ export class UnitMove extends BaseWindow {
     private readonly _crowdCorrection = new Vec3();
     /** 最近一次圈层结果对应的移动系统时间 */
     private _crowdResultTime = Number.NEGATIVE_INFINITY;
-    /** 本次出生的避让组：普通单位零、狼一、飞龙二。 */
+    /** 本次出生的避让组：普通敌人零、狼一、飞龙二、玩家召唤物三。 */
     private _crowdGroup = 0;
     /** 最长拦截预判时间 */
     private readonly _maxInterceptSeconds: number = 2;
@@ -106,7 +106,8 @@ export class UnitMove extends BaseWindow {
         this._unitRuntime = runtime;
         /** 出生时缓存分组，避免每帧重复读取配置。 */
         const data = this.unitStats.unitController.unitData;
-        this._crowdGroup = data.behaviorType === 'wolf' ? 1 : data.flying === true ? 2 : 0;
+        this._crowdGroup = this.unitStats.unitController.campId === 1 && data.brainTypeOverride === 'summon'
+            ? 3 : data.behaviorType === 'wolf' ? 1 : data.flying === true ? 2 : 0;
     }
 
     /** 由统一调度器推进一次活跃移动 */
@@ -175,13 +176,14 @@ export class UnitMove extends BaseWindow {
 
         const moveSpeed = this.unitStats.speed;
         this._moveDirection.set(this._flowDirection).multiplyScalar(moveSpeed);
-        if ((this._localFlowNavigationEnabled || this._crowdGroup === 2)
+        if (this._crowdGroup === 3 || (this._localFlowNavigationEnabled || this._crowdGroup === 2)
             && this._playerFlowTargetActive) {
-            this._isInsideRvoCameraRange = app.combatData.battleVisualCullingSystem.isWorldPositionInsideRvoRange(
-                this._worldPosition,
-                this._isInsideRvoCameraRange,
-            );
-            if (this._isInsideRvoCameraRange) {
+            // 召唤物数量较少，离屏跟随时也维持间距，敌群继续按相机范围裁剪。
+            if (this._crowdGroup !== 3) {
+                this._isInsideRvoCameraRange = app.combatData.battleVisualCullingSystem.isWorldPositionInsideRvoRange(
+                    this._worldPosition, this._isInsideRvoCameraRange);
+            }
+            if (this._crowdGroup === 3 || this._isInsideRvoCameraRange) {
                 this.applyRadialCrowdVelocity(this._moveDirection, deltaTime);
             }
         }
@@ -506,19 +508,21 @@ export class UnitMove extends BaseWindow {
 
     /** 攻击或待机只应用统一圈层计算的分离量，不重复搜索邻居 */
     public processStationarySeparation(deltaTime: number) {
-        if (this._isMoving || !this._playerFlowTargetActive || !this.canApplyCrowdCorrection()) return;
+        if (this._isMoving || this._crowdCorrection.lengthSqr() <= 0.0001
+            || this._crowdGroup !== 3 && !this._playerFlowTargetActive || !this.canApplyCrowdCorrection()) return;
         this.node.getWorldPosition(this._worldPosition);
-        this._isInsideRvoCameraRange = app.combatData.battleVisualCullingSystem.isWorldPositionInsideRvoRange(
-            this._worldPosition, this._isInsideRvoCameraRange);
-        if (!this._isInsideRvoCameraRange) return;
+        if (this._crowdGroup !== 3) {
+            this._isInsideRvoCameraRange = app.combatData.battleVisualCullingSystem.isWorldPositionInsideRvoRange(
+                this._worldPosition, this._isInsideRvoCameraRange);
+            if (!this._isInsideRvoCameraRange) return;
+        }
         this._nextWorldPosition.set(
             this._worldPosition.x + this._crowdCorrection.x * Math.min(deltaTime, 0.1),
             this._worldPosition.y + this._crowdCorrection.y * Math.min(deltaTime, 0.1),
             this._worldPosition.z,
         );
-        if (this._crowdCorrection.lengthSqr() > 0.0001
-            && (this._crowdGroup === 2 || app.combatData.playerCollisionSystem.isDirectPathClear(
-                this._worldPosition, this._nextWorldPosition, this.unitStats.size))) {
+        if (this._crowdGroup === 2 || app.combatData.playerCollisionSystem.isDirectPathClear(
+            this._worldPosition, this._nextWorldPosition, this.unitStats.size)) {
             this.applyWorldPosition(this._nextWorldPosition);
         }
     }
@@ -632,12 +636,15 @@ export class UnitMove extends BaseWindow {
 
     /** 为玩家中心分帧避让写入当前出生的快照，施法与强控单位作为不可推动障碍 */
     public writeRadialCrowdAgent(agent: RadialCrowdAgent) {
-        if ((!this._localFlowNavigationEnabled && this._crowdGroup !== 2) || this.unitStats.unitController.unitType !== 'enemy'
-            || this.unitStats.unitController.campId !== 2 || this.unitStats.isDead || !this.node.activeInHierarchy) return false;
+        if (this._crowdGroup !== 3 && ((!this._localFlowNavigationEnabled && this._crowdGroup !== 2)
+            || this.unitStats.unitController.unitType !== 'enemy' || this.unitStats.unitController.campId !== 2)
+            || this.unitStats.isDead || !this.node.activeInHierarchy) return false;
         this.node.getWorldPosition(this._worldPosition);
-        this._isInsideRvoCameraRange = app.combatData.battleVisualCullingSystem.isWorldPositionInsideRvoRange(
-            this._worldPosition, this._isInsideRvoCameraRange);
-        if (!this._isInsideRvoCameraRange) return false;
+        if (this._crowdGroup !== 3) {
+            this._isInsideRvoCameraRange = app.combatData.battleVisualCullingSystem.isWorldPositionInsideRvoRange(
+                this._worldPosition, this._isInsideRvoCameraRange);
+            if (!this._isInsideRvoCameraRange) return false;
+        }
         agent.id = this._unitRuntime.unitId;
         agent.group = this._crowdGroup;
         agent.x = this._worldPosition.x;
@@ -647,7 +654,7 @@ export class UnitMove extends BaseWindow {
         agent.mobility = this.unitStats.unitController.isEnemySkillBehaviorLocked
             || app.combatData.battleEffectSystem.isUnitHardControlled(this.node)
             || app.combatData.battleEffectSystem.isUnitKnockedBack(this.node)
-            || (this._isMoving && !this._playerFlowTargetActive)
+            || (this._isMoving && !this._playerFlowTargetActive && this._crowdGroup !== 3)
             ? 0 : this._isMoving ? 1 : 0.2;
         agent.preferredX = this._isMoving ? this._flowDirection.x * agent.speed : 0;
         agent.preferredY = this._isMoving ? this._flowDirection.y * agent.speed : 0;
@@ -662,7 +669,7 @@ export class UnitMove extends BaseWindow {
 
     /** 仅对仍在普通追击或待机的单位应用有效修正，强制移动不受影响 */
     private canApplyCrowdCorrection() {
-        return (this._localFlowNavigationEnabled || this._crowdGroup === 2)
+        return (this._localFlowNavigationEnabled || this._crowdGroup === 2 || this._crowdGroup === 3)
             && app.combatData.unitMovementSystem.elapsedSeconds - this._crowdResultTime <= this._crowdResultLifetime
             && !this.unitStats.unitController.isEnemySkillBehaviorLocked
             && !app.combatData.battleEffectSystem.isUnitHardControlled(this.node)

@@ -58,6 +58,8 @@ export class SummonBrain extends UnitBrainBase {
             this.unitController.forceStunIdleState();
             return;
         }
+        // 跟随中的分离由移动调度执行，待机和攻击时仅应用已有修正，不重复搜索邻居。
+        this.unitController.unitMove.processStationarySeparation(dt);
         this._attackTimer += dt;
         this._targetCheckTimer -= dt;
         /** 召唤物距玩家的距离平方 */

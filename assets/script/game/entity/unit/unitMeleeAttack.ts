@@ -16,9 +16,15 @@ export class UnitMeleeAttack extends UnitAttackBase {
     public executeAttack() {
         /** 当前攻击目标 */
         const attackTarget = this.unitBrain.attackTarget;
+        // 起手到命中帧之间目标可能死亡、回收或越界，取消本次攻击并解除行为锁。
+        if (attackTarget === null) {
+            this.unitController.forceAiIdleState();
+            return;
+        }
         /** 当前目标单位缓存 */
         const targetRuntime = app.combatData.unitRegistrySystem.getUnitByNode(attackTarget);
         if (targetRuntime === null) {
+            this.unitController.forceAiIdleState();
             return;
         }
         if (this.unitController.campId === 2) {

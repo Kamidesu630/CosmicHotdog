@@ -76,9 +76,15 @@ export class UnitRangedAttack extends UnitAttackBase {
     public async executeAttack() {
         /** 当前攻击目标 */
         const attackTarget = this.unitBrain.attackTarget;
+        // 起手到发射帧之间目标可能失效，取消攻击，避免继续按旧目标创建弹丸。
+        if (attackTarget === null) {
+            this.unitController.forceAiIdleState();
+            return;
+        }
         /** 当前目标单位缓存 */
         const targetRuntime = app.combatData.unitRegistrySystem.getUnitByNode(attackTarget);
         if (targetRuntime === null) {
+            this.unitController.forceAiIdleState();
             return;
         }
 

@@ -2,7 +2,7 @@
 export interface RadialCrowdAgent {
     /** 本次出生的单位编号 */
     id: number;
-    /** 避让组：零为普通单位，一为狼，二为飞龙；仅同组互相避让。 */
+    /** 避让组：零为普通敌人，一为狼，二为飞龙，三为玩家召唤物；仅同组互相避让。 */
     group: number;
     /** 快照世界横坐标 */
     x: number;
@@ -76,10 +76,10 @@ export class RadialCrowdSolver {
     private _currentBucket: RadialCrowdAgent[] | undefined;
     /** 当前空间格是否已经完成查表 */
     private _isCellLoaded = false;
-    /** 本轮最大的代理半径 */
-    private _maxRadius = 0;
-    /** 本轮最大的单位速度 */
-    private _maxSpeed = 0;
+    /** 各避让组本轮最大的代理半径，复用固定四组缓存 */
+    private readonly _maxRadiusByGroup = [0, 0, 0, 0];
+    /** 各组本轮最大的单位速度，避免高速召唤物扩大敌群邻居扫描范围 */
+    private readonly _maxSpeedByGroup = [0, 0, 0, 0];
     /** 本轮实际计算的无向配对数量，供验证与性能采样使用 */
     public pairCount = 0;
 
@@ -108,8 +108,8 @@ export class RadialCrowdSolver {
             agent.correctionY = 0;
             agent.velocityX = agent.preferredX;
             agent.velocityY = agent.preferredY;
-            this._maxRadius = Math.max(this._maxRadius, agent.radius);
-            this._maxSpeed = Math.max(this._maxSpeed, agent.speed);
+            this._maxRadiusByGroup[agent.group] = Math.max(this._maxRadiusByGroup[agent.group], agent.radius);
+            this._maxSpeedByGroup[agent.group] = Math.max(this._maxSpeedByGroup[agent.group], agent.speed);
         }
         agents.sort((left, right) => left.distanceSq - right.distanceSq || left.id - right.id);
     }
@@ -123,8 +123,8 @@ export class RadialCrowdSolver {
             const outer = this._agents[this._cursor];
             if (!this._isScanning) {
                 /** 包含两者代理半径与相向移动距离的保守查询范围 */
-                const range = outer.radius + this._maxRadius
-                    + (outer.speed + this._maxSpeed) * this._predictionSeconds;
+                const range = outer.radius + this._maxRadiusByGroup[outer.group]
+                    + (outer.speed + this._maxSpeedByGroup[outer.group]) * this._predictionSeconds;
                 this._minCellX = Math.floor((outer.x - range) / this._cellSize);
                 this._maxCellX = Math.floor((outer.x + range) / this._cellSize);
                 this._minCellY = Math.floor((outer.y - range) / this._cellSize);
@@ -179,8 +179,8 @@ export class RadialCrowdSolver {
         this._isScanning = false;
         this._currentBucket = undefined;
         this._isCellLoaded = false;
-        this._maxRadius = 0;
-        this._maxSpeed = 0;
+        this._maxRadiusByGroup.fill(0);
+        this._maxSpeedByGroup.fill(0);
         this.pairCount = 0;
     }
 

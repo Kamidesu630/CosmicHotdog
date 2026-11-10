@@ -13,7 +13,7 @@ interface CrowdRuntimeAgent extends RadialCrowdAgent {
     runtime: BattleUnitRuntime;
 }
 
-/** 统一推进活跃移动，并为镜头附近普通怪执行玩家中心分帧避让 */
+/** 统一推进活跃移动，复用空间分桶为敌群和召唤物执行分帧避让 */
 @ccclass('UnitMovementSystem')
 export class UnitMovementSystem extends Component {
     /** 当前正在移动的单位组件 */
@@ -85,7 +85,7 @@ export class UnitMovementSystem extends Component {
             }
             this._pendingMoves.clear();
         }
-        if (!app.combatData.isEnemyRetreating) this.processRadialCrowd(deltaTime);
+        this.processRadialCrowd(deltaTime);
     }
 
     /** 从玩家近处向外推进一轮，完成的内圈立即发布，同圈结果一起发布 */
@@ -108,15 +108,16 @@ export class UnitMovementSystem extends Component {
         }
     }
 
-    /** 每轮固定玩家中心与附近普通怪快照，排序与空间格均只建立一次 */
+    /** 每轮固定玩家中心与敌群、召唤物快照，排序与空间格均只建立一次 */
     private beginRadialCrowd() {
         this._crowdAgents.length = 0;
         this._crowdPublishedCount = 0;
         this._crowdRoundElapsed = 0;
-        /** 当前敌方单位快照，包含停止移动的前排 */
-        const enemies = app.combatData.unitRegistrySystem.getUnitsByType(BattleUnitType.ENEMY);
+        /** 当前敌群和友军快照，包含停止移动的前排，召唤物由独立避让组隔离 */
+        const units = app.combatData.isEnemyRetreating ? [] : app.combatData.unitRegistrySystem.getUnitsByType(BattleUnitType.ENEMY);
+        units.push(...app.combatData.unitRegistrySystem.getUnitsByType(BattleUnitType.ALLY));
         app.combatData.heroData.node.getWorldPosition(this._crowdHeroPosition);
-        for (const runtime of enemies) {
+        for (const runtime of units) {
             // Boss不进入避让快照，也不作为普通怪和精英怪的邻居参与计算。
             if ((runtime.controller as UnitController).unitType === 'boss') continue;
             /** 当前有效快照在复用池中的下标 */

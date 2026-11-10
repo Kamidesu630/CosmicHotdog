@@ -177,12 +177,14 @@ test('飞龙主动移动应用本组修正，不启用地面流场或地面障�
     assert(move._currentVelocity.length() <= 100.000001);
 });
 
-test('对象池复用重新缓存避让分组，飞龙与狼身份不会泄漏到普通单位', () => {
-    /** 同一移动组件依次绑定狼、飞龙和普通单位。 */
+test('对象池复用重新缓存避让分组，召唤物、飞龙与狼身份不会泄漏到普通单位', () => {
+    /** 同一移动组件依次绑定狼、飞龙、友军召唤物和普通敌人。 */
     const world = createWorld();
     const move = world.add(100, 0, { behaviorType: 'wolf' });
-    for (const [data, group] of [[{ behaviorType: 'wolf' }, 1], [{ flying: true }, 2], [{}, 0]]) {
+    for (const [data, group, campId] of [[{ behaviorType: 'wolf' }, 1, 2], [{ flying: true }, 2, 2],
+        [{ brainTypeOverride: 'summon' }, 3, 1], [{}, 0, 2]]) {
         move.unitStats.unitController.unitData = data;
+        move.unitStats.unitController.campId = campId;
         move.bindUnitRuntime(move._unitRuntime);
         const snapshot = {};
         assert.equal(move.writeRadialCrowdAgent(snapshot), true);
@@ -208,11 +210,11 @@ test('统一避让收集入口跳过Boss，不写入快照且不参与普通怪�
         } },
     }));
     /** 求解器所需的当前战斗入口 */
-    const app = { combatData: { unitRegistrySystem: { getUnitsByType: () => enemies },
+    const app = { combatData: { unitRegistrySystem: { getUnitsByType: type => type === 'enemy' ? enemies : [] },
         heroData: { node: { getWorldPosition: out => out.set(0, 0, 0) } } } };
     /** 正式调度器与实际圈层求解器 */
     const Movement = extractClass('assets/script/game/battle/systems/unitMovementSystem.ts', ['beginRadialCrowd'],
-        { app, BattleUnitType: { ENEMY:'enemy' } });
+        { app, BattleUnitType: { ENEMY:'enemy', ALLY:'ally' } });
     const movement = Object.assign(new Movement(), { _crowdAgents:[], _crowdAgentPool:[],
         _crowdHeroPosition:new Vec3(), _crowdSolver:new RadialCrowdSolver() });
     movement.beginRadialCrowd();
