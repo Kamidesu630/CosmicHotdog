@@ -210,10 +210,11 @@ export class TaskSystem {
         return taskDisplayDataList;
     }
 
-    /** 是否存在可领取的任务奖励 */
-    public hasClaimableTaskReward() {
+    /** 是否存在可领取的任务或活跃奖励，传入分类时只检查对应页签 */
+    public hasClaimableTaskReward(taskType?: TaskType) {
         this.ensureReady();
         for (const type of ['daily', 'weekly'] as TaskCycleType[]) {
+            if (taskType !== undefined && type !== taskType) continue;
             /** 当前周期活跃值及领取记录 */
             const cycle = this._userModel.taskCycleData[type];
             if (this._taskRuntimeData.getActivityRewards(type).some(row => cycle.point >= row.requiredPoint && !cycle.claimedTierList.includes(row.tier))) {
@@ -225,6 +226,7 @@ export class TaskSystem {
         for (let i = 0; i < taskLineRuntimeList.length; i++) {
             /** 当前任务线 */
             const taskLineRuntime = taskLineRuntimeList[i];
+            if (taskType !== undefined && taskLineRuntime.taskType !== taskType) continue;
             /** 当前任务进度 */
             const taskProgressData = this.getTaskProgressData(taskLineRuntime.taskId);
             if (this.isTaskUnlocked(taskLineRuntime) && !taskProgressData.isFinished && taskProgressData.isClaimable) {

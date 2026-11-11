@@ -382,8 +382,8 @@ export class BattlePrepWindow extends BaseWindow {
             return;
         }
         if (app.timeMgr.getTodayCount(SWEEP_DAILY_KEY) < SWEEP_FREE_COUNT) app.timeMgr.addTodayCount(SWEEP_DAILY_KEY);
+        // 准备窗口保留在结算下方，关闭结算后继续使用原选中关卡和滚动位置。
         app.notification.emit(AppEventType.GAME_SWEEP_EVENT, mapId);
-        this.closeSelf();
     }
 
     /** 确认装备状态后按当前关卡进入战斗，只在此处扣除体力 */

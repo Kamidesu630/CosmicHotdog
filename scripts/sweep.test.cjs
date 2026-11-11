@@ -81,6 +81,8 @@ test('免费扫荡确认前不扣费，确认后只消耗一次体力与免费�
     assert.equal(state.used, 1);
     assert.equal(state.adCount, 0);
     assert.equal(state.emitted.length, 1);
+    assert.equal(prep.isValid, true);
+    assert.equal(prep._selectedMapId, 1);
 });
 
 test('广告取消不扣费不结算，完整观看后正常扣体力且免费次数保持耗尽', async () => {

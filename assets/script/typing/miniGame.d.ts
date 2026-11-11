@@ -118,8 +118,51 @@ declare global {
         }): void;
     }
 
+    /** 微信游戏圈按钮的屏幕样式，坐标以窗口左上角为原点 */
+    interface WXGameClubButtonStyle {
+        /** 左侧位置 */
+        left: number;
+        /** 顶部位置 */
+        top: number;
+        /** 点击区域宽度 */
+        width: number;
+        /** 点击区域高度 */
+        height: number;
+        /** 背景颜色 */
+        backgroundColor: string;
+        /** 边框颜色 */
+        borderColor: string;
+        /** 边框宽度 */
+        borderWidth: number;
+        /** 文本颜色 */
+        color: string;
+    }
+
+    /** 微信原生游戏圈按钮实例 */
+    interface WXGameClubButton {
+        /** 可直接更新的按钮样式 */
+        style: WXGameClubButtonStyle;
+        /** 显示按钮 */
+        show(): void;
+        /** 隐藏按钮 */
+        hide(): void;
+        /** 释放原生按钮 */
+        destroy(): void;
+    }
+
     /** 微信小游戏接口 */
     interface WX {
+        /** 获取微信逻辑窗口尺寸 */
+        getSystemInfoSync(): { windowWidth: number; windowHeight: number };
+        /** 创建原生游戏圈按钮，旧基础库可能不支持 */
+        createGameClubButton(options: {
+            /** 按钮类型 */
+            type: 'text';
+            /** 按钮文本 */
+            text: string;
+            /** 按钮屏幕样式 */
+            style: WXGameClubButtonStyle;
+        }): WXGameClubButton;
         /** 微信小游戏 SDK 构造函数 */
         hgSdk: MiniGameSdkConstructor;
         /** 触发手机长时间振动 */

@@ -49,7 +49,7 @@ export class VictoryWindow extends BaseWindow {
         this.bindClickEvent(this.views['btnLayout'].getChildByName('btn_2').getChildByName('btn'), this.doubleReward);
         this.bindClickEvent(this.views['btnLayout'].getChildByName('btn_1').getChildByName('btn'), this.nextLevel);
         this.bindClickEvent(this.views['home'].getChildByName('btn_1').getChildByName('btn'), this.onClickHome);
-        this.bindClickEvent(this.views['home_1'].getChildByName('btn_1').getChildByName('btn'), this.onClickHome);
+        this.bindClickEvent(this.views['home_1'].getChildByName('btn_1').getChildByName('btn'), this.closeSweepSettlement);
         this.views['home'].active = !app.combatData.isSweep;
         this.views['home_1'].active = app.combatData.isSweep;
         this.views['time'].active = !app.combatData.isSweep;
@@ -201,6 +201,17 @@ export class VictoryWindow extends BaseWindow {
                 this.setActionButtonInteractable(true);
             }
         }
+    }
+
+    /** 关闭扫荡结算并释放扫荡流程状态，保留当前底层界面。 */
+    private closeSweepSettlement() {
+        if (this._isActionProcessing) return;
+        this._isActionProcessing = true;
+        this.setActionButtonInteractable(false);
+        app.combatData.resetBattleRuntimeState();
+        this.closeSelf();
+        // 扫荡返回保留的准备界面时，恢复大厅循环音乐。
+        app.audioMgr.playStartAudio_2();
     }
 
     /** 点击确认并离开胜利界面 */

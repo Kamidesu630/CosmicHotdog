@@ -1,4 +1,4 @@
-import { _decorator, BlockInputEvents, Color, instantiate, isValid, Label, Node, Prefab, Sprite, SpriteFrame, tween, Vec3 } from 'cc';
+import { _decorator, BlockInputEvents, Canvas, Color, instantiate, isValid, Label, Node, Prefab, screen, Sprite, SpriteFrame, tween, UITransform, Vec3 } from 'cc';
 import { BaseWindow } from '../../framework/base/baseWindow';
 import app from '../../app';
 import { AppEventType } from '../../appEventType';
@@ -16,6 +16,11 @@ const FEATURE_LOCKED_COLOR = new Color(87, 87, 87, 255);
 
 @ccclass('startWindow')
 export class StartWindow extends BaseWindow {
+    /** 微信原生游戏圈透明点击层，随启动页释放 */
+    private _gameClubButton: WXGameClubButton = null;
+    /** 需要监听遮挡变化的窗口容器 */
+    private _gameCircleLayers: Node[] = [];
+
     /** 可选择的游戏模式及显示名称 */
     private readonly _modeList: { mode: BattleMode; label: string }[] = [
         { mode: BattleMode.NORMAL, label: '普通模式' },
@@ -94,6 +99,7 @@ export class StartWindow extends BaseWindow {
         this.views['backpack'] = null;
         this.views['shop'] = null;
         this.views['dailyCheckIn'] = null;
+        this.views['gameCircle'] = null;
 
         this.views['headIcon'] = null;
         this.views['novice'] = null;
@@ -118,6 +124,7 @@ export class StartWindow extends BaseWindow {
         this.bindClickEvent(this.views['shop'], this.openShopWindow,true);
         this.bindClickEvent(this.views['dailyCheckIn'], this.openDailyCheckInWindow, true);
         this.initGiftButtonState();
+        this.initGameCircle();
         this.bindClickEvent(this.views['headIcon'], this.openHeadSelectWindow,true);
         this.bindClickEvent(this.views['btn'], this.showGoldRewardWindow,true);
         this.bindClickEvent(this.views['rightModeArrow'], this.switchToNextMode,true);
@@ -149,6 +156,116 @@ export class StartWindow extends BaseWindow {
         });
     }
 
+    /** 仅在微信环境创建游戏圈入口，布局完成后对齐原生点击层 */
+    private initGameCircle() {
+        this.views['gameCircle'].active = typeof tt === 'undefined' && typeof wx !== 'undefined';
+        if (!this.views['gameCircle'].active) return;
+        if (typeof wx.createGameClubButton !== 'function') {
+            this.views['gameCircle'].active = false;
+            console.error('[StartWindow] 当前微信基础库不支持 createGameClubButton');
+            return;
+        }
+        // 微信接口属于外部能力，创建异常或未返回实例时隐藏入口并明确报错。
+        try {
+            this._gameClubButton = wx.createGameClubButton({
+                type: 'text',
+                text: '',
+                style: {
+                    left: 0, top: 0, width: 0, height: 0,
+                    backgroundColor: '', borderColor: '', borderWidth: 0, color: '',
+                },
+            });
+            if (!this._gameClubButton) {
+                throw new Error('微信未返回游戏圈按钮实例');
+            }
+        } catch (error) {
+            this._gameClubButton = null;
+            this.views['gameCircle'].active = false;
+            console.error('[StartWindow] 创建游戏圈按钮失败', error);
+            return;
+        }
+        this._gameClubButton.hide();
+        this._gameCircleLayers = [this.node.parent.parent, app.uiMgr.topWindowNode, this.views['novice']];
+        for (const layer of this._gameCircleLayers) {
+            layer.on(Node.EventType.CHILD_ADDED, this.onGameCircleCoverAdded, this);
+            layer.on(Node.EventType.CHILD_REMOVED, this.onGameCircleCoverRemoved, this);
+            for (const child of layer.children) {
+                child.on(Node.EventType.ACTIVE_IN_HIERARCHY_CHANGED, this.queueGameCircleRefresh, this);
+            }
+        }
+        this.views['gameCircle'].on(Node.EventType.ACTIVE_IN_HIERARCHY_CHANGED, this.queueGameCircleRefresh, this);
+        screen.on('window-resize', this.queueGameCircleRefresh, this);
+        this.queueGameCircleRefresh();
+    }
+
+    /** 新窗口创建时立即隐藏原生层，防止入场期间穿透点击 */
+    private onGameCircleCoverAdded(child: Node) {
+        child.on(Node.EventType.ACTIVE_IN_HIERARCHY_CHANGED, this.queueGameCircleRefresh, this);
+        this.queueGameCircleRefresh();
+    }
+
+    /** 窗口移除后等待层级更新，再恢复入口 */
+    private onGameCircleCoverRemoved(child: Node) {
+        child.off(Node.EventType.ACTIVE_IN_HIERARCHY_CHANGED, this.queueGameCircleRefresh, this);
+        this.queueGameCircleRefresh();
+    }
+
+    /** 合并同帧的窗口、显隐和尺寸变化，避免逐帧检查 */
+    private queueGameCircleRefresh() {
+        if (this._gameClubButton !== null) {
+            this._gameClubButton.hide();
+            this.unschedule(this.refreshGameCircle);
+            this.scheduleOnce(this.refreshGameCircle);
+        }
+    }
+
+    /** 按实际相机投影和微信窗口尺寸更新游戏圈点击区域 */
+    private refreshGameCircle() {
+        // 原生层独立于 Cocos 显隐，停用期间及教程加载期间必须保持隐藏。
+        if (!this.enabledInHierarchy || !this.views['gameCircle'].activeInHierarchy
+            || this.views['novice'].children.length > 0
+            || this.views['novice'].getComponent(BlockInputEvents) !== null) return;
+        /** 启动页所在的窗口遮罩容器 */
+        const homeWindow = this.node.parent;
+        /** 启动页在窗口层中的顺序 */
+        const homeIndex = homeWindow.getSiblingIndex();
+        /** 启动页上方是否存在可见窗口 */
+        const covered = this._gameCircleLayers[0].children.some(child => child.activeInHierarchy && child.getSiblingIndex() > homeIndex)
+            || this._gameCircleLayers[1].children.some(child => child.activeInHierarchy);
+        if (covered) return;
+        /** 游戏圈节点的布局尺寸 */
+        const transform = this.views['gameCircle'].getComponent(UITransform);
+        /** 渲染当前界面的相机 */
+        const camera = this._gameCircleLayers[0].parent.getComponent(Canvas).cameraComponent;
+        /** 按节点锚点计算的屏幕左下角 */
+        const bottomLeft = camera.worldToScreen(transform.convertToWorldSpaceAR(new Vec3(
+            -transform.anchorX * transform.width, -transform.anchorY * transform.height, 0,
+        )));
+        /** 按节点锚点计算的屏幕右上角 */
+        const topRight = camera.worldToScreen(transform.convertToWorldSpaceAR(new Vec3(
+            (1 - transform.anchorX) * transform.width, (1 - transform.anchorY) * transform.height, 0,
+        )));
+        /** 微信逻辑窗口尺寸 */
+        const systemInfo = wx.getSystemInfoSync();
+        /** 相机投影使用的实际窗口像素尺寸 */
+        const windowSize = screen.windowSize;
+        this._gameClubButton.style.left = Math.round(bottomLeft.x / windowSize.width * systemInfo.windowWidth);
+        this._gameClubButton.style.top = Math.round((1 - topRight.y / windowSize.height) * systemInfo.windowHeight);
+        this._gameClubButton.style.width = Math.round((topRight.x - bottomLeft.x) / windowSize.width * systemInfo.windowWidth);
+        this._gameClubButton.style.height = Math.round((topRight.y - bottomLeft.y) / windowSize.height * systemInfo.windowHeight);
+        this._gameClubButton.show();
+    }
+
+    /** 启动页恢复显示后重新对齐原生按钮 */
+    protected onEnable() {
+        this.queueGameCircleRefresh();
+    }
+
+    /** 启动页停用时立即隐藏微信原生层 */
+    protected onDisable() {
+        if (this._gameClubButton !== null) this._gameClubButton.hide();
+    }
+
     /** 每次进入启动界面检查存档，包含重启后首次进入及战斗结束后的进入 */
     private async showFeatureTutorials() {
         /** 按天赋、角色依次检查，装备初始开放不再展示解锁引导 */
@@ -164,6 +281,7 @@ export class StartWindow extends BaseWindow {
         if (steps.length === 0) return;
         /** 加载期间阻止先打开其他界面，避免教程在遮挡状态下被记为已展示 */
         const inputBlocker = this.views['novice'].addComponent(BlockInputEvents);
+        this.queueGameCircleRefresh();
         try {
             /** 按需加载公共分包的启动界面引导预制体 */
             const prefab = await app.loadResMgr.loadAsset<Prefab>('prefab/noviceTipsWindow_2', Prefab, 'commonWindow');
@@ -175,6 +293,7 @@ export class StartWindow extends BaseWindow {
             tutorial.addComponent(HomeNoviceTutorial).initUI({ steps, homeMain: this.views['main'] });
         } finally {
             if (isValid(inputBlocker, true)) inputBlocker.destroy();
+            if (isValid(this.node, true)) this.queueGameCircleRefresh();
         }
     }
 
@@ -554,11 +673,26 @@ export class StartWindow extends BaseWindow {
 
     /**游戏启动销毁窗口*/
     public closeStartWindow() {
+        if (this._gameClubButton !== null) this._gameClubButton.hide();
         app.audioMgr.cancelStartAudioThenBgm();
         this.closeSelf();
     }
 
     protected onDestroy() {
+        if (this._gameClubButton !== null) {
+            this.unschedule(this.refreshGameCircle);
+            screen.off('window-resize', this.queueGameCircleRefresh, this);
+            this.views['gameCircle'].off(Node.EventType.ACTIVE_IN_HIERARCHY_CHANGED, this.queueGameCircleRefresh, this);
+            for (const layer of this._gameCircleLayers) {
+                layer.off(Node.EventType.CHILD_ADDED, this.onGameCircleCoverAdded, this);
+                layer.off(Node.EventType.CHILD_REMOVED, this.onGameCircleCoverRemoved, this);
+                for (const child of layer.children) {
+                    child.off(Node.EventType.ACTIVE_IN_HIERARCHY_CHANGED, this.queueGameCircleRefresh, this);
+                }
+            }
+            this._gameClubButton.destroy();
+            this._gameClubButton = null;
+        }
         app.timeMgr.unregisterSecondTick(this._dailySignTick);
         app.uiMgr.unregisterStartMainNode(this.views['main']);
         super.onDestroy();

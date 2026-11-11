@@ -82,8 +82,8 @@ export class TaskWindow extends CommonPopupWindow {
     private _achievementPanel: Node;
     /** 当前选中页签 */
     private _taskType: TaskType = 'daily';
-    /** 页签普通态与选中态图片缓存 */
-    private _tabs: { type: TaskType; normal: Node; pressed: Node }[] = [];
+    /** 页签普通态、选中态图片与奖励红点缓存 */
+    private _tabs: { type: TaskType; normal: Node; pressed: Node; red: Node }[] = [];
     /** 五档活跃奖励节点 */
     private _activityPoints: ActivityPointRuntime[] = [];
     /** 活跃进度条 */
@@ -129,7 +129,7 @@ export class TaskWindow extends CommonPopupWindow {
             const button = this.views['btnLayout'].getChildByName(type).getChildByName('btn');
             /** 按钮下的状态图片容器 */
             const image = button.getChildByName('img');
-            this._tabs.push({ type, normal: image.getChildByName('img_nor'), pressed: image.getChildByName('img_pressed') });
+            this._tabs.push({ type, normal: image.getChildByName('img_nor'), pressed: image.getChildByName('img_pressed'), red: button.getChildByName('red') });
             this.bindClickEvent(button, () => this.selectTab(type), true);
         }
         this.initializeActivityPoints();
@@ -173,6 +173,9 @@ export class TaskWindow extends CommonPopupWindow {
     /** 刷新任务数据 */
     private refreshTaskList() {
         this.hideActivityDesc();
+        for (const tab of this._tabs) {
+            tab.red.active = app.taskSystem.hasClaimableTaskReward(tab.type);
+        }
         this._taskDisplayDataList = app.taskSystem.getTaskDisplayDataList(this._taskType);
         if (this._taskType === 'achievement') {
             this._achievementVirtualList.setDataList(this._taskDisplayDataList);
