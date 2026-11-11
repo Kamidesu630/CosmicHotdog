@@ -33,6 +33,8 @@ export class VictoryWindow extends BaseWindow {
         super();
         this.views['btnLayout'] = null;
         this.views['home'] = null;
+        this.views['home_1'] = null;
+        this.views['time'] = null;
         this.views['gold'] = null;
         this.views['timeText'] = null;
         this.views['reward'] = null;
@@ -47,6 +49,10 @@ export class VictoryWindow extends BaseWindow {
         this.bindClickEvent(this.views['btnLayout'].getChildByName('btn_2').getChildByName('btn'), this.doubleReward);
         this.bindClickEvent(this.views['btnLayout'].getChildByName('btn_1').getChildByName('btn'), this.nextLevel);
         this.bindClickEvent(this.views['home'].getChildByName('btn_1').getChildByName('btn'), this.onClickHome);
+        this.bindClickEvent(this.views['home_1'].getChildByName('btn_1').getChildByName('btn'), this.onClickHome);
+        this.views['home'].active = !app.combatData.isSweep;
+        this.views['home_1'].active = app.combatData.isSweep;
+        this.views['time'].active = !app.combatData.isSweep;
         this.refreshNextLevelButtonState();
         this.views['btnLayout'].getChildByName('btn_2').active = !app.directPlayMgr.isActive
             && (app.combatData.settledMapGoldReward > 0 || app.combatData.settledBattleGoldReward > 0);
@@ -127,7 +133,7 @@ export class VictoryWindow extends BaseWindow {
 
     /** 获取已结算且可进入的下一关编号 */
     private getPlayableNextMapId() {
-        if (app.directPlayMgr.isActive || app.combatData.battleMode === BattleMode.ENDLESS) {
+        if (app.combatData.isSweep || app.directPlayMgr.isActive || app.combatData.battleMode === BattleMode.ENDLESS) {
             return null;
         }
         // 新手教程结算后直接进入正式第一关，体力仍由统一入场流程扣除。
@@ -222,6 +228,7 @@ export class VictoryWindow extends BaseWindow {
         this.views['btnLayout'].getChildByName('btn_1').getChildByName('btn').getComponent(Button).interactable = interactable;
         this.views['btnLayout'].getChildByName('btn_2').getChildByName('btn').getComponent(Button).interactable = interactable;
         this.views['home'].getChildByName('btn_1').getChildByName('btn').getComponent(Button).interactable = interactable;
+        this.views['home_1'].getChildByName('btn_1').getChildByName('btn').getComponent(Button).interactable = interactable;
     }
 
     /**更新持有金币*/

@@ -5,6 +5,7 @@ import { AppEventType } from '../../appEventType';
 import { TIPS_CONST_POOL_KEY } from '../common/tipsConst';
 import { BattleMode } from '../../model/combatData';
 import { TipsPopUpConfirmType, TipsPopUpWindowData } from './tipsPopUpWindow';
+import { RewardedVideoAdPlacement } from '../../framework/manager/sdkMgr';
 
 const { ccclass } = _decorator;
 
@@ -29,6 +30,10 @@ interface MapDataRow {
 const NORMAL_LEVEL_GRID_COLOR = new Color(46, 106, 120, 255);
 /** 体力物品编号 */
 const PHYSICAL_ITEM_ID = 505;
+/** 每日免费扫荡次数。 */
+const SWEEP_FREE_COUNT = 2;
+/** 每日扫荡次数计数键。 */
+const SWEEP_DAILY_KEY = 'battleSweep';
 
 @ccclass('battlePrepWindow')
 export class BattlePrepWindow extends BaseWindow {
@@ -45,10 +50,13 @@ export class BattlePrepWindow extends BaseWindow {
     private _selectedLevelNode: Node = null;
     /** 掉落品级节点按需扩容，切换关卡时复用。 */
     private readonly _dropGradeNodes: Node[] = [];
+    /** 广告及扫荡结算期间阻止重复启动其他操作。 */
+    private _isSweepProcessing = false;
 
     constructor() {
         super();
         this.views['btnReady'] = null;
+        this.views['through'] = null;
         this.views['btnBack'] = null;
         this.views['sceleLevel'] = null;
         this.views['change'] = null;
@@ -69,6 +77,7 @@ export class BattlePrepWindow extends BaseWindow {
         this._dropGradeNodes[0].active = false;
         this.bindClickEvent(this.views["btnBack"],this.onClickHome);
         this.bindClickEvent(this.views["btnReady"],this.startGame);
+        this.bindClickEvent(this.views['through'], this.startSweep);
         this.bindClickEvent(this.views['change'], this.onClickChange);
         app.notification.on(AppEventType.UPDATE_HERO_PROFILE_EVENT, this.updateHeroHeadIcon, this);
         this.initLevelList();
@@ -195,6 +204,7 @@ export class BattlePrepWindow extends BaseWindow {
         combatLabel.color = app.heroDataSystem.getHeroPower(app.userModel.useHeroId).totalPower >= mapData.recommendedPower
             ? new Color(255, 204, 0, 255) : new Color(255, 0, 0, 255);
         this.updatePhysicalCost();
+        this.views['through'].active = app.userModel.hasClearedMap(mapId);
         this.updateDropGrades(mapId).catch(error => console.error('[BattlePrepWindow] 掉落品级图片加载失败', error));
     }
 
@@ -290,6 +300,7 @@ export class BattlePrepWindow extends BaseWindow {
 
     /**启动游戏*/
     public async startGame() {
+        if (this._isSweepProcessing) return;
         if (!this.consumeOpenActionClick('btnReady')) {
             return;
         }
@@ -315,6 +326,64 @@ export class BattlePrepWindow extends BaseWindow {
             return;
         }
         this.enterSelectedBattle();
+    }
+
+    /** 打开扫荡确认并处理每日免费次数或激励广告。 */
+    private async startSweep() {
+        if (this._isSweepProcessing || !this.consumeOpenActionClick('through')) return;
+        /** 确认弹窗固定绑定本次所选关卡，广告期间切换不改变目标。 */
+        const mapId = this._selectedMapId;
+        if (app.combatData.isBattleFlowActive || !app.userModel.hasClearedMap(mapId)) return;
+        if (app.userModel.physical.physical < this.getMapPhysicalCost(mapId)) {
+            app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW, '体力不足');
+            return;
+        }
+        /** 本日已使用的免费次数。 */
+        const usedCount = app.timeMgr.getTodayCount(SWEEP_DAILY_KEY);
+        /** 当前剩余免费额度。 */
+        const freeRemain = Math.max(0, SWEEP_FREE_COUNT - usedCount);
+        /** 确认窗口文本与按钮类型。 */
+        const confirmData: TipsPopUpWindowData = {
+            title: '是否扫荡',
+            content: freeRemain > 0 ? `今日免费扫荡次数:${freeRemain}/${SWEEP_FREE_COUNT}` : '是否观看广告进行扫荡？',
+            confirmType: freeRemain > 0 ? TipsPopUpConfirmType.NORMAL : TipsPopUpConfirmType.REWARDED_AD,
+            onConfirm: async () => {
+                if (this._isSweepProcessing) return;
+                this._isSweepProcessing = true;
+                try {
+                    /** 波次表按关卡延迟加载，先完成依赖再看广告和扣除体力。 */
+                    const mapData = app.dataConfig.getTable<Record<string, { spawnWave: string }>>('mapData')[String(mapId)];
+                    await app.dataConfig.ensureSpawnWaveLoaded(mapData.spawnWave);
+                    // 配置加载期间可能关闭窗口或启动战斗，过期请求不再继续。
+                    if (!this.isValid || app.combatData.isBattleFlowActive) return;
+                    if (app.timeMgr.getTodayCount(SWEEP_DAILY_KEY) >= SWEEP_FREE_COUNT) {
+                        /** 只有完整观看广告才继续扣费结算。 */
+                        const isRewarded = await app.sdkMgr.playRewardedVideo(RewardedVideoAdPlacement.SWEEP);
+                        if (!isRewarded) return;
+                    }
+                    // 广告等待期间可能关闭窗口或已启动战斗，过期请求不得扣费。
+                    if (!this.isValid || app.combatData.isBattleFlowActive) return;
+                    this.confirmSweep(mapId);
+                } finally {
+                    this._isSweepProcessing = false;
+                }
+            },
+            onCancel: () => {},
+        };
+        await app.uiMgr.showUniqueWindow(AppEventType.GAME_TIPS_POP_UP_WINDOW, confirmData);
+    }
+
+    /** 扣除体力并发出扫荡结算请求。 */
+    private confirmSweep(mapId: number) {
+        /** 本次扫荡体力消耗。 */
+        const physicalCost = this.getMapPhysicalCost(mapId);
+        if (!app.userModel.tryConsumePhysical(physicalCost)) {
+            app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW, '体力不足');
+            return;
+        }
+        if (app.timeMgr.getTodayCount(SWEEP_DAILY_KEY) < SWEEP_FREE_COUNT) app.timeMgr.addTodayCount(SWEEP_DAILY_KEY);
+        app.notification.emit(AppEventType.GAME_SWEEP_EVENT, mapId);
+        this.closeSelf();
     }
 
     /** 确认装备状态后按当前关卡进入战斗，只在此处扣除体力 */

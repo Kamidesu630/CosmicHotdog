@@ -63,6 +63,8 @@
     GAME_OVER_WINDOW = "GAME_OVER_WINDOW",
     /**游戏胜利*/
     GAME_VICTORY_EVENT = "GAME_VICTORY_EVENT",
+    /** 请求直接结算扫荡奖励 */
+    GAME_SWEEP_EVENT = "GAME_SWEEP_EVENT",
     /**双倍当前关卡额外奖励*/
     GAME_DOUBLE_MAP_REWARD_EVENT = "GAME_DOUBLE_MAP_REWARD_EVENT",
     /**游戏胜利窗口*/

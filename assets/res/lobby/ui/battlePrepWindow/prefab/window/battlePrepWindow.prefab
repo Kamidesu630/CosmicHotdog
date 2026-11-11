@@ -283,7 +283,7 @@
     "_lpos": {
       "__type__": "cc.Vec3",
       "x": 0,
-      "y": 131.68100000000004,
+      "y": 131.681,
       "z": 0
     },
     "_lrot": {
@@ -323,7 +323,7 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 373,
+      "width": 360,
       "height": 74
     },
     "_anchorPoint": {
@@ -422,8 +422,8 @@
     },
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": -6.279,
-      "y": -152.656,
+      "x": 0,
+      "y": -574.579,
       "z": 0
     },
     "_lrot": {
@@ -6338,8 +6338,8 @@
     },
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": -130.5,
-      "y": 0,
+      "x": 0,
+      "y": -0.6550000000000011,
       "z": 0
     },
     "_lrot": {
@@ -6660,8 +6660,6 @@
       "__id__": 0
     },
     "fileId": "ddjJpCZ9lPhKZytw7zahS/",
-    "instance": null,
-    "targetOverrides": null,
     "nestedPrefabInstanceRoots": null
   },
   {
@@ -6688,8 +6686,8 @@
     },
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": 20.673,
-      "y": -80,
+      "x": 199.322,
+      "y": -1.95,
       "z": 0
     },
     "_lrot": {
@@ -6742,7 +6740,7 @@
     },
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": 0,
+      "x": 12.049,
       "y": 6,
       "z": 0
     },
@@ -6757,7 +6755,7 @@
       "__type__": "cc.Vec3",
       "x": 1,
       "y": 1,
-      "z": 1
+      "z": 0.469
     },
     "_mobility": 0,
     "_layer": 33554432,
@@ -6795,7 +6793,7 @@
     },
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": -55.446953124999936,
+      "x": -49.9,
       "y": 0,
       "z": 0
     },
@@ -6808,9 +6806,9 @@
     },
     "_lscale": {
       "__type__": "cc.Vec3",
-      "x": 1,
-      "y": 1,
-      "z": 1
+      "x": 0.8,
+      "y": 0.8,
+      "z": 0.629
     },
     "_mobility": 0,
     "_layer": 33554432,
@@ -6909,7 +6907,7 @@
     },
     "_alignFlags": 10,
     "_target": null,
-    "_left": -56.540703124999936,
+    "_left": -44.59375000000001,
     "_right": 0,
     "_top": 0,
     "_bottom": 0,
@@ -7090,8 +7088,6 @@
       "__id__": 0
     },
     "fileId": "86I9UpCAFIOb7O/U9GdA8N",
-    "instance": null,
-    "targetOverrides": null,
     "nestedPrefabInstanceRoots": null
   },
   {
@@ -7108,7 +7104,7 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 282,
+      "width": 281,
       "height": 95
     },
     "_anchorPoint": {
@@ -7189,8 +7185,6 @@
       "__id__": 0
     },
     "fileId": "65rAJ7MeBGrZD/EVuc36fl",
-    "instance": null,
-    "targetOverrides": null,
     "nestedPrefabInstanceRoots": null
   },
   {
@@ -7206,7 +7200,7 @@
         "__id__": 302
       }
     ],
-    "_active": true,
+    "_active": false,
     "_components": [
       {
         "__id__": 320
@@ -7220,7 +7214,7 @@
     },
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": 157,
+      "x": 140.5,
       "y": 0,
       "z": 0
     },
@@ -7274,7 +7268,7 @@
     },
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": 0,
+      "x": 61.472,
       "y": 0,
       "z": 0
     },
@@ -7700,7 +7694,7 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 229,
+      "width": 340,
       "height": 95
     },
     "_anchorPoint": {
@@ -7781,8 +7775,6 @@
       "__id__": 0
     },
     "fileId": "018c14VIdNyJA9+PKip2rr",
-    "instance": null,
-    "targetOverrides": null,
     "nestedPrefabInstanceRoots": null
   },
   {
@@ -7799,7 +7791,7 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 543,
+      "width": 281,
       "height": 100
     },
     "_anchorPoint": {
@@ -7837,7 +7829,7 @@
     "_paddingRight": 0,
     "_paddingTop": 0,
     "_paddingBottom": 0,
-    "_spacingX": 32,
+    "_spacingX": 0,
     "_spacingY": 0,
     "_verticalDirection": 1,
     "_horizontalDirection": 0,
@@ -7860,8 +7852,6 @@
       "__id__": 0
     },
     "fileId": "adpqUCzbNDVIrbcf0TmZao",
-    "instance": null,
-    "targetOverrides": null,
     "nestedPrefabInstanceRoots": null
   },
   {
@@ -7937,7 +7927,6 @@
       "__id__": 0
     },
     "fileId": "14+bfrPMdIxYyHJ6aMuNr1",
-    "instance": null,
-    "targetOverrides": null
+    "instance": null
   }
 ]

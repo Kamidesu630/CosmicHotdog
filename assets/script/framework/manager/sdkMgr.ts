@@ -20,6 +20,8 @@ export enum RewardedVideoAdPlacement {
     REFRESH = 25,
     /** 重置刷新，用于商店整批商品刷新 */
     RESET = 32,
+    /** 扫荡 */
+    SWEEP = 35,
     /** 每日限购 */
     DAILY_LIMIT = 36,
     /** 其他 */

@@ -10,6 +10,9 @@ import { BattleMode, GameOverReason } from '../model/combatData';
 import { SettingWindow } from './window/settingWindow';
 import { EffectPlayAnim } from './common/effectPlayAnim';
 import { HeroEffect } from './entity/hero/heroEffect';
+import { TreasureBoxRewardData, TreasureBoxRewardGroup } from './battle/systems/treasureBoxRewardData';
+import { EnemySpawnData } from './battle/systems/spawn/enemySpawnData';
+import { getEnemyJadeReward } from '../model/balanceProgression';
 const { ccclass } = _decorator;
 
 interface MapDataRow {
@@ -173,6 +176,7 @@ export class GameView extends BaseView {
         app.notification.on(AppEventType.GAME_OVER_EVENT, this.onGameOver, this);
         app.notification.on(AppEventType.GAME_CONFIRM_FAILURE_EVENT, this.onGameFailureConfirmed, this);
         app.notification.on(AppEventType.GAME_VICTORY_EVENT, this.onGameVictory, this);
+        app.notification.on(AppEventType.GAME_SWEEP_EVENT, this.onSweep, this);
         app.notification.on(AppEventType.BATTLE_EVACUATE_REQUEST, this.startEvacuation, this);
         app.notification.on(AppEventType.GAME_DOUBLE_MAP_REWARD_EVENT, this.doubleMapReward, this);
         app.notification.on(AppEventType.DIRECT_PLAY_FIRST_JOYSTICK_TOUCH_EVENT, this.startDirectPlayRuntime, this);
@@ -671,6 +675,86 @@ export class GameView extends BaseView {
         this._battleSettingWindow = null;
         if (!this.isBattleSettlementStarting()) {
             app.audioMgr.resumeBgAudio();
+        }
+    }
+
+    /** 扫荡直接进入胜利结算，奖励规则沿用关卡通关奖励。 */
+    private onSweep(mapId: number) {
+        if (!Number.isInteger(mapId) || mapId <= 0) {
+            throw new Error(`[GameView] 扫荡关卡编号非法: mapId=${mapId}`);
+        }
+        if (!app.userModel.hasClearedMap(mapId) || app.combatData.isBattleFlowActive) {
+            throw new Error(`[GameView] 当前状态不允许扫荡: mapId=${mapId}`);
+        }
+        app.combatData.resetBattleRuntimeState();
+        app.combatData.mapId = mapId;
+        app.combatData.battleMode = BattleMode.NORMAL;
+        app.combatData.isSweep = true;
+        app.combatData.isBattleFlowActive = true;
+        app.combatData.beginBattleEquipment();
+        this.rollSweepChestRewards(mapId);
+        if (app.combatData.trySettleMapReward()) this.grantMapReward();
+        /** 扫荡拾取勾玉一次性入账，结算双倍沿用现有数量。 */
+        const settledSweepGold = app.combatData.settleBattleGoldGain(1);
+        if (settledSweepGold > 0) app.userModel.addGold(settledSweepGold, '扫荡奖励');
+        app.combatData.settleBattleBackpack();
+        app.taskSystem.recordClearStageByCurrentMap();
+        app.audioMgr.stopBgAudio();
+        app.audioMgr.playVictoryClip();
+        this.reportCloudSaveAfterSettlement('扫荡');
+        app.uiMgr.showUniqueWindow(AppEventType.GAME_VICTORY_TRANSITION_WINDOW);
+    }
+
+    /** 按波次中的精英和首领数量执行扫荡宝箱概率。 */
+    private rollSweepChestRewards(mapId: number) {
+        /** 使用正式波次构建结果，包含数量换算及兼容补入的首领。 */
+        const spawnData = new EnemySpawnData();
+        spawnData.initUI(mapId, BattleMode.NORMAL);
+        /** 精英与首领类型配置。 */
+        const unitTable = app.dataConfig.getTable<Record<string, { unitType: string }>>('unitData');
+        /** 本关配表精英数量。 */
+        let eliteCount = 0;
+        /** 本关配表首领数量。 */
+        let bossCount = 0;
+        for (const wave of spawnData.getCurrentStageRuntime().waveList) {
+            for (const entry of wave.enemySpawnList) {
+                /** 当前波次怪物类型。 */
+                const unit = unitTable[String(entry.enemyId)];
+                if (unit.unitType === 'elites') eliteCount += entry.count;
+                if (unit.unitType === 'boss') bossCount += entry.count;
+            }
+        }
+        app.combatData.addBattleGoldGain(eliteCount * getEnemyJadeReward(mapId, false) + bossCount * getEnemyJadeReward(mapId, true));
+        /** 当前关卡宝箱配置。 */
+        const mapData = app.dataConfig.getTable<Record<string, { boxWeights: number; dropGroupId: number }>>('mapData')[String(mapId)];
+        /** 复用精英及首领独立权重、装备品质与消耗品池。 */
+        const rewardData = new TreasureBoxRewardData(
+            mapData,
+            app.dataConfig.getTable<Record<string, TreasureBoxRewardGroup>>('globalDropData'),
+            app.dataConfig.getTable('equipmentData'),
+            (itemId) => {
+                if (app.dataConfig.getTable('dropItemData')[String(itemId)] === undefined
+                    && app.dataConfig.getTable('consumableData')[String(itemId)] === undefined) {
+                    throw new Error(`[GameView] 扫荡宝箱物品不存在: itemId=${itemId}`);
+                }
+            },
+        );
+        for (let index = 0; index < eliteCount; index++) {
+            if (Math.random() < 0.5) this.grantSweepChestReward(rewardData.rollReward(Math.random, false, false, 'elite'));
+        }
+        for (let index = 0; index < bossCount; index++) this.grantSweepChestReward(rewardData.rollReward(Math.random, false, true, 'boss'));
+    }
+
+    /** 发放扫荡宝箱抽取结果。 */
+    private grantSweepChestReward(rewardList: ReturnType<TreasureBoxRewardData['rollReward']>) {
+        for (const reward of rewardList) {
+            if (reward.kind === 'equipment') {
+                app.combatData.addBattleEquipment(reward.equipmentId, 1, 'monster');
+            } else if (reward.kind === 'item') {
+                if (reward.itemId === 501) app.combatData.addBattleGoldGain(reward.count);
+                else app.combatData.addBattleBackpackItem(reward.itemId, reward.count);
+            }
+            // 词条只作用于当局战斗，扫荡已结束对局，不创建局内三选一界面。
         }
     }
 

@@ -165,6 +165,8 @@ export class CombatData{
     }
     /** 本局按拾取顺序排列的背包物品 */
     private _battleBackpack: BattleBackpackItem[] = [];
+    /** 扫荡宝箱生成的装备奖励快照。 */
+    private _sweepRewardEquipmentList: BattleBackpackItem[] = [];
     /** 可叠加物品索引，拾取时常数时间累计 */
     private _battleBackpackStackMap = new Map<number, BattleBackpackItem>();
     /** 本局背包是否已经发放 */
@@ -174,6 +176,7 @@ export class CombatData{
     public getBattleBackpackItems() {
         /** 按拾取顺序复制的条目 */
         const items = this._battleBackpack.map(item => this.copyBackpackItem(item));
+        if (this.isSweep) items.push(...this._sweepRewardEquipmentList.map(item => this.copyBackpackItem(item)));
         if (this._battleGoldGain > 0) items.unshift({ itemId: 501, count: this._battleGoldGain });
         return items;
     }
@@ -204,7 +207,19 @@ export class CombatData{
             const item = this.battleEquipment.rollReward(itemId, source);
             items.push(item);
         }
-        return this.battleEquipment.addRewardItems(items, true);
+        /** 实际生成的临时装备实例，扫荡保存对应展示快照。 */
+        const addedItems = this.battleEquipment.addRewardItems(items, true);
+        if (this.isSweep) {
+            for (const item of addedItems) {
+                this._sweepRewardEquipmentList.push({
+                    itemId: item.itemId,
+                    count: 1,
+                    enhanceLevel: item.enhanceLevel,
+                    baseValues: item.baseValues,
+                });
+            }
+        }
+        return addedItems;
     }
 
     /** 校验外部续关存档中的背包内容 */
@@ -324,6 +339,8 @@ export class CombatData{
 
     /** 本局是否使用传送符成功撤离 */
     public isEvacuated = false;
+    /** 当前结算是否来自扫荡，装备奖励直接展示临时仓库快照。 */
+    public isSweep = false;
 
     /** 传送蓄力期间锁定英雄移动，不暂停战斗时钟 */
     public isEvacuationCharging = false;
@@ -943,6 +960,7 @@ export class CombatData{
         this.battleBuffs = [];
         this._battleEquipment = null;
         this._battleBackpack.length = 0;
+        this._sweepRewardEquipmentList.length = 0;
         this._battleBackpackStackMap.clear();
         this._hasBattleBackpackSettled = false;
         this._isBattleFlowActive = false;
@@ -954,6 +972,7 @@ export class CombatData{
         this._settledBattleGoldReward = 0;
         this.settledMapGoldReward = 0;
         this.isEvacuated = false;
+        this.isSweep = false;
         this.isEvacuationCharging = false;
         this._hasMapRewardSettled = false;
         this._hasMapRewardDoubled = false;
