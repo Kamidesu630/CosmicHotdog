@@ -27,12 +27,6 @@ export class RewardAdPopUpWindow extends BaseWindow {
     /** 广告奖励倍数 */
     private readonly _adRewardMultiple: number = 3;
 
-    /** 每日分享奖励上限 */
-    private readonly _dailyShareRewardLimit: number = 3;
-
-    /** 勾玉每日广告奖励上限 */
-    private readonly _dailyAdRewardLimit: number = 5;
-
     /** 金币每日分享奖励业务键 */
     private readonly _goldDailyShareRewardKey: string = 'goldAdShareReward';
 
@@ -229,7 +223,7 @@ export class RewardAdPopUpWindow extends BaseWindow {
         /** 当日已成功领取的广告奖励次数 */
         const adRewardCount = this.getTodayAdRewardCount(this._rewardType);
         /** 今日剩余分享奖励次数 */
-        const remainingShareRewardCount = this.getRewardDailyLimit(this._rewardType, true) - shareRewardCount;
+        const remainingShareRewardCount = Math.max(0, this.getRewardDailyLimit(this._rewardType, true) - shareRewardCount);
         /** 今日剩余广告奖励次数 */
         const remainingAdRewardCount = this.getRewardDailyLimit(this._rewardType, false) - adRewardCount;
         this._shareCountText.string = `今日剩余分享奖励次数:${remainingShareRewardCount}`;
@@ -238,27 +232,28 @@ export class RewardAdPopUpWindow extends BaseWindow {
 
     /** 获取当日已成功领取的分享奖励次数 */
     private getTodayShareRewardCount(rewardType: RewardAdType) {
-        if (rewardType === RewardAdType.PHYSICAL) return this.getPhysicalSupplyCount();
         return app.timeMgr.getTodayCount(this.getDailyShareRewardKey(rewardType));
     }
 
     /** 获取当日已成功领取的广告奖励次数 */
     private getTodayAdRewardCount(rewardType: RewardAdType) {
-        if (rewardType === RewardAdType.PHYSICAL) return this.getPhysicalSupplyCount();
         return app.timeMgr.getTodayCount(this.getDailyAdRewardKey(rewardType));
     }
 
-    /** 体力补给共用源表额度，金币仍沿用各自分享和广告额度。 */
+    /** 从配置表读取对应奖励的每日分享或广告额度。 */
     private getRewardDailyLimit(rewardType: RewardAdType, share: boolean) {
-        return rewardType === RewardAdType.PHYSICAL
-            ? app.dataConfig.getTable('gameRules')['1'].physicalAdDailyLimit
-            : share ? this._dailyShareRewardLimit : this._dailyAdRewardLimit;
-    }
-
-    /** 体力分享和广告共用每日补给额度。 */
-    private getPhysicalSupplyCount() {
-        return app.timeMgr.getTodayCount(this._physicalDailyShareRewardKey)
-            + app.timeMgr.getTodayCount(this._physicalDailyAdRewardKey);
+        /** 游戏基础规则配置 */
+        const gameRules = app.dataConfig.getTable('gameRules')['1'];
+        /** 当前奖励对应的次数配置字段 */
+        const field = share
+            ? rewardType === RewardAdType.PHYSICAL ? 'physicalShareDailyLimit' : 'goldShareDailyLimit'
+            : rewardType === RewardAdType.PHYSICAL ? 'physicalAdDailyLimit' : 'goldAdDailyLimit';
+        /** 配置的每日奖励次数上限 */
+        const dailyLimit = gameRules[field];
+        if (!Number.isInteger(dailyLimit) || dailyLimit < 0) {
+            throw new Error(`[RewardAdPopUpWindow] 每日奖励次数配置非法: field=${field}, value=${dailyLimit}`);
+        }
+        return dailyLimit;
     }
 
     /** 显示每日奖励额度已用完提示 */
