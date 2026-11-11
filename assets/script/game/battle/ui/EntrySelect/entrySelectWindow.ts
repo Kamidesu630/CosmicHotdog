@@ -20,7 +20,7 @@ import {
 const { ccclass } = _decorator;
 
 /** 同等级武器推荐顺序，进化武器沿用来源武器的顺序 */
-const WEAPON_RECOMMENDATION_ORDER = [1001, 1009, 1010, 1005, 1003, 1007, 1002, 1006, 1011, 1008];
+const WEAPON_RECOMMENDATION_ORDER = [1001, 1009, 1010, 1003, 1007, 1002, 1006, 1011, 1005, 1008];
 /** 属性推荐顺序，其余功能性属性并列排在末尾 */
 const STATS_RECOMMENDATION_ORDER = [
     'attack', 'critRate', 'moveSpeed', 'cooldownReduce', 'skillRange', 'duration', 'damageReduction', 'healthRegen',

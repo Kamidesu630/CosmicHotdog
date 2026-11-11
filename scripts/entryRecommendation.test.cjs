@@ -85,7 +85,7 @@ function tags(window) {
 
 test('全部十种武器按指定顺序比较，高等级始终优先，进化沿用来源顺序', () => {
     /** 已确认的武器优先顺序及正式窗口 */
-    const order = [1001, 1009, 1010, 1005, 1003, 1007, 1002, 1006, 1011, 1008];
+    const order = [1001, 1009, 1010, 1003, 1007, 1002, 1006, 1011, 1005, 1008];
     const window = new Window();
     assert.deepEqual(weapons.map(row => row.optionId).sort(), [...order].sort());
     for (const [index, entryId] of order.entries()) {

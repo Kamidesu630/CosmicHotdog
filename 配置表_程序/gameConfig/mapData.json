@@ -90,7 +90,8 @@
     ],
     "stageDuration": 300,
     "waveProgressMode": "remaining",
-    "recommendedPower": 200
+    "recommendedPower": 200,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "2": {
     "bigLevel": 1,
@@ -183,7 +184,8 @@
     ],
     "stageDuration": 300,
     "waveProgressMode": "remaining",
-    "recommendedPower": 700
+    "recommendedPower": 700,
+    "bossRadialBarrageDamageMultiplier": 0.3
   },
   "3": {
     "bigLevel": 1,
@@ -276,7 +278,8 @@
     ],
     "stageDuration": 300,
     "waveProgressMode": "remaining",
-    "recommendedPower": 800
+    "recommendedPower": 800,
+    "bossRadialBarrageDamageMultiplier": 0.5
   },
   "4": {
     "bigLevel": 1,
@@ -369,7 +372,8 @@
     ],
     "stageDuration": 300,
     "waveProgressMode": "remaining",
-    "recommendedPower": 1200
+    "recommendedPower": 1200,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "5": {
     "bigLevel": 1,
@@ -462,7 +466,8 @@
     ],
     "stageDuration": 300,
     "waveProgressMode": "remaining",
-    "recommendedPower": 1700
+    "recommendedPower": 1700,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "6": {
     "bigLevel": 1,
@@ -557,7 +562,8 @@
     ],
     "stageDuration": 300,
     "waveProgressMode": "remaining",
-    "recommendedPower": 2100
+    "recommendedPower": 2100,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "7": {
     "bigLevel": 1,
@@ -652,7 +658,8 @@
     ],
     "stageDuration": 300,
     "waveProgressMode": "remaining",
-    "recommendedPower": 2600
+    "recommendedPower": 2600,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "8": {
     "bigLevel": 1,
@@ -747,7 +754,8 @@
     ],
     "stageDuration": 300,
     "waveProgressMode": "remaining",
-    "recommendedPower": 3000
+    "recommendedPower": 3000,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "9": {
     "bigLevel": 1,
@@ -842,7 +850,8 @@
     ],
     "stageDuration": 300,
     "waveProgressMode": "remaining",
-    "recommendedPower": 3000
+    "recommendedPower": 3000,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "10": {
     "bigLevel": 1,
@@ -937,7 +946,8 @@
     ],
     "stageDuration": 300,
     "waveProgressMode": "remaining",
-    "recommendedPower": 4100
+    "recommendedPower": 4100,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "11": {
     "bigLevel": 1,
@@ -1035,7 +1045,8 @@
     ],
     "stageDuration": 300,
     "waveProgressMode": "remaining",
-    "recommendedPower": 4400
+    "recommendedPower": 4400,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "12": {
     "bigLevel": 1,
@@ -1133,7 +1144,8 @@
     ],
     "stageDuration": 300,
     "waveProgressMode": "remaining",
-    "recommendedPower": 4800
+    "recommendedPower": 4800,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "13": {
     "bigLevel": 1,
@@ -1231,7 +1243,8 @@
     ],
     "stageDuration": 300,
     "waveProgressMode": "remaining",
-    "recommendedPower": 5200
+    "recommendedPower": 5200,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "14": {
     "bigLevel": 1,
@@ -1329,7 +1342,8 @@
     ],
     "stageDuration": 300,
     "waveProgressMode": "remaining",
-    "recommendedPower": 5600
+    "recommendedPower": 5600,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "15": {
     "bigLevel": 1,
@@ -1427,7 +1441,8 @@
     ],
     "stageDuration": 300,
     "waveProgressMode": "remaining",
-    "recommendedPower": 6000
+    "recommendedPower": 6000,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "16": {
     "bigLevel": 1,
@@ -1527,7 +1542,8 @@
     ],
     "stageDuration": 300,
     "waveProgressMode": "remaining",
-    "recommendedPower": 6400
+    "recommendedPower": 6400,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "17": {
     "bigLevel": 1,
@@ -1627,7 +1643,8 @@
     ],
     "stageDuration": 300,
     "waveProgressMode": "remaining",
-    "recommendedPower": 6800
+    "recommendedPower": 6800,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "18": {
     "bigLevel": 1,
@@ -1727,7 +1744,8 @@
     ],
     "stageDuration": 300,
     "waveProgressMode": "remaining",
-    "recommendedPower": 7200
+    "recommendedPower": 7200,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "19": {
     "bigLevel": 1,
@@ -1827,7 +1845,8 @@
     ],
     "stageDuration": 300,
     "waveProgressMode": "remaining",
-    "recommendedPower": 7600
+    "recommendedPower": 7600,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "20": {
     "bigLevel": 1,
@@ -1927,7 +1946,8 @@
     ],
     "stageDuration": 300,
     "waveProgressMode": "remaining",
-    "recommendedPower": 8000
+    "recommendedPower": 8000,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "21": {
     "bigLevel": 1,
@@ -2028,7 +2048,8 @@
     ],
     "stageDuration": 330,
     "waveProgressMode": "remaining",
-    "recommendedPower": 8400
+    "recommendedPower": 8400,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "22": {
     "bigLevel": 1,
@@ -2129,7 +2150,8 @@
     ],
     "stageDuration": 330,
     "waveProgressMode": "remaining",
-    "recommendedPower": 8800
+    "recommendedPower": 8800,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "23": {
     "bigLevel": 1,
@@ -2230,7 +2252,8 @@
     ],
     "stageDuration": 330,
     "waveProgressMode": "remaining",
-    "recommendedPower": 9200
+    "recommendedPower": 9200,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "24": {
     "bigLevel": 1,
@@ -2331,7 +2354,8 @@
     ],
     "stageDuration": 330,
     "waveProgressMode": "remaining",
-    "recommendedPower": 9600
+    "recommendedPower": 9600,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "25": {
     "bigLevel": 1,
@@ -2432,7 +2456,8 @@
     ],
     "stageDuration": 330,
     "waveProgressMode": "remaining",
-    "recommendedPower": 10000
+    "recommendedPower": 10000,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "26": {
     "bigLevel": 1,
@@ -2534,7 +2559,8 @@
     ],
     "stageDuration": 330,
     "waveProgressMode": "remaining",
-    "recommendedPower": 10400
+    "recommendedPower": 10400,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "27": {
     "bigLevel": 1,
@@ -2636,7 +2662,8 @@
     ],
     "stageDuration": 330,
     "waveProgressMode": "remaining",
-    "recommendedPower": 10800
+    "recommendedPower": 10800,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "28": {
     "bigLevel": 1,
@@ -2738,7 +2765,8 @@
     ],
     "stageDuration": 330,
     "waveProgressMode": "remaining",
-    "recommendedPower": 11200
+    "recommendedPower": 11200,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "29": {
     "bigLevel": 1,
@@ -2840,7 +2868,8 @@
     ],
     "stageDuration": 330,
     "waveProgressMode": "remaining",
-    "recommendedPower": 11600
+    "recommendedPower": 11600,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "30": {
     "bigLevel": 1,
@@ -2942,7 +2971,8 @@
     ],
     "stageDuration": 330,
     "waveProgressMode": "remaining",
-    "recommendedPower": 12000
+    "recommendedPower": 12000,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "31": {
     "bigLevel": 1,
@@ -3044,7 +3074,8 @@
     ],
     "stageDuration": 330,
     "waveProgressMode": "remaining",
-    "recommendedPower": 12400
+    "recommendedPower": 12400,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "32": {
     "bigLevel": 1,
@@ -3146,7 +3177,8 @@
     ],
     "stageDuration": 330,
     "waveProgressMode": "remaining",
-    "recommendedPower": 12800
+    "recommendedPower": 12800,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "33": {
     "bigLevel": 1,
@@ -3248,7 +3280,8 @@
     ],
     "stageDuration": 330,
     "waveProgressMode": "remaining",
-    "recommendedPower": 13200
+    "recommendedPower": 13200,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "34": {
     "bigLevel": 1,
@@ -3350,7 +3383,8 @@
     ],
     "stageDuration": 330,
     "waveProgressMode": "remaining",
-    "recommendedPower": 13600
+    "recommendedPower": 13600,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "35": {
     "bigLevel": 1,
@@ -3452,7 +3486,8 @@
     ],
     "stageDuration": 330,
     "waveProgressMode": "remaining",
-    "recommendedPower": 14000
+    "recommendedPower": 14000,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "36": {
     "bigLevel": 1,
@@ -3554,7 +3589,8 @@
     ],
     "stageDuration": 330,
     "waveProgressMode": "remaining",
-    "recommendedPower": 14400
+    "recommendedPower": 14400,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "37": {
     "bigLevel": 1,
@@ -3656,7 +3692,8 @@
     ],
     "stageDuration": 330,
     "waveProgressMode": "remaining",
-    "recommendedPower": 14800
+    "recommendedPower": 14800,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "38": {
     "bigLevel": 1,
@@ -3758,7 +3795,8 @@
     ],
     "stageDuration": 330,
     "waveProgressMode": "remaining",
-    "recommendedPower": 15200
+    "recommendedPower": 15200,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "39": {
     "bigLevel": 1,
@@ -3860,7 +3898,8 @@
     ],
     "stageDuration": 330,
     "waveProgressMode": "remaining",
-    "recommendedPower": 15600
+    "recommendedPower": 15600,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "40": {
     "bigLevel": 1,
@@ -3962,7 +4001,8 @@
     ],
     "stageDuration": 330,
     "waveProgressMode": "remaining",
-    "recommendedPower": 16000
+    "recommendedPower": 16000,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "41": {
     "bigLevel": 1,
@@ -4064,7 +4104,8 @@
     ],
     "stageDuration": 360,
     "waveProgressMode": "remaining",
-    "recommendedPower": 16400
+    "recommendedPower": 16400,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "42": {
     "bigLevel": 1,
@@ -4166,7 +4207,8 @@
     ],
     "stageDuration": 360,
     "waveProgressMode": "remaining",
-    "recommendedPower": 16800
+    "recommendedPower": 16800,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "43": {
     "bigLevel": 1,
@@ -4268,7 +4310,8 @@
     ],
     "stageDuration": 360,
     "waveProgressMode": "remaining",
-    "recommendedPower": 17200
+    "recommendedPower": 17200,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "44": {
     "bigLevel": 1,
@@ -4370,7 +4413,8 @@
     ],
     "stageDuration": 360,
     "waveProgressMode": "remaining",
-    "recommendedPower": 17600
+    "recommendedPower": 17600,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "45": {
     "bigLevel": 1,
@@ -4472,7 +4516,8 @@
     ],
     "stageDuration": 360,
     "waveProgressMode": "remaining",
-    "recommendedPower": 18000
+    "recommendedPower": 18000,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "46": {
     "bigLevel": 1,
@@ -4574,7 +4619,8 @@
     ],
     "stageDuration": 360,
     "waveProgressMode": "remaining",
-    "recommendedPower": 18400
+    "recommendedPower": 18400,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "47": {
     "bigLevel": 1,
@@ -4676,7 +4722,8 @@
     ],
     "stageDuration": 360,
     "waveProgressMode": "remaining",
-    "recommendedPower": 18800
+    "recommendedPower": 18800,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "48": {
     "bigLevel": 1,
@@ -4778,7 +4825,8 @@
     ],
     "stageDuration": 360,
     "waveProgressMode": "remaining",
-    "recommendedPower": 19200
+    "recommendedPower": 19200,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "49": {
     "bigLevel": 1,
@@ -4880,7 +4928,8 @@
     ],
     "stageDuration": 360,
     "waveProgressMode": "remaining",
-    "recommendedPower": 19600
+    "recommendedPower": 19600,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "50": {
     "bigLevel": 1,
@@ -4982,7 +5031,8 @@
     ],
     "stageDuration": 360,
     "waveProgressMode": "remaining",
-    "recommendedPower": 20000
+    "recommendedPower": 20000,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "51": {
     "bigLevel": 1,
@@ -5084,7 +5134,8 @@
     ],
     "stageDuration": 360,
     "waveProgressMode": "remaining",
-    "recommendedPower": 20400
+    "recommendedPower": 20400,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "52": {
     "bigLevel": 1,
@@ -5186,7 +5237,8 @@
     ],
     "stageDuration": 360,
     "waveProgressMode": "remaining",
-    "recommendedPower": 20800
+    "recommendedPower": 20800,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "53": {
     "bigLevel": 1,
@@ -5288,7 +5340,8 @@
     ],
     "stageDuration": 360,
     "waveProgressMode": "remaining",
-    "recommendedPower": 21200
+    "recommendedPower": 21200,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "54": {
     "bigLevel": 1,
@@ -5390,7 +5443,8 @@
     ],
     "stageDuration": 360,
     "waveProgressMode": "remaining",
-    "recommendedPower": 21600
+    "recommendedPower": 21600,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "55": {
     "bigLevel": 1,
@@ -5492,7 +5546,8 @@
     ],
     "stageDuration": 360,
     "waveProgressMode": "remaining",
-    "recommendedPower": 22000
+    "recommendedPower": 22000,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "56": {
     "bigLevel": 1,
@@ -5594,7 +5649,8 @@
     ],
     "stageDuration": 360,
     "waveProgressMode": "remaining",
-    "recommendedPower": 22400
+    "recommendedPower": 22400,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "57": {
     "bigLevel": 1,
@@ -5696,7 +5752,8 @@
     ],
     "stageDuration": 360,
     "waveProgressMode": "remaining",
-    "recommendedPower": 22800
+    "recommendedPower": 22800,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "58": {
     "bigLevel": 1,
@@ -5798,7 +5855,8 @@
     ],
     "stageDuration": 360,
     "waveProgressMode": "remaining",
-    "recommendedPower": 23200
+    "recommendedPower": 23200,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "59": {
     "bigLevel": 1,
@@ -5900,7 +5958,8 @@
     ],
     "stageDuration": 360,
     "waveProgressMode": "remaining",
-    "recommendedPower": 23600
+    "recommendedPower": 23600,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "60": {
     "bigLevel": 1,
@@ -6002,7 +6061,8 @@
     ],
     "stageDuration": 360,
     "waveProgressMode": "remaining",
-    "recommendedPower": 24000
+    "recommendedPower": 24000,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "61": {
     "bigLevel": 1,
@@ -6104,7 +6164,8 @@
     ],
     "stageDuration": 390,
     "waveProgressMode": "remaining",
-    "recommendedPower": 24400
+    "recommendedPower": 24400,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "62": {
     "bigLevel": 1,
@@ -6206,7 +6267,8 @@
     ],
     "stageDuration": 390,
     "waveProgressMode": "remaining",
-    "recommendedPower": 24800
+    "recommendedPower": 24800,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "63": {
     "bigLevel": 1,
@@ -6308,7 +6370,8 @@
     ],
     "stageDuration": 390,
     "waveProgressMode": "remaining",
-    "recommendedPower": 25200
+    "recommendedPower": 25200,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "64": {
     "bigLevel": 1,
@@ -6410,7 +6473,8 @@
     ],
     "stageDuration": 390,
     "waveProgressMode": "remaining",
-    "recommendedPower": 25600
+    "recommendedPower": 25600,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "65": {
     "bigLevel": 1,
@@ -6512,7 +6576,8 @@
     ],
     "stageDuration": 390,
     "waveProgressMode": "remaining",
-    "recommendedPower": 26000
+    "recommendedPower": 26000,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "66": {
     "bigLevel": 1,
@@ -6614,7 +6679,8 @@
     ],
     "stageDuration": 390,
     "waveProgressMode": "remaining",
-    "recommendedPower": 26400
+    "recommendedPower": 26400,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "67": {
     "bigLevel": 1,
@@ -6716,7 +6782,8 @@
     ],
     "stageDuration": 390,
     "waveProgressMode": "remaining",
-    "recommendedPower": 26800
+    "recommendedPower": 26800,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "68": {
     "bigLevel": 1,
@@ -6818,7 +6885,8 @@
     ],
     "stageDuration": 390,
     "waveProgressMode": "remaining",
-    "recommendedPower": 27200
+    "recommendedPower": 27200,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "69": {
     "bigLevel": 1,
@@ -6920,7 +6988,8 @@
     ],
     "stageDuration": 390,
     "waveProgressMode": "remaining",
-    "recommendedPower": 27600
+    "recommendedPower": 27600,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "70": {
     "bigLevel": 1,
@@ -7022,7 +7091,8 @@
     ],
     "stageDuration": 390,
     "waveProgressMode": "remaining",
-    "recommendedPower": 28000
+    "recommendedPower": 28000,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "71": {
     "bigLevel": 1,
@@ -7124,7 +7194,8 @@
     ],
     "stageDuration": 390,
     "waveProgressMode": "remaining",
-    "recommendedPower": 28400
+    "recommendedPower": 28400,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "72": {
     "bigLevel": 1,
@@ -7226,7 +7297,8 @@
     ],
     "stageDuration": 390,
     "waveProgressMode": "remaining",
-    "recommendedPower": 28800
+    "recommendedPower": 28800,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "73": {
     "bigLevel": 1,
@@ -7328,7 +7400,8 @@
     ],
     "stageDuration": 390,
     "waveProgressMode": "remaining",
-    "recommendedPower": 29200
+    "recommendedPower": 29200,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "74": {
     "bigLevel": 1,
@@ -7430,7 +7503,8 @@
     ],
     "stageDuration": 390,
     "waveProgressMode": "remaining",
-    "recommendedPower": 29600
+    "recommendedPower": 29600,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "75": {
     "bigLevel": 1,
@@ -7532,7 +7606,8 @@
     ],
     "stageDuration": 390,
     "waveProgressMode": "remaining",
-    "recommendedPower": 30000
+    "recommendedPower": 30000,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "76": {
     "bigLevel": 1,
@@ -7634,7 +7709,8 @@
     ],
     "stageDuration": 390,
     "waveProgressMode": "remaining",
-    "recommendedPower": 30400
+    "recommendedPower": 30400,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "77": {
     "bigLevel": 1,
@@ -7736,7 +7812,8 @@
     ],
     "stageDuration": 390,
     "waveProgressMode": "remaining",
-    "recommendedPower": 30800
+    "recommendedPower": 30800,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "78": {
     "bigLevel": 1,
@@ -7838,7 +7915,8 @@
     ],
     "stageDuration": 390,
     "waveProgressMode": "remaining",
-    "recommendedPower": 31200
+    "recommendedPower": 31200,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "79": {
     "bigLevel": 1,
@@ -7940,7 +8018,8 @@
     ],
     "stageDuration": 390,
     "waveProgressMode": "remaining",
-    "recommendedPower": 31600
+    "recommendedPower": 31600,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "80": {
     "bigLevel": 1,
@@ -8042,7 +8121,8 @@
     ],
     "stageDuration": 390,
     "waveProgressMode": "remaining",
-    "recommendedPower": 32000
+    "recommendedPower": 32000,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "81": {
     "bigLevel": 1,
@@ -8144,7 +8224,8 @@
     ],
     "stageDuration": 420,
     "waveProgressMode": "remaining",
-    "recommendedPower": 32400
+    "recommendedPower": 32400,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "82": {
     "bigLevel": 1,
@@ -8246,7 +8327,8 @@
     ],
     "stageDuration": 420,
     "waveProgressMode": "remaining",
-    "recommendedPower": 32800
+    "recommendedPower": 32800,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "83": {
     "bigLevel": 1,
@@ -8348,7 +8430,8 @@
     ],
     "stageDuration": 420,
     "waveProgressMode": "remaining",
-    "recommendedPower": 33200
+    "recommendedPower": 33200,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "84": {
     "bigLevel": 1,
@@ -8450,7 +8533,8 @@
     ],
     "stageDuration": 420,
     "waveProgressMode": "remaining",
-    "recommendedPower": 33600
+    "recommendedPower": 33600,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "85": {
     "bigLevel": 1,
@@ -8552,7 +8636,8 @@
     ],
     "stageDuration": 420,
     "waveProgressMode": "remaining",
-    "recommendedPower": 34000
+    "recommendedPower": 34000,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "86": {
     "bigLevel": 1,
@@ -8654,7 +8739,8 @@
     ],
     "stageDuration": 420,
     "waveProgressMode": "remaining",
-    "recommendedPower": 34400
+    "recommendedPower": 34400,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "87": {
     "bigLevel": 1,
@@ -8756,7 +8842,8 @@
     ],
     "stageDuration": 420,
     "waveProgressMode": "remaining",
-    "recommendedPower": 34800
+    "recommendedPower": 34800,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "88": {
     "bigLevel": 1,
@@ -8858,7 +8945,8 @@
     ],
     "stageDuration": 420,
     "waveProgressMode": "remaining",
-    "recommendedPower": 35200
+    "recommendedPower": 35200,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "89": {
     "bigLevel": 1,
@@ -8960,7 +9048,8 @@
     ],
     "stageDuration": 420,
     "waveProgressMode": "remaining",
-    "recommendedPower": 35600
+    "recommendedPower": 35600,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "90": {
     "bigLevel": 1,
@@ -9062,7 +9151,8 @@
     ],
     "stageDuration": 420,
     "waveProgressMode": "remaining",
-    "recommendedPower": 36000
+    "recommendedPower": 36000,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "91": {
     "bigLevel": 1,
@@ -9164,7 +9254,8 @@
     ],
     "stageDuration": 420,
     "waveProgressMode": "remaining",
-    "recommendedPower": 36400
+    "recommendedPower": 36400,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "92": {
     "bigLevel": 1,
@@ -9266,7 +9357,8 @@
     ],
     "stageDuration": 420,
     "waveProgressMode": "remaining",
-    "recommendedPower": 36800
+    "recommendedPower": 36800,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "93": {
     "bigLevel": 1,
@@ -9368,7 +9460,8 @@
     ],
     "stageDuration": 420,
     "waveProgressMode": "remaining",
-    "recommendedPower": 37200
+    "recommendedPower": 37200,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "94": {
     "bigLevel": 1,
@@ -9470,7 +9563,8 @@
     ],
     "stageDuration": 420,
     "waveProgressMode": "remaining",
-    "recommendedPower": 37600
+    "recommendedPower": 37600,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "95": {
     "bigLevel": 1,
@@ -9572,7 +9666,8 @@
     ],
     "stageDuration": 420,
     "waveProgressMode": "remaining",
-    "recommendedPower": 38000
+    "recommendedPower": 38000,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "96": {
     "bigLevel": 1,
@@ -9674,7 +9769,8 @@
     ],
     "stageDuration": 420,
     "waveProgressMode": "remaining",
-    "recommendedPower": 38400
+    "recommendedPower": 38400,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "97": {
     "bigLevel": 1,
@@ -9776,7 +9872,8 @@
     ],
     "stageDuration": 420,
     "waveProgressMode": "remaining",
-    "recommendedPower": 38800
+    "recommendedPower": 38800,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "98": {
     "bigLevel": 1,
@@ -9878,7 +9975,8 @@
     ],
     "stageDuration": 420,
     "waveProgressMode": "remaining",
-    "recommendedPower": 39200
+    "recommendedPower": 39200,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "99": {
     "bigLevel": 1,
@@ -9980,7 +10078,8 @@
     ],
     "stageDuration": 420,
     "waveProgressMode": "remaining",
-    "recommendedPower": 39600
+    "recommendedPower": 39600,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "100": {
     "bigLevel": 1,
@@ -10082,7 +10181,8 @@
     ],
     "stageDuration": 420,
     "waveProgressMode": "remaining",
-    "recommendedPower": 40000
+    "recommendedPower": 40000,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "101": {
     "bigLevel": 1,
@@ -10184,7 +10284,8 @@
     ],
     "stageDuration": 450,
     "waveProgressMode": "remaining",
-    "recommendedPower": 40400
+    "recommendedPower": 40400,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "102": {
     "bigLevel": 1,
@@ -10286,7 +10387,8 @@
     ],
     "stageDuration": 450,
     "waveProgressMode": "remaining",
-    "recommendedPower": 40800
+    "recommendedPower": 40800,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "103": {
     "bigLevel": 1,
@@ -10388,7 +10490,8 @@
     ],
     "stageDuration": 450,
     "waveProgressMode": "remaining",
-    "recommendedPower": 41200
+    "recommendedPower": 41200,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "104": {
     "bigLevel": 1,
@@ -10490,7 +10593,8 @@
     ],
     "stageDuration": 450,
     "waveProgressMode": "remaining",
-    "recommendedPower": 41600
+    "recommendedPower": 41600,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "105": {
     "bigLevel": 1,
@@ -10592,7 +10696,8 @@
     ],
     "stageDuration": 450,
     "waveProgressMode": "remaining",
-    "recommendedPower": 42000
+    "recommendedPower": 42000,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "106": {
     "bigLevel": 1,
@@ -10694,7 +10799,8 @@
     ],
     "stageDuration": 450,
     "waveProgressMode": "remaining",
-    "recommendedPower": 42400
+    "recommendedPower": 42400,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "107": {
     "bigLevel": 1,
@@ -10796,7 +10902,8 @@
     ],
     "stageDuration": 450,
     "waveProgressMode": "remaining",
-    "recommendedPower": 42800
+    "recommendedPower": 42800,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "108": {
     "bigLevel": 1,
@@ -10898,7 +11005,8 @@
     ],
     "stageDuration": 450,
     "waveProgressMode": "remaining",
-    "recommendedPower": 43200
+    "recommendedPower": 43200,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "109": {
     "bigLevel": 1,
@@ -11000,7 +11108,8 @@
     ],
     "stageDuration": 450,
     "waveProgressMode": "remaining",
-    "recommendedPower": 43600
+    "recommendedPower": 43600,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "110": {
     "bigLevel": 1,
@@ -11102,7 +11211,8 @@
     ],
     "stageDuration": 450,
     "waveProgressMode": "remaining",
-    "recommendedPower": 44000
+    "recommendedPower": 44000,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "111": {
     "bigLevel": 1,
@@ -11204,7 +11314,8 @@
     ],
     "stageDuration": 450,
     "waveProgressMode": "remaining",
-    "recommendedPower": 44400
+    "recommendedPower": 44400,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "112": {
     "bigLevel": 1,
@@ -11306,7 +11417,8 @@
     ],
     "stageDuration": 450,
     "waveProgressMode": "remaining",
-    "recommendedPower": 44800
+    "recommendedPower": 44800,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "113": {
     "bigLevel": 1,
@@ -11408,7 +11520,8 @@
     ],
     "stageDuration": 450,
     "waveProgressMode": "remaining",
-    "recommendedPower": 45200
+    "recommendedPower": 45200,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "114": {
     "bigLevel": 1,
@@ -11510,7 +11623,8 @@
     ],
     "stageDuration": 450,
     "waveProgressMode": "remaining",
-    "recommendedPower": 45600
+    "recommendedPower": 45600,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "115": {
     "bigLevel": 1,
@@ -11612,7 +11726,8 @@
     ],
     "stageDuration": 450,
     "waveProgressMode": "remaining",
-    "recommendedPower": 46000
+    "recommendedPower": 46000,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "116": {
     "bigLevel": 1,
@@ -11714,7 +11829,8 @@
     ],
     "stageDuration": 450,
     "waveProgressMode": "remaining",
-    "recommendedPower": 46400
+    "recommendedPower": 46400,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "117": {
     "bigLevel": 1,
@@ -11816,7 +11932,8 @@
     ],
     "stageDuration": 450,
     "waveProgressMode": "remaining",
-    "recommendedPower": 46800
+    "recommendedPower": 46800,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "118": {
     "bigLevel": 1,
@@ -11918,7 +12035,8 @@
     ],
     "stageDuration": 450,
     "waveProgressMode": "remaining",
-    "recommendedPower": 47200
+    "recommendedPower": 47200,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "119": {
     "bigLevel": 1,
@@ -12020,7 +12138,8 @@
     ],
     "stageDuration": 450,
     "waveProgressMode": "remaining",
-    "recommendedPower": 47600
+    "recommendedPower": 47600,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "120": {
     "bigLevel": 1,
@@ -12122,7 +12241,8 @@
     ],
     "stageDuration": 450,
     "waveProgressMode": "remaining",
-    "recommendedPower": 48000
+    "recommendedPower": 48000,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "121": {
     "bigLevel": 1,
@@ -12224,7 +12344,8 @@
     ],
     "stageDuration": 480,
     "waveProgressMode": "remaining",
-    "recommendedPower": 48400
+    "recommendedPower": 48400,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "122": {
     "bigLevel": 1,
@@ -12326,7 +12447,8 @@
     ],
     "stageDuration": 480,
     "waveProgressMode": "remaining",
-    "recommendedPower": 48800
+    "recommendedPower": 48800,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "123": {
     "bigLevel": 1,
@@ -12428,7 +12550,8 @@
     ],
     "stageDuration": 480,
     "waveProgressMode": "remaining",
-    "recommendedPower": 49200
+    "recommendedPower": 49200,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "124": {
     "bigLevel": 1,
@@ -12530,7 +12653,8 @@
     ],
     "stageDuration": 480,
     "waveProgressMode": "remaining",
-    "recommendedPower": 49600
+    "recommendedPower": 49600,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "125": {
     "bigLevel": 1,
@@ -12632,7 +12756,8 @@
     ],
     "stageDuration": 480,
     "waveProgressMode": "remaining",
-    "recommendedPower": 50000
+    "recommendedPower": 50000,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "126": {
     "bigLevel": 1,
@@ -12734,7 +12859,8 @@
     ],
     "stageDuration": 480,
     "waveProgressMode": "remaining",
-    "recommendedPower": 50400
+    "recommendedPower": 50400,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "127": {
     "bigLevel": 1,
@@ -12836,7 +12962,8 @@
     ],
     "stageDuration": 480,
     "waveProgressMode": "remaining",
-    "recommendedPower": 50800
+    "recommendedPower": 50800,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "128": {
     "bigLevel": 1,
@@ -12938,7 +13065,8 @@
     ],
     "stageDuration": 480,
     "waveProgressMode": "remaining",
-    "recommendedPower": 51200
+    "recommendedPower": 51200,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "129": {
     "bigLevel": 1,
@@ -13040,7 +13168,8 @@
     ],
     "stageDuration": 480,
     "waveProgressMode": "remaining",
-    "recommendedPower": 51600
+    "recommendedPower": 51600,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "130": {
     "bigLevel": 1,
@@ -13142,7 +13271,8 @@
     ],
     "stageDuration": 480,
     "waveProgressMode": "remaining",
-    "recommendedPower": 52000
+    "recommendedPower": 52000,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "131": {
     "bigLevel": 1,
@@ -13244,7 +13374,8 @@
     ],
     "stageDuration": 480,
     "waveProgressMode": "remaining",
-    "recommendedPower": 52400
+    "recommendedPower": 52400,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "132": {
     "bigLevel": 1,
@@ -13346,7 +13477,8 @@
     ],
     "stageDuration": 480,
     "waveProgressMode": "remaining",
-    "recommendedPower": 52800
+    "recommendedPower": 52800,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "133": {
     "bigLevel": 1,
@@ -13448,7 +13580,8 @@
     ],
     "stageDuration": 480,
     "waveProgressMode": "remaining",
-    "recommendedPower": 53200
+    "recommendedPower": 53200,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "134": {
     "bigLevel": 1,
@@ -13550,7 +13683,8 @@
     ],
     "stageDuration": 480,
     "waveProgressMode": "remaining",
-    "recommendedPower": 53600
+    "recommendedPower": 53600,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "135": {
     "bigLevel": 1,
@@ -13652,7 +13786,8 @@
     ],
     "stageDuration": 480,
     "waveProgressMode": "remaining",
-    "recommendedPower": 54000
+    "recommendedPower": 54000,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "136": {
     "bigLevel": 1,
@@ -13754,7 +13889,8 @@
     ],
     "stageDuration": 480,
     "waveProgressMode": "remaining",
-    "recommendedPower": 54400
+    "recommendedPower": 54400,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "137": {
     "bigLevel": 1,
@@ -13856,7 +13992,8 @@
     ],
     "stageDuration": 480,
     "waveProgressMode": "remaining",
-    "recommendedPower": 54800
+    "recommendedPower": 54800,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "138": {
     "bigLevel": 1,
@@ -13958,7 +14095,8 @@
     ],
     "stageDuration": 480,
     "waveProgressMode": "remaining",
-    "recommendedPower": 55200
+    "recommendedPower": 55200,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "139": {
     "bigLevel": 1,
@@ -14060,7 +14198,8 @@
     ],
     "stageDuration": 480,
     "waveProgressMode": "remaining",
-    "recommendedPower": 55600
+    "recommendedPower": 55600,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "140": {
     "bigLevel": 1,
@@ -14162,7 +14301,8 @@
     ],
     "stageDuration": 480,
     "waveProgressMode": "remaining",
-    "recommendedPower": 56000
+    "recommendedPower": 56000,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "141": {
     "bigLevel": 1,
@@ -14264,7 +14404,8 @@
     ],
     "stageDuration": 510,
     "waveProgressMode": "remaining",
-    "recommendedPower": 56400
+    "recommendedPower": 56400,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "142": {
     "bigLevel": 1,
@@ -14366,7 +14507,8 @@
     ],
     "stageDuration": 510,
     "waveProgressMode": "remaining",
-    "recommendedPower": 56800
+    "recommendedPower": 56800,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "143": {
     "bigLevel": 1,
@@ -14468,7 +14610,8 @@
     ],
     "stageDuration": 510,
     "waveProgressMode": "remaining",
-    "recommendedPower": 57200
+    "recommendedPower": 57200,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "144": {
     "bigLevel": 1,
@@ -14570,7 +14713,8 @@
     ],
     "stageDuration": 510,
     "waveProgressMode": "remaining",
-    "recommendedPower": 57600
+    "recommendedPower": 57600,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "145": {
     "bigLevel": 1,
@@ -14672,7 +14816,8 @@
     ],
     "stageDuration": 510,
     "waveProgressMode": "remaining",
-    "recommendedPower": 58000
+    "recommendedPower": 58000,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "146": {
     "bigLevel": 1,
@@ -14774,7 +14919,8 @@
     ],
     "stageDuration": 510,
     "waveProgressMode": "remaining",
-    "recommendedPower": 58400
+    "recommendedPower": 58400,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "147": {
     "bigLevel": 1,
@@ -14876,7 +15022,8 @@
     ],
     "stageDuration": 510,
     "waveProgressMode": "remaining",
-    "recommendedPower": 58800
+    "recommendedPower": 58800,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "148": {
     "bigLevel": 1,
@@ -14978,7 +15125,8 @@
     ],
     "stageDuration": 510,
     "waveProgressMode": "remaining",
-    "recommendedPower": 59200
+    "recommendedPower": 59200,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "149": {
     "bigLevel": 1,
@@ -15080,7 +15228,8 @@
     ],
     "stageDuration": 510,
     "waveProgressMode": "remaining",
-    "recommendedPower": 59600
+    "recommendedPower": 59600,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "150": {
     "bigLevel": 1,
@@ -15182,7 +15331,8 @@
     ],
     "stageDuration": 510,
     "waveProgressMode": "remaining",
-    "recommendedPower": 60000
+    "recommendedPower": 60000,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "151": {
     "bigLevel": 1,
@@ -15284,7 +15434,8 @@
     ],
     "stageDuration": 510,
     "waveProgressMode": "remaining",
-    "recommendedPower": 60400
+    "recommendedPower": 60400,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "152": {
     "bigLevel": 1,
@@ -15386,7 +15537,8 @@
     ],
     "stageDuration": 510,
     "waveProgressMode": "remaining",
-    "recommendedPower": 60800
+    "recommendedPower": 60800,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "153": {
     "bigLevel": 1,
@@ -15488,7 +15640,8 @@
     ],
     "stageDuration": 510,
     "waveProgressMode": "remaining",
-    "recommendedPower": 61200
+    "recommendedPower": 61200,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "154": {
     "bigLevel": 1,
@@ -15590,7 +15743,8 @@
     ],
     "stageDuration": 510,
     "waveProgressMode": "remaining",
-    "recommendedPower": 61600
+    "recommendedPower": 61600,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "155": {
     "bigLevel": 1,
@@ -15692,7 +15846,8 @@
     ],
     "stageDuration": 510,
     "waveProgressMode": "remaining",
-    "recommendedPower": 62000
+    "recommendedPower": 62000,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "156": {
     "bigLevel": 1,
@@ -15794,7 +15949,8 @@
     ],
     "stageDuration": 510,
     "waveProgressMode": "remaining",
-    "recommendedPower": 62400
+    "recommendedPower": 62400,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "157": {
     "bigLevel": 1,
@@ -15896,7 +16052,8 @@
     ],
     "stageDuration": 510,
     "waveProgressMode": "remaining",
-    "recommendedPower": 62800
+    "recommendedPower": 62800,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "158": {
     "bigLevel": 1,
@@ -15998,7 +16155,8 @@
     ],
     "stageDuration": 510,
     "waveProgressMode": "remaining",
-    "recommendedPower": 63200
+    "recommendedPower": 63200,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "159": {
     "bigLevel": 1,
@@ -16100,7 +16258,8 @@
     ],
     "stageDuration": 510,
     "waveProgressMode": "remaining",
-    "recommendedPower": 63600
+    "recommendedPower": 63600,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "160": {
     "bigLevel": 1,
@@ -16202,7 +16361,8 @@
     ],
     "stageDuration": 510,
     "waveProgressMode": "remaining",
-    "recommendedPower": 64000
+    "recommendedPower": 64000,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "161": {
     "bigLevel": 1,
@@ -16304,7 +16464,8 @@
     ],
     "stageDuration": 540,
     "waveProgressMode": "remaining",
-    "recommendedPower": 64400
+    "recommendedPower": 64400,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "162": {
     "bigLevel": 1,
@@ -16406,7 +16567,8 @@
     ],
     "stageDuration": 540,
     "waveProgressMode": "remaining",
-    "recommendedPower": 64800
+    "recommendedPower": 64800,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "163": {
     "bigLevel": 1,
@@ -16508,7 +16670,8 @@
     ],
     "stageDuration": 540,
     "waveProgressMode": "remaining",
-    "recommendedPower": 65200
+    "recommendedPower": 65200,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "164": {
     "bigLevel": 1,
@@ -16610,7 +16773,8 @@
     ],
     "stageDuration": 540,
     "waveProgressMode": "remaining",
-    "recommendedPower": 65600
+    "recommendedPower": 65600,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "165": {
     "bigLevel": 1,
@@ -16712,7 +16876,8 @@
     ],
     "stageDuration": 540,
     "waveProgressMode": "remaining",
-    "recommendedPower": 66000
+    "recommendedPower": 66000,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "166": {
     "bigLevel": 1,
@@ -16814,7 +16979,8 @@
     ],
     "stageDuration": 540,
     "waveProgressMode": "remaining",
-    "recommendedPower": 66400
+    "recommendedPower": 66400,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "167": {
     "bigLevel": 1,
@@ -16916,7 +17082,8 @@
     ],
     "stageDuration": 540,
     "waveProgressMode": "remaining",
-    "recommendedPower": 66800
+    "recommendedPower": 66800,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "168": {
     "bigLevel": 1,
@@ -17018,7 +17185,8 @@
     ],
     "stageDuration": 540,
     "waveProgressMode": "remaining",
-    "recommendedPower": 67200
+    "recommendedPower": 67200,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "169": {
     "bigLevel": 1,
@@ -17120,7 +17288,8 @@
     ],
     "stageDuration": 540,
     "waveProgressMode": "remaining",
-    "recommendedPower": 67600
+    "recommendedPower": 67600,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "170": {
     "bigLevel": 1,
@@ -17222,7 +17391,8 @@
     ],
     "stageDuration": 540,
     "waveProgressMode": "remaining",
-    "recommendedPower": 68000
+    "recommendedPower": 68000,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "171": {
     "bigLevel": 1,
@@ -17324,7 +17494,8 @@
     ],
     "stageDuration": 540,
     "waveProgressMode": "remaining",
-    "recommendedPower": 68400
+    "recommendedPower": 68400,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "172": {
     "bigLevel": 1,
@@ -17426,7 +17597,8 @@
     ],
     "stageDuration": 540,
     "waveProgressMode": "remaining",
-    "recommendedPower": 68800
+    "recommendedPower": 68800,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "173": {
     "bigLevel": 1,
@@ -17528,7 +17700,8 @@
     ],
     "stageDuration": 540,
     "waveProgressMode": "remaining",
-    "recommendedPower": 69200
+    "recommendedPower": 69200,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "174": {
     "bigLevel": 1,
@@ -17630,7 +17803,8 @@
     ],
     "stageDuration": 540,
     "waveProgressMode": "remaining",
-    "recommendedPower": 69600
+    "recommendedPower": 69600,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "175": {
     "bigLevel": 1,
@@ -17732,7 +17906,8 @@
     ],
     "stageDuration": 540,
     "waveProgressMode": "remaining",
-    "recommendedPower": 70000
+    "recommendedPower": 70000,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "176": {
     "bigLevel": 1,
@@ -17834,7 +18009,8 @@
     ],
     "stageDuration": 540,
     "waveProgressMode": "remaining",
-    "recommendedPower": 70400
+    "recommendedPower": 70400,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "177": {
     "bigLevel": 1,
@@ -17936,7 +18112,8 @@
     ],
     "stageDuration": 540,
     "waveProgressMode": "remaining",
-    "recommendedPower": 70800
+    "recommendedPower": 70800,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "178": {
     "bigLevel": 1,
@@ -18038,7 +18215,8 @@
     ],
     "stageDuration": 540,
     "waveProgressMode": "remaining",
-    "recommendedPower": 71200
+    "recommendedPower": 71200,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "179": {
     "bigLevel": 1,
@@ -18140,7 +18318,8 @@
     ],
     "stageDuration": 540,
     "waveProgressMode": "remaining",
-    "recommendedPower": 71600
+    "recommendedPower": 71600,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "180": {
     "bigLevel": 1,
@@ -18242,7 +18421,8 @@
     ],
     "stageDuration": 540,
     "waveProgressMode": "remaining",
-    "recommendedPower": 72000
+    "recommendedPower": 72000,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "181": {
     "bigLevel": 1,
@@ -18344,7 +18524,8 @@
     ],
     "stageDuration": 570,
     "waveProgressMode": "remaining",
-    "recommendedPower": 72400
+    "recommendedPower": 72400,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "182": {
     "bigLevel": 1,
@@ -18446,7 +18627,8 @@
     ],
     "stageDuration": 570,
     "waveProgressMode": "remaining",
-    "recommendedPower": 72800
+    "recommendedPower": 72800,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "183": {
     "bigLevel": 1,
@@ -18548,7 +18730,8 @@
     ],
     "stageDuration": 570,
     "waveProgressMode": "remaining",
-    "recommendedPower": 73200
+    "recommendedPower": 73200,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "184": {
     "bigLevel": 1,
@@ -18650,7 +18833,8 @@
     ],
     "stageDuration": 570,
     "waveProgressMode": "remaining",
-    "recommendedPower": 73600
+    "recommendedPower": 73600,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "185": {
     "bigLevel": 1,
@@ -18752,7 +18936,8 @@
     ],
     "stageDuration": 570,
     "waveProgressMode": "remaining",
-    "recommendedPower": 74000
+    "recommendedPower": 74000,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "186": {
     "bigLevel": 1,
@@ -18854,7 +19039,8 @@
     ],
     "stageDuration": 570,
     "waveProgressMode": "remaining",
-    "recommendedPower": 74400
+    "recommendedPower": 74400,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "187": {
     "bigLevel": 1,
@@ -18956,7 +19142,8 @@
     ],
     "stageDuration": 570,
     "waveProgressMode": "remaining",
-    "recommendedPower": 74800
+    "recommendedPower": 74800,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "188": {
     "bigLevel": 1,
@@ -19058,7 +19245,8 @@
     ],
     "stageDuration": 570,
     "waveProgressMode": "remaining",
-    "recommendedPower": 75200
+    "recommendedPower": 75200,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "189": {
     "bigLevel": 1,
@@ -19160,7 +19348,8 @@
     ],
     "stageDuration": 570,
     "waveProgressMode": "remaining",
-    "recommendedPower": 75600
+    "recommendedPower": 75600,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "190": {
     "bigLevel": 1,
@@ -19262,7 +19451,8 @@
     ],
     "stageDuration": 570,
     "waveProgressMode": "remaining",
-    "recommendedPower": 76000
+    "recommendedPower": 76000,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "191": {
     "bigLevel": 1,
@@ -19364,7 +19554,8 @@
     ],
     "stageDuration": 570,
     "waveProgressMode": "remaining",
-    "recommendedPower": 76400
+    "recommendedPower": 76400,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "192": {
     "bigLevel": 1,
@@ -19466,7 +19657,8 @@
     ],
     "stageDuration": 570,
     "waveProgressMode": "remaining",
-    "recommendedPower": 76800
+    "recommendedPower": 76800,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "193": {
     "bigLevel": 1,
@@ -19568,7 +19760,8 @@
     ],
     "stageDuration": 570,
     "waveProgressMode": "remaining",
-    "recommendedPower": 77200
+    "recommendedPower": 77200,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "194": {
     "bigLevel": 1,
@@ -19670,7 +19863,8 @@
     ],
     "stageDuration": 570,
     "waveProgressMode": "remaining",
-    "recommendedPower": 77600
+    "recommendedPower": 77600,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "195": {
     "bigLevel": 1,
@@ -19772,7 +19966,8 @@
     ],
     "stageDuration": 570,
     "waveProgressMode": "remaining",
-    "recommendedPower": 78000
+    "recommendedPower": 78000,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "196": {
     "bigLevel": 1,
@@ -19874,7 +20069,8 @@
     ],
     "stageDuration": 570,
     "waveProgressMode": "remaining",
-    "recommendedPower": 78400
+    "recommendedPower": 78400,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "197": {
     "bigLevel": 1,
@@ -19976,7 +20172,8 @@
     ],
     "stageDuration": 570,
     "waveProgressMode": "remaining",
-    "recommendedPower": 78800
+    "recommendedPower": 78800,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "198": {
     "bigLevel": 1,
@@ -20078,7 +20275,8 @@
     ],
     "stageDuration": 570,
     "waveProgressMode": "remaining",
-    "recommendedPower": 79200
+    "recommendedPower": 79200,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "199": {
     "bigLevel": 1,
@@ -20180,7 +20378,8 @@
     ],
     "stageDuration": 570,
     "waveProgressMode": "remaining",
-    "recommendedPower": 79600
+    "recommendedPower": 79600,
+    "bossRadialBarrageDamageMultiplier": 1
   },
   "200": {
     "bigLevel": 1,
@@ -20282,6 +20481,7 @@
     ],
     "stageDuration": 600,
     "waveProgressMode": "remaining",
-    "recommendedPower": 80000
+    "recommendedPower": 80000,
+    "bossRadialBarrageDamageMultiplier": 1
   }
 }

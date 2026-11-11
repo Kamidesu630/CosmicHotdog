@@ -171,7 +171,17 @@ export abstract class BaseEnemySkill extends BaseWindow {
         const registry = app.combatData.unitRegistrySystem;
         /** 发射请求所属出生数据 */
         const spawnData = this.caster.unitData;
-        return emitEnemyBarrage(this.node, center, this.caster.campId, this.buildScaledSkillDamage(Number(row.damage)), row,
+        /** 本次弹幕伤害，关卡独立倍率仅作用于普通关卡首领的环形弹幕 */
+        let damage = this.buildScaledSkillDamage(Number(row.damage));
+        if (row.skillId === 108 && spawnData.unitType === 'boss' && app.combatData.battleMode === BattleMode.NORMAL) {
+            /** 当前关卡环形弹幕伤害倍率 */
+            const multiplier = app.dataConfig.getTable('mapData')[String(app.combatData.mapId)].bossRadialBarrageDamageMultiplier;
+            if (!Number.isFinite(multiplier) || multiplier < 0) {
+                throw new Error(`[BaseEnemySkill] 首领环形弹幕伤害倍率非法: mapId=${app.combatData.mapId}, value=${multiplier}`);
+            }
+            damage *= multiplier;
+        }
+        return emitEnemyBarrage(this.node, center, this.caster.campId, damage, row,
             () => this.isValid && this.node.isValid && this.node.activeInHierarchy
                 && version === this.barrageVersion && registry === app.combatData.unitRegistrySystem
                 && spawnData === this.caster.unitData && !this.caster.unitStats.isDead
