@@ -257,6 +257,8 @@ export class EnemySpawnData {
         });
         /** 保留既有半场倍率，新字段仅覆盖生命和经验。 */
         const secondHalfScaling = combine(normalScaling, readEnemySpawnScaling(mapRow.secondHalfMultiplier));
+        /** 首领出生生命统一使用下半场倍率，其余属性仍按出生半场选择。 */
+        const secondHalfBossScaling = combine(bossScaling, readEnemySpawnScaling(mapRow.secondHalfBossMultiplier));
         /** 可选调参开关明确兼容当前远端表；配置后必须完整提供两个正数。 */
         const overrideNormalScaling = (values: number[], field: string) => {
             if (values === undefined) return secondHalfScaling;
@@ -279,7 +281,7 @@ export class EnemySpawnData {
             plannedDuration: 0,
             firstHalfScaling: normalScaling,
             firstHalfEliteScaling: eliteScaling,
-            firstHalfBossScaling: bossScaling,
+            firstHalfBossScaling: Object.freeze({ ...bossScaling, health: secondHalfBossScaling.health }),
             secondHalfScaling,
             secondHalfNormalScaling: overrideNormalScaling(mapRow.secondHalfNormalHealthExpMultiplier, 'secondHalfNormalHealthExpMultiplier'),
             secondHalfClusterScaling,
@@ -287,7 +289,7 @@ export class EnemySpawnData {
                 ? secondHalfClusterScaling : combine(normalScaling, readEnemySpawnScaling(mapRow.secondHalfClusterWolfMultiplier)),
             secondHalfEliteScaling: combine(eliteScaling, readEnemySpawnScaling(mapRow.secondHalfEliteMultiplier === undefined
                 ? mapRow.secondHalfMultiplier : mapRow.secondHalfEliteMultiplier)),
-            secondHalfBossScaling: combine(bossScaling, readEnemySpawnScaling(mapRow.secondHalfBossMultiplier)),
+            secondHalfBossScaling,
             mapId: this._mapId,
             name: String(mapRow.name),
             enemyMaxCount: this.parseRequiredPositiveNumber(mapRow.enemyMaxCount, 'mapData', mapKey, 'enemyMaxCount'),

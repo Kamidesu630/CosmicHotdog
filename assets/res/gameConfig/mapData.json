@@ -157,7 +157,7 @@
     "stageDuration": 300,
     "waveProgressMode": "remaining",
     "recommendedPower": 200,
-    "bossRadialBarrageDamageMultiplier": 1
+    "bossRadialBarrageDamageMultiplier": 0.2
   },
   "2": {
     "bigLevel": 1,
@@ -228,7 +228,7 @@
       1
     ],
     "bossAttributeMultiplier": [
-      0.286426,
+      0.1718556,
       1.66923,
       0.845833,
       1,
@@ -322,7 +322,7 @@
       1
     ],
     "bossAttributeMultiplier": [
-      0.265278,
+      0.1856946,
       1.54201,
       0.788462,
       1,
@@ -416,7 +416,7 @@
       1
     ],
     "bossAttributeMultiplier": [
-      0.248175,
+      0.19854,
       1.44945,
       0.742857,
       1,
@@ -439,7 +439,7 @@
     "stageDuration": 300,
     "waveProgressMode": "remaining",
     "recommendedPower": 1200,
-    "bossRadialBarrageDamageMultiplier": 1
+    "bossRadialBarrageDamageMultiplier": 0.7
   },
   "5": {
     "bigLevel": 1,
@@ -510,7 +510,7 @@
       1
     ],
     "bossAttributeMultiplier": [
-      0.16867,
+      0.202404,
       1.37026,
       0.7,
       1,
@@ -533,7 +533,7 @@
     "stageDuration": 300,
     "waveProgressMode": "remaining",
     "recommendedPower": 1700,
-    "bossRadialBarrageDamageMultiplier": 1
+    "bossRadialBarrageDamageMultiplier": 0.85
   },
   "6": {
     "bigLevel": 1,
@@ -990,7 +990,7 @@
       1
     ],
     "bossAttributeMultiplier": [
-      0.139569,
+      0.1674828,
       1.19308,
       0.5575,
       1,
@@ -1485,7 +1485,7 @@
       1
     ],
     "bossAttributeMultiplier": [
-      0.132116,
+      0.1585392,
       0.960615,
       0.47,
       1,
@@ -1990,7 +1990,7 @@
       1
     ],
     "bossAttributeMultiplier": [
-      0.114506,
+      0.1374072,
       0.855385,
       0.413333,
       1,
@@ -2500,7 +2500,7 @@
       1
     ],
     "bossAttributeMultiplier": [
-      0.106679,
+      0.1280148,
       0.737582,
       0.371429,
       1,
@@ -3015,7 +3015,7 @@
       1
     ],
     "bossAttributeMultiplier": [
-      0.0969278,
+      0.11631336,
       0.686154,
       0.34125,
       1,
@@ -3530,7 +3530,7 @@
       1
     ],
     "bossAttributeMultiplier": [
-      0.0872259,
+      0.10467108,
       0.672821,
       0.316667,
       1,
@@ -4045,7 +4045,7 @@
       1
     ],
     "bossAttributeMultiplier": [
-      0.0838989,
+      0.10067868,
       0.632615,
       0.298,
       1,
@@ -4560,7 +4560,7 @@
       1
     ],
     "bossAttributeMultiplier": [
-      0.0869202,
+      0.10430424,
       0.59049,
       0.282727,
       1,
@@ -5075,7 +5075,7 @@
       1
     ],
     "bossAttributeMultiplier": [
-      0.0838176,
+      0.10058112,
       0.573846,
       0.269167,
       1,
@@ -5590,7 +5590,7 @@
       1
     ],
     "bossAttributeMultiplier": [
-      0.0781615,
+      0.0937938,
       0.607811,
       0.258462,
       1,
@@ -6105,7 +6105,7 @@
       1
     ],
     "bossAttributeMultiplier": [
-      0.0755913,
+      0.09070956,
       0.577363,
       0.248571,
       1,
@@ -6620,7 +6620,7 @@
       1
     ],
     "bossAttributeMultiplier": [
-      0.0766763,
+      0.09201156,
       0.526359,
       0.240667,
       1,
@@ -7135,7 +7135,7 @@
       1
     ],
     "bossAttributeMultiplier": [
-      0.0752368,
+      0.09028416,
       0.544423,
       0.233125,
       1,
@@ -7650,7 +7650,7 @@
       1
     ],
     "bossAttributeMultiplier": [
-      0.071581,
+      0.0858972,
       0.516018,
       0.227059,
       1,
@@ -8165,7 +8165,7 @@
       1
     ],
     "bossAttributeMultiplier": [
-      0.0728,
+      0.08736,
       0.572821,
       0.221111,
       1,
@@ -8680,7 +8680,7 @@
       1
     ],
     "bossAttributeMultiplier": [
-      0.0792281,
+      0.09507372,
       0.546397,
       0.216316,
       1,
@@ -9195,7 +9195,7 @@
       1
     ],
     "bossAttributeMultiplier": [
-      0.0789511,
+      0.09474132,
       0.576308,
       0.212,
       1,
@@ -9710,7 +9710,7 @@
       1
     ],
     "bossAttributeMultiplier": [
-      0.0758577,
+      0.09102924,
       0.552674,
       0.207619,
       1,
@@ -10225,7 +10225,7 @@
       1
     ],
     "bossAttributeMultiplier": [
-      0.0906884,
+      0.10882608,
       0.57049,
       0.204091,
       1,
@@ -10740,7 +10740,7 @@
       1
     ],
     "bossAttributeMultiplier": [
-      0.0934188,
+      0.11210256,
       0.549565,
       0.200435,
       1,
@@ -11255,7 +11255,7 @@
       1
     ],
     "bossAttributeMultiplier": [
-      0.102419,
+      0.1229028,
       0.597179,
       0.1975,
       1,
@@ -11770,7 +11770,7 @@
       1
     ],
     "bossAttributeMultiplier": [
-      0.0990787,
+      0.11889444,
       0.577477,
       0.1944,
       1,
@@ -12285,7 +12285,7 @@
       1
     ],
     "bossAttributeMultiplier": [
-      0.10008,
+      0.120096,
       0.652899,
       0.191923,
       1,
@@ -12800,7 +12800,7 @@
       1
     ],
     "bossAttributeMultiplier": [
-      0.100029,
+      0.1200348,
       0.656296,
       0.18963,
       1,
@@ -13315,7 +13315,7 @@
       1
     ],
     "bossAttributeMultiplier": [
-      0.0969802,
+      0.11637624,
       0.637473,
       0.187143,
       1,
@@ -13830,7 +13830,7 @@
       1
     ],
     "bossAttributeMultiplier": [
-      0.0941724,
+      0.11300688,
       0.62939,
       0.185172,
       1,
@@ -14345,7 +14345,7 @@
       1
     ],
     "bossAttributeMultiplier": [
-      0.0957163,
+      0.11485956,
       0.584821,
       0.183,
       1,
@@ -14860,7 +14860,7 @@
       1
     ],
     "bossAttributeMultiplier": [
-      0.0961297,
+      0.11535564,
       0.570223,
       0.18129,
       1,
@@ -15375,7 +15375,7 @@
       1
     ],
     "bossAttributeMultiplier": [
-      0.0946135,
+      0.1135362,
       0.576154,
       0.179375,
       1,
@@ -15890,7 +15890,7 @@
       1
     ],
     "bossAttributeMultiplier": [
-      0.0922209,
+      0.11066508,
       0.562984,
       0.177879,
       1,
@@ -16405,7 +16405,7 @@
       1
     ],
     "bossAttributeMultiplier": [
-      0.0937859,
+      0.11254308,
       0.580271,
       0.176176,
       1,
@@ -16920,7 +16920,7 @@
       1
     ],
     "bossAttributeMultiplier": [
-      0.0996343,
+      0.11956116,
       0.568088,
       0.174857,
       1,
@@ -17435,7 +17435,7 @@
       1
     ],
     "bossAttributeMultiplier": [
-      0.0973432,
+      0.11681184,
       0.556667,
       0.173611,
       1,
@@ -17950,7 +17950,7 @@
       1
     ],
     "bossAttributeMultiplier": [
-      0.0952526,
+      0.11430312,
       0.545946,
       0.172162,
       1,
@@ -18465,7 +18465,7 @@
       1
     ],
     "bossAttributeMultiplier": [
-      0.093186,
+      0.1118232,
       0.535789,
       0.171053,
       1,
@@ -18980,7 +18980,7 @@
       1
     ],
     "bossAttributeMultiplier": [
-      0.0912761,
+      0.10953132,
       0.526233,
       0.169744,
       1,
@@ -19495,7 +19495,7 @@
       1
     ],
     "bossAttributeMultiplier": [
-      0.0919656,
+      0.11035872,
       0.517308,
       0.16875,
       1,
@@ -20010,7 +20010,7 @@
       1
     ],
     "bossAttributeMultiplier": [
-      0.0901168,
+      0.10814016,
       0.531107,
       0.167561,
       1,
@@ -20525,7 +20525,7 @@
       1
     ],
     "bossAttributeMultiplier": [
-      0.0970175,
+      0.116421,
       0.562271,
       0.166667,
       1,

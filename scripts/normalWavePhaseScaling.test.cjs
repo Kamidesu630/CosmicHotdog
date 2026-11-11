@@ -47,6 +47,26 @@ test('全部关卡未配置独立字段和覆盖时，常规和集群倍率均�
     }
 });
 
+test('首领提前出生也使用下半场生命，攻击护甲移速经验仍按出生半场选择', () => {
+    /** 正式地图基础属性与各半场独立倍率。 */
+    const maps = readConfig('mapData');
+    for (let id = 1; id <= 200; id++) {
+        /** 通过正式加载器与出生倍率入口核对两次初始化。 */
+        const runtime = stage(id);
+        const spawn = spawnFor(runtime, 0);
+        const early = spawn.getSpawnScaling('boss');
+        app.combatData.battleTimeSystem.elapsedSeconds = runtime.plannedDuration * .5;
+        const late = spawn.getSpawnScaling('boss');
+        assert.equal(early.health, maps[id].bossAttributeMultiplier[0] * maps[id].secondHalfBossMultiplier[0]);
+        assert.equal(early.health, late.health);
+        for (const [index, field] of [[1, 'attack'], [2, 'armor'], [3, 'speed'], [4, 'experience']]) {
+            assert.equal(early[field], maps[id].bossAttributeMultiplier[index]);
+            assert.equal(late[field], early[field] * maps[id].secondHalfBossMultiplier[index]);
+        }
+        assert.equal(early.health, runtime.firstHalfBossScaling.health);
+    }
+});
+
 test('当前200关集群狼与飞龙同档强化，普通波同种怪和其他集群保持普通倍率', () => {
     /** 当前实际地图及各类单位的预期生命、攻击半场增幅。 */
     const maps = readConfig('mapData');
@@ -62,7 +82,7 @@ test('当前200关集群狼与飞龙同档强化，普通波同种怪和其他�
             ['enemy', 'normal', 108, runtime.firstHalfScaling, 1.5, 1.5],
             ['enemy', 'cluster', 108, runtime.firstHalfScaling, 1.5, 1.5],
             ['elites', undefined, 201, runtime.firstHalfEliteScaling, 1.5, 1.5],
-            ['boss', undefined, 301, runtime.firstHalfBossScaling, 1.5, 1.5],
+            ['boss', undefined, 301, runtime.firstHalfBossScaling, 1, 1.5],
         ]) {
             /** 实际出生倍率，不把集群狼倍率重复叠加普通怪强化。 */
             const scaling = spawn.getSpawnScaling(type, kind, enemyId);

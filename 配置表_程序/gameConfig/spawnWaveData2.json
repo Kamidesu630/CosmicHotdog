@@ -164,7 +164,7 @@
   "10": {
     "duration": 0,
     "isClusterWave": true,
-    "clusterWave": 3,
+    "clusterWave": 2,
     "bossWave": false,
     "hatred": true,
     "clearPrevEnemy": false,
@@ -194,7 +194,7 @@
       110
     ],
     "count": [
-      22
+      16
     ]
   },
   "12": {
