@@ -75,7 +75,7 @@ test('方尖碑使用最近空地选点，恢复时保留原始位置，完全�
     const probes = [];
     const row = readConfig('buildingData')['1099'];
     const app = { dataConfig: { getTable: readConfig }, loadResMgr: { loadBundle: async () => {}, loadAsset: async () => ({}) },
-        combatData: { enemySpawnSystems: { waitUntilReady: async () => {}, getOuterCircleRadius: () => 800 },
+        combatData: { enemySpawnSystems: { waitUntilReady: async () => {}, getOuterCircleRadius: () => 800, getObeliskSecondWaveClusters: () => 0 },
             heroData: { node: { worldPosition: new Vec3() } }, worldRoot: { mapLightRoot: {} },
             chunkStreamingWorld: { findNearestOpenChunkWorldPosition: () => new Vec3(2048, 0) },
             playerCollisionSystem: { isWorldPositionWalkable(position) { probes.push(position); return true; } },

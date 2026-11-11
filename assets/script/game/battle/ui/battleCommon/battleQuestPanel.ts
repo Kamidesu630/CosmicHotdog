@@ -4,7 +4,7 @@ import { AppEventType } from '../../../../appEventType';
 import { BaseWindow } from '../../../../framework/base/baseWindow';
 import { BattleMode, GameOverReason } from '../../../../model/combatData';
 import type { UnitController } from '../../../entity/unit/unitController';
-import { BattleSideQuestSystem, SideQuestSaveData, SideQuestRow, SideQuestSaveEntry, ObeliskSaveEntry, SkeletonQuestSaveEntry } from '../../systems/battleSideQuestSystem';
+import { BattleSideQuestSystem, SideQuestSaveData, SideQuestRow, SideQuestSaveEntry, ObeliskSaveEntry, SkeletonQuestSaveEntry, SideQuestRules } from '../../systems/battleSideQuestSystem';
 import { BuildingController, BuildingData } from '../../../entity/building/buildingController';
 import { BattleQuestItem } from './battleQuestItem';
 import { BattleUnitType, type BattleUnitRuntime } from '../../systems/unitRegistrySystem';
@@ -65,9 +65,11 @@ export class BattleQuestPanel extends BaseWindow {
     /** 当前托管使用的支线目标，复用对象避免决策分配 */
     private readonly _autoQuestTarget = { node: null as Node, radius: 0 };
     /** 生成时的圆形区域半径 */
-    private readonly _skeletonSpawnRadius = 500;
+    private _skeletonSpawnRadius = 0;
     /** 玩家靠近后触发转化的距离平方 */
-    private readonly _skeletonConvertDistanceSq = 50 * 50;
+    private _skeletonConvertDistanceSq = 0;
+    /** 本局支线数值配置，初始化后复用 */
+    private _sideQuestRules: SideQuestRules = null;
     /** 场景退出后阻止异步建筑挂载 */
     private _disposed = false;
 
@@ -98,12 +100,17 @@ export class BattleQuestPanel extends BaseWindow {
         const questId = app.combatData.mapId === 0 ? '1004' : '1001';
         /** 本局任务配置总表 */
         const questTable = app.dataConfig.getTable<Record<string, SideQuestRow>>('questData');
+        /** 独立支线任务表，不与主线任务共用来源 */
+        const sideQuestTable = app.dataConfig.getTable<Record<string, SideQuestRow>>('sideQuestData');
+        this._sideQuestRules = app.dataConfig.getTable<Record<string, SideQuestRules>>('sideQuestRules')['1'];
+        this._skeletonSpawnRadius = this._sideQuestRules.skeletonSpawnRadius;
+        this._skeletonConvertDistanceSq = this._sideQuestRules.skeletonConvertDistance ** 2;
         /** 按本关精英开放时间生成支线候选，不修改共用任务表 */
         const stageQuestTable: Record<string, SideQuestRow> = {};
         /** 逐项处理本局可使用的任务编号 */
-        for (const questId in questTable) {
+        for (const questId in sideQuestTable) {
             /** 共用任务配置 */
-            const row = questTable[questId];
+            const row = sideQuestTable[questId];
             if (row.objectiveType === 'killElite') {
                 if (mapRow.eliteStartTime < 0) {
                     continue;
@@ -161,7 +168,7 @@ export class BattleQuestPanel extends BaseWindow {
             },
             grantReward: () => app.notification.emit(AppEventType.TRIGGER_REWARD_THREE_EVENT, '支线奖励'),
             reportError: error => console.error('[BattleQuestPanel] 支线任务生成失败', error),
-        });
+        }, this._sideQuestRules);
         app.notification.on(AppEventType.ENEMY_DEAD_EVENT, this.onEnemyDead, this);
         app.notification.on(AppEventType.BATTLE_QUEST_TARGET_RECYCLED, this.onQuestTargetRecycled, this);
         app.notification.on(AppEventType.BATTLE_OBELISK_REPAIRED, this.onObeliskRepaired, this);
@@ -191,7 +198,7 @@ export class BattleQuestPanel extends BaseWindow {
         return null;
     }
 
-    /** 最近的空地内选中心，圆内均匀选出二至四个可行走出生点 */
+    /** 最近空地内选中心，按配置数量范围等概率取整并在圆内选择出生点 */
     private async spawnSkeletonQuest(data: SideQuestSaveEntry, isCurrent: () => boolean) {
         await app.combatData.enemySpawnSystems.waitUntilReady();
         if (!isCurrent()) return;
@@ -202,7 +209,8 @@ export class BattleQuestPanel extends BaseWindow {
             /** 按触发时的玩家属性锁定本次全部士兵数值 */
             const hero = app.combatData.heroData.stats;
             /** 本次随机生成的士兵数量 */
-            const count = 2 + Math.floor(Math.random() * 3);
+            const count = this._sideQuestRules.skeletonCountMin
+                + Math.floor(Math.random() * (this._sideQuestRules.skeletonCountMax - this._sideQuestRules.skeletonCountMin + 1));
             /** 完整选点后才写入任务，避免跨帧存到半组士兵 */
             const states: SkeletonQuestSaveEntry[] = [];
             for (let index = 0; index < count; index++) {
@@ -216,7 +224,7 @@ export class BattleQuestPanel extends BaseWindow {
                         /** 避免生成在障碍内部或与本任务其他士兵重叠 */
                         const candidate = new Vec3(center.x + Math.cos(angle) * radius, center.y + Math.sin(angle) * radius, center.z);
                         if (app.combatData.playerCollisionSystem.isWorldPositionWalkable(candidate, 25)
-                            && states.every(soldier => Vec3.squaredDistance(candidate, soldier.position as Vec3) >= 50 * 50)) {
+                            && states.every(soldier => Vec3.squaredDistance(candidate, soldier.position as Vec3) >= this._sideQuestRules.skeletonMinSpacing ** 2)) {
                             position = candidate;
                             break;
                         }
@@ -225,7 +233,8 @@ export class BattleQuestPanel extends BaseWindow {
                 }
                 if (!isCurrent()) return;
                 states.push({ position: { x: position.x, y: position.y, z: position.z }, converted: false,
-                    hp: hero.maxHealth * 3, health: hero.maxHealth * 3, attack: hero.attack, armor: hero.armor,
+                    hp: hero.maxHealth * this._sideQuestRules.skeletonHealthMultiplier,
+                    health: hero.maxHealth * this._sideQuestRules.skeletonHealthMultiplier, attack: hero.attack, armor: hero.armor,
                     speed: hero.speed, naturalHpRegen: hero.naturalHpRegen });
             }
             data.skeletons = states;
@@ -365,6 +374,13 @@ export class BattleQuestPanel extends BaseWindow {
 
     /** 方尖碑在玩家最近的空地内生成，保留读档坐标和修复进度 */
     private async spawnObelisk(data: SideQuestSaveEntry, isCurrent: () => boolean) {
+        // 新事件在异步加载前锁定半场；旧存档缺失该字段时按恢复时的游戏进度迁移。
+        if (data.obeliskSecondWaveClusters === undefined) {
+            data.obeliskSecondWaveClusters = app.combatData.enemySpawnSystems.getObeliskSecondWaveClusters();
+        }
+        if (!Number.isSafeInteger(data.obeliskSecondWaveClusters) || data.obeliskSecondWaveClusters < 0) {
+            throw new Error(`[BattleQuestPanel] 方尖碑敌群数量存档非法: instanceId=${data.instanceId}, count=${data.obeliskSecondWaveClusters}`);
+        }
         /** 方尖碑建筑配置 */
         const row = app.dataConfig.getTable<Record<string, BuildingData>>('buildingData')['1099'];
         await app.combatData.enemySpawnSystems.waitUntilReady();
@@ -393,7 +409,8 @@ export class BattleQuestPanel extends BaseWindow {
         /** 方尖碑控制器 */
         const controller = node.addComponent(BuildingController);
         controller.initUI({ buildingId: 1099, battleQuestInstanceId: data.instanceId, captureSeconds: saved === undefined ? 0 : saved.captureSeconds,
-            repairWaveStage: saved === undefined ? 0 : saved.repairWaveStage });
+            repairWaveStage: saved === undefined ? 0 : saved.repairWaveStage,
+            repairSecondWaveClusters: data.obeliskSecondWaveClusters });
         this._obelisks.set(data.instanceId, controller);
         await app.combatData.commonBattleHUD.showTargetIndicator({
             targetNode: node,

@@ -27,6 +27,8 @@ function setup(daytime = false, overrides = {}, mapId = 2) {
     /** 本次任务配置副本 */
     const quests = readConfig('questData');
     Object.assign(quests, overrides);
+    /** 独立支线配置及本次测试覆盖 */
+    const sideQuests = Object.assign(readConfig('sideQuestData'), overrides);
     /** 发出的奖励或胜利事件 */
     const events = [];
     app.combatData = { battleMode: BattleMode.NORMAL, mapId, gameOverReason: GameOverReason.NONE,
@@ -35,6 +37,8 @@ function setup(daytime = false, overrides = {}, mapId = 2) {
         isEnemyRetreating: false, unitRegistrySystem: { getUnitsByType: () => [] } };
     app.commonModel = { gameStatus: true };
     app.dataConfig = { getTable: name => name === 'questData' ? quests
+        : name === 'sideQuestData' ? sideQuests
+        : name === 'sideQuestRules' ? readConfig(name)
         : { [mapId]: { daytime, ecologyMonsterIds: [201], eliteStartTime: 0 } } };
     app.notification = { on() {}, emit: (...args) => events.push(args) };
     /** 正式面板承载对象 */
@@ -106,9 +110,10 @@ test('靶场、无尽和普通模式均不启用已取消的隐藏夜晚任务',
 
 test('通用隐藏字段不影响普通精英支线计时、超时移除及完成奖励', async () => {
     /** 隐藏精英配置与正式调度器 */
-    const hidden = { ...readConfig('questData')['3003'], hideInUI: true };
+    const hidden = { ...readConfig('sideQuestData')['3003'], hideInUI: true };
     const { panel, events } = setup(false, { '3003': hidden,
-        '3001': { ...readConfig('questData')['3001'], weight: 0 } });
+        '3001': { ...readConfig('sideQuestData')['3001'], weight: 0 },
+        '3004': { ...readConfig('sideQuestData')['3004'], weight: 0 } });
     await panel._sideQuestSystem.triggerByGm(0);
     assert.equal(panel._sideItemMap.get(1), null);
     panel._sideQuestSystem.tick(1);

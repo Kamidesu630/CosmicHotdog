@@ -1,0 +1,53 @@
+{
+  "3001": {
+    "questKey": "repair_obelisk",
+    "questCategory": "side",
+    "objectiveType": "repairObelisk",
+    "targetCount": 1,
+    "required": false,
+    "completionAction": "reward",
+    "startTime": 0,
+    "duration": 90,
+    "description": "修复方尖碑",
+    "weight": 40,
+    "hideInUI": false
+  },
+  "3002": {
+    "questKey": "build_tower",
+    "questCategory": "side",
+    "objectiveType": "buildTower",
+    "targetCount": 1,
+    "required": false,
+    "completionAction": "reward",
+    "duration": 90,
+    "description": "建造防御塔",
+    "weight": 30,
+    "hideInUI": false
+  },
+  "3003": {
+    "questKey": "kill_elite",
+    "questCategory": "side",
+    "objectiveType": "killElite",
+    "targetCount": 1,
+    "required": false,
+    "completionAction": "reward",
+    "startTime": 120,
+    "duration": 90,
+    "description": "击败精英怪",
+    "weight": 30,
+    "hideInUI": false
+  },
+  "3004": {
+    "questKey": "recruit_skeleton",
+    "questCategory": "side",
+    "objectiveType": "recruitSkeleton",
+    "targetCount": 1,
+    "required": false,
+    "completionAction": "reward",
+    "startTime": 0,
+    "duration": 90,
+    "description": "傀儡骷髅兵",
+    "weight": 30,
+    "hideInUI": false
+  }
+}

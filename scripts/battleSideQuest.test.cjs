@@ -31,7 +31,7 @@ test('v3真实配置包含方尖碑和精英，方尖碑按权重触发且不用
 
 test('限时内修复奖励一次，超时不发奖，兼容旧不限时任务恢复', async () => {
     /** 只有修复任务的配置 */
-    const table = { '3001': readConfig('questData')['3001'] };
+    const table = { '3001': readConfig('sideQuestData')['3001'] };
     /** 修复任务系统 */
     const { system, calls } = setup({ table, includeObelisk: true, random: () => 0.9 });
     await system.triggerByGm(0);
@@ -56,6 +56,8 @@ test('限时内修复奖励一次，超时不发奖，兼容旧不限时任务�
 const captureApp = { commonModel: { gameStatus: true }, combatData: { enemySpawnSystems: { spawnObeliskWolfClusters() {} }, battleTimeSystem: { deltaSeconds: 1 }, heroData: { node: { getWorldPosition: position => Object.assign(position, { x: 0, y: 0, z: 0 }) } } }, notification: { emit() {} }, taskSystem: { recordTaskProgressByAdd() {} } };
 /** 使用正式占点算法，不在测试中重写计算规则 */
 const CaptureMethods = extractClass('assets/script/game/entity/building/capturePointBuilding.ts', ['update', 'updateCaptureProgress', 'finishCapture', 'triggerRepairWaves', 'repairWaveStage', 'captureSeconds'], { app: captureApp, AppEventType: { HIDE_CAPTURE_PROGRESS_EVENT: 'hide', UPDATE_CAPTURE_PROGRESS_EVENT: 'update', BATTLE_OBELISK_REPAIRED: 'repaired', TRIGGER_REWARD_THREE_EVENT: 'reward' }, Vec3: { distance: (a, b) => Math.hypot(a.x - b.x, a.y - b.y) } });
+/** 正式组件初始化时缓存的数值配置 */
+CaptureMethods.prototype._sideQuestRules = readConfig('sideQuestRules')['1'];
 
 test('实际修复算法：三十点完成，每秒增加一点，离开每秒回退0.5，暂停冻结且返回续修', () => {
     /** 正式方法载体 */
@@ -63,7 +65,7 @@ test('实际修复算法：三十点完成，每秒增加一点，离开每秒�
     capture._repairWaveStage = 0;
     /** 占点中心，可切换玩家是否在范围内 */
     const center = { x: 0, y: 0, z: 0 };
-    Object.assign(capture, { _isFinished: false, _steleNode: {}, _isCapturing: false, _ringRadius: 150, _captureDuration: readConfig('buildingData')['1099'].captureDuration, _captureElapsedTime: 0, _heroWorldPosition: {}, _captureCenterWorldPosition: {}, node: { getWorldPosition: position => Object.assign(position, center) }, buildingController: { mapDropLifeController: null, battleQuestInstanceId: 1 }, playSteleRepairAnimation() {}, syncRepairAnimation() {}, playSteleCompleteAnimation() {} });
+    Object.assign(capture, { _isFinished: false, _steleNode: {}, _isCapturing: false, _ringRadius: 150, _captureDuration: readConfig('buildingData')['1099'].captureDuration, _captureElapsedTime: 0, _heroWorldPosition: {}, _captureCenterWorldPosition: {}, node: { getWorldPosition: position => Object.assign(position, center) }, buildingController: { mapDropLifeController: null, battleQuestInstanceId: 1, repairSecondWaveClusters: 0 }, playSteleRepairAnimation() {}, syncRepairAnimation() {}, playSteleCompleteAnimation() {} });
     assert.equal(capture._captureDuration, 30);
     captureApp.commonModel.gameStatus = true;
     capture.update(); capture.update();
@@ -147,7 +149,7 @@ test('实际修复完成入口：限时内只发一次支线词条，组件不�
 });
 
 /** 创建可控概率、真实配置和场景回调记录 */
-function setup({ table = readConfig('questData'), random = () => 0, spawn = async () => {}, includeObelisk = false, isCountdownPaused = () => false } = {}) {
+function setup({ table = readConfig('sideQuestData'), rules = readConfig('sideQuestRules')['1'], random = () => 0, spawn = async () => {}, includeObelisk = false, isCountdownPaused = () => false } = {}) {
     // 原精英与方尖碑用例固定旧候选集合，傀儡任务由独立用例覆盖。
     if (table['3004'] !== undefined && table['3004'].objectiveType === 'recruitSkeleton') delete table['3004'];
     // 精英回归用例固定精英候选池，v3 用例显式保留方尖碑候选。
@@ -164,9 +166,23 @@ function setup({ table = readConfig('questData'), random = () => 0, spawn = asyn
         removeItem: id => calls.removed.push(id),
         grantReward: () => calls.rewards++,
         reportError: error => calls.errors.push(error),
-    }, random);
+    }, rules, random);
     return { system, calls };
 }
+
+test('支线判定间隔、概率和并发上限可调，非法配置直接报错', () => {
+    /** 本用例使用较短间隔、必定触发和一条并发 */
+    const rules = { ...readConfig('sideQuestRules')['1'], checkInterval: 5, eventProbability: 1, maxTaskCount: 1 };
+    const world = setup({ rules, includeObelisk: true });
+    world.system.tick(4);
+    assert.equal(world.calls.spawned.length, 0);
+    world.system.tick(5);
+    world.system.tick(10);
+    assert.equal(world.calls.spawned.length, 1);
+    assert.throws(() => setup({ rules: { ...rules, eventProbability: 2 } }), /配置非法/);
+    assert.throws(() => setup({ rules: { ...rules, skeletonCountMin: 5, skeletonCountMax: 2 } }), /配置非法/);
+    assert.throws(() => setup({ rules: { ...rules, skeletonCountMax: undefined } }), /配置非法/);
+});
 
 test('实际HUD多方尖碑进度显示最近目标，一座离开不隐藏另一座', () => {
     /** HUD正式显示逻辑的最小依赖 */
@@ -191,11 +207,11 @@ test('实际HUD多方尖碑进度显示最近目标，一座离开不隐藏另�
 
 test('旧方尖碑存档只恢复有效任务的位置和进度，不恢复已超时目标', async () => {
     /** 使用正式任务倒计时的系统 */
-    const first = setup({ includeObelisk: true, table: { '3001': readConfig('questData')['3001'] } });
+    const first = setup({ includeObelisk: true, table: { '3001': readConfig('sideQuestData')['3001'] } });
     await first.system.triggerByGm(0);
     await first.system.triggerByGm(30);
     /** 面板正式方法的应用依赖 */
-    const app = { combatData: { battleMode: 'normal', battleTimeSystem: { elapsedSeconds: 95 }, unitRegistrySystem: { getUnitsByType: () => [] } }, dataConfig: { getTable: () => readConfig('buildingData') } };
+    const app = { combatData: { battleMode: 'normal', battleTimeSystem: { elapsedSeconds: 95 }, unitRegistrySystem: { getUnitsByType: () => [] } }, dataConfig: { getTable: readConfig } };
     /** 面板正式存档方法 */
     const Panel = extractClass('assets/script/game/battle/ui/battleCommon/battleQuestPanel.ts', ['getSideQuestSaveData', 'restoreSideQuests'], { app, BattleMode: { NORMAL: 'normal' }, BattleUnitType: { ENEMY: 'enemy' } });
     /** 两座方尖碑各自的当前位置和进度 */
@@ -211,7 +227,7 @@ test('旧方尖碑存档只恢复有效任务的位置和进度，不恢复已�
     /** 恢复后面板 */
     const after = Object.assign(new Panel(), { _obelisks: new Map(), _restoreObelisks: new Map(), _disposed: false });
     after.spawnObelisk = async data => { spawned.push({ id: data.instanceId, saved: after._restoreObelisks.get(data.instanceId) }); after._obelisks.set(data.instanceId, {}); };
-    after._sideQuestSystem = new BattleSideQuestSystem({ '3001': readConfig('questData')['3001'] }, [], { spawnTarget: data => after.spawnObelisk(data), addItem() {}, refreshItem() {}, removeItem() {}, isCountdownPaused: () => false, expireTarget() {}, grantReward() {}, reportError: error => { throw error; } });
+    after._sideQuestSystem = new BattleSideQuestSystem({ '3001': readConfig('sideQuestData')['3001'] }, [], { spawnTarget: data => after.spawnObelisk(data), addItem() {}, refreshItem() {}, removeItem() {}, isCountdownPaused: () => false, expireTarget() {}, grantReward() {}, reportError: error => { throw error; } }, readConfig('sideQuestRules')['1']);
     await after.restoreSideQuests(snapshot, 95);
     assert.deepEqual(spawned.map(entry => entry.id), [2]);
     assert.equal(spawned[0].saved.captureSeconds, 2);
@@ -280,7 +296,7 @@ test('5%概率门槛未命中时不生成精英或任务', () => {
 
 test('按已达到开始时间的候选权重抽取，不抽未来任务', () => {
     /** 配置复制，加入不同权重和未来候选 */
-    const table = readConfig('questData');
+    const table = readConfig('sideQuestData');
     table['3004'] = { ...table['3003'], weight: 70 };
     table['3005'] = { ...table['3003'], weight: 999, startTime: 300 };
     /** 概率、权重和精英选择的稳定随机序列 */
@@ -294,7 +310,7 @@ test('按已达到开始时间的候选权重抽取，不抽未来任务', () =>
 
 test('异步生成也占用名额，最多同时两个支线；目标完成独立发奖', () => {
     /** 永不限时的精英任务配置 */
-    const table = readConfig('questData');
+    const table = readConfig('sideQuestData');
     table['3003'].duration = -1;
     /** 阻止异步目标生成结束的等待任务 */
     const neverFinished = new Promise(() => {});
@@ -363,7 +379,7 @@ test('存档恢复保留剩余秒数、目标配置、唯一编号和下一次�
 
 test('不限时任务可恢复；旧存档不补抽历史任务；非法存档显式报错', async () => {
     /** 不限时任务配置 */
-    const table = readConfig('questData');
+    const table = readConfig('sideQuestData');
     table['3003'].duration = -1;
     /** 不限时任务系统 */
     const first = setup({ table });
@@ -477,7 +493,7 @@ test('方尖碑范围内暂停独立倒计时，离开继续，暂停时间与�
     /** 可切换的范围状态，仅暂停第一座方尖碑 */
     let inside = false;
     /** 仅保留方尖碑候选，关闭随机触发以便验证到期边界 */
-    const table = { '3001': readConfig('questData')['3001'] };
+    const table = { '3001': readConfig('sideQuestData')['3001'] };
     const { system, calls } = setup({ table, includeObelisk: true, random: () => 0.9,
         isCountdownPaused: data => inside && data.instanceId === 1 });
     await system.triggerByGm(0);
@@ -530,7 +546,7 @@ test('方尖碑超时取消修复并销毁，异步视觉尚未生成也能安�
 
 test('方尖碑限时完成只给一次词条和一个中心常规宝箱，精英超时无额外词条', async () => {
     /** 正式任务调度及中心掉落记录 */
-    const world = setup({ includeObelisk: true, table: { '3001': readConfig('questData')['3001'] }, random: () => 0.9 });
+    const world = setup({ includeObelisk: true, table: { '3001': readConfig('sideQuestData')['3001'] }, random: () => 0.9 });
     await world.system.triggerByGm(0);
     const boxes = [];
     const position = { x: 123, y: 456, z: 0 };
@@ -620,7 +636,7 @@ test('视觉裁剪不访问方尖碑组件，精英继续使用原有裁剪入�
 
 test('有效支线限时统一为90秒，精英沿用普通精英掉落池', () => {
     /** 正式任务表与精英掉落池 */
-    const table = readConfig('questData');
+    const table = readConfig('sideQuestData');
     const units = readConfig('unitData');
     assert.equal(table['3001'].duration, 90);
     assert.equal(table['3003'].duration, 90);
@@ -630,14 +646,14 @@ test('有效支线限时统一为90秒，精英沿用普通精英掉落池', () 
     for (const id of [201, 202, 203]) assert.equal(units[id].dropPoolId, 104);
 });
 
-test('方尖碑十点与二十点分别追加一组和三组，回退重进及读档不重复触发', () => {
+test('下半场方尖碑使用锁定档位，回退重进及读档不重复触发', () => {
     /** 当前追加集群记录，结束后恢复共享测试环境 */
     const groups = [];
     const originalSpawn = captureApp.combatData.enemySpawnSystems.spawnObeliskWolfClusters;
     captureApp.combatData.enemySpawnSystems.spawnObeliskWolfClusters = count => groups.push(count);
     try {
         /** 第一座方尖碑的独立阶段记录 */
-        const first = Object.assign(new CaptureMethods(), { _repairWaveStage: 0, _captureElapsedTime: 9.99 });
+        const first = Object.assign(new CaptureMethods(), { _repairWaveStage: 0, _captureElapsedTime: 9.99, buildingController: { repairSecondWaveClusters: 3 } });
         first.triggerRepairWaves();
         assert.deepEqual(groups, []);
         first._captureElapsedTime = 10;
@@ -652,18 +668,95 @@ test('方尖碑十点与二十点分别追加一组和三组，回退重进及�
         first.triggerRepairWaves();
         assert.deepEqual(groups, [1, 3]);
         /** 保存后进度已回退到十点以下，阶段仍恢复为二 */
-        const restored = Object.assign(new CaptureMethods(), { _repairWaveStage: first.repairWaveStage, _captureElapsedTime: 5 });
+        const restored = Object.assign(new CaptureMethods(), { _repairWaveStage: first.repairWaveStage, _captureElapsedTime: 5, buildingController: first.buildingController });
         restored.triggerRepairWaves();
         restored._captureElapsedTime = 25;
         restored.triggerRepairWaves();
         assert.deepEqual(groups, [1, 3]);
         /** 第二座独立方尖碑即使单帧跨过两个节点也各触发一次 */
-        const second = Object.assign(new CaptureMethods(), { _repairWaveStage: 0, _captureElapsedTime: 21 });
+        const second = Object.assign(new CaptureMethods(), { _repairWaveStage: 0, _captureElapsedTime: 21, buildingController: { repairSecondWaveClusters: 3 } });
         second.triggerRepairWaves();
         second.triggerRepairWaves();
         assert.deepEqual(groups, [1, 3, 1, 3]);
     } finally {
         captureApp.combatData.enemySpawnSystems.spawnObeliskWolfClusters = originalSpawn;
+    }
+});
+
+test('上半场方尖碑跨半场修复仍只追加十秒档一组', () => {
+    /** 本座事件的追加集群记录 */
+    const groups = [];
+    /** 恢复共享测试环境所需的生成入口 */
+    const originalSpawn = captureApp.combatData.enemySpawnSystems.spawnObeliskWolfClusters;
+    captureApp.combatData.enemySpawnSystems.spawnObeliskWolfClusters = count => groups.push(count);
+    try {
+        /** 上半场事件锁定零组二十秒档，即使一次跨过两个节点也只生成一组 */
+        const capture = Object.assign(new CaptureMethods(), { _repairWaveStage: 0, _captureElapsedTime: 21,
+            buildingController: { repairSecondWaveClusters: 0 } });
+        capture.triggerRepairWaves();
+        capture._captureElapsedTime = 5;
+        capture.triggerRepairWaves();
+        capture._captureElapsedTime = 25;
+        capture.triggerRepairWaves();
+        assert.deepEqual(groups, [1]);
+        assert.equal(capture.repairWaveStage, 2);
+    } finally {
+        captureApp.combatData.enemySpawnSystems.spawnObeliskWolfClusters = originalSpawn;
+    }
+});
+
+test('方尖碑半场边界及十关档位正确，三十一关起最多四组', () => {
+    /** 正式生成器读取的游戏时钟与关卡 */
+    const app = { dataConfig: { getTable: readConfig }, combatData: { mapId: 1, battleTimeSystem: { elapsedSeconds: 149.99 } } };
+    /** 复用正式半场及档位算法 */
+    const Spawn = extractClass('assets/script/game/battle/systems/spawn/enemySpawnSystems.ts', ['getObeliskSecondWaveClusters'], { app });
+    /** 五分钟规划对应一百五十秒中场 */
+    const spawn = Object.assign(new Spawn(), { currentStageRuntime: { plannedDuration: 300 } });
+    assert.equal(spawn.getObeliskSecondWaveClusters(), 0);
+    app.combatData.battleTimeSystem.elapsedSeconds = 150;
+    for (const [mapId, expected] of [[1,1],[10,1],[11,2],[20,2],[21,3],[30,3],[31,4],[40,4],[41,4],[200,4]]) {
+        app.combatData.mapId = mapId;
+        assert.equal(spawn.getObeliskSecondWaveClusters(), expected, `关卡${mapId}`);
+    }
+});
+
+test('方尖碑触发进度及第一档组数读取配置，不再固定为十秒一组', () => {
+    /** 临时调整进度节点与第一档组数 */
+    const rules = { ...readConfig('sideQuestRules')['1'], obeliskFirstWaveTime: 5, obeliskSecondWaveTime: 12, obeliskFirstWaveClusters: 2 };
+    /** 本座方尖碑的实际追加记录 */
+    const groups = [];
+    /** 恢复共享生成入口 */
+    const originalSpawn = captureApp.combatData.enemySpawnSystems.spawnObeliskWolfClusters;
+    captureApp.combatData.enemySpawnSystems.spawnObeliskWolfClusters = count => groups.push(count);
+    try {
+        /** 执行正式修复阶段判断 */
+        const capture = Object.assign(new CaptureMethods(), { _sideQuestRules: rules, _repairWaveStage: 0,
+            _captureElapsedTime: 4.99, buildingController: { repairSecondWaveClusters: 4 } });
+        capture.triggerRepairWaves();
+        assert.deepEqual(groups, []);
+        capture._captureElapsedTime = 5;
+        capture.triggerRepairWaves();
+        assert.deepEqual(groups, [2]);
+        capture._captureElapsedTime = 12;
+        capture.triggerRepairWaves();
+        assert.deepEqual(groups, [2, 4]);
+    } finally {
+        captureApp.combatData.enemySpawnSystems.spawnObeliskWolfClusters = originalSpawn;
+    }
+});
+
+test('方尖碑锁定组数随任务存档恢复，上半场零组不会被重新计算', async () => {
+    for (const count of [0, 1, 2, 3, 4]) {
+        /** 只启用方尖碑的真实任务配置 */
+        const table = { '3001': readConfig('sideQuestData')['3001'] };
+        /** 新事件生成时写入本次锁定组数 */
+        const before = setup({ table, includeObelisk: true, spawn: async data => { data.obeliskSecondWaveClusters = count; } });
+        await before.system.triggerByGm(120);
+        /** 模拟跨半场后的读档时间，保留有效期限 */
+        const snapshot = before.system.getSaveData(151);
+        const after = setup({ table, includeObelisk: true });
+        await after.system.restore(snapshot, 151);
+        assert.equal(after.calls.spawned[0].obeliskSecondWaveClusters, count);
     }
 });
 
@@ -683,7 +776,7 @@ test('方尖碑存档保存已触发阶段，低进度读档不丢阶段，旧�
     assert.equal(saved.repairWaveStage, 2);
     /** 正式建筑初始化缓存，不替换存档字段处理逻辑 */
     const Building = extractClass('assets/script/game/entity/building/buildingController.ts', ['initBuildingData'], {
-        app: { dataConfig: { getTable: () => readConfig('buildingData') }, combatData: {
+        app: { dataConfig: { getTable: readConfig }, combatData: {
             heroData: { node: {} }, unitRegistrySystem: { getUnitByNode: () => ({ campId: 1 }) },
         } },
     });
@@ -702,7 +795,7 @@ test('方尖碑追加狼群沿用普通强度与集群调度，不改变常规�
     /** 正式追加波次及生成流程 */
     const Spawn = extractClass('assets/script/game/battle/systems/spawn/enemySpawnSystems.ts', [
         'spawnObeliskWolfClusters', 'buildActiveWaveState', 'buildNextSpawnTime', 'processSingleWave', 'isWaveFinished',
-    ], { app: { combatData: { isEnemyRetreating: false } }, BattleMode: { NORMAL: 'normal' } });
+    ], { app: { dataConfig: { getTable: readConfig }, combatData: { isEnemyRetreating: false } }, BattleMode: { NORMAL: 'normal' } });
     /** 处于Boss波期间，追加狼群仍取最近普通波强度 */
     const waves = [{ wave: 1, startTime: 0, baseMultiplier: 0.2, bossWave: false },
         { wave: 2, startTime: 30, baseMultiplier: 10, bossWave: true },

@@ -9,6 +9,7 @@ import type { BossBrain } from '../../../entity/unit/bossBrain';
 import type { BuildingController } from '../../../entity/building/buildingController';
 import { BattleFrameTaskCategory } from '../battleFrameScheduler';
 import type { BattleFrameScheduler } from '../battleFrameScheduler';
+import type { SideQuestRules } from '../battleSideQuestSystem';
 import { BattleMode } from '../../../../model/combatData';
 import { applyCombatPowerCorrection, buildCombatPowerCorrection, BASE_ENEMY_SPAWN_SCALING, EnemySpawnScaling } from './enemyStageBalance';
 import { ELITE_INDICATOR_ICON_PATH } from '../../ui/battleCommon/enemyWaveIndicator';
@@ -156,8 +157,6 @@ export class EnemySpawnSystems extends BaseWindow {
     private _bossSupportNormalWave: SpawnWaveRuntime = null;
     /** 本关末段集群模板，复用原有集群出生区域及对象池 */
     private _bossSupportClusterWave: SpawnWaveRuntime = null;
-    /** 方尖碑触发的每组普通狼数量 */
-    private readonly _obeliskWolfCountPerCluster: number = 15;
     /** 敌人生成数据 */
     private enemySpawnData: EnemySpawnData = null;
 
@@ -972,6 +971,16 @@ export class EnemySpawnSystems extends BaseWindow {
         this.isFinished = false;
     }
 
+    /** 事件生成时按半场和关卡锁定二十秒档集群数，上半场不追加。 */
+    public getObeliskSecondWaveClusters() {
+        /** 支线任务通用数值 */
+        const rules = app.dataConfig.getTable<Record<string, SideQuestRules>>('sideQuestRules')['1'];
+        if (app.combatData.battleTimeSystem.elapsedSeconds < this.currentStageRuntime.plannedDuration * 0.5) {
+            return 0;
+        }
+        return Math.min(rules.obeliskSecondWaveMaxClusters, Math.ceil(app.combatData.mapId / rules.obeliskSecondWaveLevelStep));
+    }
+
     /** 方尖碑进度追加普通狼集群，复用人口限制及常规集群生成流程 */
     public spawnObeliskWolfClusters(clusterCount: number) {
         /** 沿用当前阶段最近的普通波强度，独立于月升特殊狼群 */
@@ -985,7 +994,7 @@ export class EnemySpawnSystems extends BaseWindow {
             }
         }
         /** 本次追加狼群的总数量 */
-        const count = this._obeliskWolfCountPerCluster * clusterCount;
+        const count = app.dataConfig.getTable<Record<string, SideQuestRules>>('sideQuestRules')['1'].obeliskWolfCountPerCluster * clusterCount;
         /** 独立追加集群，不消耗后续波次数量或推进波次时间 */
         const wolfWave: SpawnWaveRuntime = {
             wave: -2, startTime: this.elapsedBattleTime, duration: 0,

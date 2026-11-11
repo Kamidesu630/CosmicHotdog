@@ -15,7 +15,9 @@ class Vec3 {
 }
 
 /** 独立场景运行正式生成、转化、保存和清理方法 */
-function createWorld() {
+function createWorld(ruleOverrides = {}) {
+    /** 当前用例的真实规则及定向调参 */
+    const rules = { ...readConfig('sideQuestRules')['1'], ...ruleOverrides };
     /** 本次出生实例与引擎边界调用记录 */
     const units = new Map();
     const calls = { spawned: [], indicators: [], removed: [], effects: [], rewards: 0, boxes: [], recycled: [] };
@@ -59,14 +61,14 @@ function createWorld() {
         { app, Vec3, CHUNK_SIZE: 2048, SOLDIER_INDICATOR_ICON_PATH: 'soldier', BattleMode: { NORMAL: 'normal' }, BattleUnitType: { ENEMY: 'enemy' },
             SummonEffect: { play: async (position, callback) => calls.effects.push({ position, callback }) } });
     const panel = Object.assign(new Panel(), { _skeletonQuests: new Map(), _obelisks: new Map(), _disposed: false,
-        _skeletonSpawnRadius: 500, _skeletonConvertDistanceSq: 2500, _autoQuestTarget: { node: null, radius: 0 },
+        _sideQuestRules: rules, _skeletonSpawnRadius: rules.skeletonSpawnRadius, _skeletonConvertDistanceSq: rules.skeletonConvertDistance ** 2, _autoQuestTarget: { node: null, radius: 0 },
         scheduleOnce: callback => callback() });
     /** 只保留真实傀儡配置，避免场景测试随机抽到其他支线 */
-    const system = new BattleSideQuestSystem({ '3004': readConfig('questData')['3004'] }, [], {
+    const system = new BattleSideQuestSystem({ '3004': readConfig('sideQuestData')['3004'] }, [], {
         spawnTarget: (data, current) => panel.spawnSkeletonQuest(data, current), addItem() {}, refreshItem() {}, removeItem() {},
         isCountdownPaused: () => false, expireTarget: data => panel.clearSkeletonQuest(data.instanceId),
         grantReward: () => calls.rewards++, reportError: error => { throw error; },
-    }, () => 0);
+    }, rules, () => 0);
     panel._sideQuestSystem = system;
     return { app, panel, system, calls, units, heroPosition };
 }
@@ -193,14 +195,34 @@ test('超时撤销待转化动画并清理中立士兵，保留已招募友军�
     assert.equal(world.calls.boxes.length, 0);
 });
 
-test('非法傀儡存档显式抛错，拒绝数量越界和无效生命', async () => {
+test('非法傀儡存档显式抛错，拒绝空队伍和无效生命', async () => {
     /** 非法数量及非有限属性来自外部存档输入 */
     const count = snapshot();
-    count.entries[0].skeletons.length = 1;
+    count.entries[0].skeletons.length = 0;
     await assert.rejects(createWorld().system.restore(count, 0), /傀儡任务存档/);
     const hp = snapshot();
     hp.entries[0].skeletons[0].hp = NaN;
     await assert.rejects(createWorld().system.restore(hp, 0), /傀儡士兵存档/);
+});
+
+test('修改配置可生成单只或五只骷髅兵，并使用新的生命和招募距离', async () => {
+    for (const count of [1, 5]) {
+        /** 固定上下限验证实际生成不再受旧二至四只限制 */
+        const world = createWorld({ skeletonCountMin: count, skeletonCountMax: count,
+            skeletonHealthMultiplier: 2, skeletonConvertDistance: 80 });
+        await world.system.triggerByGm(0);
+        assert.equal(world.calls.spawned.length, count);
+        assert(world.calls.spawned.every(spawn => spawn.data.health === 2000));
+        world.heroPosition.set(world.calls.spawned[0].position.clone());
+        world.heroPosition.x -= 79;
+        world.panel.updateSkeletonQuests();
+        assert(world.calls.effects.length >= 1);
+        /** 改变当前随机范围后继续读档，保留此前生成的队伍数量 */
+        const saved = world.system.getSaveData(0);
+        const restored = createWorld({ skeletonCountMin: 2, skeletonCountMax: 3 });
+        await restored.system.restore(saved, 0);
+        assert.equal(restored.calls.spawned.length, count);
+    }
 });
 
 test('真实阵营切换停用中立大脑，索引重新登记且不会恢复生命', () => {

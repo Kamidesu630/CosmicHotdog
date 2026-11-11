@@ -1,5 +1,39 @@
 ﻿import type { BattleEnemySaveState } from './spawn/enemySpawnSystems';
 
+/** 支线通用数值配置 */
+export interface SideQuestRules {
+    /** 随机事件判定间隔秒数 */
+    checkInterval: number;
+    /** 每次判定触发随机支线的概率 */
+    eventProbability: number;
+    /** 同时存在的随机支线数量上限 */
+    maxTaskCount: number;
+    /** 方尖碑第一档修复进度秒数 */
+    obeliskFirstWaveTime: number;
+    /** 方尖碑第一档狼群组数 */
+    obeliskFirstWaveClusters: number;
+    /** 方尖碑第二档修复进度秒数 */
+    obeliskSecondWaveTime: number;
+    /** 每组方尖碑狼群数量 */
+    obeliskWolfCountPerCluster: number;
+    /** 方尖碑第二档每增加一组对应的关卡跨度 */
+    obeliskSecondWaveLevelStep: number;
+    /** 方尖碑第二档组数上限 */
+    obeliskSecondWaveMaxClusters: number;
+    /** 骷髅兵随机数量下限，包含该值 */
+    skeletonCountMin: number;
+    /** 骷髅兵随机数量上限，包含该值 */
+    skeletonCountMax: number;
+    /** 骷髅兵出生区域半径 */
+    skeletonSpawnRadius: number;
+    /** 玩家招募骷髅兵的距离 */
+    skeletonConvertDistance: number;
+    /** 同任务骷髅兵出生最小间距 */
+    skeletonMinSpacing: number;
+    /** 骷髅兵生命相对玩家最大生命的倍率 */
+    skeletonHealthMultiplier: number;
+}
+
 /** 可参与随机事件的任务配置 */
 export interface SideQuestRow {
     /** 为true时隐藏任务列表条目，不影响计时、完成和奖励 */
@@ -30,6 +64,8 @@ export interface SideQuestSaveEntry {
     enemyId: number;
     /** 剩余任务时间，负一表示不限时 */
     remainSeconds: number;
+    /** 方尖碑事件触发时锁定的二十秒档集群数，旧存档没有此字段 */
+    obeliskSecondWaveClusters?: number;
     /** 支线精英的存档状态，方尖碑及旧存档没有此字段 */
     targetState?: BattleEnemySaveState;
     /** 傀儡任务士兵状态，生成前及旧存档没有此字段 */
@@ -117,13 +153,13 @@ export interface SideQuestCallbacks {
 /** 局内随机奖励任务调度，不创建额外逐帧组件 */
 export class BattleSideQuestSystem {
     /** 事件判定间隔秒数 */
-    private readonly _checkInterval = 30;
+    private readonly _checkInterval: number;
     /** 每次事件触发概率 */
-    private readonly _eventProbability = 0.05;
+    private readonly _eventProbability: number;
     /** 随机奖励任务并发上限，固定波次事件可额外占用一个名额 */
-    private readonly _maxTaskCount = 2;
+    private readonly _maxTaskCount: number;
     /** 下一次事件判定时间 */
-    private _nextCheckSecond = 30;
+    private _nextCheckSecond: number;
     /** 下一个任务实例编号 */
     private _nextInstanceId = 1;
     /** 最近一次同步的有效战斗时间 */
@@ -143,7 +179,28 @@ export class BattleSideQuestSystem {
     /** 固定波次事件只触发一次，独立于随机支线的名额与概率 */
     private _firstStageSkeletonTriggered = false;
 
-    constructor(table: Record<string, SideQuestRow>, enemyIds: number[], callbacks: SideQuestCallbacks, random = Math.random) {
+    constructor(table: Record<string, SideQuestRow>, enemyIds: number[], callbacks: SideQuestCallbacks, rules: SideQuestRules, random = Math.random) {
+        // 创建调度器时校验一次，缺失或非法配置直接暴露错误，不使用硬编码默认值。
+        for (const field of ['checkInterval', 'maxTaskCount', 'obeliskFirstWaveClusters', 'obeliskWolfCountPerCluster',
+            'obeliskSecondWaveLevelStep', 'obeliskSecondWaveMaxClusters', 'skeletonCountMin', 'skeletonCountMax'] as const) {
+            if (!Number.isSafeInteger(rules[field]) || rules[field] <= 0) {
+                throw new Error(`[BattleSideQuestSystem] 支线整数配置非法: field=${field}, value=${rules[field]}`);
+            }
+        }
+        for (const field of ['obeliskFirstWaveTime', 'obeliskSecondWaveTime', 'skeletonSpawnRadius',
+            'skeletonConvertDistance', 'skeletonMinSpacing', 'skeletonHealthMultiplier'] as const) {
+            if (!Number.isFinite(rules[field]) || rules[field] <= 0) {
+                throw new Error(`[BattleSideQuestSystem] 支线数值配置非法: field=${field}, value=${rules[field]}`);
+            }
+        }
+        if (!Number.isFinite(rules.eventProbability) || rules.eventProbability < 0 || rules.eventProbability > 1
+            || rules.skeletonCountMin > rules.skeletonCountMax || rules.obeliskFirstWaveTime >= rules.obeliskSecondWaveTime) {
+            throw new Error('[BattleSideQuestSystem] 支线概率、随机数量范围或修复阶段配置非法');
+        }
+        this._checkInterval = rules.checkInterval;
+        this._nextCheckSecond = rules.checkInterval;
+        this._eventProbability = rules.eventProbability;
+        this._maxTaskCount = rules.maxTaskCount;
         this._enemyIds = enemyIds;
         this._callbacks = callbacks;
         this._random = random;
@@ -345,7 +402,8 @@ export class BattleSideQuestSystem {
             }
             if (entry.skeletons !== undefined) {
                 if (candidate.row.objectiveType !== 'recruitSkeleton' || !Array.isArray(entry.skeletons)
-                    || entry.skeletons.length < 2 || entry.skeletons.length > 4
+                    // 调表后保留存档原有队伍，不按新的随机范围否决旧存档。
+                    || entry.skeletons.length < 1
                     || entry.skeletons.every(soldier => soldier.converted)) {
                     throw new Error(`[BattleSideQuestSystem] 傀儡任务存档数量或进度非法: instanceId=${entry.instanceId}`);
                 }

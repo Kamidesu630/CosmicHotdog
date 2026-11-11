@@ -99,6 +99,8 @@ export interface BuildingInitParams {
     captureSeconds?: number;
     /** 存档恢复的方尖碑敌群触发阶段 */
     repairWaveStage?: number;
+    /** 方尖碑二十秒档集群数，零表示不触发 */
+    repairSecondWaveClusters?: number;
     /** 建筑ID */
     buildingId: number;
     /** 地图掉落实例生命周期控制器 */
@@ -113,6 +115,8 @@ export class BuildingController extends BaseWindow {
     public captureSeconds = 0;
     /** 初始化时恢复的方尖碑敌群触发阶段 */
     public repairWaveStage = 0;
+    /** 本座方尖碑二十秒档锁定的集群数 */
+    public repairSecondWaveClusters = 0;
     /** 建筑占点控制器 */
     public capturePoint: CapturePointBuilding = null;
     /**建筑使用id*/
@@ -156,9 +160,12 @@ export class BuildingController extends BaseWindow {
         this.buildingId = buildingId;
         this.battleQuestInstanceId = data.battleQuestInstanceId;
         this.captureSeconds = data.captureSeconds === undefined ? 0 : data.captureSeconds;
+        this.repairSecondWaveClusters = data.repairSecondWaveClusters === undefined ? 0 : data.repairSecondWaveClusters;
+        /** 支线修复刷怪进度配置 */
+        const sideQuestRules = app.dataConfig.getTable('sideQuestRules')['1'];
         // 旧存档没有阶段记录，已达到的节点视为已触发，避免读档补刷敌群。
         this.repairWaveStage = data.repairWaveStage === undefined
-            ? (this.captureSeconds >= 20 ? 2 : this.captureSeconds >= 10 ? 1 : 0)
+            ? (this.captureSeconds >= sideQuestRules.obeliskSecondWaveTime ? 2 : this.captureSeconds >= sideQuestRules.obeliskFirstWaveTime ? 1 : 0)
             : data.repairWaveStage;
         this.mapDropLifeController = data.mapDropLifeController || null;
         this.buildingData = {

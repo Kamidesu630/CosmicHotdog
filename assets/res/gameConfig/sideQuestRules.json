@@ -1,0 +1,19 @@
+{
+  "1": {
+    "checkInterval": 30,
+    "eventProbability": 0.05,
+    "maxTaskCount": 2,
+    "obeliskFirstWaveTime": 10,
+    "obeliskFirstWaveClusters": 1,
+    "obeliskSecondWaveTime": 20,
+    "obeliskWolfCountPerCluster": 15,
+    "obeliskSecondWaveLevelStep": 10,
+    "obeliskSecondWaveMaxClusters": 4,
+    "skeletonCountMin": 2,
+    "skeletonCountMax": 4,
+    "skeletonSpawnRadius": 500,
+    "skeletonConvertDistance": 50,
+    "skeletonMinSpacing": 50,
+    "skeletonHealthMultiplier": 3
+  }
+}

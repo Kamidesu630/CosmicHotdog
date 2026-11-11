@@ -3,6 +3,7 @@ import app from '../../../app';
 import { AppEventType } from '../../../appEventType';
 import { BaseWindow } from '../../../framework/base/baseWindow';
 import type { BuildingController } from './buildingController';
+import type { SideQuestRules } from '../../battle/systems/battleSideQuestSystem';
 
 const { ccclass } = _decorator;
 /** 方尖碑对象池键 */
@@ -36,8 +37,10 @@ export class CapturePointBuilding extends BaseWindow {
 
     /** 当前占点累计时间 */
     private _captureElapsedTime: number = 0;
-    /** 本座方尖碑已触发的敌群阶段，零到二分别对应未触发、十点和二十点 */
+    /** 本座方尖碑已触发的敌群阶段，零到二分别对应未触发、第一档和第二档 */
     private _repairWaveStage: number = 0;
+    /** 初始化时缓存的支线修复刷怪配置 */
+    private _sideQuestRules: SideQuestRules = null;
 
     /** 是否已开始占点 */
     private _isCapturing: boolean = false;
@@ -82,6 +85,7 @@ export class CapturePointBuilding extends BaseWindow {
 
     /** 初始化占点配置 */
     private initCaptureConfig() {
+        this._sideQuestRules = app.dataConfig.getTable<Record<string, SideQuestRules>>('sideQuestRules')['1'];
         this._ringRadius = Number(this.buildingController.buildingData.ring);
         if (!Number.isFinite(this._ringRadius) || this._ringRadius <= 0) {
             throw new Error(`[CapturePointBuilding] 占点圈半径非法: buildingId=${this.buildingController.buildingId}, ring=${this.buildingController.buildingData.ring}`);
@@ -251,15 +255,17 @@ export class CapturePointBuilding extends BaseWindow {
         skeleton.getCurrent(0).trackTime = STELE_REPAIR_ANIMATION_DURATION * this._captureElapsedTime / this._captureDuration;
     }
 
-    /** 每座方尖碑的两个进度节点分别只追加一次普通狼群 */
+    /** 按配置进度追加敌群，第二档使用事件触发时锁定的组数，回退不重复触发。 */
     private triggerRepairWaves() {
-        if (this._repairWaveStage < 1 && this._captureElapsedTime >= 10) {
+        if (this._repairWaveStage < 1 && this._captureElapsedTime >= this._sideQuestRules.obeliskFirstWaveTime) {
             this._repairWaveStage = 1;
-            app.combatData.enemySpawnSystems.spawnObeliskWolfClusters(1);
+            app.combatData.enemySpawnSystems.spawnObeliskWolfClusters(this._sideQuestRules.obeliskFirstWaveClusters);
         }
-        if (this._repairWaveStage < 2 && this._captureElapsedTime >= 20) {
+        if (this._repairWaveStage < 2 && this._captureElapsedTime >= this._sideQuestRules.obeliskSecondWaveTime) {
             this._repairWaveStage = 2;
-            app.combatData.enemySpawnSystems.spawnObeliskWolfClusters(3);
+            if (this.buildingController.repairSecondWaveClusters > 0) {
+                app.combatData.enemySpawnSystems.spawnObeliskWolfClusters(this.buildingController.repairSecondWaveClusters);
+            }
         }
     }
 

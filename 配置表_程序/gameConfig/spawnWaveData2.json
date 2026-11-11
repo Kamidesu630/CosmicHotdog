@@ -110,7 +110,7 @@
   "7": {
     "duration": 0,
     "isClusterWave": true,
-    "clusterWave": 3,
+    "clusterWave": 2,
     "bossWave": false,
     "hatred": true,
     "clearPrevEnemy": false,
@@ -128,7 +128,7 @@
   "8": {
     "duration": 0,
     "isClusterWave": true,
-    "clusterWave": 3,
+    "clusterWave": 2,
     "bossWave": false,
     "hatred": true,
     "clearPrevEnemy": false,
@@ -164,7 +164,7 @@
   "10": {
     "duration": 0,
     "isClusterWave": true,
-    "clusterWave": 4,
+    "clusterWave": 3,
     "bossWave": false,
     "hatred": true,
     "clearPrevEnemy": false,
@@ -182,7 +182,7 @@
   "11": {
     "duration": 0,
     "isClusterWave": true,
-    "clusterWave": 4,
+    "clusterWave": 3,
     "bossWave": false,
     "hatred": true,
     "clearPrevEnemy": false,
