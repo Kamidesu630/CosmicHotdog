@@ -1,4 +1,4 @@
-import { _decorator, BlockInputEvents, Canvas, Color, instantiate, isValid, Label, Node, Prefab, screen, Sprite, SpriteFrame, tween, UITransform, Vec3 } from 'cc';
+import { _decorator, BlockInputEvents, Canvas, Color, director, instantiate, isValid, Label, Node, Prefab, screen, Sprite, SpriteFrame, tween, UITransform, Vec3 } from 'cc';
 import { BaseWindow } from '../../framework/base/baseWindow';
 import app from '../../app';
 import { AppEventType } from '../../appEventType';
@@ -185,7 +185,7 @@ export class StartWindow extends BaseWindow {
             return;
         }
         this._gameClubButton.hide();
-        this._gameCircleLayers = [this.node.parent.parent, app.uiMgr.topWindowNode, this.views['novice']];
+        this._gameCircleLayers = [app.uiMgr.windowNode, app.uiMgr.topWindowNode, this.views['novice']];
         for (const layer of this._gameCircleLayers) {
             layer.on(Node.EventType.CHILD_ADDED, this.onGameCircleCoverAdded, this);
             layer.on(Node.EventType.CHILD_REMOVED, this.onGameCircleCoverRemoved, this);
@@ -225,8 +225,8 @@ export class StartWindow extends BaseWindow {
         if (!this.enabledInHierarchy || !this.views['gameCircle'].activeInHierarchy
             || this.views['novice'].children.length > 0
             || this.views['novice'].getComponent(BlockInputEvents) !== null) return;
-        /** 启动页所在的窗口遮罩容器 */
-        const homeWindow = this.node.parent;
+        /** 启动页通过常驻窗口流程创建，以整个常驻层判断上方遮挡 */
+        const homeWindow = app.uiMgr.residentWindowNode;
         /** 启动页在窗口层中的顺序 */
         const homeIndex = homeWindow.getSiblingIndex();
         /** 启动页上方是否存在可见窗口 */
@@ -236,7 +236,7 @@ export class StartWindow extends BaseWindow {
         /** 游戏圈节点的布局尺寸 */
         const transform = this.views['gameCircle'].getComponent(UITransform);
         /** 渲染当前界面的相机 */
-        const camera = this._gameCircleLayers[0].parent.getComponent(Canvas).cameraComponent;
+        const camera = director.getScene().getChildByName('Canvas').getComponent(Canvas).cameraComponent;
         /** 按节点锚点计算的屏幕左下角 */
         const bottomLeft = camera.worldToScreen(transform.convertToWorldSpaceAR(new Vec3(
             -transform.anchorX * transform.width, -transform.anchorY * transform.height, 0,

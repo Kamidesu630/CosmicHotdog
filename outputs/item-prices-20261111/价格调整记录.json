@@ -1,0 +1,98 @@
+{
+  "equipmentHashes": [
+    {
+      "path": "assets/res/gameConfig/equipmentData.json",
+      "hash": "9628a03d2566f74083bc50c5fc512858fd723de9f2e31822bdbcf8f834cc149a"
+    },
+    {
+      "path": "配置表_程序/gameConfig/equipmentData.json",
+      "hash": "9628a03d2566f74083bc50c5fc512858fd723de9f2e31822bdbcf8f834cc149a"
+    }
+  ],
+  "sheets": [
+    {
+      "file": "配置表_程序/物品表.xlsx",
+      "sheet": "consumableData",
+      "entry": "xl/worksheets/sheet2.xml",
+      "changes": [
+        {
+          "cell": "L4",
+          "before": 3000,
+          "after": 750
+        },
+        {
+          "cell": "L5",
+          "before": 3000,
+          "after": 750
+        },
+        {
+          "cell": "L6",
+          "before": 1000,
+          "after": 250
+        },
+        {
+          "cell": "L7",
+          "before": 160,
+          "after": 40
+        },
+        {
+          "cell": "L8",
+          "before": 3000,
+          "after": 1500
+        },
+        {
+          "cell": "L9",
+          "before": 900,
+          "after": 225
+        },
+        {
+          "cell": "L10",
+          "before": 2800,
+          "after": 700
+        },
+        {
+          "cell": "L11",
+          "before": 1000,
+          "after": 250
+        },
+        {
+          "cell": "L12",
+          "before": 800,
+          "after": 200
+        },
+        {
+          "cell": "L13",
+          "before": 600,
+          "after": 150
+        },
+        {
+          "cell": "L14",
+          "before": 1000,
+          "after": 250
+        },
+        {
+          "cell": "L15",
+          "before": 4000,
+          "after": 1000
+        }
+      ]
+    },
+    {
+      "file": "配置表_程序/游戏基础参数.xlsx",
+      "sheet": "gameRules",
+      "entry": "xl/worksheets/sheet1.xml",
+      "changes": [
+        {
+          "cell": "P4",
+          "before": 20,
+          "after": 35
+        },
+        {
+          "cell": "X4",
+          "before": 15,
+          "after": 25
+        }
+      ]
+    }
+  ]
+}
