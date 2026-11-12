@@ -18,6 +18,10 @@ const FEATURE_LOCKED_COLOR = new Color(87, 87, 87, 255);
 export class StartWindow extends BaseWindow {
     /** 微信原生游戏圈透明点击层，随启动页释放 */
     private _gameClubButton: WXGameClubButton = null;
+    /** 原生按钮当前是否显示，避免重复跨端调用 */
+    private _gameClubButtonVisible = false;
+    /** 首次布局或窗口尺寸变化后才重新计算原生按钮坐标 */
+    private _gameCirclePositionDirty = true;
     /** 需要监听遮挡变化的窗口容器 */
     private _gameCircleLayers: Node[] = [];
 
@@ -194,7 +198,7 @@ export class StartWindow extends BaseWindow {
             }
         }
         this.views['gameCircle'].on(Node.EventType.ACTIVE_IN_HIERARCHY_CHANGED, this.queueGameCircleRefresh, this);
-        screen.on('window-resize', this.queueGameCircleRefresh, this);
+        screen.on('window-resize', this.onGameCircleWindowResize, this);
         this.queueGameCircleRefresh();
     }
 
@@ -206,17 +210,34 @@ export class StartWindow extends BaseWindow {
 
     /** 窗口移除后等待层级更新，再恢复入口 */
     private onGameCircleCoverRemoved(child: Node) {
-        child.off(Node.EventType.ACTIVE_IN_HIERARCHY_CHANGED, this.queueGameCircleRefresh, this);
+        // 销毁触发的移除由引擎清理事件，仅对仍存活的移出节点主动解绑。
+        if (isValid(child, true)) {
+            child.off(Node.EventType.ACTIVE_IN_HIERARCHY_CHANGED, this.queueGameCircleRefresh, this);
+        }
         this.queueGameCircleRefresh();
     }
 
     /** 合并同帧的窗口、显隐和尺寸变化，避免逐帧检查 */
     private queueGameCircleRefresh() {
         if (this._gameClubButton !== null) {
-            this._gameClubButton.hide();
+            this.hideGameCircle();
             this.unschedule(this.refreshGameCircle);
             this.scheduleOnce(this.refreshGameCircle);
         }
+    }
+
+    /** 原生层仅在显示状态实际变化时隐藏 */
+    private hideGameCircle() {
+        if (this._gameClubButtonVisible) {
+            this._gameClubButton.hide();
+            this._gameClubButtonVisible = false;
+        }
+    }
+
+    /** 屏幕尺寸改变后，等待布局完成再更新点击区域 */
+    private onGameCircleWindowResize() {
+        this._gameCirclePositionDirty = true;
+        this.queueGameCircleRefresh();
     }
 
     /** 按实际相机投影和微信窗口尺寸更新游戏圈点击区域 */
@@ -233,6 +254,18 @@ export class StartWindow extends BaseWindow {
         const covered = this._gameCircleLayers[0].children.some(child => child.activeInHierarchy && child.getSiblingIndex() > homeIndex)
             || this._gameCircleLayers[1].children.some(child => child.activeInHierarchy);
         if (covered) return;
+        if (this._gameCirclePositionDirty) {
+            this.updateGameCirclePosition();
+            this._gameCirclePositionDirty = false;
+        }
+        if (!this._gameClubButtonVisible) {
+            this._gameClubButton.show();
+            this._gameClubButtonVisible = true;
+        }
+    }
+
+    /** 仅布局变化时换算坐标，普通弹窗开关不读取同步系统信息或重写样式 */
+    private updateGameCirclePosition() {
         /** 游戏圈节点的布局尺寸 */
         const transform = this.views['gameCircle'].getComponent(UITransform);
         /** 渲染当前界面的相机 */
@@ -253,7 +286,6 @@ export class StartWindow extends BaseWindow {
         this._gameClubButton.style.top = Math.round((1 - topRight.y / windowSize.height) * systemInfo.windowHeight);
         this._gameClubButton.style.width = Math.round((topRight.x - bottomLeft.x) / windowSize.width * systemInfo.windowWidth);
         this._gameClubButton.style.height = Math.round((topRight.y - bottomLeft.y) / windowSize.height * systemInfo.windowHeight);
-        this._gameClubButton.show();
     }
 
     /** 启动页恢复显示后重新对齐原生按钮 */
@@ -263,7 +295,7 @@ export class StartWindow extends BaseWindow {
 
     /** 启动页停用时立即隐藏微信原生层 */
     protected onDisable() {
-        if (this._gameClubButton !== null) this._gameClubButton.hide();
+        this.hideGameCircle();
     }
 
     /** 每次进入启动界面检查存档，包含重启后首次进入及战斗结束后的进入 */
@@ -673,7 +705,7 @@ export class StartWindow extends BaseWindow {
 
     /**游戏启动销毁窗口*/
     public closeStartWindow() {
-        if (this._gameClubButton !== null) this._gameClubButton.hide();
+        this.hideGameCircle();
         app.audioMgr.cancelStartAudioThenBgm();
         this.closeSelf();
     }
@@ -681,17 +713,25 @@ export class StartWindow extends BaseWindow {
     protected onDestroy() {
         if (this._gameClubButton !== null) {
             this.unschedule(this.refreshGameCircle);
-            screen.off('window-resize', this.queueGameCircleRefresh, this);
-            this.views['gameCircle'].off(Node.EventType.ACTIVE_IN_HIERARCHY_CHANGED, this.queueGameCircleRefresh, this);
+            screen.off('window-resize', this.onGameCircleWindowResize, this);
+            // Cocos 先销毁子节点再销毁组件，已释放节点的事件由引擎清理。
+            if (isValid(this.views['gameCircle'], true)) {
+                this.views['gameCircle'].off(Node.EventType.ACTIVE_IN_HIERARCHY_CHANGED, this.queueGameCircleRefresh, this);
+            }
             for (const layer of this._gameCircleLayers) {
-                layer.off(Node.EventType.CHILD_ADDED, this.onGameCircleCoverAdded, this);
-                layer.off(Node.EventType.CHILD_REMOVED, this.onGameCircleCoverRemoved, this);
-                for (const child of layer.children) {
-                    child.off(Node.EventType.ACTIVE_IN_HIERARCHY_CHANGED, this.queueGameCircleRefresh, this);
+                if (isValid(layer, true)) {
+                    layer.off(Node.EventType.CHILD_ADDED, this.onGameCircleCoverAdded, this);
+                    layer.off(Node.EventType.CHILD_REMOVED, this.onGameCircleCoverRemoved, this);
+                    for (const child of layer.children) {
+                        if (isValid(child, true)) {
+                            child.off(Node.EventType.ACTIVE_IN_HIERARCHY_CHANGED, this.queueGameCircleRefresh, this);
+                        }
+                    }
                 }
             }
             this._gameClubButton.destroy();
             this._gameClubButton = null;
+            this._gameClubButtonVisible = false;
         }
         app.timeMgr.unregisterSecondTick(this._dailySignTick);
         app.uiMgr.unregisterStartMainNode(this.views['main']);
