@@ -845,7 +845,86 @@ test('说明通过画布捕获空白点击关闭，同一手势不重开，窗�
     assert.equal(touchRoot.events.length, 0);
 });
 
-test('五档达标播放动画，领取立即停止对应动画并仅弹出一次全部实际奖励', async context => {
+test('点击任务一次领取当前页全部完成任务及进阶任务，只保存刷新一次且不跨页领取', async context => {
+    /** 全部任务达标的正式任务窗口。 */
+    const world = await taskWorld(context);
+    const { window } = taskWindow(world);
+    await world.system.completeAllTasksByGm();
+    /** 操作前保存与通知次数。 */
+    const saves = world.user.saves;
+    const events = world.app.notification.events;
+    window.onClickTaskItem({ taskId: 108 });
+    assert.equal(world.user.taskCycleData.daily.point, 240);
+    assert.equal(world.user.taskCycleData.weekly.point, 0);
+    assert.equal(world.user.saves, saves + 1);
+    assert.equal(world.app.notification.events, events + 1);
+    assert.ok(Object.values(world.tables.taskData).filter(row => row.taskType === 'daily').every(row => world.user.taskProgressMap[row.taskId].isFinished));
+    assert.equal(world.user.taskProgressMap[9001].isFinished, false);
+    window.onClickTaskItem({ taskId: 108 });
+    assert.equal(world.user.saves, saves + 1);
+    assert.deepEqual(world.user.taskCycleData.daily.claimedTierList, []);
+    window.selectTab('weekly');
+    window.onClickTaskItem({ taskId: 208 });
+    assert.equal(world.user.taskCycleData.weekly.point, 270);
+});
+
+test('成就页一次领取全部达标成就，发放勾玉及解锁奖励，不领取隐藏成就和其他页任务', async context => {
+    /** 使用正式成就事件推进两个可领取成就。 */
+    const world = await taskWorld(context);
+    const { window } = taskWindow(world);
+    world.system.recordSurviveTimeByCurrentMap(240);
+    world.system.recordTaskProgressByMax('heroLevel', 'hero_1', 10);
+    world.system.recordTaskProgressByMax('weaponAdvance', 'all', 1);
+    window.selectTab('achievement');
+    /** 批量领取前保存和通知次数。 */
+    const saves = world.user.saves;
+    const events = world.app.notification.events;
+    window.onClickTaskItem();
+    assert.equal(world.user.taskProgressMap[4].isFinished, true);
+    assert.equal(world.user.taskProgressMap[6].isFinished, true);
+    assert.equal(world.user.taskProgressMap[8].isFinished, false);
+    assert.equal(world.user.taskProgressMap[2].isFinished, false);
+    assert.deepEqual(world.user.unlockedEntries, [113, 105]);
+    assert.deepEqual(world.grants, [{ itemId: 501, count: 30 }, { itemId: 501, count: 20 }]);
+    assert.equal(world.user.taskCycleData.daily.point, 0);
+    assert.equal(world.user.taskCycleData.weekly.point, 0);
+    assert.equal(world.user.taskProgressMap[101].isFinished, false);
+    assert.equal(world.user.saves, saves + 1);
+    assert.equal(world.app.notification.events, events + 1);
+    window.onClickTaskItem();
+    assert.equal(world.grants.length, 2);
+    assert.equal(world.user.saves, saves + 1);
+    assert.equal(world.app.notification.events, events + 1);
+});
+
+test('活跃奖励只批量领取已达标未领档位，不跨页发放，未达标点击仍展示说明', async context => {
+    /** 部分档位达标且第一档已领取的真实窗口。 */
+    const world = await taskWorld(context);
+    const { window } = taskWindow(world);
+    world.user.taskCycleData.daily.point = 80;
+    world.system.claimTaskActivityReward('daily', 1);
+    world.grants.length = 0;
+    window.refreshTaskList();
+    window.onClickActivity(window._activityPoints[4], 5, { touch: {} });
+    assert.equal(world.app.uiMgr.opened.length, 0);
+    assert.equal(window._activityPoints[4].desc.active, true);
+    /** 本次领取前的存档与界面通知次数。 */
+    const saves = world.user.saves;
+    const events = world.app.notification.events;
+    window.onClickActivity(window._activityPoints[2], 3, { touch: {} });
+    assert.deepEqual(world.user.taskCycleData.daily.claimedTierList, [1, 2, 3]);
+    assert.deepEqual(world.user.taskCycleData.weekly.claimedTierList, []);
+    assert.equal(world.user.saves, saves + 1);
+    assert.equal(world.app.notification.events, events + 1);
+    assert.deepEqual(world.app.uiMgr.opened, [{ event: 'items', data: { items: [
+        { itemId: 501, count: 220 }, { itemId: 20005, count: 1 }, { itemId: 20004, count: 1 },
+    ] } }]);
+    assert.equal(world.grants.reduce((count, row) => count + (row.itemId === 501 ? row.count : 0), 0), 220);
+    assert.deepEqual(world.system.claimAllTaskActivityRewards('daily'), []);
+    assert.equal(world.user.saves, saves + 1);
+});
+
+test('五档达标播放动画，点击任意达标档位全部领取并合并为一次奖励弹窗', async context => {
     /** 实际任务环境 */
     const world = await taskWorld(context);
     world.system.getTaskActivityData('daily').rewards[0].rewardCounts = [3, 7];
@@ -873,16 +952,20 @@ test('五档达标播放动画，领取立即停止对应动画并仅弹出一�
     assert.equal(first.animation.playing, false);
     assert.equal(first.light.active, false);
     assert.equal(first.check.active, true);
-    assert.ok(window._activityPoints.slice(1).every(point => point.animation.playing));
-    assert.deepEqual(world.grants, [{ itemId: 501, count: 3 }, { itemId: 20001, count: 7 }]);
-    assert.deepEqual(world.app.uiMgr.opened, [{ event: 'items', data: { items: [{ itemId: 501, count: 3 }, { itemId: 20001, count: 7 }] } }]);
+    assert.ok(window._activityPoints.every(point => !point.animation.playing && point.check.active && !point.light.active));
+    assert.deepEqual(world.user.taskCycleData.daily.claimedTierList, [1, 2, 3, 4, 5]);
+    assert.equal(world.grants.reduce((count, row) => count + (row.itemId === 501 ? row.count : 0), 0), 523);
+    assert.deepEqual(world.app.uiMgr.opened, [{ event: 'items', data: { items: [
+        { itemId: 501, count: 523 }, { itemId: 20001, count: 7 }, { itemId: 20005, count: 1 },
+        { itemId: 20004, count: 1 }, { itemId: 20007, count: 2 },
+    ] } }]);
     window.onClickActivity(first, 1, { touch: {} });
     assert.equal(world.app.uiMgr.opened.length, 1);
     window.selectTab('weekly');
     assert.ok(window._activityPoints.every(point => !point.animation.playing));
     window.selectTab('daily');
     assert.equal(first.animation.playing, false);
-    assert.ok(window._activityPoints.slice(1).every(point => point.animation.playing));
+    assert.ok(window._activityPoints.every(point => !point.animation.playing));
     world.setTime('2026-10-20T00:00:00');
     world.app.timeMgr.tick();
     assert.ok(window._activityPoints.every(point => !point.animation.playing));

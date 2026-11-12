@@ -300,11 +300,13 @@ export class TaskWindow extends CommonPopupWindow {
         if (this._taskType === 'achievement') return;
         if (this._dismissedPoint === point && this._dismissedTouch === event.touch) return;
         this.hideActivityDesc();
-        if (app.taskSystem.claimTaskActivityReward(this._taskType, tier)) {
-            /** 本档实际发放的全部奖励配置 */
-            const reward = app.taskSystem.getTaskActivityData(this._taskType).rewards[tier - 1];
+        /** 当前点击档位是否已达标且尚未领取。 */
+        const data = app.taskSystem.getTaskActivityData(this._taskType);
+        if (data.cycle.point >= data.rewards[tier - 1].requiredPoint && !data.cycle.claimedTierList.includes(tier)) {
+            /** 本次所有达标档位实际发放并合并后的物品。 */
+            const items = app.taskSystem.claimAllTaskActivityRewards(this._taskType);
             app.uiMgr.showWindow(AppEventType.GAME_GET_ITEM_WINDOW, {
-                items: reward.rewardIds.map((itemId, index) => ({ itemId, count: reward.rewardCounts[index] })),
+                items,
             }).catch(error => {
                 console.error(`[TaskWindow] 活跃奖励弹窗打开失败: tier=${tier}`, error);
             });
@@ -364,7 +366,7 @@ export class TaskWindow extends CommonPopupWindow {
         };
         this._taskItemRuntimeMap.set(taskNode, taskItemRuntime);
         this.bindClickEvent(taskItemRuntime.confirmNode, () => {
-            this.onClickTaskItem(taskItemRuntime);
+            this.onClickTaskItem();
         }, true);
     }
 
@@ -424,8 +426,8 @@ export class TaskWindow extends CommonPopupWindow {
         taskItemRuntime.iconSprite.spriteFrame = iconSpriteFrame;
     }
 
-    /** 点击复用任务项时领取当前绑定任务奖励 */
-    private onClickTaskItem(taskItemRuntime: TaskItemRuntime) {
-        app.taskSystem.claimTaskReward(taskItemRuntime.taskId);
+    /** 批量领取当前页所有已达标且已解锁的任务或成就。 */
+    private onClickTaskItem() {
+        app.taskSystem.claimAllTaskRewards(this._taskType);
     }
 }

@@ -383,6 +383,31 @@ export class TaskSystem {
     /**领取指定任务当前阶段奖励*/
     public claimTaskReward(taskId: number) {
         this.ensureReady();
+        if (this.claimTaskRewardInternal(taskId)) this.emitTaskProgressUpdated();
+    }
+
+    /** 领取当前分类全部已达标任务，包含本次领取后解锁的进阶任务。 */
+    public claimAllTaskRewards(type: TaskType) {
+        this.ensureReady();
+        /** 本次实际领取的任务阶段数量。 */
+        let claimedCount = 0;
+        /** 本轮是否解锁并领取了任务，用于继续处理前置顺序不固定的任务链。 */
+        let changed = true;
+        while (changed) {
+            changed = false;
+            for (const line of this._taskRuntimeData.taskLineRuntimeList) {
+                if (line.taskType === type && this.claimTaskRewardInternal(line.taskId)) {
+                    claimedCount++;
+                    changed = true;
+                }
+            }
+        }
+        if (claimedCount > 0) this.emitTaskProgressUpdated();
+        return claimedCount;
+    }
+
+    /** 发放单项任务奖励，保存与界面通知由领取入口统一处理。 */
+    private claimTaskRewardInternal(taskId: number) {
         /** 当前任务线 */
         const taskLineRuntime = this._taskRuntimeData.getTaskLineRuntime(taskId);
         if (!this.isTaskUnlocked(taskLineRuntime)) return;
@@ -418,7 +443,7 @@ export class TaskSystem {
             this._userModel.taskCycleData[taskLineRuntime.taskType].point += currentStageRuntime.activityPoint;
         }
         this.refreshTaskClaimableState(taskLineRuntime);
-        this.emitTaskProgressUpdated();
+        return true;
     }
 
     /** 获取当前周期活跃值及奖励状态 */
@@ -430,6 +455,34 @@ export class TaskSystem {
     /** 领取单档活跃奖励，同步标记避免连续点击重复发放 */
     public claimTaskActivityReward(type: TaskCycleType, tier: number) {
         this.ensureReady();
+        /** 本档奖励是否实际发放。 */
+        const claimed = this.claimTaskActivityRewardInternal(type, tier);
+        if (claimed) this.emitTaskProgressUpdated();
+        return claimed;
+    }
+
+    /** 领取当前周期全部达标活跃奖励，并合并实际发放的同类物品。 */
+    public claimAllTaskActivityRewards(type: TaskCycleType) {
+        this.ensureReady();
+        /** 以物品编号汇总本次实际发放的奖励数量。 */
+        const itemCounts = new Map<number, number>();
+        for (const row of this._taskRuntimeData.getActivityRewards(type)) {
+            if (this.claimTaskActivityRewardInternal(type, row.tier)) {
+                for (let index = 0; index < row.rewardIds.length; index++) {
+                    /** 当前发放物品编号。 */
+                    const itemId = row.rewardIds[index];
+                    /** 同类物品已汇总的数量，首次发放从零开始。 */
+                    const count = itemCounts.has(itemId) ? itemCounts.get(itemId) : 0;
+                    itemCounts.set(itemId, count + row.rewardCounts[index]);
+                }
+            }
+        }
+        if (itemCounts.size > 0) this.emitTaskProgressUpdated();
+        return Array.from(itemCounts, ([itemId, count]) => ({ itemId, count }));
+    }
+
+    /** 发放单档活跃奖励，保存与界面通知由领取入口统一处理。 */
+    private claimTaskActivityRewardInternal(type: TaskCycleType, tier: number) {
         /** 指定档位奖励 */
         const row = this._taskRuntimeData.getActivityRewards(type)[tier - 1];
         /** 当前周期数据 */
@@ -439,7 +492,6 @@ export class TaskSystem {
         for (let index = 0; index < row.rewardIds.length; index++) {
             this._userModel.grantTaskActivityReward(row.rewardIds[index], row.rewardCounts[index]);
         }
-        this.emitTaskProgressUpdated();
         return true;
     }
 
