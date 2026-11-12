@@ -161,8 +161,8 @@ test('拘魂令旧击杀进度不抵通关，已有30关通关记录补发且已
 test('新版配置按三类分组，修正重复任务、英雄名称和 Boss 目标，排序沿用配置', async context => {
     /** 实际任务环境 */
     const world = await taskWorld(context);
-    assert.equal(world.system.getTaskDisplayDataList('daily').length, 7);
-    assert.equal(world.system.getTaskDisplayDataList('weekly').length, 8);
+    assert.equal(world.system.getTaskDisplayDataList('daily').length, 8);
+    assert.equal(world.system.getTaskDisplayDataList('weekly').length, 9);
     assert.ok(Object.values(readConfig('taskData')).every(row => !['unlockWeaponEntry', 'addWeaponSlot', 'addAttributeSlot'].includes(row.rewardKey)));
     /** 当前配置中按显示顺序排列的成就任务 */
     const achievements = Object.values(readConfig('taskData')).filter(row => row.taskType === 'achievement' && row.eventKey !== 'weaponAdvance').sort((left, right) => left.sortOrder - right.sortOrder);
@@ -266,6 +266,40 @@ test('每日和每周通关进阶沿用真实通关事件，解锁前的通关�
     assert.equal(world.user.taskCycleData.weekly.point, 50);
 });
 
+test('每日和每周扫荡独立累计，次数与活跃值沿用通关任务并按周期重置', async context => {
+    /** 正式任务环境，通关与扫荡使用各自的事件。 */
+    const world = await taskWorld(context, '2026-10-19T08:00:00');
+    world.system.recordClearStageByCurrentMap();
+    for (const id of [110, 111, 211, 212]) assert.equal(world.user.taskProgressMap[id].progressValue, 0);
+    for (let count = 0; count < 10; count++) world.system.recordTaskProgressByAdd('sweepStage', 'all', 1);
+    for (const id of [108, 109, 208, 209]) assert.equal(world.user.taskProgressMap[id].progressValue, 1);
+    for (const [id, reference] of [[110, 108], [111, 109], [211, 208], [212, 209]]) {
+        /** 扫荡与对应通关任务配置。 */
+        const sweep = world.runtime.getTaskLineRuntime(id);
+        /** 对应档位的通关任务。 */
+        const clear = world.runtime.getTaskLineRuntime(reference);
+        assert.equal(sweep.stageList[0].value, clear.stageList[0].value);
+        assert.equal(sweep.stageList[0].activityPoint, clear.stageList[0].activityPoint);
+        assert.equal(world.user.taskProgressMap[id].isClaimable, true);
+    }
+    world.system.claimTaskReward(111);
+    assert.equal(world.user.taskCycleData.daily.point, 0);
+    for (const id of [110, 111, 211, 212]) world.system.claimTaskReward(id);
+    assert.equal(world.user.taskCycleData.daily.point, 50);
+    assert.equal(world.user.taskCycleData.weekly.point, 50);
+    world.setTime('2026-10-20T00:00:00');
+    world.app.timeMgr.tick();
+    assert.equal(world.user.taskProgressMap[110].progressValue, 0);
+    assert.equal(world.user.taskProgressMap[111].progressValue, 0);
+    assert.equal(world.user.taskProgressMap[212].isFinished, true);
+    world.setTime('2026-10-26T00:00:00');
+    world.app.timeMgr.tick();
+    for (const id of [211, 212]) {
+        assert.equal(world.user.taskProgressMap[id].progressValue, 0);
+        assert.equal(world.user.taskProgressMap[id].isFinished, false);
+    }
+});
+
 test('周登录按不同自然日去重，跳过日期不补记，回到已记录日期不重复，周一重置', async context => {
     /** 本周一登录只记录一次，打开列表和恢复云存档均不重复。 */
     const world = await taskWorld(context, '2026-10-19T08:00:00');
@@ -296,14 +330,14 @@ test('周登录按不同自然日去重，跳过日期不补记，回到已记�
     assert.equal(world.user.taskProgressMap[210].isFinished, false);
 });
 
-test('每日190每周220全部可领取，五档门槛及经济奖励准确，超过120不截断', async context => {
+test('每日240每周270全部可领取，五档门槛及经济奖励准确，超过120不截断', async context => {
     /** 完成并领取所有本周期任务。 */
     const world = await taskWorld(context);
     await world.system.completeAllTasksByGm();
-    for (let id = 101; id <= 109; id++) world.system.claimTaskReward(id);
-    for (let id = 201; id <= 210; id++) world.system.claimTaskReward(id);
-    assert.equal(world.user.taskCycleData.daily.point, 190);
-    assert.equal(world.user.taskCycleData.weekly.point, 220);
+    for (let id = 101; id <= 111; id++) world.system.claimTaskReward(id);
+    for (let id = 201; id <= 212; id++) world.system.claimTaskReward(id);
+    assert.equal(world.user.taskCycleData.daily.point, 240);
+    assert.equal(world.user.taskCycleData.weekly.point, 270);
     /** 核对各档完整奖励，每日100档为随机角色碎片，其他档位保持原值。 */
     const expected = {
         daily: [[[501], [80]], [[501, 20005], [100, 1]], [[501, 20004], [120, 1]], [[501, 20007], [140, 1]], [[501, 20007], [160, 1]]],
@@ -750,14 +784,14 @@ test('真实窗口初始化三页互斥，五档图标按条目复用，溢出�
     const world = await taskWorld(context);
     /** 使用正式预制体结构的真实窗口 */
     const { window, Label } = taskWindow(world);
-    assert.equal(window._dailyVirtualList.data.length, 7);
+    assert.equal(window._dailyVirtualList.data.length, 8);
     assert.equal(window._achievementPanel.active, false);
     assert.equal(window._tabs.filter(tab => tab.pressed.active).length, 1);
     assert.deepEqual(window._activityPoints.map(point => point.items.length), [1, 2, 2, 2, 2]);
     window.views.btnLayout.getChildByName('weekly').getChildByName('btn').click();
     assert.deepEqual(window._tabs.map(tab => tab.pressed.active), [false, true, false]);
     assert.deepEqual(window._tabs.map(tab => tab.normal.active), [true, false, true]);
-    assert.equal(window._dailyVirtualList.data.length, 8);
+    assert.equal(window._dailyVirtualList.data.length, 9);
     assert.equal(window.views.dailyAndWeekly.getChildByName('title').getChildByName('txt_1').getComponent(Label).string, '每周一 0:00 刷新');
     world.user.taskCycleData.weekly.point = 120;
     window.refreshTaskList();

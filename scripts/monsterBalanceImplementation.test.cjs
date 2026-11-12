@@ -161,15 +161,15 @@ test('独立生命攻击倍率只应用一次，旧出生快照恢复不被新�
     /** 正式生成器、单位初始化与技能伤害方法。 */
     const run=stage(20);
     const app={combatData:{battleMode:0,battleTimeSystem:{elapsedSeconds:0}}};
-    const Spawn=extractClass('assets/script/game/battle/systems/spawn/enemySpawnSystems.ts',['getSpawnScaling'],{app,BattleMode:{ENDLESS:1}});
-    const spawn=Object.assign(new Spawn(),{currentStageRuntime:run});
+    const Spawn=extractClass('assets/script/game/battle/systems/spawn/enemySpawnSystems.ts',['isFirstHalf', 'getSpawnScaling'],{app,BattleMode:{ENDLESS:1}});
+    const spawn=Object.assign(new Spawn(),{currentStageRuntime:run,nextWaveIndex:1});
     app.combatData.enemySpawnSystems=spawn;
     const Unit=extractClass('assets/script/game/entity/unit/unitController.ts',['buildSpawnData'],{app});
     const request={...table('unitData')[110],battleEnemyId:110,baseMultiplier:1};
     const first=new Unit().buildSpawnData(request);
     assert.equal(first.health,request.health*run.firstHalfScaling.health);
     assert.equal(first.attack,request.attack*run.firstHalfScaling.attack);
-    app.combatData.battleTimeSystem.elapsedSeconds=run.plannedDuration/2;
+    spawn.nextWaveIndex=Math.ceil(run.waveList.length/2)+1;
     const second=new Unit().buildSpawnData(request);
     assert.equal(second.health,request.health*run.secondHalfScaling.health);
     assert.equal(second.attack,request.attack*run.secondHalfScaling.attack);

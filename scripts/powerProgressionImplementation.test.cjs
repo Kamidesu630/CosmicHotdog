@@ -123,7 +123,7 @@ test('战力差二百为生命两倍攻击一点五倍，差四百封顶；达�
 
 test('修正在刷怪初始化只读取一次局外战力，局内换装不追涨，保存倍率不重叠', async () => {
     /** 用同一组基准模拟九个预合成倍率字段。 */
-    const runtime = { mapId: 2, recommendedPower: 700, enemyMaxCount: 250, plannedDuration: 300 };
+    const runtime = { mapId: 2, recommendedPower: 700, enemyMaxCount: 250, plannedDuration: 300, waveList: Array(10) };
     for (const key of ['firstHalfScaling', 'firstHalfEliteScaling', 'firstHalfBossScaling']) runtime[key] = BASE_ENEMY_SPAWN_SCALING;
     for (const key of ['secondHalfScaling', 'secondHalfNormalScaling', 'secondHalfClusterScaling', 'secondHalfClusterWolfScaling', 'secondHalfEliteScaling', 'secondHalfBossScaling']) {
         runtime[key] = Object.freeze({ health: 1.5, attack: 1.5, armor: 1, speed: 1, experience: 1.15 });
@@ -135,19 +135,19 @@ test('修正在刷怪初始化只读取一次局外战力，局内换装不追�
         dataConfig: { getTable: read }, combatData: { battleMode: 'normal', battleTimeSystem: { elapsedSeconds: 0 },
             heroData: { node: { getChildByName: () => ({ getComponent: () => ({}) }) } } } };
     /** 提取真实开局和出生选择方法。 */
-    const Spawn = extractClass('assets/script/game/battle/systems/spawn/enemySpawnSystems.ts', ['initSpawnSystems', 'getSpawnScaling'], {
+    const Spawn = extractClass('assets/script/game/battle/systems/spawn/enemySpawnSystems.ts', ['initSpawnSystems', 'isFirstHalf', 'getSpawnScaling'], {
         app, Camera: class {}, EnemySpawnData: class { initUI() {} getCurrentStageRuntime() { return runtime; } },
         BattleMode: { NORMAL: 'normal', ENDLESS: 'endless' }, BASE_ENEMY_SPAWN_SCALING, buildCombatPowerCorrection, applyCombatPowerCorrection,
     }, true);
     /** 完成必要异步准备。 */
-    const spawn = Object.assign(new Spawn(), { async loadObjectPool() {}, resetWaveState() {} });
+    const spawn = Object.assign(new Spawn(), { nextWaveIndex: 1, async loadObjectPool() {}, resetWaveState() {} });
     await spawn.initSpawnSystems({ mapId: 2 });
     assert.equal(calls, 1);
     assert.equal(spawn.getSpawnScaling('enemy').health, 3);
     power = 80000;
     assert.equal(spawn.getSpawnScaling('enemy').health, 3);
     assert.equal(calls, 1);
-    app.combatData.battleTimeSystem.elapsedSeconds = 150;
+    spawn.nextWaveIndex = 6;
     assert.equal(spawn.getSpawnScaling('boss').health, 4.5);
     assert.equal(spawn.getSpawnScaling('boss').attack, 3);
     /** 实际单位初始化优先使用保存的出生倍率。 */

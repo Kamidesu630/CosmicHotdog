@@ -276,6 +276,11 @@ export class EnemySpawnSystems extends BaseWindow {
     /** 当前是否为普通怪靶场 */
     private _isEnemyTargetRangeActive: boolean = false;
 
+    /** 按主表已进入的波次划分半场，奇数波时上半场多一波，附加支援不增加总波数。 */
+    private get isFirstHalf() {
+        return this.nextWaveIndex <= Math.ceil(this.currentStageRuntime.waveList.length * 0.5);
+    }
+
     /** 当前关卡是否已达到彩词条解锁波次 */
     public get isColorAffixAvailable() {
         if (this.currentStageRuntime === null) {
@@ -975,7 +980,7 @@ export class EnemySpawnSystems extends BaseWindow {
     public getObeliskSecondWaveClusters() {
         /** 支线任务通用数值 */
         const rules = app.dataConfig.getTable<Record<string, SideQuestRules>>('sideQuestRules')['1'];
-        if (app.combatData.battleTimeSystem.elapsedSeconds < this.currentStageRuntime.plannedDuration * 0.5) {
+        if (this.isFirstHalf) {
             return 0;
         }
         return Math.min(rules.obeliskSecondWaveMaxClusters, Math.ceil(app.combatData.mapId / rules.obeliskSecondWaveLevelStep));
@@ -1702,12 +1707,13 @@ export class EnemySpawnSystems extends BaseWindow {
         });
     }
 
-    /** 按实际初始化时刻读取半场倍率，排队跨中场的单位使用出生时强度。 */
+    /** 按实际初始化时已进入的主表波次读取半场倍率，出生后保留独立属性快照。 */
     public getSpawnScaling(unitType: string, normalWaveKind?: 'normal' | 'cluster', enemyId?: number): Readonly<EnemySpawnScaling> {
         if (app.combatData.battleMode === BattleMode.ENDLESS) return BASE_ENEMY_SPAWN_SCALING;
-        /** 根据实际出生时刻选择预先合成的属性快照。 */
-        const firstHalf = app.combatData.battleTimeSystem.elapsedSeconds < this.currentStageRuntime.plannedDuration * 0.5;
-        if (unitType === 'boss') return firstHalf ? this.currentStageRuntime.firstHalfBossScaling : this.currentStageRuntime.secondHalfBossScaling;
+        /** 根据实际出生时已进入的波次选择预先合成的属性快照。 */
+        const firstHalf = this.isFirstHalf;
+        // 首领出生统一自带完整下半场强化，不受当前波次影响。
+        if (unitType === 'boss') return this.currentStageRuntime.secondHalfBossScaling;
         if (unitType === 'elites') return firstHalf ? this.currentStageRuntime.firstHalfEliteScaling : this.currentStageRuntime.secondHalfEliteScaling;
         /** 配表集群中的101狼与108飞龙共用强化倍率；特殊事件不携带配表来源。 */
         if (!firstHalf && unitType === 'enemy' && normalWaveKind === 'cluster' && (enemyId === 101 || enemyId === 108)) {

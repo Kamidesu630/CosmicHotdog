@@ -706,14 +706,14 @@ test('上半场方尖碑跨半场修复仍只追加十秒档一组', () => {
 });
 
 test('方尖碑半场边界及十关档位正确，三十一关起最多四组', () => {
-    /** 正式生成器读取的游戏时钟与关卡 */
+    /** 正式生成器读取的主表波次与关卡 */
     const app = { dataConfig: { getTable: readConfig }, combatData: { mapId: 1, battleTimeSystem: { elapsedSeconds: 149.99 } } };
     /** 复用正式半场及档位算法 */
-    const Spawn = extractClass('assets/script/game/battle/systems/spawn/enemySpawnSystems.ts', ['getObeliskSecondWaveClusters'], { app });
-    /** 五分钟规划对应一百五十秒中场 */
-    const spawn = Object.assign(new Spawn(), { currentStageRuntime: { plannedDuration: 300 } });
+    const Spawn = extractClass('assets/script/game/battle/systems/spawn/enemySpawnSystems.ts', ['isFirstHalf', 'getObeliskSecondWaveClusters'], { app });
+    /** 十波主表的第五波仍为上半场，第六波进入下半场 */
+    const spawn = Object.assign(new Spawn(), { nextWaveIndex: 5, currentStageRuntime: { waveList: Array(10) } });
     assert.equal(spawn.getObeliskSecondWaveClusters(), 0);
-    app.combatData.battleTimeSystem.elapsedSeconds = 150;
+    spawn.nextWaveIndex = 6;
     for (const [mapId, expected] of [[1,1],[10,1],[11,2],[20,2],[21,3],[30,3],[31,4],[40,4],[41,4],[200,4]]) {
         app.combatData.mapId = mapId;
         assert.equal(spawn.getObeliskSecondWaveClusters(), expected, `关卡${mapId}`);

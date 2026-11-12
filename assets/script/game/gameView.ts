@@ -698,7 +698,7 @@ export class GameView extends BaseView {
         const settledSweepGold = app.combatData.settleBattleGoldGain(1);
         if (settledSweepGold > 0) app.userModel.addGold(settledSweepGold, '扫荡奖励');
         app.combatData.settleBattleBackpack();
-        app.taskSystem.recordClearStageByCurrentMap();
+        app.taskSystem.recordTaskProgressByAdd('sweepStage', 'all', 1);
         app.audioMgr.stopBgAudio();
         app.audioMgr.playVictoryClip();
         this.reportCloudSaveAfterSettlement('扫荡');

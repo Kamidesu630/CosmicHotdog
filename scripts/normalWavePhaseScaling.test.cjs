@@ -13,7 +13,7 @@ const Stage = extractClass('assets/script/game/battle/systems/spawn/enemySpawnDa
     'sortNumber', 'parseRequiredIntegerArray', 'parseRequiredNumber', 'parseOptionalPositiveNumber',
     'assertSameArrayLength', 'parseRequiredPositiveNumber', 'applyMonsterEcology', 'applyPhaseBudget',
 ], { app, BattleMode, ENDLESS_SPAWN_WAVE_TABLE_NAME: 'endlessData', BATTLE_CLEAR_EXTEND_SECOND: 30, readEnemySpawnScaling, buildEcologyCounts });
-const Spawn = extractClass('assets/script/game/battle/systems/spawn/enemySpawnSystems.ts', ['getSpawnScaling', 'processSingleWave'],
+const Spawn = extractClass('assets/script/game/battle/systems/spawn/enemySpawnSystems.ts', ['isFirstHalf', 'getSpawnScaling', 'processSingleWave'],
     { app, BattleMode, BASE_ENEMY_SPAWN_SCALING });
 const Unit = extractClass('assets/script/game/entity/unit/unitController.ts', ['buildSpawnData'], { app });
 
@@ -27,11 +27,12 @@ function stage(mapId, changes = {}) {
     return loader._currentStageRuntime;
 }
 
-/** 实际初始化时间由同一战斗时钟提供。 */
-function spawnFor(runtime, elapsed) {
+/** 按主表波次构建出生入口，独立时钟固定为零。 */
+function spawnFor(runtime, secondHalf) {
     app.combatData.battleMode = 0;
-    app.combatData.battleTimeSystem.elapsedSeconds = elapsed;
-    const spawn = Object.assign(new Spawn(), { currentStageRuntime: runtime });
+    app.combatData.battleTimeSystem.elapsedSeconds = 0;
+    const spawn = Object.assign(new Spawn(), { currentStageRuntime: runtime,
+        nextWaveIndex: Math.ceil(runtime.waveList.length / 2) + (secondHalf ? 1 : 0) });
     app.combatData.enemySpawnSystems = spawn;
     return spawn;
 }
@@ -41,13 +42,13 @@ test('全部关卡未配置独立字段和覆盖时，常规和集群倍率均�
         const runtime = stage(Number(key));
         assert.equal(runtime.secondHalfNormalScaling, runtime.secondHalfScaling);
         assert.equal(runtime.secondHalfClusterScaling, runtime.secondHalfScaling);
-        const spawn = spawnFor(runtime, runtime.plannedDuration * .5);
+        const spawn = spawnFor(runtime, true);
         assert.equal(spawn.getSpawnScaling('enemy', 'normal'), runtime.secondHalfScaling);
         assert.equal(spawn.getSpawnScaling('enemy', 'cluster'), runtime.secondHalfScaling);
     }
 });
 
-test('首领提前出生也使用下半场生命，攻击护甲移速经验仍按出生半场选择', () => {
+test('全部首领出生统一使用完整下半场强度，普通怪和精英仍按波次选择', () => {
     /** 正式地图基础属性与各半场独立倍率。 */
     const maps = readConfig('mapData');
     for (let id = 1; id <= 200; id++) {
@@ -55,13 +56,16 @@ test('首领提前出生也使用下半场生命，攻击护甲移速经验仍�
         const runtime = stage(id);
         const spawn = spawnFor(runtime, 0);
         const early = spawn.getSpawnScaling('boss');
-        app.combatData.battleTimeSystem.elapsedSeconds = runtime.plannedDuration * .5;
+        assert.equal(early, runtime.secondHalfBossScaling);
+        assert.equal(spawn.getSpawnScaling('enemy'), runtime.firstHalfScaling);
+        assert.equal(spawn.getSpawnScaling('elites'), runtime.firstHalfEliteScaling);
+        spawn.nextWaveIndex = Math.ceil(runtime.waveList.length / 2) + 1;
         const late = spawn.getSpawnScaling('boss');
         assert.equal(early.health, maps[id].bossAttributeMultiplier[0] * maps[id].secondHalfBossMultiplier[0]);
         assert.equal(early.health, late.health);
         for (const [index, field] of [[1, 'attack'], [2, 'armor'], [3, 'speed'], [4, 'experience']]) {
-            assert.equal(early[field], maps[id].bossAttributeMultiplier[index]);
-            assert.equal(late[field], early[field] * maps[id].secondHalfBossMultiplier[index]);
+            assert.equal(early[field], maps[id].bossAttributeMultiplier[index] * maps[id].secondHalfBossMultiplier[index]);
+            assert.equal(late[field], maps[id].bossAttributeMultiplier[index] * maps[id].secondHalfBossMultiplier[index]);
         }
         assert.equal(early.health, runtime.firstHalfBossScaling.health);
     }
@@ -74,7 +78,7 @@ test('当前200关集群狼与飞龙同档强化，普通波同种怪和其他�
         /** 执行真实地图独立字段和正式倍率选择入口。 */
         const runtime = stage(id, { secondHalfEliteMultiplier: maps[id].secondHalfEliteMultiplier,
             secondHalfClusterWolfMultiplier: maps[id].secondHalfClusterWolfMultiplier });
-        const spawn = spawnFor(runtime, runtime.plannedDuration * .5);
+        const spawn = spawnFor(runtime, true);
         for (const [type, kind, enemyId, base, health, attack] of [
             ['enemy', 'normal', 101, runtime.firstHalfScaling, 1.5, 1.5],
             ['enemy', 'cluster', 110, runtime.firstHalfScaling, 1.5, 1.5],
@@ -103,10 +107,10 @@ test('集群狼与飞龙跨中场锁定独立属性，恢复存档不受新配�
         secondHalfClusterWolfMultiplier: maps[4].secondHalfClusterWolfMultiplier });
     for (const enemyId of [101, 108]) {
         /** 两类集群单位均执行正式出生入口，普通波来源单独核对。 */
-        const spawn = spawnFor(runtime, runtime.plannedDuration * .5 - .001);
+        const spawn = spawnFor(runtime, false);
         const request = { ...readConfig('unitData')[enemyId], battleEnemyId: enemyId, normalWaveKind: 'cluster' };
         const before = new Unit().buildSpawnData(request);
-        app.combatData.battleTimeSystem.elapsedSeconds = runtime.plannedDuration * .5;
+        spawn.nextWaveIndex = Math.ceil(runtime.waveList.length / 2) + 1;
         const after = new Unit().buildSpawnData(request);
         assert.equal(before.spawnScaling, runtime.firstHalfScaling);
         assert.equal(after.spawnScaling, runtime.secondHalfClusterWolfScaling);
@@ -130,7 +134,7 @@ test('精英与集群狼独立配置必须是五个正数，不接受不完整�
 test('第四关后生命经验按相对上半场倍率替换，攻击护甲速度及非目标单位不变', () => {
     const runtime = stage(4, { normalAttributeMultiplier: [2, 3, 4, 5, 6],
         secondHalfNormalHealthExpMultiplier: [1.5, 1.15], secondHalfClusterHealthExpMultiplier: [2, 1.5] });
-    const spawn = spawnFor(runtime, runtime.plannedDuration * .5);
+    const spawn = spawnFor(runtime, true);
     assert.equal(spawn.getSpawnScaling('enemy', 'normal').health, 3);
     assert.equal(spawn.getSpawnScaling('enemy', 'normal').experience, 6 * 1.15);
     assert.equal(spawn.getSpawnScaling('enemy', 'cluster').health, 4);
@@ -149,13 +153,13 @@ test('第四关后生命经验按相对上半场倍率替换，攻击护甲速�
 test('第三关不启用覆盖，第四关中场前后及延迟实际初始化使用正确快照', () => {
     const changes = { secondHalfNormalHealthExpMultiplier: [1.5, 1.15], secondHalfClusterHealthExpMultiplier: [2, 1.5] };
     const third = stage(3, changes);
-    assert.equal(spawnFor(third, third.plannedDuration).getSpawnScaling('enemy', 'cluster'), third.secondHalfScaling);
+    assert.equal(spawnFor(third, true).getSpawnScaling('enemy', 'cluster'), third.secondHalfScaling);
     const runtime = stage(4, changes);
-    const spawn = spawnFor(runtime, runtime.plannedDuration * .5 - .001);
+    const spawn = spawnFor(runtime, false);
     const request = { ...readConfig('unitData')[101], battleEnemyId: 101, normalWaveKind: 'cluster' };
     const before = new Unit().buildSpawnData(request);
     assert.equal(before.spawnScaling, runtime.firstHalfScaling);
-    app.combatData.battleTimeSystem.elapsedSeconds = runtime.plannedDuration * .5;
+    spawn.nextWaveIndex = Math.ceil(runtime.waveList.length / 2) + 1;
     const delayed = new Unit().buildSpawnData(request);
     assert.equal(delayed.spawnScaling, runtime.secondHalfClusterScaling);
     assert.equal(delayed.health, request.health * runtime.secondHalfClusterScaling.health);
@@ -167,7 +171,7 @@ test('第三关不启用覆盖，第四关中场前后及延迟实际初始化�
 
 test('存档出生快照保留，重载配置及跨半场恢复不重复叠加生命经验', () => {
     const runtime = stage(4, { secondHalfClusterHealthExpMultiplier: [2, 1.5] });
-    spawnFor(runtime, runtime.plannedDuration);
+    spawnFor(runtime, true);
     const raw = { ...readConfig('unitData')[101], battleEnemyId: 101, normalWaveKind: 'cluster' };
     const first = new Unit().buildSpawnData(raw);
     const saved = JSON.parse(JSON.stringify(first.spawnScaling));

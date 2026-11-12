@@ -7,10 +7,10 @@ const { load, extractClass, readConfig } = require('./phase0TestHelpers.cjs');
 const { BASE_ENEMY_SPAWN_SCALING, readEnemySpawnScaling, validateEnemySpawnScaling } = load('assets/script/game/battle/systems/spawn/enemyStageBalance.ts');
 /** 正式生态分配供常规模式装载使用。 */
 const { buildEcologyCounts } = load('assets/script/game/battle/systems/spawn/monsterEcology.ts');
-/** 暂停、加时及重进均通过同一战斗时钟读数模拟。 */
+/** 保留独立战斗时钟，验证半场强度不再依赖时间。 */
 const app = { combatData: { battleMode: 0, battleTimeSystem: { elapsedSeconds: 0 } } };
 /** 正式生成器的出生倍率读取。 */
-const Spawn = extractClass('assets/script/game/battle/systems/spawn/enemySpawnSystems.ts', ['getSpawnScaling'], {
+const Spawn = extractClass('assets/script/game/battle/systems/spawn/enemySpawnSystems.ts', ['isFirstHalf', 'getSpawnScaling'], {
     app, BattleMode: { ENDLESS: 1 }, BASE_ENEMY_SPAWN_SCALING,
 });
 /** 正式单位初始化数据构建。 */
@@ -48,38 +48,59 @@ test('旧关卡兼容倍率一，缺项、零值、负值和非法数字明确�
     }
 });
 
-test('全部关卡精确50%强化新怪，独立属性快照和无尽模式保持正确', () => {
+test('全部关卡按主表波数过半强化新怪，独立快照和无尽模式保持正确', () => {
     for (const map of Object.values(readConfig('mapData'))) {
-        /** 与计时面板一致的实际关卡预定时长。 */
-        const duration = Math.max(...Object.values(readConfig(map.spawnWave)).filter(w => !w.bossWave).map(w => w.startTime)) + 30;
+        /** 当前关卡完整主表波次。 */
+        const waveList = Object.values(readConfig(map.spawnWave));
         /** 当前关卡倍率缓存。 */
         const spawn = Object.assign(new Spawn(), { currentStageRuntime: { firstHalfScaling: BASE_ENEMY_SPAWN_SCALING,
         firstHalfEliteScaling: BASE_ENEMY_SPAWN_SCALING, firstHalfBossScaling: BASE_ENEMY_SPAWN_SCALING,
-        secondHalfEliteScaling: readEnemySpawnScaling(map.secondHalfEliteMultiplier === undefined ? map.secondHalfMultiplier : map.secondHalfEliteMultiplier), plannedDuration: duration,
+        secondHalfEliteScaling: readEnemySpawnScaling(map.secondHalfEliteMultiplier === undefined ? map.secondHalfMultiplier : map.secondHalfEliteMultiplier), waveList,
             secondHalfScaling: readEnemySpawnScaling(map.secondHalfMultiplier),
             secondHalfBossScaling: readEnemySpawnScaling(map.secondHalfBossMultiplier) } });
         app.combatData.enemySpawnSystems = spawn;
         app.combatData.battleMode = 0;
-        app.combatData.battleTimeSystem.elapsedSeconds = duration / 2 - 0.001;
+        spawn.nextWaveIndex = Math.ceil(waveList.length / 2);
+        app.combatData.battleTimeSystem.elapsedSeconds = 9999;
         assert.equal(spawn.getSpawnScaling('enemy').health, 1);
-        app.combatData.battleTimeSystem.elapsedSeconds = duration / 2;
+        spawn.nextWaveIndex += 1;
+        app.combatData.battleTimeSystem.elapsedSeconds = 0;
         assert.equal(spawn.getSpawnScaling('enemy').health, map.secondHalfMultiplier[0]);
         assert.equal(spawn.getSpawnScaling('elites').attack, (map.secondHalfEliteMultiplier === undefined ? map.secondHalfMultiplier : map.secondHalfEliteMultiplier)[1]);
         assert.equal(spawn.getSpawnScaling('boss').health, map.secondHalfBossMultiplier[0]);
-        // 暂停期间读数不变，延后结算也不会重新计算半场边界。
+        // 波次不变时，暂停与加时不会改变出生半场。
         assert.equal(spawn.getSpawnScaling('enemy').health, map.secondHalfMultiplier[0]);
-        app.combatData.battleTimeSystem.elapsedSeconds = duration + 60;
+        app.combatData.battleTimeSystem.elapsedSeconds = 9999;
         assert.equal(spawn.getSpawnScaling('enemy').health, map.secondHalfMultiplier[0]);
         app.combatData.battleMode = 1;
         assert.equal(spawn.getSpawnScaling('boss').health, 1);
     }
 });
 
-test('排队跨中场按实际初始化时刻强化，已存活、配置缓存和友军召唤物不变', () => {
+test('十波与十一波精确切换半场，时间、波次编号和重复支援不改变边界', () => {
+    /** 分别验证偶数和奇数主表波数。 */
+    for (const total of [10, 11]) {
+        /** 使用不连续编号，半场只按主表顺序计算。 */
+        const spawn = Object.assign(new Spawn(), { currentStageRuntime: {
+            waveList: Array.from({ length: total }, (_, index) => ({ wave: (index + 1) * 3 })),
+        } });
+        /** 从尚未开波到主表末波逐项核对。 */
+        for (let wave = 0; wave <= total; wave++) {
+            spawn.nextWaveIndex = wave;
+            app.combatData.battleTimeSystem.elapsedSeconds = wave % 2 === 0 ? 0 : 9999;
+            assert.equal(spawn.isFirstHalf, wave <= Math.ceil(total / 2), `${total}波主表进入第${wave}波`);
+        }
+        // 主表结束后的支援不增加主表波数，持续处于下半场。
+        assert.equal(spawn.isFirstHalf, false);
+        assert.equal(spawn.currentStageRuntime.waveList.length, total);
+    }
+});
+
+test('排队跨中场按实际初始化波次强化，已存活、配置缓存和友军召唤物不变', () => {
     /** 当前测试关卡。 */
     const spawn = Object.assign(new Spawn(), { currentStageRuntime: { firstHalfScaling: BASE_ENEMY_SPAWN_SCALING,
         firstHalfEliteScaling: BASE_ENEMY_SPAWN_SCALING, firstHalfBossScaling: BASE_ENEMY_SPAWN_SCALING,
-        secondHalfEliteScaling: readEnemySpawnScaling([1.25, 1.15, 1, 1, 1.15]), plannedDuration: 240,
+        secondHalfEliteScaling: readEnemySpawnScaling([1.25, 1.15, 1, 1, 1.15]), waveList: Array(10),
         secondHalfScaling: readEnemySpawnScaling([1.25, 1.15, 1, 1, 1.15]),
         secondHalfBossScaling: readEnemySpawnScaling([1.1, 1.1, 1, 1, 1.15]) } });
     app.combatData.enemySpawnSystems = spawn;
@@ -88,10 +109,10 @@ test('排队跨中场按实际初始化时刻强化，已存活、配置缓存�
     const request = { ...readConfig('unitData')['101'], battleEnemyId: 101, baseMultiplier: 2 };
     /** 正式单位入口。 */
     const unit = new Unit();
-    app.combatData.battleTimeSystem.elapsedSeconds = 119;
+    spawn.nextWaveIndex = 5;
     /** 跨中场仍存活的怪物。 */
     const existing = unit.buildSpawnData(request);
-    app.combatData.battleTimeSystem.elapsedSeconds = 120;
+    spawn.nextWaveIndex = 6;
     /** 同一时刻排队结束的新目标。 */
     const newborn = unit.buildSpawnData(request);
     assert.equal(existing.health, request.health);

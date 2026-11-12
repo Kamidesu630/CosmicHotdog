@@ -1,4 +1,4 @@
-{
+﻿{
   "2": {
     "taskId": 2,
     "stageId": 1,
@@ -440,6 +440,36 @@
     "activityPoint": 30,
     "preTaskId": 108
   },
+  "110": {
+    "taskId": 110,
+    "stageId": 1,
+    "title": "每日任务",
+    "desc": "扫荡任意关卡{value}次",
+    "icon": "icon_common_task_16",
+    "eventKey": "sweepStage",
+    "target": "all",
+    "value": 1,
+    "taskType": "daily",
+    "progressScope": "cumulative",
+    "sortOrder": 10,
+    "activityPoint": 20,
+    "preTaskId": 0
+  },
+  "111": {
+    "taskId": 111,
+    "stageId": 1,
+    "title": "每日任务",
+    "desc": "扫荡任意关卡{value}次",
+    "icon": "icon_common_task_16",
+    "eventKey": "sweepStage",
+    "target": "all",
+    "value": 3,
+    "taskType": "daily",
+    "progressScope": "cumulative",
+    "sortOrder": 11,
+    "activityPoint": 30,
+    "preTaskId": 110
+  },
   "201": {
     "taskId": 201,
     "stageId": 1,
@@ -589,6 +619,36 @@
     "sortOrder": 10,
     "activityPoint": 20,
     "preTaskId": 0
+  },
+  "211": {
+    "taskId": 211,
+    "stageId": 1,
+    "title": "每周任务",
+    "desc": "扫荡任意关卡{value}次",
+    "icon": "icon_common_task_16",
+    "eventKey": "sweepStage",
+    "target": "all",
+    "value": 5,
+    "taskType": "weekly",
+    "progressScope": "cumulative",
+    "sortOrder": 11,
+    "activityPoint": 20,
+    "preTaskId": 0
+  },
+  "212": {
+    "taskId": 212,
+    "stageId": 1,
+    "title": "每周任务",
+    "desc": "扫荡任意关卡{value}次",
+    "icon": "icon_common_task_16",
+    "eventKey": "sweepStage",
+    "target": "all",
+    "value": 10,
+    "taskType": "weekly",
+    "progressScope": "cumulative",
+    "sortOrder": 12,
+    "activityPoint": 30,
+    "preTaskId": 211
   },
   "9001": {
     "taskId": 9001,

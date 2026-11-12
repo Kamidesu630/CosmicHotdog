@@ -205,13 +205,16 @@ test('扫荡完整结算只发奖一次，进入胜利过场并保留结算状�
         settleBattleGoldGain() { return this.battleGoldGain; },
         settleBattleBackpack() { assert.equal(equipmentReady, true); committed++; },
     });
-    app.taskSystem = { recordClearStageByCurrentMap() {} };
+    /** 本次结算发出的任务事件，禁止扫荡推进通关任务。 */
+    const taskEvents = [];
+    app.taskSystem = { recordTaskProgressByAdd: (...event) => taskEvents.push(event) };
     app.audioMgr = { stopBgAudio() {}, playVictoryClip() {} };
     game.grantMapReward = () => { state.gold += 120; };
     game.reportCloudSaveAfterSettlement = () => {};
     game.onSweep(1);
     assert.ok(state.gold > 120);
     assert.equal(committed, 1);
+    assert.deepEqual(taskEvents, [['sweepStage', 'all', 1]]);
     assert.equal(app.combatData.isSweep, true);
     assert.equal(app.combatData.isBattleFlowActive, true);
     assert.equal(state.windows[0].event, events.GAME_VICTORY_TRANSITION_WINDOW);

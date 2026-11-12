@@ -459,7 +459,7 @@
       330
     ],
     "globalMultiplier": 1.5,
-    "daytime": false,
+    "daytime": true,
     "boxWeights": 20,
     "dropGroupId": 5,
     "levelName": "1-5",
