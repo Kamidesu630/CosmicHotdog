@@ -1,61 +1,61 @@
-/** 正式测试入口与断言。 */
+﻿/** 测试入口与行为断言。 */
 const test = require('node:test'), assert = require('node:assert/strict');
-/** 直接执行正式技能伤害方法，只隔离引擎初始化。 */
+/** 正式源码方法与配置读取。 */
 const { extractClass, readConfig } = require('./phase0TestHelpers.cjs');
-/** 当前测试使用的战斗环境。 */
-const app = { combatData: { battleMode: 'normal', mapId: 1 } };
-/** 模式枚举替代引擎依赖。 */
-const BattleMode = { NORMAL: 'normal', ENDLESS: 'endless' };
-/** 正式伤害计算与标准伤害效果构建方法。 */
+/** 当前战斗模式、地图和弹丸伤害记录。 */
+const app = { dataConfig: { getTable: readConfig }, combatData: { battleMode: 'normal', mapId: 1 } };
+/** 模式枚举与发射结果。 */
+const BattleMode = { NORMAL: 'normal', ENDLESS: 'endless' }, damages = [];
+/** 正式直接伤害与弹幕入口。 */
 const Skill = extractClass('assets/script/game/battle/systems/battleSkillSystem/bossSkill/baseEnemySkill.ts',
-    ['buildScaledSkillDamage', 'buildDamageEffect'], { app, BattleMode });
-
-test('第一关Boss技能及弹幕共用伤害入口，原倍率结算后仅降低25%', () => {
-    /** 含波次、全局与出生攻击倍率的真实计算输入。 */
-    const skill = Object.assign(new Skill(), { _firstLevelBossSkillDamageMultiplier: 0.75, configDamage: 100,
+    ['buildScaledSkillDamage', 'buildDamageEffect', 'emitBarrage'], {
+        app, BattleMode, emitEnemyBarrage: async (node, center, camp, damage) => damages.push(damage),
+    });
+/** 构建包含出生攻击倍率的施法者。 */
+function createSkill(unitType) {
+    /** 当前单位的技能运行时。 */
+    const skill = Object.assign(new Skill(), { _earlyStageSkillDamageMultipliers: [0.75, 0.35, 0.55, 0.65, 0.85],
+        configDamage: 100, barrageVersion: 0, node: {},
         _unitController: { baseMultiplier: 2, stageAttributeMultiplier: 1.08,
-            unitData: { unitType: 'boss', spawnScaling: { attack: 1.5 } } } });
-    /** 减伤前的技能伤害基线。 */
-    const originalDamage = 100 * 2 * 1.08 * 1.5;
-    app.combatData.battleMode = BattleMode.NORMAL;
-    app.combatData.mapId = 1;
-    assert.equal(skill.buildScaledSkillDamage(100), originalDamage * 0.75);
-    assert.equal(skill.buildDamageEffect('首领技能').value, originalDamage * 0.75);
-    assert.equal(skill.buildScaledSkillDamage(200), originalDamage * 2 * 0.75);
-    for (const id of [0, 2, 5, 200]) {
-        app.combatData.mapId = id;
-        assert.equal(skill.buildScaledSkillDamage(100), originalDamage);
-    }
-    app.combatData.mapId = 1;
-    app.combatData.battleMode = BattleMode.ENDLESS;
-    assert.equal(skill.buildScaledSkillDamage(100), originalDamage);
-    app.combatData.battleMode = BattleMode.NORMAL;
-    for (const unitType of ['enemy', 'elites']) {
-        skill._unitController.unitData.unitType = unitType;
-        assert.equal(skill.buildScaledSkillDamage(100), originalDamage);
+            unitData: { unitType, spawnScaling: { attack: 1.5 } } } });
+    skill.caster = { campId: 2, unitData: skill._unitController.unitData };
+    return skill;
+}
+test('前五关首领与精英直接技能及各类弹幕统一削弱且仅结算一次', async () => {
+    /** 五关最终伤害保留系数。 */
+    const expected = [0.15, 0.07, 0.11, 0.13, 0.17];
+    for (const unitType of ['boss', 'elites']) {
+        /** 当前技能和未削弱伤害。 */
+        const skill = createSkill(unitType), baseline = 100 * 2 * 1.08 * 1.5;
+        for (let mapId = 1; mapId <= 5; mapId++) {
+            app.combatData.mapId = mapId;
+            app.combatData.battleMode = BattleMode.NORMAL;
+            assert.ok(Math.abs(skill.buildDamageEffect('技能伤害').value - baseline * expected[mapId - 1]) < 1e-8);
+            for (const skillId of [108, 109, 211, 212, 216]) {
+                await skill.emitBarrage({ skillId, damage: 100 }, {});
+                assert.ok(Math.abs(damages.at(-1) - baseline * expected[mapId - 1]) < 1e-8);
+            }
+        }
     }
 });
-
-test('第二、第三关首领环形弹幕分别保留30%和50%伤害，其他来源保持原伤害', async () => {
-    /** 使用运行配置的独立战斗环境 */
-    const context = { dataConfig: { getTable: readConfig }, combatData: { battleMode: BattleMode.NORMAL, mapId: 2 } };
-    /** 弹丸发射边界记录最终伤害，实际倍率执行正式方法 */
-    const damages = [];
-    const Barrage = extractClass('assets/script/game/battle/systems/battleSkillSystem/bossSkill/baseEnemySkill.ts',
-        ['emitBarrage'], { app: context, BattleMode, emitEnemyBarrage: async (node, center, camp, damage) => damages.push(damage) });
-    /** 模拟已完成既有出生及波次倍率计算的伤害 */
-    const barrage = Object.assign(new Barrage(), { barrageVersion: 0, node: {},
-        caster: { campId: 2, unitData: { unitType: 'boss' } }, buildScaledSkillDamage: damage => damage * 2 });
-    for (const [mapId, skillId, unitType, mode, expected] of [
-        [2,108,'boss',BattleMode.NORMAL,0.3], [3,108,'boss',BattleMode.NORMAL,0.5],
-        [1,108,'boss',BattleMode.NORMAL,1], [4,108,'boss',BattleMode.NORMAL,1],
-        [2,109,'boss',BattleMode.NORMAL,1], [3,216,'boss',BattleMode.NORMAL,1],
-        [2,108,'elites',BattleMode.NORMAL,1], [3,108,'boss',BattleMode.ENDLESS,1],
-    ]) {
-        context.combatData.mapId = mapId;
-        context.combatData.battleMode = mode;
-        barrage.caster.unitData.unitType = unitType;
-        await barrage.emitBarrage({ skillId, damage: 780 }, {});
-        assert.equal(damages.at(-1), 780 * 2 * expected);
+test('普通怪、无尽及第六关以后保持原伤害，后续首领环形弹幕保留原倍率', async () => {
+    /** 未削弱的伤害基线。 */
+    const baseline = 100 * 2 * 1.08 * 1.5;
+    for (const unitType of ['enemy', 'elites', 'boss']) {
+        /** 当前施法单位。 */
+        const skill = createSkill(unitType);
+        for (const mapId of [0, 6, 10, 200]) {
+            app.combatData.mapId = mapId;
+            app.combatData.battleMode = BattleMode.NORMAL;
+            assert.equal(skill.buildScaledSkillDamage(100), baseline);
+            await skill.emitBarrage({ skillId: 108, damage: 100 }, {});
+            assert.equal(damages.at(-1), baseline * (unitType === 'boss'
+                ? readConfig('mapData')[mapId].bossRadialBarrageDamageMultiplier : 1));
+        }
+        app.combatData.mapId = 1;
+        app.combatData.battleMode = BattleMode.ENDLESS;
+        assert.equal(skill.buildScaledSkillDamage(100), baseline);
+        app.combatData.battleMode = BattleMode.NORMAL;
+        if (unitType === 'enemy') assert.equal(skill.buildScaledSkillDamage(100), baseline);
     }
 });

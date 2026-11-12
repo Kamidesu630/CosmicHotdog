@@ -50,8 +50,8 @@ export abstract class BaseEnemySkill extends BaseWindow {
     /** 所属单位控制器 */
     private _unitController: UnitController = null;
 
-    /** 普通模式第一关Boss技能伤害保留比例 */
-    private readonly _firstLevelBossSkillDamageMultiplier = 0.75;
+    /** 前五关首领与精英技能的逐关伤害保留比例，统一技能系数另乘零点二。 */
+    private readonly _earlyStageSkillDamageMultipliers = [0.75, 0.35, 0.55, 0.65, 0.85];
 
     /** 当前技能流程是否实际锁定了施法者状态 */
     private _isSkillStateLocked: boolean = false;
@@ -171,9 +171,10 @@ export abstract class BaseEnemySkill extends BaseWindow {
         const registry = app.combatData.unitRegistrySystem;
         /** 发射请求所属出生数据 */
         const spawnData = this.caster.unitData;
-        /** 本次弹幕伤害，关卡独立倍率仅作用于普通关卡首领的环形弹幕 */
+        /** 前五关已在公共伤害入口统一削弱，后续关卡保留首领环形弹幕独立倍率。 */
         let damage = this.buildScaledSkillDamage(Number(row.damage));
-        if (row.skillId === 108 && spawnData.unitType === 'boss' && app.combatData.battleMode === BattleMode.NORMAL) {
+        if (row.skillId === 108 && spawnData.unitType === 'boss' && app.combatData.battleMode === BattleMode.NORMAL
+            && (app.combatData.mapId < 1 || app.combatData.mapId > 5)) {
             /** 当前关卡环形弹幕伤害倍率 */
             const multiplier = app.dataConfig.getTable('mapData')[String(app.combatData.mapId)].bossRadialBarrageDamageMultiplier;
             if (!Number.isFinite(multiplier) || multiplier < 0) {
@@ -397,10 +398,14 @@ export abstract class BaseEnemySkill extends BaseWindow {
         const baseMultiplier = this._unitController.baseMultiplier;
         /** 老入口及友军没有半场字段，敌方出生时锁定的攻击倍率只应用一次。 */
         const scaling = this._unitController.unitData.spawnScaling;
-        /** 第一关Boss技能独立减伤，不改变单位普攻与其他关卡技能。 */
-        const skillDamageMultiplier = this._unitController.unitData.unitType === 'boss'
-            && app.combatData.battleMode === BattleMode.NORMAL && app.combatData.mapId === 1
-            ? this._firstLevelBossSkillDamageMultiplier : 1;
+        /** 前五关首领与精英共用技能削弱，不改变普攻及其他关卡。 */
+        const unitType = this._unitController.unitData.unitType;
+        /** 当前关卡编号，用于读取一次逐关保留比例。 */
+        const mapId = app.combatData.mapId;
+        /** 统一技能系数与逐关弱化仅结算一次，弹幕与直接伤害共用。 */
+        const skillDamageMultiplier = (unitType === 'boss' || unitType === 'elites')
+            && app.combatData.battleMode === BattleMode.NORMAL && mapId >= 1 && mapId <= 5
+            ? 0.2 * this._earlyStageSkillDamageMultipliers[mapId - 1] : 1;
         return baseDamage * baseMultiplier * this._unitController.stageAttributeMultiplier
             * (scaling === undefined ? 1 : scaling.attack) * skillDamageMultiplier;
     }
