@@ -1,4 +1,4 @@
-{
+﻿{
   "2": {
     "level": 1,
     "skillId": 10002,
@@ -38,7 +38,7 @@
       138
     ],
     "cooldown": [
-      5.5
+      2
     ],
     "attrId": [
       1
@@ -55,11 +55,11 @@
     "jumpCountByLevel": [
       5
     ],
-    "jumpRadius": 300,
-    "damageDecay": 0.331259695,
+    "jumpRadius": 360,
+    "damageDecay": 0.1,
     "jumpInterval": 0.05,
     "damageDecayByLevel": [
-      0.331259695
+      0.1
     ]
   },
   "10022": {
@@ -72,7 +72,7 @@
       138
     ],
     "cooldown": [
-      5.5
+      2
     ],
     "attrId": [
       1
@@ -89,11 +89,11 @@
     "jumpCountByLevel": [
       7
     ],
-    "jumpRadius": 300,
-    "damageDecay": 0.235275509,
+    "jumpRadius": 360,
+    "damageDecay": 0.05,
     "jumpInterval": 0.05,
     "damageDecayByLevel": [
-      0.235275509
+      0.05
     ]
   },
   "10023": {
@@ -106,7 +106,7 @@
       165.6
     ],
     "cooldown": [
-      5.5
+      2
     ],
     "attrId": [
       1
@@ -123,11 +123,11 @@
     "jumpCountByLevel": [
       7
     ],
-    "jumpRadius": 300,
-    "damageDecay": 0.235275509,
+    "jumpRadius": 360,
+    "damageDecay": 0.05,
     "jumpInterval": 0.05,
     "damageDecayByLevel": [
-      0.235275509
+      0.05
     ]
   },
   "10024": {
@@ -140,7 +140,7 @@
       165.6
     ],
     "cooldown": [
-      4.4
+      2
     ],
     "attrId": [
       1
@@ -157,11 +157,11 @@
     "jumpCountByLevel": [
       7
     ],
-    "jumpRadius": 300,
-    "damageDecay": 0.235275509,
+    "jumpRadius": 360,
+    "damageDecay": 0.05,
     "jumpInterval": 0.05,
     "damageDecayByLevel": [
-      0.235275509
+      0.05
     ]
   },
   "10025": {
@@ -174,7 +174,7 @@
       198.95
     ],
     "cooldown": [
-      4.4
+      2
     ],
     "attrId": [
       1
@@ -191,11 +191,11 @@
     "jumpCountByLevel": [
       9
     ],
-    "jumpRadius": 300,
-    "damageDecay": 0.182234566,
+    "jumpRadius": 360,
+    "damageDecay": 0,
     "jumpInterval": 0.05,
     "damageDecayByLevel": [
-      0.182234566
+      0
     ]
   }
 }

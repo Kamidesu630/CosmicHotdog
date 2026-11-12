@@ -18,7 +18,7 @@ const Spawn = extractClass('assets/script/game/battle/systems/spawn/enemySpawnSy
     'spawnQuestElite', 'getSaveWaveProgress', 'activateReadyWaveList', 'hasClearedPreviousEnemyForWave',
     'activateRemainingWaveList', 'isRemainingWaveReady', 'buildSequenceWaveState',
     'tryActivateDaytimeBossAfterMainWaves', 'triggerFirstStageSkeletonQuest',
-], { app, Vec3, BASE_ENEMY_SPAWN_SCALING, BattleMode: { NORMAL: 'normal', ENDLESS: 'endless' }, BattleUnitType: { ENEMY: 'enemy' }, ELITE_INDICATOR_ICON_PATH: 'elite' });
+], { buildClusterWaveEntries: require('./phase0TestHelpers.cjs').load('assets/script/game/battle/systems/spawn/monsterEcology.ts').buildClusterWaveEntries, app, Vec3, BASE_ENEMY_SPAWN_SCALING, BattleMode: { NORMAL: 'normal', ENDLESS: 'endless' }, BattleUnitType: { ENEMY: 'enemy' }, ELITE_INDICATOR_ICON_PATH: 'elite' });
 /** 正式宝箱读写和地块加载方法 */
 const Boxes = extractClass('assets/script/game/battle/systems/treasureBoxSystem.ts', [
     'getSaveData', 'restoreSaveData', 'onChunkGenerated',

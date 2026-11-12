@@ -8,7 +8,7 @@ const { load, extractClass, readConfig } = require('./phase0TestHelpers.cjs');
 /** 已有角色、天赋、装备与技能快照模型，命中与覆盖仍为显式假设。 */
 const { player, output, builds } = require('./balanceV1.cjs');
 /** 正式生态、出生倍率、宝箱和商店计算。 */
-const { buildEcologyCounts } = load('assets/script/game/battle/systems/spawn/monsterEcology.ts');
+const { buildClusterWaveEntries, buildEcologyCounts } = load('assets/script/game/battle/systems/spawn/monsterEcology.ts');
 const { readEnemySpawnScaling } = load('assets/script/game/battle/systems/spawn/enemyStageBalance.ts');
 const { TreasureBoxRewardData } = load('assets/script/game/battle/systems/treasureBoxRewardData.ts');
 const { DailyShopData } = load('assets/script/model/dailyShopData.ts');
@@ -25,7 +25,7 @@ const Stage = extractClass('assets/script/game/battle/systems/spawn/enemySpawnDa
     'buildSpawnRuntime', 'buildWaveRuntime', 'buildStageWarmupSummary', 'sortWaveRuntime', 'sortEndlessWaveRuntime',
     'sortNumber', 'parseRequiredIntegerArray', 'parseRequiredNumber', 'parseOptionalPositiveNumber',
     'assertSameArrayLength', 'parseRequiredPositiveNumber', 'applyMonsterEcology', 'applyPhaseBudget',
-], { app, BattleMode: { NORMAL: 'normal', ENDLESS: 'endless' }, ENDLESS_SPAWN_WAVE_TABLE_NAME: 'endlessData', BATTLE_CLEAR_EXTEND_SECOND: 30, readEnemySpawnScaling, buildEcologyCounts });
+], { app, BattleMode: { NORMAL: 'normal', ENDLESS: 'endless' }, ENDLESS_SPAWN_WAVE_TABLE_NAME: 'endlessData', BATTLE_CLEAR_EXTEND_SECOND: 30, readEnemySpawnScaling, buildClusterWaveEntries, buildEcologyCounts });
 /** 可复现伪随机入口，不替换生产随机数。 */
 function rng(seed) { let state = seed >>> 0; return () => { state = (Math.imul(state, 1664525) + 1013904223) >>> 0; return state / 4294967296; }; }
 /** 正式刷怪加载结果，含集群总预算。 */

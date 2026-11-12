@@ -14,6 +14,7 @@ import { BattleMode } from '../../../../model/combatData';
 import { applyCombatPowerCorrection, buildCombatPowerCorrection, BASE_ENEMY_SPAWN_SCALING, EnemySpawnScaling } from './enemyStageBalance';
 import { ELITE_INDICATOR_ICON_PATH } from '../../ui/battleCommon/enemyWaveIndicator';
 import { SummonEffect } from '../../ui/summonEffect';
+import { buildClusterWaveEntries } from './monsterEcology';
 const { ccclass } = _decorator;
 
 /** GM 默认 Boss 配置编号 */
@@ -43,6 +44,17 @@ export interface BattleEnemySaveState {
 
 /** 已生成的 Boss 及其波次生成进度 */
 export interface BattleBossSaveData {
+    /** 主表精英独立队列及冷却，旧存档沿用当前波重开规则。 */
+    eliteSchedule?: {
+        /** 已到达的精英波及各条目生成进度。 */
+        waves: { wave: number; spawnedCounts: number[] }[];
+        /** 当前存活的主表精英。 */
+        entries: BattleEnemySaveState[];
+        /** 上一次实际生成的精英波。 */
+        lastWave?: number;
+        /** 距离允许下一批精英的剩余战斗秒数。 */
+        cooldownRemaining: number;
+    };
     /** 顺序模式已进入独立Boss支援，开局Boss关续局不重刷主序列。 */
     sequenceSupport?: boolean;
     /** 第一关通关精英是否已生成，用于跨普通波续局 */
@@ -51,6 +63,8 @@ export interface BattleBossSaveData {
     finalElite?: BattleEnemySaveState;
     /** 首领战程序刷怪已进行秒数，旧存档从恢复首领时重新计时 */
     supportElapsedSeconds?: number;
+    /** 主表结束后已触发的支援轮数，读档继续独立种子序列。 */
+    supportRound?: number;
     /** 当前仍存活的 Boss */
     entries: BattleEnemySaveState[];
     /** 已执行的 Boss 生成数量，避免恢复当前波时重复生成 */
@@ -99,6 +113,8 @@ interface ActiveSpawnEnemyState {
 
 /** 激活中的波次状态 */
 interface ActiveWaveState {
+    /** 主表精英独立排队，不阻塞后续普通波。 */
+    isScheduledElite?: boolean;
     /** 主表波次清场计数，附加精英也计入，循环支援不计入。 */
     mainPopulation?: BattleWavePopulation;
     /** 当前波独立剩余量，旧波和事件追加不设置。 */
@@ -129,10 +145,20 @@ export interface EnemySpawnSystemsInitData {
 
 @ccclass('EnemySpawnSystems')
 export class EnemySpawnSystems extends BaseWindow {
+    /** 已到达的主表精英队列，保留生成结束后的存活计数。 */
+    private _eliteWaveStates: ActiveWaveState[] = [];
+    /** 最近一次实际生成的精英波。 */
+    private _lastEliteWaveState: ActiveWaveState = null;
+    /** 最近一批精英实际出生的战斗时间。 */
+    private _lastEliteSpawnTime = 0;
+    /** 前一批仍存活时，精英波之间的最短战斗秒数。 */
+    private readonly _eliteWaveMinInterval = 45;
     /** 当前控制下一波推进的普通波，生成结束后继续持有剩余计数。 */
     private _remainingWaveState: ActiveWaveState = null;
     /** 已实际入场的Boss及其独立支援模板。 */
     private _sequenceBossWave: SpawnWaveRuntime = null;
+    /** 主表之后实际触发的支援轮数，人口阻塞不增加轮次。 */
+    private _bossSupportRound = 0;
     /** 已激活主表波次的剩余名额，死亡与回收沿用单位登记计数。 */
     private _mainWavePopulations: BattleWavePopulation[] = [];
     /** 本局白天清场强制入战只触发一次。 */
@@ -439,6 +465,7 @@ export class EnemySpawnSystems extends BaseWindow {
         }
         this.resetWaveState();
         if (bosses !== undefined) {
+            if (bosses.supportRound !== undefined) this._bossSupportRound = bosses.supportRound;
             this._finalEliteSpawned = bosses.finalEliteSpawned === true;
             for (const progress of bosses.spawnCounts) {
                 this._bossSpawnCountMap.set(`${progress.wave}:${progress.entryIndex}`, { ...progress });
@@ -455,7 +482,8 @@ export class EnemySpawnSystems extends BaseWindow {
             }
         }
         this.nextWaveIndex = waveIndex + 1;
-        for (let i = restartWaveIndex; i <= waveIndex; i++) {
+        for (let i = restartWaveIndex; i <= waveIndex
+            && !(this.currentStageRuntime.advanceByRemaining && bosses !== undefined && bosses.sequenceSupport === true); i++) {
             /** 恢复波次重新建立独立计数，不把原场其他怪物算入当前波。 */
             const state = this.currentStageRuntime.advanceByRemaining
                 ? this.buildSequenceWaveState(this.currentStageRuntime.waveList[i]) : this.buildActiveWaveState(this.currentStageRuntime.waveList[i]);
@@ -464,7 +492,32 @@ export class EnemySpawnSystems extends BaseWindow {
         }
         if (this.currentStageRuntime.advanceByRemaining && bosses !== undefined && bosses.sequenceSupport === true) {
             this.nextWaveIndex = this.currentStageRuntime.waveList.length;
-            this._remainingWaveState = null;
+            this._sequenceBossWave = waveRuntime;
+            /** 当前支援重开同一轮种子，既有旧存档没有轮次时从首轮支援恢复。 */
+            this._bossSupportRound = Math.max(0, this._bossSupportRound - 1);
+            /** 恢复同一批各组物种和伴随，下一批再推进种子。 */
+            const supportState: ActiveWaveState = this.buildActiveWaveState(waveRuntime.bossSupportWave);
+            supportState.isBossSupportCluster = true;
+            this.activeWaveStateList.push(supportState);
+            this._remainingWaveState = supportState;
+        }
+        if (this.currentStageRuntime.advanceByRemaining && bosses !== undefined && bosses.eliteSchedule !== undefined) {
+            /** 当前波重开产生的精英状态由独立队列存档替换，防止重复生成。 */
+            const replacedPopulations = new Set(this._eliteWaveStates.map(state => state.mainPopulation));
+            this.activeWaveStateList = this.activeWaveStateList.filter(state => !state.isScheduledElite);
+            this._mainWavePopulations = this._mainWavePopulations.filter(population => !replacedPopulations.has(population));
+            this._eliteWaveStates = [];
+            for (const progress of bosses.eliteSchedule.waves) {
+                /** 恢复每批未生成名额及仍存活精英的独立计数。 */
+                const state = this.buildActiveWaveState(this.currentStageRuntime.waveMap.get(progress.wave));
+                state.enemyStateList.forEach((entry, index) => { entry.spawnedCount = progress.spawnedCounts[index]; });
+                state.mainPopulation.remaining = state.enemyStateList.reduce((sum, entry) => sum
+                    + entry.enemySpawnRuntime.count - entry.spawnedCount, 0)
+                    + bosses.eliteSchedule.entries.filter(entry => entry.wave === progress.wave).length;
+                if (!this.isWaveFinished(state)) this.activeWaveStateList.push(state);
+                if (progress.wave === bosses.eliteSchedule.lastWave) this._lastEliteWaveState = state;
+            }
+            this._lastEliteSpawnTime = this.elapsedBattleTime - this._eliteWaveMinInterval + bosses.eliteSchedule.cooldownRemaining;
         }
         app.combatData.currentBattleWave = waveRuntime.wave;
         if (bosses !== undefined) {
@@ -506,6 +559,13 @@ export class EnemySpawnSystems extends BaseWindow {
             }
             if (bosses.finalElite !== undefined) {
                 await this.restoreSavedEnemy(bosses.finalElite);
+            }
+            if (this.currentStageRuntime.advanceByRemaining && bosses.eliteSchedule !== undefined) {
+                for (const entry of bosses.eliteSchedule.entries) {
+                    /** 将恢复精英的死亡扣数绑定回原队列。 */
+                    const state = this._eliteWaveStates.find(value => value.waveRuntime.wave === entry.wave);
+                    await this.restoreSavedEnemy(entry, state.mainPopulation);
+                }
             }
             if (bosses.supportElapsedSeconds !== undefined && this.currentStageRuntime.clusterInterval === undefined) {
                 this._bossSupportElapsed = bosses.supportElapsedSeconds;
@@ -553,6 +613,8 @@ export class EnemySpawnSystems extends BaseWindow {
     public getBossSaveData(): BattleBossSaveData {
         /** 当前存活 Boss 的必要状态 */
         const entries: BattleEnemySaveState[] = [];
+        /** 主表精英存活快照，与支线和首领分别保存。 */
+        const eliteEntries: BattleEnemySaveState[] = [];
         /** 第一关通关精英独立记录，不混入首领生成进度 */
         let finalElite: BattleEnemySaveState;
         for (const runtime of app.combatData.unitRegistrySystem.getUnitsByType(BattleUnitType.ENEMY)) {
@@ -564,14 +626,28 @@ export class EnemySpawnSystems extends BaseWindow {
             if (controller.unitData.isStageVictoryElite === true && controller.unitStats.currentHp > 0) {
                 finalElite = this.getEnemySaveState(controller);
             }
+            if (this.currentStageRuntime.advanceByRemaining && controller.unitData.unitType === 'elites'
+                && controller.unitStats.currentHp > 0
+                && this._eliteWaveStates.some(state => state.waveRuntime.wave === controller.unitData.battleSpawnWave)) {
+                eliteEntries.push(this.getEnemySaveState(controller));
+            }
         }
         return {
+            eliteSchedule: this.currentStageRuntime.advanceByRemaining ? {
+                waves: this._eliteWaveStates.map(state => ({ wave: state.waveRuntime.wave,
+                    spawnedCounts: state.enemyStateList.map(entry => entry.spawnedCount) })),
+                entries: eliteEntries,
+                lastWave: this._lastEliteWaveState === null ? undefined : this._lastEliteWaveState.waveRuntime.wave,
+                cooldownRemaining: this._lastEliteWaveState === null ? 0
+                    : Math.max(0, this._eliteWaveMinInterval - (this.elapsedBattleTime - this._lastEliteSpawnTime)),
+            } : undefined,
             sequenceSupport: this.currentStageRuntime.advanceByRemaining && this._remainingWaveState !== null
                 && this._remainingWaveState.isBossSupportCluster === true ? true : undefined,
             entries,
             finalEliteSpawned: this._finalEliteSpawned || finalElite !== undefined,
             finalElite,
             supportElapsedSeconds: this._bossSupportElapsed >= 0 ? this._bossSupportElapsed : undefined,
+            supportRound: this._bossSupportRound,
             spawnCounts: Array.from(this._bossSpawnCountMap.values(), progress => ({ ...progress })),
             settlement: this._isBossDeathSettlementActive || this._isBossDeathSettlementReady
                 ? { remainingSeconds: this._bossDeathSettlementRemainingTime, ready: this._isBossDeathSettlementReady }
@@ -580,12 +656,13 @@ export class EnemySpawnSystems extends BaseWindow {
     }
 
     /** 从存档坐标生成独立目标并恢复生命值 */
-    public async restoreSavedEnemy(entry: BattleEnemySaveState) {
+    public async restoreSavedEnemy(entry: BattleEnemySaveState, wavePopulation?: BattleWavePopulation) {
         await this.ensureEnemyPoolLoaded(entry.enemyId);
         /** 存档目标世界坐标 */
         const position = new Vec3(entry.position.x, entry.position.y, entry.position.z);
         /** 恢复后的目标节点 */
         const node = await this.spawnEnemyByInitData(entry.enemyId, position, entry.baseMultiplier, {
+            wavePopulation,
             spawnScaling: entry.spawnScaling === undefined ? BASE_ENEMY_SPAWN_SCALING : entry.spawnScaling,
             hatred: entry.hatred,
             skipBossDeathSettlement: entry.skipBossDeathSettlement,
@@ -646,6 +723,9 @@ export class EnemySpawnSystems extends BaseWindow {
 
     /** 重置关卡波次状态 */
     private resetWaveState() {
+        this._eliteWaveStates = [];
+        this._lastEliteWaveState = null;
+        this._lastEliteSpawnTime = 0;
         /** 第一关10秒、第二十五关5秒、第五十关起0秒，区间内线性递减。 */
         const mapId = app.combatData.mapId;
         this._bossSupportClusterMinInterval = mapId <= 25
@@ -653,6 +733,7 @@ export class EnemySpawnSystems extends BaseWindow {
             : Math.max(0, (50 - mapId) / 5);
         this._remainingWaveState = null;
         this._sequenceBossWave = null;
+        this._bossSupportRound = 0;
         this._mainWavePopulations = [];
         this._hasForcedDaytimeBossBattle = false;
         this._earlySpiderWave = null;
@@ -851,7 +932,8 @@ export class EnemySpawnSystems extends BaseWindow {
         if (this._sequenceBossWave !== null && wave.isClusterWave) {
             /** Boss阶段全部群怪使用独立支援配置，首次群怪也保持相同组数。 */
             const support = this._sequenceBossWave.bossSupportWave;
-            return this.buildActiveWaveState({ ...support, wave: wave.wave, startTime: wave.startTime });
+            return this.buildActiveWaveState({ ...support, wave: wave.wave, startTime: wave.startTime,
+                clusterRound: wave.clusterRound, clusterTotal: wave.clusterTotal });
         }
         return this.buildActiveWaveState(wave);
     }
@@ -1031,6 +1113,14 @@ export class EnemySpawnSystems extends BaseWindow {
 
     /** 构建激活波次状态 */
     private buildActiveWaveState(waveRuntime: SpawnWaveRuntime) {
+        if (waveRuntime.clusterRound !== undefined) {
+            /** 主表使用固定关内轮次，重复支援使用实际触发计数生成独立种子。 */
+            const seedRound = waveRuntime.wave < 0 ? waveRuntime.clusterTotal + this._bossSupportRound : waveRuntime.clusterRound;
+            waveRuntime = { ...waveRuntime, enemySpawnList: buildClusterWaveEntries(this.currentStageRuntime.mapId,
+                waveRuntime.clusterRound, waveRuntime.clusterTotal, waveRuntime.totalCount, waveRuntime.clusterCount,
+                Math.imul(this.currentStageRuntime.mapId, 65537) + seedRound) };
+            if (waveRuntime.wave < 0) this._bossSupportRound += 1;
+        }
         const spawnStartTime = this.currentStageRuntime.advanceByRemaining ? this.elapsedBattleTime : waveRuntime.startTime;
         /** 集群冲锋波矩形出生区域列表 */
         const clusterSpawnAreas = waveRuntime.isClusterWave
@@ -1070,7 +1160,8 @@ export class EnemySpawnSystems extends BaseWindow {
         const mainPopulation = this.currentStageRuntime.advanceByRemaining && waveRuntime.wave > 0 && !waveRuntime.bossWave
             ? population === undefined ? { total: waveRuntime.totalCount, remaining: waveRuntime.totalCount } : population : undefined;
         if (mainPopulation !== undefined) this._mainWavePopulations.push(mainPopulation);
-        return {
+        /** 精英生成状态与普通波分开保留，生成结束后仍用于判断前一批是否死亡。 */
+        const state: ActiveWaveState = {
             mainPopulation,
             population,
             waveRuntime: waveRuntime,
@@ -1079,6 +1170,12 @@ export class EnemySpawnSystems extends BaseWindow {
             clusterSpawnAreas: clusterSpawnAreas,
             hasShownEnemyWaveWarning: false,
         };
+        if (this.currentStageRuntime.advanceByRemaining && !waveRuntime.bossWave
+            && waveRuntime.enemySpawnList.every(entry => this._unitAllData[String(entry.enemyId)].unitType === 'elites')) {
+            state.isScheduledElite = true;
+            this._eliteWaveStates.push(state);
+        }
+        return state;
     }
 
     /** 处理激活中的波次列表 */
@@ -1117,6 +1214,22 @@ export class EnemySpawnSystems extends BaseWindow {
 
     /** 处理单个波次 */
     private async processSingleWave(activeWaveState: ActiveWaveState) {
+        if (activeWaveState.isScheduledElite) {
+            // 先到的精英优先生成，后续普通波仍由原调度器独立推进。
+            if (this._eliteWaveStates.find(state => !this.isWaveFinished(state)) !== activeWaveState) return false;
+            if (this._lastEliteWaveState !== null && this._lastEliteWaveState !== activeWaveState
+                && this._lastEliteWaveState.mainPopulation.remaining > 0
+                && this.elapsedBattleTime - this._lastEliteSpawnTime < this._eliteWaveMinInterval) {
+                /** 常规怪既包含场上存活单位，也包含已激活波中尚未生成的名额。 */
+                const hasRegularEnemies = this.activeWaveStateList.some(state => state.enemyStateList.some(entry =>
+                    this._unitAllData[String(entry.enemySpawnRuntime.enemyId)].unitType === 'enemy'
+                    && entry.spawnedCount < entry.enemySpawnRuntime.count))
+                    || app.combatData.unitRegistrySystem.getUnitsByType(BattleUnitType.ENEMY).some(runtime =>
+                        (runtime.controller as UnitController).unitData.unitType === 'enemy'
+                        && !(runtime.controller as UnitController).unitStats.isDead);
+                if (hasRegularEnemies) return false;
+            }
+        }
         for (let i = 0; i < activeWaveState.enemyStateList.length; i++) {
             const enemyState = activeWaveState.enemyStateList[i];
             if (enemyState.spawnedCount >= enemyState.enemySpawnRuntime.count) {
@@ -1157,7 +1270,8 @@ export class EnemySpawnSystems extends BaseWindow {
             let clusterIndex = -1;
             if (activeWaveState.waveRuntime.isClusterWave
                 && this._unitAllData[String(enemyId)].unitType !== 'boss') {
-                clusterIndex = enemyState.spawnedCount % activeWaveState.clusterSpawnAreas.length;
+                clusterIndex = enemyState.enemySpawnRuntime.clusterIndex === undefined
+                    ? enemyState.spawnedCount % activeWaveState.clusterSpawnAreas.length : enemyState.enemySpawnRuntime.clusterIndex;
                 /** 本只怪物所属的集群出生区域 */
                 const clusterSpawnArea = activeWaveState.clusterSpawnAreas[clusterIndex];
                 spawnPosition = this.findClusterWaveSpawnWorldPosition(clusterSpawnArea);
@@ -1193,7 +1307,8 @@ export class EnemySpawnSystems extends BaseWindow {
                 spawnOverride = { ...spawnOverride, normalWaveKind: activeWaveState.waveRuntime.isClusterWave ? 'cluster' : 'normal',
                     wavePopulation: activeWaveState.population };
             } else if (activeWaveState.mainPopulation !== undefined && unitType === 'elites') {
-                spawnOverride = { ...spawnOverride, wavePopulation: activeWaveState.mainPopulation };
+                spawnOverride = { ...spawnOverride, wavePopulation: activeWaveState.mainPopulation,
+                    battleSpawnWave: activeWaveState.waveRuntime.wave, battleSpawnEntryIndex: i };
             }
             const enemyNode = await this.spawnEnemy(
                 enemyId,
@@ -1225,6 +1340,10 @@ export class EnemySpawnSystems extends BaseWindow {
             }
             if (isFinalElite) this._finalEliteSpawned = true;
             if (unitType === 'elites') {
+                if (activeWaveState.isScheduledElite && this._lastEliteWaveState !== activeWaveState) {
+                    this._lastEliteWaveState = activeWaveState;
+                    this._lastEliteSpawnTime = this.elapsedBattleTime;
+                }
                 app.combatData.commonBattleHUD.showEnemyWaveWarning(false, '精英怪物来袭');
             }
             this.showClusterWaveArrival(activeWaveState);

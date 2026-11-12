@@ -9,7 +9,7 @@ import { BattleUnitType, BattleWavePopulation } from '../../battle/systems/unitR
 import { EnemyBrain } from './enemyBrain';
 import { BaseEnemySkill } from '../../battle/systems/battleSkillSystem/bossSkill/baseEnemySkill';
 import { enemySkillFactory } from './enemySkillFactory';
-import { getBrideSkillProgress, resolveWolfSpeed } from '../../battle/systems/spawn/monsterEcology';
+import { getBrideSkillProgress } from '../../battle/systems/spawn/monsterEcology';
 import { NeutralBrain } from './neutralBrain';
 import { SummonBrain } from './summonBrain';
 import { UnitAnimation } from './unitAnimation';
@@ -415,13 +415,10 @@ export class UnitController extends BaseWindow {
             const hero = app.combatData.heroData.stats;
             /** 启动时已校验和缓存的远端游戏规则。 */
             const rules = app.gameRulesConfig;
-            /** 狼按玩家速度比例计算，飞龙继续保留自身基础速度下限。 */
+            /** 普通狼与飞龙共用玩家移速比例和基础移速上限。 */
             let speed: number;
             if (data.isMoonriseWolf) {
                 speed = hero.speed * rules.moonriseWolfPlayerSpeedMultiplier;
-            } else if (data.flying === true) {
-                speed = resolveWolfSpeed(Number(data.speed), hero.speed, hero.baseSpeed,
-                    rules.dragonPlayerSpeedMultiplier, rules.chasePlayerBaseSpeedLimitMultiplier);
             } else {
                 speed = Math.min(hero.speed * rules.wolfPlayerSpeedMultiplier,
                     hero.baseSpeed * rules.chasePlayerBaseSpeedLimitMultiplier);

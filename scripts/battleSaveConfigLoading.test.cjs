@@ -5,8 +5,8 @@ const test = require('node:test'), assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path'), ts = require('typescript');
 const { extractClass, load, readConfig } = require('./phase0TestHelpers.cjs');
 /** 正式波次整理和倍率解析，不复制关卡加载逻辑。 */
-const { buildEcologyCounts } = load('assets/script/game/battle/systems/spawn/monsterEcology.ts');
-const { readEnemySpawnScaling } = load('assets/script/game/battle/systems/spawn/enemyStageBalance.ts');
+const { buildClusterWaveEntries, buildEcologyCounts } = load('assets/script/game/battle/systems/spawn/monsterEcology.ts');
+const { readEnemySpawnScaling, validateEnemySpawnScaling } = load('assets/script/game/battle/systems/spawn/enemyStageBalance.ts');
 const BattleMode = { NORMAL: 0, ENDLESS: 1 };
 const LocalCacheModule = { BATTLE: 'battle' };
 
@@ -74,10 +74,10 @@ function createColdStart(options = {}) {
         'buildStageWarmupSummary', 'sortWaveRuntime', 'sortEndlessWaveRuntime', 'sortNumber',
         'parseRequiredIntegerArray', 'parseRequiredNumber', 'parseOptionalPositiveNumber',
         'assertSameArrayLength', 'parseRequiredPositiveNumber', 'applyMonsterEcology', 'applyPhaseBudget',
-    ], { app, BattleMode, ENDLESS_SPAWN_WAVE_TABLE_NAME: 'endlessData', BATTLE_CLEAR_EXTEND_SECOND: 30, readEnemySpawnScaling, buildEcologyCounts });
+    ], { app, BattleMode, ENDLESS_SPAWN_WAVE_TABLE_NAME: 'endlessData', BATTLE_CLEAR_EXTEND_SECOND: 30, readEnemySpawnScaling, buildClusterWaveEntries, buildEcologyCounts });
     const Save = extractClass('assets/script/game/globalSystem/battleSaveSystem.ts', [
-        'hasUsableSave', 'prepareResume', 'readSnapshot', 'clearSave', 'getCacheKey', 'validateSnapshot', 'migrateCombatValues', 'ensureSnapshotConfig',
-    ], { app, BattleMode, LocalCacheModule, EnemySpawnData: Stage, console: { warn: (...args) => warnings.push(args) } });
+        'hasUsableSave', 'prepareResume', 'readSnapshot', 'clearSave', 'getCacheKey', 'validateSnapshot', 'validateEnemyState', 'migrateCombatValues', 'ensureSnapshotConfig',
+    ], { app, BattleMode, LocalCacheModule, EnemySpawnData: Stage, validateEnemySpawnScaling, console: { warn: (...args) => warnings.push(args) } });
     /** 使用当前正式表第一波的类型，避免重排波次后测试快照失效。 */
     const waveRow = readConfig(options.mode === BattleMode.ENDLESS ? 'endlessData' : waveName)[1];
     const snapshot = { version: 8, combatValueScale: 10, battleMode: options.mode === undefined ? BattleMode.NORMAL : options.mode,
@@ -102,6 +102,45 @@ test('冷启动直接检查第五关续局时先加载波次，不误删有效�
     assert.equal(state.loadedWaves.has(state.waveName), true);
     assert.equal(state.values.has(state.key), true);
     assert.equal(state.warnings.length, 0);
+});
+
+test('精英独立队列存档校验接受合法进度，拒绝非法冷却、来源和重复批次', async () => {
+    /** 使用真实关卡配置和正式存档校验器。 */
+    const state = createColdStart();
+    state.snapshot.mapId = 20;
+    /** 当前已进入主表末轮，前置精英可以处于排队或存活状态。 */
+    const rows = readConfig('spawnWaveData20');
+    state.snapshot.wave = Math.max(...Object.keys(rows).map(Number));
+    state.snapshot.isBossWave = false;
+    /** 与正式加载器一致的精英抽样结果。 */
+    const ecology = readConfig('monsterEcologyData')[20];
+    /** 第一批精英波及确定性生成编号。 */
+    const wave = Number(Object.keys(rows).find(key => rows[key].advanceTimeout === 0 && !rows[key].bossWave));
+    /** 正式精英种子。 */
+    let seed = (Math.imul(20, 65537) + wave) >>> 0;
+    seed = Math.imul(seed ^ (seed >>> 16), 0x45d9f3b) >>> 0;
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    /** 合法主表精英快照。 */
+    const entry = { enemyId: ecology.eliteIds[Math.floor(seed / 4294967296 * ecology.eliteIds.length)], wave, entryIndex: 0,
+        position: { x: 0, y: 0, z: 0 }, hp: 100, baseMultiplier: 1, hatred: true, skipBossDeathSettlement: false };
+    /** 可往返的队列与冷却。 */
+    const schedule = { waves: [{ wave, spawnedCounts: [1] }], entries: [entry], lastWave: wave, cooldownRemaining: 25 };
+    state.snapshot.bosses = { entries: [], spawnCounts: [], eliteSchedule: schedule };
+    await state.save.ensureSnapshotConfig(state.snapshot, BattleMode.NORMAL);
+    await state.save.validateSnapshot(state.snapshot, BattleMode.NORMAL);
+    for (const mutate of [
+        value => { value.cooldownRemaining = 46; },
+        value => { value.waves.push(structuredClone(value.waves[0])); },
+        value => { value.entries[0].entryIndex = 1; },
+        value => { value.entries.push(structuredClone(value.entries[0])); },
+        value => { value.waves[0].spawnedCounts[0] = 2; },
+    ]) {
+        /** 每次只破坏一项协议约束。 */
+        const changed = structuredClone(schedule);
+        mutate(changed);
+        state.snapshot.bosses.eliteSchedule = changed;
+        await assert.rejects(state.save.validateSnapshot(state.snapshot, BattleMode.NORMAL), /精英/);
+    }
 });
 
 test('未经过续局检查直接恢复第五关，也会等待目标波次就绪', async () => {

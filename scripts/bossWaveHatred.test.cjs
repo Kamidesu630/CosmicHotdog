@@ -33,12 +33,12 @@ const app = {
 /** 波次解析的正式方法。 */
 const WaveData = extractClass('assets/script/game/battle/systems/spawn/enemySpawnData.ts', [
     'buildWaveRuntime', 'parseRequiredIntegerArray', 'parseRequiredNumber', 'assertSameArrayLength',
-]);
+], { BattleMode });
 /** 波次调度的正式方法。 */
 const SpawnSystem = extractClass('assets/script/game/battle/systems/spawn/enemySpawnSystems.ts', [
     'activateReadyWaveList', 'tryBlockByBossWave', 'spawnEnemy', 'spawnBossByGm',
     'triggerFirstStageSkeletonQuest',
-], { app, BattleMode });
+], { buildClusterWaveEntries: require('./phase0TestHelpers.cjs').load('assets/script/game/battle/systems/spawn/monsterEcology.ts').buildClusterWaveEntries, app, BattleMode });
 /** Boss 状态常量。 */
 const UnitStatus = { DIE: 'die', IDLE: 'idle', CHASE: 'chase', ATTACK: 'attack' };
 /** 可控随机数，保留其他正式数学运算。 */

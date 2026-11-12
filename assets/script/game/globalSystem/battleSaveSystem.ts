@@ -583,6 +583,10 @@ export class BattleSaveSystem {
                     || snapshot.battleMode !== BattleMode.NORMAL || snapshot.mapId <= 1 || !saveWaveRuntime.bossWave)) {
                 throw new Error('[BattleSaveSystem] 首领战程序刷怪存档时间非法');
             }
+            if (snapshot.bosses.supportRound !== undefined
+                && (!Number.isSafeInteger(snapshot.bosses.supportRound) || snapshot.bosses.supportRound < 0)) {
+                throw new Error('[BattleSaveSystem] 首领支援轮次非法');
+            }
             if (snapshot.bosses.settlement !== undefined
                 && (!Number.isFinite(snapshot.bosses.settlement.remainingSeconds)
                     || snapshot.bosses.settlement.remainingSeconds < -1
@@ -591,6 +595,55 @@ export class BattleSaveSystem {
             }
             /** 本次地图的波次配置 */
             const stage = enemySpawnData.getCurrentStageRuntime();
+            if (snapshot.bosses.eliteSchedule !== undefined) {
+                /** 精英独立调度只属于普通顺序波次模式。 */
+                const schedule = snapshot.bosses.eliteSchedule;
+                if (!stage.advanceByRemaining || !Array.isArray(schedule.waves) || !Array.isArray(schedule.entries)
+                    || !Number.isFinite(schedule.cooldownRemaining) || schedule.cooldownRemaining < 0 || schedule.cooldownRemaining > 45) {
+                    throw new Error('[BattleSaveSystem] 精英队列或冷却非法');
+                }
+                /** 已到达精英波的生成进度，禁止重复或越过主序列。 */
+                const eliteProgress = new Map<number, number[]>();
+                /** 校验队列按原波次顺序排列。 */
+                let previousEliteIndex = -1;
+                for (const progress of schedule.waves) {
+                    /** 当前精英配置与主表位置。 */
+                    const source = stage.waveMap.get(progress.wave);
+                    /** 当前精英波在主表的位置。 */
+                    const sourceIndex = stage.waveList.indexOf(source);
+                    if (source === undefined || source.bossWave || source.advanceTimeout !== 0
+                        || sourceIndex <= previousEliteIndex
+                        || (snapshot.bosses.sequenceSupport !== true && sourceIndex > stage.waveList.indexOf(saveWaveRuntime))
+                        || !Array.isArray(progress.spawnedCounts) || progress.spawnedCounts.length !== source.enemySpawnList.length
+                        || source.enemySpawnList.some((entry, index) => unitTable[String(entry.enemyId)].unitType !== 'elites'
+                            || !Number.isSafeInteger(progress.spawnedCounts[index]) || progress.spawnedCounts[index] < 0
+                            || progress.spawnedCounts[index] > entry.count)) {
+                        throw new Error('[BattleSaveSystem] 精英波生成进度非法');
+                    }
+                    previousEliteIndex = sourceIndex;
+                    eliteProgress.set(progress.wave, progress.spawnedCounts);
+                }
+                if ((schedule.lastWave !== undefined && !eliteProgress.has(schedule.lastWave))
+                    || (schedule.lastWave === undefined && schedule.cooldownRemaining !== 0)) {
+                    throw new Error('[BattleSaveSystem] 最近精英波非法');
+                }
+                /** 各精英条目的存活快照数不能超过实际生成数量。 */
+                const aliveCounts = new Map<string, number>();
+                for (const entry of schedule.entries) {
+                    this.validateEnemyState(entry, 'elites', unitTable);
+                    /** 快照对应的原生成条目。 */
+                    const progress = eliteProgress.get(entry.wave);
+                    if (progress === undefined || !Number.isInteger(entry.entryIndex) || entry.entryIndex < 0
+                        || entry.entryIndex >= progress.length
+                        || stage.waveMap.get(entry.wave).enemySpawnList[entry.entryIndex].enemyId !== entry.enemyId) {
+                        throw new Error('[BattleSaveSystem] 精英快照来源非法');
+                    }
+                    /** 当前条目的唯一计数键。 */
+                    const key = `${entry.wave}:${entry.entryIndex}`;
+                    aliveCounts.set(key, (aliveCounts.has(key) ? aliveCounts.get(key) : 0) + 1);
+                    if (aliveCounts.get(key) > progress[entry.entryIndex]) throw new Error('[BattleSaveSystem] 精英存活数量超过生成数量');
+                }
+            }
             /** 防止同一生成条目重复记录 */
             const progressKeys = new Set<string>();
             for (const progress of snapshot.bosses.spawnCounts) {
@@ -661,6 +714,9 @@ export class BattleSaveSystem {
         snapshot.heroHp *= 10;
         if (snapshot.bosses !== undefined) {
             if (snapshot.bosses.finalElite !== undefined) snapshot.bosses.finalElite.hp *= 10;
+            if (snapshot.bosses.eliteSchedule !== undefined) {
+                for (const enemy of snapshot.bosses.eliteSchedule.entries) enemy.hp *= 10;
+            }
             for (const enemy of snapshot.bosses.entries) enemy.hp *= 10;
         }
         if (snapshot.sideQuests !== undefined) {

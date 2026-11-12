@@ -6,7 +6,7 @@ const { load, extractClass, readConfig } = require('./phase0TestHelpers.cjs');
 /** 正式半场配置解析和存档校验。 */
 const { BASE_ENEMY_SPAWN_SCALING, readEnemySpawnScaling, validateEnemySpawnScaling } = load('assets/script/game/battle/systems/spawn/enemyStageBalance.ts');
 /** 正式生态分配供常规模式装载使用。 */
-const { buildEcologyCounts } = load('assets/script/game/battle/systems/spawn/monsterEcology.ts');
+const { buildClusterWaveEntries, buildEcologyCounts } = load('assets/script/game/battle/systems/spawn/monsterEcology.ts');
 /** 保留独立战斗时钟，验证半场强度不再依赖时间。 */
 const app = { combatData: { battleMode: 0, battleTimeSystem: { elapsedSeconds: 0 } } };
 /** 正式生成器的出生倍率读取。 */
@@ -22,7 +22,7 @@ const Stage = extractClass('assets/script/game/battle/systems/spawn/enemySpawnDa
     'buildSpawnRuntime', 'buildWaveRuntime', 'buildStageWarmupSummary', 'sortWaveRuntime', 'sortEndlessWaveRuntime',
     'sortNumber', 'parseRequiredIntegerArray', 'parseRequiredNumber', 'parseOptionalPositiveNumber',
     'assertSameArrayLength', 'parseRequiredPositiveNumber', 'applyPhaseBudget', 'applyMonsterEcology',
-], { app, BattleMode: { NORMAL: 0, ENDLESS: 1 }, ENDLESS_SPAWN_WAVE_TABLE_NAME: 'endlessData', BATTLE_CLEAR_EXTEND_SECOND: 30, readEnemySpawnScaling, buildEcologyCounts });
+], { app, BattleMode: { NORMAL: 0, ENDLESS: 1 }, ENDLESS_SPAWN_WAVE_TABLE_NAME: 'endlessData', BATTLE_CLEAR_EXTEND_SECOND: 30, readEnemySpawnScaling, buildClusterWaveEntries, buildEcologyCounts });
 /** 正式倒计时配置读取，不创建引擎界面节点。 */
 const Timer = extractClass('assets/script/game/battle/ui/battleCommon/timerPanel.ts', ['readMapClearTime'], {
     app, BattleMode: { ENDLESS: 1 }, ENDLESS_SPAWN_WAVE_TABLE_NAME: 'endlessData', BATTLE_CLEAR_EXTEND_SECOND: 30,

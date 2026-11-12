@@ -7,7 +7,7 @@ const { load, extractClass, readConfig } = require('./phase0TestHelpers.cjs');
 const { loadSource } = require('./combatPowerTestHelpers.cjs');
 const { getEnemySkillConfig } = loadSource('assets/script/game/entity/unit/enemySkillConfig.ts', { dataConfig: { getTable: readConfig } });
 /** 正式生态与首领成长算法。 */
-const { buildEcologyCounts, resolveWolfSpeed, getBrideSkillProgress } = load('assets/script/game/battle/systems/spawn/monsterEcology.ts');
+const { buildClusterWaveEntries, buildEcologyCounts, resolveWolfSpeed, getBrideSkillProgress } = load('assets/script/game/battle/systems/spawn/monsterEcology.ts');
 const { readEnemySpawnScaling } = load('assets/script/game/battle/systems/spawn/enemyStageBalance.ts');
 /** 最小战斗边界，不替换正式生态和波次方法。 */
 const app = { dataConfig: { getTable: readConfig }, combatData: {} };
@@ -16,9 +16,9 @@ const Stage = extractClass('assets/script/game/battle/systems/spawn/enemySpawnDa
     'buildSpawnRuntime','buildWaveRuntime','applyMonsterEcology','buildStageWarmupSummary',
     'sortWaveRuntime','sortEndlessWaveRuntime','sortNumber','parseRequiredIntegerArray',
     'parseRequiredNumber','parseOptionalPositiveNumber','assertSameArrayLength','parseRequiredPositiveNumber','applyPhaseBudget',
-], { app, buildEcologyCounts, readEnemySpawnScaling, BattleMode:{NORMAL:'normal',ENDLESS:'endless'}, ENDLESS_SPAWN_WAVE_TABLE_NAME:'endlessData', BATTLE_CLEAR_EXTEND_SECOND:30 });
+], { app, buildClusterWaveEntries, buildEcologyCounts, readEnemySpawnScaling, BattleMode:{NORMAL:'normal',ENDLESS:'endless'}, ENDLESS_SPAWN_WAVE_TABLE_NAME:'endlessData', BATTLE_CLEAR_EXTEND_SECOND:30 });
 
-test('四十关真实加载保留波次时间、方向数、总预算，生态与支线池独立', () => {
+test('两百关真实加载保留波次时间、方向数和曲线预算，生态与支线池独立', () => {
     /** 所有怪物配置。 */
     const units = readConfig('unitData');
     for (const [mapId,map] of Object.entries(readConfig('mapData'))) {
@@ -36,12 +36,16 @@ test('四十关真实加载保留波次时间、方向数、总预算，生态�
             const duration = map.stageDuration === undefined ? Math.max(...Object.values(source).filter(value => !value.bossWave).map(value => value.startTime)) + 30 : map.stageDuration;
             const phase = Math.min(9, Math.floor(row.startTime / duration * 10));
             const multiplier = map.waveProgressMode === 'remaining' || map.phaseCountMultipliers === undefined || map.phaseCountMultipliers.length === 0 ? 1 : map.phaseCountMultipliers[phase];
-            assert.equal(wave.totalCount, row.count.reduce((sum, n, index) => sum + (units[row.enemyId[index]].unitType === 'enemy'
-                ? Math.max(1, Math.round(n * Math.max(1, row.clusterWave) * multiplier)) : n * Math.max(1, row.clusterWave)), 0));
+            /** 普通波原始预算，开场散怪另沿用现有的线性密度曲线。 */
+            const configuredCount = row.count.reduce((sum, n, index) => sum + (units[row.enemyId[index]].unitType === 'enemy'
+                ? Math.max(1, Math.round(n * Math.max(1, row.clusterWave) * multiplier)) : n * Math.max(1, row.clusterWave)), 0);
+            /** 曲线从每秒半只增长到原表密度，积分后得到实际开场数量。 */
+            const openingCurve = map.waveProgressMode === 'remaining' && row.startTime === 0 && row.duration > 0 && !wave.isClusterWave && !wave.bossWave;
+            assert.equal(wave.totalCount, openingCurve ? Math.round((row.duration * 0.5 + configuredCount) / 2) : configuredCount);
             assert.equal(wave.enemySpawnList.reduce((sum,entry)=>sum+entry.count,0),wave.totalCount);
             for (const entry of wave.enemySpawnList) {
                 assert.ok(units[entry.enemyId]);
-                if (wave.isClusterWave && units[entry.enemyId].unitType==='enemy') assert.equal(units[entry.enemyId].canCluster,true);
+                if (wave.isClusterWave && units[entry.enemyId].unitType==='enemy' && !entry.isClusterCompanion) assert.equal(units[entry.enemyId].canCluster,true);
             }
         }
         assert.ok(map.ecologyMonsterIds.every(id=>units[id].unitType==='elites'));

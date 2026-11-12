@@ -266,6 +266,34 @@ test('局部导航绕过挡路矩形，不穿过障碍或沿用旧路点', () =>
     assert.equal(navigation.active, false);
 });
 
+test('开场无目标后追踪远处敌人，短绕行路点不会造成周期性停步', () => {
+    for (const speed of [100, 200, 400]) {
+        /** 开场无敌人的完整托管环境 */
+        const world = createWorld();
+        world.stats.speed = speed;
+        world.controller.setEnabled(true);
+        assert.equal(world.controller.getDirection(0.101, world.stats).length(), 0);
+        world.enemies.push(enemy(1, 3000));
+        /** 模拟长墙绕行中连续发布的四十八像素路点 */
+        const navigation = world.controller._navigation;
+        navigation.update = function () {
+            if (!this.active || Vec3.distance(world.position, this.waypoint) <= 16) {
+                this.waypoint.set(world.position.x + 48, 0, 0);
+            }
+            this.active = true;
+        };
+        for (let frame = 0; frame < 180; frame++) {
+            /** 按六十帧推进真实决策间隔与玩家位移 */
+            const direction = world.controller.getDirection(1 / 60, world.stats);
+            if (world.controller._target === null) continue;
+            assert(direction.x > 0.9, `速度 ${speed} 在第 ${frame} 帧不应停步或偏离直线路点`);
+            world.position.x += direction.x * speed / 60;
+            world.position.y += direction.y * speed / 60;
+        }
+        assert(world.position.x > speed * 2);
+    }
+});
+
 test('切换托管清除旧输入，暂停清除旧方向，退出清理危险区域', () => {
     /** 当前测试战斗 */
     const world = createWorld([enemy(1, 200)]);

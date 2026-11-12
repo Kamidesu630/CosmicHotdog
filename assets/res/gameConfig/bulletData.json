@@ -7,7 +7,7 @@
     "prefab": "bullet/prefab/bullet_1",
     "hitPrefab": "bullet/hitPrefab/bullet_1_hit",
     "flyDistance": 700,
-    "flySpeed": 450,
+    "flySpeed": 250,
     "damageRang": 0,
     "hitRadius": 15,
     "scriptName": "PrimaryBullet"

@@ -313,6 +313,9 @@ export class BattleAutoPlay {
             - this.getGoalPenalty(this._position, goal, goalDistance, captureRadius, hasTarget);
         /** 使用现有碰撞解算预测三百毫秒移动，不穿越薄障碍 */
         const duration = 0.3;
+        /** 短路点只预测到可达距离，避免越点惩罚导致尚未到达就停步 */
+        const goalDuration = this._navigation.active
+            ? Math.min(duration, Vec3.distance(this._position, goal) / Math.max(1, stats.speed)) : duration;
         /** 单步不超过现有角色移动步长 */
         const steps = Math.max(1, Math.ceil(stats.speed * duration / 8));
         for (const direction of this._directions) {
@@ -333,8 +336,11 @@ export class BattleAutoPlay {
             /** 碰撞后的实际预测速度 */
             const velocityX = (this._resolved.x - this._position.x) / duration;
             const velocityY = (this._resolved.y - this._position.y) / duration;
+            // 路点距离评分缩短预测，碰撞与危险评分仍保留完整预测范围。
+            this._candidate.set(this._position.x + velocityX * goalDuration,
+                this._position.y + velocityY * goalDuration, this._position.z);
             /** 与目标距离的误差，安全评分优先于追击 */
-            const distanceError = this.getGoalPenalty(this._resolved, goal, goalDistance, captureRadius, hasTarget);
+            const distanceError = this.getGoalPenalty(this._candidate, goal, goalDistance, captureRadius, hasTarget);
             /** 连续方向略加权，减少临界状态抖动；堵墙方向扣分 */
             const score = this._zones.score(this._position.x, this._position.y, velocityX, velocityY, stats.size)
                 - distanceError + (direction.x * this._direction.x + direction.y * this._direction.y) * 2

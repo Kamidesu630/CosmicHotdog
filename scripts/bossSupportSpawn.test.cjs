@@ -38,7 +38,7 @@ const SpawnSystem = extractClass('assets/script/game/battle/systems/spawn/enemyS
     'initBossSupportWaves', 'updateBossSupportWaves', 'buildActiveWaveState', 'buildNextSpawnTime',
     'isWaveFinished', 'processSingleWave', 'processActiveWaveList', 'tryBlockByBossWave', 'getSaveWaveProgress',
     'resumeFromSaveWave', 'resetWaveState', 'validateSaveWave', 'checkVictoryCondition', 'getBossSaveData', 'getEnemySaveState',
-], { app, BattleMode, AppEventType, BattleUnitType: { ENEMY: 'enemy' } });
+], { buildClusterWaveEntries: require('./phase0TestHelpers.cjs').load('assets/script/game/battle/systems/spawn/monsterEcology.ts').buildClusterWaveEntries, app, BattleMode, AppEventType, BattleUnitType: { ENEMY: 'enemy' } });
 
 /** 按正式配置创建关卡。 */
 function stage(mapId, mode = BattleMode.NORMAL) {

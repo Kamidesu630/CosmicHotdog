@@ -30,6 +30,8 @@ interface DangerZone {
 
 /** 每轮复用区域记录，候选方向评分时不分配对象 */
 export class BattleDangerZones {
+    /** 技能和弹丸在玩家碰撞边缘之外额外预留的安全距离 */
+    private readonly _skillSafetyMargin = 16;
     /** 已分配的区域对象池 */
     private readonly _zones: DangerZone[] = [];
     /** 本轮有效区域数量 */
@@ -55,7 +57,7 @@ export class BattleDangerZones {
 
     /** 添加圆形或圆环预警 */
     public circle(x: number, y: number, radius: number, remaining: number, inner = 0) {
-        if (Math.hypot(x - this._centerX, y - this._centerY) > radius + this._reach) return;
+        if (Math.hypot(x - this._centerX, y - this._centerY) > radius + this._reach + this._skillSafetyMargin) return;
         /** 本轮复用区域 */
         const zone = this.next();
         zone.shape = inner > 0 ? 'ring' : 'circle';
@@ -92,7 +94,7 @@ export class BattleDangerZones {
 
     /** 添加有向矩形，方向为矩形长轴 */
     public box(x: number, y: number, directionX: number, directionY: number, length: number, width: number, remaining: number) {
-        if (Math.hypot(x - this._centerX, y - this._centerY) > Math.hypot(length, width) * 0.5 + this._reach) return;
+        if (Math.hypot(x - this._centerX, y - this._centerY) > Math.hypot(length, width) * 0.5 + this._reach + this._skillSafetyMargin) return;
         /** 本轮复用区域 */
         const zone = this.next();
         zone.shape = 'box';
@@ -159,8 +161,10 @@ export class BattleDangerZones {
                         : distance - zone.radius - heroRadius;
                 }
             }
-            // 预留少量安全边界，临近生效的技能优先级更高。
-            if (clearance < 8) score += (clearance - 8) * (zone.shape === 'avoidance' ? 4
+            /** 怪物本体沿用原有余量，技能和弹丸提前避让 */
+            const safetyMargin = zone.shape === 'avoidance' || zone.shape === 'unit' ? 8 : this._skillSafetyMargin;
+            // 临近生效的技能优先级更高。
+            if (clearance < safetyMargin) score += (clearance - safetyMargin) * (zone.shape === 'avoidance' ? 4
                 : zone.shape === 'projectile' ? 40 : 8 + 8 / Math.max(0.2, zone.remaining));
         }
         return score;

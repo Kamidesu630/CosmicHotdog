@@ -22,7 +22,7 @@ const app = { combatData: { battleMode: 'normal', isBossWaveReached: false, isEn
 const Spawn = extractClass('assets/script/game/battle/systems/spawn/enemySpawnSystems.ts', [
     'buildActiveWaveState', 'buildNextSpawnTime', 'updateBossSupportWaves', 'tryBlockByBossWave', 'processActiveWaveList', 'processSingleWave',
     'resumeFromSaveWave', 'resetWaveState', 'validateSaveWave', 'processFrameTask',
-], { app, BattleMode: { NORMAL: 'normal', ENDLESS: 'endless' } });
+], { buildClusterWaveEntries: require('./phase0TestHelpers.cjs').load('assets/script/game/battle/systems/spawn/monsterEcology.ts').buildClusterWaveEntries, app, BattleMode: { NORMAL: 'normal', ENDLESS: 'endless' } });
 /** 建立当前关卡的正式群怪调度器。 */
 function system(id) {
     /** 本次测试的独立状态。 */

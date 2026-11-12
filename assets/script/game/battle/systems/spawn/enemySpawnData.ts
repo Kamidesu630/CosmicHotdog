@@ -1,5 +1,5 @@
 import app from '../../../../app';
-import { buildEcologyCounts, MonsterEcologyRow } from './monsterEcology';
+import { buildClusterWaveEntries, buildEcologyCounts, MonsterEcologyRow } from './monsterEcology';
 import { BattleMode } from '../../../../model/combatData';
 import { BATTLE_CLEAR_EXTEND_SECOND, EnemySpawnScaling, readEnemySpawnScaling } from './enemyStageBalance';
 
@@ -88,6 +88,10 @@ interface SpawnWaveRow {
 
 /** 单种怪物的波次运行时数据 */
 export interface SpawnEnemyRuntime {
+    /** 按组抽选条目固定使用的出生区域，旧波次不设置。 */
+    clusterIndex?: number;
+    /** 远程或召唤伴随单位，不能作为主要集群物种。 */
+    isClusterCompanion?: boolean;
     /** 怪物编号 */
     enemyId: number;
     /** 本波该怪物总数量 */
@@ -112,6 +116,10 @@ export interface SpawnWaveRuntime {
     advanceRemainingRatio?: number;
     /** 仅供Boss阶段重复生成的独立群怪模板。 */
     bossSupportWave?: SpawnWaveRuntime;
+    /** 本关集群顺序下标，支援模板使用主表末轮概率。 */
+    clusterRound?: number;
+    /** 本关主表集群轮数，用于关内概率递增。 */
+    clusterTotal?: number;
     /** 波次编号 */
     wave: number;
     /** 开局后开始刷新的绝对时间 */
@@ -413,6 +421,23 @@ export class EnemySpawnData {
             }
             if (stageRuntime.finalEliteTarget === undefined) throw new Error('[EnemySpawnData] 第一关未配置通关精英');
         }
+        if (this._battleMode === BattleMode.NORMAL && advanceByRemaining && mapRow.monsterEcologyId !== undefined) {
+            /** 关内集群按组独立抽选，数量、分组和推进预算不变。 */
+            const clusters = stageRuntime.waveList.filter(wave => wave.isClusterWave && !wave.bossWave);
+            for (let round = 0; round < clusters.length; round++) {
+                /** 持久化本轮的概率阶段，Boss替换预算后仍使用本轮难度。 */
+                const wave = clusters[round];
+                wave.clusterRound = round;
+                wave.clusterTotal = clusters.length;
+                wave.enemySpawnList = buildClusterWaveEntries(this._mapId, round, clusters.length, wave.totalCount,
+                    wave.clusterCount, Math.imul(this._mapId, 65537) + round);
+            }
+            for (const boss of stageRuntime.waveList.filter(wave => wave.bossSupportWave !== undefined)) {
+                /** 支援模板只提供预算和末轮概率，激活时按实际轮次确定种子。 */
+                boss.bossSupportWave.clusterRound = clusters.length - 1;
+                boss.bossSupportWave.clusterTotal = clusters.length;
+            }
+        }
         this.buildStageWarmupSummary(stageRuntime);
         /** 常规波结束判定与计时面板使用相同规则，不随加时改变半场边界。 */
         const normalWaves = stageRuntime.waveList.filter(wave => !wave.bossWave);
@@ -466,7 +491,7 @@ export class EnemySpawnData {
         const duration = this.parseRequiredNumber(waveRow.duration, 'spawnWave', waveKey, 'duration', false);
         /** 旧表不配置则仍使用时间调度；新表的0用于附加精英直接放行。 */
         const advanceTimeout = waveRow.advanceTimeout === undefined ? undefined : this.parseRequiredNumber(waveRow.advanceTimeout, 'spawnWave', waveKey, 'advanceTimeout', false);
-        const advanceRemainingRatio = waveRow.advanceRemainingRatio === undefined ? undefined : this.parseRequiredNumber(waveRow.advanceRemainingRatio, 'spawnWave', waveKey, 'advanceRemainingRatio', false);
+        let advanceRemainingRatio = waveRow.advanceRemainingRatio === undefined ? undefined : this.parseRequiredNumber(waveRow.advanceRemainingRatio, 'spawnWave', waveKey, 'advanceRemainingRatio', false);
         if ((advanceTimeout !== undefined && advanceTimeout < 0) || (advanceRemainingRatio !== undefined && (advanceRemainingRatio < 0 || advanceRemainingRatio >= 1))) throw new Error('[EnemySpawnData] 波次推进参数非法');
         /** 波次系数占关卡全局系数的比例 */
         const waveMultiplier = this.parseRequiredNumber(waveRow.baseMultiplier, 'spawnWave', waveKey, 'baseMultiplier', true);
@@ -482,6 +507,11 @@ export class EnemySpawnData {
         }
         /** 旧配置仅标记集群时保持单集群行为 */
         const clusterCount = configuredClusterCount > 0 ? configuredClusterCount : waveRow.isClusterWave === true ? 1 : 0;
+        // 多组集群降低提前推进阈值，避免大波尚未充分清理就连续堆怪。
+        if (this._battleMode === BattleMode.NORMAL && advanceTimeout > 0 && clusterCount > 0) {
+            advanceRemainingRatio = clusterCount >= 6 ? 0.15 : clusterCount === 5 ? 0.2
+                : clusterCount === 4 ? 0.25 : clusterCount === 3 ? 0.35 : 0.5;
+        }
 
         const enemySpawnList: SpawnEnemyRuntime[] = [];
         let totalCount = 0;
@@ -577,14 +607,20 @@ export class EnemySpawnData {
             for (let j = 0; j < waveRuntime.enemySpawnList.length; j++) {
                 const enemySpawnRuntime = waveRuntime.enemySpawnList[j];
                 /** 分时散怪的两种单位都提前加载，不重复增加波次预算。 */
-                const enemyIds = enemySpawnRuntime.subsequentEnemyId === undefined ? [enemySpawnRuntime.enemyId]
+                const enemyIds = waveRuntime.clusterRound !== undefined ? [110, 101,
+                    ...(stageRuntime.mapId >= 6 ? [108] : []), ...(stageRuntime.mapId >= 11 ? [152] : []),
+                    ...(stageRuntime.mapId >= 15 ? [104] : []), ...(stageRuntime.mapId >= 17 ? [106] : []),
+                    ...(stageRuntime.mapId >= 20 ? [105] : []), ...(stageRuntime.mapId >= 35 ? [103] : [])]
+                    : enemySpawnRuntime.subsequentEnemyId === undefined ? [enemySpawnRuntime.enemyId]
                     : [enemySpawnRuntime.enemyId, enemySpawnRuntime.subsequentEnemyId];
                 for (const enemyId of enemyIds) {
                     enemyIdSet.add(enemyId);
                     /** 本物种的预热数量上限。 */
                     const oldMaxCount = maxCountByEnemyId.get(enemyId);
-                    if (oldMaxCount === undefined || enemySpawnRuntime.count > oldMaxCount) {
-                        maxCountByEnemyId.set(enemyId, enemySpawnRuntime.count);
+                    /** 按整波预算预热候选物种，覆盖Boss重新抽选和同种多组。 */
+                    const warmupCount = waveRuntime.clusterRound === undefined ? enemySpawnRuntime.count : waveRuntime.totalCount;
+                    if (oldMaxCount === undefined || warmupCount > oldMaxCount) {
+                        maxCountByEnemyId.set(enemyId, warmupCount);
                     }
                 }
             }

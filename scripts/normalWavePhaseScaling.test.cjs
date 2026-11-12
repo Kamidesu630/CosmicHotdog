@@ -5,14 +5,14 @@ const assert = require('node:assert/strict');
 const { load, extractClass, readConfig } = require('./phase0TestHelpers.cjs');
 /** 正式配置解析依赖及可控战斗时钟。 */
 const { readEnemySpawnScaling, BASE_ENEMY_SPAWN_SCALING } = load('assets/script/game/battle/systems/spawn/enemyStageBalance.ts');
-const { buildEcologyCounts } = load('assets/script/game/battle/systems/spawn/monsterEcology.ts');
+const { buildClusterWaveEntries, buildEcologyCounts } = load('assets/script/game/battle/systems/spawn/monsterEcology.ts');
 const app = { combatData: { battleMode: 0, battleTimeSystem: { elapsedSeconds: 0 }, isEnemyRetreating: false } };
 const BattleMode = { NORMAL: 0, ENDLESS: 1 };
 const Stage = extractClass('assets/script/game/battle/systems/spawn/enemySpawnData.ts', [
     'buildSpawnRuntime', 'buildWaveRuntime', 'buildStageWarmupSummary', 'sortWaveRuntime', 'sortEndlessWaveRuntime',
     'sortNumber', 'parseRequiredIntegerArray', 'parseRequiredNumber', 'parseOptionalPositiveNumber',
     'assertSameArrayLength', 'parseRequiredPositiveNumber', 'applyMonsterEcology', 'applyPhaseBudget',
-], { app, BattleMode, ENDLESS_SPAWN_WAVE_TABLE_NAME: 'endlessData', BATTLE_CLEAR_EXTEND_SECOND: 30, readEnemySpawnScaling, buildEcologyCounts });
+], { app, BattleMode, ENDLESS_SPAWN_WAVE_TABLE_NAME: 'endlessData', BATTLE_CLEAR_EXTEND_SECOND: 30, readEnemySpawnScaling, buildClusterWaveEntries, buildEcologyCounts });
 const Spawn = extractClass('assets/script/game/battle/systems/spawn/enemySpawnSystems.ts', ['isFirstHalf', 'getSpawnScaling', 'processSingleWave'],
     { app, BattleMode, BASE_ENEMY_SPAWN_SCALING });
 const Unit = extractClass('assets/script/game/entity/unit/unitController.ts', ['buildSpawnData'], { app });
@@ -203,7 +203,7 @@ test('正式波次生成传递常规与集群来源，月升和方尖碑事件�
     ]) {
         /** 只替换资源池、出生坐标和界面边界，执行真实单波调度方法。 */
         const requests = [];
-        const spawn = Object.assign(new Spawn(), { elapsedBattleTime: 1, _unitAllData: { 101: { unitType } },
+        const spawn = Object.assign(new Spawn(), { elapsedBattleTime: 1, currentStageRuntime: { advanceByRemaining: false }, _unitAllData: { 101: { unitType } },
             _bossSpawnCountMap: new Map(), waitUntilGameResumed: async () => {}, hasReachedEnemyMaxCount: () => false,
             findSpawnWorldPosition: () => ({}), findClusterWaveSpawnWorldPosition: () => ({}),
             spawnEnemy: async (...args) => { requests.push(args); return {}; },
