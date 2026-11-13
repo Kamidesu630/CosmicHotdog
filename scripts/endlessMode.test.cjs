@@ -117,8 +117,12 @@ test('五波难度、物种过渡、全物种混搭以及战力锚点保持设�
     assert.equal(rules.getPower(120), 30000);
     assert.equal(rules.getPower(180), 40000);
     assert.equal(rules.getPower(240), 50000);
+    assert.equal(rules.getPower(300), 60000);
+    assert.equal(rules.getPower(360), 70000);
+    assert.equal(rules.getPower(420), 80000);
+    assert.equal(rules.getPower(480), 90000);
     assert.equal(rules.getPower(6), rules.getPower(10));
-    assert.deepEqual([30, 60, 120, 180].map(wave => rules.getMapId(wave, maps)), [25, 50, 75, 100]);
+    assert.deepEqual([30, 60, 120, 180, 240, 300, 360, 420].map(wave => rules.getMapId(wave, maps)), [25, 50, 75, 100, 125, 150, 175, 200]);
     assert.equal(rules.buildWave(1, maps, elites).isClusterWave, false);
     assert.equal(rules.buildWave(2, maps, elites).clusterCount, 1);
     assert.deepEqual(rules.buildWave(6, maps, elites).enemySpawnList.map(entry => [entry.enemyId, entry.count]), [[110, 6], [101, 5], [110, 6], [101, 5]]);

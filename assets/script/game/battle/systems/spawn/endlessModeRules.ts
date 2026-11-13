@@ -50,8 +50,9 @@ export class EndlessModeRules {
     private readonly _monsterGrowthPerStage = 1;
     /** 怪物依次单种、相邻混搭登场，全部登场后排除蜘蛛混搭。 */
     private readonly _monsterOrder = [110, 101, 108, 105, 152, 104, 106, 107, 103];
-    /** v3战力锚点前移至原波数的六成，一百八十波后沿末段斜率增长。 */
-    private readonly _powerAnchors = [[5, 200], [30, 10000], [60, 20000], [120, 30000], [180, 40000]];
+    /** 战力锚点延展至四百二十波八万，之后继续沿末段斜率增长。 */
+    private readonly _powerAnchors = [[5, 200], [30, 10000], [60, 20000], [120, 30000], [180, 40000],
+        [240, 50000], [300, 60000], [360, 70000], [420, 80000]];
 
     /** 新局使用每日地图，按本地年月日换算天数，避免夏令时影响交替。 */
     public getDailyMapId(date: number) {
