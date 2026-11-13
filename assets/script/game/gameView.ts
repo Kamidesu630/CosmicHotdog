@@ -635,7 +635,7 @@ export class GameView extends BaseView {
     /** 玩家放弃复活并返回主页时确认本次挑战失败 */
     private onGameFailureConfirmed() {
         if (app.combatData.battleMode === BattleMode.ENDLESS) {
-            this.reportCloudSaveAfterSettlement('无尽模式失败');
+            this.settleEndlessVictory();
             return;
         }
         app.sdkMgr.trackLevelLose(app.combatData.mapId, app.commonModel.battleElapsedSecond);
@@ -827,8 +827,12 @@ export class GameView extends BaseView {
         app.uiMgr.showUniqueWindow(AppEventType.GAME_VICTORY_TRANSITION_WINDOW);
     }
 
-    /** 执行无尽模式配置末波胜利结算 */
+    /** 无尽放弃复活或主动退出均结算已获得收益，不推进主线。 */
     private settleEndlessVictory() {
+        if (app.combatData.battlePauseSystem.hasReason(BattlePauseReason.VICTORY)) return;
+        this.cancelEvacuation();
+        this.invalidateBattleSettingRequest();
+        this.closeBattleSettingWindow();
         app.audioMgr.stopBgAudio();
         app.audioMgr.stopLowHealthClip();
         app.audioMgr.playVictoryClip();
@@ -840,8 +844,28 @@ export class GameView extends BaseView {
             app.userModel.addGold(settledBattleGold, '无尽模式获得');
         }
         app.combatData.settleBattleBackpack();
+        if (app.combatData.trySettleMapReward()) this.grantEndlessMapReward();
         this.reportCloudSaveAfterSettlement('无尽模式胜利');
         app.uiMgr.showUniqueWindow(AppEventType.GAME_VICTORY_TRANSITION_WINDOW);
+    }
+
+    /** 无尽基础奖励为当前对标主线关卡基础勾玉的一点二五倍。 */
+    private grantEndlessMapReward() {
+        /** 当前对标关卡的基础奖励。 */
+        const map = app.dataConfig.getTable<Record<string, MapDataRow>>('mapData')[String(app.combatData.endlessRewardMapId)];
+        if (map.reward.length !== map.rewardNum.length) throw new Error('[GameView] 无尽基础奖励配置长度不一致');
+        for (let index = 0; index < map.reward.length; index++) {
+            if (map.reward[index] !== 501) throw new Error('[GameView] 无尽对标基础奖励只允许勾玉');
+            /** 货币配置的单份数量，复用主线实际入账单位。 */
+            const effect = app.itemRuntimeData.getItemRuntime(map.reward[index]).effectList[0];
+            if (effect.effectKey !== 'addGold' || !Number.isSafeInteger(map.rewardNum[index]) || map.rewardNum[index] <= 0) {
+                throw new Error('[GameView] 无尽基础奖励配置非法');
+            }
+            /** 最终整数勾玉数量，四舍五入。 */
+            const gold = Math.round(effect.value * map.rewardNum[index] * 1.25);
+            app.userModel.addGold(gold, '无尽基础奖励');
+            app.combatData.settledMapGoldReward += gold;
+        }
     }
 
     /** 结算完成后上报完整云存档，不阻塞结算界面 */

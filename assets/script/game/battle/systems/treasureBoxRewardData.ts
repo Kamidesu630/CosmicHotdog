@@ -84,6 +84,8 @@ export class TreasureBoxRewardData {
         equipmentTable: Record<string, EquipmentRow>,
         /** 校验普通掉落物品的入口 */
         validateItem: (itemId: number) => void,
+        /** 无尽装备掉落按主线概率乘零点八，其他模式保持原概率。 */
+        private readonly _equipmentDropMultiplier = 1,
     ) {
         this.boxWeights = mapData.boxWeights;
         if (!Number.isFinite(this.boxWeights) || this.boxWeights < 0 || this.boxWeights > 100) {
@@ -201,7 +203,7 @@ export class TreasureBoxRewardData {
     public rollMonsterEquipmentCount(isBoss: boolean, random: () => number = Math.random) {
         /** 当前来源直接掉落装备的概率。 */
         const chance = isBoss ? this._group.bossEquipmentChance : this._group.eliteEquipmentChance;
-        return random() * 100 < chance ? 1 : 0;
+        return random() * 100 < chance * this._equipmentDropMultiplier ? 1 : 0;
     }
 
     /** 起始宝箱只抽金币或词条，Boss 宝箱排除词条，装备另抽品质和装备 */
@@ -228,6 +230,8 @@ export class TreasureBoxRewardData {
         }
         if (rewardId === 4) return [{ kind: 'item', itemId: 20007, count }];
         if (rewardId === 2) {
+            // 保持其他奖励的原概率，装备未命中时本次不生成奖励。
+            if (this._equipmentDropMultiplier < 1 && random() >= this._equipmentDropMultiplier) return [];
             /** 每件装备独立抽取后的奖励列表 */
             const rewards: TreasureBoxReward[] = [];
             for (let itemIndex = 0; itemIndex < count; itemIndex++) {

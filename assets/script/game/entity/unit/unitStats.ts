@@ -544,7 +544,8 @@ export class UnitStats extends BattleAttributeStats {
             }
             /** 本次固定掉落数量 */
             const dropCount = selectedEntry.itemId === 501 && (this.isBossUnit() || this.unitController.unitType === 'elites')
-                ? getEnemyJadeReward(app.combatData.mapId, this.isBossUnit()) : selectedEntry.count;
+                ? getEnemyJadeReward(app.combatData.isEndlessMode ? app.combatData.endlessRewardMapId : app.combatData.mapId,
+                    this.isBossUnit()) : selectedEntry.count;
             if (selectedEntry.itemId === 501 && (this.isBossUnit() || this.unitController.unitType === 'elites')) {
                 // 精英和 Boss 的金币逐枚生成，每个节点只承载一枚奖励。
                 /** 本次逐枚生成的金币序号 */

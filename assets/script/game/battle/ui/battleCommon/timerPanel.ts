@@ -60,6 +60,8 @@ export class TimerPanel {
 
     /** 关卡预定时长仅用于兼容旧存档字段，不参与胜负判定 */
     private readMapClearTime() {
+        // 无尽八分钟仅为十波设计参考，保留存档字段，不建立倒计时限制。
+        if (app.combatData.isEndlessMode) return 480;
         /** 当前地图配置 */
         const mapRow = app.dataConfig.getTable<Record<string, { spawnWave: string; stageDuration?: number; waveProgressMode?: string }>>('mapData')[String(app.combatData.mapId)];
         if (app.combatData.battleMode !== BattleMode.ENDLESS && mapRow.waveProgressMode !== 'remaining' && mapRow.stageDuration !== undefined) {

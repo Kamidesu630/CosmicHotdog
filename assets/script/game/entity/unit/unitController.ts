@@ -685,7 +685,8 @@ export class UnitController extends BaseWindow {
         this._debuffImmunitySources.clear();
         /** 仅敌对阵营叠加关卡难度抗性 */
         const difficulty = this._campId === 2
-            ? app.dataConfig.getTable<Record<string, { controlDifficultyMultiplier: number }>>('mapData')[String(app.combatData.mapId)].controlDifficultyMultiplier
+            ? app.dataConfig.getTable<Record<string, { controlDifficultyMultiplier: number }>>('mapData')[String(
+                app.combatData.isEndlessMode ? app.combatData.endlessRewardMapId : app.combatData.mapId)].controlDifficultyMultiplier
             : 1;
         if (!Number.isFinite(difficulty) || difficulty <= 0) {
             throw new Error(`[UnitController] 控制抗性难度倍率非法: difficulty=${difficulty}`);

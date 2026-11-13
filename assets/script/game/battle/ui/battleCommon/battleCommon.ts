@@ -85,6 +85,15 @@ interface BattleHelpOpenData {
 
 @ccclass('BattleCommon')
 export class BattleCommon extends BaseWindow {
+    /** 仅开局、续局和波次变化时更新文本。 */
+    public refreshEndlessWave() {
+        /** 无尽波次固定容器。 */
+        const wave = this.views['topCommonBar'].getChildByName('wave');
+        wave.active = app.combatData.isEndlessMode;
+        if (app.combatData.isEndlessMode) {
+            wave.getChildByName('txt').getComponent(Label).string = `第${Math.max(1, app.combatData.currentBattleWave)}波`;
+        }
+    }
     /** 按本批目标数量按需创建并复用的寻宝提示实例 */
     private readonly _treasureLocations: TreasureLocationIndicator[] = [];
     /** 首次动态加载任务，多个来源共享同一请求 */
@@ -334,6 +343,7 @@ export class BattleCommon extends BaseWindow {
     }
 
     private addListener() {
+        this.refreshEndlessWave();
         this._bossHpBar = this.views['topCommonBar'].getChildByName('bossHp').addComponent(BossHpBar);
         this._bossHpBar.initUI();
         this._settlementCountdownLabel = this.views['settlementDate'].getChildByName('txt').getComponent(Label);

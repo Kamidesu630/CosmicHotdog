@@ -2,6 +2,7 @@ import app from '../../../../app';
 import { buildClusterWaveEntries, buildEcologyCounts, MonsterEcologyRow } from './monsterEcology';
 import { BattleMode } from '../../../../model/combatData';
 import { BATTLE_CLEAR_EXTEND_SECOND, EnemySpawnScaling, readEnemySpawnScaling } from './enemyStageBalance';
+import { endlessModeRules, EndlessReferenceMap } from './endlessModeRules';
 
 /** 无尽模式波次配置表名称 */
 export const ENDLESS_SPAWN_WAVE_TABLE_NAME = 'endlessData';
@@ -203,6 +204,8 @@ export interface SpawnStageRuntime {
 }
 
 export class EnemySpawnData {
+    /** 新无尽精英按主线首次出现顺序缓存。 */
+    private _endlessEliteOrder: number[] = [];
     /** 当前地图编号 */
     private _mapId: number = 1;
 
@@ -222,7 +225,52 @@ export class EnemySpawnData {
     }
 
     public addListener() {
+        if (this._battleMode === BattleMode.ENDLESS) {
+            this.buildEndlessRuntime(app.dataConfig.getTable<Record<string, MapRow>>('mapData'));
+            return;
+        }
         this.buildSpawnRuntime();
+    }
+
+    /** 无尽只缓存当前波，预热所有后续可登场物种的少量对象。 */
+    private buildEndlessRuntime(mapTable: Record<string, MapRow>) {
+        this._endlessEliteOrder = endlessModeRules.getEliteOrder(mapTable as Record<string, EndlessReferenceMap>,
+            app.dataConfig.getTable<Record<string, MonsterEcologyRow>>('monsterEcologyData'));
+        /** 单位静态配置，只在初始化时枚举。 */
+        const units = app.dataConfig.getTable<Record<string, { unitType: string }>>('unitData');
+        /** 排除事件专用骷髅的常规物种。 */
+        const enemyIds = Object.keys(units).map(Number).filter(id => id < 900
+            && (units[String(id)].unitType === 'enemy' || this._endlessEliteOrder.includes(id) || id === 301));
+        /** 按种类限制首批预热，后续继续由现有对象池扩容。 */
+        const warmup = new Map(enemyIds.map(id => [id, units[String(id)].unitType === 'enemy' ? 10 : 1]));
+        /** 第一波散怪模板。 */
+        const first = endlessModeRules.buildWave(1, mapTable as Record<string, EndlessReferenceMap>, this._endlessEliteOrder);
+        /** 无尽每次出生使用对标档位，不使用主线半场倍率。 */
+        const scaling = readEnemySpawnScaling([1, 1, 1, 1, 1]);
+        this._currentStageRuntime = {
+            mapId: this._mapId, name: '无尽模式', recommendedPower: endlessModeRules.getPower(1),
+            plannedDuration: 480, enemyMaxCount: mapTable[String(this._mapId)].enemyMaxCount,
+            firstHalfScaling: scaling, firstHalfEliteScaling: scaling, firstHalfBossScaling: scaling,
+            secondHalfScaling: scaling, secondHalfNormalScaling: scaling, secondHalfClusterScaling: scaling,
+            secondHalfClusterWolfScaling: scaling, secondHalfEliteScaling: scaling, secondHalfBossScaling: scaling,
+            waveList: [first], waveMap: new Map([[1, first]]),
+            warmupSummary: { enemyIdList: enemyIds, maxCountByEnemyId: warmup, maxWaveCount: first.totalCount, totalSpawnCount: first.totalCount },
+        };
+    }
+
+    /** 开波或验证续局时直接定位，释放历史配置，不逐波补建。 */
+    public prepareEndlessWave(wave: number) {
+        /** 当前无尽运行时。 */
+        const stage = this._currentStageRuntime;
+        if (!stage.waveMap.has(wave)) {
+            /** 指定波次直接构建的模板。 */
+            const runtime = endlessModeRules.buildWave(wave,
+                app.dataConfig.getTable<Record<string, EndlessReferenceMap>>('mapData'), this._endlessEliteOrder);
+            stage.waveList = [runtime];
+            stage.waveMap.clear();
+            stage.waveMap.set(wave, runtime);
+        }
+        return stage.waveMap.get(wave);
     }
 
     /** 整理刷怪配置并构建当前关卡缓存 */

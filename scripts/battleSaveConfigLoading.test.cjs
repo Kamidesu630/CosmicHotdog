@@ -7,6 +7,8 @@ const { extractClass, load, readConfig } = require('./phase0TestHelpers.cjs');
 /** 正式波次整理和倍率解析，不复制关卡加载逻辑。 */
 const { buildClusterWaveEntries, buildEcologyCounts } = load('assets/script/game/battle/systems/spawn/monsterEcology.ts');
 const { readEnemySpawnScaling, validateEnemySpawnScaling } = load('assets/script/game/battle/systems/spawn/enemyStageBalance.ts');
+/** 新无尽正式规则，续局验证不再读取有限旧表。 */
+const { endlessModeRules } = load('assets/script/game/battle/systems/spawn/endlessModeRules.ts');
 const BattleMode = { NORMAL: 0, ENDLESS: 1 };
 const LocalCacheModule = { BATTLE: 'battle' };
 
@@ -74,9 +76,11 @@ function createColdStart(options = {}) {
         'buildStageWarmupSummary', 'sortWaveRuntime', 'sortEndlessWaveRuntime', 'sortNumber',
         'parseRequiredIntegerArray', 'parseRequiredNumber', 'parseOptionalPositiveNumber',
         'assertSameArrayLength', 'parseRequiredPositiveNumber', 'applyMonsterEcology', 'applyPhaseBudget',
-    ], { app, BattleMode, ENDLESS_SPAWN_WAVE_TABLE_NAME: 'endlessData', BATTLE_CLEAR_EXTEND_SECOND: 30, readEnemySpawnScaling, buildClusterWaveEntries, buildEcologyCounts });
+        'buildEndlessRuntime', 'prepareEndlessWave',
+    ], { app, BattleMode, endlessModeRules, ENDLESS_SPAWN_WAVE_TABLE_NAME: 'endlessData', BATTLE_CLEAR_EXTEND_SECOND: 30, readEnemySpawnScaling, buildClusterWaveEntries, buildEcologyCounts });
     const Save = extractClass('assets/script/game/globalSystem/battleSaveSystem.ts', [
         'hasUsableSave', 'prepareResume', 'readSnapshot', 'clearSave', 'getCacheKey', 'validateSnapshot', 'validateEnemyState', 'migrateCombatValues', 'ensureSnapshotConfig',
+        'validateEndlessWaveState',
     ], { app, BattleMode, LocalCacheModule, EnemySpawnData: Stage, validateEnemySpawnScaling, console: { warn: (...args) => warnings.push(args) } });
     /** 使用当前正式表第一波的类型，避免重排波次后测试快照失效。 */
     const waveRow = readConfig(options.mode === BattleMode.ENDLESS ? 'endlessData' : waveName)[1];
@@ -85,6 +89,10 @@ function createColdStart(options = {}) {
         heroHp: 5000, heroLevel: 1, heroExperience: 0, totalBattleExperience: 0, battleGoldGain: 0,
         rewardedAdCount: 0, affixRerollRemainCount: 0, affixAdRerollRemainCount: 0, takeAllAdRemainCount: 0,
         entryList: [], weaponList: [], colorAffixId: 0 };
+    if (snapshot.battleMode === BattleMode.ENDLESS) {
+        snapshot.endlessRulesVersion = 1;
+        snapshot.bosses = { entries: [], spawnCounts: [], endlessWave: { spawnedCounts: [0], elites: [] } };
+    }
     const key = snapshot.battleMode === BattleMode.NORMAL ? 'battle_save' : 'endless_battle_save';
     values.set(key, snapshot);
     const cache = { has: (module, name) => values.has(name), getObject: (module, name) => structuredClone(values.get(name)),
@@ -199,11 +207,45 @@ test('真正非法的地图或波次仍按原规则删除，不掩盖存档损�
     }
 });
 
-test('无尽模式使用启动时的无尽表，不请求普通关卡波次', async () => {
+test('新无尽使用启动配置生成波次，不请求普通关卡波次', async () => {
     const state = createColdStart({ mode: BattleMode.ENDLESS });
     assert.equal(await state.save.hasUsableSave(BattleMode.ENDLESS), true);
     assert.equal(state.events.some(value => value.startsWith('load:')), false);
     assert.equal(state.values.has(state.key), true);
+});
+
+test('旧无尽规则存档明确记录不兼容，普通关卡存档不受影响', async () => {
+    /** 没有新规则标记的旧无尽快照。 */
+    const state = createColdStart({ mode: BattleMode.ENDLESS });
+    delete state.snapshot.endlessRulesVersion;
+    assert.equal(await state.save.hasUsableSave(BattleMode.ENDLESS), false);
+    assert.match(String(state.warnings[0][1]), /旧无尽存档/);
+    assert.equal(await createColdStart().save.hasUsableSave(), true);
+});
+
+test('新无尽直接恢复第一千波，首领出生前和拾取阶段均不依赖历史波次', async () => {
+    /** 使用真实高波次模板验证完整存档检查入口。 */
+    const maps = readConfig('mapData');
+    const eliteIds = endlessModeRules.getEliteOrder(maps, readConfig('monsterEcologyData'));
+    const wave = endlessModeRules.buildWave(1000, maps, eliteIds);
+    for (const picking of [false, true]) {
+        /** 生成前快照或已经死亡的首领快照。 */
+        const state = createColdStart({ mode: BattleMode.ENDLESS });
+        state.snapshot.wave = 1000;
+        state.snapshot.isBossWave = true;
+        state.snapshot.bosses.endlessWave.spawnedCounts = wave.enemySpawnList.map(() => 0);
+        /** 首领位于混合波的最后一个条目。 */
+        const bossIndex = wave.enemySpawnList.length - 1;
+        state.snapshot.bosses.spawnCounts = [{ wave: 1000, entryIndex: bossIndex, count: picking ? 1 : 0 }];
+        if (picking) {
+            state.snapshot.bosses.endlessWave.spawnedCounts[bossIndex] = 1;
+            state.snapshot.bosses.settlement = { remainingSeconds: 3, ready: false };
+        }
+        assert.equal(await state.save.hasUsableSave(BattleMode.ENDLESS), true, state.warnings.map(row => String(row[1])).join('\n'));
+        await state.save.prepareResume(BattleMode.ENDLESS);
+        assert.equal(state.save._pendingSnapshot.wave, 1000);
+        assert.equal(state.events.some(value => value.startsWith('load:')), false);
+    }
 });
 
 test('本地端冷启动真实配置缓存后可检查并恢复第五关，不访问网络或误删存档', async () => {

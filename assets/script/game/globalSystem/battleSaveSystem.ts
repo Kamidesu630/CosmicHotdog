@@ -4,7 +4,7 @@ import { ColorAffixRuntime } from '../../cfg/colorAffixRuntimeData';
 import { EntryLevelRuntime } from '../../cfg/entryRuntimeData';
 import { WeaponEntryLevelRuntime } from '../../cfg/weaponEntryRuntimeData';
 import { LocalCacheMgr, LocalCacheModule } from '../../framework/manager/localCacheMgr';
-import { EnemySpawnData } from '../battle/systems/spawn/enemySpawnData';
+import { EnemySpawnData, SpawnWaveRuntime } from '../battle/systems/spawn/enemySpawnData';
 import { HeroController } from '../entity/hero/heroController';
 import { BattleMode, BattleBackpackItem } from '../../model/combatData';
 import type { SideQuestSaveData } from '../battle/systems/battleSideQuestSystem';
@@ -51,6 +51,8 @@ export interface BattleSaveSnapshot {
     initialWeaponLoadout?: WeaponLoadout;
     /** 存档结构版本 */
     version: number;
+    /** 新无尽规则版本，旧无尽存档不能套入新波次。 */
+    endlessRulesVersion?: number;
     /** 战斗模式 */
     battleMode: BattleMode;
     /** 地图编号 */
@@ -191,6 +193,7 @@ export class BattleSaveSystem {
             battleBuffs: app.combatData.battleBuffs.slice(),
             experienceUnit: app.dataConfig.getTable('dropItemData')['502'].effectValue[0],
             version: this._saveVersion,
+            endlessRulesVersion: app.combatData.isEndlessMode ? 1 : undefined,
             battleMode: app.combatData.battleMode,
             mapId: app.combatData.mapId,
             worldSeed: app.combatData.worldSeed,
@@ -550,6 +553,10 @@ export class BattleSaveSystem {
 
         const enemySpawnData = new EnemySpawnData();
         enemySpawnData.initUI(snapshot.mapId, snapshot.battleMode);
+        if (snapshot.battleMode === BattleMode.ENDLESS) {
+            if (snapshot.endlessRulesVersion !== 1) throw new Error('[BattleSaveSystem] 旧无尽存档与新版波次不兼容');
+            enemySpawnData.prepareEndlessWave(snapshot.wave);
+        }
         const saveWaveRuntime = enemySpawnData.getCurrentStageRuntime().waveMap.get(snapshot.wave);
         if (saveWaveRuntime === undefined || saveWaveRuntime.bossWave !== snapshot.isBossWave) {
             throw new Error(`[BattleSaveSystem] 存档波次不存在或类型不匹配: wave=${snapshot.wave}`);
@@ -674,6 +681,7 @@ export class BattleSaveSystem {
                 }
             }
         }
+        if (snapshot.battleMode === BattleMode.ENDLESS) this.validateEndlessWaveState(snapshot, saveWaveRuntime, unitTable);
         if (snapshot.sideQuests !== undefined) {
             for (const entry of snapshot.sideQuests.entries) {
                 if (entry.targetState !== undefined) {
@@ -706,6 +714,45 @@ export class BattleSaveSystem {
         if (combatValuesMigrated || snapshot.battleBackpack !== undefined && snapshot.battleBackpack.length !== backpackCount) {
             this._localCacheMgr.setObject(LocalCacheModule.BATTLE, this.getCacheKey(snapshot.battleMode), snapshot);
         }
+    }
+
+    /** 新无尽考核目标与生成条目逐项核对，防止续局刷出重复奖励。 */
+    private validateEndlessWaveState(snapshot: BattleSaveSnapshot, wave: SpawnWaveRuntime,
+        units: Record<string, { unitType: string }>) {
+        if (snapshot.bosses === undefined || snapshot.bosses.endlessWave === undefined) throw new Error('[BattleSaveSystem] 无尽缺少考核进度');
+        /** 当前波完整生成进度。 */
+        const state = snapshot.bosses.endlessWave;
+        if (!Array.isArray(state.spawnedCounts) || state.spawnedCounts.length !== wave.enemySpawnList.length
+            || !Array.isArray(state.elites) || state.spawnedCounts.some((count, index) =>
+                !Number.isSafeInteger(count) || count < 0 || count > wave.enemySpawnList[index].count)) {
+            throw new Error('[BattleSaveSystem] 无尽生成进度非法');
+        }
+        /** 各精英条目已经恢复的存活数量。 */
+        const aliveCounts = new Map<number, number>();
+        for (const entry of state.elites) {
+            this.validateEnemyState(entry, 'elites', units);
+            if (entry.wave !== wave.wave || !Number.isInteger(entry.entryIndex) || entry.entryIndex < 0
+                || entry.entryIndex >= wave.enemySpawnList.length || wave.enemySpawnList[entry.entryIndex].enemyId !== entry.enemyId) {
+                throw new Error('[BattleSaveSystem] 无尽精英来源非法');
+            }
+            aliveCounts.set(entry.entryIndex, (aliveCounts.has(entry.entryIndex) ? aliveCounts.get(entry.entryIndex) : 0) + 1);
+            if (aliveCounts.get(entry.entryIndex) > state.spawnedCounts[entry.entryIndex]) throw new Error('[BattleSaveSystem] 无尽存活精英超过生成数量');
+        }
+        /** 调试追加首领不属于考核，也不参与主波阻塞。 */
+        const mainBosses = snapshot.bosses.entries.filter(entry => !entry.skipBossDeathSettlement);
+        if (mainBosses.length > 1 || (snapshot.bosses.settlement !== undefined
+            && (!wave.bossWave || mainBosses.length > 0 || snapshot.bosses.settlement.ready))) {
+            throw new Error('[BattleSaveSystem] 无尽首领拾取阶段非法');
+        }
+        for (const progress of snapshot.bosses.spawnCounts) {
+            if (progress.wave !== wave.wave || progress.count !== state.spawnedCounts[progress.entryIndex]) {
+                throw new Error('[BattleSaveSystem] 无尽首领生成进度不一致');
+            }
+        }
+        for (const entry of mainBosses) {
+            if (entry.wave !== wave.wave || state.spawnedCounts[entry.entryIndex] !== 1) throw new Error('[BattleSaveSystem] 无尽首领存活进度非法');
+        }
+        if (wave.bossWave && snapshot.bosses.spawnCounts.length !== 1) throw new Error('[BattleSaveSystem] 无尽首领缺少生成进度');
     }
 
     /** 只换算存档中的绝对生命，角色养成与敌方基础属性会从新配置重建 */

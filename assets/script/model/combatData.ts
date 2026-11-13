@@ -872,6 +872,8 @@ export class CombatData{
 
     /** 当前正在进行的关卡波次，未进入波次时为 0 */
     private _currentBattleWave: number = 0;
+    /** 无尽当前阶段对标的主线奖励档位，不改变地图编号。 */
+    public endlessRewardMapId = 1;
     /** 设置当前正在进行的关卡波次 */
     public set currentBattleWave(val: number) {
         this._currentBattleWave = val | 0;
@@ -1013,6 +1015,7 @@ export class CombatData{
         this._battleRemainTime = 0;
         this._reviveCount = 0;
         this._currentBattleWave = 0;
+        this.endlessRewardMapId = 1;
         this._isBossWaveReached = false;
         this._gameOverReason = GameOverReason.NONE;
         this.isEnemyRampage = false;

@@ -136,6 +136,7 @@ export class OverWindow extends BaseWindow {
         }
         this.closeSelf();
         app.notification.emit(AppEventType.GAME_CONFIRM_FAILURE_EVENT);
+        if (app.combatData.isEndlessMode) return;
         app.notification.emit(AppEventType.GAME_INIT_GAME);
     }
 

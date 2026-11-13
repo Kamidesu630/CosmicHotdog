@@ -264,6 +264,11 @@ export class SettingWindow extends CommonPopupWindow {
 
     /** 点击返回启动界面 */
     private onClickHome() {
+        if (app.combatData.isEndlessMode) {
+            this.closeWindow();
+            app.notification.emit(AppEventType.GAME_CONFIRM_FAILURE_EVENT);
+            return;
+        }
         if (app.combatData.battleMode === BattleMode.NORMAL) {
             app.sdkMgr.trackLevelExit(app.combatData.mapId, app.commonModel.battleElapsedSecond);
         }

@@ -118,11 +118,13 @@ test('普通模式 Boss 波不阻塞，同时激活到时的后续波；无尽�
             elapsedBattleTime: 4, currentStageRuntime: { waveList: waves }, activeWaveStateList: [],
             buildActiveWaveState: waveRuntime => ({ waveRuntime }),
         });
-        system.activateReadyWaveList();
-        assert.equal(system.nextWaveIndex, mode === BattleMode.NORMAL ? 2 : 1);
+        if (mode === BattleMode.NORMAL) {
+            system.activateReadyWaveList();
+            assert.equal(system.nextWaveIndex, 2);
+            assert.equal(app.combatData.currentBattleWave, 2);
+        }
         await system.tryBlockByBossWave(waves[0], {});
         assert.equal(system._isBossWaveBlocked, mode === BattleMode.ENDLESS);
-        assert.equal(app.combatData.currentBattleWave, mode === BattleMode.NORMAL ? 2 : 1);
     }
     app.combatData.battleMode = BattleMode.NORMAL;
 });

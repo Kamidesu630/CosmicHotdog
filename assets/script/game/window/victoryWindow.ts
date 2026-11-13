@@ -25,7 +25,7 @@ export class VictoryWindow extends BaseWindow {
     private _goldText: Label = null;
     /** 本局拾取金币图标，仅有拾取收益时创建 */
     private _battleGoldRewardIcon: ItemIcon = null;
-    /** 通关金币图标，撤离及无尽结算不创建 */
+    /** 基础通关奖励图标，无尽使用对标主线的一点二五倍奖励。 */
     private _mapGoldRewardIcon: ItemIcon = null;
     /** 是否正在处理结算按钮操作 */
     private _isActionProcessing: boolean = false;

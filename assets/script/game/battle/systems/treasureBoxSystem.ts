@@ -101,6 +101,24 @@ export class TreasureBoxSystem {
     }
     /** 当前关卡奖励抽取配置 */
     private readonly _rewardData: TreasureBoxRewardData;
+    /** 无尽仅缓存当前主线档位的掉落数据。 */
+    private _endlessRewardData: TreasureBoxRewardData = null;
+    /** 已缓存的无尽奖励关卡编号。 */
+    private _endlessRewardMapId = 0;
+
+    /** 在掉落、开箱或生成地块时按需切换档位，不增加逐帧刷新。 */
+    private getRewardData() {
+        if (this._endlessRewardMapId !== app.combatData.endlessRewardMapId) {
+            this._endlessRewardData = new TreasureBoxRewardData(
+                app.dataConfig.getTable<Record<string, TreasureBoxMapData>>('mapData')[String(app.combatData.endlessRewardMapId)],
+                app.dataConfig.getTable<Record<string, TreasureBoxRewardGroup>>('globalDropData'),
+                app.dataConfig.getTable<Record<string, EquipmentRow>>('equipmentData'),
+                itemId => { app.itemRuntimeData.getItemRuntime(itemId); }, 0.8,
+            );
+            this._endlessRewardMapId = app.combatData.endlessRewardMapId;
+        }
+        return this._endlessRewardData;
+    }
     /** 本局固定宝箱所属的出生地块 */
     private readonly _startingChunkKey: string;
     /** 同局每个地块的概率结果与出生位置，防止重新加载重复抽取 */
@@ -186,7 +204,8 @@ export class TreasureBoxSystem {
         }
         if (!this._chunkRollMap.has(key)) {
             // 起始地块固定生成一个宝箱，沿用地块记录防止重载后重复抽取。
-            this._chunkRollMap.set(key, key === this._startingChunkKey || this._isGmGuaranteedSpawn || this._rewardData.shouldSpawn()
+            this._chunkRollMap.set(key, key === this._startingChunkKey || this._isGmGuaranteedSpawn
+                || (app.combatData.isEndlessMode ? this.getRewardData() : this._rewardData).shouldSpawn()
                 ? this.findSpawnPosition(coordinate) : null);
             this.locationRevision++;
         }
@@ -449,7 +468,7 @@ export class TreasureBoxSystem {
         const equipmentSource = runtime.equipmentSource === undefined
             ? runtime.isMonsterDrop ? (runtime.isBossDrop ? 'boss' : 'elite') : 'chest' : runtime.equipmentSource;
         /** 精英和首领按真实来源抽取各自宝箱奖励，胜利收取标记不改变概率。 */
-        const rewards = this._rewardData.rollReward(Math.random,
+        const rewards = (app.combatData.isEndlessMode ? this.getRewardData() : this._rewardData).rollReward(Math.random,
             runtime.extraBoxId === undefined && runtime.chunkKey === this._startingChunkKey, runtime.isBossDrop, equipmentSource);
         app.taskSystem.recordTaskProgressByAdd('openChest', 'inGame', 1);
         /** 本次开箱异步生成的奖励，Boss 收取需要等待这些节点 */
@@ -545,12 +564,14 @@ export class TreasureBoxSystem {
         /** 首关通关精英只切换数量判定，不把精英饰品概率改成首领概率。 */
         isStageVictoryElite = false) {
         /** 首关通关目标使用首领概率保底一件，其他目标按本关配置抽取。 */
-        const count = this._rewardData.rollMonsterEquipmentCount(isBoss || isStageVictoryElite);
+        /** 同次死亡锁定同一奖励档位，跨帧生成期间不重新读档位。 */
+        const rewardData = app.combatData.isEndlessMode ? this.getRewardData() : this._rewardData;
+        const count = rewardData.rollMonsterEquipmentCount(isBoss || isStageVictoryElite);
         /** 低频死亡事件并行生成少量掉落，不新增逐帧调度 */
         const tasks: Promise<void>[] = [];
         for (let index = 0; index < count; index++) {
             /** 复用现有品质与部位抽取结果 */
-            const reward = this._rewardData.rollEquipmentReward(Math.random, isBoss ? 'boss' : 'elite');
+            const reward = rewardData.rollEquipmentReward(Math.random, isBoss ? 'boss' : 'elite');
             if (reward.kind !== 'equipment') throw new Error('[TreasureBoxSystem] 装备池返回了非装备奖励');
             tasks.push(this.spawnRewardDrop(reward, position, 'monster', targetLootCollection));
         }
