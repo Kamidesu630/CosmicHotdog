@@ -1,5 +1,6 @@
 import { _decorator, Label, Node, Sprite } from 'cc';
 import { BaseWindow } from '../../framework/base/baseWindow';
+import app from '../../app';
 const { ccclass } = _decorator;
 
 @ccclass('loadingGameWindow')
@@ -10,6 +11,10 @@ export class LoadingGameWindow extends BaseWindow {
     private _fakeProgressMax = 0.75;
     /** 假进度推进速度 */
     private _fakeProgressSpeed = 0.15;
+    /** 当前加载页是否持有全局转圈的显示请求 */
+    private _hasLoadingRequest = false;
+    /** 加载持续超过三秒后显示全局转圈，单位秒 */
+    private readonly _loadingDelaySeconds = 3;
     /** 进度根节点 */
     private _progressNode: Node = null;
     /** 进度条组件 */
@@ -39,10 +44,16 @@ export class LoadingGameWindow extends BaseWindow {
 
     protected onDisable() {
         this.unschedule(this.updateFakeProgress);
+        this.releaseLoadingRequest();
     }
 
     public initUI(data?: any) {
         super.initUI(data);
+        this.addListener();
+    }
+
+    /** 初始化加载展示并启动延迟转圈 */
+    private addListener() {
         this.initProgressView();
         this.startFakeProgress();
         this.notifyReady();
@@ -56,6 +67,9 @@ export class LoadingGameWindow extends BaseWindow {
     /** 开始假进度 */
     public startFakeProgress() {
         this.unschedule(this.updateFakeProgress);
+        this.unschedule(this.hideSelf);
+        this.releaseLoadingRequest();
+        this.scheduleOnce(this.showDelayedLoading, this._loadingDelaySeconds);
         this._progressValue = 0;
         this.updateProgressByRatio(0);
         this.setDescription('正在启动游戏...');
@@ -70,6 +84,7 @@ export class LoadingGameWindow extends BaseWindow {
     /** 直接补满并隐藏 */
     public completeAndHide() {
         this.unschedule(this.updateFakeProgress);
+        this.releaseLoadingRequest();
         this._progressValue = 1;
         this.updateProgressByRatio(1);
         this.scheduleOnce(this.hideSelf, 0.12);
@@ -134,5 +149,20 @@ export class LoadingGameWindow extends BaseWindow {
     /** 隐藏自身 */
     private hideSelf() {
         this.node.active = false;
+    }
+
+    /** 只释放本加载页的请求，保留其他任务持有的转圈 */
+    private releaseLoadingRequest() {
+        this.unschedule(this.showDelayedLoading);
+        if (this._hasLoadingRequest) {
+            this._hasLoadingRequest = false;
+            app.uiMgr.hideLoading();
+        }
+    }
+
+    /** 等待超过阈值后复用已有全局转圈，不再叠加默认显示延迟 */
+    private showDelayedLoading() {
+        app.uiMgr.showLoading('加载中，请稍候...', 0);
+        this._hasLoadingRequest = true;
     }
 }

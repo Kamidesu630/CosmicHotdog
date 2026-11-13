@@ -143,7 +143,8 @@ test('启动基础配置保持十五路并发，常规波次不阻塞启动且�
                 active--;
                 this.status = 200;
                 this.responseText = this.url.endsWith('/mapData.json') ? mapContent
-                    : this.url.endsWith('/gameRules.json') ? rulesContent : '{}';
+                    : this.url.endsWith('/gameRules.json') ? rulesContent
+                        : this.url.endsWith('/spawnWaveData0.json') ? '{"1":{"startTime":0}}' : '{}';
                 this.onload();
             });
         }
@@ -200,7 +201,8 @@ test('关卡波次按需加载并复用并发任务，新启动更新缓存，�
             requested.push(this.url);
             queueMicrotask(() => {
                 this.status = /spawnWaveData[1-9]/.test(this.url) ? status : 200;
-                this.responseText = /spawnWaveData[1-9]/.test(this.url) ? response : '{}';
+                this.responseText = /spawnWaveData[1-9]/.test(this.url) ? response
+                    : this.url.endsWith('/spawnWaveData0.json') ? '{"1":{"startTime":0}}' : '{}';
                 this.onload();
             });
         }
@@ -243,6 +245,159 @@ test('关卡波次按需加载并复用并发任务，新启动更新缓存，�
     await offline.ensureSpawnWaveLoaded('spawnWaveData199');
     assert.equal(offline.getTable('spawnWaveData199')['1'].startTime, 30);
     await assert.rejects(offline.ensureSpawnWaveLoaded('../非法路径'), /波次表名非法/);
+});
+
+test('主页逐张预下载关卡波次，入场复用任务，暂停后补齐且修复丢失和损坏配置', async context => {
+    /** 真实缓存存储、下载记录及可切换的网络状态 */
+    const storage = createStorage();
+    const requested = [];
+    const failures = new Set();
+    /** 当前是否允许后台继续及首张波次的受控响应 */
+    let idle = true;
+    let finishFirst;
+    /** 同一张波次被多个关卡引用，后台必须去重 */
+    const maps = { 1: { spawnWave: 'spawnWaveData1' }, 2: { spawnWave: 'spawnWaveData2' },
+        3: { spawnWave: 'spawnWaveData3' }, 4: { spawnWave: 'spawnWaveData2' } };
+    class Request {
+        open(method, url) { this.url = url; }
+        setRequestHeader() {}
+        send() {
+            /** 当前请求的表名 */
+            const name = this.url.split('/').at(-1).replace('.json', '');
+            requested.push(name);
+            /** 仅替代网络，解析、校验、并发合并和持久化均执行正式代码 */
+            const finish = () => {
+                if (failures.has(name)) { this.ontimeout(); return; }
+                this.status = 200;
+                this.responseText = name === 'mapData' ? JSON.stringify(maps)
+                    : /^spawnWaveData/.test(name) ? '{"1":{"startTime":0}}' : '{}';
+                this.onload();
+            };
+            if (name === 'spawnWaveData1' && finishFirst === undefined) finishFirst = finish;
+            else queueMicrotask(finish);
+        }
+    }
+    /** 正式配置管理器和缓存管理器 */
+    const cocos = { sys: { platform: 'web', Platform: { BYTEDANCE_MINI_GAME: 'douyin' }, localStorage: storage } };
+    const { LocalCacheMgr } = loadModule('assets/script/framework/manager/localCacheMgr.ts', cocos);
+    const { DataConfig } = loadModule('assets/script/cfg/dataConfig.ts', cocos, Request);
+    const cache = new LocalCacheMgr();
+    const config = new DataConfig();
+    config.configure(cache);
+    await config.init();
+    requested.length = 0;
+    /** 记录损坏缓存与后台超时，验证异常不会被静默忽略 */
+    const warnings = [];
+    context.mock.method(console, 'warn', message => warnings.push(message));
+    const warmup = config.preloadSpawnWaveTables(() => idle);
+    while (finishFirst === undefined) await Promise.resolve();
+    const entering = config.ensureSpawnWaveLoaded('spawnWaveData1');
+    idle = false;
+    finishFirst();
+    assert.equal(await warmup, false);
+    await entering;
+    assert.deepEqual(requested, ['spawnWaveData1']);
+    idle = true;
+    failures.add('spawnWaveData2');
+    assert.equal(await config.preloadSpawnWaveTables(() => idle), false);
+    assert.deepEqual(requested, ['spawnWaveData1', ...Array(5).fill('spawnWaveData2'), 'spawnWaveData3']);
+    assert.match(warnings[0], /正在重试.*spawnWaveData2.*超时/);
+    assert.equal(warnings.filter(message => /正在重试.*spawnWaveData2/.test(message)).length, 4);
+    assert.match(warnings[4], /后台关卡波次下载失败.*spawnWaveData2.*超时/);
+    failures.clear();
+    assert.equal(await config.preloadSpawnWaveTables(() => idle), true);
+    assert.equal(requested.filter(name => name === 'spawnWaveData2').length, 6);
+    /** 模拟内存表和持久缓存同时损坏，入场必须重新下载有效配置 */
+    config._tableMap.spawnWaveData2 = {};
+    cache.setString('remoteConfig', 'content:spawnWaveData2', '[]');
+    await config.ensureSpawnWaveLoaded('spawnWaveData2');
+    assert.deepEqual(config.getTable('spawnWaveData2'), { 1: { startTime: 0 } });
+    assert.equal(requested.filter(name => name === 'spawnWaveData2').length, 7);
+    /** 模拟配置丢失，失败不留下锁住的任务，网络恢复后可再次下载 */
+    delete config._tableMap.spawnWaveData3;
+    cache.remove('remoteConfig', 'content:spawnWaveData3');
+    failures.add('spawnWaveData3');
+    await assert.rejects(config.ensureSpawnWaveLoaded('spawnWaveData3'), /无有效缓存.*超时/);
+    failures.clear();
+    await config.ensureSpawnWaveLoaded('spawnWaveData3');
+    assert.equal(config._spawnWaveLoadingTaskMap.size, 0);
+    assert.equal(requested.filter(name => name === 'spawnWaveData3').length, 7);
+});
+
+test('首关未通关不预下载，主页窗口和技能预热结束后才补齐波次，回主页可重试', async () => {
+    /** 手动推进主页调度，验证任务真实先后顺序 */
+    const scheduled = [];
+    const calls = [];
+    /** 首关通关标记及可暂停的技能资源预热 */
+    let cleared = false;
+    let finishSkills;
+    const app = {
+        userModel: { hasClearedMap(id) { assert.equal(id, 1); return cleared; } },
+        combatData: { isBattleFlowActive: false },
+        loadResMgr: { async loadAsset() { calls.push('背景'); } },
+        uiMgr: { async preloadWindowPrefab() { calls.push('窗口'); } },
+        skillRuntimeData: { ensureInitialized() { calls.push('技能'); return new Promise(resolve => { finishSkills = resolve; }); } },
+        dataConfig: { async preloadSpawnWaveTables(shouldContinue) { calls.push('波次'); return shouldContinue(); } },
+    };
+    /** 保留正式组件字段、队列和状态切换，只替代引擎 */
+    const { HomeWindowWarmupSystem } = loadModule('assets/script/game/globalSystem/homeWindowWarmupSystem.ts', {
+        _decorator: { ccclass: () => target => target }, Component: class {}, Prefab: class {},
+    }, undefined, { '../../app': { default: app }, '../../appEventType': { AppEventType: new Proxy({}, { get: (target, name) => name }) } });
+    const system = new HomeWindowWarmupSystem();
+    system.scheduleOnce = callback => scheduled.push(callback);
+    system.startWarmup();
+    while (calls.at(-1) !== '技能') {
+        /** 每次调度产生的异步任务 */
+        const task = scheduled.shift()();
+        if (calls.at(-1) === '技能') { finishSkills(); await task; }
+        else await task;
+    }
+    assert.equal(calls.includes('波次'), false);
+    assert.equal(system._isWarmingUp, false);
+    cleared = true;
+    app.combatData.isBattleFlowActive = true;
+    system.startWarmup();
+    await scheduled.shift()();
+    assert.equal(calls.includes('波次'), false);
+    app.combatData.isBattleFlowActive = false;
+    system.startWarmup();
+    await scheduled.shift()();
+    assert.equal(calls.at(-1), '波次');
+    assert.equal(system._hasWarmedSpawnWaveTables, true);
+    system.startWarmup();
+    assert.equal(scheduled.length, 0);
+});
+
+test('加载页超过三秒复用全局转圈，完成和隐藏释放自身请求，快速重开取消旧隐藏', () => {
+    /** 延迟任务与全局转圈调用记录 */
+    const scheduled = new Map();
+    const calls = [];
+    const app = { uiMgr: { showLoading: (...args) => calls.push(['显示', ...args]), hideLoading: () => calls.push(['隐藏']) } };
+    const Loading = extractClass('assets/script/game/window/loadingGameWindow.ts', [
+        'startFakeProgress', 'showDelayedLoading', 'releaseLoadingRequest', 'completeAndHide', 'onDisable',
+    ], { app }, true);
+    const loading = Object.assign(new Loading(), {
+        _hasLoadingRequest: false, _loadingDelaySeconds: 3,
+        schedule() {}, scheduleOnce: (callback, delay) => scheduled.set(callback, delay),
+        unschedule: callback => scheduled.delete(callback), updateProgressByRatio() {}, setDescription() {}, hideSelf() {},
+    });
+    loading.startFakeProgress();
+    assert.equal(scheduled.get(loading.showDelayedLoading), 3);
+    assert.equal(calls.length, 0);
+    loading.completeAndHide();
+    assert.equal(scheduled.has(loading.showDelayedLoading), false);
+    loading.startFakeProgress();
+    assert.equal(scheduled.has(loading.hideSelf), false);
+    loading.showDelayedLoading();
+    assert.deepEqual(calls, [['显示', '加载中，请稍候...', 0]]);
+    loading.completeAndHide();
+    loading.onDisable();
+    assert.equal(calls.filter(call => call[0] === '隐藏').length, 1);
+    loading.startFakeProgress();
+    loading.showDelayedLoading();
+    loading.onDisable();
+    assert.equal(calls.filter(call => call[0] === '隐藏').length, 2);
+    assert.equal(scheduled.has(loading.showDelayedLoading), false);
 });
 
 test('关卡波次与世界资源并行加载，地图和计时界面必须等待波次就绪', async () => {

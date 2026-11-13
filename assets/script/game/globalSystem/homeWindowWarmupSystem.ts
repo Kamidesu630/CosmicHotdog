@@ -60,6 +60,9 @@ export class HomeWindowWarmupSystem extends Component {
     /** 局内技能资源是否已完成后台预热 */
     private _hasWarmedBattleSkillResources: boolean = false;
 
+    /** 首关通关后是否已补齐全部关卡波次表 */
+    private _hasWarmedSpawnWaveTables = false;
+
     /** 启动或恢复主页窗口预热 */
     public startWarmup() {
         if (this._isWarmingUp) {
@@ -67,7 +70,8 @@ export class HomeWindowWarmupSystem extends Component {
         }
         if (this._hasWarmedCommonWindow
             && this._nextWarmupIndex >= HOME_WINDOW_WARMUP_EVENT_LIST.length
-            && this._hasWarmedBattleSkillResources) {
+            && this._hasWarmedBattleSkillResources
+            && (!app.userModel.hasClearedMap(1) || this._hasWarmedSpawnWaveTables)) {
             return;
         }
         this._isWarmingUp = true;
@@ -103,6 +107,15 @@ export class HomeWindowWarmupSystem extends Component {
                     this._isWarmingUp = false;
                     console.error('[HomeWindowWarmupSystem] 局内技能资源预热失败', error);
                     return;
+                }
+            }
+            if (app.userModel.hasClearedMap(1) && !this._hasWarmedSpawnWaveTables) {
+                try {
+                    this._hasWarmedSpawnWaveTables = await app.dataConfig.preloadSpawnWaveTables(
+                        () => !app.combatData.isBattleFlowActive,
+                    );
+                } catch (error) {
+                    console.error('[HomeWindowWarmupSystem] 后台关卡波次预下载失败', error);
                 }
             }
             this._isWarmingUp = false;

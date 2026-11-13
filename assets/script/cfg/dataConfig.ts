@@ -2,14 +2,14 @@ import { LocalCacheMgr } from '../framework/manager/localCacheMgr';
 import { assetManager, AssetManager, JsonAsset, sys } from 'cc';
 
 /** 是否使用本地 gameConfig 分包配置；false 时读取远端配置表 */
-const USE_LOCAL_GAME_CONFIG = true;
+const USE_LOCAL_GAME_CONFIG = false;
 /** 本地配置资源分包名称 */
 const LOCAL_GAME_CONFIG_BUNDLE_NAME = 'gameConfig';
 /** 游戏配置 CDN 根地址 
  * https://cdn.taozigame.com/lt/iaa2/CosmicHotdog/production/wx/9.01/gameConfig
  * https://cdn.taozigame.com/lt/iaa2/CosmicHotdog/gameConfig
 */
-const GAME_CONFIG_CDN_URL = 'https://cdn.taozigame.com/lt/iaa2/CosmicHotdog/production/wx/1.0.22/gameConfig';
+const GAME_CONFIG_CDN_URL = 'https://cdn.taozigame.com/lt/iaa2/CosmicHotdog/production/wx/1.0.23/gameConfig';
 /** 单张配置表下载超时时间（毫秒） */
 const CONFIG_REQUEST_TIMEOUT = 3000;
 /** 配置表并发下载数量，抖音小游戏按平台请求上限使用十五路 */
@@ -90,6 +90,8 @@ export class DataConfig {
     private _activeRemoteRequestSet: Set<XMLHttpRequest> = new Set();
     /** 当前按需加载的关卡波次任务，同关卡并发请求共用一次加载 */
     private readonly _spawnWaveLoadingTaskMap: Map<string, Promise<void>> = new Map();
+    /** 单张关卡波次表的远端请求上限，包含首次请求 */
+    private readonly _spawnWaveRequestLimit = 5;
 
     public static get instance(): DataConfig {
         if (!this._instance) {
@@ -138,23 +140,48 @@ export class DataConfig {
     /** 入场前加载当前关卡波次，同次启动重复进入时复用内存缓存 */
     public async ensureSpawnWaveLoaded(tableName: string) {
         await this.ensureLoaded();
-        if (this._tableMap[tableName] !== undefined) {
-            return;
-        }
         if (!/^spawnWaveData\d+$/.test(tableName)) {
             throw new Error(`[DataConfig] 关卡波次表名非法: table=${tableName}`);
+        }
+        if (this._tableMap[tableName] !== undefined) {
+            try {
+                this.validateRawTable(tableName, this._tableMap[tableName]);
+                return;
+            } catch (error) {
+                console.warn(`[DataConfig] 内存关卡波次无效，重新加载: table=${tableName}, error=${this.getErrorMessage(error)}`);
+                delete this._tableMap[tableName];
+                delete this._idMapByTable[tableName];
+            }
         }
         /** 当前波次正在进行的加载任务 */
         let task = this._spawnWaveLoadingTaskMap.get(tableName);
         if (task === undefined) {
-            task = this.loadSpawnWaveTable(tableName);
+            task = this.loadSpawnWaveTable(tableName).finally(() => {
+                this._spawnWaveLoadingTaskMap.delete(tableName);
+            });
             this._spawnWaveLoadingTaskMap.set(tableName, task);
         }
-        try {
-            await task;
-        } finally {
-            this._spawnWaveLoadingTaskMap.delete(tableName);
+        await task;
+    }
+
+    /** 主页资源预热结束后逐张补齐关卡波次，进入战斗即停止派发下一张 */
+    public async preloadSpawnWaveTables(shouldContinue: () => boolean) {
+        await this.ensureLoaded();
+        /** 从正式地图配置取得波次表并去重，不硬编码关卡数量 */
+        const tableNames = new Set(Object.values(this.getTable<Record<string, { spawnWave: string }>>('mapData'))
+            .map(map => map.spawnWave));
+        /** 本轮失败仍继续处理其他关卡，下次回主页再补齐 */
+        let completed = true;
+        for (const tableName of tableNames) {
+            if (!shouldContinue()) return false;
+            try {
+                await this.ensureSpawnWaveLoaded(tableName);
+            } catch (error) {
+                completed = false;
+                console.warn(`[DataConfig] 后台关卡波次下载失败: table=${tableName}, error=${this.getErrorMessage(error)}`);
+            }
         }
+        return completed;
     }
 
     /** 加载并发布单张波次表，远程不可用时沿用该表已校验的本地缓存 */
@@ -168,14 +195,24 @@ export class DataConfig {
         } else {
             /** 当前波次表的历史缓存 */
             const cachedTable = this.loadCachedTableList([tableName])[0];
-            try {
-                table = await this.loadRemoteTable(tableName, cachedTable);
-            } catch (error) {
-                if (cachedTable === undefined) {
+            // 无缓存时只对超时、网络异常和服务端临时失败重试。
+            /** 当前远端请求次数，包含首次请求 */
+            for (let attempt = 0; attempt < this._spawnWaveRequestLimit; attempt++) {
+                try {
+                    table = await this.loadRemoteTable(tableName, cachedTable);
+                    break;
+                } catch (error) {
+                    if (cachedTable !== undefined) {
+                        console.warn(`[DataConfig] 关卡波次更新失败，已使用本地缓存: table=${tableName}, error=${this.getErrorMessage(error)}`);
+                        table = cachedTable;
+                        break;
+                    }
+                    if (attempt + 1 < this._spawnWaveRequestLimit && /请求超时|网络请求失败|status=(?:5\d\d|429)\b/.test(this.getErrorMessage(error))) {
+                        console.warn(`[DataConfig] 关卡波次请求失败，正在重试: table=${tableName}, error=${this.getErrorMessage(error)}`);
+                        continue;
+                    }
                     throw new Error(`[DataConfig] 关卡波次加载失败且无有效缓存: table=${tableName}, error=${this.getErrorMessage(error)}`);
                 }
-                console.warn(`[DataConfig] 关卡波次更新失败，已使用本地缓存: table=${tableName}, error=${this.getErrorMessage(error)}`);
-                table = cachedTable;
             }
         }
         /** 校验完成后再写入缓存，失败不得发布半张配置 */
@@ -476,6 +513,11 @@ export class DataConfig {
     private validateRawTable(tableName: string, rawTable: unknown) {
         if (!rawTable || typeof rawTable !== 'object') {
             throw new Error(`[DataConfig] 配置表根节点非法: table=${tableName}`);
+        }
+        if (/^spawnWaveData\d+$/.test(tableName)
+            && (Array.isArray(rawTable) || Object.keys(rawTable).length === 0
+                || Object.values(rawTable).some(row => row === null || typeof row !== 'object' || Array.isArray(row)))) {
+            throw new Error(`[DataConfig] 关卡波次表为空或结构非法: table=${tableName}`);
         }
     }
 
