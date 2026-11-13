@@ -1,4 +1,5 @@
 import { js, Node } from 'cc';
+import { buildEndlessWeaponSkill } from './endlessEntryGrowth';
 
 /** 技能运行时初始化进度回调 */
 export type SkillRuntimeLoadProgressHandler = (completedCount: number, totalCount: number) => void;
@@ -246,6 +247,8 @@ export interface SkillRuntimeDefinition {
 
 /** 技能定义缓存中心 */
 export class SkillRuntimeData {
+    /** 每个无尽武器只缓存最近一次等级，不累计历史突破配置。 */
+    private _endlessSkillConfigMap = new Map<number, { level: number; config: BattleSkillRuntimeConfig }>();
     /** 配置表缓存中心 */
     private _dataConfig: DataConfig;
 
@@ -299,12 +302,25 @@ export class SkillRuntimeData {
     }
 
     /** 获取单个技能运行时配置 */
-    public getSkillRuntimeConfig(skillId: number, skillLevel: number = 1) {
+    public getSkillRuntimeConfig(skillId: number, skillLevel: number = 1, endless = false) {
         if (!Number.isSafeInteger(skillLevel) || skillLevel <= 0) {
             throw new Error(`[SkillRuntimeData] 技能等级非法: skillId=${skillId}, skillLevel=${skillLevel}`);
         }
         /** 当前技能定义及等级配置 */
         const definition = this.getSkillDefinition(skillId);
+        if (endless && skillId >= 1001 && skillId <= 1011) {
+            /** 原配置最大等级，始终从原满级模板计算。 */
+            const maxLevel = Math.max(...definition.configByLevel.keys());
+            if (skillLevel > maxLevel) {
+                /** 同等级重复刷新直接复用，避免重复应用组件配置。 */
+                const cached = this._endlessSkillConfigMap.get(skillId);
+                if (cached !== undefined && cached.level === skillLevel) return cached.config;
+                /** 本级突破配置仅由原满级数值推导。 */
+                const config = buildEndlessWeaponSkill(definition.configByLevel.get(maxLevel), skillLevel, maxLevel);
+                this._endlessSkillConfigMap.set(skillId, { level: skillLevel, config });
+                return config;
+            }
+        }
         // 主动、被动及进化技能保留原有单行数组，普通武器必须精确取等级行。
         if (definition.configByLevel.size === 1 && (skillId < 1001 || skillId > 1011)) {
             return definition.config;

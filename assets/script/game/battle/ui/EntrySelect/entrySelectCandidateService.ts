@@ -195,7 +195,7 @@ export class EntrySelectCandidateService {
                     continue;
                 }
             }
-            if (currentLevel + 1 > entryRuntime.maxLevel) {
+            if (!app.combatData.isEndlessMode && currentLevel + 1 > entryRuntime.maxLevel) {
                 continue;
             }
             return true;
@@ -227,7 +227,7 @@ export class EntrySelectCandidateService {
                     continue;
                 }
             }
-            if (currentLevel + 1 > weaponEntryRuntime.maxLevel) {
+            if ((!app.combatData.isEndlessMode || weaponEntryRuntime.isAdvance) && currentLevel + 1 > weaponEntryRuntime.maxLevel) {
                 continue;
             }
             return true;
@@ -289,12 +289,13 @@ export class EntrySelectCandidateService {
             }
             /** 下一可抽等级 */
             const nextLevel = currentLevel + 1;
-            if (nextLevel > entryRuntime.maxLevel) {
+            if (!app.combatData.isEndlessMode && nextLevel > entryRuntime.maxLevel) {
                 continue;
             }
 
             /** 下一等级运行时数据 */
-            const entryLevelRuntime = entryRuntime.levelMap.get(nextLevel);
+            const entryLevelRuntime = app.combatData.isEndlessMode
+                ? app.entryRuntimeData.getEntryLevelRuntime(entryRuntime.entryId, nextLevel, true) : entryRuntime.levelMap.get(nextLevel);
             if (!entryLevelRuntime) {
                 throw new Error(`[EntrySelectWindow] 词条等级配置不存在: entryId=${entryRuntime.entryId}, nextLevel=${nextLevel}`);
             }
@@ -363,12 +364,14 @@ export class EntrySelectCandidateService {
             }
             /** 下一可抽等级 */
             const nextLevel = currentLevel + 1;
-            if (nextLevel > weaponEntryRuntime.maxLevel) {
+            if ((!app.combatData.isEndlessMode || weaponEntryRuntime.isAdvance) && nextLevel > weaponEntryRuntime.maxLevel) {
                 continue;
             }
 
             /** 下一等级运行时数据 */
-            const weaponEntryLevelRuntime = weaponEntryRuntime.levelMap.get(nextLevel);
+            const weaponEntryLevelRuntime = app.combatData.isEndlessMode
+                ? app.weaponEntryRuntimeData.getWeaponEntryLevelRuntime(weaponEntryRuntime.entryId, nextLevel, true)
+                : weaponEntryRuntime.levelMap.get(nextLevel);
             if (!weaponEntryLevelRuntime) {
                 throw new Error(`[EntrySelectWindow] 武器词条等级配置不存在: entryId=${weaponEntryRuntime.entryId}, nextLevel=${nextLevel}`);
             }

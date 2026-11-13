@@ -239,7 +239,8 @@ export class BattleSkillSystem extends BaseWindow {
             throw new Error(`[BattleSkillSystem] 技能等级非法: skillId=${skillId}, skillLevel=${skillLevel}`);
         }
         /** 当前等级配置，只有配置行切换时重新应用组件参数 */
-        const skillRuntimeConfig = app.skillRuntimeData.getSkillRuntimeConfig(record.skillId, safeSkillLevel);
+        const skillRuntimeConfig = app.skillRuntimeData.getSkillRuntimeConfig(record.skillId, safeSkillLevel,
+            app.combatData.isEndlessMode && casterNode === app.combatData.heroData.node);
         if (record.skillRuntimeConfig !== skillRuntimeConfig) {
             record.skillConfig.applyRuntimeConfig(skillRuntimeConfig);
             record.skillRuntimeConfig = skillRuntimeConfig;
@@ -495,37 +496,9 @@ export class BattleSkillSystem extends BaseWindow {
         this._isPaused = false;
     }
 
-    /** Boss 死亡后停止玩家后续自动施法 */
+    /** 无尽拾取期间继续战斗，普通关卡胜利后停止玩家自动施法。 */
     private onBossDead() {
-        this._isHeroAutoCastStopped = true;
-    }
-
-    /** 无尽模式 Boss 拾取阶段结束后恢复玩家自动施法 */
-    public async resumeHeroAutoCastAfterBoss() {
-        this._isHeroAutoCastStopped = false;
-        /** 让已退出的自动施法循环先完成异步收尾 */
-        await Promise.resolve();
-        for (const record of this._skillRecordMap.values()) {
-            if (record.casterNode !== app.combatData.heroData.node) {
-                continue;
-            }
-            const isSelfManagedAutoSkill = record.skillConfig.isSelfManagedAutoSkill;
-            if (isSelfManagedAutoSkill === undefined || !isSelfManagedAutoSkill.call(record.skillConfig)) {
-                continue;
-            }
-            const onSkillSourceRegistered = record.skillConfig.onSkillSourceRegistered;
-            if (onSkillSourceRegistered === undefined) {
-                throw new Error(`[BattleSkillSystem] 自管理自动技能缺少启动入口: skillId=${record.skillId}`);
-            }
-            /** 当前英雄自管理自动技能重启任务 */
-            const restartTask = onSkillSourceRegistered.call(
-                record.skillConfig,
-                this.buildSkillSourceRuntime(record),
-            );
-            restartTask.catch((error) => {
-                console.error(`[BattleSkillSystem] 自管理自动技能重启失败: skillId=${record.skillId}`, error);
-            });
-        }
+        if (!app.combatData.isEndlessMode) this._isHeroAutoCastStopped = true;
     }
 
     /** 统一预热战斗技能指示器对象池 */

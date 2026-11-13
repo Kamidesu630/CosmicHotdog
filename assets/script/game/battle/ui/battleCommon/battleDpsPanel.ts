@@ -300,7 +300,9 @@ export class BattleDpsPanel extends BaseWindow {
     private async loadSkillIconSpriteFrame(skillId: number, skillLevel: number) {
         const weaponEntryRuntime = app.weaponEntryRuntimeData.findWeaponEntryRuntimeBySkillId(skillId);
         if (weaponEntryRuntime !== null) {
-            const weaponEntryLevelRuntime = weaponEntryRuntime.levelMap.get(skillLevel);
+            const weaponEntryLevelRuntime = app.combatData.isEndlessMode
+                ? app.weaponEntryRuntimeData.getWeaponEntryLevelRuntime(weaponEntryRuntime.entryId, skillLevel, true)
+                : weaponEntryRuntime.levelMap.get(skillLevel);
             if (weaponEntryLevelRuntime === undefined) {
                 throw new Error(`[BattleDpsPanel] 武器词条等级配置不存在: skillId=${skillId}, level=${skillLevel}, entryId=${weaponEntryRuntime.entryId}`);
             }

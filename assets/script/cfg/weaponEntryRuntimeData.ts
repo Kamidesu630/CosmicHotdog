@@ -1,4 +1,5 @@
 import { DataConfig } from './dataConfig';
+import { buildEndlessWeaponDescription } from './endlessEntryGrowth';
 
 /** 暂停开放进化词条，保留配置与旧存档兼容能力 */
 export const WEAPON_ADVANCE_ENABLED: boolean = false;
@@ -98,6 +99,17 @@ export interface WeaponEntryRuntime {
 }
 
 export class WeaponEntryRuntimeData {
+    /** 无尽允许基础武器继续升级，进化规则仍沿用原配置。 */
+    public getWeaponEntryLevelRuntime(entryId: number, level: number, endless = false) {
+        /** 当前武器与原满级模板。 */
+        const runtime = this.getWeaponEntryRuntime(entryId);
+        if (endless && !runtime.isAdvance && level > runtime.maxLevel) {
+            if (!Number.isSafeInteger(level)) throw new Error(`[WeaponEntryRuntimeData] 无尽武器等级非法: ${level}`);
+            return { ...runtime.levelMap.get(runtime.maxLevel), level,
+                desc: buildEndlessWeaponDescription(runtime.skillId, level - runtime.maxLevel) };
+        }
+        return runtime.levelMap.get(level);
+    }
     /** 配置表缓存中心 */
     private _dataConfig: DataConfig;
 

@@ -1,4 +1,4 @@
-import { _decorator, BlockInputEvents, Canvas, Color, director, instantiate, isValid, Label, Node, Prefab, screen, Sprite, SpriteFrame, tween, UITransform, Vec3 } from 'cc';
+import { _decorator, BlockInputEvents, Canvas, Color, director, instantiate, isValid, Label, Node, Prefab, RichText, screen, Sprite, SpriteFrame, tween, UITransform, Vec3 } from 'cc';
 import { BaseWindow } from '../../framework/base/baseWindow';
 import app from '../../app';
 import { AppEventType } from '../../appEventType';
@@ -7,6 +7,7 @@ import { PhyscialUpdate } from '../common/physcialUpdate';
 import { RewardAdType } from './rewardAdPopUpWindow';
 import { BattleMode } from '../../model/combatData';
 import { HomeNoviceTutorial, HomeTutorialStep } from './homeNoviceTutorial';
+import { RewardedVideoAdPlacement } from '../../framework/manager/sdkMgr';
 const { ccclass } = _decorator;
 
 /** 启动页功能入口的通关解锁编号 */
@@ -52,9 +53,12 @@ export class StartWindow extends BaseWindow {
     private _dailySignRed: Node = null;
     /** 签到红点最近刷新日期 */
     private _dailySignDate = 0;
+    /** 最近展示的无尽免费次数，共用秒级调度时只在变化后改文本。 */
+    private _endlessFreeRemainCount = -1;
     /** 共用秒级调度，仅跨日时更新签到红点 */
     private readonly _dailySignTick = () => {
         if (this._dailySignDate !== app.userModel.dailySign.today) this.refreshDailySignRedPoint();
+        if (this._endlessFreeRemainCount !== app.userModel.endlessFreeRemainCount) this.refreshEndlessEntryCount();
     };
 
     /** 按钮防重复点击时间戳 */
@@ -81,6 +85,7 @@ export class StartWindow extends BaseWindow {
         super();
         this.views["setting"] = null;
         this.views["startBtn"] = null;
+        this.views['startBtn_2'] = null;
         this.views["endless"] = null;
         this.views['modeText_1'] = null;
         this.views['modeText_2'] = null;
@@ -119,6 +124,8 @@ export class StartWindow extends BaseWindow {
         this._dailySignRed = this.views['dailyCheckIn'].getChildByName('btn').getChildByName('red');
         this.bindClickEvent(this.views['setting'], this.onClickSetting,true);
         this.bindClickEvent(this.views["startBtn"],this.onClickStart,true);
+        this.bindClickEvent(this.views['startBtn_2'], this.openEndlessMode, true);
+        this.refreshEndlessEntryCount();
         this.bindClickEvent(this.views['stats'], this.openShopAttributeWindow,true);
         this.bindClickEvent(this.views['task'], this.openTaskWindow,true);
         this.bindClickEvent(this.views['hero'], this.openHeroWindow,true);
@@ -570,16 +577,53 @@ export class StartWindow extends BaseWindow {
             await app.uiMgr.showUniqueWindow(AppEventType.GAME_TIPS_POP_UP_WINDOW, confirmData);
             return;
         }
-        this.enterNewEndlessBattle();
+        await this.enterNewEndlessBattle();
     }
 
-    /** 开始新无尽战斗，确认前不覆盖存档 */
-    private enterNewEndlessBattle() {
+    /** 新局统一检查次数，续局不会经过此入口。 */
+    private async enterNewEndlessBattle() {
+        if (app.combatData.isBattleFlowActive) return;
+        if (app.userModel.endlessFreeRemainCount > 0) {
+            this.beginNewEndlessBattle(app.userModel.dailySign.today);
+            return;
+        }
+        /** 免费次数用尽时明确询问广告，不自动播放。 */
+        const data: TipsPopUpWindowData = {
+            title: '提示', content: '是否观看广告进入？', confirmType: TipsPopUpConfirmType.REWARDED_AD,
+            onConfirm: () => this.enterEndlessBattleByAd(), onCancel: () => {},
+        };
+        app.sdkMgr.trackRewardedVideoAdPlacementShow(RewardedVideoAdPlacement.OTHER);
+        await app.uiMgr.showUniqueWindow(AppEventType.GAME_TIPS_POP_UP_WINDOW, data);
+    }
+
+    /** 完整观看后只授权本次新局，取消或失败均保留在启动页。 */
+    private async enterEndlessBattleByAd() {
+        if (this._isStartButtonOpening || app.combatData.isBattleFlowActive) return;
+        this._isStartButtonOpening = true;
+        try {
+            /** 广告属于外部异步输入，返回时确认仍是当前有效页面。 */
+            const rewarded = await app.sdkMgr.playRewardedVideo(RewardedVideoAdPlacement.OTHER);
+            if (!rewarded || !this.isValid || app.combatData.isBattleFlowActive) return;
+            this.beginNewEndlessBattle();
+        } finally {
+            this._isStartButtonOpening = false;
+        }
+    }
+
+    /** 已获免费或广告授权后才清理旧局，并把扣次日期交给战斗加载流程。 */
+    private beginNewEndlessBattle(freeEntryDate?: number) {
         if (app.combatData.isBattleFlowActive) return;
         app.combatData.battleMode = BattleMode.ENDLESS;
         app.combatData.mapId = 1;
         app.battleSaveSystem.clearSave(BattleMode.ENDLESS);
-        app.notification.emit(AppEventType.GAME_BATTLE_WINDOW);
+        app.notification.emit(AppEventType.GAME_BATTLE_WINDOW, freeEntryDate === undefined ? undefined : { endlessFreeEntryDate: freeEntryDate });
+    }
+
+    /** 富文本统一加粗、白字和两像素黑描边，仅次数使用橙色。 */
+    private refreshEndlessEntryCount() {
+        this._endlessFreeRemainCount = app.userModel.endlessFreeRemainCount;
+        this.views['startBtn_2'].getChildByName('txt').getComponent(RichText).string =
+            `<b><outline color=#000000 width=2><color=#FFFFFF>（今日免费次数<color=#FFA300>${this._endlessFreeRemainCount}/1</color>）</color></outline></b>`;
     }
 
     /** 确认后恢复局内存档并进入战斗 */

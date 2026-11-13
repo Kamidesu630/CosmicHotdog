@@ -1,5 +1,6 @@
 import type { SpawnEnemyRuntime, SpawnWaveRuntime } from './enemySpawnData';
 import type { MonsterEcologyRow } from './monsterEcology';
+import { applyCombatPowerCorrection, buildCombatPowerCorrection, readEnemySpawnScaling, EnemySpawnScaling } from './enemyStageBalance';
 
 /** 无尽对标的主线数值及奖励配置。 */
 export interface EndlessReferenceMap {
@@ -13,6 +14,18 @@ export interface EndlessReferenceMap {
     eliteAttributeMultiplier: number[];
     /** 首领五项倍率。 */
     bossAttributeMultiplier: number[];
+    /** 下半场普通怪五项倍率。 */
+    secondHalfMultiplier?: number[];
+    /** 下半场精英独立倍率，旧表未配置时沿用普通怪倍率。 */
+    secondHalfEliteMultiplier?: number[];
+    /** 下半场集群狼和飞龙独立倍率。 */
+    secondHalfClusterWolfMultiplier?: number[];
+    /** 下半场散怪生命与经验覆盖，空数组表示不覆盖。 */
+    secondHalfNormalHealthExpMultiplier?: number[];
+    /** 下半场集群生命与经验覆盖，空数组表示不覆盖。 */
+    secondHalfClusterHealthExpMultiplier?: number[];
+    /** 下半场首领独立倍率。 */
+    secondHalfBossMultiplier?: number[];
     /** 主线精英生态。 */
     monsterEcologyId: number;
 }
@@ -27,10 +40,49 @@ export class EndlessModeRules {
     private readonly _clusterCounts = [1, 2, 2, 3, 3];
     /** 每阶段五波每群的怪物数量。 */
     private readonly _monsterCounts = [10, 10, 15, 15, 20];
+    /** 每提升一个五波难度阶段，集群基数增加一群。 */
+    private readonly _clusterGrowthPerStage = 1;
+    /** 每提升一个五波难度阶段，每群基数增加一只。 */
+    private readonly _monsterGrowthPerStage = 1;
     /** 怪物依次单种、相邻混搭登场，全部登场后排除蜘蛛混搭。 */
     private readonly _monsterOrder = [110, 101, 108, 152, 105, 104, 106, 107, 103];
-    /** 五波难度阶段的战力锚点，三百波之后沿末段斜率增长。 */
-    private readonly _powerAnchors = [[5, 200], [50, 10000], [100, 20000], [200, 30000], [300, 40000]];
+    /** v3战力锚点前移至原波数的六成，一百八十波后沿末段斜率增长。 */
+    private readonly _powerAnchors = [[5, 200], [30, 10000], [60, 20000], [120, 30000], [180, 40000]];
+
+    /** 只在开波合成半场及战力差额倍率，首波散怪使用上半场，出生时直接复用快照。 */
+    public buildSpawnScalings(wave: number, map: EndlessReferenceMap, heroPower: number) {
+        /** 当前五波目标战力的修正，不随局内临时属性变化。 */
+        const correction = buildCombatPowerCorrection(this.getPower(wave), heroPower);
+        /** 主线普通怪的基础属性。 */
+        const normal = readEnemySpawnScaling(map.normalAttributeMultiplier);
+        /** 独立半场倍率相乘，生命与攻击再应用一次战力差额修正。 */
+        const combine = (base: Readonly<EnemySpawnScaling>, values: number[]) => {
+            /** 当前类型的下半场五项倍率。 */
+            const half = readEnemySpawnScaling(values);
+            return applyCombatPowerCorrection({ health: base.health * half.health, attack: base.attack * half.attack,
+                armor: base.armor * half.armor, speed: base.speed * half.speed, experience: base.experience * half.experience }, correction);
+        };
+        /** 开局首波散怪使用上半场基础属性，后续普通怪使用下半场，均保留战力差额修正。 */
+        const enemy = wave === 1 ? applyCombatPowerCorrection(normal, correction) : combine(normal, map.secondHalfMultiplier);
+        /** 主线覆盖值相对普通怪基础计算，不再次叠乘通用半场倍率。 */
+        const overrideNormal = (values: number[]) => {
+            if (values === undefined) return enemy;
+            if (!Array.isArray(values) || (values.length !== 0 && (values.length !== 2
+                || values.some(value => !Number.isFinite(value) || value <= 0)))) {
+                throw new Error('[EndlessModeRules] 下半场生命经验覆盖必须包含两个正数');
+            }
+            if (values.length === 0) return enemy;
+            return Object.freeze({ ...enemy, health: normal.health * values[0] * correction.health,
+                experience: normal.experience * values[1] });
+        };
+        /** 集群与狼群使用主线相同的独立覆盖规则。 */
+        const cluster = overrideNormal(map.secondHalfClusterHealthExpMultiplier);
+        return { enemy, normal: overrideNormal(map.secondHalfNormalHealthExpMultiplier), cluster,
+            wolf: map.secondHalfClusterWolfMultiplier === undefined ? cluster : combine(normal, map.secondHalfClusterWolfMultiplier),
+            elites: combine(readEnemySpawnScaling(map.eliteAttributeMultiplier), map.secondHalfEliteMultiplier === undefined
+                ? map.secondHalfMultiplier : map.secondHalfEliteMultiplier),
+            boss: combine(readEnemySpawnScaling(map.bossAttributeMultiplier), map.secondHalfBossMultiplier) };
+    }
 
     /** 波次在外部存档边界必须为正整数。 */
     public validateWave(wave: number) {
@@ -86,18 +138,22 @@ export class EndlessModeRules {
     }
 
     /** 按波次直接生成当前模板，不累计历史波次。 */
-    public buildWave(wave: number, maps: Record<string, EndlessReferenceMap>, eliteOrder: number[]): SpawnWaveRuntime {
+    public buildWave(wave: number, maps: Record<string, EndlessReferenceMap>, eliteOrder: number[], useLegacyPopulation = false): SpawnWaveRuntime {
         this.validateWave(wave);
         /** 当前难度阶段与阶段内位置。 */
         const stage = Math.floor((wave - 1) / this._stageWaves), phase = (wave - 1) % this._stageWaves;
         /** 全物种完成单种登场的阶段数。 */
         const introductionStages = this._monsterOrder.length * 2 - 1;
-        /** 全物种登场之后累加集群数。 */
-        const extraGroups = stage < introductionStages ? 0 : 1 + Math.floor((stage - introductionStages) / this._stageWaves);
+        /** 旧人口仅用于验证和迁移既有续局，当前规则从前期开始逐阶段累加。 */
+        const extraGroups = useLegacyPopulation
+            ? stage < introductionStages ? 0 : 1 + Math.floor((stage - introductionStages) / this._stageWaves)
+            : stage * this._clusterGrowthPerStage;
         /** 首阶段先扣除开局散怪，其余阶段从第一群开始。 */
         const clusterPhase = stage === 0 ? Math.max(0, wave - 2) : phase;
         /** 本波实际集群数，首波使用散怪。 */
         const groups = wave === 1 ? 0 : this._clusterCounts[clusterPhase] + extraGroups;
+        /** 阶段内的数量节奏叠加阶段成长，切换物种时不重置累计数量。 */
+        const monstersPerGroup = this._monsterCounts[clusterPhase] + (useLegacyPopulation ? 0 : stage * this._monsterGrowthPerStage);
         /** 当前波参与的物种。 */
         const species = stage < introductionStages
             ? stage % 2 === 0 ? [this._monsterOrder[stage / 2]]
@@ -112,8 +168,8 @@ export class EndlessModeRules {
         } else {
             for (let group = 0; group < groups; group++) {
                 for (let index = 0; index < species.length; index++) {
-                    entries.push({ enemyId: species[index], count: Math.floor(this._monsterCounts[clusterPhase] / species.length)
-                        + (index < this._monsterCounts[clusterPhase] % species.length ? 1 : 0), spawnInterval: 0, clusterIndex: group });
+                    entries.push({ enemyId: species[index], count: Math.floor(monstersPerGroup / species.length)
+                        + (index < monstersPerGroup % species.length ? 1 : 0), spawnInterval: 0, clusterIndex: group });
                 }
             }
         }

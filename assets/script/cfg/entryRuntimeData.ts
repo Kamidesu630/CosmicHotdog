@@ -1,5 +1,6 @@
 import { DataConfig, DataConfigRow } from './dataConfig';
 import { EffectRuntime, EffectRuntimeData } from './effectRuntimeData';
+import { buildEndlessEntryLevel } from './endlessEntryGrowth';
 
 /** 词条原始配置 */
 interface OptionRow extends DataConfigRow {
@@ -84,6 +85,13 @@ export interface EntryRuntime {
 }
 
 export class EntryRuntimeData {
+    /** 无尽按需推导属性等级，不把无限等级写入静态索引。 */
+    public getEntryLevelRuntime(entryId: number, level: number, endless = false) {
+        /** 当前词条基础配置。 */
+        const runtime = this.getEntryRuntime(entryId);
+        return endless && !runtime.isInstant && level > runtime.maxLevel
+            ? buildEndlessEntryLevel(runtime, level) : runtime.levelMap.get(level);
+    }
     /** 配置表缓存中心 */
     private _dataConfig: DataConfig;
 

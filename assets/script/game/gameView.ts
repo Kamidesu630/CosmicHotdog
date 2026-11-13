@@ -471,7 +471,7 @@ export class GameView extends BaseView {
     }
 
     /** 启动正常游戏模式 */
-    public async startNormalGame() {
+    public async startNormalGame(data?: { endlessFreeEntryDate: number }) {
         app.uiMgr.invalidateWindowRequests(AppEventType.GAME_BATTLE_PREP_WINDOW);
         if (this._isBattleTransitionRunning) {
             return;
@@ -491,6 +491,11 @@ export class GameView extends BaseView {
             this.startBattleWindowResourceWarmupInBackground();
             if (app.directPlayMgr.isActive) {
                 app.directPlayMgr.markBattleReady();
+            }
+            // 只有免费新局携带日期；地图、HUD和入场流程全部成功后才扣次。
+            if (data !== undefined) {
+                if (app.combatData.battleMode !== BattleMode.ENDLESS) throw new Error('[GameView] 无尽免费授权不能用于普通模式');
+                app.userModel.consumeEndlessFreeEntry(data.endlessFreeEntryDate);
             }
         }
         catch (error) {

@@ -119,7 +119,8 @@ export class EntrySelectCard extends BaseWindow {
         this.updateStarSlots(6, statsEntryCandidate.nextLevel);
         /** 词条运行时数据 */
         const entryRuntime = statsEntryCandidate.entryRuntime;
-        this._starLayout.active = !entryRuntime.isInstant;
+        this._starLayout.active = !entryRuntime.isInstant && !app.combatData.isEndlessMode;
+        if (entryRuntime.isInstant) this.views['entry'].getChildByName('levelTxt').active = false;
         /** 词条等级运行时数据 */
         const entryLevelRuntime = statsEntryCandidate.entryLevelRuntime;
         /** 效果名称文本 */
@@ -224,6 +225,7 @@ export class EntrySelectCard extends BaseWindow {
         /** 本次展示版本 */
         const displayVersion = this.prepareDisplay(clickHandler);
         this._starLayout.active = false;
+        this.views['entry'].getChildByName('levelTxt').active = false;
         /** 词条图标资源 */
         const iconSpriteFrame = await app.loadResMgr.loadAsset<SpriteFrame>(
             colorAffixRuntime.icon + '/spriteFrame',
@@ -280,6 +282,14 @@ export class EntrySelectCard extends BaseWindow {
     /** 复用时只更新星位与空星、亮星的显隐 */
     private updateStarSlots(slotCount: number, litCount: number) {
         this.initializeStarSlots();
+        /** 无尽以实际等级替代星星，普通模式隐藏等级文本。 */
+        const levelText = this.views['entry'].getChildByName('levelTxt');
+        levelText.active = app.combatData.isEndlessMode;
+        if (app.combatData.isEndlessMode) {
+            this._starLayout.active = false;
+            levelText.getComponent(Label).string = `Lv.${litCount}`;
+            return;
+        }
         this._starLayout.active = true;
         for (let i = 0; i < this._starSlots.length; i++) {
             const slot = this._starSlots[i];

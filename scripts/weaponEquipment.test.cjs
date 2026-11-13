@@ -213,12 +213,12 @@ test('无尽新局同样确认未装备，取消保留状态，确认不重复�
     /** 无尽模式的可观察状态 */
     const events = [];
     let confirmData;
-    const app = { userModel: { useHeroId: 1, equipment: createEquipment() }, combatData: { isBattleFlowActive: false },
+    const app = { userModel: { useHeroId: 1, equipment: createEquipment(), endlessFreeRemainCount: 1, dailySign: { today: 1 } }, combatData: { isBattleFlowActive: false },
         battleSaveSystem: { clearSave() { events.push('clear'); } },
         uiMgr: { async showUniqueWindow(event, data) { confirmData = data; } },
         notification: { emit() { events.push('enter'); app.combatData.isBattleFlowActive = true; } } };
     /** 正式无尽新局入口 */
-    const Window = extractClass('assets/script/game/window/startWindow.ts', ['startNewEndlessBattle', 'enterNewEndlessBattle'],
+    const Window = extractClass('assets/script/game/window/startWindow.ts', ['startNewEndlessBattle', 'enterNewEndlessBattle', 'beginNewEndlessBattle'],
         { app, BattleMode: { ENDLESS: 'endless' }, TipsPopUpConfirmType: { NORMAL: 0 }, AppEventType: {} });
     const window = new Window();
     await window.startNewEndlessBattle();

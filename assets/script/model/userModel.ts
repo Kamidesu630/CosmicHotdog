@@ -82,6 +82,8 @@ interface UserSettingCacheData {
 
 /** 用户本地进度缓存 */
 interface UserProgressCacheData {
+    /** 最近一次免费进入无尽的本地自然日，旧存档缺失时尚未使用。 */
+    endlessFreeEntryDate?: number;
     /** v2签到补发和装备解锁赠品迁移标识，不能依赖当前是否持有装备判断。 */
     balanceV2Migrated?: boolean;
     /** 下一场新开对局生效的增益道具编号，旧存档没有。 */
@@ -186,6 +188,25 @@ export const REVIVE_COIN_ITEM_ID = 20005;
 export const TREASURE_MAP_ITEM_ID = 20006;
 
 export class UserModel{
+    /** 最近一次成功免费进入无尽的本地零点时间戳。 */
+    private _endlessFreeEntryDate = 0;
+
+    /** 每个本地自然日一次免费新局，时间回拨不会重复赠送。 */
+    public get endlessFreeRemainCount() {
+        return this.dailySign.today > this._endlessFreeEntryDate ? 1 : 0;
+    }
+
+    /** 战斗加载成功后才提交免费次数，跨午夜加载仍记入申请当天。 */
+    public consumeEndlessFreeEntry(date: number) {
+        if (!Number.isSafeInteger(date) || date <= this._endlessFreeEntryDate || date > this.dailySign.today) {
+            throw new Error(`[UserModel] 无尽免费入场日期非法或已使用: date=${date}`);
+        }
+        /** 写入失败时恢复原次数，不能出现扣次但没有存档的状态。 */
+        const previous = this._endlessFreeEntryDate;
+        this._endlessFreeEntryDate = date;
+        try { this.saveToLocalCache(); }
+        catch (error) { this._endlessFreeEntryDate = previous; throw error; }
+    }
     /** 补发状态与奖励进入同一份账号快照。 */
     private _balanceV2Migrated = false;
 
@@ -1508,6 +1529,7 @@ export class UserModel{
             },
             progress: {
                 equipment: this.equipment.snapshot(),
+                endlessFreeEntryDate: this._endlessFreeEntryDate,
                 pendingTreasureMapToken: this._pendingTreasureMapToken,
                 balanceV2Migrated: this._balanceV2Migrated,
                 pendingBattleBuffs: this._pendingBattleBuffs.slice(),
@@ -1555,6 +1577,12 @@ export class UserModel{
 
     /** 应用进度缓存 */
     private applyProgressCacheData(progressCacheData: UserProgressCacheData) {
+        /** 仅兼容旧存档缺失字段，非法日期明确暴露。 */
+        const endlessDate = progressCacheData.endlessFreeEntryDate;
+        if (endlessDate !== undefined && (!Number.isSafeInteger(endlessDate) || endlessDate < 0)) {
+            throw new Error('[UserModel] 无尽免费次数存档日期非法');
+        }
+        this._endlessFreeEntryDate = endlessDate === undefined ? 0 : endlessDate;
         /** 旧用户存档没有待生效宝图 */
         const treasureMapToken = progressCacheData.pendingTreasureMapToken;
         if (progressCacheData.balanceV2Migrated !== undefined && typeof progressCacheData.balanceV2Migrated !== 'boolean') throw new Error('[UserModel] v2迁移状态非法');

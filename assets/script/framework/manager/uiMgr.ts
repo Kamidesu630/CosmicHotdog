@@ -107,7 +107,7 @@ export class UIMgr extends BaseMgr {
         const requestVersion = this.getWindowRequestVersion(eventName);
         /** 当前窗口配置 */
         const windowConfig = this.windowConfig.getWindowConfig(eventName);
-        /** 仅等待未就绪的远程分包，超过三秒才显示全局转圈 */
+        /** 仅在实际等待缺失分包时申请延迟转圈，不按页面停留时间显示。 */
         await this.preloadMissingBundlesIfNeed([windowConfig.bundleName]);
         const { config, prefab } = await this.loadWindowPrefab(eventName);
         if (requestVersion !== this.getWindowRequestVersion(eventName)) {

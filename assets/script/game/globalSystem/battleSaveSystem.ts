@@ -193,7 +193,7 @@ export class BattleSaveSystem {
             battleBuffs: app.combatData.battleBuffs.slice(),
             experienceUnit: app.dataConfig.getTable('dropItemData')['502'].effectValue[0],
             version: this._saveVersion,
-            endlessRulesVersion: app.combatData.isEndlessMode ? 1 : undefined,
+            endlessRulesVersion: app.combatData.isEndlessMode ? 2 : undefined,
             battleMode: app.combatData.battleMode,
             mapId: app.combatData.mapId,
             worldSeed: app.combatData.worldSeed,
@@ -554,7 +554,7 @@ export class BattleSaveSystem {
         const enemySpawnData = new EnemySpawnData();
         enemySpawnData.initUI(snapshot.mapId, snapshot.battleMode);
         if (snapshot.battleMode === BattleMode.ENDLESS) {
-            if (snapshot.endlessRulesVersion !== 1) throw new Error('[BattleSaveSystem] 旧无尽存档与新版波次不兼容');
+            if (snapshot.endlessRulesVersion !== 1 && snapshot.endlessRulesVersion !== 2) throw new Error('[BattleSaveSystem] 旧无尽存档与新版波次不兼容');
             enemySpawnData.prepareEndlessWave(snapshot.wave);
         }
         const saveWaveRuntime = enemySpawnData.getCurrentStageRuntime().waveMap.get(snapshot.wave);
@@ -563,6 +563,11 @@ export class BattleSaveSystem {
         }
         /** 怪物配置，用于校验外部存档目标 */
         const unitTable = app.dataConfig.getTable<Record<string, { unitType: string }>>('unitData');
+        /** 旧人口规则按原模板校验后迁移考核条目，普通怪仍沿用当前波重开。 */
+        const endlessPopulationMigrated = snapshot.battleMode === BattleMode.ENDLESS && snapshot.endlessRulesVersion === 1;
+        if (endlessPopulationMigrated) {
+            this.migrateEndlessWavePopulation(snapshot, enemySpawnData.buildLegacyEndlessWave(snapshot.wave), saveWaveRuntime, unitTable);
+        }
         if (snapshot.bosses !== undefined) {
             if (snapshot.bosses.finalEliteSpawned !== undefined
                 && (typeof snapshot.bosses.finalEliteSpawned !== 'boolean'
@@ -695,14 +700,16 @@ export class BattleSaveSystem {
         for (let i = 0; i < snapshot.entryList.length; i++) {
             const entryData = snapshot.entryList[i];
             const entryRuntime = app.entryRuntimeData.getEntryRuntime(entryData.entryId);
-            if (entryRuntime.levelMap.get(entryData.level) === undefined) {
+            if ((snapshot.battleMode === BattleMode.ENDLESS
+                ? app.entryRuntimeData.getEntryLevelRuntime(entryData.entryId, entryData.level, true) : entryRuntime.levelMap.get(entryData.level)) === undefined) {
                 throw new Error(`[BattleSaveSystem] 词条等级不存在: entryId=${entryData.entryId}, level=${entryData.level}`);
             }
         }
         for (let i = 0; i < snapshot.weaponList.length; i++) {
             const weaponData = snapshot.weaponList[i];
             const weaponEntryRuntime = app.weaponEntryRuntimeData.getWeaponEntryRuntime(weaponData.entryId);
-            if (weaponEntryRuntime.levelMap.get(weaponData.level) === undefined) {
+            if ((snapshot.battleMode === BattleMode.ENDLESS
+                ? app.weaponEntryRuntimeData.getWeaponEntryLevelRuntime(weaponData.entryId, weaponData.level, true) : weaponEntryRuntime.levelMap.get(weaponData.level)) === undefined) {
                 throw new Error(`[BattleSaveSystem] 武器等级不存在: entryId=${weaponData.entryId}, level=${weaponData.level}`);
             }
         }
@@ -711,9 +718,44 @@ export class BattleSaveSystem {
         }
         /** 完整校验后才换算旧战斗的剩余生命，并与背包清理共用一次保存 */
         const combatValuesMigrated = this.migrateCombatValues(snapshot);
-        if (combatValuesMigrated || snapshot.battleBackpack !== undefined && snapshot.battleBackpack.length !== backpackCount) {
+        if (endlessPopulationMigrated || combatValuesMigrated || snapshot.battleBackpack !== undefined && snapshot.battleBackpack.length !== backpackCount) {
             this._localCacheMgr.setObject(LocalCacheModule.BATTLE, this.getCacheKey(snapshot.battleMode), snapshot);
         }
+    }
+
+    /** v3增加群数后重定位精英和首领条目，保留已生成、已死亡和存活快照。 */
+    private migrateEndlessWavePopulation(snapshot: BattleSaveSnapshot, previous: SpawnWaveRuntime, current: SpawnWaveRuntime,
+        units: Record<string, { unitType: string }>) {
+        this.validateEndlessWaveState(snapshot, previous, units);
+        /** 两版考核条目顺序不变，只有前置常规怪条目数量发生变化。 */
+        const oldTargets = previous.enemySpawnList.map((entry, index) => ({ entry, index }))
+            .filter(value => units[String(value.entry.enemyId)].unitType !== 'enemy');
+        const newTargets = current.enemySpawnList.map((entry, index) => ({ entry, index }))
+            .filter(value => units[String(value.entry.enemyId)].unitType !== 'enemy');
+        if (oldTargets.length !== newTargets.length) throw new Error('[BattleSaveSystem] 无尽考核目标数量不匹配，无法迁移');
+        /** 旧条目到新条目的固定映射。 */
+        const targetIndices = new Map<number, number>();
+        /** 常规怪按新模板重开，考核目标恢复旧生成进度。 */
+        const counts = current.enemySpawnList.map(() => 0);
+        for (let index = 0; index < oldTargets.length; index++) {
+            /** 同一序号的考核目标，编号必须保持一致。 */
+            const before = oldTargets[index], after = newTargets[index];
+            if (before.entry.enemyId !== after.entry.enemyId) throw new Error('[BattleSaveSystem] 无尽考核物种不匹配，无法迁移');
+            targetIndices.set(before.index, after.index);
+            counts[after.index] = snapshot.bosses.endlessWave.spawnedCounts[before.index];
+        }
+        /** 迁移入口只接受原有考核条目，不能把非法索引兜底成普通怪。 */
+        const remap = (index: number) => {
+            if (!targetIndices.has(index)) throw new Error('[BattleSaveSystem] 无尽考核来源非法，无法迁移');
+            return targetIndices.get(index);
+        };
+        for (const entry of snapshot.bosses.endlessWave.elites) entry.entryIndex = remap(entry.entryIndex);
+        for (const entry of snapshot.bosses.entries) {
+            if (entry.wave !== undefined) entry.entryIndex = remap(entry.entryIndex);
+        }
+        for (const progress of snapshot.bosses.spawnCounts) progress.entryIndex = remap(progress.entryIndex);
+        snapshot.bosses.endlessWave.spawnedCounts = counts;
+        snapshot.endlessRulesVersion = 2;
     }
 
     /** 新无尽考核目标与生成条目逐项核对，防止续局刷出重复奖励。 */
@@ -812,7 +854,9 @@ export class BattleSaveSystem {
 
         for (let i = 0; i < snapshot.entryList.length; i++) {
             const entryData = snapshot.entryList[i];
-            const entryLevelRuntime = app.entryRuntimeData.getEntryRuntime(entryData.entryId).levelMap.get(entryData.level) as EntryLevelRuntime;
+            const entryLevelRuntime = (app.combatData.isEndlessMode
+                ? app.entryRuntimeData.getEntryLevelRuntime(entryData.entryId, entryData.level, true)
+                : app.entryRuntimeData.getEntryRuntime(entryData.entryId).levelMap.get(entryData.level)) as EntryLevelRuntime;
             const hasApplied = heroStats.applyEntryLevelByGm(entryLevelRuntime, entryData.slotIndex);
             if (!hasApplied) {
                 throw new Error(`[BattleSaveSystem] 词条恢复失败: entryId=${entryData.entryId}`);
@@ -820,7 +864,9 @@ export class BattleSaveSystem {
         }
         for (let i = 0; i < snapshot.weaponList.length; i++) {
             const weaponData = snapshot.weaponList[i];
-            const weaponEntryLevelRuntime = app.weaponEntryRuntimeData.getWeaponEntryRuntime(weaponData.entryId).levelMap.get(weaponData.level) as WeaponEntryLevelRuntime;
+            const weaponEntryLevelRuntime = (app.combatData.isEndlessMode
+                ? app.weaponEntryRuntimeData.getWeaponEntryLevelRuntime(weaponData.entryId, weaponData.level, true)
+                : app.weaponEntryRuntimeData.getWeaponEntryRuntime(weaponData.entryId).levelMap.get(weaponData.level)) as WeaponEntryLevelRuntime;
             const hasApplied = heroWeapon.applyWeaponEntryLevelByGm(
                 weaponEntryLevelRuntime,
                 heroStats.weaponEntryTypeLimit,
@@ -841,7 +887,10 @@ export class BattleSaveSystem {
         /** 旧存档没有经验单位，按旧版本一经验单位换算。 */
         const experienceRatio = experienceUnit / (snapshot.experienceUnit === undefined ? 1 : snapshot.experienceUnit);
         /** 当前角色该等级的升级需求。 */
-        const needExp = app.heroRuntimeData.getHeroLevelRuntimeList(heroStats.heroData.expGroupId)[snapshot.heroLevel - 1].needExp;
+        /** 无尽超过末级后沿用末档经验需求，正常关卡仍按原等级精确读取。 */
+        const levelList = app.heroRuntimeData.getHeroLevelRuntimeList(heroStats.heroData.expGroupId);
+        const needExp = levelList[snapshot.battleMode === BattleMode.ENDLESS
+            ? Math.min(snapshot.heroLevel - 1, levelList.length - 1) : snapshot.heroLevel - 1].needExp;
         heroStats.restoreBattleExperience(
             snapshot.heroLevel,
             Math.min(snapshot.heroExperience * experienceRatio, needExp - 1),

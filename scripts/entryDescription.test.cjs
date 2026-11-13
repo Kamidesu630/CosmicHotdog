@@ -18,7 +18,7 @@ function createBuilder(overrides = new Map()) {
     /** 当前配置请求，验证描述取得实际目标等级。 */
     const requests = [];
     /** 由正式技能配置建立同名运行时字段。 */
-    const app = { skillRuntimeData: { getSkillRuntimeConfig(skillId, level = 1) {
+    const app = { combatData: { isEndlessMode: false }, skillRuntimeData: { getSkillRuntimeConfig(skillId, level = 1) {
         requests.push({ skillId, level });
         if (overrides.has(`${skillId}:${level}`)) return overrides.get(`${skillId}:${level}`);
         if (overrides.has(skillId)) return overrides.get(skillId);

@@ -76,11 +76,11 @@ function createColdStart(options = {}) {
         'buildStageWarmupSummary', 'sortWaveRuntime', 'sortEndlessWaveRuntime', 'sortNumber',
         'parseRequiredIntegerArray', 'parseRequiredNumber', 'parseOptionalPositiveNumber',
         'assertSameArrayLength', 'parseRequiredPositiveNumber', 'applyMonsterEcology', 'applyPhaseBudget',
-        'buildEndlessRuntime', 'prepareEndlessWave',
+        'buildEndlessRuntime', 'prepareEndlessWave', 'buildLegacyEndlessWave',
     ], { app, BattleMode, endlessModeRules, ENDLESS_SPAWN_WAVE_TABLE_NAME: 'endlessData', BATTLE_CLEAR_EXTEND_SECOND: 30, readEnemySpawnScaling, buildClusterWaveEntries, buildEcologyCounts });
     const Save = extractClass('assets/script/game/globalSystem/battleSaveSystem.ts', [
         'hasUsableSave', 'prepareResume', 'readSnapshot', 'clearSave', 'getCacheKey', 'validateSnapshot', 'validateEnemyState', 'migrateCombatValues', 'ensureSnapshotConfig',
-        'validateEndlessWaveState',
+        'validateEndlessWaveState', 'migrateEndlessWavePopulation',
     ], { app, BattleMode, LocalCacheModule, EnemySpawnData: Stage, validateEnemySpawnScaling, console: { warn: (...args) => warnings.push(args) } });
     /** 使用当前正式表第一波的类型，避免重排波次后测试快照失效。 */
     const waveRow = readConfig(options.mode === BattleMode.ENDLESS ? 'endlessData' : waveName)[1];
@@ -90,7 +90,7 @@ function createColdStart(options = {}) {
         rewardedAdCount: 0, affixRerollRemainCount: 0, affixAdRerollRemainCount: 0, takeAllAdRemainCount: 0,
         entryList: [], weaponList: [], colorAffixId: 0 };
     if (snapshot.battleMode === BattleMode.ENDLESS) {
-        snapshot.endlessRulesVersion = 1;
+        snapshot.endlessRulesVersion = 2;
         snapshot.bosses = { entries: [], spawnCounts: [], endlessWave: { spawnedCounts: [0], elites: [] } };
     }
     const key = snapshot.battleMode === BattleMode.NORMAL ? 'battle_save' : 'endless_battle_save';
@@ -245,6 +245,85 @@ test('新无尽直接恢复第一千波，首领出生前和拾取阶段均不�
         await state.save.prepareResume(BattleMode.ENDLESS);
         assert.equal(state.save._pendingSnapshot.wave, 1000);
         assert.equal(state.events.some(value => value.startsWith('load:')), false);
+    }
+});
+
+test('v3人口增长迁移旧无尽续局，保留精英及Boss生死进度、血量与拾取阶段，不重复迁移', async () => {
+    /** 真实物种顺序用于构建旧版人口模板。 */
+    const maps = readConfig('mapData'), units = readConfig('unitData');
+    const eliteIds = endlessModeRules.getEliteOrder(maps, readConfig('monsterEcologyData'));
+    for (const wave of [6, 15, 95, 10, 20]) {
+        /** 旧版已经完整生成的当前波。 */
+        const state = createColdStart({ mode: BattleMode.ENDLESS });
+        const previous = endlessModeRules.buildWave(wave, maps, eliteIds, true);
+        const current = endlessModeRules.buildWave(wave, maps, eliteIds);
+        state.snapshot.wave = wave;
+        state.snapshot.isBossWave = previous.bossWave;
+        state.snapshot.endlessRulesVersion = 1;
+        state.snapshot.battleGoldGain = 777;
+        state.snapshot.bosses.endlessWave.spawnedCounts = previous.enemySpawnList.map(entry => entry.count);
+        /** 存活目标保留旧生成强度、世界坐标和血量。 */
+        const target = (entry, index) => ({ enemyId: entry.enemyId, wave, entryIndex: index,
+            hp: 123, baseMultiplier: 0.9, hatred: true, skipBossDeathSettlement: false, position: { x: 7, y: 8, z: 0 } });
+        for (let index = 0; index < previous.enemySpawnList.length; index++) {
+            /** 精英组合仅保存最后一只，其余精英已死亡。 */
+            const entry = previous.enemySpawnList[index];
+            if (units[String(entry.enemyId)].unitType === 'elites' && index === previous.enemySpawnList.length - 1) {
+                state.snapshot.bosses.endlessWave.elites.push(target(entry, index));
+            }
+            if (units[String(entry.enemyId)].unitType === 'boss') {
+                state.snapshot.bosses.spawnCounts.push({ wave, entryIndex: index, count: 1 });
+                if (wave === 10) state.snapshot.bosses.entries.push(target(entry, index));
+                else state.snapshot.bosses.settlement = { remainingSeconds: 3, ready: false };
+            }
+        }
+        assert.equal(await state.save.hasUsableSave(BattleMode.ENDLESS), true, state.warnings.map(row => String(row[1])).join('\n'));
+        /** 迁移结果应一次性持久化，下一次直接用新规则验证。 */
+        const migrated = state.values.get(state.key);
+        assert.equal(migrated.endlessRulesVersion, 2);
+        assert.equal(migrated.battleGoldGain, 777);
+        assert.equal(migrated.bosses.endlessWave.spawnedCounts.length, current.enemySpawnList.length);
+        for (let index = 0; index < current.enemySpawnList.length; index++) {
+            const entry = current.enemySpawnList[index];
+            assert.equal(migrated.bosses.endlessWave.spawnedCounts[index], units[String(entry.enemyId)].unitType === 'enemy' ? 0 : entry.count);
+        }
+        for (const entry of [...migrated.bosses.endlessWave.elites, ...migrated.bosses.entries]) {
+            assert.equal(current.enemySpawnList[entry.entryIndex].enemyId, entry.enemyId);
+            assert.equal(entry.hp, 123);
+            assert.deepEqual(entry.position, { x: 7, y: 8, z: 0 });
+        }
+        if (wave === 20) assert.deepEqual(migrated.bosses.settlement, { remainingSeconds: 3, ready: false });
+        await state.save.prepareResume(BattleMode.ENDLESS);
+        assert.deepEqual(state.save._pendingSnapshot.bosses, migrated.bosses);
+        assert.equal(state.warnings.length, 0);
+    }
+});
+
+test('新无尽存档接受超满级属性、武器与角色等级，普通模式仍拒绝超满级词条', async () => {
+    /** 正式运行时整理器用于验证突破等级，而非测试替身伪造等级。 */
+    const { EntryRuntimeData } = load('assets/script/cfg/entryRuntimeData.ts');
+    const { WeaponEntryRuntimeData } = load('assets/script/cfg/weaponEntryRuntimeData.ts');
+    const config = { ensureLoaded: async () => {}, getTable: readConfig };
+    const effects = { ensureInitialized: async () => {}, effectRuntimeMap: new Map(Object.entries(readConfig('effectData'))
+        .map(([id, row]) => [Number(id), { effectId: Number(id), ...row }])) };
+    const entries = new EntryRuntimeData(config, effects), weapons = new WeaponEntryRuntimeData(config);
+    await entries.ensureInitialized();
+    await weapons.ensureInitialized();
+    for (const mode of [BattleMode.ENDLESS, BattleMode.NORMAL]) {
+        /** 相同的超满级构筑只有无尽模式可以恢复。 */
+        const state = createColdStart({ mode });
+        state.app.entryRuntimeData = entries;
+        state.app.weaponEntryRuntimeData = weapons;
+        state.snapshot.entryList = [{ entryId: 101, level: 70, slotIndex: 1 }];
+        state.snapshot.weaponList = [{ entryId: 1001, level: 30, slotIndex: 1 }];
+        state.snapshot.heroLevel = 101;
+        assert.equal(await state.save.hasUsableSave(mode), mode === BattleMode.ENDLESS,
+            state.warnings.map(row => String(row[1])).join('\n'));
+        if (mode === BattleMode.ENDLESS) {
+            await state.save.prepareResume(mode);
+            assert.equal(state.save._pendingSnapshot.entryList[0].level, 70);
+            assert.equal(state.save._pendingSnapshot.weaponList[0].level, 30);
+        }
     }
 });
 

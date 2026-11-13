@@ -258,6 +258,12 @@ export class EnemySpawnData {
         };
     }
 
+    /** 仅为v3迁移构建当前一波的旧人口模板，不缓存历史波次。 */
+    public buildLegacyEndlessWave(wave: number) {
+        return endlessModeRules.buildWave(wave,
+            app.dataConfig.getTable<Record<string, EndlessReferenceMap>>('mapData'), this._endlessEliteOrder, true);
+    }
+
     /** 开波或验证续局时直接定位，释放历史配置，不逐波补建。 */
     public prepareEndlessWave(wave: number) {
         /** 当前无尽运行时。 */

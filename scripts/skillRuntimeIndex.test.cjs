@@ -48,6 +48,7 @@ const base = loadSource(skillRoot + 'baseSkillConfig.ts', {
 });
 /** 完整技能运行时模块。 */
 const { SkillRuntimeData, readSkillRuntimeLevelNumberValue } = loadSource('assets/script/cfg/skillRuntimeData.ts', {
+    './endlessEntryGrowth': require('./phase0TestHelpers.cjs').load('assets/script/cfg/endlessEntryGrowth.ts'),
     cc, './dataConfig': {}, '../game/battle/systems/battleSkillSystem/skill/baseSkillConfig': base,
     '../game/battle/systems/battleSkillSystem/skill/registerSkillConfigScripts': {},
 });

@@ -93,7 +93,8 @@ export class BattleIconList extends BaseWindow {
 
             const currentLevel = heroStats.getEntryLevel(entryId);
             const entryRuntime = app.entryRuntimeData.getEntryRuntime(entryId);
-            const entryLevelRuntime = entryRuntime.levelMap.get(currentLevel);
+            const entryLevelRuntime = app.combatData.isEndlessMode
+                ? app.entryRuntimeData.getEntryLevelRuntime(entryId, currentLevel, true) : entryRuntime.levelMap.get(currentLevel);
             if (entryLevelRuntime === undefined) {
                 throw new Error(`[BattleIconList] 词条等级配置不存在: entryId=${entryId}, level=${currentLevel}`);
             }
@@ -119,7 +120,9 @@ export class BattleIconList extends BaseWindow {
             const skillId = skillIdList[i - 1];
             const skillLevel = heroStats.getWeaponSkillLevel(skillId);
             const weaponEntryRuntime = app.weaponEntryRuntimeData.getWeaponEntryRuntimeBySkillId(skillId);
-            const weaponEntryLevelRuntime = weaponEntryRuntime.levelMap.get(skillLevel);
+            const weaponEntryLevelRuntime = app.combatData.isEndlessMode
+                ? app.weaponEntryRuntimeData.getWeaponEntryLevelRuntime(weaponEntryRuntime.entryId, skillLevel, true)
+                : weaponEntryRuntime.levelMap.get(skillLevel);
             if (weaponEntryLevelRuntime === undefined) {
                 throw new Error(`[BattleIconList] 武器词条等级配置不存在: skillId=${skillId}, level=${skillLevel}, entryId=${weaponEntryRuntime.entryId}`);
             }

@@ -16,7 +16,6 @@ import { ELITE_INDICATOR_ICON_PATH } from '../../ui/battleCommon/enemyWaveIndica
 import { SummonEffect } from '../../ui/summonEffect';
 import { buildClusterWaveEntries } from './monsterEcology';
 import { endlessModeRules, EndlessReferenceMap } from './endlessModeRules';
-import { readEnemySpawnScaling } from './enemyStageBalance';
 const { ccclass } = _decorator;
 
 /** GM 默认 Boss 配置编号 */
@@ -158,7 +157,9 @@ export class EnemySpawnSystems extends BaseWindow {
     /** 当前首领已经完成死亡拾取，下一帧可推进主波。 */
     private _endlessBossPickupFinished = false;
     /** 无尽每次开波缓存出生倍率，生成单只怪物时不再解析数组。 */
-    private _endlessSpawnScaling: { enemy: Readonly<EnemySpawnScaling>; elites: Readonly<EnemySpawnScaling>; boss: Readonly<EnemySpawnScaling> };
+    private _endlessSpawnScaling: ReturnType<typeof endlessModeRules.buildSpawnScalings>;
+    /** 无尽开局锁定局外战力，局内词条及临时装备不改变差额修正。 */
+    private _endlessHeroPower = 0;
     /** 已到达的主表精英队列，保留生成结束后的存活计数。 */
     private _eliteWaveStates: ActiveWaveState[] = [];
     /** 最近一次实际生成的精英波。 */
@@ -414,6 +415,9 @@ export class EnemySpawnSystems extends BaseWindow {
         this._mainCamera = app.combatData.heroData.node.getChildByName('mainCamera').getComponent(Camera);
         this._unitAllData = app.dataConfig.getTable('unitData');
         this.currentStageRuntime = this.enemySpawnData.getCurrentStageRuntime();
+        if (app.combatData.battleMode === BattleMode.ENDLESS) {
+            this._endlessHeroPower = app.heroDataSystem.getHeroPower(app.userModel.useHeroId).totalPower;
+        }
         if (app.combatData.battleMode === BattleMode.NORMAL && data.mapId > 0) {
             /** 只读取局外账号养成，不把局内词条和临时装备计入难度。 */
             const heroPower = app.heroDataSystem.getHeroPower(app.userModel.useHeroId).totalPower;
@@ -828,10 +832,6 @@ export class EnemySpawnSystems extends BaseWindow {
         if (this._isWaveSpawnPausedByGm) {
             return;
         }
-        if (app.combatData.battleMode === BattleMode.ENDLESS && this._isBossDeathSettlementActive) {
-            return;
-        }
-
         this.elapsedBattleTime += deltaTime;
         if (this._bossSupportElapsed >= 0) {
             // 首领入场表现跨帧完成后才构建模板，此前不推进程序刷怪。
@@ -952,16 +952,15 @@ export class EnemySpawnSystems extends BaseWindow {
         app.combatData.currentBattleWave = wave;
         app.combatData.endlessRewardMapId = endlessModeRules.getMapId(wave,
             app.dataConfig.getTable<Record<string, EndlessReferenceMap>>('mapData'));
-        /** 当前对标主线的独立五项倍率。 */
+        /** 当前对标主线下半场倍率，叠加本阶段目标战力差额修正。 */
         const map = app.dataConfig.getTable<Record<string, EndlessReferenceMap>>('mapData')[String(app.combatData.endlessRewardMapId)];
-        this._endlessSpawnScaling = { enemy: readEnemySpawnScaling(map.normalAttributeMultiplier),
-            elites: readEnemySpawnScaling(map.eliteAttributeMultiplier), boss: readEnemySpawnScaling(map.bossAttributeMultiplier) };
+        this._endlessSpawnScaling = endlessModeRules.buildSpawnScalings(wave, map, this._endlessHeroPower);
         app.combatData.commonBattleHUD.refreshEndlessWave();
     }
 
     /** 首领阶段沿当前难度循环集群，主波不推进、不累积待刷队列。 */
     private activateEndlessWave() {
-        if (this._isBossDeathSettlementActive || this.isProcessingSpawn) return;
+        if (this.isProcessingSpawn) return;
         if (this._isBossWaveBlocked) {
             /** 首轮携带集群或上一批支援的独立进度。 */
             const previous = this._endlessBossSupportState === null ? this._endlessWaveState : this._endlessBossSupportState;
@@ -1630,9 +1629,6 @@ export class EnemySpawnSystems extends BaseWindow {
             }
             app.combatData.isBossWaveReached = false;
             this.alignEndlessTimeToNextWave();
-            app.combatData.battleSkillSystem.resumeHeroAutoCastAfterBoss().catch((error) => {
-                console.error('[EnemySpawnSystems] 无尽模式 Boss 战后恢复自动技能失败', error);
-            });
             return;
         }
         this._isBossDeathSettlementReady = true;
@@ -1982,8 +1978,16 @@ export class EnemySpawnSystems extends BaseWindow {
     /** 按实际初始化时已进入的主表波次读取半场倍率，出生后保留独立属性快照。 */
     public getSpawnScaling(unitType: string, normalWaveKind?: 'normal' | 'cluster', enemyId?: number): Readonly<EnemySpawnScaling> {
         if (app.combatData.battleMode === BattleMode.ENDLESS) {
-            return unitType === 'boss' ? this._endlessSpawnScaling.boss
-                : unitType === 'elites' ? this._endlessSpawnScaling.elites : this._endlessSpawnScaling.enemy;
+            if (unitType === 'boss') return this._endlessSpawnScaling.boss;
+            if (unitType === 'elites') return this._endlessSpawnScaling.elites;
+            if (unitType === 'enemy' && normalWaveKind === 'cluster' && (enemyId === 101 || enemyId === 108)) {
+                return this._endlessSpawnScaling.wolf;
+            }
+            if (unitType === 'enemy' && app.combatData.endlessRewardMapId >= 4) {
+                if (normalWaveKind === 'normal') return this._endlessSpawnScaling.normal;
+                if (normalWaveKind === 'cluster') return this._endlessSpawnScaling.cluster;
+            }
+            return this._endlessSpawnScaling.enemy;
         }
         /** 根据实际出生时已进入的波次选择预先合成的属性快照。 */
         const firstHalf = this.isFirstHalf;

@@ -36,7 +36,10 @@ function runtimeData() {
         compilerOptions: { target: ts.ScriptTarget.ES2020, module: ts.ModuleKind.CommonJS },
     }).outputText;
     const module = { exports: {} };
-    new Function('require', 'module', 'exports', compiled)(name => { throw new Error('未声明的依赖: ' + name); }, module, module.exports);
+    new Function('require', 'module', 'exports', compiled)(name => {
+        if (name === './endlessEntryGrowth') return require('./phase0TestHelpers.cjs').load('assets/script/cfg/endlessEntryGrowth.ts');
+        throw new Error('未声明的依赖: ' + name);
+    }, module, module.exports);
     return new module.exports.EntryRuntimeData({ ensureLoaded: async () => {}, getTable: () => optionTable }, {
         ensureInitialized: async () => {},
         effectRuntimeMap: new Map(Object.entries(effectTable).map(([id, effect]) => [Number(id), { effectId: Number(id), ...effect }])),
@@ -52,7 +55,7 @@ test('一次性配置独立于持有等级，80%边界与槽位满时筛选一�
     assert.equal(runtime.entryRuntimeList.some(row => row.entryId === 114), false);
     assert.equal(runtime.instantEntryRuntimeList.length, 7);
     assert.equal(entry.levelList[0].effectList[0].value, 50);
-    const app = { entryRuntimeData: runtime, heroDataSystem: { getAvailableEntryIdList: () => [] } };
+    const app = { combatData: { isEndlessMode: false }, entryRuntimeData: runtime, heroDataSystem: { getAvailableEntryIdList: () => [] } };
     const Service = methods('assets/script/game/battle/ui/EntrySelect/entrySelectCandidateService.ts',
         ['hasAnyStatsCandidate', 'buildStatsEntryRemainCandidateList', 'buildStatsCandidateEntryIdList', 'hasMaxLevelEntry'], { app });
     const hero = { currentHp: 79, maxHealth: 100, entryTypeCount: 6, entryTypeLimit: 6,
@@ -112,7 +115,7 @@ test('同一卡牌复用时，一次性词条隐藏星级及New，普通词条�
     /** 正式卡牌展示方法，资源加载替换为即时完成。 */
     const runtime = runtimeData();
     await runtime.ensureInitialized();
-    const app = { loadResMgr: { loadAsset: async () => ({}) } };
+    const app = { combatData: { isEndlessMode: false }, loadResMgr: { loadAsset: async () => ({}) } };
     const Card = methods('assets/script/game/battle/ui/EntrySelect/entrySelectCard.ts',
         ['initializeStatsEntry', 'prepareDisplay', 'updateStarSlots', 'setRecommended'], {
             app, Animation: class {}, SpriteFrame: class {}, Label: class {}, Sprite: class {}, RichText: class {},
@@ -142,7 +145,7 @@ test('任意属性或武器满级后开放六个低权重补充词条，不受�
     /** 使用真实配置和正式候选筛选，仅替换武器等级配置入口。 */
     const runtime = runtimeData();
     await runtime.ensureInitialized();
-    const app = { entryRuntimeData: runtime, heroDataSystem: { getAvailableEntryIdList: () => [] },
+    const app = { combatData: { isEndlessMode: false }, entryRuntimeData: runtime, heroDataSystem: { getAvailableEntryIdList: () => [] },
         weaponEntryRuntimeData: { getWeaponEntryRuntimeBySkillId: () => ({ maxLevel: 5 }) } };
     const Service = methods('assets/script/game/battle/ui/EntrySelect/entrySelectCandidateService.ts',
         ['hasAnyStatsCandidate', 'buildStatsEntryRemainCandidateList', 'buildStatsCandidateEntryIdList', 'hasMaxLevelEntry'], { app });

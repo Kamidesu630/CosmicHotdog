@@ -368,36 +368,85 @@ test('首关未通关不预下载，主页窗口和技能预热结束后才补�
     assert.equal(scheduled.length, 0);
 });
 
-test('加载页超过三秒复用全局转圈，完成和隐藏释放自身请求，快速重开取消旧隐藏', () => {
-    /** 延迟任务与全局转圈调用记录 */
+test('加载页长时间初始化只更新进度，不按页面停留时间转圈，快速重开取消旧隐藏', () => {
+    /** 加载页安排的任务与进度更新记录。 */
     const scheduled = new Map();
     const calls = [];
     const app = { uiMgr: { showLoading: (...args) => calls.push(['显示', ...args]), hideLoading: () => calls.push(['隐藏']) } };
     const Loading = extractClass('assets/script/game/window/loadingGameWindow.ts', [
-        'startFakeProgress', 'showDelayedLoading', 'releaseLoadingRequest', 'completeAndHide', 'onDisable',
+        'startFakeProgress', 'updateFakeProgress', 'completeAndHide', 'onDisable',
     ], { app }, true);
     const loading = Object.assign(new Loading(), {
-        _hasLoadingRequest: false, _loadingDelaySeconds: 3,
+        _fakeProgressSpeed: 0.15, _fakeProgressMax: 0.75,
         schedule() {}, scheduleOnce: (callback, delay) => scheduled.set(callback, delay),
         unschedule: callback => scheduled.delete(callback), updateProgressByRatio() {}, setDescription() {}, hideSelf() {},
     });
     loading.startFakeProgress();
-    assert.equal(scheduled.get(loading.showDelayedLoading), 3);
+    loading.updateFakeProgress(10);
+    assert.equal(loading._progressValue, 0.75);
+    assert.equal(scheduled.size, 0);
     assert.equal(calls.length, 0);
     loading.completeAndHide();
-    assert.equal(scheduled.has(loading.showDelayedLoading), false);
+    assert.equal(loading._progressValue, 1);
+    assert.equal(scheduled.get(loading.hideSelf), 0.12);
     loading.startFakeProgress();
     assert.equal(scheduled.has(loading.hideSelf), false);
-    loading.showDelayedLoading();
-    assert.deepEqual(calls, [['显示', '加载中，请稍候...', 0]]);
     loading.completeAndHide();
     loading.onDisable();
-    assert.equal(calls.filter(call => call[0] === '隐藏').length, 1);
-    loading.startFakeProgress();
-    loading.showDelayedLoading();
-    loading.onDisable();
-    assert.equal(calls.filter(call => call[0] === '隐藏').length, 2);
-    assert.equal(scheduled.has(loading.showDelayedLoading), false);
+    assert.deepEqual(calls, []);
+});
+
+test('已缓存分包不转圈，快速下载取消延迟，实际分包等待超时才显示并在结束后释放', async () => {
+    for (const state of ['cached', 'fast', 'slow', 'failed']) {
+        /** 使用虚拟计时器验证真实延迟逻辑，不等待实际墙钟时间。 */
+        const timers = new Map(), node = { active: false };
+        let now = 0, timerId = 0, finish, fail, requests = 0;
+        const app = { loadResMgr: { loadBundle() {
+            requests++;
+            return new Promise((resolve, reject) => { finish = resolve; fail = reject; });
+        } } };
+        const UI = extractClass('assets/script/framework/manager/uiMgr.ts',
+            ['preloadMissingBundlesIfNeed', 'showLoading', 'hideLoading'], {
+                app, Date: { now: () => now },
+                setTimeout(callback, delay) { const id = ++timerId; timers.set(id, { callback, at: now + delay }); return id; },
+                clearTimeout(id) { timers.delete(id); },
+            }, true);
+        const ui = Object.assign(new UI(), { _loadingRefCount: 0, _loadingShowTimer: null, _loadingHideTimer: null,
+            _loadingShowDelayMs: 2000, _loadingMinShowMs: 300, normalizeBundleNameList: names => names,
+            isBundleLoaded: () => state === 'cached', getLoadingNode: () => node, updateLoadingText() {} });
+        /** 仅执行已经到期的定时任务，模拟下载耗时。 */
+        const advance = milliseconds => {
+            now += milliseconds;
+            for (const [id, timer] of [...timers]) if (timer.at <= now) { timers.delete(id); timer.callback(); }
+        };
+        const loading = ui.preloadMissingBundlesIfNeed(['remote']);
+        assert.equal(node.active, false);
+        if (state === 'cached') {
+            await loading;
+            assert.equal(requests, 0);
+            assert.equal(timers.size, 0);
+        } else if (state === 'fast') {
+            advance(1000);
+            finish();
+            await loading;
+            advance(10000);
+            assert.equal(node.active, false);
+            assert.equal(timers.size, 0);
+        } else {
+            advance(2000);
+            assert.equal(node.active, true);
+            if (state === 'failed') {
+                fail(new Error('分包下载失败'));
+                await assert.rejects(loading, /分包下载失败/);
+            } else {
+                finish();
+                await loading;
+            }
+            advance(300);
+            assert.equal(node.active, false);
+            assert.equal(ui._loadingRefCount, 0);
+        }
+    }
 });
 
 test('关卡波次与世界资源并行加载，地图和计时界面必须等待波次就绪', async () => {

@@ -527,7 +527,7 @@ export class HeroStats extends BattleAttributeStats {
 
     /** 判断玩家是否升级 */
     public checkLevelUp() {
-        if (this.level >= this.maxLevel) {
+        if (!app.combatData.isEndlessMode && this.level >= this.maxLevel) {
             this.experience = 0;
             this.nextLevelExp = 0;
             app.notification.emit(AppEventType.UPDATE_EXP_EVENT, this.experience, this.nextLevelExp, this.level);
@@ -536,10 +536,11 @@ export class HeroStats extends BattleAttributeStats {
         if (this.experience < this.nextLevelExp) {
             return;
         }
-        const expGroup = this.expGroupList[this.level];
+        // 无尽超过经验表末级后继续使用末档经验需求，保留持续升级选词条入口。
+        const expGroup = this.expGroupList[app.combatData.isEndlessMode ? Math.min(this.level, this.maxLevel - 1) : this.level];
         this.level += 1;
         this.experience -= this.nextLevelExp;
-        if (this.level >= this.maxLevel) {
+        if (!app.combatData.isEndlessMode && this.level >= this.maxLevel) {
             this.experience = 0;
             this.nextLevelExp = 0;
         }
@@ -561,7 +562,7 @@ export class HeroStats extends BattleAttributeStats {
 
     /** 更新经验值 */
     public updateExperience(exp: number, count = 1) {
-        if (this.level >= this.maxLevel) {
+        if (!app.combatData.isEndlessMode && this.level >= this.maxLevel) {
             this.experience = 0;
             this.nextLevelExp = 0;
             app.notification.emit(AppEventType.UPDATE_EXP_EVENT, this.experience, this.nextLevelExp, this.level);
@@ -580,7 +581,7 @@ export class HeroStats extends BattleAttributeStats {
     /** 恢复局内存档的等级与经验，不触发升级奖励 */
     public restoreBattleExperience(level: number, experience: number, totalBattleExperience: number) {
         const safeLevel = level | 0;
-        if (safeLevel <= 0 || safeLevel > this.maxLevel) {
+        if (safeLevel <= 0 || (!app.combatData.isEndlessMode && safeLevel > this.maxLevel)) {
             throw new Error(`[HeroStats] 恢复等级非法: level=${level}`);
         }
         if (!Number.isFinite(experience) || experience < 0) {
@@ -592,12 +593,13 @@ export class HeroStats extends BattleAttributeStats {
 
         this.level = safeLevel;
         this.totalBattleExperience = totalBattleExperience;
-        if (this.level >= this.maxLevel) {
+        if (!app.combatData.isEndlessMode && this.level >= this.maxLevel) {
             this.experience = 0;
             this.nextLevelExp = 0;
         }
         else {
-            const nextLevelExp = this.expGroupList[this.level - 1].needExp;
+            const nextLevelExp = this.expGroupList[app.combatData.isEndlessMode
+                ? Math.min(this.level - 1, this.maxLevel - 1) : this.level - 1].needExp;
             if (experience >= nextLevelExp) {
                 throw new Error(`[HeroStats] 恢复经验超过当前等级上限: level=${this.level}, experience=${experience}`);
             }
@@ -944,7 +946,9 @@ export class HeroStats extends BattleAttributeStats {
             this.allocateEntryStatusSlot(entryId);
             if (currentLevel > 0) {
                 /** 当前等级运行时数据 */
-                const currentEntryLevelRuntime = app.entryRuntimeData.getEntryRuntime(entryId).levelMap.get(currentLevel);
+                const currentEntryLevelRuntime = app.combatData.isEndlessMode
+                    ? app.entryRuntimeData.getEntryLevelRuntime(entryId, currentLevel, true)
+                    : app.entryRuntimeData.getEntryRuntime(entryId).levelMap.get(currentLevel);
                 app.combatData.battleEffectSystem.applyEffectList(
                     this.buildNegativeEffectList(currentEntryLevelRuntime.effectList),
                     {
@@ -1105,7 +1109,8 @@ export class HeroStats extends BattleAttributeStats {
         }
 
         const entryRuntime = app.entryRuntimeData.getEntryRuntime(safeEntryId);
-        const entryLevelRuntime = entryRuntime.levelMap.get(currentLevel);
+        const entryLevelRuntime = app.combatData.isEndlessMode
+            ? app.entryRuntimeData.getEntryLevelRuntime(safeEntryId, currentLevel, true) : entryRuntime.levelMap.get(currentLevel);
         if (entryLevelRuntime === undefined) {
             throw new Error(`[HeroStats] 词条等级配置不存在: entryId=${safeEntryId}, level=${currentLevel}`);
         }
@@ -1154,13 +1159,16 @@ export class HeroStats extends BattleAttributeStats {
         /** 当前词条等级 */
         const currentLevel = this.getEntryLevel(safeEntryId);
         /** 先确认目标等级存在，禁止撤销旧等级后才报配置错误 */
-        const targetEntryLevelRuntime = app.entryRuntimeData.getEntryRuntime(safeEntryId).levelMap.get(safeTargetLevel);
+        const targetEntryLevelRuntime = app.combatData.isEndlessMode
+            ? app.entryRuntimeData.getEntryLevelRuntime(safeEntryId, safeTargetLevel, true)
+            : app.entryRuntimeData.getEntryRuntime(safeEntryId).levelMap.get(safeTargetLevel);
         if (targetEntryLevelRuntime === undefined) {
             throw new Error(`[HeroStats] 目标词条等级配置不存在: entryId=${safeEntryId}, level=${safeTargetLevel}`);
         }
         /** 当前已生效的等级配置，未持有该词条时明确为 null */
         const currentEntryLevelRuntime = currentLevel > 0
-            ? app.entryRuntimeData.getEntryRuntime(safeEntryId).levelMap.get(currentLevel) : null;
+            ? app.combatData.isEndlessMode ? app.entryRuntimeData.getEntryLevelRuntime(safeEntryId, currentLevel, true)
+                : app.entryRuntimeData.getEntryRuntime(safeEntryId).levelMap.get(currentLevel) : null;
         if (currentEntryLevelRuntime === undefined) {
             throw new Error(`[HeroStats] 当前词条等级配置不存在: entryId=${safeEntryId}, level=${currentLevel}`);
         }
@@ -1226,7 +1234,9 @@ export class HeroStats extends BattleAttributeStats {
             /** 当前词条等级 */
             const currentLevel = this.getEntryLevel(safeEntryId);
             if (currentLevel > 0) {
-                const currentEntryLevelRuntime = app.entryRuntimeData.getEntryRuntime(safeEntryId).levelMap.get(currentLevel);
+                const currentEntryLevelRuntime = app.combatData.isEndlessMode
+                    ? app.entryRuntimeData.getEntryLevelRuntime(safeEntryId, currentLevel, true)
+                    : app.entryRuntimeData.getEntryRuntime(safeEntryId).levelMap.get(currentLevel);
                 if (currentEntryLevelRuntime === undefined) {
                     throw new Error(`[HeroStats] 移除词条时缺少等级配置: entryId=${safeEntryId}, level=${currentLevel}`);
                 }

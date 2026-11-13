@@ -32,10 +32,10 @@ export class EntrySelectDescBuilder {
         if (!entryLevelRuntime.isAdvance) {
             /** 升级差值读取前一级的完整配置行 */
             const previousConfig = entryLevelRuntime.level > 1
-                ? app.skillRuntimeData.getSkillRuntimeConfig(entryLevelRuntime.skillId, entryLevelRuntime.level - 1)
+                ? app.skillRuntimeData.getSkillRuntimeConfig(entryLevelRuntime.skillId, entryLevelRuntime.level - 1, app.combatData.isEndlessMode)
                 : app.skillRuntimeData.getSkillRuntimeConfig(entryLevelRuntime.skillId, 1);
             /** 与实际施放共用当前等级的技能配置 */
-            const skillRuntimeConfig = app.skillRuntimeData.getSkillRuntimeConfig(entryLevelRuntime.skillId, entryLevelRuntime.level);
+            const skillRuntimeConfig = app.skillRuntimeData.getSkillRuntimeConfig(entryLevelRuntime.skillId, entryLevelRuntime.level, app.combatData.isEndlessMode);
             return this.highlightDescriptionNumbers(this.resolveDescriptionValues(
                 entryLevelRuntime.desc, skillRuntimeConfig, entryLevelRuntime.level, entryLevelRuntime.entryId, previousConfig,
             ));
