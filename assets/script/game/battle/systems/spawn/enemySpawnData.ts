@@ -206,6 +206,8 @@ export interface SpawnStageRuntime {
 export class EnemySpawnData {
     /** 新无尽精英按主线首次出现顺序缓存。 */
     private _endlessEliteOrder: number[] = [];
+    /** 本局精英抽样种子，新开实例随机，已抽波次用保存名单恢复。 */
+    private _endlessEliteSeed = 0;
     /** 当前地图编号 */
     private _mapId: number = 1;
 
@@ -234,6 +236,7 @@ export class EnemySpawnData {
 
     /** 无尽只缓存当前波，预热所有后续可登场物种的少量对象。 */
     private buildEndlessRuntime(mapTable: Record<string, MapRow>) {
+        this._endlessEliteSeed = Math.floor(Math.random() * 4294967296);
         this._endlessEliteOrder = endlessModeRules.getEliteOrder(mapTable as Record<string, EndlessReferenceMap>,
             app.dataConfig.getTable<Record<string, MonsterEcologyRow>>('monsterEcologyData'));
         /** 单位静态配置，只在初始化时枚举。 */
@@ -259,19 +262,20 @@ export class EnemySpawnData {
     }
 
     /** 仅为v3迁移构建当前一波的旧人口模板，不缓存历史波次。 */
-    public buildLegacyEndlessWave(wave: number) {
+    public buildLegacyEndlessWave(wave: number, version = 1) {
         return endlessModeRules.buildWave(wave,
-            app.dataConfig.getTable<Record<string, EndlessReferenceMap>>('mapData'), this._endlessEliteOrder, true);
+            app.dataConfig.getTable<Record<string, EndlessReferenceMap>>('mapData'), this._endlessEliteOrder,
+            { legacyPopulation: version === 1, eliteIds: endlessModeRules.getLegacyEliteIds(wave, this._endlessEliteOrder) });
     }
 
     /** 开波或验证续局时直接定位，释放历史配置，不逐波补建。 */
-    public prepareEndlessWave(wave: number) {
+    public prepareEndlessWave(wave: number, eliteIds?: number[], seed = this._endlessEliteSeed) {
         /** 当前无尽运行时。 */
         const stage = this._currentStageRuntime;
-        if (!stage.waveMap.has(wave)) {
+        if (!stage.waveMap.has(wave) || eliteIds !== undefined) {
             /** 指定波次直接构建的模板。 */
             const runtime = endlessModeRules.buildWave(wave,
-                app.dataConfig.getTable<Record<string, EndlessReferenceMap>>('mapData'), this._endlessEliteOrder);
+                app.dataConfig.getTable<Record<string, EndlessReferenceMap>>('mapData'), this._endlessEliteOrder, { eliteIds, seed });
             stage.waveList = [runtime];
             stage.waveMap.clear();
             stage.waveMap.set(wave, runtime);

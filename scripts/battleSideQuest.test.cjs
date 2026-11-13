@@ -426,7 +426,7 @@ test('实际精英生成入口复用出生点和地图倍率，携带独立任�
         commonBattleHUD: { showTargetIndicator: async data => indicators.push(data) } } };
     /** 从正式脚本提取的实际精英生成方法 */
     const Spawn = extractClass('assets/script/game/battle/systems/spawn/enemySpawnSystems.ts', ['spawnQuestElite'],
-        { app, ELITE_INDICATOR_ICON_PATH: 'img/icon_battle_elite/spriteFrame' });
+        { app, BattleMode: { NORMAL: 'normal', ENDLESS: 'endless' }, ELITE_INDICATOR_ICON_PATH: 'img/icon_battle_elite/spriteFrame' });
     /** 精英生成调用参数记录 */
     const calls = [];
     /** 正式方法的最小运行环境 */
@@ -709,7 +709,8 @@ test('方尖碑半场边界及十关档位正确，三十一关起最多四组',
     /** 正式生成器读取的主表波次与关卡 */
     const app = { dataConfig: { getTable: readConfig }, combatData: { mapId: 1, battleTimeSystem: { elapsedSeconds: 149.99 } } };
     /** 复用正式半场及档位算法 */
-    const Spawn = extractClass('assets/script/game/battle/systems/spawn/enemySpawnSystems.ts', ['isFirstHalf', 'getObeliskSecondWaveClusters'], { app });
+    const Spawn = extractClass('assets/script/game/battle/systems/spawn/enemySpawnSystems.ts', ['isFirstHalf', 'getObeliskSecondWaveClusters'],
+        { app, BattleMode: { NORMAL: 'normal', ENDLESS: 'endless' } });
     /** 十波主表的第五波仍为上半场，第六波进入下半场 */
     const spawn = Object.assign(new Spawn(), { nextWaveIndex: 5, currentStageRuntime: { waveList: Array(10) } });
     assert.equal(spawn.getObeliskSecondWaveClusters(), 0);
@@ -795,7 +796,8 @@ test('方尖碑追加狼群沿用普通强度与集群调度，不改变常规�
     /** 正式追加波次及生成流程 */
     const Spawn = extractClass('assets/script/game/battle/systems/spawn/enemySpawnSystems.ts', [
         'spawnObeliskWolfClusters', 'buildActiveWaveState', 'buildNextSpawnTime', 'processSingleWave', 'isWaveFinished',
-    ], { app: { dataConfig: { getTable: readConfig }, combatData: { isEnemyRetreating: false } }, BattleMode: { NORMAL: 'normal' } });
+    ], { app: { dataConfig: { getTable: readConfig }, combatData: { battleMode: 'normal', isEnemyRetreating: false } },
+        BattleMode: { NORMAL: 'normal', ENDLESS: 'endless' } });
     /** 处于Boss波期间，追加狼群仍取最近普通波强度 */
     const waves = [{ wave: 1, startTime: 0, baseMultiplier: 0.2, bossWave: false },
         { wave: 2, startTime: 30, baseMultiplier: 10, bossWave: true },

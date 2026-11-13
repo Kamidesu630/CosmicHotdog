@@ -159,7 +159,7 @@ export class BackpackPopWindow extends CommonPopupWindow {
                     if (item !== undefined) {
                         /** 打开确认或装备详情弹窗的物品不再同时展示说明标签 */
                         const opensPopup = item.enhanceLevel !== undefined
-                            || (!this._isHome && item.itemId === 20012)
+                            || (!this._isHome && !app.combatData.isEndlessMode && item.itemId === 20012)
                             || (!this._isHome && (item.itemId === TREASURE_MAP_ITEM_ID
                                 || app.dataConfig.getTable('consumableData')[item.itemId].itemType === 'battleBuff'));
                         iconNode.getComponent(ItemIcon).setData(item.enhanceLevel === undefined
@@ -336,7 +336,7 @@ export class BackpackPopWindow extends CommonPopupWindow {
     private onItemClick(iconNode: Node) {
         /** 图标复用后的当前条目 */
         const item = this._itemDataMap.get(iconNode);
-        if (!this._isHome && item.itemId === 20012) {
+        if (!this._isHome && !app.combatData.isEndlessMode && item.itemId === 20012) {
             /** 确认后才关闭背包并请求使用，取消时保留背包及道具。 */
             const data: ItemPopWindowData = {
                 itemId: item.itemId,

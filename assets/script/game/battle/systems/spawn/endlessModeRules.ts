@@ -34,8 +34,10 @@ export interface EndlessReferenceMap {
 export class EndlessModeRules {
     /** 每阶段五波，十波一次首领。 */
     private readonly _stageWaves = 5;
-    /** 常规波自然刷新秒数。 */
+    /** 开局散怪自然刷新秒数。 */
     private readonly _waveInterval = 45;
+    /** 集群自然刷新上限，开局散怪仍保留四十五秒。 */
+    private readonly _clusterInterval = 30;
     /** 每阶段五波的初始集群数量。 */
     private readonly _clusterCounts = [1, 2, 2, 3, 3];
     /** 每阶段五波每群的怪物数量。 */
@@ -45,14 +47,16 @@ export class EndlessModeRules {
     /** 每提升一个五波难度阶段，每群基数增加一只。 */
     private readonly _monsterGrowthPerStage = 1;
     /** 怪物依次单种、相邻混搭登场，全部登场后排除蜘蛛混搭。 */
-    private readonly _monsterOrder = [110, 101, 108, 152, 105, 104, 106, 107, 103];
+    private readonly _monsterOrder = [110, 101, 108, 105, 152, 104, 106, 107, 103];
     /** v3战力锚点前移至原波数的六成，一百八十波后沿末段斜率增长。 */
     private readonly _powerAnchors = [[5, 200], [30, 10000], [60, 20000], [120, 30000], [180, 40000]];
 
     /** 只在开波合成半场及战力差额倍率，首波散怪使用上半场，出生时直接复用快照。 */
     public buildSpawnScalings(wave: number, map: EndlessReferenceMap, heroPower: number) {
         /** 当前五波目标战力的修正，不随局内临时属性变化。 */
-        const correction = buildCombatPowerCorrection(this.getPower(wave), heroPower);
+        const correction = buildCombatPowerCorrection(this.getPower(wave), heroPower, 1000, 10);
+        /** 每完成十波，新出生怪物的掉落经验增加半倍。 */
+        const experienceMultiplier = 1 + Math.floor((wave - 1) / 10) * 0.5;
         /** 主线普通怪的基础属性。 */
         const normal = readEnemySpawnScaling(map.normalAttributeMultiplier);
         /** 独立半场倍率相乘，生命与攻击再应用一次战力差额修正。 */
@@ -60,7 +64,8 @@ export class EndlessModeRules {
             /** 当前类型的下半场五项倍率。 */
             const half = readEnemySpawnScaling(values);
             return applyCombatPowerCorrection({ health: base.health * half.health, attack: base.attack * half.attack,
-                armor: base.armor * half.armor, speed: base.speed * half.speed, experience: base.experience * half.experience }, correction);
+                armor: base.armor * half.armor, speed: base.speed * half.speed,
+                experience: base.experience * half.experience * experienceMultiplier }, correction);
         };
         /** 开局首波散怪使用上半场基础属性，后续普通怪使用下半场，均保留战力差额修正。 */
         const enemy = wave === 1 ? applyCombatPowerCorrection(normal, correction) : combine(normal, map.secondHalfMultiplier);
@@ -73,7 +78,7 @@ export class EndlessModeRules {
             }
             if (values.length === 0) return enemy;
             return Object.freeze({ ...enemy, health: normal.health * values[0] * correction.health,
-                experience: normal.experience * values[1] });
+                experience: normal.experience * values[1] * experienceMultiplier });
         };
         /** 集群与狼群使用主线相同的独立覆盖规则。 */
         const cluster = overrideNormal(map.secondHalfClusterHealthExpMultiplier);
@@ -137,9 +142,40 @@ export class EndlessModeRules {
         return 1 + Math.max(0, Math.floor(wave / 10) - 1) * 3;
     }
 
+    /** 旧版精英序列只用于完成正在进行的考核，后续新波使用随机规则。 */
+    public getLegacyEliteIds(wave: number, pool: number[]) {
+        if (wave % 5 !== 0 || wave % 10 === 0) return [];
+        /** 原小考核次数、精英数量及轮换起点。 */
+        const assessment = Math.floor(wave / 10), count = 1 + Math.floor(assessment / pool.length), start = assessment % pool.length;
+        return Array.from({ length: count }, (_, index) => pool[(start + index) % pool.length]);
+    }
+
+    /** 第五波解锁第一种，此后每五波按主线顺序解锁一种，池满后保持全部开放。 */
+    public getUnlockedElitePool(wave: number, pool: number[]) {
+        return pool.slice(0, Math.floor(wave / this._stageWaves));
+    }
+
+    /** 只从本波已解锁池独立抽取，已抽名单随存档恢复且允许重复。 */
+    public getEliteIds(wave: number, pool: number[], seed: number) {
+        if (wave % 5 !== 0) return [];
+        /** 本次达到解锁条件的精英种类。 */
+        const unlocked = this.getUnlockedElitePool(wave, pool);
+        /** 十波增加一只，最多五只。 */
+        const count = Math.min(5, 1 + Math.floor((wave - 1) / 10));
+        /** 本局抽样状态不依赖其他技能或任务的随机调用次数。 */
+        let state = (seed ^ Math.imul(wave, 0x9e3779b9)) >>> 0;
+        return Array.from({ length: count }, () => {
+            state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+            return unlocked[Math.floor(state / 4294967296 * unlocked.length)];
+        });
+    }
+
     /** 按波次直接生成当前模板，不累计历史波次。 */
-    public buildWave(wave: number, maps: Record<string, EndlessReferenceMap>, eliteOrder: number[], useLegacyPopulation = false): SpawnWaveRuntime {
+    public buildWave(wave: number, maps: Record<string, EndlessReferenceMap>, eliteOrder: number[],
+        options: { legacyPopulation?: boolean; eliteIds?: number[]; seed?: number } = {}): SpawnWaveRuntime {
         this.validateWave(wave);
+        /** 旧人口仅用于存档迁移。 */
+        const useLegacyPopulation = options.legacyPopulation === true;
         /** 当前难度阶段与阶段内位置。 */
         const stage = Math.floor((wave - 1) / this._stageWaves), phase = (wave - 1) % this._stageWaves;
         /** 全物种完成单种登场的阶段数。 */
@@ -173,24 +209,24 @@ export class EndlessModeRules {
                 }
             }
         }
-        // 大考核替换当次精英，小考核依次登场，遍历后累加组合数量。
-        if (wave % 10 === 0) {
-            entries.push({ enemyId: 301, count: 1, spawnInterval: 0 });
-        } else if (wave % this._stageWaves === 0) {
-            /** 已经历的小考核序号，不将首领考核计入精英轮换。 */
-            const assessment = Math.floor(wave / 10);
-            /** 本次出现的精英总数与组合起点。 */
-            const count = 1 + Math.floor(assessment / eliteOrder.length), start = assessment % eliteOrder.length;
-            for (let index = 0; index < count; index++) {
-                entries.push({ enemyId: eliteOrder[(start + index) % eliteOrder.length], count: 1, spawnInterval: 0 });
-            }
+        /** 新波抽取精英，续局复用已经保存的名单。 */
+        const eliteIds = options.eliteIds === undefined ? this.getEliteIds(wave, eliteOrder, options.seed === undefined ? 0 : options.seed) : options.eliteIds;
+        /** 原考核名单是唯一允许与新数量不同的兼容情况。 */
+        const legacyIds = this.getLegacyEliteIds(wave, eliteOrder);
+        if (!Array.isArray(eliteIds) || eliteIds.some(id => !eliteOrder.includes(id))
+            || (eliteIds.length !== (wave % 5 === 0 ? Math.min(5, 1 + Math.floor((wave - 1) / 10)) : 0)
+                && (eliteIds.length !== legacyIds.length || eliteIds.some((id, index) => id !== legacyIds[index])))) {
+            throw new Error('[EndlessModeRules] 无尽精英名单非法');
         }
+        for (const enemyId of eliteIds) entries.push({ enemyId, count: 1, spawnInterval: 0 });
+        if (wave % 10 === 0) entries.push({ enemyId: 301, count: 1, spawnInterval: 0 });
         /** 本阶段对标主线配置。 */
         const map = maps[String(this.getMapId(wave, maps))];
         return {
-            wave, startTime: (wave - 1) * this._waveInterval, duration: wave === 1 ? this._waveInterval : 0,
-            advanceTimeout: this._waveInterval,
-            advanceRemainingRatio: groups >= 6 ? 0.15 : groups === 5 ? 0.2 : groups === 4 ? 0.25 : groups === 3 ? 0.35 : 0.5,
+            wave, startTime: wave === 1 ? 0 : this._waveInterval + (wave - 2) * this._clusterInterval,
+            duration: wave === 1 ? this._waveInterval : 0,
+            advanceTimeout: wave === 1 ? this._waveInterval : this._clusterInterval,
+            advanceRemainingRatio: wave === 1 ? 0.5 : 0.35,
             baseMultiplier: map.globalMultiplier * Math.max(1, this.getPower(wave) / map.recommendedPower),
             enemySpawnList: entries, totalCount: entries.reduce((sum, entry) => sum + entry.count, 0),
             bossWave: wave % 10 === 0, hatred: true, clearPrevEnemy: false, isClusterWave: groups > 0, clusterCount: groups,

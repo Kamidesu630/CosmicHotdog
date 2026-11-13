@@ -11,6 +11,8 @@ import { BattleUnitType, type BattleUnitRuntime } from '../../systems/unitRegist
 import { OBELISK_INDICATOR_ICON_PATH, SOLDIER_INDICATOR_ICON_PATH } from './enemyWaveIndicator';
 import { SummonEffect } from '../summonEffect';
 import { CHUNK_SIZE } from '../../systems/mapGeneration/worldGenerationRules';
+import { endlessModeRules, EndlessReferenceMap } from '../../systems/spawn/endlessModeRules';
+import type { MonsterEcologyRow } from '../../systems/spawn/monsterEcology';
 const { ccclass } = _decorator;
 
 /** 傀儡任务单个士兵的当前出生实例 */
@@ -50,7 +52,9 @@ export class BattleQuestPanel extends BaseWindow {
     private _nightBossItem: BattleQuestItem = null;
     /** 隐藏Boss任务是否完成，胜利仍等待原Boss掉落结算 */
     private _isNightBossQuestCompleted = false;
-    /** 随机奖励任务调度器，无尽模式不创建 */
+    /** 无尽主线累计击杀数，只在死亡事件及恢复时刷新。 */
+    private _endlessKillCount = 0;
+    /** 普通关卡与无尽共用随机奖励任务调度器。 */
     private _sideQuestSystem: BattleSideQuestSystem = null;
     /** 支线实例与显示项映射 */
     private _sideItemMap = new Map<number, BattleQuestItem>();
@@ -87,10 +91,7 @@ export class BattleQuestPanel extends BaseWindow {
     /** 按当前地图初始化主线和精英奖励任务 */
     private addListener() {
         this.views['quest_1'].active = false;
-        this.node.active = app.combatData.battleMode === BattleMode.NORMAL;
-        if (app.combatData.battleMode !== BattleMode.NORMAL) {
-            return;
-        }
+        this.node.active = true;
         /** 当前地图昼夜、精英组及精英开放时间配置 */
         const mapRow = app.dataConfig.getTable<Record<string, { daytime: boolean; ecologyMonsterIds: number[]; eliteStartTime: number; waveProgressMode?: string }>>('mapData')[String(app.combatData.mapId)];
         if (typeof mapRow.daytime !== 'boolean') {
@@ -111,7 +112,7 @@ export class BattleQuestPanel extends BaseWindow {
         for (const questId in sideQuestTable) {
             /** 共用任务配置 */
             const row = sideQuestTable[questId];
-            if (row.objectiveType === 'killElite') {
+            if (row.objectiveType === 'killElite' && !app.combatData.isEndlessMode) {
                 if (mapRow.eliteStartTime < 0) {
                     continue;
                 }
@@ -123,14 +124,23 @@ export class BattleQuestPanel extends BaseWindow {
         /** 新顺序模式统一击杀首领，旧第一关保留末尾精英目标。 */
         const legacyFirstStage = app.combatData.mapId === 1 && mapRow.waveProgressMode !== 'remaining';
         const objectiveType = app.combatData.mapId === 0 ? 'completeTutorial' : 'killBoss';
-        if (questTable[questId].targetCount !== 1 || questTable[questId].objectiveType !== objectiveType) {
+        if (!app.combatData.isEndlessMode && (questTable[questId].targetCount !== 1 || questTable[questId].objectiveType !== objectiveType)) {
             throw new Error(`[BattleQuestPanel] 主线任务目标配置非法: questId=${questId}`);
         }
-        this._mainQuest = app.combatData.mapId === 0 ? questTable[questId]
+        this._mainQuest = app.combatData.isEndlessMode
+            ? { objectiveType: 'endlessKills', targetCount: 0, description: '击杀敌人' }
+            : app.combatData.mapId === 0 ? questTable[questId]
             : { ...questTable[questId], objectiveType: legacyFirstStage ? 'killFinalElite' : 'killBoss',
                 description: legacyFirstStage ? '击杀最后一只精英怪物' : '击杀首领' };
         this._mainItem = this.createItem(this._mainQuest, -1);
-        this._sideQuestSystem = new BattleSideQuestSystem(stageQuestTable, mapRow.ecologyMonsterIds, {
+        /** 完整精英池保留给续局校验，新任务按波次读取已经解锁的子池。 */
+        const elitePool = app.combatData.isEndlessMode
+            ? endlessModeRules.getEliteOrder(app.dataConfig.getTable<Record<string, EndlessReferenceMap>>('mapData'),
+                app.dataConfig.getTable<Record<string, MonsterEcologyRow>>('monsterEcologyData')) : mapRow.ecologyMonsterIds;
+        this._sideQuestSystem = new BattleSideQuestSystem(stageQuestTable, elitePool, {
+            ...(app.combatData.isEndlessMode ? {
+                getEnemyIds: () => endlessModeRules.getUnlockedElitePool(app.combatData.currentBattleWave, elitePool),
+            } : {}),
             spawnTarget: (data, isCurrent) => data.enemyId === 1099 ? this.spawnObelisk(data, isCurrent)
                 : data.enemyId === 901 ? this.spawnSkeletonQuest(data, isCurrent)
                 : app.combatData.enemySpawnSystems.spawnQuestElite(data.enemyId, data.instanceId, isCurrent, data.targetState),
@@ -141,7 +151,7 @@ export class BattleQuestPanel extends BaseWindow {
                         app.combatData.commonBattleHUD.showEventNotice('存在破损方尖碑');
                     } else if (row.objectiveType === 'recruitSkeleton') {
                         app.combatData.commonBattleHUD.showEventNotice('发现傀儡骷髅兵');
-                    } else {
+                    } else if (!app.combatData.isEndlessMode) {
                         app.combatData.commonBattleHUD.showEnemyWaveWarning(false, '精英怪物来袭');
                     }
                 }
@@ -465,7 +475,7 @@ export class BattleQuestPanel extends BaseWindow {
     /** 在已有 HUD 更新中推进任务，暂停、靶场及主线完成后不再抽取 */
     public tick() {
         if (app.combatData.mapId === 0) return;
-        if (app.combatData.battleMode !== BattleMode.NORMAL || !app.commonModel.gameStatus
+        if (!app.commonModel.gameStatus
             || app.combatData.isBattleTransitionPlaying || app.combatData.isTargetRangeActive
             || this._isMainQuestCompleted || this._isNightBossQuestCompleted) {
             return;
@@ -481,7 +491,7 @@ export class BattleQuestPanel extends BaseWindow {
 
     /** GM强制生成支线，普通关卡结算及靶场期间不可触发 */
     public async triggerSideQuestByGm() {
-        if (app.combatData.battleMode !== BattleMode.NORMAL || app.combatData.isTargetRangeActive
+        if (app.combatData.isTargetRangeActive
             || this._isMainQuestCompleted || this._isNightBossQuestCompleted || app.combatData.gameOverReason !== GameOverReason.NONE) {
             return 'unavailable' as const;
         }
@@ -490,11 +500,9 @@ export class BattleQuestPanel extends BaseWindow {
 
     /** 保存支线任务及概率判定进度 */
     public getSideQuestSaveData() {
-        if (app.combatData.battleMode !== BattleMode.NORMAL) {
-            return undefined;
-        }
         /** 任务倒计时与概率进度存档 */
         const data = this._sideQuestSystem.getSaveData(app.combatData.battleTimeSystem.elapsedSeconds);
+        if (app.combatData.isEndlessMode) data.endlessKillCount = this._endlessKillCount;
         // 任务运行时可能继承上次存档数据，每次保存都以当前场上目标为准。
         for (const entry of data.entries) {
             delete entry.targetState;
@@ -538,7 +546,14 @@ export class BattleQuestPanel extends BaseWindow {
 
     /** 继续战斗时恢复任务目标及剩余时间 */
     public async restoreSideQuests(data: SideQuestSaveData | undefined, elapsedSeconds: number) {
-        if (app.combatData.battleMode === BattleMode.NORMAL) {
+        if (app.combatData.battleMode === BattleMode.NORMAL || app.combatData.battleMode === BattleMode.ENDLESS) {
+            if (app.combatData.isEndlessMode) {
+                /** 旧存档没有击杀统计时从零继续，非法统计明确报错。 */
+                const count = data === undefined || data.endlessKillCount === undefined ? 0 : data.endlessKillCount;
+                if (!Number.isSafeInteger(count) || count < 0) throw new Error('[BattleQuestPanel] 无尽击杀数量非法');
+                this._endlessKillCount = count;
+                this._mainItem.refreshProgress(count);
+            }
             // 旧存档可能保留超时目标，本次只恢复仍有有效任务的方尖碑。
             if (data !== undefined && data.obelisks !== undefined) {
                 /** 验证每座方尖碑的位置与累计修复秒数 */
@@ -571,8 +586,17 @@ export class BattleQuestPanel extends BaseWindow {
     private onEnemyDead(enemyNode: Node) {
         /** 死亡事件发出时尚未注销的单位运行时 */
         const runtime = app.combatData.unitRegistrySystem.getUnitByNode(enemyNode);
+        /** 本次死亡控制器，复用引用避免逐次创建类型列表。 */
+        const controller = runtime.controller as UnitController;
+        if (app.combatData.isEndlessMode && !app.combatData.isTargetRangeActive
+            && controller.campId === 2
+            && (controller.unitData.unitType === 'enemy' || controller.unitData.unitType === 'elites' || controller.unitData.unitType === 'boss')
+            && controller.unitData.summonerUnitId === undefined) {
+            this._endlessKillCount += 1;
+            this._mainItem.refreshProgress(this._endlessKillCount);
+        }
         /** 任务精英携带的实例编号，普通怪物没有此标记 */
-        const instanceId = (runtime.controller as UnitController).unitData.battleQuestInstanceId;
+        const instanceId = controller.unitData.battleQuestInstanceId;
         if (instanceId !== undefined) {
             app.combatData.commonBattleHUD.removeTargetIndicator(enemyNode);
         }
@@ -591,7 +615,7 @@ export class BattleQuestPanel extends BaseWindow {
         this._skeletonQuests.clear();
         this._obelisks.clear();
         this._restoreObelisks.clear();
-        // 初始化失败或无尽模式下没有创建任务系统，销毁时只清理已创建的调度器。
+        // 初始化失败时只清理已创建的调度器。
         if (this._sideQuestSystem !== null) {
             this._sideQuestSystem.dispose();
         }

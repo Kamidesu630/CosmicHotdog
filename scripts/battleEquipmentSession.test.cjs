@@ -32,8 +32,9 @@ function createBattle(snapshot) {
     const Combat = extractClass('assets/script/model/combatData.ts', ['beginBattleEquipment', 'battleEquipment', 'refreshBattleEquipment',
         'addBattleEquipment', 'addBattleBackpackItem', 'getBattleConsumableItems', 'consumeBattleItem', 'getBattlePickupItemCount',
         'useBattleItem', 'consumeBattleTeleport', 'getBattleBackpackSaveData', 'copyBackpackItem', 'validateBattleBackpack',
-        'restoreBattleBackpack', 'settleBattleBackpack'], { app, AppEventType }, true);
+        'restoreBattleBackpack', 'settleBattleBackpack', 'reviveCount', 'reviveCoinUseCount', 'restoreReviveCounts'], { app, AppEventType }, true);
     const combat = new Combat();
+    combat.restoreReviveCounts(0, 0);
     Object.assign(combat, { _battleEquipment: null, _battleBackpack: [], _battleBackpackStackMap: new Map(), _hasBattleBackpackSettled: false,
         _battleGoldGain: 17, battleBuffs: [], isBattleFlowActive: true, mapId: 2, battleTimeSystem: { elapsedSeconds: 35 },
         heroData: { stats: { refreshEquipmentAttributes: () => records.refreshes++ } },
@@ -221,7 +222,7 @@ test('原背包按钮打开局内装备页，并只持有自己的暂停来源',
     assert.equal(calls[1][1].pauseSystem, pauseSystem);
 });
 
-test('正式续关保存包含当前穿戴和临时装备，恢复入口在英雄初始化前返回同一份装备快照', () => {
+test('正式续关保存包含当前穿戴和临时装备，复活次数跨续局保留', async () => {
     /** 真实对局装备及已穿戴临时实例。 */
     const state = createBattle();
     const picked = state.combat.addBattleEquipment(601, 1, 'monster')[0];
@@ -238,17 +239,52 @@ test('正式续关保存包含当前穿戴和临时装备，恢复入口在英�
     state.combat.dropRegistrySystem.treasureLocation.getSaveData = () => ({ mapToken: '', sources: [] });
     state.app.sdkMgr = { currentLevelRewardedAdCount: 0 };
     /** 执行正式存档写入，只隔离本地缓存介质。 */
-    const Save = extractClass('assets/script/game/globalSystem/battleSaveSystem.ts', ['saveCurrentBattle', 'getCacheKey', 'pendingEquipment'],
-        { app: state.app, LocalCacheModule: { BATTLE: 'battle' }, BattleMode: { NORMAL: 'normal', ENDLESS: 'endless' } }, true);
+    const Save = extractClass('assets/script/game/globalSystem/battleSaveSystem.ts', ['saveCurrentBattle', 'getCacheKey', 'pendingEquipment', 'restorePendingBattle'],
+        { app: state.app, AppEventType, LocalCacheModule: { BATTLE: 'battle' }, BattleMode: { NORMAL: 'normal', ENDLESS: 'endless' } }, true);
     const save = new Save();
     let stored;
     Object.assign(save, { _isEnabled: true, _saveVersion: 8, _normalCacheKey: 'battle', _endlessCacheKey: 'endless',
         _localCacheMgr: { setObject(module, key, value) { stored = value; } } });
+    state.combat.restoreReviveCounts(2, 1);
     save.saveCurrentBattle();
     assert.deepEqual(stored.equipment, state.combat.battleEquipment.snapshot());
+    assert.equal(stored.reviveCount, 2);
+    assert.equal(stored.reviveCoinUseCount, 1);
     save._pendingSnapshot = stored;
     const resumed = createBattle(state.account.snapshot());
     resumed.combat.beginBattleEquipment(save.pendingEquipment);
     assert.equal(resumed.combat.battleEquipment.getSlotInstances(1)[0].temporary, true);
     assert.deepEqual(resumed.combat.battleEquipment.getSlotInstances(1)[0].baseValues, picked.baseValues);
+    /** 仅替代无关的英雄构建和计时表现，复活次数走正式恢复流程。 */
+    save.restoreHeroBuild = () => {};
+    state.combat.battleTimeSystem.restoreElapsedSeconds = () => {};
+    state.combat.dropRegistrySystem.treasureLocation.rebaseRestoredTime = () => {};
+    state.combat.dropRegistrySystem.restoreLogicalRewards = async () => {};
+    state.combat.setBattleGoldGain = () => {};
+    state.combat.initializeAffixRerollRemainCount = () => {};
+    state.combat.initializeEntrySelectAdRemainCount = () => {};
+    state.combat.enemySpawnSystems.resumeFromSaveWave = async () => {};
+    state.combat.commonBattleHUD.restoreSideQuests = async () => {};
+    state.combat.restoreReviveCounts(0, 0);
+    await save.restorePendingBattle();
+    assert.equal(state.combat.reviveCount, 2);
+    assert.equal(state.combat.reviveCoinUseCount, 1);
+});
+
+test('无尽传送符箓无法消耗，背包点击不打开使用弹窗，普通模式仍可正常使用', () => {
+    /** 正式道具消耗路径。 */
+    const state = createBattle();
+    state.combat.isEndlessMode = true;
+    assert.equal(state.combat.consumeBattleTeleport(), false);
+    assert.equal(state.user._consumableCounts[20012], 1);
+    /** 无尽背包图标保留物品查看，禁止开启使用确认。 */
+    const Backpack = extractClass('assets/script/game/window/backpackPopWindow.ts', ['onItemClick'],
+        { app: state.app, TREASURE_MAP_ITEM_ID: 20006 }, true);
+    const icon = {};
+    const backpack = Object.assign(new Backpack(), { _isHome: false,
+        _itemDataMap: new Map([[icon, { itemId: 20012, count: 1 }]]) });
+    backpack.onItemClick(icon);
+    state.combat.isEndlessMode = false;
+    assert.equal(state.combat.consumeBattleTeleport(), true);
+    assert.equal(state.user._consumableCounts[20012], undefined);
 });

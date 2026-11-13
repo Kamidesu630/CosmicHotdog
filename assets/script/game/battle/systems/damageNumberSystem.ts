@@ -81,8 +81,10 @@ export class DamageNumberSystem extends BaseWindow {
         const processCount = Math.min(pendingCount, this._maxProcessCountPerFrame);
         for (let i = 0; i < processCount; i++) {
             const request = this._pendingRequestList[this._pendingRequestCursor];
+            if (!this._showDamageNumber(request)) {
+                break;
+            }
             this._pendingRequestCursor += 1;
-            this._showDamageNumber(request);
         }
         if (this._pendingRequestCursor === this._pendingRequestList.length) {
             this._pendingRequestList.length = 0;
@@ -90,7 +92,7 @@ export class DamageNumberSystem extends BaseWindow {
         }
     }
 
-    /** 创建飘字或复用同类型最早的活跃飘字 */
+    /** 创建或复用同类型飘字，返回本条请求是否已受理 */
     private _showDamageNumber(request: DamageNumberRequest) {
         /** 当前飘字类型的活跃列表 */
         const activeDamageNumberList = this._getActiveDamageNumberList(request.initData.poolKey);
@@ -99,7 +101,11 @@ export class DamageNumberSystem extends BaseWindow {
         if (occupiedCount < this._maxActiveCountPerPool) {
             this._increasePendingSpawnCount(request.initData.poolKey);
             this._spawnDamageNumber(request, this._displayVersion);
-            return;
+            return true;
+        }
+        // 名额全被异步创建占用时暂无可复用飘字，请求留在队列等待后续帧处理。
+        if (activeDamageNumberList.length === 0) {
+            return false;
         }
 
         /** 当前类型最早创建且仍在显示的飘字 */
@@ -107,6 +113,7 @@ export class DamageNumberSystem extends BaseWindow {
         reusableDamageNumber.node.setWorldPosition(request.worldPosition);
         reusableDamageNumber.showNumber.refresh(request.initData);
         activeDamageNumberList.push(reusableDamageNumber);
+        return true;
     }
 
     /** 从对象池取出一个新飘字并登记为活跃状态 */

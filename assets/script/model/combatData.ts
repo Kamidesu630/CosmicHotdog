@@ -154,6 +154,7 @@ export class CombatData{
 
     /** 消耗本场刚拾取的传送符，不扣局外库存。 */
     public consumeBattleTeleport() {
+        if (this.isEndlessMode) return false;
         return this.consumeBattleItem(20012);
     }
     /** 本场已经使用并生效的道具，重复使用不叠加。 */
@@ -861,6 +862,21 @@ export class CombatData{
 
     /** 本局已使用复活次数 */
     private _reviveCount: number = 0;
+    /** 本局已使用复活币次数，无尽限制一次，独立于广告复活。 */
+    private _reviveCoinUseCount = 0;
+    /** 本局复活币使用进度。 */
+    public get reviveCoinUseCount() {
+        return this._reviveCoinUseCount;
+    }
+    /** 成功完成道具复活后计次。 */
+    public addReviveCoinUseCount() {
+        this._reviveCoinUseCount += 1;
+    }
+    /** 从已校验的局内存档恢复复活次数。 */
+    public restoreReviveCounts(adCount: number, coinCount: number) {
+        this._reviveCount = adCount;
+        this._reviveCoinUseCount = coinCount;
+    }
     /** 获取本局已使用复活次数 */
     public get reviveCount(): number {
         return this._reviveCount;
@@ -1014,6 +1030,7 @@ export class CombatData{
         this._dropRegistrySystem = null;
         this._battleRemainTime = 0;
         this._reviveCount = 0;
+        this._reviveCoinUseCount = 0;
         this._currentBattleWave = 0;
         this.endlessRewardMapId = 1;
         this._isBossWaveReached = false;

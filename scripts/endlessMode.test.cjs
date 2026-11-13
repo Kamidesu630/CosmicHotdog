@@ -24,9 +24,10 @@ const Stage = extractClass('assets/script/game/battle/systems/spawn/enemySpawnDa
     { app, endlessModeRules: rules, readEnemySpawnScaling });
 /** 正式生成、考核阻塞、快照与恢复方法。 */
 const Spawn = extractClass('assets/script/game/battle/systems/spawn/enemySpawnSystems.ts', [
-    'activateReadyWaveList', 'activateEndlessWave', 'setEndlessWave', 'buildActiveWaveState', 'isWaveFinished',
+    'activateReadyWaveList', 'activateEndlessWave', 'setEndlessWave', 'buildActiveWaveState', 'isWaveFinished', 'isEndlessPopulationReady',
     'processSingleWave', 'buildNextSpawnTime', 'tryBlockByBossWave', 'getBossSaveData', 'getEnemySaveState',
     'getSaveWaveProgress', 'resumeEndlessWave', 'resumeFromSaveWave', 'resetWaveState', 'updateBossWaveBlockState', 'getSpawnScaling',
+    'showClusterWaveArrival', 'spawnObeliskWolfClusters', 'getObeliskSecondWaveClusters',
 ], { app, BattleMode, endlessModeRules: rules, readEnemySpawnScaling, BattleUnitType: { ENEMY: 'enemy' } });
 
 /** 初始化真实状态，只替代对象池、出生坐标及引擎表现。 */
@@ -73,7 +74,15 @@ function createSystem(wave = 1) {
     }
     /** 击杀使用与正式单位注册表相同的出生人口扣减。 */
     function kill(runtime) {
-        if (runtime.population) runtime.population.remaining -= 1;
+        if (runtime.population) {
+            runtime.population.remaining -= 1;
+            if (runtime.population.parent) {
+                runtime.population.parent.remaining -= 1;
+                if (runtime.population.remaining < runtime.population.total * runtime.population.parent.refreshRemainingRatio) {
+                    runtime.population.parent.hasClusterRefreshReady = true;
+                }
+            }
+        }
         live.splice(live.indexOf(runtime), 1);
     }
     return { system, data, live, kill };
@@ -113,7 +122,7 @@ test('开局首波散怪使用上半场属性并保留战力差额修正，第�
     /** 当前开局对标关卡。 */
     const map = maps[rules.getMapId(1, maps)];
     assert.equal(rules.buildWave(1, maps, elites).isClusterWave, false);
-    for (const [heroPower, health, attack] of [[200, 1, 1], [100, 1.5, 1.25], [0, 2, 1.5]]) {
+    for (const [heroPower, health, attack] of [[200, 1, 1], [100, 1.9, 1.45], [0, 2.8, 1.9]]) {
         system._endlessHeroPower = heroPower;
         system.setEndlessWave(1);
         assert.deepEqual(system.getSpawnScaling('enemy', 'normal', 110), {
@@ -144,18 +153,18 @@ test('第三十波普通怪、精英、首领统一采用对标第二十五关�
         /** 五项属性均使用对应类型的下半场配置。 */
         const scaling = system.getSpawnScaling(type);
         for (const [index, key] of ['health', 'attack', 'armor', 'speed', 'experience'].entries()) {
-            assert.equal(scaling[key], maps[25][baseField][index] * maps[25][halfField][index]);
+            assert.equal(scaling[key], maps[25][baseField][index] * maps[25][halfField][index] * (key === 'experience' ? 2 : 1));
         }
     }
 });
 
-test('无尽战力差额沿用主线连续修正，差四百及以上血量三倍攻击两倍且不开波叠加', () => {
+test('无尽战力差额连续修正，差一千及以上血量十倍攻击五点五倍且不开波叠加', () => {
     /** 同一阶段基准倍率。 */
     const { system } = createSystem(30);
     /** 达标时所有出生来源的倍率。 */
     const baseline = system._endlessSpawnScaling;
-    for (const [heroPower, health, attack] of [[12000, 1, 1], [10000, 1, 1], [9900, 1.5, 1.25],
-        [9800, 2, 1.5], [9600, 3, 2], [0, 3, 2]]) {
+    for (const [heroPower, health, attack] of [[12000, 1, 1], [10000, 1, 1], [9900, 1.9, 1.45],
+        [9800, 2.8, 1.9], [9500, 5.5, 3.25], [9000, 10, 5.5], [0, 10, 5.5]]) {
         system._endlessHeroPower = heroPower;
         system.setEndlessWave(30);
         for (const key of Object.keys(baseline)) {
@@ -173,7 +182,7 @@ test('无尽战力差额沿用主线连续修正，差四百及以上血量三�
     system.setEndlessWave(wave);
     const map = maps[app.combatData.endlessRewardMapId];
     assert.notEqual(map.recommendedPower, rules.getPower(wave));
-    assert.equal(system.getSpawnScaling('boss').health, map.bossAttributeMultiplier[0] * map.secondHalfBossMultiplier[0] * 2);
+    assert.equal(system.getSpawnScaling('boss').health, map.bossAttributeMultiplier[0] * map.secondHalfBossMultiplier[0] * 2.8);
 });
 
 test('无尽保留主线散怪、集群和狼飞龙独立覆盖，生命修正仅乘一次', () => {
@@ -181,27 +190,88 @@ test('无尽保留主线散怪、集群和狼飞龙独立覆盖，生命修正�
     const map = { ...maps[25], normalAttributeMultiplier: [2, 3, 4, 5, 6],
         secondHalfMultiplier: [7, 8, 9, 10, 11], secondHalfNormalHealthExpMultiplier: [12, 13],
         secondHalfClusterHealthExpMultiplier: [14, 15], secondHalfClusterWolfMultiplier: [16, 17, 18, 19, 20] };
-    /** 差两百时额外血量二倍、攻击一点五倍。 */
+    /** 达标时独立覆盖不再叠乘半场生命和经验，第三十波额外经验为二倍。 */
     const { system } = createSystem(30);
-    system._endlessSpawnScaling = rules.buildSpawnScalings(30, map, 9800);
-    assert.deepEqual(system.getSpawnScaling('enemy', 'normal', 152), { health: 48, attack: 36, armor: 36, speed: 50, experience: 78 });
-    assert.deepEqual(system.getSpawnScaling('enemy', 'cluster', 152), { health: 56, attack: 36, armor: 36, speed: 50, experience: 90 });
-    assert.deepEqual(system.getSpawnScaling('enemy', 'cluster', 101), { health: 64, attack: 76.5, armor: 72, speed: 95, experience: 120 });
+    system._endlessSpawnScaling = rules.buildSpawnScalings(30, map, 10000);
+    assert.deepEqual(system.getSpawnScaling('enemy', 'normal', 152), { health: 24, attack: 24, armor: 36, speed: 50, experience: 156 });
+    assert.deepEqual(system.getSpawnScaling('enemy', 'cluster', 152), { health: 28, attack: 24, armor: 36, speed: 50, experience: 180 });
+    assert.deepEqual(system.getSpawnScaling('enemy', 'cluster', 101), { health: 32, attack: 51, armor: 72, speed: 95, experience: 240 });
     assert.deepEqual(system.getSpawnScaling('enemy', 'cluster', 108), system.getSpawnScaling('enemy', 'cluster', 101));
     /** 独立狼群字段未配置时沿用集群覆盖，是主线旧配置的明确兼容规则。 */
     delete map.secondHalfClusterWolfMultiplier;
-    assert.deepEqual(rules.buildSpawnScalings(30, map, 9800).wolf, system.getSpawnScaling('enemy', 'cluster', 152));
+    assert.deepEqual(rules.buildSpawnScalings(30, map, 10000).wolf, system.getSpawnScaling('enemy', 'cluster', 152));
     assert.throws(() => rules.buildSpawnScalings(30, { ...map, secondHalfClusterHealthExpMultiplier: [0, 1] }, 9800), /两个正数/);
 });
 
-test('小考核按主线精英顺序轮换并累加组合，大考核常规集群只带一只首领', () => {
-    for (let index = 0; index < elites.length; index++) {
-        /** 本轮小考核，首领考核不消耗精英序号。 */
-        const wave = rules.buildWave(5 + index * 10, maps, elites);
-        assert.deepEqual(wave.enemySpawnList.filter(entry => units[entry.enemyId].unitType === 'elites').map(entry => entry.enemyId), [elites[index]]);
+test('每完成十波后新怪经验加半倍，各类型与覆盖经验均生效，已出生快照不追改', () => {
+    /** 固定基础配置，隔离不同阶段对标主线变化。 */
+    const map = { ...maps[25], normalAttributeMultiplier: [1, 1, 1, 1, 1],
+        eliteAttributeMultiplier: [1, 1, 1, 1, 1], bossAttributeMultiplier: [1, 1, 1, 1, 1],
+        secondHalfMultiplier: [1, 1, 1, 1, 1], secondHalfEliteMultiplier: [1, 1, 1, 1, 1],
+        secondHalfBossMultiplier: [1, 1, 1, 1, 1], secondHalfClusterWolfMultiplier: [1, 1, 1, 1, 1],
+        secondHalfNormalHealthExpMultiplier: [], secondHalfClusterHealthExpMultiplier: [] };
+    /** 前一波已生成的倍率快照。 */
+    const old = rules.buildSpawnScalings(10, map, 100000).enemy;
+    for (const [wave, experience] of [[1, 1], [10, 1], [11, 1.5], [20, 1.5], [21, 2], [30, 2], [31, 2.5], [101, 6]]) {
+        /** 当前波所有类型的经验倍率。 */
+        const scalings = rules.buildSpawnScalings(wave, map, 100000);
+        for (const scaling of Object.values(scalings)) assert.equal(scaling.experience, experience);
     }
-    assert.equal(rules.buildWave(5 + elites.length * 10, maps, elites).enemySpawnList
-        .filter(entry => units[entry.enemyId].unitType === 'elites').length, 2);
+    assert.equal(old.experience, 1);
+    assert.equal(rules.buildSpawnScalings(21, { ...map, secondHalfClusterHealthExpMultiplier: [2, 3] }, 100000).cluster.experience, 6);
+});
+
+test('集群分别计数，单群恰好35%不刷新，低于35%立即刷新且整波仍超过一半', async () => {
+    /** 第五十一波有十一群，每群二十只，便于精确检查百分之三十五边界。 */
+    const { system, live, kill } = createSystem(51);
+    await spawnCurrent(system);
+    /** 首群同一人口对象下的所有单位。 */
+    const group = live.filter(runtime => runtime.population === system._endlessWaveState.clusterPopulations[0]);
+    assert.equal(group.length, 20);
+    for (const runtime of group.slice(0, 13)) kill(runtime);
+    system.elapsedBattleTime = 1;
+    system.activateReadyWaveList();
+    assert.equal(app.combatData.currentBattleWave, 51);
+    kill(group[13]);
+    assert.ok(system._endlessWaveState.population.remaining > system._endlessWaveState.population.total * 0.5);
+    system.activateReadyWaveList();
+    assert.equal(app.combatData.currentBattleWave, 52);
+    /** 第六波的狼与蜘蛛混搭条目必须合并为同群人口。 */
+    const mixed = createSystem(6);
+    await spawnCurrent(mixed.system);
+    assert.equal(mixed.system._endlessWaveState.clusterPopulations.length, 2);
+    assert.deepEqual(mixed.system._endlessWaveState.clusterPopulations.map(population => population.total), [11, 11]);
+    assert.equal(new Set(mixed.live.filter(runtime => runtime.population === mixed.system._endlessWaveState.clusterPopulations[0])
+        .map(runtime => runtime.controller.unitData.battleEnemyId)).size, 2);
+});
+
+test('正式单位注销同步扣减单群和整波人口，重复注销不会再次扣减', () => {
+    /** 直接执行正式注销入口，空间索引仅提供引擎边界。 */
+    const Registry = extractClass('assets/script/game/battle/systems/unitRegistrySystem.ts', ['unregisterUnit'],
+        { BattleSpatialHashChannel: { UNIT: 1, UNIT_TARGET: 2, ENEMY_OPPONENT_TARGET: 3 } }, true);
+    /** 当前整波和第一群人口。 */
+    const parent = { total: 40, remaining: 27, refreshRemainingRatio: 0.35 }, group = { total: 20, remaining: 7, parent };
+    const registry = Object.assign(new Registry(), { _unitMap: new Map([[1, { node: { uuid: 'enemy' }, unitId: 1,
+        unitType: 'enemy', campId: 2, wavePopulation: group }]]), _nodeUnitIdMap: new Map([['enemy', 1]]),
+        _getTypeBucket: () => new Map(), _battleSpatialHashSystem: { unregister() {} } });
+    registry.unregisterUnit(1);
+    registry.unregisterUnit(1);
+    assert.equal(group.remaining, 6);
+    assert.equal(parent.remaining, 26);
+    assert.equal(parent.hasClusterRefreshReady, true);
+});
+
+test('每五波独立随机精英，Boss波同时带精英，每十波加一只且最多五只并允许重复', () => {
+    for (const [wave, count] of [[1, 0], [5, 1], [10, 1], [15, 2], [20, 2], [25, 3], [30, 3], [35, 4], [40, 4], [45, 5], [50, 5], [1000, 5]]) {
+        /** 随波数直接计算的随机精英。 */
+        const row = rules.buildWave(wave, maps, elites, { seed: 123 });
+        const ids = row.enemySpawnList.filter(entry => units[entry.enemyId].unitType === 'elites').map(entry => entry.enemyId);
+        assert.equal(ids.length, count);
+        assert.ok(ids.every(id => elites.slice(0, Math.floor(wave / 5)).includes(id)));
+        assert.deepEqual(row, rules.buildWave(wave, maps, elites, { seed: 123 }));
+    }
+    assert.notDeepEqual(rules.getEliteIds(45, elites, 123), rules.getEliteIds(45, elites, 456));
+    assert.deepEqual(rules.getEliteIds(25, [201], 123), [201, 201, 201]);
     for (const wave of [10, 20, 100, 300, 1000]) {
         /** 首领与常规集群同波，不能按群数复制首领。 */
         const row = rules.buildWave(wave, maps, elites);
@@ -210,6 +280,31 @@ test('小考核按主线精英顺序轮换并累加组合，大考核常规集�
         assert.ok(row.enemySpawnList.some(entry => units[entry.enemyId].unitType === 'enemy'));
     }
     assert.deepEqual([10, 20, 30].map(wave => rules.getBossLevel(wave)), [1, 4, 7]);
+});
+
+test('精英池按主线顺序每五波解锁一种，各阶段所有随机种子均不越级', () => {
+    for (const [wave, count] of [[0, 0], [4, 0], [5, 1], [9, 1], [10, 2], [14, 2], [15, 3], [20, 4], [25, 5], [45, 9], [1000, elites.length]]) {
+        assert.deepEqual(rules.getUnlockedElitePool(wave, elites), elites.slice(0, count));
+    }
+    for (const wave of [5, 10, 15, 20, 25, 30, 35, 40, 45, 1000]) {
+        /** 当前波随机抽样只允许来自已解锁前缀。 */
+        const unlocked = elites.slice(0, Math.floor(wave / 5));
+        for (let seed = 0; seed < 100; seed++) {
+            assert.ok(rules.getEliteIds(wave, elites, seed).every(id => unlocked.includes(id)));
+        }
+    }
+    assert.deepEqual(rules.getEliteIds(5, elites, 99999), [elites[0]]);
+});
+
+test('青蛙先于自爆怪登场，先过渡飞龙与青蛙，再过渡青蛙与灯笼', () => {
+    for (const [wave, ids] of [[21, [108]], [26, [108, 105]], [31, [105]], [36, [105, 152]], [41, [152]], [46, [152, 104]]]) {
+        /** 只核对常规物种，精英与Boss不影响登场顺序。 */
+        const row = rules.buildWave(wave, maps, elites);
+        assert.deepEqual([...new Set(row.enemySpawnList.filter(entry => units[entry.enemyId].unitType === 'enemy').map(entry => entry.enemyId))], ids);
+        assert.equal(row.advanceTimeout, 30);
+        assert.equal(row.advanceRemainingRatio, 0.35);
+    }
+    assert.equal(rules.buildWave(1, maps, elites).advanceRemainingRatio, 0.5);
 });
 
 test('v3前期每五波同时累加群数与单群数量，混搭总预算守恒，第三十波常规怪为两百只', () => {
@@ -248,7 +343,7 @@ test('直达高波数只缓存当前波，剩余比例提前刷新，人口未�
     current.activateReadyWaveList();
     assert.equal(app.combatData.currentBattleWave, 6);
     await spawnCurrent(current);
-    current._endlessWaveState.population.remaining = 4;
+    current._endlessWaveState.population.hasClusterRefreshReady = true;
     current.elapsedBattleTime = 10;
     current.activateReadyWaveList();
     assert.equal(app.combatData.currentBattleWave, 7);
@@ -256,14 +351,14 @@ test('直达高波数只缓存当前波，剩余比例提前刷新，人口未�
     assert.equal(system.getSaveWaveProgress().wave, 1001);
 });
 
-test('常规波自然刷新45秒，精英仍存活时即使超时也不能进入下一波', async () => {
-    /** 常规集群没有达到提前比例，满45秒才刷新。 */
+test('常规集群自然刷新30秒，精英仍存活时即使超时也不能进入下一波', async () => {
+    /** 常规集群没有达到提前比例，满30秒才刷新。 */
     const normal = createSystem(6).system;
     await spawnCurrent(normal);
-    normal.elapsedBattleTime = 44.9;
+    normal.elapsedBattleTime = 29.9;
     normal.activateReadyWaveList();
     assert.equal(app.combatData.currentBattleWave, 6);
-    normal.elapsedBattleTime = 45;
+    normal.elapsedBattleTime = 30;
     normal.activateReadyWaveList();
     assert.equal(app.combatData.currentBattleWave, 7);
     /** 清完普通怪仍需等待考核精英。 */
@@ -299,6 +394,7 @@ test('首领波先生成常规集群再生成一只首领，支援不加波数�
     assert.equal(app.combatData.currentBattleWave, 10);
     system._isBossDeathSettlementActive = false;
     system._endlessBossPickupFinished = true;
+    for (const runtime of [...live]) if (runtime.controller.unitType === 'elites') kill(runtime);
     system.updateBossWaveBlockState();
     system.activateReadyWaveList();
     assert.equal(app.combatData.currentBattleWave, 11);
@@ -395,12 +491,69 @@ test('当前精英和首领的续局保留快照，重开常规怪而不重复�
         /** 重开后执行正式续局入口。 */
         const resumed = createSystem();
         await resumed.system.resumeFromSaveWave(wave, wave % 10 === 0, saved);
+        assert.deepEqual(resumed.system._endlessWaveState.waveRuntime.enemySpawnList
+            .filter(entry => units[entry.enemyId].unitType === 'elites').map(entry => entry.enemyId), saved.endlessWave.eliteIds);
         assert.equal(resumed.live.length, saved.entries.length + saved.endlessWave.elites.length);
         await spawnCurrent(resumed.system);
         assert.equal(resumed.live.filter(entry => entry.controller.unitType === 'elites').length, saved.endlessWave.elites.length);
         assert.equal(resumed.live.filter(entry => entry.controller.unitType === 'boss').length, saved.entries.length);
         assert.equal(resumed.system.getSaveWaveProgress().wave, wave);
     }
+});
+
+test('无尽集群不警告，精英考核只警告一次，Boss波仅显示一次Boss警告', async () => {
+    /** 保存原HUD边界，避免影响其他用例。 */
+    const original = app.combatData.commonBattleHUD.showEnemyWaveWarning;
+    try {
+        for (const wave of [5, 9, 10, 15, 20, 25, 35, 45]) {
+            /** 正式出生过程中的警告参数。 */
+            const warnings = [];
+            app.combatData.commonBattleHUD.showEnemyWaveWarning = (...args) => warnings.push(args);
+            const { system } = createSystem(wave);
+            system.showClusterWaveArrival = Spawn.prototype.showClusterWaveArrival;
+            await spawnCurrent(system);
+            assert.deepEqual(warnings, wave % 10 === 0 ? [[true]] : wave % 5 === 0 ? [[false, '精英怪物来袭']] : []);
+        }
+    } finally {
+        app.combatData.commonBattleHUD.showEnemyWaveWarning = original;
+    }
+});
+
+test('精英警告后跨帧存档，续局补生剩余精英时不重复警告', async () => {
+    /** 第二十五波有三只精英，在第一只出生后立即保存。 */
+    const original = createSystem(25);
+    while (!original.live.some(runtime => runtime.controller.unitType === 'elites')) {
+        assert.equal(await original.system.processSingleWave(original.system._endlessWaveState), true);
+    }
+    const saved = original.system.getBossSaveData();
+    const resumed = createSystem();
+    const previousWarning = app.combatData.commonBattleHUD.showEnemyWaveWarning;
+    const warnings = [];
+    app.combatData.commonBattleHUD.showEnemyWaveWarning = (...args) => warnings.push(args);
+    try {
+        await resumed.system.resumeFromSaveWave(25, false, saved);
+        await spawnCurrent(resumed.system);
+        assert.equal(resumed.live.filter(runtime => runtime.controller.unitType === 'elites').length, 3);
+        assert.deepEqual(warnings, []);
+    } finally {
+        app.combatData.commonBattleHUD.showEnemyWaveWarning = previousWarning;
+    }
+});
+
+test('无尽Boss波的方尖碑支援沿用当前强度，独立集群不影响考核人数和刷新阈值', async () => {
+    /** Boss主波没有单独普通波模板，支援仍应能生成。 */
+    const { system } = createSystem(20);
+    system.spawnObeliskWolfClusters(2);
+    /** 新追加的支线狼群。 */
+    const support = system.activeWaveStateList.at(-1);
+    assert.equal(support.waveRuntime.wave, -2);
+    assert.equal(support.waveRuntime.baseMultiplier, system._endlessWaveState.waveRuntime.baseMultiplier);
+    assert.equal(support.clusterPopulations.length, 0);
+    const eliteCount = system._endlessWaveState.elitePopulation.remaining;
+    await system.processSingleWave(support);
+    assert.equal(system._endlessWaveState.elitePopulation.remaining, eliteCount);
+    assert.notEqual(system._endlessWaveState.population.hasClusterRefreshReady, true);
+    assert.ok(support.enemyStateList[0].spawnedCount > 0);
 });
 
 test('装备直接掉落概率乘0.8，宝箱装备降低20%且其他奖励不改变', () => {
@@ -447,7 +600,7 @@ test('放弃无尽结算全额拾取、背包及对标基础奖励1.25倍，重�
 test('入场首帧之前也能保存第一波，Boss入场跨帧表现期间快照计数一致', async () => {
     /** 尚未开始主波的正常入场阶段。 */
     const first = createSystem();
-    assert.deepEqual(first.system.getBossSaveData().endlessWave, { spawnedCounts: [0], elites: [] });
+    assert.deepEqual(first.system.getBossSaveData().endlessWave, { eliteIds: [], spawnedCounts: [0], elites: [] });
     assert.deepEqual(first.system.getSaveWaveProgress(), { wave: 1, isBossWave: false });
     /** 首领入场时实际HUD可能触发跨帧暂停或切后台存档。 */
     const { system } = createSystem(10);
@@ -496,7 +649,8 @@ test('恢复首领拾取阶段只等待剩余拾取，不重新生成该波常�
     assert.equal(resumed.system._isBossDeathSettlementActive, true);
     assert.equal(resumed.system._bossDeathSettlementRemainingTime, 3);
     assert.equal(resumed.system.isWaveFinished(resumed.system._endlessWaveState), true);
-    assert.equal(resumed.live.length, 0);
+    assert.equal(resumed.live.length, saved.endlessWave.elites.length);
+    for (const runtime of [...resumed.live]) resumed.kill(runtime);
     resumed.system._isBossDeathSettlementActive = false;
     resumed.system._endlessBossPickupFinished = true;
     resumed.system.activateReadyWaveList();
@@ -525,7 +679,7 @@ test('无尽存档拒绝重复精英与首领生成进度矛盾，避免重刷�
     const elite = createSystem(5);
     await spawnCurrent(elite.system);
     const snapshot = { bosses: elite.system.getBossSaveData() };
-    const wave = rules.buildWave(5, maps, elites);
+    const wave = elite.system._endlessWaveState.waveRuntime;
     validator.validateEndlessWaveState(snapshot, wave, units);
     snapshot.bosses.endlessWave.elites.push({ ...snapshot.bosses.endlessWave.elites[0] });
     assert.throws(() => validator.validateEndlessWaveState(snapshot, wave, units), /存活精英/);
@@ -534,5 +688,5 @@ test('无尽存档拒绝重复精英与首领生成进度矛盾，避免重刷�
     await spawnCurrent(boss.system);
     const bossSnapshot = { bosses: boss.system.getBossSaveData() };
     bossSnapshot.bosses.spawnCounts[0].count = 0;
-    assert.throws(() => validator.validateEndlessWaveState(bossSnapshot, rules.buildWave(10, maps, elites), units), /进度不一致/);
+    assert.throws(() => validator.validateEndlessWaveState(bossSnapshot, boss.system._endlessWaveState.waveRuntime, units), /进度不一致/);
 });

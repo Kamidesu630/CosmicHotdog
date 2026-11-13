@@ -1,0 +1,422 @@
+[
+  {
+    "id": 31,
+    "level": 31,
+    "before": 2900,
+    "after": 2280
+  },
+  {
+    "id": 32,
+    "level": 32,
+    "before": 3860,
+    "after": 2380
+  },
+  {
+    "id": 33,
+    "level": 33,
+    "before": 5140,
+    "after": 2480
+  },
+  {
+    "id": 34,
+    "level": 34,
+    "before": 6820,
+    "after": 2600
+  },
+  {
+    "id": 35,
+    "level": 35,
+    "before": 9040,
+    "after": 2680
+  },
+  {
+    "id": 36,
+    "level": 36,
+    "before": 11980,
+    "after": 2800
+  },
+  {
+    "id": 37,
+    "level": 37,
+    "before": 15860,
+    "after": 2900
+  },
+  {
+    "id": 38,
+    "level": 38,
+    "before": 20960,
+    "after": 3020
+  },
+  {
+    "id": 39,
+    "level": 39,
+    "before": 27700,
+    "after": 3140
+  },
+  {
+    "id": 40,
+    "level": 40,
+    "before": 36560,
+    "after": 3240
+  },
+  {
+    "id": 41,
+    "level": 41,
+    "before": 48240,
+    "after": 3360
+  },
+  {
+    "id": 42,
+    "level": 42,
+    "before": 63580,
+    "after": 3480
+  },
+  {
+    "id": 43,
+    "level": 43,
+    "before": 83760,
+    "after": 3600
+  },
+  {
+    "id": 44,
+    "level": 44,
+    "before": 110260,
+    "after": 3700
+  },
+  {
+    "id": 45,
+    "level": 45,
+    "before": 145080,
+    "after": 3820
+  },
+  {
+    "id": 46,
+    "level": 46,
+    "before": 190760,
+    "after": 3960
+  },
+  {
+    "id": 47,
+    "level": 47,
+    "before": 250680,
+    "after": 4080
+  },
+  {
+    "id": 48,
+    "level": 48,
+    "before": 329240,
+    "after": 4200
+  },
+  {
+    "id": 49,
+    "level": 49,
+    "before": 432200,
+    "after": 4340
+  },
+  {
+    "id": 50,
+    "level": 50,
+    "before": 567080,
+    "after": 4460
+  },
+  {
+    "id": 51,
+    "level": 51,
+    "before": 743700,
+    "after": 4600
+  },
+  {
+    "id": 52,
+    "level": 52,
+    "before": 974900,
+    "after": 4720
+  },
+  {
+    "id": 53,
+    "level": 53,
+    "before": 1277360,
+    "after": 4860
+  },
+  {
+    "id": 54,
+    "level": 54,
+    "before": 1672980,
+    "after": 5000
+  },
+  {
+    "id": 55,
+    "level": 55,
+    "before": 2190220,
+    "after": 5140
+  },
+  {
+    "id": 56,
+    "level": 56,
+    "before": 2866220,
+    "after": 5260
+  },
+  {
+    "id": 57,
+    "level": 57,
+    "before": 3749420,
+    "after": 5400
+  },
+  {
+    "id": 58,
+    "level": 58,
+    "before": 4902980,
+    "after": 5560
+  },
+  {
+    "id": 59,
+    "level": 59,
+    "before": 6409140,
+    "after": 5700
+  },
+  {
+    "id": 60,
+    "level": 60,
+    "before": 8375080,
+    "after": 5840
+  },
+  {
+    "id": 61,
+    "level": 61,
+    "before": 10940400,
+    "after": 5980
+  },
+  {
+    "id": 62,
+    "level": 62,
+    "before": 14286820,
+    "after": 6120
+  },
+  {
+    "id": 63,
+    "level": 63,
+    "before": 18651000,
+    "after": 6300
+  },
+  {
+    "id": 64,
+    "level": 64,
+    "before": 24340880,
+    "after": 6440
+  },
+  {
+    "id": 65,
+    "level": 65,
+    "before": 31757180,
+    "after": 6580
+  },
+  {
+    "id": 66,
+    "level": 66,
+    "before": 41421240,
+    "after": 6740
+  },
+  {
+    "id": 67,
+    "level": 67,
+    "before": 54011180,
+    "after": 6900
+  },
+  {
+    "id": 68,
+    "level": 68,
+    "before": 70408800,
+    "after": 7040
+  },
+  {
+    "id": 69,
+    "level": 69,
+    "before": 91760600,
+    "after": 7220
+  },
+  {
+    "id": 70,
+    "level": 70,
+    "before": 119557000,
+    "after": 7360
+  },
+  {
+    "id": 71,
+    "level": 71,
+    "before": 155734980,
+    "after": 7540
+  },
+  {
+    "id": 72,
+    "level": 72,
+    "before": 202811540,
+    "after": 7700
+  },
+  {
+    "id": 73,
+    "level": 73,
+    "before": 264056800,
+    "after": 7880
+  },
+  {
+    "id": 74,
+    "level": 74,
+    "before": 343718580,
+    "after": 8020
+  },
+  {
+    "id": 75,
+    "level": 75,
+    "before": 447313700,
+    "after": 8200
+  },
+  {
+    "id": 76,
+    "level": 76,
+    "before": 582005980,
+    "after": 8360
+  },
+  {
+    "id": 77,
+    "level": 77,
+    "before": 757096360,
+    "after": 8540
+  },
+  {
+    "id": 78,
+    "level": 78,
+    "before": 984658580,
+    "after": 8700
+  },
+  {
+    "id": 79,
+    "level": 79,
+    "before": 1280363300,
+    "after": 8880
+  },
+  {
+    "id": 80,
+    "level": 80,
+    "before": 1664546560,
+    "after": 9060
+  },
+  {
+    "id": 81,
+    "level": 81,
+    "before": 2163594840,
+    "after": 9240
+  },
+  {
+    "id": 82,
+    "level": 82,
+    "before": 2811740200,
+    "after": 9420
+  },
+  {
+    "id": 83,
+    "level": 83,
+    "before": 3653386620,
+    "after": 9580
+  },
+  {
+    "id": 84,
+    "level": 84,
+    "before": 4746124480,
+    "after": 9780
+  },
+  {
+    "id": 85,
+    "level": 85,
+    "before": 6164636300,
+    "after": 9980
+  },
+  {
+    "id": 86,
+    "level": 86,
+    "before": 8005756400,
+    "after": 10140
+  },
+  {
+    "id": 87,
+    "level": 87,
+    "before": 10395024880,
+    "after": 10340
+  },
+  {
+    "id": 88,
+    "level": 88,
+    "before": 13495176300,
+    "after": 10520
+  },
+  {
+    "id": 89,
+    "level": 89,
+    "before": 17517132800,
+    "after": 10720
+  },
+  {
+    "id": 90,
+    "level": 90,
+    "before": 22734239200,
+    "after": 10900
+  },
+  {
+    "id": 91,
+    "level": 91,
+    "before": 29500693940,
+    "after": 11100
+  },
+  {
+    "id": 92,
+    "level": 92,
+    "before": 38275410620,
+    "after": 11300
+  },
+  {
+    "id": 93,
+    "level": 93,
+    "before": 49652906320,
+    "after": 11500
+  },
+  {
+    "id": 94,
+    "level": 94,
+    "before": 64403282800,
+    "after": 11700
+  },
+  {
+    "id": 95,
+    "level": 95,
+    "before": 83523971460,
+    "after": 11880
+  },
+  {
+    "id": 96,
+    "level": 96,
+    "before": 108306697360,
+    "after": 12080
+  },
+  {
+    "id": 97,
+    "level": 97,
+    "before": 140424129900,
+    "after": 12280
+  },
+  {
+    "id": 98,
+    "level": 98,
+    "before": 182041997600,
+    "after": 12480
+  },
+  {
+    "id": 99,
+    "level": 99,
+    "before": 235964136420,
+    "after": 12700
+  },
+  {
+    "id": 100,
+    "level": 100,
+    "before": 305820129140,
+    "after": 12900
+  }
+]

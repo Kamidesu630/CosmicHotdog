@@ -152,351 +152,851 @@
   "31": {
     "expGroupId": 1,
     "level": 31,
-    "needExp": 2900
+    "needExp": 2280
   },
   "32": {
     "expGroupId": 1,
     "level": 32,
-    "needExp": 3860
+    "needExp": 2380
   },
   "33": {
     "expGroupId": 1,
     "level": 33,
-    "needExp": 5140
+    "needExp": 2480
   },
   "34": {
     "expGroupId": 1,
     "level": 34,
-    "needExp": 6820
+    "needExp": 2600
   },
   "35": {
     "expGroupId": 1,
     "level": 35,
-    "needExp": 9040
+    "needExp": 2680
   },
   "36": {
     "expGroupId": 1,
     "level": 36,
-    "needExp": 11980
+    "needExp": 2800
   },
   "37": {
     "expGroupId": 1,
     "level": 37,
-    "needExp": 15860
+    "needExp": 2900
   },
   "38": {
     "expGroupId": 1,
     "level": 38,
-    "needExp": 20960
+    "needExp": 3020
   },
   "39": {
     "expGroupId": 1,
     "level": 39,
-    "needExp": 27700
+    "needExp": 3140
   },
   "40": {
     "expGroupId": 1,
     "level": 40,
-    "needExp": 36560
+    "needExp": 3240
   },
   "41": {
     "expGroupId": 1,
     "level": 41,
-    "needExp": 48240
+    "needExp": 3360
   },
   "42": {
     "expGroupId": 1,
     "level": 42,
-    "needExp": 63580
+    "needExp": 3480
   },
   "43": {
     "expGroupId": 1,
     "level": 43,
-    "needExp": 83760
+    "needExp": 3600
   },
   "44": {
     "expGroupId": 1,
     "level": 44,
-    "needExp": 110260
+    "needExp": 3700
   },
   "45": {
     "expGroupId": 1,
     "level": 45,
-    "needExp": 145080
+    "needExp": 3820
   },
   "46": {
     "expGroupId": 1,
     "level": 46,
-    "needExp": 190760
+    "needExp": 3960
   },
   "47": {
     "expGroupId": 1,
     "level": 47,
-    "needExp": 250680
+    "needExp": 4080
   },
   "48": {
     "expGroupId": 1,
     "level": 48,
-    "needExp": 329240
+    "needExp": 4200
   },
   "49": {
     "expGroupId": 1,
     "level": 49,
-    "needExp": 432200
+    "needExp": 4340
   },
   "50": {
     "expGroupId": 1,
     "level": 50,
-    "needExp": 567080
+    "needExp": 4460
   },
   "51": {
     "expGroupId": 1,
     "level": 51,
-    "needExp": 743700
+    "needExp": 4600
   },
   "52": {
     "expGroupId": 1,
     "level": 52,
-    "needExp": 974900
+    "needExp": 4720
   },
   "53": {
     "expGroupId": 1,
     "level": 53,
-    "needExp": 1277360
+    "needExp": 4860
   },
   "54": {
     "expGroupId": 1,
     "level": 54,
-    "needExp": 1672980
+    "needExp": 5000
   },
   "55": {
     "expGroupId": 1,
     "level": 55,
-    "needExp": 2190220
+    "needExp": 5140
   },
   "56": {
     "expGroupId": 1,
     "level": 56,
-    "needExp": 2866220
+    "needExp": 5260
   },
   "57": {
     "expGroupId": 1,
     "level": 57,
-    "needExp": 3749420
+    "needExp": 5400
   },
   "58": {
     "expGroupId": 1,
     "level": 58,
-    "needExp": 4902980
+    "needExp": 5560
   },
   "59": {
     "expGroupId": 1,
     "level": 59,
-    "needExp": 6409140
+    "needExp": 5700
   },
   "60": {
     "expGroupId": 1,
     "level": 60,
-    "needExp": 8375080
+    "needExp": 5840
   },
   "61": {
     "expGroupId": 1,
     "level": 61,
-    "needExp": 10940400
+    "needExp": 5980
   },
   "62": {
     "expGroupId": 1,
     "level": 62,
-    "needExp": 14286820
+    "needExp": 6120
   },
   "63": {
     "expGroupId": 1,
     "level": 63,
-    "needExp": 18651000
+    "needExp": 6300
   },
   "64": {
     "expGroupId": 1,
     "level": 64,
-    "needExp": 24340880
+    "needExp": 6440
   },
   "65": {
     "expGroupId": 1,
     "level": 65,
-    "needExp": 31757180
+    "needExp": 6580
   },
   "66": {
     "expGroupId": 1,
     "level": 66,
-    "needExp": 41421240
+    "needExp": 6740
   },
   "67": {
     "expGroupId": 1,
     "level": 67,
-    "needExp": 54011180
+    "needExp": 6900
   },
   "68": {
     "expGroupId": 1,
     "level": 68,
-    "needExp": 70408800
+    "needExp": 7040
   },
   "69": {
     "expGroupId": 1,
     "level": 69,
-    "needExp": 91760600
+    "needExp": 7220
   },
   "70": {
     "expGroupId": 1,
     "level": 70,
-    "needExp": 119557000
+    "needExp": 7360
   },
   "71": {
     "expGroupId": 1,
     "level": 71,
-    "needExp": 155734980
+    "needExp": 7540
   },
   "72": {
     "expGroupId": 1,
     "level": 72,
-    "needExp": 202811540
+    "needExp": 7700
   },
   "73": {
     "expGroupId": 1,
     "level": 73,
-    "needExp": 264056800
+    "needExp": 7880
   },
   "74": {
     "expGroupId": 1,
     "level": 74,
-    "needExp": 343718580
+    "needExp": 8020
   },
   "75": {
     "expGroupId": 1,
     "level": 75,
-    "needExp": 447313700
+    "needExp": 8200
   },
   "76": {
     "expGroupId": 1,
     "level": 76,
-    "needExp": 582005980
+    "needExp": 8360
   },
   "77": {
     "expGroupId": 1,
     "level": 77,
-    "needExp": 757096360
+    "needExp": 8540
   },
   "78": {
     "expGroupId": 1,
     "level": 78,
-    "needExp": 984658580
+    "needExp": 8700
   },
   "79": {
     "expGroupId": 1,
     "level": 79,
-    "needExp": 1280363300
+    "needExp": 8880
   },
   "80": {
     "expGroupId": 1,
     "level": 80,
-    "needExp": 1664546560
+    "needExp": 9060
   },
   "81": {
     "expGroupId": 1,
     "level": 81,
-    "needExp": 2163594840
+    "needExp": 9240
   },
   "82": {
     "expGroupId": 1,
     "level": 82,
-    "needExp": 2811740200
+    "needExp": 9420
   },
   "83": {
     "expGroupId": 1,
     "level": 83,
-    "needExp": 3653386620
+    "needExp": 9580
   },
   "84": {
     "expGroupId": 1,
     "level": 84,
-    "needExp": 4746124480
+    "needExp": 9780
   },
   "85": {
     "expGroupId": 1,
     "level": 85,
-    "needExp": 6164636300
+    "needExp": 9980
   },
   "86": {
     "expGroupId": 1,
     "level": 86,
-    "needExp": 8005756400
+    "needExp": 10140
   },
   "87": {
     "expGroupId": 1,
     "level": 87,
-    "needExp": 10395024880
+    "needExp": 10340
   },
   "88": {
     "expGroupId": 1,
     "level": 88,
-    "needExp": 13495176300
+    "needExp": 10520
   },
   "89": {
     "expGroupId": 1,
     "level": 89,
-    "needExp": 17517132800
+    "needExp": 10720
   },
   "90": {
     "expGroupId": 1,
     "level": 90,
-    "needExp": 22734239200
+    "needExp": 10900
   },
   "91": {
     "expGroupId": 1,
     "level": 91,
-    "needExp": 29500693940
+    "needExp": 11100
   },
   "92": {
     "expGroupId": 1,
     "level": 92,
-    "needExp": 38275410620
+    "needExp": 11300
   },
   "93": {
     "expGroupId": 1,
     "level": 93,
-    "needExp": 49652906320
+    "needExp": 11500
   },
   "94": {
     "expGroupId": 1,
     "level": 94,
-    "needExp": 64403282800
+    "needExp": 11700
   },
   "95": {
     "expGroupId": 1,
     "level": 95,
-    "needExp": 83523971460
+    "needExp": 11880
   },
   "96": {
     "expGroupId": 1,
     "level": 96,
-    "needExp": 108307000000
+    "needExp": 12080
   },
   "97": {
     "expGroupId": 1,
     "level": 97,
-    "needExp": 140424000000
+    "needExp": 12280
   },
   "98": {
     "expGroupId": 1,
     "level": 98,
-    "needExp": 182042000000
+    "needExp": 12480
   },
   "99": {
     "expGroupId": 1,
     "level": 99,
-    "needExp": 235964000000
+    "needExp": 12700
   },
   "100": {
     "expGroupId": 1,
     "level": 100,
-    "needExp": 305820000000
+    "needExp": 12900
+  },
+  "101": {
+    "expGroupId": 1,
+    "level": 101,
+    "needExp": 13120
+  },
+  "102": {
+    "expGroupId": 1,
+    "level": 102,
+    "needExp": 13320
+  },
+  "103": {
+    "expGroupId": 1,
+    "level": 103,
+    "needExp": 13540
+  },
+  "104": {
+    "expGroupId": 1,
+    "level": 104,
+    "needExp": 13760
+  },
+  "105": {
+    "expGroupId": 1,
+    "level": 105,
+    "needExp": 13980
+  },
+  "106": {
+    "expGroupId": 1,
+    "level": 106,
+    "needExp": 14180
+  },
+  "107": {
+    "expGroupId": 1,
+    "level": 107,
+    "needExp": 14400
+  },
+  "108": {
+    "expGroupId": 1,
+    "level": 108,
+    "needExp": 14620
+  },
+  "109": {
+    "expGroupId": 1,
+    "level": 109,
+    "needExp": 14840
+  },
+  "110": {
+    "expGroupId": 1,
+    "level": 110,
+    "needExp": 15060
+  },
+  "111": {
+    "expGroupId": 1,
+    "level": 111,
+    "needExp": 15280
+  },
+  "112": {
+    "expGroupId": 1,
+    "level": 112,
+    "needExp": 15520
+  },
+  "113": {
+    "expGroupId": 1,
+    "level": 113,
+    "needExp": 15740
+  },
+  "114": {
+    "expGroupId": 1,
+    "level": 114,
+    "needExp": 15960
+  },
+  "115": {
+    "expGroupId": 1,
+    "level": 115,
+    "needExp": 16180
+  },
+  "116": {
+    "expGroupId": 1,
+    "level": 116,
+    "needExp": 16440
+  },
+  "117": {
+    "expGroupId": 1,
+    "level": 117,
+    "needExp": 16680
+  },
+  "118": {
+    "expGroupId": 1,
+    "level": 118,
+    "needExp": 16900
+  },
+  "119": {
+    "expGroupId": 1,
+    "level": 119,
+    "needExp": 17140
+  },
+  "120": {
+    "expGroupId": 1,
+    "level": 120,
+    "needExp": 17380
+  },
+  "121": {
+    "expGroupId": 1,
+    "level": 121,
+    "needExp": 17600
+  },
+  "122": {
+    "expGroupId": 1,
+    "level": 122,
+    "needExp": 17880
+  },
+  "123": {
+    "expGroupId": 1,
+    "level": 123,
+    "needExp": 18100
+  },
+  "124": {
+    "expGroupId": 1,
+    "level": 124,
+    "needExp": 18340
+  },
+  "125": {
+    "expGroupId": 1,
+    "level": 125,
+    "needExp": 18580
+  },
+  "126": {
+    "expGroupId": 1,
+    "level": 126,
+    "needExp": 18860
+  },
+  "127": {
+    "expGroupId": 1,
+    "level": 127,
+    "needExp": 19100
+  },
+  "128": {
+    "expGroupId": 1,
+    "level": 128,
+    "needExp": 19340
+  },
+  "129": {
+    "expGroupId": 1,
+    "level": 129,
+    "needExp": 19620
+  },
+  "130": {
+    "expGroupId": 1,
+    "level": 130,
+    "needExp": 19860
+  },
+  "131": {
+    "expGroupId": 1,
+    "level": 131,
+    "needExp": 20100
+  },
+  "132": {
+    "expGroupId": 1,
+    "level": 132,
+    "needExp": 20380
+  },
+  "133": {
+    "expGroupId": 1,
+    "level": 133,
+    "needExp": 20640
+  },
+  "134": {
+    "expGroupId": 1,
+    "level": 134,
+    "needExp": 20880
+  },
+  "135": {
+    "expGroupId": 1,
+    "level": 135,
+    "needExp": 21160
+  },
+  "136": {
+    "expGroupId": 1,
+    "level": 136,
+    "needExp": 21420
+  },
+  "137": {
+    "expGroupId": 1,
+    "level": 137,
+    "needExp": 21700
+  },
+  "138": {
+    "expGroupId": 1,
+    "level": 138,
+    "needExp": 21960
+  },
+  "139": {
+    "expGroupId": 1,
+    "level": 139,
+    "needExp": 22220
+  },
+  "140": {
+    "expGroupId": 1,
+    "level": 140,
+    "needExp": 22500
+  },
+  "141": {
+    "expGroupId": 1,
+    "level": 141,
+    "needExp": 22760
+  },
+  "142": {
+    "expGroupId": 1,
+    "level": 142,
+    "needExp": 23060
+  },
+  "143": {
+    "expGroupId": 1,
+    "level": 143,
+    "needExp": 23320
+  },
+  "144": {
+    "expGroupId": 1,
+    "level": 144,
+    "needExp": 23620
+  },
+  "145": {
+    "expGroupId": 1,
+    "level": 145,
+    "needExp": 23880
+  },
+  "146": {
+    "expGroupId": 1,
+    "level": 146,
+    "needExp": 24180
+  },
+  "147": {
+    "expGroupId": 1,
+    "level": 147,
+    "needExp": 24440
+  },
+  "148": {
+    "expGroupId": 1,
+    "level": 148,
+    "needExp": 24740
+  },
+  "149": {
+    "expGroupId": 1,
+    "level": 149,
+    "needExp": 25000
+  },
+  "150": {
+    "expGroupId": 1,
+    "level": 150,
+    "needExp": 25320
+  },
+  "151": {
+    "expGroupId": 1,
+    "level": 151,
+    "needExp": 25580
+  },
+  "152": {
+    "expGroupId": 1,
+    "level": 152,
+    "needExp": 25880
+  },
+  "153": {
+    "expGroupId": 1,
+    "level": 153,
+    "needExp": 26200
+  },
+  "154": {
+    "expGroupId": 1,
+    "level": 154,
+    "needExp": 26480
+  },
+  "155": {
+    "expGroupId": 1,
+    "level": 155,
+    "needExp": 26780
+  },
+  "156": {
+    "expGroupId": 1,
+    "level": 156,
+    "needExp": 27060
+  },
+  "157": {
+    "expGroupId": 1,
+    "level": 157,
+    "needExp": 27360
+  },
+  "158": {
+    "expGroupId": 1,
+    "level": 158,
+    "needExp": 27680
+  },
+  "159": {
+    "expGroupId": 1,
+    "level": 159,
+    "needExp": 27960
+  },
+  "160": {
+    "expGroupId": 1,
+    "level": 160,
+    "needExp": 28280
+  },
+  "161": {
+    "expGroupId": 1,
+    "level": 161,
+    "needExp": 28600
+  },
+  "162": {
+    "expGroupId": 1,
+    "level": 162,
+    "needExp": 28880
+  },
+  "163": {
+    "expGroupId": 1,
+    "level": 163,
+    "needExp": 29200
+  },
+  "164": {
+    "expGroupId": 1,
+    "level": 164,
+    "needExp": 29520
+  },
+  "165": {
+    "expGroupId": 1,
+    "level": 165,
+    "needExp": 29840
+  },
+  "166": {
+    "expGroupId": 1,
+    "level": 166,
+    "needExp": 30140
+  },
+  "167": {
+    "expGroupId": 1,
+    "level": 167,
+    "needExp": 30460
+  },
+  "168": {
+    "expGroupId": 1,
+    "level": 168,
+    "needExp": 30800
+  },
+  "169": {
+    "expGroupId": 1,
+    "level": 169,
+    "needExp": 31120
+  },
+  "170": {
+    "expGroupId": 1,
+    "level": 170,
+    "needExp": 31420
+  },
+  "171": {
+    "expGroupId": 1,
+    "level": 171,
+    "needExp": 31740
+  },
+  "172": {
+    "expGroupId": 1,
+    "level": 172,
+    "needExp": 32080
+  },
+  "173": {
+    "expGroupId": 1,
+    "level": 173,
+    "needExp": 32420
+  },
+  "174": {
+    "expGroupId": 1,
+    "level": 174,
+    "needExp": 32720
+  },
+  "175": {
+    "expGroupId": 1,
+    "level": 175,
+    "needExp": 33060
+  },
+  "176": {
+    "expGroupId": 1,
+    "level": 176,
+    "needExp": 33380
+  },
+  "177": {
+    "expGroupId": 1,
+    "level": 177,
+    "needExp": 33720
+  },
+  "178": {
+    "expGroupId": 1,
+    "level": 178,
+    "needExp": 34060
+  },
+  "179": {
+    "expGroupId": 1,
+    "level": 179,
+    "needExp": 34420
+  },
+  "180": {
+    "expGroupId": 1,
+    "level": 180,
+    "needExp": 34720
+  },
+  "181": {
+    "expGroupId": 1,
+    "level": 181,
+    "needExp": 35060
+  },
+  "182": {
+    "expGroupId": 1,
+    "level": 182,
+    "needExp": 35420
+  },
+  "183": {
+    "expGroupId": 1,
+    "level": 183,
+    "needExp": 35760
+  },
+  "184": {
+    "expGroupId": 1,
+    "level": 184,
+    "needExp": 36100
+  },
+  "185": {
+    "expGroupId": 1,
+    "level": 185,
+    "needExp": 36460
+  },
+  "186": {
+    "expGroupId": 1,
+    "level": 186,
+    "needExp": 36820
+  },
+  "187": {
+    "expGroupId": 1,
+    "level": 187,
+    "needExp": 37160
+  },
+  "188": {
+    "expGroupId": 1,
+    "level": 188,
+    "needExp": 37520
+  },
+  "189": {
+    "expGroupId": 1,
+    "level": 189,
+    "needExp": 37880
+  },
+  "190": {
+    "expGroupId": 1,
+    "level": 190,
+    "needExp": 38240
+  },
+  "191": {
+    "expGroupId": 1,
+    "level": 191,
+    "needExp": 38600
+  },
+  "192": {
+    "expGroupId": 1,
+    "level": 192,
+    "needExp": 38960
+  },
+  "193": {
+    "expGroupId": 1,
+    "level": 193,
+    "needExp": 39320
+  },
+  "194": {
+    "expGroupId": 1,
+    "level": 194,
+    "needExp": 39680
+  },
+  "195": {
+    "expGroupId": 1,
+    "level": 195,
+    "needExp": 40040
+  },
+  "196": {
+    "expGroupId": 1,
+    "level": 196,
+    "needExp": 40400
+  },
+  "197": {
+    "expGroupId": 1,
+    "level": 197,
+    "needExp": 40780
+  },
+  "198": {
+    "expGroupId": 1,
+    "level": 198,
+    "needExp": 41140
+  },
+  "199": {
+    "expGroupId": 1,
+    "level": 199,
+    "needExp": 41520
+  },
+  "200": {
+    "expGroupId": 1,
+    "level": 200,
+    "needExp": 41880
   }
 }

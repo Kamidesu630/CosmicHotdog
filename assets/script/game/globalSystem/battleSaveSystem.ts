@@ -104,6 +104,10 @@ export interface BattleSaveSnapshot {
     battleBackpack?: BattleBackpackItem[];
     /** 本局完整观看的激励广告次数 */
     rewardedAdCount: number;
+    /** 本局已使用的广告复活次数，旧存档没有此字段。 */
+    reviveCount?: number;
+    /** 本局已使用的复活币次数，旧存档没有此字段。 */
+    reviveCoinUseCount?: number;
     /** 本局剩余免费刷新词条次数 */
     affixRerollRemainCount: number;
     /** 本局剩余广告刷新词条次数 */
@@ -193,7 +197,7 @@ export class BattleSaveSystem {
             battleBuffs: app.combatData.battleBuffs.slice(),
             experienceUnit: app.dataConfig.getTable('dropItemData')['502'].effectValue[0],
             version: this._saveVersion,
-            endlessRulesVersion: app.combatData.isEndlessMode ? 2 : undefined,
+            endlessRulesVersion: app.combatData.isEndlessMode ? 3 : undefined,
             battleMode: app.combatData.battleMode,
             mapId: app.combatData.mapId,
             worldSeed: app.combatData.worldSeed,
@@ -221,6 +225,8 @@ export class BattleSaveSystem {
             battleGoldGain: app.combatData.battleGoldGain,
             battleBackpack: app.combatData.getBattleBackpackSaveData(),
             rewardedAdCount: app.sdkMgr.currentLevelRewardedAdCount,
+            reviveCount: app.combatData.reviveCount,
+            reviveCoinUseCount: app.combatData.reviveCoinUseCount,
             affixRerollRemainCount: app.combatData.affixRerollRemainCount,
             affixAdRerollRemainCount: app.combatData.affixAdRerollRemainCount,
             takeAllAdRemainCount: app.combatData.takeAllAdRemainCount,
@@ -382,6 +388,10 @@ export class BattleSaveSystem {
             app.combatData.battleRemainTime = snapshot.battleRemainTime;
             // 旧存档的超时狂暴状态不再带入无时间限制的关卡。
             app.combatData.isEnemyRampage = false;
+            if (snapshot.reviveCount !== undefined || snapshot.reviveCoinUseCount !== undefined) {
+                app.combatData.restoreReviveCounts(snapshot.reviveCount === undefined ? 0 : snapshot.reviveCount,
+                    snapshot.reviveCoinUseCount === undefined ? 0 : snapshot.reviveCoinUseCount);
+            }
             app.combatData.setBattleGoldGain(snapshot.battleGoldGain);
             // 旧存档的装备已发放，不能再次补发，只恢复新增字段内的暂存物品。
             if (snapshot.battleBackpack !== undefined) app.combatData.restoreBattleBackpack(snapshot.battleBackpack);
@@ -516,6 +526,11 @@ export class BattleSaveSystem {
         if (!Number.isInteger(snapshot.rewardedAdCount) || snapshot.rewardedAdCount < 0) {
             throw new Error(`[BattleSaveSystem] 本局完整观看广告次数非法: rewardedAdCount=${snapshot.rewardedAdCount}`);
         }
+        for (const key of ['reviveCount', 'reviveCoinUseCount'] as const) {
+            if (snapshot[key] !== undefined && (!Number.isSafeInteger(snapshot[key]) || snapshot[key] < 0)) {
+                throw new Error(`[BattleSaveSystem] 本局复活次数非法: ${key}=${snapshot[key]}`);
+            }
+        }
         if (!Number.isInteger(snapshot.affixRerollRemainCount) || snapshot.affixRerollRemainCount < 0) {
             throw new Error(`[BattleSaveSystem] 本局免费刷新词条次数非法: affixRerollRemainCount=${snapshot.affixRerollRemainCount}`);
         }
@@ -553,20 +568,34 @@ export class BattleSaveSystem {
 
         const enemySpawnData = new EnemySpawnData();
         enemySpawnData.initUI(snapshot.mapId, snapshot.battleMode);
+        /** 怪物配置，用于校验外部存档目标。 */
+        const unitTable = app.dataConfig.getTable<Record<string, { unitType: string }>>('unitData');
+        /** 旧考核保留原名单完成当前波，下一新波开始使用随机精英。 */
+        const endlessRulesMigrated = snapshot.battleMode === BattleMode.ENDLESS && snapshot.endlessRulesVersion !== 3;
         if (snapshot.battleMode === BattleMode.ENDLESS) {
-            if (snapshot.endlessRulesVersion !== 1 && snapshot.endlessRulesVersion !== 2) throw new Error('[BattleSaveSystem] 旧无尽存档与新版波次不兼容');
-            enemySpawnData.prepareEndlessWave(snapshot.wave);
+            if (![1, 2, 3].includes(snapshot.endlessRulesVersion)) throw new Error('[BattleSaveSystem] 旧无尽存档与新版波次不兼容');
+            if (snapshot.bosses === undefined || snapshot.bosses.endlessWave === undefined) throw new Error('[BattleSaveSystem] 无尽缺少考核进度');
+            /** 旧版重建原精英名单，新版必须记录完整随机名单。 */
+            const eliteIds = endlessRulesMigrated
+                ? enemySpawnData.buildLegacyEndlessWave(snapshot.wave, snapshot.endlessRulesVersion).enemySpawnList
+                    .filter(entry => unitTable[String(entry.enemyId)].unitType === 'elites').map(entry => entry.enemyId)
+                : snapshot.bosses.endlessWave.eliteIds;
+            if (!Array.isArray(eliteIds)) throw new Error('[BattleSaveSystem] 无尽精英名单缺失');
+            enemySpawnData.prepareEndlessWave(snapshot.wave, eliteIds, snapshot.worldSeed === undefined ? 0 : snapshot.worldSeed);
         }
         const saveWaveRuntime = enemySpawnData.getCurrentStageRuntime().waveMap.get(snapshot.wave);
         if (saveWaveRuntime === undefined || saveWaveRuntime.bossWave !== snapshot.isBossWave) {
             throw new Error(`[BattleSaveSystem] 存档波次不存在或类型不匹配: wave=${snapshot.wave}`);
         }
-        /** 怪物配置，用于校验外部存档目标 */
-        const unitTable = app.dataConfig.getTable<Record<string, { unitType: string }>>('unitData');
         /** 旧人口规则按原模板校验后迁移考核条目，普通怪仍沿用当前波重开。 */
         const endlessPopulationMigrated = snapshot.battleMode === BattleMode.ENDLESS && snapshot.endlessRulesVersion === 1;
         if (endlessPopulationMigrated) {
             this.migrateEndlessWavePopulation(snapshot, enemySpawnData.buildLegacyEndlessWave(snapshot.wave), saveWaveRuntime, unitTable);
+        }
+        if (endlessRulesMigrated) {
+            snapshot.bosses.endlessWave.eliteIds = saveWaveRuntime.enemySpawnList
+                .filter(entry => unitTable[String(entry.enemyId)].unitType === 'elites').map(entry => entry.enemyId);
+            snapshot.endlessRulesVersion = 3;
         }
         if (snapshot.bosses !== undefined) {
             if (snapshot.bosses.finalEliteSpawned !== undefined
@@ -688,6 +717,10 @@ export class BattleSaveSystem {
         }
         if (snapshot.battleMode === BattleMode.ENDLESS) this.validateEndlessWaveState(snapshot, saveWaveRuntime, unitTable);
         if (snapshot.sideQuests !== undefined) {
+            if (snapshot.sideQuests.endlessKillCount !== undefined
+                && (!Number.isSafeInteger(snapshot.sideQuests.endlessKillCount) || snapshot.sideQuests.endlessKillCount < 0)) {
+                throw new Error('[BattleSaveSystem] 无尽击杀数量非法');
+            }
             for (const entry of snapshot.sideQuests.entries) {
                 if (entry.targetState !== undefined) {
                     this.validateEnemyState(entry.targetState, 'elites', unitTable);
@@ -718,7 +751,7 @@ export class BattleSaveSystem {
         }
         /** 完整校验后才换算旧战斗的剩余生命，并与背包清理共用一次保存 */
         const combatValuesMigrated = this.migrateCombatValues(snapshot);
-        if (endlessPopulationMigrated || combatValuesMigrated || snapshot.battleBackpack !== undefined && snapshot.battleBackpack.length !== backpackCount) {
+        if (endlessRulesMigrated || combatValuesMigrated || snapshot.battleBackpack !== undefined && snapshot.battleBackpack.length !== backpackCount) {
             this._localCacheMgr.setObject(LocalCacheModule.BATTLE, this.getCacheKey(snapshot.battleMode), snapshot);
         }
     }

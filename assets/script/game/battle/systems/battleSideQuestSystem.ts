@@ -94,6 +94,8 @@ export interface SkeletonQuestSaveEntry {
 
 /** 奖励任务系统存档 */
 export interface SideQuestSaveData {
+    /** 无尽主线累计击杀敌人数，旧存档没有此字段。 */
+    endlessKillCount?: number;
     /** 第一关第二个集群波次的固定傀儡事件是否已触发，旧存档没有此字段 */
     firstStageSkeletonTriggered?: boolean;
     /** 有效修复任务的方尖碑状态；旧存档没有此字段 */
@@ -132,6 +134,8 @@ interface SideQuestRuntime {
 
 /** 奖励任务对场景和界面的调用边界 */
 export interface SideQuestCallbacks {
+    /** 新任务抽取时读取动态精英池；存档恢复仍校验完整地图精英池。 */
+    getEnemyIds?: () => number[];
     /** 生成任务目标；异步结束时检查任务是否仍然有效 */
     spawnTarget: (data: SideQuestSaveEntry, isCurrent: () => boolean) => Promise<void>;
     /** 创建任务列表项，并区分新任务与存档恢复 */
@@ -249,8 +253,10 @@ export class BattleSideQuestSystem {
             }
             /** 当前已达到开始时间门槛的总权重 */
             let totalWeight = 0;
+            /** 只在命中概率后读取动态池，不增加逐帧更新。 */
+            const enemyIds = this._callbacks.getEnemyIds === undefined ? this._enemyIds : this._callbacks.getEnemyIds();
             for (const candidate of this._candidates) {
-                if (candidate.row.startTime <= checkSecond) {
+                if (candidate.row.startTime <= checkSecond && (candidate.row.objectiveType !== 'killElite' || enemyIds.length > 0)) {
                     totalWeight += candidate.row.weight;
                 }
             }
@@ -260,13 +266,13 @@ export class BattleSideQuestSystem {
             /** 当前权重抽签值 */
             let weightTicket = this._random() * totalWeight;
             for (const candidate of this._candidates) {
-                if (candidate.row.startTime > checkSecond) {
+                if (candidate.row.startTime > checkSecond || candidate.row.objectiveType === 'killElite' && enemyIds.length === 0) {
                     continue;
                 }
                 weightTicket -= candidate.row.weight;
                 if (weightTicket < 0) {
                     /** 从地图生态怪物组中等概率选择的目标 */
-                    const enemyId = this.selectTargetId(candidate.row);
+                    const enemyId = this.selectTargetId(candidate.row, enemyIds);
                     /** 本次任务的初始存档数据 */
                     const data: SideQuestSaveEntry = {
                         instanceId: this._nextInstanceId++, questId: candidate.questId, enemyId, remainSeconds: candidate.row.duration,
@@ -289,16 +295,21 @@ export class BattleSideQuestSystem {
         this._elapsedSeconds = elapsedSeconds;
         /** 当前已实现奖励任务的总权重 */
         let totalWeight = 0;
+        /** 强制任务也只能从已经解锁的精英中抽取。 */
+        const enemyIds = this._callbacks.getEnemyIds === undefined ? this._enemyIds : this._callbacks.getEnemyIds();
         for (const candidate of this._candidates) {
+            if (candidate.row.objectiveType === 'killElite' && enemyIds.length === 0) continue;
             totalWeight += candidate.row.weight;
         }
+        if (totalWeight === 0) return 'unavailable';
         /** 按权重选择任务的签值 */
         let weightTicket = this._random() * totalWeight;
         for (const candidate of this._candidates) {
+            if (candidate.row.objectiveType === 'killElite' && enemyIds.length === 0) continue;
             weightTicket -= candidate.row.weight;
             if (weightTicket < 0) {
                 /** 随机选出的地图精英目标编号 */
-                const enemyId = this.selectTargetId(candidate.row);
+                const enemyId = this.selectTargetId(candidate.row, enemyIds);
                 /** 本次强制触发的任务数据 */
                 const data: SideQuestSaveEntry = {
                     instanceId: this._nextInstanceId++, questId: candidate.questId, enemyId, remainSeconds: candidate.row.duration,
@@ -431,10 +442,10 @@ export class BattleSideQuestSystem {
     }
 
     /** 固定建筑和骷髅兵不消耗地图精英组随机值 */
-    private selectTargetId(row: SideQuestRow) {
+    private selectTargetId(row: SideQuestRow, enemyIds = this._enemyIds) {
         if (row.objectiveType === 'repairObelisk') return 1099;
         if (row.objectiveType === 'recruitSkeleton') return 901;
-        return this._enemyIds[Math.floor(this._random() * this._enemyIds.length)];
+        return enemyIds[Math.floor(this._random() * enemyIds.length)];
     }
 
     /** 预留任务名额后生成目标；新任务通知界面弹出提示，读档恢复不重复提示 */

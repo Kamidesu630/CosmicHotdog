@@ -41,13 +41,13 @@ export function readEnemySpawnScaling(values: number[] | undefined): Readonly<En
     }));
 }
 
-/** 差二百为一个档位，差四百封顶；达标与超额战力不额外减弱怪物。 */
-export function buildCombatPowerCorrection(recommendedPower: number, heroPower: number) {
+/** 主线默认差四百封顶三倍，无尽传入差值上限和生命封顶；达标不额外减弱怪物。 */
+export function buildCombatPowerCorrection(recommendedPower: number, heroPower: number, maxDeficit = 400, maxHealthMultiplier = 3) {
     if (!Number.isFinite(recommendedPower) || recommendedPower < 0 || !Number.isFinite(heroPower) || heroPower < 0) {
         throw new Error('[EnemyStageBalance] 推荐战力和角色战力必须为非负有限数值');
     }
     /** 固定差值避免高关卡推荐值稀释养成反馈。 */
-    const progress = Math.min(400, Math.max(0, recommendedPower - heroPower)) / 200;
+    const progress = Math.min(maxDeficit, Math.max(0, recommendedPower - heroPower)) / maxDeficit * (maxHealthMultiplier - 1);
     return Object.freeze({ health: 1 + progress, attack: 1 + progress * 0.5 });
 }
 

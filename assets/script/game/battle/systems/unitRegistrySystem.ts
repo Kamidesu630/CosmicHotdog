@@ -23,6 +23,12 @@ export enum BattleUnitType {
 
 /** 单波独立名额，尚未生成的名额也计入剩余数量。 */
 export interface BattleWavePopulation {
+    /** 无尽任一子群达到提前刷新阈值后锁定，由回收事件更新。 */
+    hasClusterRefreshReady?: boolean;
+    /** 无尽整波持有的单群剩余比例阈值，与开波配置保持一致。 */
+    refreshRemainingRatio?: number;
+    /** 无尽单群所属的整波人口，回收时同步扣减。 */
+    parent?: BattleWavePopulation;
     /** 本波配置总量 */
     total: number;
     /** 尚未生成或仍在场上的名额 */
@@ -241,7 +247,15 @@ export class UnitRegistrySystem extends BaseWindow {
         }
 
         this._unitMap.delete(unitId);
-        if (runtime.wavePopulation !== undefined) runtime.wavePopulation.remaining -= 1;
+        if (runtime.wavePopulation !== undefined) {
+            runtime.wavePopulation.remaining -= 1;
+            if (runtime.wavePopulation.parent !== undefined) {
+                runtime.wavePopulation.parent.remaining -= 1;
+                if (runtime.wavePopulation.remaining < runtime.wavePopulation.total * runtime.wavePopulation.parent.refreshRemainingRatio) {
+                    runtime.wavePopulation.parent.hasClusterRefreshReady = true;
+                }
+            }
+        }
         this._nodeUnitIdMap.delete(runtime.node.uuid);
         this._getTypeBucket(runtime.unitType).delete(unitId);
         this._battleSpatialHashSystem.unregister(BattleSpatialHashChannel.UNIT, runtime.unitId);

@@ -130,6 +130,8 @@ const UNIT_DEFAULT_CAMP_MAP: Record<string, number> = {
  */
 @ccclass('UnitController')
 export class UnitController extends BaseWindow {
+    /** 自爆怪出生时按玩家当前移速的九成追速，沿用常规基础移速上限。 */
+    private readonly _selfDestructPlayerSpeedMultiplier = 0.9;
     /** 关卡全局难度倍率每增加一时增加的抗性百分点 */
     private static readonly DEBUFF_RESISTANCE_PER_DIFFICULTY = 10;
     /** 本次出生的控制抗性缓存，命中时直接读取 */
@@ -410,17 +412,19 @@ export class UnitController extends BaseWindow {
             }
             data = { ...data, useSkill: skills, bossSkillLevels: levels };
         }
-        if ((data.behaviorType === 'wolf' || data.flying === true) && data.runtimeCampId === 2) {
+        if ((data.behaviorType === 'wolf' || data.flying === true || data.battleEnemyId === 152) && data.runtimeCampId === 2) {
             /** 出生帧玩家当前移速，避免对象池排队时读取过时数值。 */
             const hero = app.combatData.heroData.stats;
             /** 启动时已校验和缓存的远端游戏规则。 */
             const rules = app.gameRulesConfig;
-            /** 普通狼与飞龙共用玩家移速比例和基础移速上限。 */
+            /** 普通狼和飞龙保留原倍率，自爆怪使用独立九成倍率，均在出生时锁定。 */
             let speed: number;
             if (data.isMoonriseWolf) {
                 speed = hero.speed * rules.moonriseWolfPlayerSpeedMultiplier;
             } else {
-                speed = Math.min(hero.speed * rules.wolfPlayerSpeedMultiplier,
+                /** 自爆怪独立追速比例，不改变狼与飞龙配置。 */
+                const playerSpeedMultiplier = data.battleEnemyId === 152 ? this._selfDestructPlayerSpeedMultiplier : rules.wolfPlayerSpeedMultiplier;
+                speed = Math.min(hero.speed * playerSpeedMultiplier,
                     hero.baseSpeed * rules.chasePlayerBaseSpeedLimitMultiplier);
             }
             data = { ...data, speed };

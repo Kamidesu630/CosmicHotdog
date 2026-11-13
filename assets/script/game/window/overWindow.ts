@@ -72,10 +72,13 @@ export class OverWindow extends BaseWindow {
             return;
         }
 
-        /** 有复活币时优先使用，不受广告复活次数限制 */
-        const useReviveCoin = app.userModel.reviveCoinCount > 0;
+        /** 道具和广告独立计次，无尽复活币每局只允许一次。 */
+        const useReviveCoin = app.userModel.reviveCoinCount > 0
+            && (!app.combatData.isEndlessMode || app.combatData.reviveCoinUseCount < 1);
+        /** 无尽固定两次广告复活，主线沿用原配置。 */
+        const maxAdRevives = app.combatData.isEndlessMode ? 2 : app.gameRulesConfig.maxReviveCount;
         if (app.combatData.isEnemyRampage || app.combatData.gameOverReason !== GameOverReason.HERO_DEAD ||
-            (!useReviveCoin && app.combatData.reviveCount >= app.gameRulesConfig.maxReviveCount)) {
+            (!useReviveCoin && app.combatData.reviveCount >= maxAdRevives)) {
             return;
         }
 
@@ -107,6 +110,10 @@ export class OverWindow extends BaseWindow {
             app.combatData.battlePauseSystem.resume(BattlePauseReason.GAME_OVER);
             app.audioMgr.resumeTargetBgm();
             if (!useReviveCoin) app.combatData.addReviveCount();
+            if (app.combatData.isEndlessMode) {
+                if (useReviveCoin) app.combatData.addReviveCoinUseCount();
+                app.battleSaveSystem.saveCurrentBattle();
+            }
             this._shouldNotifyReviveWindowClosed = true;
             this.closeSelf();
             hasCompletedRevive = true;
@@ -195,11 +202,12 @@ export class OverWindow extends BaseWindow {
     private refreshReviveButtonState() {
         const gameOverReason = app.combatData.gameOverReason;
         /** 本局剩余复活次数 */
-        const remainReviveCount = app.gameRulesConfig.maxReviveCount - app.combatData.reviveCount;
+        const remainReviveCount = Math.max(0, (app.combatData.isEndlessMode ? 2 : app.gameRulesConfig.maxReviveCount) - app.combatData.reviveCount);
         /** 当前复活币库存 */
         const reviveCoinCount = app.userModel.reviveCoinCount;
         /** 是否优先使用复活币 */
-        const hasReviveCoin = reviveCoinCount > 0;
+        const hasReviveCoin = reviveCoinCount > 0
+            && (!app.combatData.isEndlessMode || app.combatData.reviveCoinUseCount < 1);
         /** 有道具或剩余广告次数时允许复活 */
         const canRevive = !app.combatData.isEnemyRampage && (hasReviveCoin || remainReviveCount > 0);
         const isHeroDead = gameOverReason === GameOverReason.HERO_DEAD;
@@ -222,7 +230,7 @@ export class OverWindow extends BaseWindow {
         this.views['reviveText'].getComponent(Label).string = '复活';
         /** 剩余复活次数提示文本 */
         const reviveTipsText = hasReviveCoin
-            ? `<b><outline color=#000000 width=2><color=#FFFFFF>（复活币:</color><color=#FF3131>${reviveCoinCount}</color><color=#FFFFFF>，本次消耗1枚）</color></outline></b>`
+            ? `<b><outline color=#000000 width=2><color=#FFFFFF>（复活币:</color><color=#FF3131>${reviveCoinCount}</color><color=#FFFFFF>，本次消耗1枚${app.combatData.isEndlessMode ? '，本局限1次' : ''}）</color></outline></b>`
             : `<b><outline color=#000000 width=2><color=#FFFFFF>（剩余复活次数:</color><color=#FF3131>${remainReviveCount}</color><color=#FFFFFF>）</color></outline></b>`;
         this.views['reviveTips'].getComponent(RichText).string = reviveTipsText;
         this.views['addTimeReviveTips'].getComponent(RichText).string = reviveTipsText;

@@ -112,6 +112,23 @@ test('冷启动直接检查第五关续局时先加载波次，不误删有效�
     assert.equal(state.warnings.length, 0);
 });
 
+test('复活次数存档接受合法进度及旧版缺省值，拒绝负数与非整数', async () => {
+    /** 使用正式存档校验边界。 */
+    const state = createColdStart();
+    await state.save.ensureSnapshotConfig(state.snapshot, BattleMode.NORMAL);
+    await state.save.validateSnapshot(state.snapshot, BattleMode.NORMAL);
+    state.snapshot.reviveCount = 2;
+    state.snapshot.reviveCoinUseCount = 1;
+    await state.save.validateSnapshot(state.snapshot, BattleMode.NORMAL);
+    for (const key of ['reviveCount', 'reviveCoinUseCount']) {
+        for (const value of [-1, 0.5, NaN]) {
+            /** 单项损坏不得被视为次数尚未使用。 */
+            const snapshot = { ...state.snapshot, [key]: value };
+            await assert.rejects(state.save.validateSnapshot(snapshot, BattleMode.NORMAL), /复活次数非法/);
+        }
+    }
+});
+
 test('精英独立队列存档校验接受合法进度，拒绝非法冷却、来源和重复批次', async () => {
     /** 使用真实关卡配置和正式存档校验器。 */
     const state = createColdStart();
@@ -232,6 +249,8 @@ test('新无尽直接恢复第一千波，首领出生前和拾取阶段均不�
         /** 生成前快照或已经死亡的首领快照。 */
         const state = createColdStart({ mode: BattleMode.ENDLESS });
         state.snapshot.wave = 1000;
+        state.snapshot.endlessRulesVersion = 3;
+        state.snapshot.bosses.endlessWave.eliteIds = wave.enemySpawnList.filter(entry => eliteIds.includes(entry.enemyId)).map(entry => entry.enemyId);
         state.snapshot.isBossWave = true;
         state.snapshot.bosses.endlessWave.spawnedCounts = wave.enemySpawnList.map(() => 0);
         /** 首领位于混合波的最后一个条目。 */
@@ -248,15 +267,17 @@ test('新无尽直接恢复第一千波，首领出生前和拾取阶段均不�
     }
 });
 
-test('v3人口增长迁移旧无尽续局，保留精英及Boss生死进度、血量与拾取阶段，不重复迁移', async () => {
+test('新版迁移旧无尽人口与精英名单，保留精英及Boss生死进度、血量与拾取阶段，不重复迁移', async () => {
     /** 真实物种顺序用于构建旧版人口模板。 */
     const maps = readConfig('mapData'), units = readConfig('unitData');
     const eliteIds = endlessModeRules.getEliteOrder(maps, readConfig('monsterEcologyData'));
     for (const wave of [6, 15, 95, 10, 20]) {
         /** 旧版已经完整生成的当前波。 */
         const state = createColdStart({ mode: BattleMode.ENDLESS });
-        const previous = endlessModeRules.buildWave(wave, maps, eliteIds, true);
-        const current = endlessModeRules.buildWave(wave, maps, eliteIds);
+        const previous = endlessModeRules.buildWave(wave, maps, eliteIds,
+            { legacyPopulation: true, eliteIds: endlessModeRules.getLegacyEliteIds(wave, eliteIds) });
+        const current = endlessModeRules.buildWave(wave, maps, eliteIds,
+            { eliteIds: endlessModeRules.getLegacyEliteIds(wave, eliteIds) });
         state.snapshot.wave = wave;
         state.snapshot.isBossWave = previous.bossWave;
         state.snapshot.endlessRulesVersion = 1;
@@ -280,7 +301,7 @@ test('v3人口增长迁移旧无尽续局，保留精英及Boss生死进度、�
         assert.equal(await state.save.hasUsableSave(BattleMode.ENDLESS), true, state.warnings.map(row => String(row[1])).join('\n'));
         /** 迁移结果应一次性持久化，下一次直接用新规则验证。 */
         const migrated = state.values.get(state.key);
-        assert.equal(migrated.endlessRulesVersion, 2);
+        assert.equal(migrated.endlessRulesVersion, 3);
         assert.equal(migrated.battleGoldGain, 777);
         assert.equal(migrated.bosses.endlessWave.spawnedCounts.length, current.enemySpawnList.length);
         for (let index = 0; index < current.enemySpawnList.length; index++) {
@@ -296,6 +317,28 @@ test('v3人口增长迁移旧无尽续局，保留精英及Boss生死进度、�
         await state.save.prepareResume(BattleMode.ENDLESS);
         assert.deepEqual(state.save._pendingSnapshot.bosses, migrated.bosses);
         assert.equal(state.warnings.length, 0);
+    }
+});
+
+test('规则版本二保留当前旧精英名单升级到三，新版缺失或非法名单不能被重抽覆盖', async () => {
+    /** 旧二十五波只有一只精英，新波规则有三只，升级不重刷已死亡目标。 */
+    const state = createColdStart({ mode: BattleMode.ENDLESS });
+    const maps = readConfig('mapData'), pool = endlessModeRules.getEliteOrder(maps, readConfig('monsterEcologyData'));
+    const ids = endlessModeRules.getLegacyEliteIds(25, pool);
+    const previous = endlessModeRules.buildWave(25, maps, pool, { eliteIds: ids });
+    state.snapshot.wave = 25;
+    state.snapshot.isBossWave = false;
+    state.snapshot.bosses.endlessWave.spawnedCounts = previous.enemySpawnList.map(entry => entry.count);
+    assert.equal(await state.save.hasUsableSave(BattleMode.ENDLESS), true);
+    const migrated = state.values.get(state.key);
+    assert.equal(migrated.endlessRulesVersion, 3);
+    assert.deepEqual(migrated.bosses.endlessWave.eliteIds, ids);
+    assert.equal(migrated.bosses.endlessWave.elites.length, 0);
+    /** 新版只能使用保存名单，不允许缺失后重新抽取。 */
+    for (const invalid of [undefined, [301], [99999]]) {
+        const broken = structuredClone(migrated);
+        broken.bosses.endlessWave.eliteIds = invalid;
+        await assert.rejects(state.save.validateSnapshot(broken, BattleMode.ENDLESS), /精英名单/);
     }
 });
 

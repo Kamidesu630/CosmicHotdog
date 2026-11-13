@@ -43,9 +43,9 @@ function inventory() {
     return user;
 }
 /** 执行正式复活流程，保留库存扣除与次数变更 */
-function reviveWindow(coins, count, rewarded = true) {
+function reviveWindow(coins, count, rewarded = true, endless = false, coinUses = 0) {
     /** 可观察的服务调用次数 */
-    const calls = {ads: 0, revived: 0, closed: 0, exposed: 0};
+    const calls = {ads: 0, revived: 0, closed: 0, exposed: 0, saves: 0};
     /** 实际库存扣除对象 */
     const user = inventory();
     user._consumableCounts[20005] = coins;
@@ -56,8 +56,10 @@ function reviveWindow(coins, count, rewarded = true) {
     /** 复活服务边界 */
     const app = {userModel: user, gameRulesConfig: {maxReviveCount: 1},
         sdkMgr: {isGmNoAdMode: false, async playRewardedVideo() {calls.ads++; return rewarded;}, trackRewardedVideoAdPlacementShow() {calls.exposed++;}},
-        combatData: {gameOverReason: 'dead', reviveCount: count, heroData: {node: {getComponent: () => hero}},
-            battlePauseSystem: {resume() {}}, addReviveCount() {this.reviveCount++;}}, audioMgr: {resumeTargetBgm() {}}};
+        combatData: {gameOverReason: 'dead', reviveCount: count, reviveCoinUseCount: coinUses, isEndlessMode: endless,
+            heroData: {node: {getComponent: () => hero}}, battlePauseSystem: {resume() {}},
+            addReviveCount() {this.reviveCount++;}, addReviveCoinUseCount() {this.reviveCoinUseCount++;}},
+        audioMgr: {resumeTargetBgm() {}}, battleSaveSystem: {saveCurrentBattle() {calls.saves++;}}};
     /** 正式界面脚本与明确的依赖 */
     const {OverWindow} = load('assets/script/game/window/overWindow.ts', app, {'cc': cc,
         '../../framework/base/baseWindow': {BaseWindow}, '../../appEventType': {AppEventType: {}},
@@ -137,6 +139,41 @@ test('无道具且广告次数用尽时不允许复活或请求广告', async ()
     await battle.window.reviveHero();
     assert.equal(battle.calls.ads, 0);
     assert.equal(battle.calls.revived, 0);
+});
+
+test('无尽每局只使用一枚复活币和两次广告，库存仍有币也不能超额复活', async () => {
+    /** 初始五枚复活币，两类次数均未使用。 */
+    const battle = reviveWindow(5, 0, true, true);
+    for (let attempt = 0; attempt < 4; attempt++) {
+        battle.app.combatData.gameOverReason = 'dead';
+        battle.window._isActionProcessing = false;
+        battle.window.refreshReviveButtonState();
+        assert.equal(battle.window.views.btn_2.active, attempt < 3);
+        assert.equal(battle.window.views.reviveText.getChildByName('icon').active, attempt === 0);
+        await battle.window.reviveHero();
+    }
+    assert.equal(battle.user.reviveCoinCount, 4);
+    assert.equal(battle.app.combatData.reviveCoinUseCount, 1);
+    assert.equal(battle.app.combatData.reviveCount, 2);
+    assert.equal(battle.calls.ads, 2);
+    assert.equal(battle.calls.revived, 3);
+    assert.equal(battle.calls.saves, 3);
+});
+
+test('无尽续局已用复活币时转广告，取消广告不计次，额度耗尽不再请求广告', async () => {
+    /** 续局已使用一次复活币与一次广告。 */
+    const battle = reviveWindow(5, 1, false, true, 1);
+    battle.window.refreshReviveButtonState();
+    assert.equal(battle.window.views.reviveText.getChildByName('icon').active, false);
+    await battle.window.reviveHero();
+    assert.equal(battle.app.combatData.reviveCount, 1);
+    assert.equal(battle.calls.saves, 0);
+    assert.equal(battle.user.reviveCoinCount, 5);
+    battle.app.combatData.reviveCount = 2;
+    battle.window.refreshReviveButtonState();
+    await battle.window.reviveHero();
+    assert.equal(battle.window.views.btn_2.active, false);
+    assert.equal(battle.calls.ads, 1);
 });
 
 /** 精英与 Boss 展示使用正式血条脚本，提供最小场景边界 */
