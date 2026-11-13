@@ -567,8 +567,8 @@ export class EnemySpawnData {
         const clusterCount = configuredClusterCount > 0 ? configuredClusterCount : waveRow.isClusterWave === true ? 1 : 0;
         // 多组集群降低提前推进阈值，避免大波尚未充分清理就连续堆怪。
         if (this._battleMode === BattleMode.NORMAL && advanceTimeout > 0 && clusterCount > 0) {
-            advanceRemainingRatio = clusterCount >= 6 ? 0.15 : clusterCount === 5 ? 0.2
-                : clusterCount === 4 ? 0.25 : clusterCount === 3 ? 0.35 : 0.5;
+            advanceRemainingRatio = clusterCount >= 5 ? 0.35
+                : clusterCount === 4 ? 0.4 : clusterCount === 3 ? 0.45 : 0.5;
         }
 
         const enemySpawnList: SpawnEnemyRuntime[] = [];

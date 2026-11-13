@@ -18,6 +18,8 @@ export class Sorting2DSystem extends BaseWindow {
 
     /** 是否需要全量重排直属子节点 */
     private _needFullRefresh: boolean = true;
+    /** 节点增删仅请求增量归并，即使没有移动节点也要清理缓存。 */
+    private _hasStructureChanges = false;
 
     /** 已按渲染顺序排列的直属子节点列表 */
     private _sortedNodeList: Node[] = [];
@@ -48,11 +50,30 @@ export class Sorting2DSystem extends BaseWindow {
 
     public initUI(data?: any) {
         super.initUI(data);
+        this.addListener();
+    }
+
+    /** 新节点加入脏集合，移除节点在原缓存扫描中清理，不因数量变化全量排序。 */
+    private addListener() {
+        this._entityRoot.on(Node.EventType.CHILD_ADDED, this.onChildAdded, this);
+        this._entityRoot.on(Node.EventType.CHILD_REMOVED, this.onChildRemoved, this);
         this.refreshAllChildrenSiblingOrder();
     }
 
+    /** 新增或重新挂回实体根的节点参与本帧增量排序，集合自动去重。 */
+    private onChildAdded(node: Node) {
+        this._hasStructureChanges = true;
+        this._dirtyNodeSet.add(node);
+    }
+
+    /** 节点可能在下一次排序前销毁，先取消脏标记，再统一清理旧缓存。 */
+    private onChildRemoved(node: Node) {
+        this._hasStructureChanges = true;
+        this._dirtyNodeSet.delete(node);
+    }
+
     protected update(dt: number) {
-        if (!this._needFullRefresh && this._dirtyNodeSet.size === 0) {
+        if (!this._needFullRefresh && !this._hasStructureChanges && this._dirtyNodeSet.size === 0) {
             return;
         }
         if (this._needFullRefresh) {
@@ -71,8 +92,9 @@ export class Sorting2DSystem extends BaseWindow {
             this._needFullRefresh = true;
             return;
         }
-        if (node.parent !== this._entityRoot) {
-            this._needFullRefresh = true;
+        if (!node.isValid || node.parent !== this._entityRoot) {
+            this._dirtyNodeSet.delete(node);
+            if (this._sortedNodeSet.has(node)) this._hasStructureChanges = true;
             return;
         }
         this._dirtyNodeSet.add(node);
@@ -83,6 +105,7 @@ export class Sorting2DSystem extends BaseWindow {
      */
     public refreshAllChildrenSiblingOrder() {
         this._needFullRefresh = false;
+        this._hasStructureChanges = false;
         this._dirtyNodeSet.clear();
         this._sortedNodeList.length = 0;
         this._sortedNodeSet.clear();
@@ -100,28 +123,34 @@ export class Sorting2DSystem extends BaseWindow {
 
     /** 刷新本帧发生变化的直属子节点层级 */
     private refreshDirtyChildrenSiblingOrder() {
-        if (this._sortedNodeList.length !== this._entityRoot.children.length) {
-            this.refreshAllChildrenSiblingOrder();
-            return;
-        }
-
         this._staticNodeList.length = 0;
         this._dirtyNodeList.length = 0;
         this._mergedNodeList.length = 0;
 
-        for (const node of this._dirtyNodeSet) {
-            if (!this._sortedNodeSet.has(node)) {
-                this.refreshAllChildrenSiblingOrder();
-                return;
-            }
-            this._dirtyNodeList.push(node);
-        }
-
         for (let i = 0; i < this._sortedNodeList.length; i++) {
             const node = this._sortedNodeList[i];
-            if (!this._dirtyNodeSet.has(node)) {
+            // 对象池移出或销毁的节点不能进入比较和层级应用，顺带从原扫描中清理。
+            if (!node.isValid || node.parent !== this._entityRoot) {
+                this._sortedNodeSet.delete(node);
+                this._dirtyNodeSet.delete(node);
+                continue;
+            }
+            // 已缓存的脏节点直接收集，余下集合只需检查本帧新加入的节点。
+            if (this._dirtyNodeSet.delete(node)) {
+                this._dirtyNodeList.push(node);
+            } else {
                 this._staticNodeList.push(node);
             }
+        }
+
+        for (const node of this._dirtyNodeSet) {
+            // 新节点也可能在同一帧生成后立即回收，只收集仍属于实体根的有效节点。
+            if (!node.isValid || node.parent !== this._entityRoot) {
+                this._sortedNodeSet.delete(node);
+                continue;
+            }
+            this._sortedNodeSet.add(node);
+            this._dirtyNodeList.push(node);
         }
 
         this._dirtyNodeList.sort(this.compareNodeOrder);
@@ -134,6 +163,7 @@ export class Sorting2DSystem extends BaseWindow {
         this._mergedNodeList = previousSortedNodeList;
         this._mergedNodeList.length = 0;
         this._dirtyNodeSet.clear();
+        this._hasStructureChanges = false;
     }
 
     /** 将静止节点与脏节点合并为完整目标顺序 */

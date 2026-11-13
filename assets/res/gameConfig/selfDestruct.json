@@ -7,7 +7,7 @@
     "cooldown": 0,
     "searchRange": 100,
     "radius": 100,
-    "damageMultiplier": 2,
+    "damageMultiplier": 4,
     "triggeredAnimationDuration": 0.5
   }
 }

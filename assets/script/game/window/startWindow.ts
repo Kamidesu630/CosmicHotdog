@@ -593,7 +593,7 @@ export class StartWindow extends BaseWindow {
             title: '提示', content: '是否观看广告进入？', confirmType: TipsPopUpConfirmType.REWARDED_AD,
             onConfirm: () => this.enterEndlessBattleByAd(), onCancel: () => {},
         };
-        app.sdkMgr.trackRewardedVideoAdPlacementShow(RewardedVideoAdPlacement.OTHER);
+        app.sdkMgr.trackRewardedVideoAdPlacementShow(RewardedVideoAdPlacement.ENDLESS_ENTRY);
         await app.uiMgr.showUniqueWindow(AppEventType.GAME_TIPS_POP_UP_WINDOW, data);
     }
 
@@ -603,7 +603,7 @@ export class StartWindow extends BaseWindow {
         this._isStartButtonOpening = true;
         try {
             /** 广告属于外部异步输入，返回时确认仍是当前有效页面。 */
-            const rewarded = await app.sdkMgr.playRewardedVideo(RewardedVideoAdPlacement.OTHER);
+            const rewarded = await app.sdkMgr.playRewardedVideo(RewardedVideoAdPlacement.ENDLESS_ENTRY);
             if (!rewarded || !this.isValid || app.combatData.isBattleFlowActive) return;
             this.beginNewEndlessBattle();
         } finally {

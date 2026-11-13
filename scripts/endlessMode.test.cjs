@@ -11,8 +11,12 @@ const maps = readConfig('mapData'), units = readConfig('unitData'), ecology = re
 const elites = rules.getEliteOrder(maps, ecology);
 /** 测试中的模式枚举。 */
 const BattleMode = { NORMAL: 'normal', ENDLESS: 'endless' };
+/** 实际进入上报队列的已完成波次。 */
+const reportedWaves = [];
 /** 只隔离引擎与资源边界，调度和波次状态执行正式代码。 */
-const app = { dataConfig: { getTable: readConfig }, commonModel: { gameStatus: true },
+const app = { dataConfig: { getTable: readConfig }, commonModel: { gameStatus: true }, audioMgr: { playBattleLoopAudio() {} },
+    userModel: { useHeroId: 1 }, heroRuntimeData: { getHeroRuntime: () => ({ name: '测试角色' }) },
+    iaaMgr: { reportEndlessWaveLog(job, wave) { reportedWaves.push({ job, wave }); return Promise.resolve(); } },
     combatData: { mapId: 1, battleMode: 'endless', isEndlessMode: true, currentBattleWave: 0,
         endlessRewardMapId: 1, isEnemyRetreating: false, commonBattleHUD: {
             refreshEndlessWave() {}, showEnemyWaveWarning() {}, refreshBossSettlementCountdown() {},
@@ -32,6 +36,7 @@ const Spawn = extractClass('assets/script/game/battle/systems/spawn/enemySpawnSy
 
 /** 初始化真实状态，只替代对象池、出生坐标及引擎表现。 */
 function createSystem(wave = 1) {
+    reportedWaves.length = 0;
     /** 实际登记的敌方单位。 */
     const live = [];
     app.combatData.currentBattleWave = 0;
@@ -359,11 +364,15 @@ test('直达高波数只缓存当前波，剩余比例提前刷新，人口未�
     current.elapsedBattleTime = 100;
     current.activateReadyWaveList();
     assert.equal(app.combatData.currentBattleWave, 6);
+    assert.deepEqual(reportedWaves, []);
     await spawnCurrent(current);
     current._endlessWaveState.population.hasClusterRefreshReady = true;
     current.elapsedBattleTime = 10;
     current.activateReadyWaveList();
     assert.equal(app.combatData.currentBattleWave, 7);
+    assert.deepEqual(reportedWaves, [{ job: '测试角色', wave: 6 }]);
+    current.activateReadyWaveList();
+    assert.equal(reportedWaves.length, 1);
     assert.equal(current.currentStageRuntime.waveMap.size, 1);
     assert.equal(system.getSaveWaveProgress().wave, 1001);
 });
@@ -385,9 +394,11 @@ test('常规集群自然刷新30秒，精英仍存活时即使超时也不能进
     system.elapsedBattleTime = 100;
     system.activateReadyWaveList();
     assert.equal(app.combatData.currentBattleWave, 5);
+    assert.deepEqual(reportedWaves, []);
     kill(live.find(runtime => runtime.controller.unitType === 'elites'));
     system.activateReadyWaveList();
     assert.equal(app.combatData.currentBattleWave, 6);
+    assert.deepEqual(reportedWaves, [{ job: '测试角色', wave: 5 }]);
 });
 
 test('首领波先生成常规集群再生成一只首领，支援不加波数，拾取完成才进下一波', async () => {
@@ -404,6 +415,7 @@ test('首领波先生成常规集群再生成一只首领，支援不加波数�
     assert.ok(system._endlessBossSupportState);
     assert.equal(system._endlessBossSupportState.waveRuntime.bossWave, false);
     assert.equal(app.combatData.currentBattleWave, 10);
+    assert.deepEqual(reportedWaves, []);
     kill(live.find(entry => entry.controller.unitType === 'boss'));
     system._isBossDeathSettlementActive = true;
     system.updateBossWaveBlockState();
@@ -415,6 +427,7 @@ test('首领波先生成常规集群再生成一只首领，支援不加波数�
     system.updateBossWaveBlockState();
     system.activateReadyWaveList();
     assert.equal(app.combatData.currentBattleWave, 11);
+    assert.deepEqual(reportedWaves, [{ job: '测试角色', wave: 10 }]);
 });
 
 test('无尽Boss死亡不打断自管理武器和主动技能自动释放，普通模式仍停止施法', () => {
@@ -493,6 +506,38 @@ test('无尽Boss拾取期间战斗计时与集群支援照常，拾取完成后�
     system.processFrameTask(1);
     assert.equal(app.combatData.currentBattleWave, 11);
     assert.equal(spawnFrames, 3);
+});
+
+test('无尽Boss阶段完成后只恢复一次常规BGM，拾取或同波精英未结束时不提前恢复', async () => {
+    /** 记录实际发生的常规音乐切换。 */
+    const original = app.audioMgr.playBattleLoopAudio;
+    let restored = 0;
+    app.audioMgr.playBattleLoopAudio = () => { restored++; };
+    try {
+        for (const [index, wave] of [10, 20].entries()) {
+            const { system, live, kill } = createSystem(wave);
+            await spawnCurrent(system);
+            kill(live.find(runtime => runtime.controller.unitType === 'boss'));
+            system._isBossDeathSettlementActive = true;
+            system.updateBossWaveBlockState();
+            system.activateReadyWaveList();
+            assert.equal(restored, index);
+            /** 拾取先完成，但仍有考核精英存活。 */
+            system._isBossDeathSettlementActive = false;
+            system._endlessBossPickupFinished = true;
+            system.updateBossWaveBlockState();
+            system.activateReadyWaveList();
+            assert.equal(restored, index);
+            for (const runtime of [...live]) if (runtime.controller.unitType === 'elites') kill(runtime);
+            system.activateReadyWaveList();
+            assert.equal(app.combatData.currentBattleWave, wave + 1);
+            assert.equal(restored, index + 1);
+            system.activateReadyWaveList();
+            assert.equal(restored, index + 1);
+        }
+    } finally {
+        app.audioMgr.playBattleLoopAudio = original;
+    }
 });
 
 test('当前精英和首领的续局保留快照，重开常规怪而不重复生成考核目标', async () => {

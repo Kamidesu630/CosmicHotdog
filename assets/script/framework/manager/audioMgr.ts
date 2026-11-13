@@ -523,6 +523,12 @@ export class AudioMgr extends Component {
         this.playNextBattleIntroAudio();
     }
 
+    /** Boss阶段结束后直接恢复常规战斗循环，取消旧入场和暂停切换，不重播开场。 */
+    public playBattleLoopAudio() {
+        this.stopBgAudio();
+        this.playTargetBgm(this.battleBgmClip);
+    }
+
     /** 播放下一次战斗开场音乐，全部完成后切换循环战斗背景音乐。 */
     private playNextBattleIntroAudio() {
         if (this._remainingBattleIntroPlayCount <= 0) {
@@ -576,9 +582,8 @@ export class AudioMgr extends Component {
         this.cancelStartAudioThenBgm();
         this.cancelBattleIntroBgmTimer();
         this.cancelBossBattleIntroBgmTimer();
-        if (this.audioSource.playing) {
-            this.audioSource.stop();
-        }
+        // 尚在加载的播放请求也要取消，避免快速结束Boss战后旧音乐延迟响起。
+        this.audioSource.stop();
     }
 
     /** 暂停当前背景音乐。 */

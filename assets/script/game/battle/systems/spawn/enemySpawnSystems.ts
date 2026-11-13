@@ -993,9 +993,18 @@ export class EnemySpawnSystems extends BaseWindow {
                 if (!this._endlessBossPickupFinished) return;
             } else if (this.elapsedBattleTime - state.spawnStartTime < state.waveRuntime.advanceTimeout
                 && !this.isEndlessPopulationReady(state)) return;
+            // 仅在当前波达到完成条件后上报，首领支援和读档本身不计成绩。
+            app.iaaMgr.reportEndlessWaveLog(
+                app.heroRuntimeData.getHeroRuntime(app.userModel.useHeroId).name,
+                state.waveRuntime.wave,
+            ).catch(error => {
+                console.warn(`[EnemySpawnSystems] 无尽波次成绩上报失败: wave=${state.waveRuntime.wave}`, error);
+            });
         }
         /** 下一波按波数直接构建，释放已经结束的配置。 */
         const wave = this._endlessWaveState === null ? 1 : this._endlessWaveState.waveRuntime.wave + 1;
+        /** 只在真正离开首领考核时恢复常规音乐，拾取或同波精英未结束时保持原音乐。 */
+        const leavingBossWave = this._endlessWaveState !== null && this._endlessWaveState.waveRuntime.bossWave;
         /** 当前波模板。 */
         const runtime = this.enemySpawnData.prepareEndlessWave(wave);
         this._bossSpawnCountMap.clear();
@@ -1005,6 +1014,7 @@ export class EnemySpawnSystems extends BaseWindow {
         this._endlessWaveState = this.buildActiveWaveState(runtime);
         this.activeWaveStateList.push(this._endlessWaveState);
         this.nextWaveIndex = 1;
+        if (leavingBossWave) app.audioMgr.playBattleLoopAudio();
         app.battleSaveSystem.saveCurrentBattle();
     }
 

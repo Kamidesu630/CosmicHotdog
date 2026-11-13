@@ -85,6 +85,37 @@ function createAudioEnvironment() {
     return { manager, app, voices, flush() { pending.splice(0).forEach(start => start()); } };
 }
 
+test('恢复常规战斗循环取消Boss入场计时和暂停切换，静音时更新目标且恢复后不回Boss音乐', () => {
+    for (const enabled of [true, false]) {
+        /** 真实音频管理器和编辑器绑定音源的模拟实例。 */
+        const env = createAudioEnvironment(), manager = env.manager;
+        manager.audioSource = new manager.audioSource3.constructor();
+        manager.battleBgmClip = { name: '常规战斗循环' };
+        manager.bossBattleBgmClip = { name: 'Boss战循环' };
+        manager.bossBattleIntroClip = { name: 'Boss入场', getDuration: () => 5 };
+        manager.playBossBattleAudio();
+        assert.notEqual(manager._bossBattleIntroBgmTimer, null);
+        /** 模拟中途暂停遗留的Boss音乐切换。 */
+        manager._pausedBgmTransitionType = 'boss';
+        manager._pausedBgmTransitionCallback = () => { throw new Error('不能再次切回Boss音乐'); };
+        manager._isBgAudioPausedByGame = true;
+        manager._isMusicEnabled = enabled;
+        manager.playBattleLoopAudio();
+        env.flush();
+        assert.equal(manager._bossBattleIntroBgmTimer, null);
+        assert.equal(manager._pausedBgmTransitionCallback, null);
+        assert.equal(manager._isBgAudioPausedByGame, false);
+        assert.equal(manager._targetBgmClip, manager.battleBgmClip);
+        assert.equal(manager.audioSource.playing, enabled);
+        manager._isMusicEnabled = true;
+        manager.resumeTargetBgm();
+        env.flush();
+        assert.equal(manager.audioSource.clip, manager.battleBgmClip);
+        assert.equal(manager.audioSource.loop, true);
+        assert.equal(manager.audioSource.playing, true);
+    }
+});
+
 test('技能音效填满声道后，关键音效受保护且新提示立即替换旧提示', () => {
     /** 当前音频环境 */
     const env = createAudioEnvironment();

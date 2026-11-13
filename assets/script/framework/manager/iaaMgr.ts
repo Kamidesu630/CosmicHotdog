@@ -284,8 +284,8 @@ export class IaaMgr {
         });
     }
 
-    /** 获取 IAA 关卡榜或战力榜；非小游戏运行环境不请求服务端 */
-    public async loadTotalRank(type: 'all' | 'power' = 'all'): Promise<IaaTotalRankData | null> {
+    /** 获取 IAA 关卡榜、无尽波次榜或战力榜；非小游戏运行环境不请求服务端 */
+    public async loadTotalRank(type: 'all' | 'exp' | 'power' = 'all'): Promise<IaaTotalRankData | null> {
         if (!this._isBusinessDataEnabled) {
             return null;
         }
@@ -305,9 +305,17 @@ export class IaaMgr {
         return this.parseTotalRankData(response.data);
     }
 
-    /** 上报角色当前战力，经验榜未接入时不填造经验字段 */
+    /** 上报角色当前战力，不改动无尽波次成绩 */
     public reportPowerLog(job: string, power: number) {
         return this.reportLog('log_power', { job, power });
+    }
+
+    /** 使用经验字段上报无尽已完成波次，由服务端保留历史最大值 */
+    public reportEndlessWaveLog(job: string, wave: number) {
+        if (!Number.isSafeInteger(wave) || wave <= 0) {
+            throw new Error(`[IaaMgr] 无尽已完成波次非法: wave=${wave}`);
+        }
+        return this.reportLog('log_power', { job, exp: wave });
     }
 
     /** 上报关卡结束日志 */

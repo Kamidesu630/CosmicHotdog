@@ -190,17 +190,13 @@ export class RankPopWindow extends CommonPopupWindow {
         try {
             await this._rankStyleTask;
             if (requestVersion !== this._rankRequestVersion) return;
-            // 无尽榜尚未接入数据接口，保持空列表。
-            if (this._modeIndex === 1) {
-                this.renderRankList([]);
-                return;
-            }
             if (this._modeIndex === 0 && data !== undefined) {
                 this.renderRankList(data.rankList);
                 return;
             }
             /** 服务端返回的当前榜单数据 */
-            const totalRankData = await app.iaaMgr.loadTotalRank(this._modeIndex === 2 ? 'power' : 'all');
+            const totalRankData = await app.iaaMgr.loadTotalRank(
+                this._modeIndex === 1 ? 'exp' : this._modeIndex === 2 ? 'power' : 'all');
             if (requestVersion !== this._rankRequestVersion) return;
             this.renderRankList(totalRankData === null
                 ? []

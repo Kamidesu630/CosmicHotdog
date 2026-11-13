@@ -141,7 +141,7 @@ test('精英队列续局保留待刷批次、存活计数和剩余冷却，首�
 });
 
 test('集群按实际组数降低提前比例，阈值相等不推进，三十秒上限不变', () => {
-    for (const [groups, ratio] of [[1, 0.5], [2, 0.5], [3, 0.35], [4, 0.25], [5, 0.2], [6, 0.15], [9, 0.15]]) {
+    for (const [groups, ratio] of [[1, 0.5], [2, 0.5], [3, 0.45], [4, 0.4], [5, 0.35], [6, 0.35], [9, 0.35]]) {
         /** 临时内存配置，执行正式加载器与推进判断。 */
         const rows = table('spawnWaveData200');
         /** 修改非首轮集群，保留首轮单组约束。 */
@@ -230,8 +230,8 @@ test('200关均为60秒散怪及8至18轮群怪，基准5至10分钟，Boss位�
         const cap = Math.min(9, 6 + Math.ceil(Math.max(0, id - 10) / 20));
         for (const wave of [...clusters, bosses[0].bossSupportWave]) {
             assert.equal(wave.advanceTimeout, 30);
-            assert.equal(wave.advanceRemainingRatio, wave.clusterCount >= 6 ? 0.15 : wave.clusterCount === 5 ? 0.2
-                : wave.clusterCount === 4 ? 0.25 : wave.clusterCount === 3 ? 0.35 : 0.5);
+            assert.equal(wave.advanceRemainingRatio, wave.clusterCount >= 5 ? 0.35
+                : wave.clusterCount === 4 ? 0.4 : wave.clusterCount === 3 ? 0.45 : 0.5);
             assert(wave.clusterCount <= cap && wave.totalCount <= 140);
             assert(wave.totalCount / wave.clusterCount >= 15 && wave.totalCount / wave.clusterCount <= 30);
             assert(wave.enemySpawnList.every(entry => table('unitData')[entry.enemyId].unitType === 'enemy'));

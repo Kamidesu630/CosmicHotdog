@@ -10,7 +10,7 @@ const readConfig = name => JSON.parse(fs.readFileSync(path.resolve(__dirname, '.
 const BattleMode = { NORMAL: 'normal', ENDLESS: 'endless' };
 const AppEventType = { GAME_BATTLE_WINDOW: 'enter', GAME_TIPS_POP_UP_WINDOW: 'confirm', GAME_BATTLE_PREP_WINDOW: 'prep' };
 const TipsPopUpConfirmType = { NORMAL: 0, REWARDED_AD: 1 };
-const RewardedVideoAdPlacement = { OTHER: 68 };
+const RewardedVideoAdPlacement = { OTHER: 68, ENDLESS_ENTRY: 24 };
 
 /** 加载完整用户模型，仅替代本地存储与应用入口。 */
 function createUser() {
@@ -36,11 +36,12 @@ function createUser() {
 /** 执行真实启动页方法，隔离引擎节点、存档和广告平台。 */
 function createWindow(free = 1) {
     /** 入口产生的可观察事件。 */
-    const events = [], prompts = [];
+    const events = [], prompts = [], placements = [];
     const app = { userModel: { endlessFreeRemainCount: free, dailySign: { today: 1000 }, useHeroId: 1,
         equipment: { getWeaponLoadout: () => ({ entryId: 1001 }) } }, combatData: { isBattleFlowActive: false },
         battleSaveSystem: { async hasUsableSave() { return false; }, async prepareResume() { events.push('resume'); }, clearSave() { events.push('clear'); } },
-        sdkMgr: { trackRewardedVideoAdPlacementShow() {}, async playRewardedVideo() { events.push('ad'); return true; } },
+        sdkMgr: { trackRewardedVideoAdPlacementShow(placement) { placements.push(['show', placement]); },
+            async playRewardedVideo(placement) { placements.push(['play', placement]); events.push('ad'); return true; } },
         uiMgr: { async showUniqueWindow(event, data) { prompts.push(data); } },
         notification: { emit(event, data) { events.push({ event, data }); app.combatData.isBattleFlowActive = true; } } };
     const Window = extractClass('assets/script/game/window/startWindow.ts', [
@@ -50,7 +51,7 @@ function createWindow(free = 1) {
     ], { app, BattleMode, AppEventType, TipsPopUpConfirmType, RewardedVideoAdPlacement,
         endlessModeRules: load('assets/script/game/battle/systems/spawn/endlessModeRules.ts').endlessModeRules, RichText: class {} }, true);
     const window = Object.assign(new Window(), { isValid: true, _isStartButtonOpening: false, consumeOpenActionClick: () => true });
-    return { app, window, events, prompts };
+    return { app, window, events, prompts, placements };
 }
 
 test('每日一次免费入场随完整账号快照保存，重开和时间回拨不重复发放', () => {
@@ -113,6 +114,14 @@ test('免费次数可用时直接新开局，只传递申请日期，不在按�
     assert.equal(app.userModel.endlessFreeRemainCount, 1);
     await window.openEndlessMode();
     assert.equal(events.length, 2);
+});
+
+test('免费次数用尽后的广告曝光和完整观看都使用无尽入场枚举24', async () => {
+    const state = createWindow(0);
+    await state.window.enterNewEndlessBattle();
+    assert.deepEqual(state.placements, [['show', 24]]);
+    await state.prompts[0].onConfirm();
+    assert.deepEqual(state.placements, [['show', 24], ['play', 24]]);
 });
 
 test('免费次数用尽先询问，取消和广告未看完均不进入，不覆盖存档', async () => {

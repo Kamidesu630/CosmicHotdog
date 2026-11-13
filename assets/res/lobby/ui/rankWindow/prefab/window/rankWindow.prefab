@@ -370,7 +370,7 @@
     },
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": -273,
+      "x": -217,
       "y": 0,
       "z": 0
     },
@@ -383,8 +383,8 @@
     },
     "_lscale": {
       "__type__": "cc.Vec3",
-      "x": 0.9,
-      "y": 0.9,
+      "x": 1,
+      "y": 1,
       "z": 0.837
     },
     "_mobility": 0,
@@ -1144,7 +1144,7 @@
     },
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": -91,
+      "x": 0,
       "y": 0,
       "z": 0
     },
@@ -1157,8 +1157,8 @@
     },
     "_lscale": {
       "__type__": "cc.Vec3",
-      "x": 0.9,
-      "y": 0.9,
+      "x": 1,
+      "y": 1,
       "z": 0.837
     },
     "_mobility": 0,
@@ -1918,7 +1918,7 @@
     },
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": 91,
+      "x": 217,
       "y": 0,
       "z": 0
     },
@@ -1931,8 +1931,8 @@
     },
     "_lscale": {
       "__type__": "cc.Vec3",
-      "x": 0.9,
-      "y": 0.9,
+      "x": 1,
+      "y": 1,
       "z": 0.837
     },
     "_mobility": 0,
@@ -2389,7 +2389,7 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 132,
+      "width": 100,
       "height": 44.32
     },
     "_anchorPoint": {
@@ -2425,7 +2425,7 @@
       "b": 255,
       "a": 255
     },
-    "_string": "无尽总榜",
+    "_string": "无尽榜",
     "_horizontalAlign": 1,
     "_verticalAlign": 1,
     "_actualFontSize": 32,
@@ -2678,7 +2678,7 @@
         "__id__": 106
       }
     ],
-    "_active": true,
+    "_active": false,
     "_components": [
       {
         "__id__": 132
@@ -3453,7 +3453,7 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 678,
+      "width": 566,
       "height": 100
     },
     "_anchorPoint": {
@@ -3491,7 +3491,7 @@
     "_paddingRight": 0,
     "_paddingTop": 0,
     "_paddingBottom": 0,
-    "_spacingX": 50,
+    "_spacingX": 85,
     "_spacingY": 0,
     "_verticalDirection": 1,
     "_horizontalDirection": 0,

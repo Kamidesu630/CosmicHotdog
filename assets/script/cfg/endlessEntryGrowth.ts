@@ -1,7 +1,7 @@
 import type { EntryRuntime, EntryLevelRuntime } from './entryRuntimeData';
 import type { BattleSkillRuntimeConfig } from '../game/battle/systems/battleSkillSystem/skill/baseSkillConfig';
 
-/** 普通词条沿最后一级增量继续成长，冷却缩减采用递减收益。 */
+/** 普通词条沿最后一级增量继续成长，更漏突破后每级增加两个百分点。 */
 export function buildEndlessEntryLevel(runtime: EntryRuntime, level: number): EntryLevelRuntime {
     if (!Number.isSafeInteger(level) || level <= runtime.maxLevel || runtime.isInstant) {
         throw new Error(`[EndlessEntryGrowth] 属性突破等级非法: entryId=${runtime.entryId}, level=${level}`);
@@ -11,9 +11,9 @@ export function buildEndlessEntryLevel(runtime: EntryRuntime, level: number): En
     const previous = runtime.levelList.length > 1 ? runtime.levelList[runtime.levelList.length - 2].effectValue : 0;
     /** 突破等级与每级增量。 */
     const extra = level - runtime.maxLevel, step = last.effectValue - previous;
-    /** 冷却保持低于百分之百，其余词条保留固定增量。 */
+    /** 更漏使用固定两点增量，其余词条沿用原末级增量。 */
     const value = runtime.key === 'cooldownReduce'
-        ? 100 - (100 - last.effectValue) / (1 + extra * step / (100 - last.effectValue))
+        ? last.effectValue + extra * 2
         : last.effectValue + extra * step;
     return { ...last, level, effectValue: value, effectList: last.effectList.map(effect => ({ ...effect, value })) };
 }
@@ -23,16 +23,16 @@ export function buildEndlessWeaponDescription(skillId: number, extra: number) {
     /** 突破第五、十、十五级才触发附加成长。 */
     const milestone = extra % 5 === 0;
     switch (skillId) {
-        case 1001: return '飞弹数量增加原满级数量的10%' + (milestone ? '，射击速度再提升原满级的20%' : '');
-        case 1002: return '伤害增加原满级伤害的10%' + (milestone ? '，跳跃次数+1' : '');
-        case 1003: return '提升10%冷却效率，持续缩短冷却' + (milestone ? '，冲击距离增加原满级的10%' : '');
-        case 1005: return '转速增加原满级转速的10%';
-        case 1006: return '主弹数量+1，提升5%射击效率以缩短弹间隔';
-        case 1007: return '火圈持续时间增加原满级的10%';
-        case 1008: return '击退距离与伤害各增加原满级的5%';
-        case 1009: return '伤害增加原满级伤害的5%' + (milestone ? '，飞弹数量+1' : '');
-        case 1010: return '提升10%冷却效率，持续缩短冷却';
-        case 1011: return '伤害增加原满级伤害的10%' + (milestone ? '，射弹数量+1' : '');
+        case 1001: return '飞弹数量提升10%' + (milestone ? '，射击速度提升10%' : '');
+        case 1002: return '伤害提升10%' + (milestone ? '，跳跃次数+1' : '');
+        case 1003: return '冷却减少10%' + (milestone ? '，冲击距离提升10%' : '');
+        case 1005: return '转速提升10%';
+        case 1006: return '子弹数量+1' + (milestone ? '，攻速提高10%' : '');
+        case 1007: return '火圈持续时间增加10%';
+        case 1008: return '击退距离伤害提升5%';
+        case 1009: return '伤害提高5%' + (milestone ? '，飞弹数量+1' : '');
+        case 1010: return '伤害提升10%';
+        case 1011: return '伤害提升10%' + (milestone ? '，射弹数量+1' : '');
         default: throw new Error(`[EndlessEntryGrowth] 未配置武器突破规则: skillId=${skillId}`);
     }
 }
@@ -70,8 +70,8 @@ export function buildEndlessWeaponSkill(base: BattleSkillRuntimeConfig, level: n
         case 1005: scale('rotateSpeedByLevel', 1 + 0.1 * extra); break;
         case 1006:
             config.waveCountByLevel = [number('waveCountByLevel') + extra];
-            config.waveInterval = Math.max(0.01, number('waveInterval') / (1 + 0.05 * extra));
-            config.projectileInterval = Math.max(0.01, number('projectileInterval') / (1 + 0.05 * extra));
+            config.waveInterval = Math.max(0.01, number('waveInterval') / (1 + 0.1 * milestones));
+            config.projectileInterval = Math.max(0.01, number('projectileInterval') / (1 + 0.1 * milestones));
             break;
         case 1007: scale('dotDuration', 1 + 0.1 * extra); break;
         case 1008:
@@ -82,7 +82,7 @@ export function buildEndlessWeaponSkill(base: BattleSkillRuntimeConfig, level: n
             scale('damageByLevel', 1 + 0.05 * extra);
             config.projectileCountByLevel = [number('projectileCountByLevel') + milestones];
             break;
-        case 1010: config.cooldownByLevel = [Math.max(0.2, number('cooldownByLevel') / (1 + 0.1 * extra))]; break;
+        case 1010: scale('damageByLevel', 1 + 0.1 * extra); break;
         case 1011:
             scale('damageByLevel', 1 + 0.1 * extra);
             config.projectileCountByLevel = [number('projectileCountByLevel') + milestones];

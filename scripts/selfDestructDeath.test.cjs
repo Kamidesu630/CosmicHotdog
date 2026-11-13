@@ -53,7 +53,7 @@ test('独立自爆技能生效即伤害和死亡，不进入攻击动作阶段',
     battle.app.combatData.unitRegistrySystem.getUnitByNode=()=>target;
     const skill=battle.createSkill(301);
     assert.equal(await skill.triggerByTargetNode(battle.app.combatData.heroData.node,0),true);
-    assert.deepEqual(damages,[44]);
+    assert.deepEqual(damages,[88]);
     assert.equal(skill.caster.unitStats.isDead,true);
     assert.equal(skill.isCasting,false);
     assert.equal(skill.enabled,false);

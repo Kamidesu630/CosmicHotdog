@@ -50,16 +50,16 @@ test('桃木剑满级后每级继续加4，普通模式和一次性词条保留�
     }
 });
 
-test('更漏持续缩短冷却且始终不到100%，超高等级的武器冷却与射击间隔仍为正', async () => {
-    /** 用高等级验证冷却不会线性减到零。 */
+test('更漏六级后每级增加两个百分点，超高等级的武器冷却与射击间隔仍为正', async () => {
+    /** 从真实六级配置验证突破固定增量。 */
     const { entries } = await runtimes();
-    let previous = 24;
-    for (const level of [7, 10, 25, 1000, 1000000]) {
-        const value = entries.getEntryLevelRuntime(108, level, true).effectValue;
-        assert.ok(value > previous && value < 100);
-        previous = value;
+    for (const [level, expected] of [[6, 24], [7, 26], [8, 28], [10, 32], [15, 42], [20, 52], [44, 100], [1000, 2012]]) {
+        /** 正式推导的更漏累计数值。 */
+        const runtime = entries.getEntryLevelRuntime(108, level, true);
+        assert.equal(runtime.effectValue, expected);
+        assert.equal(runtime.effectList[0].value, expected);
     }
-    for (const id of [1003, 1010]) {
+    for (const id of [1003]) {
         const config = growth.buildEndlessWeaponSkill(baseSkill(id), 1000000, 5);
         assert.equal(config.cooldown[0], 0.2);
         assert.equal(config.cooldownByLevel[0], config.cooldown[0]);
@@ -94,14 +94,31 @@ test('十种武器从原满级固定基准成长，突破第5级触发第一次�
                 break;
             case 1003: assert.equal(ten.hitLength[0], base.hitLength[0] * 1.1); break;
             case 1005: assert.equal(six.rotateSpeedByLevel[0], base.rotateSpeedByLevel[0] * 1.1); break;
-            case 1006: assert.equal(six.waveCountByLevel[0], base.waveCountByLevel[0] + 1); break;
+            case 1006:
+                assert.equal(six.waveCountByLevel[0], base.waveCountByLevel[0] + 1);
+                for (const field of ['waveInterval', 'projectileInterval']) {
+                    assert.equal(six[field], base[field]);
+                    assert.equal(nine[field], base[field]);
+                    assert.equal(ten[field], base[field] / 1.1);
+                    assert.equal(fifteen[field], base[field] / 1.2);
+                }
+                assert.equal(six.desc, '子弹数量+1');
+                assert.equal(ten.desc, '子弹数量+1，攻速提高10%');
+                break;
             case 1007: assert.equal(six.dotDuration[0], base.dotDuration[0] * 1.1); break;
             case 1008:
                 assert.equal(six.burstKnockbackDistance, base.burstKnockbackDistance * 1.05);
                 assert.equal(six.damage[0], base.damage[0] * 1.05);
                 break;
             case 1009: assert.equal(ten.projectileCountByLevel[0], base.projectileCountByLevel[0] + 1); break;
-            case 1010: assert.equal(six.cooldown[0], base.cooldown[0] / 1.1); break;
+            case 1010:
+                assert.equal(six.damage[0], base.damage[0] * 1.1);
+                assert.equal(ten.damage[0], base.damage[0] * 1.5);
+                assert.equal(fifteen.damage[0], base.damage[0] * 2);
+                assert.deepEqual(six.cooldown, base.cooldown);
+                assert.deepEqual(fifteen.cooldown, base.cooldown);
+                assert.equal(six.desc, '伤害提升10%');
+                break;
             case 1011: assert.equal(ten.projectileCountByLevel[0], base.projectileCountByLevel[0] + 1); break;
             default: assert.fail('未覆盖当前武器');
         }

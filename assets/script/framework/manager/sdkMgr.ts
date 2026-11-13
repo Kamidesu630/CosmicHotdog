@@ -16,6 +16,8 @@ export enum RewardedVideoAdPlacement {
     MULTIPLIER_RECEIVE = 10,
     /** 获得礼包 */
     GET_GIFT = 13,
+    /** 无尽免费次数用尽后的广告入场 */
+    ENDLESS_ENTRY = 24,
     /** 词条刷新 */
     REFRESH = 25,
     /** 重置刷新，用于商店整批商品刷新 */
@@ -47,6 +49,10 @@ export class SdkMgr {
 
     /** 当前最小循环关卡内完整观看的激励广告次数 */
     private _currentLevelRewardedAdCount: number = 0;
+    /** 无尽对外统一使用的关卡编号，不改变实际地图编号。 */
+    private readonly _endlessReportLevelId = 999;
+    /** 无尽第四百二十波对应百分之百进度。 */
+    private readonly _endlessReportMaxWave = 420;
 
     /** GM 无广告模式是否开启 */
     private _isGmNoAdMode: boolean = false;
@@ -97,6 +103,7 @@ export class SdkMgr {
     
     /** 上报进入关卡行为，可传入存档恢复的广告完整观看次数 */
     public trackLevelEnter(levelId: number, rewardedAdCount: number = 0) {
+        levelId = this.getReportLevelId(levelId);
         this._currentLevelRewardedAdCount = Math.max(0, rewardedAdCount | 0);
         this.track('LEVEL_ENTER', {
             enter_level_id: this.getLevelProgress(levelId),
@@ -134,6 +141,7 @@ export class SdkMgr {
             currentWave,
             battleGoldGain,
             rewardedAdCount,
+            false,
         );
     }
 
@@ -184,11 +192,13 @@ export class SdkMgr {
             ad_placement_name: adPlacementName,
         });
         /** 广告触发时所在关卡，局外广告传 0 */
-        const levelId = app.combatData.isBattleFlowActive ? app.combatData.mapId : 0;
+        const levelId = adPlacementName === RewardedVideoAdPlacement.ENDLESS_ENTRY ? this._endlessReportLevelId
+            : app.combatData.isBattleFlowActive ? this.getReportLevelId(app.combatData.mapId) : 0;
         /** 广告触发时的关卡进度百分比 */
-        const rate = levelId > 0 ? this.getLevelProgress(levelId) * 100 : 0;
+        const rate = adPlacementName === RewardedVideoAdPlacement.ENDLESS_ENTRY ? 0 : levelId > 0 ? this.getLevelProgress(levelId) * 100 : 0;
         /** 广告位名称 */
-        const placementName = RewardedVideoAdPlacement[adPlacementName];
+        const placementName = adPlacementName === RewardedVideoAdPlacement.ENDLESS_ENTRY
+            ? String(adPlacementName) : RewardedVideoAdPlacement[adPlacementName];
         app.iaaMgr.reportAdClickLog(levelId, placementName, rate).catch((error) => {
             console.warn(`[SdkMgr] 广告点击日志上报失败: placement=${placementName}`, error);
         });
@@ -333,6 +343,11 @@ export class SdkMgr {
         return this._isGmNoAdMode;
     }
 
+    /** 报表关卡与实际资源地图分开，无尽统一上报第九百九十九关。 */
+    public getReportLevelId(levelId: number, isEndless = app.combatData.isEndlessMode) {
+        return isEndless ? this._endlessReportLevelId : levelId;
+    }
+
     /** 获取当前关卡进度百分比 */
     public getCurrentLevelProgressPercent(levelId: number) {
         return this.getLevelProgress(levelId) * 100;
@@ -368,18 +383,22 @@ export class SdkMgr {
         currentWave: number = app.combatData.currentBattleWave,
         battleGoldGain: number = app.combatData.battleGoldGain,
         rewardedAdCount: number = this._currentLevelRewardedAdCount,
+        /** 放弃普通存档时显式指定模式，不读取主页当前选中的模式。 */
+        isEndless = app.combatData.isEndlessMode,
     ) {
+        levelId = this.getReportLevelId(levelId, isEndless);
         this.track(eventName, {
             ad_cnt: Math.max(0, rewardedAdCount | 0),
             duration: Math.max(0, duration | 0),
-            enter_level_id: eventName === 'LEVEL_PASS' ? 1 : this.getLevelProgress(levelId, currentWave),
+            enter_level_id: eventName === 'LEVEL_PASS' && !isEndless ? 1 : this.getLevelProgress(levelId, currentWave, isEndless),
             level_id: levelId,
             coin_amount: app.userModel.gold + Math.max(0, battleGoldGain | 0),
         });
     }
 
-    /** 按当前波次计算关卡进度，Boss 波次同样计入总波次数 */
-    private getLevelProgress(levelId: number, currentWave: number = app.combatData.currentBattleWave) {
+    /** 无尽按四百二十波计算进度并封顶百分之百，普通关卡仍校验真实波次。 */
+    private getLevelProgress(levelId: number, currentWave: number = app.combatData.currentBattleWave, isEndless = app.combatData.isEndlessMode) {
+        if (isEndless || levelId === this._endlessReportLevelId) return Math.min(1, Math.max(0, currentWave) / this._endlessReportMaxWave);
         /** 当前关卡配置表 */
         const mapTable = app.dataConfig.getTable<Record<string, { spawnWave: string }>>('mapData');
         /** 当前关卡配置 */

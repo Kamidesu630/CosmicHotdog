@@ -94,7 +94,7 @@
     "level": 1,
     "skillId": 215,
     "name": "狙击波纹齐射",
-    "damage": 360,
+    "damage": 720,
     "cooldown": 0,
     "reaction": 2,
     "searchRange": 6000,

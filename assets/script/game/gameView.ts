@@ -449,7 +449,7 @@ export class GameView extends BaseView {
         const resumedRewardedAdCount = app.battleSaveSystem.consumeResumedRewardedAdCount();
         if (isResumingBattle) {
             app.sdkMgr.restoreCurrentLevelRewardedAdCount(resumedRewardedAdCount);
-        } else if (app.combatData.battleMode === BattleMode.NORMAL && app.combatData.mapId > 0) {
+        } else if (app.combatData.mapId > 0) {
             app.sdkMgr.trackLevelEnter(app.combatData.mapId);
         }
         this.trackFirstLevelTutorialStart();
@@ -883,11 +883,11 @@ export class GameView extends BaseView {
     /** 上报当前关卡结算日志，不阻塞本地结算流程 */
     private reportLevelLog(isPass: boolean) {
         /** 当前关卡编号 */
-        const level = app.combatData.mapId;
+        const level = app.sdkMgr.getReportLevelId(app.combatData.mapId);
         app.iaaMgr.reportLevelLog({
             levelId: String(level),
             level: level,
-            levelProgress: isPass ? 100 : 0,
+            levelProgress: app.combatData.isEndlessMode ? app.sdkMgr.getCurrentLevelProgressPercent(app.combatData.mapId) : isPass ? 100 : 0,
             levelRank: level,
             isPass: isPass,
             timeUsed: Math.floor(app.commonModel.battleElapsedSecond),
@@ -899,7 +899,7 @@ export class GameView extends BaseView {
     /** 上报当前挑战完成日志，不阻塞本地结算流程 */
     private reportLevelFinishLog(isPass: boolean) {
         /** 当前关卡编号 */
-        const levelId = app.combatData.mapId;
+        const levelId = app.sdkMgr.getReportLevelId(app.combatData.mapId);
         /** 当前出战角色名称 */
         const heroName = app.heroRuntimeData.getHeroRuntime(app.userModel.useHeroId).name;
         app.iaaMgr.reportLevelFinishLog(
