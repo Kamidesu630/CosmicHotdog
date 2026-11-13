@@ -994,6 +994,12 @@ export class EnemySpawnSystems extends BaseWindow {
             } else if (this.elapsedBattleTime - state.spawnStartTime < state.waveRuntime.advanceTimeout
                 && !this.isEndlessPopulationReady(state)) return;
             // 仅在当前波达到完成条件后上报，首领支援和读档本身不计成绩。
+            app.userModel.recordEndlessWave(state.waveRuntime.wave);
+            if (typeof tt !== 'undefined') {
+                app.douyinRankMgr.reportEndlessRank(app.userModel.highestEndlessWave).catch(error => {
+                    console.warn(`[EnemySpawnSystems] 抖音无尽榜成绩上报失败: wave=${state.waveRuntime.wave}`, error);
+                });
+            }
             app.iaaMgr.reportEndlessWaveLog(
                 app.heroRuntimeData.getHeroRuntime(app.userModel.useHeroId).name,
                 state.waveRuntime.wave,

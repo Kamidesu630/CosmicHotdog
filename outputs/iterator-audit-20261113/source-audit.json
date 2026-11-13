@@ -1,0 +1,2865 @@
+{
+  "files": 292,
+  "spreads": [
+    {
+      "file": "assets\\script\\model\\equipmentData.ts",
+      "line": 338,
+      "expression": "item.baseValues",
+      "type": "readonly number[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\model\\equipmentData.ts",
+      "line": 364,
+      "expression": "warehouse",
+      "type": "EquipmentInstance[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\model\\equipmentData.ts",
+      "line": 364,
+      "expression": "slots",
+      "type": "EquipmentInstance[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\model\\equipmentData.ts",
+      "line": 369,
+      "expression": "item.baseValues",
+      "type": "readonly number[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\model\\equipmentData.ts",
+      "line": 375,
+      "expression": "committedWarehouse",
+      "type": "EquipmentInstance[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\model\\equipmentData.ts",
+      "line": 375,
+      "expression": "this._state.warehouse.filter(item => !permanentIds.has(item.uid))",
+      "type": "EquipmentInstance[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\model\\equipmentData.ts",
+      "line": 525,
+      "expression": "this._state.warehouse",
+      "type": "EquipmentInstance[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\model\\equipmentData.ts",
+      "line": 525,
+      "expression": "slots",
+      "type": "EquipmentInstance[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\model\\equipmentData.ts",
+      "line": 735,
+      "expression": "Object.values(this._state.heroes)",
+      "type": "EquipmentInstance[][]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\model\\equipmentData.ts",
+      "line": 745,
+      "expression": "Object.values(this._legacy.heroes)",
+      "type": "number[][]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\model\\equipmentData.ts",
+      "line": 823,
+      "expression": "item.baseValues",
+      "type": "readonly number[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\mapGeneration\\seededRandom.ts",
+      "line": 64,
+      "expression": "valueList",
+      "type": "number[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\attribute\\attributeCalculator.ts",
+      "line": 58,
+      "expression": "candidates",
+      "type": "AttributeModifier[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\attribute\\attributeCalculator.ts",
+      "line": 80,
+      "expression": "candidates",
+      "type": "AttributeModifier[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\attribute\\attributeRuntime.ts",
+      "line": 58,
+      "expression": "modifier.requiredTags",
+      "type": "readonly string[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\attribute\\attributeRuntime.ts",
+      "line": 61,
+      "expression": "this.modifiers.filter(modifier => modifier.sourceId !== sourceId)",
+      "type": "AttributeModifier[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\attribute\\attributeRuntime.ts",
+      "line": 61,
+      "expression": "replacement",
+      "type": "Readonly<{ scope: Readonly<{ kind: \"character\" | \"weapon\" | \"skill\" | \"target\"; id: string; }>; requiredTags: readonly string[]; modifierId: string; sourceId: string; sourceType: AttributeSource; ... 16 more ...; maxDirection: \"higher\" | \"lower\"; }>[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\attribute\\attributeRuntime.ts",
+      "line": 91,
+      "expression": "group",
+      "type": "AttributeModifier[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\attribute\\attributeRuntime.ts",
+      "line": 106,
+      "expression": "group",
+      "type": "AttributeModifier[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\attribute\\attributeRuntime.ts",
+      "line": 122,
+      "expression": "existing",
+      "type": "AttributeModifier[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\attribute\\attributeRuntime.ts",
+      "line": 140,
+      "expression": "query.tags",
+      "type": "readonly string[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\attribute\\attributeRuntime.ts",
+      "line": 140,
+      "expression": "query.conditions",
+      "type": "readonly string[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\entity\\unit\\enemySkillConfig.ts",
+      "line": 33,
+      "expression": "Object.values(app.dataConfig.getTable<Record<string, EnemySkillConfigRow>>(index.table))\n        .filter(row => row.skillId === skillId).map(row => row.level)",
+      "type": "number[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\unitMovementSystem.ts",
+      "line": 118,
+      "expression": "app.combatData.unitRegistrySystem.getUnitsByType(BattleUnitType.ALLY)",
+      "type": "BattleUnitRuntime[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\spawn\\monsterEcology.ts",
+      "line": 103,
+      "expression": "advanced.filter(entry => entry.weight > 0).map(entry => ({ enemyId: entry.enemyId, weight: pressure * entry.weight / advancedTotal }))",
+      "type": "{ enemyId: number; weight: number; }[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\spawn\\monsterEcology.ts",
+      "line": 170,
+      "expression": "[103, 104, 105, 106].slice(0, Math.min(4, bossLevel - 1))",
+      "type": "number[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\spawn\\enemySpawnData.ts",
+      "line": 448,
+      "expression": "stageRuntime.waveList.map(wave => wave.wave)",
+      "type": "number[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\spawn\\enemySpawnData.ts",
+      "line": 449,
+      "expression": "stageRuntime.waveList.map(wave => wave.startTime)",
+      "type": "number[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\spawn\\enemySpawnData.ts",
+      "line": 504,
+      "expression": "normalWaves.map(wave => wave.startTime)",
+      "type": "number[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\spawn\\enemySpawnData.ts",
+      "line": 515,
+      "expression": "Object.values(rows).filter(row => row.bossWave !== true).map(row => row.startTime)",
+      "type": "number[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\spawn\\enemySpawnData.ts",
+      "line": 645,
+      "expression": "fixedEntries",
+      "type": "SpawnEnemyRuntime[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\spawn\\enemySpawnData.ts",
+      "line": 645,
+      "expression": "wave.enemySpawnList",
+      "type": "SpawnEnemyRuntime[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\spawn\\enemySpawnData.ts",
+      "line": 646,
+      "expression": "fixedEntries",
+      "type": "SpawnEnemyRuntime[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\spawn\\enemySpawnData.ts",
+      "line": 669,
+      "expression": "(stageRuntime.mapId >= 6 ? [108] : [])",
+      "type": "number[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\spawn\\enemySpawnData.ts",
+      "line": 669,
+      "expression": "(stageRuntime.mapId >= 11 ? [152] : [])",
+      "type": "number[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\spawn\\enemySpawnData.ts",
+      "line": 670,
+      "expression": "(stageRuntime.mapId >= 15 ? [104] : [])",
+      "type": "number[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\spawn\\enemySpawnData.ts",
+      "line": 670,
+      "expression": "(stageRuntime.mapId >= 17 ? [106] : [])",
+      "type": "number[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\spawn\\enemySpawnData.ts",
+      "line": 671,
+      "expression": "(stageRuntime.mapId >= 20 ? [105] : [])",
+      "type": "number[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\spawn\\enemySpawnData.ts",
+      "line": 671,
+      "expression": "(stageRuntime.mapId >= 35 ? [103] : [])",
+      "type": "number[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\model\\combatData.ts",
+      "line": 105,
+      "expression": "Array.from(items.values()).sort((left, right) => left.itemId - right.itemId)",
+      "type": "{ itemId: number; count: number; }[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\model\\combatData.ts",
+      "line": 180,
+      "expression": "this._sweepRewardEquipmentList.map(item => this.copyBackpackItem(item))",
+      "type": "{ baseValues?: readonly number[]; itemId: number; count: number; enhanceLevel?: number; }[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\model\\combatData.ts",
+      "line": 269,
+      "expression": "item.baseValues",
+      "type": "readonly number[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\model\\userModel.ts",
+      "line": 608,
+      "expression": "app.equipmentGrowthData.getEnhanceMaterialCosts(this.equipment.getInstance(uid).enhanceLevel + 1)",
+      "type": "EquipmentEnhanceCost[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\window\\equipPopWindow.ts",
+      "line": 229,
+      "expression": "app.equipmentGrowthData\n            .getEnhanceMaterialCosts(app.equipmentGrowthData.getGrowth(row.grade).maxLevel).map(cost => cost.itemId)",
+      "type": "number[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\window\\equipPopWindow.ts",
+      "line": 234,
+      "expression": "ATTRIBUTE_ICON_NAMES.map(name => app.loadResMgr.loadAsset<SpriteFrame>(`icon/icon_attr_${name}/spriteFrame`, SpriteFrame, 'common'))",
+      "type": "Promise<SpriteFrame>[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\window\\equipPopWindow.ts",
+      "line": 235,
+      "expression": "consumeItemIds.map(itemId => {\n                /** 金币和强化材料各自所属的配置表 */\n                const tableName = itemId === 501 ? 'dropItemData' : 'consumableData';\n                /** 费用物品图标配置，固定从common分包加载 */\n                const itemRow = app.dataConfig.getTable<Record<string, { itemPath: string }>>(tableName)[itemId];\n                return app.loadResMgr.loadAsset<SpriteFrame>(`${itemRow.itemPath}/spriteFrame`, SpriteFrame, 'common');\n            })",
+      "type": "Promise<SpriteFrame>[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\window\\equipPopWindow.ts",
+      "line": 242,
+      "expression": "(isWeapon ? [app.loadResMgr.loadAsset<SpriteFrame>('img/img_equipEnhance_star/spriteFrame', SpriteFrame, 'equipWindow')] : [])",
+      "type": "Promise<SpriteFrame>[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\window\\backpackPopWindow.ts",
+      "line": 286,
+      "expression": "app.userModel.getConsumableItems()",
+      "type": "{ itemId: number; count: number; }[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\window\\backpackPopWindow.ts",
+      "line": 392,
+      "expression": "item.baseValues",
+      "type": "readonly number[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\entity\\hero\\heroDataSystem.ts",
+      "line": 87,
+      "expression": "this._userModel.talent.effects",
+      "type": "{ key: string; value: number; }[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\entity\\hero\\heroDataSystem.ts",
+      "line": 89,
+      "expression": "getEquipmentSetAttributeEffects(resolveEquipmentSets(equipmentData, heroId,\r\n                app.dataConfig.getTable<Record<string, EquipmentSetRow>>('equipmentSetData')))",
+      "type": "HeroPowerEffect[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\framework\\manager\\i18n\\localizationMgr.ts",
+      "line": 526,
+      "expression": "nav.languages",
+      "type": "any",
+      "array": false
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\mapInitSystems.ts",
+      "line": 358,
+      "expression": "registerTaskList",
+      "type": "Promise<void>[]",
+      "array": true
+    }
+  ],
+  "applyCalls": [],
+  "iterableBindings": [],
+  "forOf": [
+    {
+      "file": "assets\\script\\framework\\manager\\itemDescMgr.ts",
+      "line": 49,
+      "expression": "director.getScene().getComponentsInChildren(Canvas)",
+      "type": "Canvas[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\framework\\manager\\itemDescMgr.ts",
+      "line": 101,
+      "expression": "this._itemDescTouchRoots",
+      "type": "Node[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\framework\\manager\\localCacheMgr.ts",
+      "line": 114,
+      "expression": "entries",
+      "type": "readonly { cacheKey: string; value: string; }[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\cfg\\dataConfig.ts",
+      "line": 175,
+      "expression": "tableNames",
+      "type": "Set<string>",
+      "array": false
+    },
+    {
+      "file": "assets\\script\\cfg\\itemRuntimeData.ts",
+      "line": 226,
+      "expression": "Object.keys(consumableTable)",
+      "type": "string[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\battleSpatialHashSystem.ts",
+      "line": 131,
+      "expression": "bucket.values()",
+      "type": "MapIterator<BattleSpatialHashEntry>",
+      "array": false
+    },
+    {
+      "file": "assets\\script\\cfg\\equipmentGrowthData.ts",
+      "line": 68,
+      "expression": "Object.keys(table)",
+      "type": "string[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\cfg\\equipmentGrowthData.ts",
+      "line": 93,
+      "expression": "Object.keys(equipmentTable)",
+      "type": "string[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\cfg\\equipmentGrowthData.ts",
+      "line": 111,
+      "expression": "Object.entries(materialTable)",
+      "type": "[string, EquipmentEnhanceMaterialRow][]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\cfg\\equipmentGrowthData.ts",
+      "line": 153,
+      "expression": "this._materialRules",
+      "type": "EquipmentEnhanceMaterialRow[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\model\\combatPowerCalculator.ts",
+      "line": 69,
+      "expression": "Object.keys(attributes)",
+      "type": "string[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\model\\combatPowerCalculator.ts",
+      "line": 90,
+      "expression": "Object.keys(result.breakdown)",
+      "type": "string[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\model\\combatPowerCalculator.ts",
+      "line": 99,
+      "expression": "Object.keys(current.breakdown)",
+      "type": "string[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\model\\equipmentData.ts",
+      "line": 186,
+      "expression": "Object.values(this._state.heroes)",
+      "type": "EquipmentInstance[][]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\model\\equipmentData.ts",
+      "line": 187,
+      "expression": "slots",
+      "type": "EquipmentInstance[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\model\\equipmentData.ts",
+      "line": 271,
+      "expression": "Object.values(this._state.heroes)",
+      "type": "EquipmentInstance[][]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\model\\equipmentData.ts",
+      "line": 304,
+      "expression": "itemIds",
+      "type": "number[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\model\\equipmentData.ts",
+      "line": 309,
+      "expression": "itemIds",
+      "type": "number[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\model\\equipmentData.ts",
+      "line": 328,
+      "expression": "items",
+      "type": "EquipmentReward[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\model\\equipmentData.ts",
+      "line": 334,
+      "expression": "items",
+      "type": "EquipmentReward[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\model\\equipmentData.ts",
+      "line": 394,
+      "expression": "ids",
+      "type": "number[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\model\\equipmentData.ts",
+      "line": 399,
+      "expression": "ids",
+      "type": "number[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\model\\equipmentData.ts",
+      "line": 525,
+      "expression": "[...this._state.warehouse, ...slots]",
+      "type": "EquipmentInstance[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\model\\equipmentData.ts",
+      "line": 593,
+      "expression": "this.getSlotInstances(heroId)",
+      "type": "EquipmentInstance[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\model\\equipmentData.ts",
+      "line": 595,
+      "expression": "this.getAttributes(item.uid)",
+      "type": "{ key: string; value: number; }[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\model\\equipmentData.ts",
+      "line": 719,
+      "expression": "snapshot.warehouse",
+      "type": "EquipmentInstance[] | number[]",
+      "array": false
+    },
+    {
+      "file": "assets\\script\\model\\equipmentData.ts",
+      "line": 720,
+      "expression": "Object.entries(snapshot.heroes)",
+      "type": "[string, any][]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\model\\equipmentData.ts",
+      "line": 724,
+      "expression": "slots",
+      "type": "any[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\model\\equipmentData.ts",
+      "line": 735,
+      "expression": "[this._state.warehouse, ...Object.values(this._state.heroes)]",
+      "type": "EquipmentInstance[][]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\model\\equipmentData.ts",
+      "line": 736,
+      "expression": "slots",
+      "type": "EquipmentInstance[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\model\\equipmentData.ts",
+      "line": 738,
+      "expression": "slots",
+      "type": "EquipmentInstance[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\model\\equipmentData.ts",
+      "line": 745,
+      "expression": "[this._legacy.warehouse, ...Object.values(this._legacy.heroes)]",
+      "type": "number[][]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\model\\equipmentData.ts",
+      "line": 763,
+      "expression": "Object.entries(this._legacy.heroes)",
+      "type": "[string, number[]][]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\model\\equipmentData.ts",
+      "line": 793,
+      "expression": "Object.values(snapshot.heroes)",
+      "type": "any[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\model\\equipmentData.ts",
+      "line": 843,
+      "expression": "this.getInstanceAttributes(item, enhanceLevel)",
+      "type": "{ key: string; value: number; }[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\mapGeneration\\chunkStreamingWorld.ts",
+      "line": 190,
+      "expression": "this._loadedChunkMap.values()",
+      "type": "MapIterator<ChunkInstance>",
+      "array": false
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\mapGeneration\\chunkStreamingWorld.ts",
+      "line": 204,
+      "expression": "this._loadedChunkMap.values()",
+      "type": "MapIterator<ChunkInstance>",
+      "array": false
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\mapGeneration\\chunkStreamingWorld.ts",
+      "line": 248,
+      "expression": "this._loadedChunkMap.values()",
+      "type": "MapIterator<ChunkInstance>",
+      "array": false
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\mapGeneration\\chunkStreamingWorld.ts",
+      "line": 259,
+      "expression": "this._loadedChunkMap.values()",
+      "type": "MapIterator<ChunkInstance>",
+      "array": false
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\mapGeneration\\chunkStreamingWorld.ts",
+      "line": 328,
+      "expression": "this._requiredChunkMap",
+      "type": "Map<string, ChunkCoordinate>",
+      "array": false
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\treasureBoxRewardData.ts",
+      "line": 101,
+      "expression": "[this._group.eliteAccessoryChance, this._group.bossAccessoryChance]",
+      "type": "number[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\treasureBoxRewardData.ts",
+      "line": 104,
+      "expression": "[this._group.eliteEquipmentChance, this._group.bossEquipmentChance]",
+      "type": "number[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\treasureBoxRewardData.ts",
+      "line": 107,
+      "expression": "[this._group.eliteRewardWeights, this._group.bossRewardWeights]",
+      "type": "number[][]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\treasureBoxRewardData.ts",
+      "line": 139,
+      "expression": "this._group.consumableIds",
+      "type": "number[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\treasureBoxRewardData.ts",
+      "line": 150,
+      "expression": "Object.entries(equipmentTable)",
+      "type": "[string, EquipmentRow][]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\treasureLocationData.ts",
+      "line": 61,
+      "expression": "['initialDelay', 'cooldown', 'nearDistance', 'maxDistance', 'maxTargets',\n        'minBgScaleX', 'maxBgScaleX', 'maxErrorDeg', 'errorScalePower', 'priority']",
+      "type": "string[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\treasureBoxSystem.ts",
+      "line": 86,
+      "expression": "this._chunkRollMap",
+      "type": "Map<string, Vec3>",
+      "array": false
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\treasureBoxSystem.ts",
+      "line": 89,
+      "expression": "this._extraBoxMap.values()",
+      "type": "MapIterator<TreasureBoxSaveEntry>",
+      "array": false
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\treasureBoxSystem.ts",
+      "line": 196,
+      "expression": "extraBoxes",
+      "type": "TreasureBoxSaveEntry[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\treasureBoxSystem.ts",
+      "line": 229,
+      "expression": "this._chunkRollMap",
+      "type": "Map<string, Vec3>",
+      "array": false
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\treasureBoxSystem.ts",
+      "line": 233,
+      "expression": "this._extraBoxMap.values()",
+      "type": "MapIterator<TreasureBoxSaveEntry>",
+      "array": false
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\treasureBoxSystem.ts",
+      "line": 243,
+      "expression": "entries",
+      "type": "TreasureBoxSaveEntry[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\treasureBoxSystem.ts",
+      "line": 340,
+      "expression": "this._extraBoxMap.values()",
+      "type": "MapIterator<TreasureBoxSaveEntry>",
+      "array": false
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\treasureBoxSystem.ts",
+      "line": 346,
+      "expression": "Array.from(this._runtimeByBox.values())",
+      "type": "TreasureBoxRuntime[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\treasureBoxSystem.ts",
+      "line": 358,
+      "expression": "this._extraBoxMap.values()",
+      "type": "MapIterator<TreasureBoxSaveEntry>",
+      "array": false
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\treasureBoxSystem.ts",
+      "line": 363,
+      "expression": "this._runtimeByBox.values()",
+      "type": "MapIterator<TreasureBoxRuntime>",
+      "array": false
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\treasureBoxSystem.ts",
+      "line": 430,
+      "expression": "Array.from(boxes)",
+      "type": "TreasureBox[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\treasureBoxSystem.ts",
+      "line": 446,
+      "expression": "this._candidateBoxes",
+      "type": "TreasureBoxRuntime[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\treasureBoxSystem.ts",
+      "line": 479,
+      "expression": "rewards",
+      "type": "TreasureBoxReward[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\treasureBoxSystem.ts",
+      "line": 488,
+      "expression": "rewards",
+      "type": "TreasureBoxReward[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\treasureBoxSystem.ts",
+      "line": 614,
+      "expression": "Array.from(this._runtimeByBox.values())",
+      "type": "TreasureBoxRuntime[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\treasureLocationSystem.ts",
+      "line": 100,
+      "expression": "this._sources.values()",
+      "type": "MapIterator<LocationSource>",
+      "array": false
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\treasureLocationSystem.ts",
+      "line": 126,
+      "expression": "this._readySources",
+      "type": "LocationSource[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\treasureLocationSystem.ts",
+      "line": 166,
+      "expression": "this._sources.values()",
+      "type": "MapIterator<LocationSource>",
+      "array": false
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\treasureLocationSystem.ts",
+      "line": 192,
+      "expression": "data.sources",
+      "type": "TreasureLocationSourceSave[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\treasureLocationSystem.ts",
+      "line": 202,
+      "expression": "this._sources.values()",
+      "type": "MapIterator<LocationSource>",
+      "array": false
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\dropRegistrySystem.ts",
+      "line": 107,
+      "expression": "this._dropMap.values()",
+      "type": "MapIterator<DropRuntime>",
+      "array": false
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\dropRegistrySystem.ts",
+      "line": 113,
+      "expression": "this._pendingSpawnDrops",
+      "type": "Set<DropItem>",
+      "array": false
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\dropRegistrySystem.ts",
+      "line": 142,
+      "expression": "this._logicalRewards.values()",
+      "type": "MapIterator<DropRewardPayload & { position: Vec3; }>",
+      "array": false
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\dropRegistrySystem.ts",
+      "line": 158,
+      "expression": "rows",
+      "type": "LogicalDropSave[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\dropRegistrySystem.ts",
+      "line": 182,
+      "expression": "rewards",
+      "type": "Map<number, DropRewardPayload & { position: Vec3; }> | (readonly [number, DropRewardPayload & { position: Vec3; }])[]",
+      "array": false
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\dropRegistrySystem.ts",
+      "line": 198,
+      "expression": "groups.values()",
+      "type": "MapIterator<DropRewardPayload & { position: Vec3; rewardIds: number[]; }>",
+      "array": false
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\dropRegistrySystem.ts",
+      "line": 227,
+      "expression": "this._reservedRewards",
+      "type": "Map<string, DropRewardPayload & { position: Vec3; }>",
+      "array": false
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\dropRegistrySystem.ts",
+      "line": 248,
+      "expression": "pending",
+      "type": "DropItem[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\dropRegistrySystem.ts",
+      "line": 302,
+      "expression": "this._logicalRewards.values()",
+      "type": "MapIterator<DropRewardPayload & { position: Vec3; }>",
+      "array": false
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\dropRegistrySystem.ts",
+      "line": 303,
+      "expression": "this._reservedRewards.values()",
+      "type": "MapIterator<DropRewardPayload & { position: Vec3; }>",
+      "array": false
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\dropRegistrySystem.ts",
+      "line": 304,
+      "expression": "this._dropMap.values()",
+      "type": "MapIterator<DropRuntime>",
+      "array": false
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\dropRegistrySystem.ts",
+      "line": 305,
+      "expression": "this._pendingSpawnDrops",
+      "type": "Set<DropItem>",
+      "array": false
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\dropRegistrySystem.ts",
+      "line": 583,
+      "expression": "this._autoPlayExperienceCandidates",
+      "type": "DropRuntime[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\dropRegistrySystem.ts",
+      "line": 680,
+      "expression": "drops",
+      "type": "DropRuntime[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\dropRegistrySystem.ts",
+      "line": 693,
+      "expression": "drops",
+      "type": "DropRuntime[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\dropRegistrySystem.ts",
+      "line": 699,
+      "expression": "this._hudPickupCompletions",
+      "type": "Set<() => void>",
+      "array": false
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\dropRegistrySystem.ts",
+      "line": 826,
+      "expression": "runtimeIterator",
+      "type": "SetIterator<DropRuntime>",
+      "array": false
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\dropRegistrySystem.ts",
+      "line": 844,
+      "expression": "this._dropMap.values()",
+      "type": "MapIterator<DropRuntime>",
+      "array": false
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\dropRegistrySystem.ts",
+      "line": 862,
+      "expression": "this._hudPickupNodes",
+      "type": "Set<Node>",
+      "array": false
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\dropRegistrySystem.ts",
+      "line": 883,
+      "expression": "rewardIds",
+      "type": "number[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\dropRegistrySystem.ts",
+      "line": 890,
+      "expression": "rewardIds",
+      "type": "number[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\dropRegistrySystem.ts",
+      "line": 910,
+      "expression": "rewardIds",
+      "type": "number[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\ui\\battleCommon\\noviceTutorial.ts",
+      "line": 264,
+      "expression": "this._enemies",
+      "type": "Set<Node>",
+      "array": false
+    },
+    {
+      "file": "assets\\script\\game\\battle\\ui\\battleCommon\\noviceTutorial.ts",
+      "line": 350,
+      "expression": "text.match(/<[^>]+>|[^<]/gu)",
+      "type": "RegExpMatchArray",
+      "array": false
+    },
+    {
+      "file": "assets\\script\\game\\battle\\attribute\\attributeCalculator.ts",
+      "line": 30,
+      "expression": "modifiers",
+      "type": "readonly AttributeModifier[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\attribute\\attributeCalculator.ts",
+      "line": 41,
+      "expression": "groups.values()",
+      "type": "MapIterator<AttributeModifier[]>",
+      "array": false
+    },
+    {
+      "file": "assets\\script\\game\\battle\\attribute\\attributeCalculator.ts",
+      "line": 49,
+      "expression": "group",
+      "type": "AttributeModifier[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\attribute\\attributeCalculator.ts",
+      "line": 99,
+      "expression": "modifiers",
+      "type": "AttributeModifier[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\attribute\\attributeCalculator.ts",
+      "line": 111,
+      "expression": "Object.keys(multiplierGroups).sort(compareStableId)",
+      "type": "string[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\attribute\\attributeRuntime.ts",
+      "line": 36,
+      "expression": "keys",
+      "type": "AttributeKey[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\attribute\\attributeRuntime.ts",
+      "line": 64,
+      "expression": "candidate",
+      "type": "AttributeModifier[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\attribute\\attributeRuntime.ts",
+      "line": 74,
+      "expression": "groups.values()",
+      "type": "MapIterator<AttributeModifier[]>",
+      "array": false
+    },
+    {
+      "file": "assets\\script\\game\\battle\\attribute\\attributeRuntime.ts",
+      "line": 80,
+      "expression": "group",
+      "type": "AttributeModifier[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\attribute\\attributeRuntime.ts",
+      "line": 148,
+      "expression": "Object.keys(this.bases) as AttributeKey[]",
+      "type": "AttributeKey[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\attribute\\characterAttributeState.ts",
+      "line": 53,
+      "expression": "this.sources",
+      "type": "Map<string, Map<string, AttributeModifier>>",
+      "array": false
+    },
+    {
+      "file": "assets\\script\\game\\battle\\attribute\\characterAttributeState.ts",
+      "line": 57,
+      "expression": "source.values()",
+      "type": "MapIterator<AttributeModifier>",
+      "array": false
+    },
+    {
+      "file": "assets\\script\\game\\battle\\attribute\\characterAttributeState.ts",
+      "line": 73,
+      "expression": "ATTRIBUTE_KEYS",
+      "type": "readonly AttributeKey[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\attribute\\characterAttributeState.ts",
+      "line": 79,
+      "expression": "['attack', 'critRate', 'critDamage', 'armor', 'moveSpeed', 'maxHp', 'pickupRange',\n            'hpRegen', 'attackInterval', 'attackRange', 'skillRange'] as const",
+      "type": "readonly [\"attack\", \"critRate\", \"critDamage\", \"armor\", \"moveSpeed\", \"maxHp\", \"pickupRange\", \"hpRegen\", \"attackInterval\", \"attackRange\", \"skillRange\"]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\attribute\\characterAttributeState.ts",
+      "line": 107,
+      "expression": "this.sources.values()",
+      "type": "MapIterator<Map<string, AttributeModifier>>",
+      "array": false
+    },
+    {
+      "file": "assets\\script\\game\\battle\\attribute\\characterAttributeState.ts",
+      "line": 108,
+      "expression": "source.values()",
+      "type": "MapIterator<AttributeModifier>",
+      "array": false
+    },
+    {
+      "file": "assets\\script\\game\\battle\\attribute\\characterAttributeState.ts",
+      "line": 157,
+      "expression": "values",
+      "type": "readonly { key: AttributeKey; operation: \"FLAT\" | \"ADD_PERCENT\"; value: number; }[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\attribute\\characterAttributeState.ts",
+      "line": 168,
+      "expression": "Object.keys(values) as AttributeKey[]",
+      "type": "AttributeKey[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\attribute\\characterAttributeState.ts",
+      "line": 190,
+      "expression": "this.dirtySources",
+      "type": "Set<string>",
+      "array": false
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\unitRegistrySystem.ts",
+      "line": 550,
+      "expression": "nearbyUnitList",
+      "type": "BattleUnitRuntime[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\unitRegistrySystem.ts",
+      "line": 603,
+      "expression": "nearbyUnitList",
+      "type": "BattleUnitRuntime[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\unitRegistrySystem.ts",
+      "line": 666,
+      "expression": "nearbyUnitList",
+      "type": "BattleUnitRuntime[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\unitRegistrySystem.ts",
+      "line": 725,
+      "expression": "nearbyUnitList",
+      "type": "BattleUnitRuntime[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\unitRegistrySystem.ts",
+      "line": 804,
+      "expression": "nearbyUnitList",
+      "type": "BattleUnitRuntime[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\unitRegistrySystem.ts",
+      "line": 852,
+      "expression": "nearbyUnitList",
+      "type": "BattleUnitRuntime[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\unitRegistrySystem.ts",
+      "line": 935,
+      "expression": "nearbyUnitList",
+      "type": "BattleUnitRuntime[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\unitRegistrySystem.ts",
+      "line": 995,
+      "expression": "typeBuckets",
+      "type": "MapIterator<Map<number, BattleUnitRuntime>>",
+      "array": false
+    },
+    {
+      "file": "assets\\script\\cfg\\entryRuntimeData.ts",
+      "line": 229,
+      "expression": "Object.keys(optionTable)",
+      "type": "string[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\cfg\\entryRuntimeData.ts",
+      "line": 244,
+      "expression": "this._entryRuntimeMap.values()",
+      "type": "MapIterator<EntryRuntime>",
+      "array": false
+    },
+    {
+      "file": "assets\\script\\cfg\\weaponEntryRuntimeData.ts",
+      "line": 191,
+      "expression": "Object.keys(optionTable)",
+      "type": "string[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\cfg\\weaponEntryRuntimeData.ts",
+      "line": 394,
+      "expression": "Object.keys(weaponOptionTable)",
+      "type": "string[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\entity\\hero\\heroWeapon.ts",
+      "line": 49,
+      "expression": "app.weaponEntryRuntimeData.weaponEntryRuntimeList",
+      "type": "WeaponEntryRuntime[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\battleSkillSystem\\skill\\killingSpree.ts",
+      "line": 117,
+      "expression": "effectList",
+      "type": "EffectRuntime[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\entity\\unit\\unitStats.ts",
+      "line": 154,
+      "expression": "this._damageTypeModifiers.values()",
+      "type": "MapIterator<{ damageType: \"MELEE\" | \"RANGED\"; multiplier: number; }>",
+      "array": false
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\battleSkillSystem\\skill\\runeStrike.ts",
+      "line": 509,
+      "expression": "[false, true]",
+      "type": "boolean[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\cfg\\skillRuntimeData.ts",
+      "line": 400,
+      "expression": "skillRowsByLevel",
+      "type": "Map<number, NewSkillRow>",
+      "array": false
+    },
+    {
+      "file": "assets\\script\\cfg\\skillRuntimeData.ts",
+      "line": 421,
+      "expression": "Object.keys(table)",
+      "type": "string[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\cfg\\skillRuntimeData.ts",
+      "line": 424,
+      "expression": "['skillId', 'level']",
+      "type": "string[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\battleSkillSystem\\battleSkillSystem.ts",
+      "line": 270,
+      "expression": "this._skillRecordMap.values()",
+      "type": "MapIterator<BattleSkillRecord>",
+      "array": false
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\battleSkillSystem\\battleSkillSystem.ts",
+      "line": 475,
+      "expression": "this._skillRecordMap.values()",
+      "type": "MapIterator<BattleSkillRecord>",
+      "array": false
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\battleSkillSystem\\battleSkillSystem.ts",
+      "line": 580,
+      "expression": "this._skillRecordMap.values()",
+      "type": "MapIterator<BattleSkillRecord>",
+      "array": false
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\sorting2DSystem.ts",
+      "line": 146,
+      "expression": "this._dirtyNodeSet",
+      "type": "Set<Node>",
+      "array": false
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\battleSkillSystem\\bossSkill\\groundFireDetachedRunner.ts",
+      "line": 84,
+      "expression": "this._groundFireInstanceList",
+      "type": "GroundFireInstanceRuntime[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\battleSkillSystem\\bossSkill\\groundFire.ts",
+      "line": 100,
+      "expression": "this._groundFireInstanceList",
+      "type": "GroundFireInstanceRuntime[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\battleSkillSystem\\bossSkill\\waveBarrage.ts",
+      "line": 110,
+      "expression": "this._barrageDirectionList",
+      "type": "Vec3[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\entity\\unit\\enemySkillConfig.ts",
+      "line": 60,
+      "expression": "Object.values(table)",
+      "type": "EnemySkillConfigRow[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\battleSkillSystem\\bossSkill\\selfDestruct.ts",
+      "line": 77,
+      "expression": "targets",
+      "type": "BattleUnitRuntime[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\battleSkillSystem\\bossSkill\\bell.ts",
+      "line": 36,
+      "expression": "targets",
+      "type": "BattleUnitRuntime[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\entity\\unit\\enemyBrain.ts",
+      "line": 62,
+      "expression": "existingSkills",
+      "type": "BaseEnemySkill[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\entity\\unit\\enemyBrain.ts",
+      "line": 93,
+      "expression": "ids",
+      "type": "number[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\entity\\unit\\enemyBrain.ts",
+      "line": 128,
+      "expression": "this._skills",
+      "type": "BaseEnemySkill[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\entity\\unit\\enemyBrain.ts",
+      "line": 165,
+      "expression": "this._skills",
+      "type": "BaseEnemySkill[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\radialCrowdSolver.ts",
+      "line": 100,
+      "expression": "agents",
+      "type": "RadialCrowdAgent[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\radialCrowdSolver.ts",
+      "line": 174,
+      "expression": "this._bucketPool",
+      "type": "RadialCrowdAgent[][]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\unitMovementSystem.ts",
+      "line": 77,
+      "expression": "this._activeMoves",
+      "type": "Set<UnitMove>",
+      "array": false
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\unitMovementSystem.ts",
+      "line": 83,
+      "expression": "this._pendingMoves",
+      "type": "Set<UnitMove>",
+      "array": false
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\unitMovementSystem.ts",
+      "line": 120,
+      "expression": "units",
+      "type": "BattleUnitRuntime[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\spawn\\enemyStageBalance.ts",
+      "line": 25,
+      "expression": "['health', 'attack', 'armor', 'speed', 'experience'] as const",
+      "type": "readonly [\"health\", \"attack\", \"armor\", \"speed\", \"experience\"]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\spawn\\endlessModeRules.ts",
+      "line": 129,
+      "expression": "Object.keys(maps)",
+      "type": "string[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\spawn\\endlessModeRules.ts",
+      "line": 142,
+      "expression": "Object.keys(maps).sort((left, right) => Number(left) - Number(right))",
+      "type": "string[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\spawn\\endlessModeRules.ts",
+      "line": 144,
+      "expression": "ecology[String(maps[key].monsterEcologyId)].eliteIds",
+      "type": "number[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\spawn\\endlessModeRules.ts",
+      "line": 234,
+      "expression": "eliteIds",
+      "type": "number[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\spawn\\enemySpawnData.ts",
+      "line": 394,
+      "expression": "waveRuntime.enemySpawnList",
+      "type": "SpawnEnemyRuntime[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\spawn\\enemySpawnData.ts",
+      "line": 430,
+      "expression": "groups",
+      "type": "SpawnWaveRuntime[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\spawn\\enemySpawnData.ts",
+      "line": 472,
+      "expression": "stageRuntime.waveList",
+      "type": "SpawnWaveRuntime[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\spawn\\enemySpawnData.ts",
+      "line": 493,
+      "expression": "stageRuntime.waveList.filter(wave => wave.bossSupportWave !== undefined)",
+      "type": "SpawnWaveRuntime[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\spawn\\enemySpawnData.ts",
+      "line": 520,
+      "expression": "wave.enemySpawnList",
+      "type": "SpawnEnemyRuntime[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\spawn\\enemySpawnData.ts",
+      "line": 616,
+      "expression": "wave.enemySpawnList",
+      "type": "SpawnEnemyRuntime[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\spawn\\enemySpawnData.ts",
+      "line": 637,
+      "expression": "counts",
+      "type": "Map<number, number>",
+      "array": false
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\spawn\\enemySpawnData.ts",
+      "line": 674,
+      "expression": "enemyIds",
+      "type": "number[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\battleSideQuestSystem.ts",
+      "line": 188,
+      "expression": "['checkInterval', 'maxTaskCount', 'obeliskFirstWaveClusters', 'obeliskWolfCountPerCluster',\r\n            'obeliskSecondWaveLevelStep', 'obeliskSecondWaveMaxClusters', 'skeletonCountMin', 'skeletonCountMax'] as const",
+      "type": "readonly [\"checkInterval\", \"maxTaskCount\", \"obeliskFirstWaveClusters\", \"obeliskWolfCountPerCluster\", \"obeliskSecondWaveLevelStep\", \"obeliskSecondWaveMaxClusters\", \"skeletonCountMin\", \"skeletonCountMax\"]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\battleSideQuestSystem.ts",
+      "line": 194,
+      "expression": "['obeliskFirstWaveTime', 'obeliskSecondWaveTime', 'skeletonSpawnRadius',\r\n            'skeletonConvertDistance', 'skeletonMinSpacing', 'skeletonHealthMultiplier'] as const",
+      "type": "readonly [\"obeliskFirstWaveTime\", \"obeliskSecondWaveTime\", \"skeletonSpawnRadius\", \"skeletonConvertDistance\", \"skeletonMinSpacing\", \"skeletonHealthMultiplier\"]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\battleSideQuestSystem.ts",
+      "line": 237,
+      "expression": "this._tasks.values()",
+      "type": "MapIterator<SideQuestRuntime>",
+      "array": false
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\battleSideQuestSystem.ts",
+      "line": 258,
+      "expression": "this._candidates",
+      "type": "{ questId: string; row: SideQuestRow; }[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\battleSideQuestSystem.ts",
+      "line": 268,
+      "expression": "this._candidates",
+      "type": "{ questId: string; row: SideQuestRow; }[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\battleSideQuestSystem.ts",
+      "line": 300,
+      "expression": "this._candidates",
+      "type": "{ questId: string; row: SideQuestRow; }[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\battleSideQuestSystem.ts",
+      "line": 307,
+      "expression": "this._candidates",
+      "type": "{ questId: string; row: SideQuestRow; }[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\battleSideQuestSystem.ts",
+      "line": 367,
+      "expression": "this._tasks.values()",
+      "type": "MapIterator<SideQuestRuntime>",
+      "array": false
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\battleSideQuestSystem.ts",
+      "line": 404,
+      "expression": "data.entries",
+      "type": "SideQuestSaveEntry[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\battleSideQuestSystem.ts",
+      "line": 421,
+      "expression": "entry.skeletons",
+      "type": "SkeletonQuestSaveEntry[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\spawn\\enemySpawnSystems.ts",
+      "line": 435,
+      "expression": "['firstHalfScaling', 'firstHalfEliteScaling', 'firstHalfBossScaling', 'secondHalfScaling',\n                'secondHalfNormalScaling', 'secondHalfClusterScaling', 'secondHalfClusterWolfScaling',\n                'secondHalfEliteScaling', 'secondHalfBossScaling'] as const",
+      "type": "readonly [\"firstHalfScaling\", \"firstHalfEliteScaling\", \"firstHalfBossScaling\", \"secondHalfScaling\", \"secondHalfNormalScaling\", \"secondHalfClusterScaling\", \"secondHalfClusterWolfScaling\", \"secondHalfEliteScaling\", \"secondHalfBossScaling\"]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\spawn\\enemySpawnSystems.ts",
+      "line": 505,
+      "expression": "bosses.spawnCounts",
+      "type": "{ wave: number; entryIndex: number; count: number; }[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\spawn\\enemySpawnSystems.ts",
+      "line": 545,
+      "expression": "bosses.eliteSchedule.waves",
+      "type": "{ wave: number; spawnedCounts: number[]; }[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\spawn\\enemySpawnSystems.ts",
+      "line": 569,
+      "expression": "bosses.spawnCounts",
+      "type": "{ wave: number; entryIndex: number; count: number; }[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\spawn\\enemySpawnSystems.ts",
+      "line": 577,
+      "expression": "pendingState.enemyStateList",
+      "type": "ActiveSpawnEnemyState[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\spawn\\enemySpawnSystems.ts",
+      "line": 586,
+      "expression": "bosses.entries",
+      "type": "BattleEnemySaveState[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\spawn\\enemySpawnSystems.ts",
+      "line": 599,
+      "expression": "bosses.eliteSchedule.entries",
+      "type": "BattleEnemySaveState[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\spawn\\enemySpawnSystems.ts",
+      "line": 655,
+      "expression": "app.combatData.unitRegistrySystem.getUnitsByType(BattleUnitType.ENEMY)",
+      "type": "BattleUnitRuntime[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\spawn\\enemySpawnSystems.ts",
+      "line": 894,
+      "expression": "enemies",
+      "type": "BattleUnitRuntime[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\spawn\\enemySpawnSystems.ts",
+      "line": 1035,
+      "expression": "bosses.spawnCounts",
+      "type": "{ wave: number; entryIndex: number; count: number; }[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\spawn\\enemySpawnSystems.ts",
+      "line": 1049,
+      "expression": "bosses.endlessWave.elites",
+      "type": "BattleEnemySaveState[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\spawn\\enemySpawnSystems.ts",
+      "line": 1050,
+      "expression": "bosses.entries",
+      "type": "BattleEnemySaveState[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\spawn\\enemySpawnSystems.ts",
+      "line": 1068,
+      "expression": "this._endlessWaveState.enemyStateList",
+      "type": "ActiveSpawnEnemyState[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\spawn\\enemySpawnSystems.ts",
+      "line": 1242,
+      "expression": "this.currentStageRuntime.waveList",
+      "type": "SpawnWaveRuntime[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\spawn\\enemySpawnSystems.ts",
+      "line": 1269,
+      "expression": "app.combatData.unitRegistrySystem.getUnitsByType(BattleUnitType.ENEMY)",
+      "type": "BattleUnitRuntime[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\spawn\\enemySpawnSystems.ts",
+      "line": 1336,
+      "expression": "waveRuntime.enemySpawnList",
+      "type": "SpawnEnemyRuntime[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\spawn\\enemySpawnSystems.ts",
+      "line": 1682,
+      "expression": "this._endlessBossSupportState.enemyStateList",
+      "type": "ActiveSpawnEnemyState[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\spawn\\enemySpawnSystems.ts",
+      "line": 2369,
+      "expression": "units",
+      "type": "BattleUnitRuntime[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\spawn\\enemySpawnSystems.ts",
+      "line": 2451,
+      "expression": "enemies",
+      "type": "BattleUnitRuntime[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\battleVisualCullingSystem.ts",
+      "line": 169,
+      "expression": "app.combatData.dropRegistrySystem.getTreasureBoxes()",
+      "type": "MapIterator<TreasureBoxRuntime>",
+      "array": false
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\battleAutoPlay.ts",
+      "line": 185,
+      "expression": "this._nearby",
+      "type": "BattleUnitRuntime[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\battleAutoPlay.ts",
+      "line": 211,
+      "expression": "this._targetLoot.entries",
+      "type": "TargetLootEntry[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\battleAutoPlay.ts",
+      "line": 247,
+      "expression": "registry.getUnitsByType(BattleUnitType.ENEMY)",
+      "type": "BattleUnitRuntime[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\battleAutoPlay.ts",
+      "line": 281,
+      "expression": "this.sources",
+      "type": "Set<BattleDangerSource>",
+      "array": false
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\battleAutoPlay.ts",
+      "line": 282,
+      "expression": "this._nearby",
+      "type": "BattleUnitRuntime[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\battleAutoPlay.ts",
+      "line": 321,
+      "expression": "this._directions",
+      "type": "Vec3[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\model\\combatData.ts",
+      "line": 92,
+      "expression": "app.userModel.getConsumableItems()",
+      "type": "{ itemId: number; count: number; }[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\model\\combatData.ts",
+      "line": 95,
+      "expression": "this._battleBackpack",
+      "type": "BattleBackpackItem[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\model\\combatData.ts",
+      "line": 214,
+      "expression": "addedItems",
+      "type": "EquipmentInstance[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\model\\combatData.ts",
+      "line": 281,
+      "expression": "this._battleBackpack",
+      "type": "BattleBackpackItem[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\model\\combatData.ts",
+      "line": 290,
+      "expression": "this._battleBackpack",
+      "type": "BattleBackpackItem[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\entity\\unit\\eliteBrain.ts",
+      "line": 63,
+      "expression": "this._skills",
+      "type": "BaseEnemySkill[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\entity\\unit\\bossBrain.ts",
+      "line": 32,
+      "expression": "this._skills",
+      "type": "BaseEnemySkill[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\entity\\unit\\summonBrain.ts",
+      "line": 142,
+      "expression": "candidates",
+      "type": "BattleUnitRuntime[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\entity\\unit\\unitController.ts",
+      "line": 388,
+      "expression": "upgradeFields",
+      "type": "string[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\entity\\unit\\unitController.ts",
+      "line": 679,
+      "expression": "ids",
+      "type": "number[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\entity\\unit\\unitController.ts",
+      "line": 700,
+      "expression": "['slow', 'stun', 'freeze'] as const",
+      "type": "readonly [\"slow\", \"stun\", \"freeze\"]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\entity\\unit\\unitController.ts",
+      "line": 727,
+      "expression": "skills",
+      "type": "BaseEnemySkill[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\entity\\unit\\unitController.ts",
+      "line": 736,
+      "expression": "skills",
+      "type": "BaseEnemySkill[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\config\\gameRulesConfig.ts",
+      "line": 165,
+      "expression": "['wolfPlayerSpeedMultiplier', 'dragonPlayerSpeedMultiplier',\n            'moonriseWolfPlayerSpeedMultiplier', 'chasePlayerBaseSpeedLimitMultiplier'] as const",
+      "type": "readonly [\"wolfPlayerSpeedMultiplier\", \"dragonPlayerSpeedMultiplier\", \"moonriseWolfPlayerSpeedMultiplier\", \"chasePlayerBaseSpeedLimitMultiplier\"]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\model\\heroPowerSnapshot.ts",
+      "line": 54,
+      "expression": "effects",
+      "type": "readonly HeroPowerEffect[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\model\\heroPowerSnapshot.ts",
+      "line": 71,
+      "expression": "Object.keys(base)",
+      "type": "string[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\model\\heroPowerSnapshot.ts",
+      "line": 79,
+      "expression": "['skillRange', 'duration', 'cooldownReduce', 'skillCooldown', 'expGain']",
+      "type": "string[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\model\\heroPowerSnapshot.ts",
+      "line": 91,
+      "expression": "Object.keys(attributes)",
+      "type": "string[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\model\\equipmentSetRuntime.ts",
+      "line": 22,
+      "expression": "equipment.getSlotInstances(heroId)",
+      "type": "EquipmentInstance[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\model\\equipmentSetRuntime.ts",
+      "line": 35,
+      "expression": "counts",
+      "type": "Map<string, number>",
+      "array": false
+    },
+    {
+      "file": "assets\\script\\model\\equipmentSetRuntime.ts",
+      "line": 44,
+      "expression": "[row.effectValue_1, row.effectValue_2, row.effectValue_3].entries()",
+      "type": "ArrayIterator<[number, number[]]>",
+      "array": false
+    },
+    {
+      "file": "assets\\script\\model\\equipmentSetRuntime.ts",
+      "line": 58,
+      "expression": "sets",
+      "type": "readonly ActiveEquipmentSet[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\entity\\hero\\equipmentSetController.ts",
+      "line": 120,
+      "expression": "sets",
+      "type": "readonly ActiveEquipmentSet[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\entity\\hero\\equipmentSetController.ts",
+      "line": 141,
+      "expression": "sets",
+      "type": "readonly ActiveEquipmentSet[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\entity\\hero\\equipmentSetController.ts",
+      "line": 154,
+      "expression": "this._summons",
+      "type": "SetSummon[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\entity\\hero\\equipmentSetController.ts",
+      "line": 160,
+      "expression": "this._marks.values()",
+      "type": "MapIterator<SetMark>",
+      "array": false
+    },
+    {
+      "file": "assets\\script\\game\\entity\\hero\\equipmentSetController.ts",
+      "line": 162,
+      "expression": "this._waves",
+      "type": "SetWave[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\entity\\hero\\equipmentSetController.ts",
+      "line": 164,
+      "expression": "this._visuals",
+      "type": "SetVisual[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\entity\\hero\\equipmentSetController.ts",
+      "line": 167,
+      "expression": "next",
+      "type": "Map<string, ActiveEquipmentSet>",
+      "array": false
+    },
+    {
+      "file": "assets\\script\\game\\entity\\hero\\equipmentSetController.ts",
+      "line": 404,
+      "expression": "this._visuals",
+      "type": "SetVisual[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\entity\\hero\\equipmentSetController.ts",
+      "line": 408,
+      "expression": "this._marks",
+      "type": "Map<number, SetMark>",
+      "array": false
+    },
+    {
+      "file": "assets\\script\\game\\entity\\hero\\equipmentSetController.ts",
+      "line": 444,
+      "expression": "targets",
+      "type": "BattleUnitRuntime[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\entity\\hero\\equipmentSetController.ts",
+      "line": 507,
+      "expression": "targets",
+      "type": "BattleUnitRuntime[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\entity\\hero\\heroStats.ts",
+      "line": 93,
+      "expression": "['attack', 'armor', 'maxHp', 'moveSpeed', 'critRate', 'critDamage'] as const",
+      "type": "readonly [\"attack\", \"armor\", \"maxHp\", \"moveSpeed\", \"critRate\", \"critDamage\"]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\entity\\hero\\heroStats.ts",
+      "line": 441,
+      "expression": "this._equipmentSetAttributes",
+      "type": "HeroPowerEffect[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\entity\\hero\\heroStats.ts",
+      "line": 442,
+      "expression": "effects",
+      "type": "HeroPowerEffect[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\ui\\battleCommon\\battleSkillAimController.ts",
+      "line": 134,
+      "expression": "slotNodeIterator",
+      "type": "MapIterator<Node>",
+      "array": false
+    },
+    {
+      "file": "assets\\script\\game\\battle\\ui\\battleCommon\\timerPanel.ts",
+      "line": 82,
+      "expression": "Object.values(waves)",
+      "type": "{ startTime: number; bossWave?: boolean; isClusterWave?: boolean; }[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\ui\\battleCommon\\battleQuestPanel.ts",
+      "line": 256,
+      "expression": "soldiers",
+      "type": "QuestSkeleton[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\ui\\battleCommon\\battleQuestPanel.ts",
+      "line": 293,
+      "expression": "this._skeletonQuests",
+      "type": "Map<number, QuestSkeleton[]>",
+      "array": false
+    },
+    {
+      "file": "assets\\script\\game\\battle\\ui\\battleCommon\\battleQuestPanel.ts",
+      "line": 294,
+      "expression": "soldiers",
+      "type": "QuestSkeleton[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\ui\\battleCommon\\battleQuestPanel.ts",
+      "line": 343,
+      "expression": "soldiers",
+      "type": "QuestSkeleton[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\ui\\battleCommon\\battleQuestPanel.ts",
+      "line": 357,
+      "expression": "this._obelisks.values()",
+      "type": "MapIterator<BuildingController>",
+      "array": false
+    },
+    {
+      "file": "assets\\script\\game\\battle\\ui\\battleCommon\\battleQuestPanel.ts",
+      "line": 367,
+      "expression": "this._skeletonQuests.values()",
+      "type": "MapIterator<QuestSkeleton[]>",
+      "array": false
+    },
+    {
+      "file": "assets\\script\\game\\battle\\ui\\battleCommon\\battleQuestPanel.ts",
+      "line": 368,
+      "expression": "soldiers",
+      "type": "QuestSkeleton[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\ui\\battleCommon\\battleQuestPanel.ts",
+      "line": 507,
+      "expression": "data.entries",
+      "type": "SideQuestSaveEntry[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\ui\\battleCommon\\battleQuestPanel.ts",
+      "line": 522,
+      "expression": "app.combatData.unitRegistrySystem.getUnitsByType(BattleUnitType.ENEMY)",
+      "type": "BattleUnitRuntime[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\ui\\battleCommon\\battleQuestPanel.ts",
+      "line": 536,
+      "expression": "this._obelisks",
+      "type": "Map<number, BuildingController>",
+      "array": false
+    },
+    {
+      "file": "assets\\script\\game\\battle\\ui\\battleCommon\\battleQuestPanel.ts",
+      "line": 560,
+      "expression": "data.obelisks",
+      "type": "ObeliskSaveEntry[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\ui\\battleCommon\\battleQuestPanel.ts",
+      "line": 571,
+      "expression": "data.entries",
+      "type": "SideQuestSaveEntry[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\ui\\battleCommon\\battleQuestPanel.ts",
+      "line": 664,
+      "expression": "app.combatData.unitRegistrySystem.getUnitsByType(BattleUnitType.ENEMY)",
+      "type": "BattleUnitRuntime[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\ui\\EntrySelect\\entrySelectCandidateService.ts",
+      "line": 532,
+      "expression": "heroStats.entryLevelMap",
+      "type": "Map<number, number>",
+      "array": false
+    },
+    {
+      "file": "assets\\script\\game\\battle\\ui\\EntrySelect\\entrySelectCandidateService.ts",
+      "line": 538,
+      "expression": "heroStats.weaponSkillLevelMap",
+      "type": "Map<number, number>",
+      "array": false
+    },
+    {
+      "file": "assets\\script\\game\\battle\\ui\\EntrySelect\\entrySelectCandidateService.ts",
+      "line": 560,
+      "expression": "app.entryRuntimeData.instantEntryRuntimeList",
+      "type": "EntryRuntime[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\ui\\battleCommon\\equipmentPickupNotice.ts",
+      "line": 74,
+      "expression": "items",
+      "type": "Pick<EquipmentInstance, \"itemId\" | \"enhanceLevel\" | \"baseValues\">[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\ui\\battleCommon\\battleCommon.ts",
+      "line": 147,
+      "expression": "this._treasureLocations",
+      "type": "TreasureLocationIndicator[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\ui\\battleCommon\\battleCommon.ts",
+      "line": 622,
+      "expression": "this._targetIndicatorMap.values()",
+      "type": "MapIterator<EnemyWaveIndicator>",
+      "array": false
+    },
+    {
+      "file": "assets\\script\\game\\battle\\ui\\battleCommon\\battleCommon.ts",
+      "line": 759,
+      "expression": "this._treasureLocations",
+      "type": "TreasureLocationIndicator[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\ui\\battleCommon\\battleCommon.ts",
+      "line": 1065,
+      "expression": "this._captureProgressTargets",
+      "type": "Map<Node, number>",
+      "array": false
+    },
+    {
+      "file": "assets\\script\\game\\window\\gmWindow.ts",
+      "line": 492,
+      "expression": "app.heroRuntimeData.heroRuntimeMap.values()",
+      "type": "MapIterator<HeroRuntime>",
+      "array": false
+    },
+    {
+      "file": "assets\\script\\game\\window\\gmWindow.ts",
+      "line": 497,
+      "expression": "Object.keys(consumableTable)",
+      "type": "string[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\window\\gmWindow.ts",
+      "line": 589,
+      "expression": "heroRuntimeMap.keys()",
+      "type": "MapIterator<number>",
+      "array": false
+    },
+    {
+      "file": "assets\\script\\game\\window\\headSelectWindow.ts",
+      "line": 106,
+      "expression": "this._heroHeadNodeMap",
+      "type": "Map<number, Node>",
+      "array": false
+    },
+    {
+      "file": "assets\\script\\cfg\\heroStarGrowthData.ts",
+      "line": 68,
+      "expression": "HERO_STAR_ATTRIBUTES",
+      "type": "readonly [{ readonly field: \"attackBonus\"; readonly key: \"attack\"; readonly effectKey: \"addAttackPct\"; readonly name: \"攻击力\"; readonly icon: \"attack\"; readonly percent: false; }, { readonly field: \"healthBonus\"; ... 4 more ...; readonly percent: false; }, ... 4 more ..., { ...; }]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\cfg\\heroStarGrowthData.ts",
+      "line": 134,
+      "expression": "upgrades",
+      "type": "HeroStarSkillUpgrade[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\window\\heroWindow.ts",
+      "line": 497,
+      "expression": "Object.keys(skillTable)",
+      "type": "string[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\window\\heroWindow.ts",
+      "line": 556,
+      "expression": "this._skillTipsViewList",
+      "type": "SkillTipsView[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\window\\heroWindow.ts",
+      "line": 603,
+      "expression": "this._heroHeadNodeMap",
+      "type": "Map<number, Node>",
+      "array": false
+    },
+    {
+      "file": "assets\\script\\game\\window\\startWindow.ts",
+      "line": 201,
+      "expression": "this._gameCircleLayers",
+      "type": "Node[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\window\\startWindow.ts",
+      "line": 204,
+      "expression": "layer.children",
+      "type": "Node[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\window\\startWindow.ts",
+      "line": 700,
+      "expression": "Object.keys(FEATURE_UNLOCK_MAP_IDS)",
+      "type": "string[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\window\\startWindow.ts",
+      "line": 766,
+      "expression": "this._gameCircleLayers",
+      "type": "Node[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\window\\startWindow.ts",
+      "line": 770,
+      "expression": "layer.children",
+      "type": "Node[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\cfg\\taskRuntimeData.ts",
+      "line": 225,
+      "expression": "Object.values(table)",
+      "type": "TaskActivityRewardRow[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\cfg\\taskRuntimeData.ts",
+      "line": 243,
+      "expression": "['daily', 'weekly'] as TaskCycleType[]",
+      "type": "TaskCycleType[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\model\\dailyShopData.ts",
+      "line": 105,
+      "expression": "Object.keys(goods)",
+      "type": "string[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\model\\dailyShopData.ts",
+      "line": 123,
+      "expression": "Object.keys(slots).sort((left, right) => Number(left) - Number(right))",
+      "type": "string[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\model\\dailyShopData.ts",
+      "line": 173,
+      "expression": "candidates",
+      "type": "number[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\model\\dailyShopData.ts",
+      "line": 195,
+      "expression": "slots",
+      "type": "{ slotId: number; goodsId: number; boughtCount: number; purchaseRefreshUsed: boolean; }[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\model\\dailyShopData.ts",
+      "line": 274,
+      "expression": "slots",
+      "type": "{ slotId: number; goodsId: number; boughtCount: number; purchaseRefreshUsed: boolean; }[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\model\\dailyShopData.ts",
+      "line": 340,
+      "expression": "snapshot.slots",
+      "type": "DailyShopSlotState[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\model\\userModel.ts",
+      "line": 347,
+      "expression": "this.heroList",
+      "type": "PlayerHeroData[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\model\\userModel.ts",
+      "line": 356,
+      "expression": "Object.keys(table)",
+      "type": "string[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\model\\userModel.ts",
+      "line": 406,
+      "expression": "Object.entries(data)",
+      "type": "[string, number][]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\model\\userModel.ts",
+      "line": 622,
+      "expression": "materials",
+      "type": "EquipmentEnhanceCost[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\model\\userModel.ts",
+      "line": 634,
+      "expression": "materials",
+      "type": "EquipmentEnhanceCost[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\model\\userModel.ts",
+      "line": 675,
+      "expression": "app.equipmentGrowthData.getEnhanceMaterialCosts(level)",
+      "type": "EquipmentEnhanceCost[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\model\\userModel.ts",
+      "line": 1952,
+      "expression": "['daily', 'weekly'] as const",
+      "type": "readonly [\"daily\", \"weekly\"]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\globalSystem\\taskSystem.ts",
+      "line": 216,
+      "expression": "['daily', 'weekly'] as TaskCycleType[]",
+      "type": "TaskCycleType[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\globalSystem\\taskSystem.ts",
+      "line": 398,
+      "expression": "this._taskRuntimeData.taskLineRuntimeList",
+      "type": "TaskLineRuntime[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\globalSystem\\taskSystem.ts",
+      "line": 469,
+      "expression": "this._taskRuntimeData.getActivityRewards(type)",
+      "type": "TaskActivityRewardRow[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\globalSystem\\taskSystem.ts",
+      "line": 502,
+      "expression": "['daily', 'weekly'] as TaskCycleType[]",
+      "type": "TaskCycleType[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\globalSystem\\taskSystem.ts",
+      "line": 512,
+      "expression": "this._taskRuntimeData.taskLineRuntimeList",
+      "type": "TaskLineRuntime[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\globalSystem\\taskSystem.ts",
+      "line": 530,
+      "expression": "this._taskRuntimeData.taskLineRuntimeList",
+      "type": "TaskLineRuntime[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\window\\taskWindow.ts",
+      "line": 127,
+      "expression": "['daily', 'weekly', 'achievement'] as TaskType[]",
+      "type": "TaskType[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\window\\taskWindow.ts",
+      "line": 137,
+      "expression": "director.getScene().getComponentsInChildren(Canvas)",
+      "type": "Canvas[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\window\\taskWindow.ts",
+      "line": 176,
+      "expression": "this._tabs",
+      "type": "{ type: TaskType; normal: Node; pressed: Node; red: Node; }[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\window\\taskWindow.ts",
+      "line": 196,
+      "expression": "this._tabs",
+      "type": "{ type: TaskType; normal: Node; pressed: Node; red: Node; }[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\window\\taskWindow.ts",
+      "line": 338,
+      "expression": "this._touchRoots",
+      "type": "Node[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\window\\victoryWindow.ts",
+      "line": 270,
+      "expression": "items",
+      "type": "{ baseValues?: readonly number[]; itemId: number; count: number; enhanceLevel?: number; }[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\framework\\manager\\iaaMgr.ts",
+      "line": 832,
+      "expression": "['consumableCounts', 'taskProgressMap', 'mapHighestUnlockedLevelRecord']",
+      "type": "string[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\window\\equipWindow.ts",
+      "line": 321,
+      "expression": "this._heads",
+      "type": "Map<number, Node>",
+      "array": false
+    },
+    {
+      "file": "assets\\script\\game\\window\\equipWindow.ts",
+      "line": 379,
+      "expression": "this._heads",
+      "type": "Map<number, Node>",
+      "array": false
+    },
+    {
+      "file": "assets\\script\\game\\window\\equipPopWindow.ts",
+      "line": 200,
+      "expression": "this._setRow.effectDesc",
+      "type": "string[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\window\\equipPopWindow.ts",
+      "line": 251,
+      "expression": "this._weaponFeatureRows",
+      "type": "Node[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\window\\equipPopWindow.ts",
+      "line": 401,
+      "expression": "slots",
+      "type": "EquipmentInstance[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\window\\backpackPopWindow.ts",
+      "line": 145,
+      "expression": "row.children",
+      "type": "Node[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\entity\\hero\\heroDataSystem.ts",
+      "line": 37,
+      "expression": "this._heroRuntimeData.heroRuntimeMap.values()",
+      "type": "MapIterator<HeroRuntime>",
+      "array": false
+    },
+    {
+      "file": "assets\\script\\game\\entity\\hero\\heroDataSystem.ts",
+      "line": 94,
+      "expression": "configs",
+      "type": "ShopUpgradeConfig[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\entity\\hero\\heroDataSystem.ts",
+      "line": 105,
+      "expression": "effectIds",
+      "type": "number[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\entity\\hero\\heroDataSystem.ts",
+      "line": 121,
+      "expression": "effects",
+      "type": "HeroPowerEffect[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\entity\\hero\\heroDataSystem.ts",
+      "line": 143,
+      "expression": "levels",
+      "type": "Map<number, number>",
+      "array": false
+    },
+    {
+      "file": "assets\\script\\game\\window\\heroAdvancePopWindow.ts",
+      "line": 65,
+      "expression": "HERO_STAR_ATTRIBUTES",
+      "type": "readonly [{ readonly field: \"attackBonus\"; readonly key: \"attack\"; readonly effectKey: \"addAttackPct\"; readonly name: \"攻击力\"; readonly icon: \"attack\"; readonly percent: false; }, { readonly field: \"healthBonus\"; ... 4 more ...; readonly percent: false; }, ... 4 more ..., { ...; }]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\window\\heroAdvancePopWindow.ts",
+      "line": 83,
+      "expression": "data.skillUpgrades",
+      "type": "HeroStarSkillUpgrade[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\window\\dailyCheckInWindow.ts",
+      "line": 74,
+      "expression": "app.userModel.dailySign.rewards",
+      "type": "DailySignRow[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\window\\talentWindow.ts",
+      "line": 269,
+      "expression": "this._items",
+      "type": "TalentItem[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\window\\talentWindow.ts",
+      "line": 284,
+      "expression": "item.sprites",
+      "type": "Sprite[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\window\\talentWindow.ts",
+      "line": 285,
+      "expression": "item.labels",
+      "type": "Label[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\window\\talentWindow.ts",
+      "line": 368,
+      "expression": "this._items",
+      "type": "TalentItem[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\window\\talentWindow.ts",
+      "line": 389,
+      "expression": "this._items",
+      "type": "TalentItem[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\window\\talentWindow.ts",
+      "line": 445,
+      "expression": "effect.particles",
+      "type": "ParticleSystem2D[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\window\\talentWindow.ts",
+      "line": 459,
+      "expression": "effect.particles",
+      "type": "ParticleSystem2D[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\window\\talentWindow.ts",
+      "line": 467,
+      "expression": "this._items",
+      "type": "TalentItem[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\framework\\manager\\objectPoolManager.ts",
+      "line": 225,
+      "expression": "this.poolItemConfigs",
+      "type": "PoolItemConfig[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\framework\\manager\\objectPoolManager.ts",
+      "line": 453,
+      "expression": "this._pools.values()",
+      "type": "MapIterator<NodePool>",
+      "array": false
+    },
+    {
+      "file": "assets\\script\\framework\\manager\\objectPoolManager.ts",
+      "line": 595,
+      "expression": "this._fullPoolRecycleHandlerSet",
+      "type": "Set<FullPoolRecycleHandler>",
+      "array": false
+    },
+    {
+      "file": "assets\\script\\framework\\manager\\objectPoolManager.ts",
+      "line": 653,
+      "expression": "this._activeNodeListMap.entries()",
+      "type": "MapIterator<[string, Node[]]>",
+      "array": false
+    },
+    {
+      "file": "assets\\script\\framework\\manager\\i18n\\localizationMgr.ts",
+      "line": 120,
+      "expression": "names",
+      "type": "string[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\framework\\manager\\i18n\\localizationMgr.ts",
+      "line": 201,
+      "expression": "Object.keys(params)",
+      "type": "string[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\framework\\manager\\i18n\\localizationMgr.ts",
+      "line": 218,
+      "expression": "candidateJsonPaths",
+      "type": "string[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\framework\\manager\\i18n\\localizationMgr.ts",
+      "line": 301,
+      "expression": "supported",
+      "type": "string[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\framework\\manager\\i18n\\localizationMgr.ts",
+      "line": 306,
+      "expression": "supported",
+      "type": "string[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\framework\\manager\\i18n\\localizationMgr.ts",
+      "line": 425,
+      "expression": "this._localizers",
+      "type": "Map<string, (lang: string) => void>",
+      "array": false
+    },
+    {
+      "file": "assets\\script\\game\\globalSystem\\battleSaveSystem.ts",
+      "line": 529,
+      "expression": "['reviveCount', 'reviveCoinUseCount'] as const",
+      "type": "readonly [\"reviveCount\", \"reviveCoinUseCount\"]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\globalSystem\\battleSaveSystem.ts",
+      "line": 650,
+      "expression": "schedule.waves",
+      "type": "{ wave: number; spawnedCounts: number[]; }[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\globalSystem\\battleSaveSystem.ts",
+      "line": 673,
+      "expression": "schedule.entries",
+      "type": "BattleEnemySaveState[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\globalSystem\\battleSaveSystem.ts",
+      "line": 690,
+      "expression": "snapshot.bosses.spawnCounts",
+      "type": "{ wave: number; entryIndex: number; count: number; }[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\globalSystem\\battleSaveSystem.ts",
+      "line": 704,
+      "expression": "snapshot.bosses.entries",
+      "type": "BattleEnemySaveState[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\globalSystem\\battleSaveSystem.ts",
+      "line": 724,
+      "expression": "snapshot.sideQuests.entries",
+      "type": "SideQuestSaveEntry[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\globalSystem\\battleSaveSystem.ts",
+      "line": 785,
+      "expression": "snapshot.bosses.endlessWave.elites",
+      "type": "BattleEnemySaveState[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\globalSystem\\battleSaveSystem.ts",
+      "line": 786,
+      "expression": "snapshot.bosses.entries",
+      "type": "BattleEnemySaveState[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\globalSystem\\battleSaveSystem.ts",
+      "line": 789,
+      "expression": "snapshot.bosses.spawnCounts",
+      "type": "{ wave: number; entryIndex: number; count: number; }[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\globalSystem\\battleSaveSystem.ts",
+      "line": 807,
+      "expression": "state.elites",
+      "type": "BattleEnemySaveState[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\globalSystem\\battleSaveSystem.ts",
+      "line": 822,
+      "expression": "snapshot.bosses.spawnCounts",
+      "type": "{ wave: number; entryIndex: number; count: number; }[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\globalSystem\\battleSaveSystem.ts",
+      "line": 827,
+      "expression": "mainBosses",
+      "type": "BattleEnemySaveState[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\globalSystem\\battleSaveSystem.ts",
+      "line": 840,
+      "expression": "snapshot.bosses.eliteSchedule.entries",
+      "type": "BattleEnemySaveState[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\globalSystem\\battleSaveSystem.ts",
+      "line": 842,
+      "expression": "snapshot.bosses.entries",
+      "type": "BattleEnemySaveState[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\globalSystem\\battleSaveSystem.ts",
+      "line": 845,
+      "expression": "snapshot.sideQuests.entries",
+      "type": "SideQuestSaveEntry[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\battleOcclusionFadeSystem.ts",
+      "line": 195,
+      "expression": "this._fadedRecordSet",
+      "type": "Set<OccluderRecord>",
+      "array": false
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\mapInitSystems.ts",
+      "line": 223,
+      "expression": "sets",
+      "type": "EquipmentSetRow[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\mapInitSystems.ts",
+      "line": 329,
+      "expression": "itemRuntimeIterator",
+      "type": "MapIterator<ItemRuntime>",
+      "array": false
+    },
+    {
+      "file": "assets\\script\\game\\battle\\systems\\mapInitSystems.ts",
+      "line": 583,
+      "expression": "Object.keys(unitTable)",
+      "type": "string[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\gameView.ts",
+      "line": 194,
+      "expression": "app.heroRuntimeData.heroRuntimeMap.values()",
+      "type": "MapIterator<HeroRuntime>",
+      "array": false
+    },
+    {
+      "file": "assets\\script\\game\\gameView.ts",
+      "line": 724,
+      "expression": "spawnData.getCurrentStageRuntime().waveList",
+      "type": "SpawnWaveRuntime[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\gameView.ts",
+      "line": 725,
+      "expression": "wave.enemySpawnList",
+      "type": "SpawnEnemyRuntime[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\game\\gameView.ts",
+      "line": 755,
+      "expression": "rewardList",
+      "type": "TreasureBoxReward[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\appBoot.ts",
+      "line": 53,
+      "expression": "startupBundleNameList",
+      "type": "string[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\framework\\manager\\gameSystemManager.ts",
+      "line": 47,
+      "expression": "systems",
+      "type": "BaseGameSystem[]",
+      "array": true
+    },
+    {
+      "file": "assets\\script\\framework\\manager\\gameSystemManager.ts",
+      "line": 74,
+      "expression": "this.ignoreNodes",
+      "type": "Node[]",
+      "array": true
+    }
+  ]
+}

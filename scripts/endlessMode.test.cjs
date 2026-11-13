@@ -13,9 +13,14 @@ const elites = rules.getEliteOrder(maps, ecology);
 const BattleMode = { NORMAL: 'normal', ENDLESS: 'endless' };
 /** 实际进入上报队列的已完成波次。 */
 const reportedWaves = [];
+/** 抖音实际收到的最高完成波次 */
+const reportedDouyinWaves = [];
 /** 只隔离引擎与资源边界，调度和波次状态执行正式代码。 */
 const app = { dataConfig: { getTable: readConfig }, commonModel: { gameStatus: true }, audioMgr: { playBattleLoopAudio() {} },
-    userModel: { useHeroId: 1 }, heroRuntimeData: { getHeroRuntime: () => ({ name: '测试角色' }) },
+    userModel: { useHeroId: 1, highestEndlessWave: 0,
+        recordEndlessWave(wave) { this.highestEndlessWave = Math.max(this.highestEndlessWave, wave); } },
+    heroRuntimeData: { getHeroRuntime: () => ({ name: '测试角色' }) },
+    douyinRankMgr: { async reportEndlessRank(wave) { reportedDouyinWaves.push(wave); } },
     iaaMgr: { reportEndlessWaveLog(job, wave) { reportedWaves.push({ job, wave }); return Promise.resolve(); } },
     combatData: { mapId: 1, battleMode: 'endless', isEndlessMode: true, currentBattleWave: 0,
         endlessRewardMapId: 1, isEnemyRetreating: false, commonBattleHUD: {
@@ -32,11 +37,13 @@ const Spawn = extractClass('assets/script/game/battle/systems/spawn/enemySpawnSy
     'processSingleWave', 'buildNextSpawnTime', 'tryBlockByBossWave', 'getBossSaveData', 'getEnemySaveState',
     'getSaveWaveProgress', 'resumeEndlessWave', 'resumeFromSaveWave', 'resetWaveState', 'updateBossWaveBlockState', 'getSpawnScaling',
     'showClusterWaveArrival', 'spawnObeliskWolfClusters', 'getObeliskSecondWaveClusters',
-], { app, BattleMode, endlessModeRules: rules, readEnemySpawnScaling, BattleUnitType: { ENEMY: 'enemy' } });
+], { app, tt: {}, BattleMode, endlessModeRules: rules, readEnemySpawnScaling, BattleUnitType: { ENEMY: 'enemy' } });
 
 /** 初始化真实状态，只替代对象池、出生坐标及引擎表现。 */
 function createSystem(wave = 1) {
     reportedWaves.length = 0;
+    reportedDouyinWaves.length = 0;
+    app.userModel.highestEndlessWave = 0;
     /** 实际登记的敌方单位。 */
     const live = [];
     app.combatData.currentBattleWave = 0;
@@ -353,6 +360,19 @@ test('v3前期每五波同时累加群数与单群数量，混搭总预算守恒
     assert.equal(thirty.enemySpawnList.filter(entry => units[entry.enemyId].unitType === 'boss').length, 1);
 });
 
+test('抖音只上报已完成波次，新一局低波次不覆盖历史最高纪录', async () => {
+    /** 第六波尚未完成时不产生抖音成绩 */
+    const { system } = createSystem(6);
+    app.userModel.highestEndlessWave = 30;
+    system.activateReadyWaveList();
+    assert.deepEqual(reportedDouyinWaves, []);
+    await spawnCurrent(system);
+    system._endlessWaveState.population.hasClusterRefreshReady = true;
+    system.activateReadyWaveList();
+    assert.deepEqual(reportedDouyinWaves, [30]);
+    assert.deepEqual(reportedWaves, [{ job: '测试角色', wave: 6 }]);
+});
+
 test('直达高波数只缓存当前波，剩余比例提前刷新，人口未生成完时不跳波', async () => {
     /** 高波次从公式直接生成，不加载历史波次。 */
     const { system, data } = createSystem(1000);
@@ -371,6 +391,7 @@ test('直达高波数只缓存当前波，剩余比例提前刷新，人口未�
     current.activateReadyWaveList();
     assert.equal(app.combatData.currentBattleWave, 7);
     assert.deepEqual(reportedWaves, [{ job: '测试角色', wave: 6 }]);
+    assert.deepEqual(reportedDouyinWaves, [6]);
     current.activateReadyWaveList();
     assert.equal(reportedWaves.length, 1);
     assert.equal(current.currentStageRuntime.waveMap.size, 1);
@@ -428,6 +449,7 @@ test('首领波先生成常规集群再生成一只首领，支援不加波数�
     system.activateReadyWaveList();
     assert.equal(app.combatData.currentBattleWave, 11);
     assert.deepEqual(reportedWaves, [{ job: '测试角色', wave: 10 }]);
+    assert.deepEqual(reportedDouyinWaves, [10]);
 });
 
 test('无尽Boss死亡不打断自管理武器和主动技能自动释放，普通模式仍停止施法', () => {

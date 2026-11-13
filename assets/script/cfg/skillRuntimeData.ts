@@ -309,8 +309,11 @@ export class SkillRuntimeData {
         /** 当前技能定义及等级配置 */
         const definition = this.getSkillDefinition(skillId);
         if (endless && skillId >= 1001 && skillId <= 1011) {
-            /** 原配置最大等级，始终从原满级模板计算。 */
-            const maxLevel = Math.max(...definition.configByLevel.keys());
+            /** 直接遍历原配置等级，避免小游戏构建把迭代器展开错误转换为数组参数。 */
+            let maxLevel = 1;
+            definition.configByLevel.forEach((_config, level) => {
+                if (level > maxLevel) maxLevel = level;
+            });
             if (skillLevel > maxLevel) {
                 /** 同等级重复刷新直接复用，避免重复应用组件配置。 */
                 const cached = this._endlessSkillConfigMap.get(skillId);

@@ -54,6 +54,30 @@ function createWindow(free = 1) {
     return { app, window, events, prompts, placements };
 }
 
+test('无尽最高完成波次随账号快照恢复，较低成绩不覆盖，保存失败回滚', () => {
+    /** 完整用户模型与实际存储快照 */
+    const state = createUser();
+    state.user.recordEndlessWave(30);
+    state.user.recordEndlessWave(6);
+    assert.equal(state.user.highestEndlessWave, 30);
+    assert.equal(state.saved.progress.highestEndlessWave, 30);
+    /** 重开后恢复真实历史纪录 */
+    const reopened = createUser();
+    reopened.user.applyProgressCacheData(state.saved.progress);
+    assert.equal(reopened.user.highestEndlessWave, 30);
+    reopened.user._localCacheMgr.setObject = () => { throw new Error('保存失败'); };
+    assert.throws(() => reopened.user.recordEndlessWave(31), /保存失败/);
+    assert.equal(reopened.user.highestEndlessWave, 30);
+    for (const value of [-1, 1.5, null, '0']) {
+        assert.throws(() => reopened.user.applyProgressCacheData({ ...state.saved.progress, highestEndlessWave: value }), /波次存档非法/);
+    }
+    /** 旧账号没有无尽纪录时从零开始 */
+    const progress = state.saved.progress;
+    delete progress.highestEndlessWave;
+    state.user.applyProgressCacheData(progress);
+    assert.equal(state.user.highestEndlessWave, 0);
+});
+
 test('每日一次免费入场随完整账号快照保存，重开和时间回拨不重复发放', () => {
     /** 日期固定为本地自然日，不依赖执行测试的实际时间。 */
     const state = createUser();

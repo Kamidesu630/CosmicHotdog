@@ -82,6 +82,8 @@ interface UserSettingCacheData {
 
 /** 用户本地进度缓存 */
 interface UserProgressCacheData {
+    /** 无尽历史最高完成波次，旧存档缺失时为零 */
+    highestEndlessWave?: number;
     /** 最近一次免费进入无尽的本地自然日，旧存档缺失时尚未使用。 */
     endlessFreeEntryDate?: number;
     /** v2签到补发和装备解锁赠品迁移标识，不能依赖当前是否持有装备判断。 */
@@ -188,6 +190,26 @@ export const REVIVE_COIN_ITEM_ID = 20005;
 export const TREASURE_MAP_ITEM_ID = 20006;
 
 export class UserModel{
+    /** 无尽历史最高完成波次 */
+    private _highestEndlessWave = 0;
+
+    public get highestEndlessWave() {
+        return this._highestEndlessWave;
+    }
+
+    /** 只记录已完成波次，打破纪录时写入账号存档 */
+    public recordEndlessWave(wave: number) {
+        if (!Number.isSafeInteger(wave) || wave <= 0) {
+            throw new Error(`[UserModel] 无尽完成波次非法: wave=${wave}`);
+        }
+        if (wave <= this._highestEndlessWave) return;
+        /** 写入失败时恢复原纪录，让后续波次可以重新保存 */
+        const previous = this._highestEndlessWave;
+        this._highestEndlessWave = wave;
+        try { this.saveToLocalCache(); }
+        catch (error) { this._highestEndlessWave = previous; throw error; }
+    }
+
     /** 最近一次成功免费进入无尽的本地零点时间戳。 */
     private _endlessFreeEntryDate = 0;
 
@@ -1479,6 +1501,7 @@ export class UserModel{
                 isSkillLayoutOpen: true,
             },
             progress: {
+                highestEndlessWave: 0,
                 talentLevel: 0,
                 gold: 0,
                 physical: { physical: this._physical.maxPhysical, time: 0 },
@@ -1529,6 +1552,7 @@ export class UserModel{
             },
             progress: {
                 equipment: this.equipment.snapshot(),
+                highestEndlessWave: this._highestEndlessWave,
                 endlessFreeEntryDate: this._endlessFreeEntryDate,
                 pendingTreasureMapToken: this._pendingTreasureMapToken,
                 balanceV2Migrated: this._balanceV2Migrated,
@@ -1577,6 +1601,12 @@ export class UserModel{
 
     /** 应用进度缓存 */
     private applyProgressCacheData(progressCacheData: UserProgressCacheData) {
+        /** 兼容旧存档缺失纪录，外部存档数值非法时直接暴露 */
+        const highestEndlessWave = progressCacheData.highestEndlessWave;
+        if (highestEndlessWave !== undefined && (!Number.isSafeInteger(highestEndlessWave) || highestEndlessWave < 0)) {
+            throw new Error('[UserModel] 无尽最高完成波次存档非法');
+        }
+        this._highestEndlessWave = highestEndlessWave === undefined ? 0 : highestEndlessWave;
         /** 仅兼容旧存档缺失字段，非法日期明确暴露。 */
         const endlessDate = progressCacheData.endlessFreeEntryDate;
         if (endlessDate !== undefined && (!Number.isSafeInteger(endlessDate) || endlessDate < 0)) {

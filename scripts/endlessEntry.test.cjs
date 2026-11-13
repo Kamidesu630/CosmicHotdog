@@ -241,3 +241,43 @@ test('技能运行时缓存当前突破等级，普通模式不读取无尽缓�
     assert.equal(runtime._endlessSkillConfigMap.size, 1);
     assert.equal(definitions.size, 1);
 });
+
+test('小游戏降级编译后正确读取无尽武器原等级与突破满级模板', () => {
+    /** 正式技能运行时源码语法树。 */
+    const filename = path.resolve(__dirname, '../assets/script/cfg/skillRuntimeData.ts');
+    const source = ts.createSourceFile(filename, fs.readFileSync(filename, 'utf8'), ts.ScriptTarget.Latest, true);
+    /** 仅隔离引擎依赖，保留正式技能配置查询方法。 */
+    const declaration = source.statements.find(node => ts.isClassDeclaration(node) && node.name.text === 'SkillRuntimeData');
+    const method = declaration.members.find(node => ts.isMethodDeclaration(node) && node.name.getText(source) === 'getSkillRuntimeConfig');
+    /** 模拟小游戏对迭代器展开不启用兼容转换的降级产物。 */
+    const compiled = ts.transpileModule(`class Runtime { ${method.getText(source)} }`, {
+        compilerOptions: { target: ts.ScriptTarget.ES5, downlevelIteration: false },
+    }).outputText;
+    /** 降级后的真实配置查询类。 */
+    const Runtime = new Function('buildEndlessWeaponSkill', compiled + '\nreturn Runtime;')(growth.buildEndlessWeaponSkill);
+    /** 使用真实五雷法各级配置，并打乱插入顺序验证最大等级计算。 */
+    const rows = Object.values(read('chainLightning')).filter(row => row.skillId === 1002);
+    const definitions = new Map([5, 1, 3, 2, 4].map(level => {
+        /** 当前等级对应的真实技能配置。 */
+        const row = rows.find(row => row.level === level);
+        return [level, { ...row, damageByLevel: row.damage, cooldownByLevel: row.cooldown }];
+    }));
+    /** 独立查询实例及其未突破满级模板。 */
+    const base = definitions.get(5);
+    const before = JSON.stringify(base);
+    const runtime = Object.assign(new Runtime(), { _endlessSkillConfigMap: new Map(),
+        getSkillDefinition: () => ({ configByLevel: definitions, config: definitions.get(1) }) });
+    assert.equal(runtime.getSkillRuntimeConfig(1002, 1, true), definitions.get(1));
+    assert.equal(runtime.getSkillRuntimeConfig(1002, 5, true), base);
+    /** 第一次突破必须从五级模板成长，不误取空配置。 */
+    const six = runtime.getSkillRuntimeConfig(1002, 6, true);
+    assert.equal(six.damageByLevel[0], base.damageByLevel[0] * 1.1);
+    assert.equal(six.jumpCountByLevel[0], base.jumpCountByLevel[0]);
+    assert.equal(runtime.getSkillRuntimeConfig(1002, 6, true), six);
+    assert.equal(runtime.getSkillRuntimeConfig(1002, 10, true).jumpCountByLevel[0], base.jumpCountByLevel[0] + 1);
+    assert.equal(runtime.getSkillRuntimeConfig(1002, 5, false), base);
+    assert.throws(() => runtime.getSkillRuntimeConfig(1002, 6, false), /等级配置不存在/);
+    assert.equal(definitions.size, 5);
+    assert.equal(JSON.stringify(base), before);
+    assert.equal(runtime._endlessSkillConfigMap.size, 1);
+});
