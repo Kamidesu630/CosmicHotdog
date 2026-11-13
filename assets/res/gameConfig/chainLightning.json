@@ -1,4 +1,4 @@
-﻿{
+{
   "2": {
     "level": 1,
     "skillId": 10002,
@@ -38,7 +38,7 @@
       138
     ],
     "cooldown": [
-      2
+      2.5
     ],
     "attrId": [
       1
@@ -72,7 +72,7 @@
       138
     ],
     "cooldown": [
-      2
+      2.5
     ],
     "attrId": [
       1
@@ -103,10 +103,10 @@
     "iconPath": "icon_common_weapon_3",
     "defaultCooldown": false,
     "damage": [
-      165.6
+      207
     ],
     "cooldown": [
-      2
+      2.5
     ],
     "attrId": [
       1
@@ -137,10 +137,10 @@
     "iconPath": "icon_common_weapon_3",
     "defaultCooldown": false,
     "damage": [
-      165.6
+      207
     ],
     "cooldown": [
-      1.6
+      1.25
     ],
     "attrId": [
       1
@@ -171,10 +171,10 @@
     "iconPath": "icon_common_weapon_3",
     "defaultCooldown": false,
     "damage": [
-      198.95
+      248.69
     ],
     "cooldown": [
-      1.6
+      1.25
     ],
     "attrId": [
       1

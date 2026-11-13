@@ -1,0 +1,49 @@
+[
+  {
+    "key": "lightning",
+    "relative": "配置表_程序/技能系统/玩家技能/1002_五雷法.xlsx",
+    "sheetName": "chainLightning",
+    "cells": [
+      {
+        "row": 4,
+        "column": 8,
+        "id": 10021,
+        "field": "cooldown",
+        "before": 2,
+        "value": 2.5
+      },
+      {
+        "row": 5,
+        "column": 8,
+        "id": 10022,
+        "field": "cooldown",
+        "before": 2,
+        "value": 2.5
+      },
+      {
+        "row": 6,
+        "column": 8,
+        "id": 10023,
+        "field": "cooldown",
+        "before": 2,
+        "value": 2.5
+      },
+      {
+        "row": 7,
+        "column": 8,
+        "id": 10024,
+        "field": "cooldown",
+        "before": 1,
+        "value": 1.25
+      },
+      {
+        "row": 8,
+        "column": 8,
+        "id": 10025,
+        "field": "cooldown",
+        "before": 1,
+        "value": 1.25
+      }
+    ]
+  }
+]

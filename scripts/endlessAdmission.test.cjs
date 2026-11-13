@@ -2,7 +2,7 @@
 const test = require('node:test'), assert = require('node:assert/strict');
 /** 正式源码执行与配置加载。 */
 const fs = require('node:fs'), path = require('node:path'), ts = require('typescript');
-const { extractClass } = require('./phase0TestHelpers.cjs');
+const { extractClass, load } = require('./phase0TestHelpers.cjs');
 const { loadSource } = require('./combatPowerTestHelpers.cjs');
 /** 沿用项目允许的UTF-8编码标记。 */
 const readConfig = name => JSON.parse(fs.readFileSync(path.resolve(__dirname, '../assets/res/gameConfig', name + '.json'), 'utf8').replace(/^\uFEFF/, ''));
@@ -47,7 +47,8 @@ function createWindow(free = 1) {
         'openEndlessMode', 'startNewEndlessBattle', 'enterNewEndlessBattle', 'enterEndlessBattleByAd',
         'beginNewEndlessBattle', 'resumeEndlessBattleFromSave', 'refreshEndlessEntryCount',
         'abandonEndlessBattleSave',
-    ], { app, BattleMode, AppEventType, TipsPopUpConfirmType, RewardedVideoAdPlacement, RichText: class {} }, true);
+    ], { app, BattleMode, AppEventType, TipsPopUpConfirmType, RewardedVideoAdPlacement,
+        endlessModeRules: load('assets/script/game/battle/systems/spawn/endlessModeRules.ts').endlessModeRules, RichText: class {} }, true);
     const window = Object.assign(new Window(), { isValid: true, _isStartButtonOpening: false, consumeOpenActionClick: () => true });
     return { app, window, events, prompts };
 }
@@ -85,6 +86,23 @@ test('旧账号缺少字段时提供一次免费，非法次数存档暴露错�
     state.user._localCacheMgr.setObject = () => { throw new Error('保存失败'); };
     assert.throws(() => state.user.consumeEndlessFreeEntry(state.user.dailySign.today), /保存失败/);
     assert.equal(state.user.endlessFreeRemainCount, 1);
+});
+
+test('免费和广告无尽新局均按入场自然日选择昼夜，加载期间不重新换图', async () => {
+    for (const [day, mapId] of [[13, 1], [14, 2], [15, 1], [16, 2]]) {
+        for (const free of [1, 0]) {
+            /** 免费和广告都走正式新局授权入口。 */
+            const state = createWindow(free);
+            state.app.userModel.dailySign.today = new Date(2026, 10, day).getTime();
+            if (free === 1) await state.window.enterNewEndlessBattle();
+            else await state.window.enterEndlessBattleByAd();
+            assert.equal(state.app.combatData.mapId, mapId);
+            assert.equal(readConfig('mapData')[mapId].daytime, day % 2 === 0);
+            /** 入场后跨午夜，当前地图保持开局时选择，不随时间改变。 */
+            state.app.userModel.dailySign.today = new Date(2026, 10, day + 1).getTime();
+            assert.equal(state.app.combatData.mapId, mapId);
+        }
+    }
 });
 
 test('免费次数可用时直接新开局，只传递申请日期，不在按钮点击时扣次', async () => {

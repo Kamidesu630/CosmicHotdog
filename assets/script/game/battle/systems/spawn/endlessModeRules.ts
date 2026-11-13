@@ -32,6 +32,8 @@ export interface EndlessReferenceMap {
 
 /** 仅在开波、读档和结算时计算，不增加逐帧工作。 */
 export class EndlessModeRules {
+    /** 以二〇二六年十一月十三日为夜晚基准，之后按本地自然日交替。 */
+    private readonly _dailyNightAnchor = Date.UTC(2026, 10, 13);
     /** 每阶段五波，十波一次首领。 */
     private readonly _stageWaves = 5;
     /** 开局散怪自然刷新秒数。 */
@@ -50,6 +52,16 @@ export class EndlessModeRules {
     private readonly _monsterOrder = [110, 101, 108, 105, 152, 104, 106, 107, 103];
     /** v3战力锚点前移至原波数的六成，一百八十波后沿末段斜率增长。 */
     private readonly _powerAnchors = [[5, 200], [30, 10000], [60, 20000], [120, 30000], [180, 40000]];
+
+    /** 新局使用每日地图，按本地年月日换算天数，避免夏令时影响交替。 */
+    public getDailyMapId(date: number) {
+        /** 入场申请所属的本地日期。 */
+        const localDate = new Date(date);
+        if (!Number.isSafeInteger(date) || !Number.isFinite(localDate.getTime())) throw new Error('[EndlessModeRules] 每日地图日期非法');
+        /** 仅比较自然日，夜晚使用第一关地图，白天使用第二关地图。 */
+        const days = (Date.UTC(localDate.getFullYear(), localDate.getMonth(), localDate.getDate()) - this._dailyNightAnchor) / 86400000;
+        return days % 2 === 0 ? 1 : 2;
+    }
 
     /** 只在开波合成半场及战力差额倍率，首波散怪使用上半场，出生时直接复用快照。 */
     public buildSpawnScalings(wave: number, map: EndlessReferenceMap, heroPower: number) {

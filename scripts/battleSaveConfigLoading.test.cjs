@@ -112,6 +112,19 @@ test('冷启动直接检查第五关续局时先加载波次，不误删有效�
     assert.equal(state.warnings.length, 0);
 });
 
+test('无尽续局恢复原存档昼夜地图，不按恢复当天重选', async () => {
+    for (const mapId of [1, 2]) {
+        /** 原存档地图与主页当前选择相反，恢复应以存档为准。 */
+        const state = createColdStart({ mode: BattleMode.ENDLESS });
+        state.snapshot.mapId = mapId;
+        state.app.combatData.mapId = mapId === 1 ? 2 : 1;
+        state.app.userModel.dailySign = { today: new Date(2026, 10, mapId === 1 ? 14 : 15).getTime() };
+        await state.save.prepareResume(BattleMode.ENDLESS);
+        assert.equal(state.app.combatData.mapId, mapId);
+        assert.equal(state.save._pendingSnapshot.mapId, mapId);
+    }
+});
+
 test('复活次数存档接受合法进度及旧版缺省值，拒绝负数与非整数', async () => {
     /** 使用正式存档校验边界。 */
     const state = createColdStart();

@@ -1,0 +1,182 @@
+[
+  {
+    "key": "options",
+    "relative": "配置表_程序/词条系统.xlsx",
+    "sheetName": "optionData",
+    "cells": [
+      {
+        "row": 75,
+        "column": 8,
+        "id": 90,
+        "field": "desc",
+        "before": "红煞基础攻击间隔缩短至{cooldownByLevel}秒",
+        "value": "红煞基础攻击间隔缩短{cooldownByLevel:reducePercent}%"
+      },
+      {
+        "row": 96,
+        "column": 8,
+        "id": 115,
+        "field": "desc",
+        "before": "替身符补充间隔缩短至{cooldownByLevel}秒",
+        "value": "替身符补充间隔缩短{cooldownByLevel:reducePercent}%"
+      },
+      {
+        "row": 98,
+        "column": 8,
+        "id": 117,
+        "field": "desc",
+        "before": "替身符补充间隔缩短至{cooldownByLevel}秒",
+        "value": "替身符补充间隔缩短{cooldownByLevel:reducePercent}%"
+      }
+    ]
+  },
+  {
+    "key": "lightning",
+    "relative": "配置表_程序/技能系统/玩家技能/1002_五雷法.xlsx",
+    "sheetName": "chainLightning",
+    "cells": [
+      {
+        "row": 4,
+        "column": 8,
+        "id": 10021,
+        "field": "cooldown",
+        "before": 5.5,
+        "value": 2
+      },
+      {
+        "row": 5,
+        "column": 8,
+        "id": 10022,
+        "field": "cooldown",
+        "before": 5.5,
+        "value": 2
+      },
+      {
+        "row": 6,
+        "column": 7,
+        "id": 10023,
+        "field": "damage",
+        "before": 165.6,
+        "value": 207
+      },
+      {
+        "row": 6,
+        "column": 8,
+        "id": 10023,
+        "field": "cooldown",
+        "before": 5.5,
+        "value": 2
+      },
+      {
+        "row": 7,
+        "column": 7,
+        "id": 10024,
+        "field": "damage",
+        "before": 165.6,
+        "value": 207
+      },
+      {
+        "row": 7,
+        "column": 8,
+        "id": 10024,
+        "field": "cooldown",
+        "before": 4.4,
+        "value": 1
+      },
+      {
+        "row": 8,
+        "column": 7,
+        "id": 10025,
+        "field": "damage",
+        "before": 198.95,
+        "value": 248.69
+      },
+      {
+        "row": 8,
+        "column": 8,
+        "id": 10025,
+        "field": "cooldown",
+        "before": 4.4,
+        "value": 1
+      }
+    ]
+  },
+  {
+    "key": "train",
+    "relative": "配置表_程序/技能系统/玩家技能/1003_灵车漂移.xlsx",
+    "sheetName": "trainCharge",
+    "cells": [
+      {
+        "row": 5,
+        "column": 8,
+        "id": 10032,
+        "field": "cooldown",
+        "before": 6,
+        "value": 4.8
+      },
+      {
+        "row": 6,
+        "column": 8,
+        "id": 10033,
+        "field": "cooldown",
+        "before": 6,
+        "value": 4.8
+      },
+      {
+        "row": 7,
+        "column": 8,
+        "id": 10034,
+        "field": "cooldown",
+        "before": 5,
+        "value": 4
+      },
+      {
+        "row": 8,
+        "column": 8,
+        "id": 10035,
+        "field": "cooldown",
+        "before": 5,
+        "value": 4
+      }
+    ]
+  },
+  {
+    "key": "shield",
+    "relative": "配置表_程序/技能系统/玩家技能/1008_冰甲.xlsx",
+    "sheetName": "iceArmor",
+    "cells": [
+      {
+        "row": 5,
+        "column": 8,
+        "id": 10082,
+        "field": "cooldown",
+        "before": 14,
+        "value": 12
+      },
+      {
+        "row": 6,
+        "column": 8,
+        "id": 10083,
+        "field": "cooldown",
+        "before": 14,
+        "value": 12
+      },
+      {
+        "row": 7,
+        "column": 8,
+        "id": 10084,
+        "field": "cooldown",
+        "before": 13,
+        "value": 9.6
+      },
+      {
+        "row": 8,
+        "column": 8,
+        "id": 10085,
+        "field": "cooldown",
+        "before": 13,
+        "value": 9.6
+      }
+    ]
+  }
+]

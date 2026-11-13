@@ -98,6 +98,19 @@ async function spawnCurrent(system) {
     }
 }
 
+test('每日地图以十一月十三日夜晚为基准，跨月跨年按自然日稳定交替', () => {
+    for (let offset = -2; offset <= 400; offset++) {
+        /** 使用本地日历递增，覆盖跨月、跨年和夏令时可能变化的日期。 */
+        const date = new Date(2026, 10, 13 + offset);
+        const mapId = rules.getDailyMapId(date.getTime());
+        assert.equal(mapId, offset % 2 === 0 ? 1 : 2);
+        assert.equal(maps[mapId].daytime, offset % 2 !== 0);
+        date.setHours(23, 59, 59, 999);
+        assert.equal(rules.getDailyMapId(date.getTime()), mapId);
+    }
+    for (const invalid of [NaN, Infinity, null, '2026-11-13']) assert.throws(() => rules.getDailyMapId(invalid), /日期非法/);
+});
+
 test('五波难度、物种过渡、全物种混搭以及战力锚点保持设计口径', () => {
     assert.equal(rules.getPower(30), 10000);
     assert.equal(rules.getPower(60), 20000);

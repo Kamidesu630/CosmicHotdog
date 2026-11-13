@@ -1,0 +1,201 @@
+{
+  "2": {
+    "level": 1,
+    "skillId": 10002,
+    "name": "奔雷决",
+    "iconPath": "icon_common_weapon_3",
+    "defaultCooldown": false,
+    "damage": [
+      460
+    ],
+    "cooldown": [
+      2.5
+    ],
+    "attrId": [
+      1
+    ],
+    "entryIdList": [
+      101,
+      109,
+      108,
+      103
+    ],
+    "desc": "对玩家周围敌人落下雷霆，造成范围伤害。",
+    "effectiveDamageRangeScaleBase": 1,
+    "searchRange": 500,
+    "damageDelay": 0.3,
+    "randomDelay": 1,
+    "baseStrikeCount": 9,
+    "aoeRadius": 50
+  },
+  "10021": {
+    "level": 1,
+    "skillId": 1002,
+    "name": "五雷法",
+    "iconPath": "icon_common_weapon_3",
+    "defaultCooldown": false,
+    "damage": [
+      138
+    ],
+    "cooldown": [
+      2
+    ],
+    "attrId": [
+      1
+    ],
+    "entryIdList": [
+      101,
+      109,
+      108,
+      103
+    ],
+    "desc": "对目标释放闪电，并在附近敌人间连锁弹射。",
+    "effectiveDamageRangeScaleBase": 1,
+    "searchRange": 500,
+    "jumpCountByLevel": [
+      5
+    ],
+    "jumpRadius": 300,
+    "damageDecay": 0.331259695,
+    "jumpInterval": 0.05,
+    "damageDecayByLevel": [
+      0.331259695
+    ]
+  },
+  "10022": {
+    "level": 2,
+    "skillId": 1002,
+    "name": "五雷法",
+    "iconPath": "icon_common_weapon_3",
+    "defaultCooldown": false,
+    "damage": [
+      138
+    ],
+    "cooldown": [
+      2
+    ],
+    "attrId": [
+      1
+    ],
+    "entryIdList": [
+      101,
+      109,
+      108,
+      103
+    ],
+    "desc": "对目标释放闪电，并在附近敌人间连锁弹射。",
+    "effectiveDamageRangeScaleBase": 1,
+    "searchRange": 500,
+    "jumpCountByLevel": [
+      7
+    ],
+    "jumpRadius": 300,
+    "damageDecay": 0.235275509,
+    "jumpInterval": 0.05,
+    "damageDecayByLevel": [
+      0.235275509
+    ]
+  },
+  "10023": {
+    "level": 3,
+    "skillId": 1002,
+    "name": "五雷法",
+    "iconPath": "icon_common_weapon_3",
+    "defaultCooldown": false,
+    "damage": [
+      207
+    ],
+    "cooldown": [
+      2
+    ],
+    "attrId": [
+      1
+    ],
+    "entryIdList": [
+      101,
+      109,
+      108,
+      103
+    ],
+    "desc": "对目标释放闪电，并在附近敌人间连锁弹射。",
+    "effectiveDamageRangeScaleBase": 1,
+    "searchRange": 500,
+    "jumpCountByLevel": [
+      7
+    ],
+    "jumpRadius": 300,
+    "damageDecay": 0.235275509,
+    "jumpInterval": 0.05,
+    "damageDecayByLevel": [
+      0.235275509
+    ]
+  },
+  "10024": {
+    "level": 4,
+    "skillId": 1002,
+    "name": "五雷法",
+    "iconPath": "icon_common_weapon_3",
+    "defaultCooldown": false,
+    "damage": [
+      207
+    ],
+    "cooldown": [
+      1
+    ],
+    "attrId": [
+      1
+    ],
+    "entryIdList": [
+      101,
+      109,
+      108,
+      103
+    ],
+    "desc": "对目标释放闪电，并在附近敌人间连锁弹射。",
+    "effectiveDamageRangeScaleBase": 1,
+    "searchRange": 500,
+    "jumpCountByLevel": [
+      7
+    ],
+    "jumpRadius": 300,
+    "damageDecay": 0.235275509,
+    "jumpInterval": 0.05,
+    "damageDecayByLevel": [
+      0.235275509
+    ]
+  },
+  "10025": {
+    "level": 5,
+    "skillId": 1002,
+    "name": "五雷法",
+    "iconPath": "icon_common_weapon_3",
+    "defaultCooldown": false,
+    "damage": [
+      248.69
+    ],
+    "cooldown": [
+      1
+    ],
+    "attrId": [
+      1
+    ],
+    "entryIdList": [
+      101,
+      109,
+      108,
+      103
+    ],
+    "desc": "对目标释放闪电，并在附近敌人间连锁弹射。",
+    "effectiveDamageRangeScaleBase": 1,
+    "searchRange": 500,
+    "jumpCountByLevel": [
+      9
+    ],
+    "jumpRadius": 300,
+    "damageDecay": 0.182234566,
+    "jumpInterval": 0.05,
+    "damageDecayByLevel": [
+      0.182234566
+    ]
+  }
+}

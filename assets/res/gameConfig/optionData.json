@@ -918,7 +918,7 @@
     "entryKey": "weapon_skill_3",
     "icon": "icon_common_weapon_2",
     "level": 2,
-    "desc": "红煞基础攻击间隔缩短至{cooldownByLevel}秒",
+    "desc": "攻击间隔缩短{cooldownByLevel:reducePercent}%",
     "weight": 100,
     "skillId": 1003,
     "defaultUnlocked": true
@@ -1158,7 +1158,7 @@
     "entryKey": "weapon_skill_8",
     "icon": "icon_common_weapon_8",
     "level": 2,
-    "desc": "替身符补充间隔缩短至{cooldownByLevel}秒",
+    "desc": "补充间隔缩短{cooldownByLevel:reducePercent}%",
     "weight": 100,
     "skillId": 1008,
     "defaultUnlocked": true
@@ -1182,7 +1182,7 @@
     "entryKey": "weapon_skill_8",
     "icon": "icon_common_weapon_8",
     "level": 4,
-    "desc": "替身符补充间隔缩短至{cooldownByLevel}秒",
+    "desc": "补充间隔缩短{cooldownByLevel:reducePercent}%",
     "weight": 100,
     "skillId": 1008,
     "defaultUnlocked": true
@@ -1278,7 +1278,7 @@
     "entryKey": "weapon_skill_10",
     "icon": "icon_common_weapon_10",
     "level": 2,
-    "desc": "召唤基础间隔缩短至{cooldownByLevel}秒",
+    "desc": "召唤间隔缩短{cooldownByLevel:reducePercent}%",
     "weight": 100,
     "skillId": 1010,
     "defaultUnlocked": true
@@ -1302,7 +1302,7 @@
     "entryKey": "weapon_skill_10",
     "icon": "icon_common_weapon_10",
     "level": 4,
-    "desc": "召唤基础间隔缩短至{cooldownByLevel}秒",
+    "desc": "召唤间隔缩短{cooldownByLevel:reducePercent}%",
     "weight": 100,
     "skillId": 1010,
     "defaultUnlocked": true

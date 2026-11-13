@@ -1,6 +1,7 @@
 import { _decorator, BlockInputEvents, Canvas, Color, director, instantiate, isValid, Label, Node, Prefab, RichText, screen, Sprite, SpriteFrame, tween, UITransform, Vec3 } from 'cc';
 import { BaseWindow } from '../../framework/base/baseWindow';
 import app from '../../app';
+import { endlessModeRules } from '../battle/systems/spawn/endlessModeRules';
 import { AppEventType } from '../../appEventType';
 import { TipsPopUpConfirmType, TipsPopUpWindowData } from './tipsPopUpWindow';
 import { PhyscialUpdate } from '../common/physcialUpdate';
@@ -614,7 +615,7 @@ export class StartWindow extends BaseWindow {
     private beginNewEndlessBattle(freeEntryDate?: number) {
         if (app.combatData.isBattleFlowActive) return;
         app.combatData.battleMode = BattleMode.ENDLESS;
-        app.combatData.mapId = 1;
+        app.combatData.mapId = endlessModeRules.getDailyMapId(app.userModel.dailySign.today);
         app.battleSaveSystem.clearSave(BattleMode.ENDLESS);
         app.notification.emit(AppEventType.GAME_BATTLE_WINDOW, freeEntryDate === undefined ? undefined : { endlessFreeEntryDate: freeEntryDate });
     }

@@ -1,0 +1,66 @@
+[
+  {
+    "key": "options",
+    "relative": "配置表_程序/词条系统.xlsx",
+    "sheetName": "optionData",
+    "range": "F105:H109",
+    "cells": [
+      {
+        "row": 106,
+        "column": 8,
+        "id": 125,
+        "field": "desc",
+        "before": "召唤基础间隔缩短至{cooldownByLevel}秒",
+        "value": "召唤间隔缩短{cooldownByLevel:reducePercent}%"
+      },
+      {
+        "row": 108,
+        "column": 8,
+        "id": 127,
+        "field": "desc",
+        "before": "召唤基础间隔缩短至{cooldownByLevel}秒",
+        "value": "召唤间隔缩短{cooldownByLevel:reducePercent}%"
+      }
+    ]
+  },
+  {
+    "key": "thunder",
+    "relative": "配置表_程序/技能系统/玩家技能/1010_跟你爆了！.xlsx",
+    "sheetName": "orbitalCannon",
+    "range": "A1:H8",
+    "cells": [
+      {
+        "row": 5,
+        "column": 8,
+        "id": 10102,
+        "field": "cooldown",
+        "before": 25,
+        "value": 24
+      },
+      {
+        "row": 6,
+        "column": 8,
+        "id": 10103,
+        "field": "cooldown",
+        "before": 25,
+        "value": 24
+      },
+      {
+        "row": 7,
+        "column": 8,
+        "id": 10104,
+        "field": "cooldown",
+        "before": 20,
+        "value": 19.2
+      },
+      {
+        "row": 8,
+        "column": 8,
+        "id": 10105,
+        "field": "cooldown",
+        "before": 20,
+        "value": 19.2
+      }
+    ]
+  }
+]
