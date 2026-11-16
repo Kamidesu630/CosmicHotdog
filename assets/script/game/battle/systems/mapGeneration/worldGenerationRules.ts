@@ -66,8 +66,9 @@ export function getChunkSeed(worldSeed: number, chunkX: number, chunkY: number) 
 }
 
 /** 根据地块 Seed 和坐标选择类型 */
-export function getChunkType(chunkSeed: number, chunkX: number, chunkY: number, spawnChunkX = 0, spawnChunkY = 0) {
-    if (chunkX === spawnChunkX && chunkY === spawnChunkY) {
+export function getChunkType(chunkSeed: number, chunkX: number, chunkY: number, spawnChunkX = 0, spawnChunkY = 0, openChunksOnly = false) {
+    // 无尽地图只生成空地，直接跳过地块类型随机。
+    if (openChunksOnly || (chunkX === spawnChunkX && chunkY === spawnChunkY)) {
         return ChunkType.Open;
     }
     /** 类型随机数生成器 */
@@ -89,9 +90,9 @@ export function getChunkType(chunkSeed: number, chunkX: number, chunkY: number, 
 }
 
 /** 根据相邻八块地形确定边界留白，包含斜角且不依赖加载顺序 */
-export function getChunkObstacleBoundary(worldSeed: number, chunkX: number, chunkY: number, spawnChunkX = 0, spawnChunkY = 0): ChunkObstacleBoundary {
+export function getChunkObstacleBoundary(worldSeed: number, chunkX: number, chunkY: number, spawnChunkX = 0, spawnChunkY = 0, openChunksOnly = false): ChunkObstacleBoundary {
     /** 当前地块是否需要实际碰撞净空 */
-    const requiresClearance = getChunkType(getChunkSeed(worldSeed, chunkX, chunkY), chunkX, chunkY, spawnChunkX, spawnChunkY) !== ChunkType.Forest;
+    const requiresClearance = getChunkType(getChunkSeed(worldSeed, chunkX, chunkY), chunkX, chunkY, spawnChunkX, spawnChunkY, openChunksOnly) !== ChunkType.Forest;
     /** 非森林地块四侧都留白，森林仅处理与非森林相邻的边及角 */
     const boundary = { left: requiresClearance, right: requiresClearance, bottom: requiresClearance, top: requiresClearance };
     if (requiresClearance) {
@@ -103,7 +104,7 @@ export function getChunkObstacleBoundary(worldSeed: number, chunkX: number, chun
             const neighborX = chunkX + offsetX;
             /** 相邻地块纵坐标 */
             const neighborY = chunkY + offsetY;
-            if (getChunkType(getChunkSeed(worldSeed, neighborX, neighborY), neighborX, neighborY, spawnChunkX, spawnChunkY) !== ChunkType.Forest) {
+            if (getChunkType(getChunkSeed(worldSeed, neighborX, neighborY), neighborX, neighborY, spawnChunkX, spawnChunkY, openChunksOnly) !== ChunkType.Forest) {
                 if (offsetX < 0) boundary.left = true;
                 if (offsetX > 0) boundary.right = true;
                 if (offsetY < 0) boundary.bottom = true;

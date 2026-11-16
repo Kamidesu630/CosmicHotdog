@@ -1,4 +1,5 @@
 import { js, Node } from 'cc';
+import app from '../../../app';
 import { BaseEnemySkill } from '../../battle/systems/battleSkillSystem/bossSkill/baseEnemySkill';
 import '../../battle/systems/battleSkillSystem/bossSkill/deathCharge';
 import '../../battle/systems/battleSkillSystem/bossSkill/donutBlast';
@@ -14,6 +15,7 @@ import '../../battle/systems/battleSkillSystem/bossSkill/summonUnits';
 import '../../battle/systems/battleSkillSystem/bossSkill/bell';
 import '../../battle/systems/battleSkillSystem/bossSkill/damageResistance';
 import '../../battle/systems/battleSkillSystem/bossSkill/deathTransference';
+import type { DeathTransference } from '../../battle/systems/battleSkillSystem/bossSkill/deathTransference';
 
 /** 支持统一配置初始化及可选资源准备的敌方技能 */
 type ConfigurableEnemySkill = BaseEnemySkill & {
@@ -129,6 +131,10 @@ const ENEMY_SKILL_SCRIPT_REGISTRATION_MAP: Map<string, { scriptName: string; ini
 
 /** 统一普通怪、精英和首领的技能脚本注册、参数应用与创建入口。 */
 class EnemySkillFactory {
+    /** 无尽死亡传送冷却保留六成，普通模式沿用配置原值。 */
+    private readonly _endlessDeathTransferenceCooldownMultiplier = 0.6;
+    /** 无尽死亡传送达到百分百选择概率的距离。 */
+    private readonly _endlessDeathTransferenceGuaranteedDistance = 800;
     /** 按编号与等级缓存技能定义 */
     private _enemySkillDefinitionMap = new Map<string, EnemySkillDefinition>();
 
@@ -167,6 +173,12 @@ class EnemySkillFactory {
             definition.tableName,
             String(safeSkillId),
         );
+        if (safeSkillId === 110 && app.combatData.isEndlessMode) {
+            /** 仅覆盖本次无尽技能实例，配置表及普通模式保持原值。 */
+            const teleport = runtimeComponent as DeathTransference;
+            teleport.configCooldownSeconds *= this._endlessDeathTransferenceCooldownMultiplier;
+            teleport.configGuaranteedDistance = this._endlessDeathTransferenceGuaranteedDistance;
+        }
         return runtimeComponent;
     }
 

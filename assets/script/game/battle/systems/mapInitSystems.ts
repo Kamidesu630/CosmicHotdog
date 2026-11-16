@@ -138,6 +138,10 @@ export class MapInitSystems extends BaseWindow {
         };
         let mapData:any = app.dataConfig.getTable("mapData");
         this._mapData = mapData[String(app.combatData.mapId)];
+        // 无尽按昼夜选择地形分包，复制配置以免改动普通关卡共用数据。
+        if (app.combatData.isEndlessMode) {
+            this._mapData = { ...this._mapData, bundle: this._mapData.daytime ? 'map_2' : 'map_1' };
+        }
         this.initWorldGenerationState();
 
         const mapBundleName = this._mapData.bundle;
@@ -957,6 +961,7 @@ export class MapInitSystems extends BaseWindow {
         });
         app.uiMgr.setLoadingGameWindowDescription('正在生成初始地形...');
         this._streamingWorld = new ChunkStreamingWorld({
+            openChunksOnly: app.combatData.isEndlessMode,
             mapRoot: this.views['mapRoot'],
             entityRoot: this.views['entityRoot'],
             mapPrefab: mapPrefab,

@@ -268,6 +268,17 @@ export class EnemySpawnData {
             { legacyPopulation: version === 1, eliteIds: endlessModeRules.getLegacyEliteIds(wave, this._endlessEliteOrder) });
     }
 
+    /** 独立考核只保留精英和首领，不改动当前普通波缓存。 */
+    public buildEndlessAssessment(wave: number, eliteIds?: number[]) {
+        /** 考核所属波次的完整模板。 */
+        const runtime = endlessModeRules.buildWave(wave,
+            app.dataConfig.getTable<Record<string, EndlessReferenceMap>>('mapData'), this._endlessEliteOrder,
+            { eliteIds, seed: this._endlessEliteSeed });
+        /** 考核单位不占用普通集群出生区域。 */
+        const entries = runtime.enemySpawnList.filter(entry => app.dataConfig.getTable('unitData')[String(entry.enemyId)].unitType !== 'enemy');
+        return { ...runtime, enemySpawnList: entries, totalCount: entries.length, isClusterWave: false, clusterCount: 0 };
+    }
+
     /** 开波或验证续局时直接定位，释放历史配置，不逐波补建。 */
     public prepareEndlessWave(wave: number, eliteIds?: number[], seed = this._endlessEliteSeed) {
         /** 当前无尽运行时。 */

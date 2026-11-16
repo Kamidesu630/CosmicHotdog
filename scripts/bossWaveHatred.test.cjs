@@ -106,7 +106,7 @@ test('hatred 支持显式开关和旧表缺省值，非法类型明确报错', (
     assert.throws(() => data.buildWaveRuntime('1', { ...row, hatred: 'false' }, 1), /布尔值/);
 });
 
-test('普通模式 Boss 波不阻塞，同时激活到时的后续波；无尽仍阻塞', async () => {
+test('普通模式与无尽的 Boss 入场均不阻塞普通波推进', async () => {
     for (const mode of [BattleMode.NORMAL, BattleMode.ENDLESS]) {
         app.combatData.battleMode = mode;
         /** 到时的 Boss 波和普通波。 */
@@ -124,7 +124,7 @@ test('普通模式 Boss 波不阻塞，同时激活到时的后续波；无尽�
             assert.equal(app.combatData.currentBattleWave, 2);
         }
         await system.tryBlockByBossWave(waves[0], {});
-        assert.equal(system._isBossWaveBlocked, mode === BattleMode.ENDLESS);
+        assert.equal(system._isBossWaveBlocked, false);
     }
     app.combatData.battleMode = BattleMode.NORMAL;
 });

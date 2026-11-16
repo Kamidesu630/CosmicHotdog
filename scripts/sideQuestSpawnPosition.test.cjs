@@ -18,7 +18,7 @@ function createWorld(chunks) {
         Vec3, CHUNK_SIZE: 2048, ChunkType: { Open: 'open' }, getChunkSeed: () => 123,
         getChunkType: (seed, x, y) => types.get(`${x},${y}`),
     });
-    return Object.assign(new World(), { _worldSeed: 123, _spawnChunkX: 0, _spawnChunkY: 0,
+    return Object.assign(new World(), { _config: { openChunksOnly: false }, _worldSeed: 123, _spawnChunkX: 0, _spawnChunkY: 0,
         _loadedChunkMap: new Map(chunks.map(value => [`${value.x},${value.y}`,
             { coordinate: { x: value.x, y: value.y }, generationComplete: value.ready }])) });
 }

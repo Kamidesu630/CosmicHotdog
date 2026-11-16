@@ -14,6 +14,7 @@ import type { TreasureLocationSaveData } from '../battle/systems/treasureLocatio
 import type { WeaponLoadout, EquipmentSnapshot } from '../../model/equipmentData';
 import type { LogicalDropSave } from '../battle/systems/dropRegistrySystem';
 import { validateEnemySpawnScaling } from '../battle/systems/spawn/enemyStageBalance';
+import { endlessModeRules } from '../battle/systems/spawn/endlessModeRules';
 
 /** 局内词条存档数据 */
 interface BattleSaveEntryData {
@@ -197,7 +198,7 @@ export class BattleSaveSystem {
             battleBuffs: app.combatData.battleBuffs.slice(),
             experienceUnit: app.dataConfig.getTable('dropItemData')['502'].effectValue[0],
             version: this._saveVersion,
-            endlessRulesVersion: app.combatData.isEndlessMode ? 3 : undefined,
+            endlessRulesVersion: app.combatData.isEndlessMode ? 4 : undefined,
             battleMode: app.combatData.battleMode,
             mapId: app.combatData.mapId,
             worldSeed: app.combatData.worldSeed,
@@ -571,10 +572,11 @@ export class BattleSaveSystem {
         /** 怪物配置，用于校验外部存档目标。 */
         const unitTable = app.dataConfig.getTable<Record<string, { unitType: string }>>('unitData');
         /** 旧考核保留原名单完成当前波，下一新波开始使用随机精英。 */
-        const endlessRulesMigrated = snapshot.battleMode === BattleMode.ENDLESS && snapshot.endlessRulesVersion !== 3;
+        const endlessRulesMigrated = snapshot.battleMode === BattleMode.ENDLESS && snapshot.endlessRulesVersion < 3;
         if (snapshot.battleMode === BattleMode.ENDLESS) {
-            if (![1, 2, 3].includes(snapshot.endlessRulesVersion)) throw new Error('[BattleSaveSystem] 旧无尽存档与新版波次不兼容');
+            if (![1, 2, 3, 4].includes(snapshot.endlessRulesVersion)) throw new Error('[BattleSaveSystem] 旧无尽存档与新版波次不兼容');
             if (snapshot.bosses === undefined || snapshot.bosses.endlessWave === undefined) throw new Error('[BattleSaveSystem] 无尽缺少考核进度');
+            if (snapshot.endlessRulesVersion === 4 && snapshot.bosses.endlessSchedule === undefined) throw new Error('[BattleSaveSystem] 无尽缺少独立考核调度');
             /** 旧版重建原精英名单，新版必须记录完整随机名单。 */
             const eliteIds = endlessRulesMigrated
                 ? enemySpawnData.buildLegacyEndlessWave(snapshot.wave, snapshot.endlessRulesVersion).enemySpawnList
@@ -598,6 +600,9 @@ export class BattleSaveSystem {
             snapshot.endlessRulesVersion = 3;
         }
         if (snapshot.bosses !== undefined) {
+            if (snapshot.bosses.endlessSchedule !== undefined && snapshot.battleMode !== BattleMode.ENDLESS) {
+                throw new Error('[BattleSaveSystem] 普通模式不能包含无尽考核调度');
+            }
             if (snapshot.bosses.finalEliteSpawned !== undefined
                 && (typeof snapshot.bosses.finalEliteSpawned !== 'boolean'
                     || (snapshot.bosses.finalEliteSpawned && (snapshot.mapId !== 1 || snapshot.battleMode !== BattleMode.NORMAL)))) {
@@ -687,7 +692,7 @@ export class BattleSaveSystem {
             }
             /** 防止同一生成条目重复记录 */
             const progressKeys = new Set<string>();
-            for (const progress of snapshot.bosses.spawnCounts) {
+            for (const progress of snapshot.bosses.endlessSchedule === undefined ? snapshot.bosses.spawnCounts : []) {
                 /** 生成条目的来源波次 */
                 const waveRuntime = stage.waveMap.get(progress.wave);
                 if (waveRuntime === undefined || !Number.isInteger(progress.entryIndex)
@@ -703,7 +708,7 @@ export class BattleSaveSystem {
             }
             for (const entry of snapshot.bosses.entries) {
                 this.validateEnemyState(entry, 'boss', unitTable);
-                if (entry.wave !== undefined) {
+                if (entry.wave !== undefined && snapshot.bosses.endlessSchedule === undefined) {
                     /** 存档 Boss 的来源波次 */
                     const waveRuntime = stage.waveMap.get(entry.wave);
                     if (waveRuntime === undefined || !Number.isInteger(entry.entryIndex)
@@ -715,7 +720,10 @@ export class BattleSaveSystem {
                 }
             }
         }
-        if (snapshot.battleMode === BattleMode.ENDLESS) this.validateEndlessWaveState(snapshot, saveWaveRuntime, unitTable);
+        if (snapshot.battleMode === BattleMode.ENDLESS) {
+            if (snapshot.bosses.endlessSchedule === undefined) this.validateEndlessWaveState(snapshot, saveWaveRuntime, unitTable);
+            else this.validateEndlessIndependentSchedule(snapshot, saveWaveRuntime, enemySpawnData, unitTable);
+        }
         if (snapshot.sideQuests !== undefined) {
             if (snapshot.sideQuests.endlessKillCount !== undefined
                 && (!Number.isSafeInteger(snapshot.sideQuests.endlessKillCount) || snapshot.sideQuests.endlessKillCount < 0)) {
@@ -791,7 +799,81 @@ export class BattleSaveSystem {
         snapshot.endlessRulesVersion = 2;
     }
 
-    /** 新无尽考核目标与生成条目逐项核对，防止续局刷出重复奖励。 */
+    /** 独立无尽考核跨普通波校验，禁止读档重复生成或伪造完成进度。 */
+    private validateEndlessIndependentSchedule(snapshot: BattleSaveSnapshot, wave: SpawnWaveRuntime,
+        data: EnemySpawnData, units: Record<string, { unitType: string }>) {
+        /** 当前普通波及独立考核调度快照。 */
+        const state = snapshot.bosses.endlessWave;
+        /** 独立调度的有效时间与完成进度。 */
+        const schedule = snapshot.bosses.endlessSchedule;
+        /** 普通波只恢复普通怪，精英和首领由独立考核恢复。 */
+        const normalEntries = wave.enemySpawnList.filter(entry => units[String(entry.enemyId)].unitType === 'enemy');
+        if (!Number.isFinite(schedule.elapsedSeconds) || schedule.elapsedSeconds < 0
+            || !Number.isSafeInteger(schedule.lastWave) || schedule.lastWave < 0 || schedule.lastWave % 5 !== 0
+            || schedule.lastWave < Math.floor(wave.wave / 5) * 5
+            || schedule.lastWave > endlessModeRules.getAssessmentWave(wave.wave, schedule.elapsedSeconds)
+            || !Number.isSafeInteger(schedule.completedBossWave) || schedule.completedBossWave < 0
+            || schedule.completedBossWave % 10 !== 0 || schedule.completedBossWave > schedule.lastWave
+            || schedule.completedBossWave >= wave.wave
+            || !Number.isSafeInteger(schedule.completedWave) || schedule.completedWave < 0 || schedule.completedWave >= wave.wave
+            || !Array.isArray(schedule.assessments) || !Array.isArray(state.elites)
+            || !Array.isArray(state.spawnedCounts) || state.spawnedCounts.length !== normalEntries.length
+            || state.spawnedCounts.some((count, index) => !Number.isSafeInteger(count) || count < 0 || count > normalEntries[index].count)) {
+            throw new Error('[BattleSaveSystem] 无尽独立调度进度非法');
+        }
+        /** 保存目标与已经生成的数量逐项对应。 */
+        const targets = new Map<string, { enemyId: number; spawnedCount: number; alive: number }>();
+        /** 考核必须保持严格递增，完成的首领阶段不可重刷。 */
+        let previousWave = schedule.completedBossWave;
+        /** 待完成首领来源，核对正式首领的生成进度。 */
+        const bossTargets = new Set<string>();
+        for (const assessment of schedule.assessments) {
+            if (!Number.isSafeInteger(assessment.wave) || assessment.wave <= previousWave || assessment.wave % 5 !== 0
+                || assessment.wave > schedule.lastWave || !Array.isArray(assessment.eliteIds)) {
+                throw new Error('[BattleSaveSystem] 无尽考核顺序非法');
+            }
+            previousWave = assessment.wave;
+            /** 指定名单重新构建本次独立考核，不改变当前普通波。 */
+            const source = data.buildEndlessAssessment(assessment.wave, assessment.eliteIds);
+            if (!Array.isArray(assessment.spawnedCounts) || assessment.spawnedCounts.length !== source.enemySpawnList.length) {
+                throw new Error('[BattleSaveSystem] 无尽考核条目数量非法');
+            }
+            source.enemySpawnList.forEach((entry, index) => {
+                /** 已生成数量只允许零至配置数量。 */
+                const count = assessment.spawnedCounts[index];
+                if (!Number.isSafeInteger(count) || count < 0 || count > entry.count) throw new Error('[BattleSaveSystem] 无尽考核生成进度非法');
+                /** 同波同下标唯一标识目标。 */
+                const key = assessment.wave + ':' + index;
+                targets.set(key, { enemyId: entry.enemyId, spawnedCount: count, alive: 0 });
+                if (units[String(entry.enemyId)].unitType === 'boss') bossTargets.add(key);
+            });
+            if (schedule.completedWave >= assessment.wave) throw new Error('[BattleSaveSystem] 无尽成绩越过未完成考核');
+        }
+        if (schedule.assessments.filter(assessment => assessment.wave % 10 === 0).length
+            !== Math.floor(schedule.lastWave / 10) - schedule.completedBossWave / 10) {
+            throw new Error('[BattleSaveSystem] 无尽未完成首领考核缺失');
+        }
+        for (const entry of state.elites) this.validateEnemyState(entry, 'elites', units);
+        for (const entry of [...state.elites, ...snapshot.bosses.entries.filter(entry => !entry.skipBossDeathSettlement)]) {
+            /** 存活目标必须来自已生成考核条目。 */
+            const target = targets.get(entry.wave + ':' + entry.entryIndex);
+            if (target === undefined || target.enemyId !== entry.enemyId || ++target.alive > target.spawnedCount) {
+                throw new Error('[BattleSaveSystem] 无尽考核存活目标来源非法');
+            }
+        }
+        for (const progress of snapshot.bosses.spawnCounts) {
+            /** 首领生成记录与独立考核共用相同下标。 */
+            const key = progress.wave + ':' + progress.entryIndex;
+            if (!bossTargets.delete(key) || targets.get(key).spawnedCount !== progress.count) {
+                throw new Error('[BattleSaveSystem] 无尽首领生成进度不一致');
+            }
+        }
+        if (bossTargets.size > 0 || (snapshot.bosses.settlement !== undefined && snapshot.bosses.settlement.ready)) {
+            throw new Error('[BattleSaveSystem] 无尽首领进度或拾取阶段非法');
+        }
+    }
+
+    /** 旧无尽考核目标与生成条目逐项核对，仅用于历史存档迁移。 */
     private validateEndlessWaveState(snapshot: BattleSaveSnapshot, wave: SpawnWaveRuntime,
         units: Record<string, { unitType: string }>) {
         if (snapshot.bosses === undefined || snapshot.bosses.endlessWave === undefined) throw new Error('[BattleSaveSystem] 无尽缺少考核进度');

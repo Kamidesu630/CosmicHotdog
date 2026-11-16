@@ -36,6 +36,8 @@ export class EndlessModeRules {
     private readonly _dailyNightAnchor = Date.UTC(2026, 10, 13);
     /** 每阶段五波，十波一次首领。 */
     private readonly _stageWaves = 5;
+    /** 独立考核每隔一百五十有效战斗秒至少推进一次。 */
+    private readonly _assessmentInterval = 150;
     /** 开局散怪自然刷新秒数。 */
     private readonly _waveInterval = 45;
     /** 集群自然刷新上限，开局散怪仍保留四十五秒。 */
@@ -148,6 +150,11 @@ export class EndlessModeRules {
         }
         if (ids.length === 0) throw new Error('[EndlessModeRules] 主线精英序列为空');
         return ids;
+    }
+
+    /** 普通波数和累计战斗时间共用考核进度，先达条件即触发。 */
+    public getAssessmentWave(wave: number, elapsedSeconds: number) {
+        return Math.max(Math.floor(wave / this._stageWaves), Math.floor(elapsedSeconds / this._assessmentInterval)) * this._stageWaves;
     }
 
     /** 首领等级独立于地图编号。 */

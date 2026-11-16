@@ -30,6 +30,8 @@ interface ChunkInstance {
 
 /** 动态九宫格世界配置 */
 export interface ChunkStreamingWorldConfig {
+    /** 无尽模式只生成空地，类型查询与障碍边界使用同一规则。 */
+    openChunksOnly?: boolean;
     mapRoot: Node;
     entityRoot: Node;
     mapPrefab: Prefab;
@@ -206,7 +208,7 @@ export class ChunkStreamingWorld {
             /** 当前实际加载地块的确定性类型 */
             const coordinate = instance.coordinate;
             const type = getChunkType(getChunkSeed(this._worldSeed, coordinate.x, coordinate.y),
-                coordinate.x, coordinate.y, this._spawnChunkX, this._spawnChunkY);
+                coordinate.x, coordinate.y, this._spawnChunkX, this._spawnChunkY, this._config.openChunksOnly);
             if (type !== ChunkType.Open) continue;
             /** 玩家到地块中心与矩形边界的距离，位于地块内时边界距离为零 */
             const dx = Math.abs(position.x - coordinate.x * CHUNK_SIZE);
@@ -352,7 +354,7 @@ export class ChunkStreamingWorld {
         /** 当前地块 Seed */
         const chunkSeed = getChunkSeed(this._worldSeed, chunkX, chunkY);
         /** 当前地块类型 */
-        const chunkType = getChunkType(chunkSeed, chunkX, chunkY, this._spawnChunkX, this._spawnChunkY);
+        const chunkType = getChunkType(chunkSeed, chunkX, chunkY, this._spawnChunkX, this._spawnChunkY, this._config.openChunksOnly);
         /** 当前四边连接 */
         const connectionSet = getChunkConnectionSet(this._worldSeed, chunkX, chunkY);
         /** 当前保留区域 */
@@ -382,7 +384,7 @@ export class ChunkStreamingWorld {
             height: CHUNK_SIZE,
             connectivityCellSize: 64,
             connectivityClearance: 25,
-            obstacleBoundary: getChunkObstacleBoundary(this._worldSeed, chunkX, chunkY, this._spawnChunkX, this._spawnChunkY),
+            obstacleBoundary: getChunkObstacleBoundary(this._worldSeed, chunkX, chunkY, this._spawnChunkX, this._spawnChunkY, this._config.openChunksOnly),
             obstacleRegistry: this._config.obstacleRegistry,
             originX: originX,
             originY: originY,

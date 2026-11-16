@@ -76,12 +76,12 @@ function createColdStart(options = {}) {
         'buildStageWarmupSummary', 'sortWaveRuntime', 'sortEndlessWaveRuntime', 'sortNumber',
         'parseRequiredIntegerArray', 'parseRequiredNumber', 'parseOptionalPositiveNumber',
         'assertSameArrayLength', 'parseRequiredPositiveNumber', 'applyMonsterEcology', 'applyPhaseBudget',
-        'buildEndlessRuntime', 'prepareEndlessWave', 'buildLegacyEndlessWave',
+        'buildEndlessRuntime', 'prepareEndlessWave', 'buildLegacyEndlessWave', 'buildEndlessAssessment',
     ], { app, BattleMode, endlessModeRules, ENDLESS_SPAWN_WAVE_TABLE_NAME: 'endlessData', BATTLE_CLEAR_EXTEND_SECOND: 30, readEnemySpawnScaling, buildClusterWaveEntries, buildEcologyCounts });
     const Save = extractClass('assets/script/game/globalSystem/battleSaveSystem.ts', [
         'hasUsableSave', 'prepareResume', 'readSnapshot', 'clearSave', 'getCacheKey', 'validateSnapshot', 'validateEnemyState', 'migrateCombatValues', 'ensureSnapshotConfig',
-        'validateEndlessWaveState', 'migrateEndlessWavePopulation',
-    ], { app, BattleMode, LocalCacheModule, EnemySpawnData: Stage, validateEnemySpawnScaling, console: { warn: (...args) => warnings.push(args) } });
+        'validateEndlessWaveState', 'migrateEndlessWavePopulation', 'validateEndlessIndependentSchedule',
+    ], { app, BattleMode, LocalCacheModule, EnemySpawnData: Stage, validateEnemySpawnScaling, endlessModeRules, console: { warn: (...args) => warnings.push(args) } });
     /** 使用当前正式表第一波的类型，避免重排波次后测试快照失效。 */
     const waveRow = readConfig(options.mode === BattleMode.ENDLESS ? 'endlessData' : waveName)[1];
     const snapshot = { version: 8, combatValueScale: 10, battleMode: options.mode === undefined ? BattleMode.NORMAL : options.mode,
@@ -413,4 +413,36 @@ test('本地端波次资源失败不删局内存档，资源恢复后可直接�
     await saved.save.prepareResume();
     assert.equal(saved.save._pendingSnapshot.mapId, 5);
     assert.equal(saved.values.has(saved.key), true);
+});
+
+
+test('新版独立考核存档允许第三波同时保存第五和第十波考核，启动和续局不删除', async () => {
+    /** 普通波落后于已触发考核的真实新版快照。 */
+    const state = createColdStart({ mode: BattleMode.ENDLESS });
+    const maps = readConfig('mapData');
+    const units = readConfig('unitData');
+    const order = endlessModeRules.getEliteOrder(maps, readConfig('monsterEcologyData'));
+    /** 主波缓存仍只保存第三波模板。 */
+    const normal = endlessModeRules.buildWave(3, maps, order);
+    const assessments = [5, 10].map(wave => {
+        /** 独立考核只包含精英和首领。 */
+        const source = endlessModeRules.buildWave(wave, maps, order);
+        const entries = source.enemySpawnList.filter(entry => units[entry.enemyId].unitType !== 'enemy');
+        return { wave, eliteIds: entries.filter(entry => units[entry.enemyId].unitType === 'elites').map(entry => entry.enemyId),
+            spawnedCounts: entries.map(() => 0) };
+    });
+    Object.assign(state.snapshot, { wave: 3, isBossWave: false, endlessRulesVersion: 4 });
+    Object.assign(state.snapshot.bosses, {
+        endlessWave: { eliteIds: [], spawnedCounts: normal.enemySpawnList.map(() => 0), elites: [] },
+        endlessSchedule: { elapsedSeconds: 300, lastWave: 10, completedBossWave: 0, completedWave: 2, assessments },
+        spawnCounts: [{ wave: 10, entryIndex: 1, count: 0 }],
+    });
+    assert.equal(await state.save.hasUsableSave(BattleMode.ENDLESS), true, state.warnings.map(row => String(row[1])).join('\n'));
+    await state.save.prepareResume(BattleMode.ENDLESS);
+    assert.equal(state.save._pendingSnapshot.bosses.endlessSchedule.elapsedSeconds, 300);
+    assert.deepEqual(state.save._pendingSnapshot.bosses.endlessSchedule.assessments.map(entry => entry.wave), [5, 10]);
+    /** 新版不能缺失独立调度，否则必须明确拒绝。 */
+    delete state.snapshot.bosses.endlessSchedule;
+    assert.equal(await state.save.hasUsableSave(BattleMode.ENDLESS), false);
+    assert.match(String(state.warnings.at(-1)[1]), /缺少独立考核调度/);
 });
