@@ -176,8 +176,8 @@ export class UnitMove extends BaseWindow {
 
         const moveSpeed = this.unitStats.speed;
         this._moveDirection.set(this._flowDirection).multiplyScalar(moveSpeed);
-        if (this._crowdGroup === 3 || (this._localFlowNavigationEnabled || this._crowdGroup === 2)
-            && this._playerFlowTargetActive) {
+        // 避让不依赖玩家流场，追击骷髅兵等非玩家目标时同样保持间距。
+        if (this._crowdGroup === 3 || this._localFlowNavigationEnabled || this._crowdGroup === 2) {
             // 召唤物数量较少，离屏跟随时也维持间距，敌群继续按相机范围裁剪。
             if (this._crowdGroup !== 3) {
                 this._isInsideRvoCameraRange = app.combatData.battleVisualCullingSystem.isWorldPositionInsideRvoRange(
@@ -509,7 +509,7 @@ export class UnitMove extends BaseWindow {
     /** 攻击或待机只应用统一圈层计算的分离量，不重复搜索邻居 */
     public processStationarySeparation(deltaTime: number) {
         if (this._isMoving || this._crowdCorrection.lengthSqr() <= 0.0001
-            || this._crowdGroup !== 3 && !this._playerFlowTargetActive || !this.canApplyCrowdCorrection()) return;
+            || !this.canApplyCrowdCorrection()) return;
         this.node.getWorldPosition(this._worldPosition);
         if (this._crowdGroup !== 3) {
             this._isInsideRvoCameraRange = app.combatData.battleVisualCullingSystem.isWorldPositionInsideRvoRange(
@@ -654,7 +654,6 @@ export class UnitMove extends BaseWindow {
         agent.mobility = this.unitStats.unitController.isEnemySkillBehaviorLocked
             || app.combatData.battleEffectSystem.isUnitHardControlled(this.node)
             || app.combatData.battleEffectSystem.isUnitKnockedBack(this.node)
-            || (this._isMoving && !this._playerFlowTargetActive && this._crowdGroup !== 3)
             ? 0 : this._isMoving ? 1 : 0.2;
         agent.preferredX = this._isMoving ? this._flowDirection.x * agent.speed : 0;
         agent.preferredY = this._isMoving ? this._flowDirection.y * agent.speed : 0;

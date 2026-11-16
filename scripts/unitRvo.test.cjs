@@ -225,9 +225,9 @@ test('统一避让收集入口跳过Boss，不写入快照且不参与普通怪�
     assert.equal(movement._crowdSolver.pairCount, 1);
 });
 
-test('静止分离不穿墙，也不干扰击退、追击或离开玩家目标后的单位', () => {
+test('静止分离不穿墙，也不干扰击退、追击和离屏单位', () => {
     /** 每种限制分别使用新的重叠场景 */
-    for (const mode of ['wall', 'knockback', 'moving', 'target', 'offscreen', 'navigation']) {
+    for (const mode of ['wall', 'knockback', 'moving', 'offscreen', 'navigation']) {
         /** 当前限制场景 */
         const world = createWorld();
         const move = world.add(0, 0);
@@ -236,7 +236,6 @@ test('静止分离不穿墙，也不干扰击退、追击或离开玩家目标�
         if (mode === 'wall') world.app.combatData.playerCollisionSystem.isDirectPathClear = () => false;
         if (mode === 'knockback') world.app.combatData.battleEffectSystem.isUnitKnockedBack = () => true;
         if (mode === 'moving') move._isMoving = true;
-        if (mode === 'target') move.setPlayerFlowTargetActive(false);
         if (mode === 'offscreen') world.app.combatData.battleVisualCullingSystem.isWorldPositionInsideRvoRange = () => false;
         if (mode === 'navigation') move.setLocalFlowNavigationEnabled(false);
         move.processStationarySeparation(0.1);
@@ -311,4 +310,48 @@ test('攻击忙碌期间仍执行静止分离，死亡、硬控和暂停期间�
     world.app.commonModel.gameStatus = false;
     brain.processFrameTask(0.1);
     assert.equal(calls, 1);
+});
+
+
+test('怪物追击骷髅兵等非玩家目标时保留避让权重并应用侧向分离', () => {
+    /** 两只追击同一个非玩家目标的普通怪。 */
+    const world = createWorld();
+    const moves = [world.add(100, -10), world.add(100, 10)];
+    for (const move of moves) {
+        move.setPlayerFlowTargetActive(false);
+        move._isMoving = true;
+        move._targetWorldPosition.set(0, 0, 0);
+        move.updateFacingByX = () => {};
+        /** 非玩家追击不应被标记成不可推动的障碍。 */
+        const snapshot = {};
+        assert.equal(move.writeRadialCrowdAgent(snapshot), true);
+        assert.equal(snapshot.mobility, 1);
+    }
+    world.solve();
+    for (const move of moves) move.processMovement(0.1);
+    assert.ok(moves[0]._unitRuntime.worldPosition.y < -10);
+    assert.ok(moves[1]._unitRuntime.worldPosition.y > 10);
+    for (const move of moves) {
+        assert.equal(move._playerFlowTargetActive, false);
+        assert.ok(move._currentVelocity.lengthSqr() <= move.unitStats.speed ** 2 + 0.000001);
+    }
+});
+
+test('攻击骷髅兵的重叠怪物停止追击后仍能分开，不依赖玩家目标标记', () => {
+    /** 模拟十二只已进入攻击范围且目标不是玩家的怪物。 */
+    const world = createWorld();
+    const moves = Array.from({ length: 12 }, () => world.add(0, 0));
+    for (const move of moves) move.setPlayerFlowTargetActive(false);
+    for (let step = 0; step < 300; step++) {
+        world.solve();
+        for (const move of moves) move.processStationarySeparation(0.1);
+    }
+    for (let first = 0; first < moves.length; first++) {
+        for (let second = first + 1; second < moves.length; second++) {
+            /** 攻击状态下仍保持与玩家目标相同的代理间距。 */
+            const left = moves[first]._unitRuntime.worldPosition;
+            const right = moves[second]._unitRuntime.worldPosition;
+            assert.ok(Math.hypot(left.x - right.x, left.y - right.y) >= 29.9);
+        }
+    }
 });
