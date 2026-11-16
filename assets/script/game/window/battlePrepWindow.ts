@@ -6,6 +6,7 @@ import { TIPS_CONST_POOL_KEY } from '../common/tipsConst';
 import { BattleMode } from '../../model/combatData';
 import { TipsPopUpConfirmType, TipsPopUpWindowData } from './tipsPopUpWindow';
 import { RewardedVideoAdPlacement } from '../../framework/manager/sdkMgr';
+import { VerticalVirtualList } from '../../framework/base/verticalVirtualList';
 
 const { ccclass } = _decorator;
 
@@ -24,6 +25,20 @@ interface MapDataRow {
     mapKey: string;
     /** 进入关卡消耗的体力 */
     physical: number;
+}
+
+/** 单个复用关卡格子的组件与当前绑定编号 */
+interface LevelView {
+    /** 当前地图编号，零表示末行空格 */
+    mapId: number;
+    /** 关卡编号文本 */
+    label: Label;
+    /** 格子底图 */
+    grid: Sprite;
+    /** 锁定标记 */
+    lock: Node;
+    /** 选中标记 */
+    selected: Node;
 }
 
 /** 常规关卡格子颜色 */
@@ -46,8 +61,10 @@ export class BattlePrepWindow extends BaseWindow {
     /** 当前选中的地图编号 */
     private _selectedMapId: number = 1;
 
-    /** 当前选中的关卡节点 */
-    private _selectedLevelNode: Node = null;
+    /** 按可见行复用的关卡列表 */
+    private _levelList: VerticalVirtualList<number[]>;
+    /** 复用节点当前绑定的关卡与组件 */
+    private _levelViews = new Map<Node, LevelView>();
     /** 掉落品级节点按需扩容，切换关卡时复用。 */
     private readonly _dropGradeNodes: Node[] = [];
     /** 广告及扫荡结算期间阻止重复启动其他操作。 */
@@ -118,64 +135,108 @@ export class BattlePrepWindow extends BaseWindow {
             throw new Error('[BattlePrepWindow] 地图配置为空，无法初始化关卡列表');
         }
 
-        levelTemplateNode.active = false;
-        this._selectedMapId = unlockedMapIdList[unlockedMapIdList.length - 1];
-
-        for (let i = 0; i < mapIdList.length; i++) {
-            /** 当前地图编号 */
-            const mapId = mapIdList[i];
-            /** 当前地图配置 */
-            const mapData = mapDataTable[String(mapId)];
-            /** 当前关卡节点 */
-            const levelNode = instantiate(levelTemplateNode);
-            /** 关卡文本组件 */
-            const levelLabel = levelNode.getChildByName('txt').getComponent(Label);
-            /** 关卡格子图片组件 */
-            const levelGridSprite = levelNode.getChildByName('grid').getComponent(Sprite);
-            /** 是否锁定当前关卡 */
-            const isLocked = mapId > app.userModel.getMapHighestUnlockedLevel(mapData.mapKey);
-
-            levelNode.active = true;
-            levelLabel.string = String(mapData.smallLevel);
-            levelNode.getChildByName('lock').active = isLocked;
-            levelGridSprite.color = NORMAL_LEVEL_GRID_COLOR;
-            contentNode.addChild(levelNode);
-            if (!isLocked) {
-                this.bindClickEvent(levelNode, () => {
-                    this.selectLevel(mapId, levelNode);
-                });
-            }
-
-            if (mapId === this._selectedMapId) {
-                this.selectLevel(mapId, levelNode);
-            }
+        /** 关卡滚动组件 */
+        const scrollView = this.views['sceleLevel'].getChildByName('levelList').getComponent(ScrollView);
+        /** 沿用原网格的间距与留白 */
+        const layout = contentNode.getComponent(Layout);
+        /** 内容容器尺寸 */
+        const contentTransform = contentNode.getComponent(UITransform);
+        /** 单个关卡格子尺寸 */
+        const itemSize = levelTemplateNode.getComponent(UITransform).contentSize;
+        /** 每行关卡数量 */
+        const columnCount = Math.floor((contentTransform.width - layout.paddingLeft - layout.paddingRight + layout.spacingX)
+            / (itemSize.width + layout.spacingX));
+        /** 相邻两行的纵向距离 */
+        const stepHeight = itemSize.height + layout.spacingY;
+        /** 复用关卡行模板 */
+        const rowNode = new Node('levelRow');
+        rowNode.layer = levelTemplateNode.layer;
+        rowNode.addComponent(UITransform).setContentSize(contentTransform.width, stepHeight);
+        rowNode.addChild(levelTemplateNode);
+        levelTemplateNode.active = true;
+        for (let column = 0; column < columnCount; column++) {
+            /** 当前列关卡格子 */
+            const levelNode = column === 0 ? levelTemplateNode : instantiate(levelTemplateNode);
+            if (column > 0) rowNode.addChild(levelNode);
+            levelNode.setPosition(-contentTransform.width / 2 + layout.paddingLeft + itemSize.width / 2
+                + column * (itemSize.width + layout.spacingX), layout.spacingY / 2);
         }
-
-        this.scrollSelectedLevelToCenter(contentNode);
+        layout.enabled = false;
+        contentTransform.setAnchorPoint(0.5, 1);
+        contentNode.setPosition(0, scrollView.view.getComponent(UITransform).height / 2);
+        contentNode.addChild(rowNode);
+        this._levelList = new VerticalVirtualList<number[]>(this, {
+            scrollView,
+            contentNode,
+            templateNode: rowNode,
+            itemStepHeight: stepHeight,
+            paddingTop: layout.paddingTop,
+            // 保留列表末尾一整行空白；行步进已包含最后一行后的间距。
+            paddingBottom: itemSize.height,
+            itemLocalX: 0,
+            bufferCount: 2,
+            initItemNode: row => {
+                for (const levelNode of row.children) {
+                    /** 事件只绑定一次，点击时读取节点当前关卡编号 */
+                    const view: LevelView = {
+                        mapId: 0,
+                        label: levelNode.getChildByName('txt').getComponent(Label),
+                        grid: levelNode.getChildByName('grid').getComponent(Sprite),
+                        lock: levelNode.getChildByName('lock'),
+                        selected: levelNode.getChildByName('scele'),
+                    };
+                    this._levelViews.set(levelNode, view);
+                    this.bindClickEvent(levelNode, () => {
+                        if (view.mapId > 0 && !view.lock.active) {
+                            this.selectLevel(view.mapId);
+                            app.audioMgr.playClickClip();
+                        }
+                    }, false);
+                }
+            },
+            renderItem: (row, mapIds) => {
+                for (let column = 0; column < columnCount; column++) {
+                    /** 本列关卡节点 */
+                    const levelNode = row.children[column];
+                    /** 当前节点的固定组件 */
+                    const view = this._levelViews.get(levelNode);
+                    /** 最后一行允许存在空格 */
+                    const mapId = mapIds[column];
+                    levelNode.active = mapId !== undefined;
+                    view.mapId = mapId === undefined ? 0 : mapId;
+                    view.selected.active = mapId === this._selectedMapId;
+                    if (mapId !== undefined) {
+                        /** 当前关卡配置 */
+                        const mapData = mapDataTable[String(mapId)];
+                        view.label.string = String(mapData.smallLevel);
+                        view.lock.active = mapId > app.userModel.getMapHighestUnlockedLevel(mapData.mapKey);
+                        view.grid.color = NORMAL_LEVEL_GRID_COLOR;
+                    }
+                }
+            },
+        });
+        this.selectLevel(unlockedMapIdList[unlockedMapIdList.length - 1]);
+        /** 地图编号按行分组，数据量不影响节点池容量 */
+        const rows: number[][] = [];
+        for (let index = 0; index < mapIdList.length; index += columnCount) {
+            rows.push(mapIdList.slice(index, index + columnCount));
+        }
+        this._levelList.setDataList(rows);
+        /** 默认选中关卡所在的虚拟行 */
+        const selectedRow = Math.floor(mapIdList.indexOf(this._selectedMapId) / columnCount);
+        this.scrollSelectedLevelToCenter(contentNode, layout.paddingTop + selectedRow * stepHeight + itemSize.height / 2);
     }
 
     /** 将默认选中关卡滚动至可视区域中心 */
-    private scrollSelectedLevelToCenter(contentNode: Node) {
+    private scrollSelectedLevelToCenter(contentNode: Node, selectedLevelTopOffset: number) {
         /** 关卡滚动列表节点 */
         const levelListNode = this.views['sceleLevel'].getChildByName('levelList');
         /** 关卡滚动组件 */
         const levelScrollView = levelListNode.getComponent(ScrollView);
-        /** 关卡网格布局组件 */
-        const levelLayout = contentNode.getComponent(Layout);
-        /** 关卡节点尺寸组件 */
-        const levelTransform = contentNode.getChildByName('level').getComponent(UITransform);
-
-        // 为列表末尾预留一整行空白，避免最后一行选中关卡紧贴可视区域底部。
-        levelLayout.paddingBottom = levelTransform.height + levelLayout.spacingY;
-
-        levelLayout.updateLayout();
-
         /** 列表内容尺寸组件 */
         const contentTransform = contentNode.getComponent(UITransform);
         /** 滚动可视区域尺寸组件 */
         const viewTransform = levelScrollView.view.getComponent(UITransform);
-        /** 选中关卡到内容顶部的距离 */
-        const selectedLevelTopOffset = -this._selectedLevelNode.position.y;
         /** 选中关卡居中时的目标滚动距离 */
         const targetScrollOffset = selectedLevelTopOffset - viewTransform.height / 2;
         /** 列表允许的最大滚动距离 */
@@ -184,17 +245,13 @@ export class BattlePrepWindow extends BaseWindow {
         const scrollOffset = Math.max(0, Math.min(targetScrollOffset, maxScrollOffset));
 
         levelScrollView.scrollToOffset(new Vec2(0, scrollOffset), 0);
+        this._levelList.refreshVisibleItems();
     }
 
     /** 选择指定关卡 */
-    private selectLevel(mapId: number, levelNode: Node) {
-        if (this._selectedLevelNode !== null) {
-            this._selectedLevelNode.getChildByName('scele').active = false;
-        }
-
+    private selectLevel(mapId: number) {
         this._selectedMapId = mapId;
-        this._selectedLevelNode = levelNode;
-        levelNode.getChildByName('scele').active = true;
+        for (const view of this._levelViews.values()) view.selected.active = view.mapId === mapId;
         /** 当前选中关卡的地图配置 */
         const mapData = app.dataConfig.getTable<Record<string, MapDataRow>>('mapData')[String(mapId)];
         this.views['titleBg'].getChildByName('txt').getComponent(Label).string = mapData.name;

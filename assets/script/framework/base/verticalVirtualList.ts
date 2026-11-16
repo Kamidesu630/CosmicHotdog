@@ -1,4 +1,4 @@
-import { Component, instantiate, Node, ScrollView, UITransform } from 'cc';
+import { Component, instantiate, Node, ScrollView, UITransform, Vec2 } from 'cc';
 
 /** 固定高度纵向虚拟列表配置 */
 export interface VerticalVirtualListConfig<T> {
@@ -12,6 +12,8 @@ export interface VerticalVirtualListConfig<T> {
     itemStepHeight: number;
     /** 内容顶部边距 */
     paddingTop: number;
+    /** 内容底部边距，未指定时不额外留白 */
+    paddingBottom?: number;
     /** 列表项横向坐标 */
     itemLocalX: number;
     /** 可视区域外的缓冲条数 */
@@ -63,6 +65,15 @@ export class VerticalVirtualList<T> {
         this._dataList = dataList;
         this.ensureItemNodePool();
         this.updateContentHeight();
+        /** 数据缩减后将滚动位置收敛到新边界，避免筛选或消耗物品后停在空白区 */
+        const scrollOffset = this._config.scrollView.getScrollOffset();
+        /** 当前内容允许的最大纵向偏移 */
+        const maxOffsetY = Math.max(0, this._config.contentNode.getComponent(UITransform).height
+            - this._config.scrollView.view.getComponent(UITransform).height);
+        if (scrollOffset.y < 0 || scrollOffset.y > maxOffsetY) {
+            this._config.scrollView.stopAutoScroll();
+            this._config.scrollView.scrollToOffset(new Vec2(scrollOffset.x, Math.max(0, Math.min(scrollOffset.y, maxOffsetY))), 0);
+        }
         if (this._dataList.length <= 0) {
             this.clearBinding();
             return;
@@ -78,6 +89,11 @@ export class VerticalVirtualList<T> {
             return;
         }
         this._config.renderItem(itemNode, this._dataList[dataIndex], dataIndex);
+    }
+
+    /** 程序定位滚动位置后立即同步可见节点，不等待滚动事件 */
+    public refreshVisibleItems() {
+        this.refreshVisibleItem(false);
     }
 
     /** 滚动时延迟到本帧末尾合并刷新 */
@@ -171,6 +187,7 @@ export class VerticalVirtualList<T> {
     /** 整段重绑节点，仅用于首次显示、数据变更与跨屏滚动 */
     private rebindVisibleRangeFully(firstDataIndex: number, poolCount: number, dataCount: number) {
         this._dataIndexNodeMap.clear();
+        this._nodeDataIndexMap.clear();
         for (let i = 0; i < poolCount; i++) {
             this.bindItemNodeToDataIndex(this._itemNodePool[i], firstDataIndex + i, dataCount);
         }
@@ -216,7 +233,9 @@ export class VerticalVirtualList<T> {
     private updateContentHeight() {
         const contentTransform = this._config.contentNode.getComponent(UITransform);
         const viewHeight = this._config.scrollView.view.getComponent(UITransform).height;
-        const contentHeight = this._config.paddingTop + this._dataList.length * this._config.itemStepHeight;
+        /** 可选底部留白，未配置的现有列表保持原高度规则 */
+        const paddingBottom = this._config.paddingBottom === undefined ? 0 : this._config.paddingBottom;
+        const contentHeight = this._config.paddingTop + this._dataList.length * this._config.itemStepHeight + paddingBottom;
         contentTransform.setContentSize(contentTransform.width, Math.max(viewHeight, contentHeight));
     }
 

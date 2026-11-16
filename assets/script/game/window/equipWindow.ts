@@ -1,4 +1,4 @@
-import { _decorator, Canvas, director, EventTouch, instantiate, isValid, Label, Layout, Node, Prefab, ScrollView, Sprite, SpriteFrame } from 'cc';
+import { _decorator, Canvas, director, EventTouch, instantiate, isValid, Label, Layout, Node, Prefab, ScrollView, Sprite, SpriteFrame, UITransform } from 'cc';
 import { BaseWindow } from '../../framework/base/baseWindow';
 import app from '../../app';
 import { AppEventType } from '../../appEventType';
@@ -8,6 +8,7 @@ import type { HeroEquipWindowData } from './heroWindow';
 import { HERO_MAX_STAR } from '../../cfg/heroStarGrowthData';
 import { BattlePauseReason, BattlePauseSystem } from '../battle/systems/battlePauseSystem';
 import type { ItemPopWindowData } from './itemPopWindow';
+import { VerticalVirtualList } from '../../framework/base/verticalVirtualList';
 
 /** 局内复用装备页，关闭时只释放本页持有的暂停来源 */
 export interface EquipWindowData extends HeroEquipWindowData {
@@ -33,6 +34,9 @@ interface EquipmentView {
     itemId: number;
 }
 
+/** 仓库统一展示装备实例与局内道具 */
+type WarehouseItem = EquipmentInstance | { itemId: number; count: number };
+
 @ccclass('equipWindow')
 export class EquipWindow extends BaseWindow {
     /** 当前界面是否服务于局内装备 */
@@ -52,8 +56,12 @@ export class EquipWindow extends BaseWindow {
     private _heroVersion = 0;
     /** 六个固定装备槽 */
     private _slots: EquipmentView[] = [];
-    /** 仓库展示项复用池 */
-    private _items: EquipmentView[] = [];
+    /** 仅缓存可视行与缓冲行内的仓库组件 */
+    private _itemViews = new Map<Node, EquipmentView>();
+    /** 仓库按行复用的虚拟列表 */
+    private _warehouseList: VerticalVirtualList<WarehouseItem[]>;
+    /** 从预制体宽度和间距计算的仓库列数 */
+    private _warehouseColumnCount = 0;
     /** 当前唯一选中项 */
     private _selected: EquipmentView = null;
     /** 仓库项模板 */
@@ -137,8 +145,7 @@ export class EquipWindow extends BaseWindow {
         if (this._isBattle) this._heroId = app.userModel.useHeroId;
         this._content = this.views['warehouseContent'];
         this._itemTemplate = this.views['warehouseItem'];
-        this._itemTemplate.active = false;
-        this._content.getComponent(Layout).resizeMode = Layout.ResizeMode.CONTAINER;
+        this.initializeWarehouseList();
         this.bindClickEvent(this.views['close'].getChildByName('btn'), this.onClickClose, true, 'close');
         this.initializeWarehouseControls();
         await app.heroRuntimeData.ensureInitialized();
@@ -183,6 +190,84 @@ export class EquipWindow extends BaseWindow {
         }
         // 首次打开时列表已完成布局，立即定位顶部；后续装备刷新保留滚动位置。
         this.views['warehouse'].getComponent(ScrollView).scrollToTop(0);
+        this._warehouseList.refreshVisibleItems();
+    }
+
+    /** 沿用预制体网格尺寸，仅创建可视行与缓冲行 */
+    private initializeWarehouseList() {
+        /** 仓库滚动组件 */
+        const scrollView = this.views['warehouse'].getComponent(ScrollView);
+        /** 原网格布局参数 */
+        const layout = this._content.getComponent(Layout);
+        /** 内容容器尺寸 */
+        const contentTransform = this._content.getComponent(UITransform);
+        /** 单个物品尺寸 */
+        const itemSize = this._itemTemplate.getComponent(UITransform).contentSize;
+        /** 每行物品数量 */
+        const columnCount = Math.floor((contentTransform.width - layout.paddingLeft - layout.paddingRight + layout.spacingX)
+            / (itemSize.width + layout.spacingX));
+        this._warehouseColumnCount = columnCount;
+        /** 相邻两行的纵向距离 */
+        const stepHeight = itemSize.height + layout.spacingY;
+        /** 可复用整行模板 */
+        const rowNode = new Node('warehouseRow');
+        rowNode.layer = this._itemTemplate.layer;
+        rowNode.addComponent(UITransform).setContentSize(contentTransform.width, stepHeight);
+        rowNode.addChild(this._itemTemplate);
+        this._itemTemplate.active = true;
+        for (let column = 0; column < columnCount; column++) {
+            /** 当前列的图标节点 */
+            const iconNode = column === 0 ? this._itemTemplate : instantiate(this._itemTemplate);
+            if (column > 0) rowNode.addChild(iconNode);
+            iconNode.setPosition(-contentTransform.width / 2 + layout.paddingLeft + itemSize.width / 2
+                + column * (itemSize.width + layout.spacingX), layout.spacingY / 2);
+        }
+        layout.enabled = false;
+        contentTransform.setAnchorPoint(0.5, 1);
+        this._content.setPosition(0, scrollView.view.getComponent(UITransform).height / 2);
+        this._content.addChild(rowNode);
+        this._warehouseList = new VerticalVirtualList<WarehouseItem[]>(this, {
+            scrollView,
+            contentNode: this._content,
+            templateNode: rowNode,
+            itemStepHeight: stepHeight,
+            paddingTop: layout.paddingTop,
+            paddingBottom: layout.paddingBottom - layout.spacingY,
+            itemLocalX: 0,
+            bufferCount: 2,
+            initItemNode: row => {
+                for (const iconNode of row.children) this._itemViews.set(iconNode, this.createView(iconNode));
+            },
+            renderItem: (row, items) => {
+                for (let column = 0; column < columnCount; column++) {
+                    /** 本列复用的组件缓存 */
+                    const view = this._itemViews.get(row.children[column]);
+                    /** 最后一行允许不足整行 */
+                    const item = items[column];
+                    app.uiMgr.hideItemDesc(view.node);
+                    view.node.active = item !== undefined;
+                    if (item === undefined) {
+                        view.uid = 0;
+                        view.itemId = 0;
+                        view.itemIcon.showEmpty();
+                    } else if ('uid' in item) {
+                        this.renderItem(view, item);
+                    } else {
+                        view.uid = 0;
+                        view.itemId = item.itemId;
+                        view.itemIcon.setData({ itemId: item.itemId, count: item.count,
+                            descriptionEnabled: ![20006, 20008, 20009, 20010, 20011, 20012].includes(item.itemId),
+                            tagText: item.itemId === 501 ? '临时' : undefined });
+                    }
+                }
+            },
+        });
+        scrollView.node.on(ScrollView.EventType.SCROLL_BEGAN, this.hideWarehouseDescriptions, this);
+    }
+
+    /** 滚动及数据刷新时关闭旧图标说明，避免说明跟随复用节点跳转 */
+    private hideWarehouseDescriptions() {
+        for (const view of this._itemViews.values()) app.uiMgr.hideItemDesc(view.node);
     }
 
     /** 缓存角色信息与列表按钮，保持预制体节点名称 */
@@ -215,6 +300,7 @@ export class EquipWindow extends BaseWindow {
                 }
                 this.refreshWarehouse();
                 this.views['warehouse'].getComponent(ScrollView).scrollToTop(0);
+                this._warehouseList.refreshVisibleItems();
             });
         }
         this._sortButton = layout.getChildByName('type_5');
@@ -240,6 +326,7 @@ export class EquipWindow extends BaseWindow {
                 this.setSortExpanded(false);
                 this.refreshWarehouse();
                 this.views['warehouse'].getComponent(ScrollView).scrollToTop(0);
+                this._warehouseList.refreshVisibleItems();
             });
         }
         this._sortButton.on(Node.EventType.TOUCH_END, this.onSortButtonTouch, this);
@@ -354,7 +441,7 @@ export class EquipWindow extends BaseWindow {
         return view;
     }
 
-    /** 按事件刷新装备与仓库，仓库项只扩容并复用 */
+    /** 按事件刷新装备与仓库，只渲染仓库可视行 */
     private refresh() {
         this.selectView(null);
         this._heroName.string = app.heroRuntimeData.getHeroRuntime(this._heroId).name;
@@ -404,33 +491,15 @@ export class EquipWindow extends BaseWindow {
         });
         /** 局内道具固定占据前排，不参与装备筛选和排序 */
         const consumables = this._isBattle ? app.combatData.getBattleConsumableItems() : [];
-        /** 道具与装备合计展示项数 */
-        const total = consumables.length + warehouse.length;
-        for (let i = this._items.length; i < total; i++) {
-            /** 新增的仓库展示项 */
-            const node = instantiate(this._itemTemplate);
-            this._content.addChild(node);
-            this._items.push(this.createView(node));
+        /** 道具固定在前，装备保持现有筛选和排序结果 */
+        const items: WarehouseItem[] = [...consumables, ...warehouse.map(entry => entry.item)];
+        /** 按预制体列数组织虚拟行 */
+        const rows: WarehouseItem[][] = [];
+        for (let index = 0; index < items.length; index += this._warehouseColumnCount) {
+            rows.push(items.slice(index, index + this._warehouseColumnCount));
         }
-        for (let i = 0; i < this._items.length; i++) {
-            /** 当前仓库项 */
-            const view = this._items[i];
-            view.node.active = i < total;
-            if (view.node.active) {
-                if (i < consumables.length) {
-                    /** 固定前排道具，勾玉始终为第一格 */
-                    const item = consumables[i];
-                    view.uid = 0;
-                    view.itemId = item.itemId;
-                    view.itemIcon.setData({ itemId: item.itemId, count: item.count,
-                        descriptionEnabled: ![20006, 20008, 20009, 20010, 20011, 20012].includes(item.itemId),
-                        tagText: item.itemId === 501 ? '临时' : undefined });
-                } else this.renderItem(view, warehouse[i - consumables.length].item);
-            } else {
-                view.itemIcon.showEmpty();
-            }
-        }
-        this._content.getComponent(Layout).updateLayout();
+        this.hideWarehouseDescriptions();
+        this._warehouseList.setDataList(rows);
     }
 
     /** 将装备实例转换为通用图标数据，保留详情所需实例编号 */

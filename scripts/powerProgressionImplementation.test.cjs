@@ -263,7 +263,7 @@ test('胜利精英的装备来源跨存档保留，开箱仍使用精英饰品�
 
 test('选关面板展示配置推荐值，切换关卡立即同步', () => {
     /** 当前选关配置入口。 */
-    const app = { dataConfig: { getTable: read }, userModel: { useHeroId: 2 },
+    const app = { dataConfig: { getTable: read }, userModel: { useHeroId: 2, hasClearedMap: () => false },
         heroDataSystem: { getHeroPower: () => ({ totalPower: 40000 }) } };
     /** 提取正式选择方法，界面仅提供固定节点结构。 */
     const Prep = extractClass('assets/script/game/window/battlePrepWindow.ts', ['selectLevel'],
@@ -272,7 +272,7 @@ test('选关面板展示配置推荐值，切换关卡立即同步', () => {
     const title = { string: '' }, power = { string: '' };
     /** 最小固定节点，与预制体的combat/num对应。 */
     const node = label => ({ getChildByName: () => ({ getComponent: () => label }) });
-    const prep = Object.assign(new Prep(), { _selectedLevelNode: null, views: { titleBg: node(title), combat: node(power) }, updatePhysicalCost() {}, async updateDropGrades() {} });
+    const prep = Object.assign(new Prep(), { _levelViews: new Map(), views: { titleBg: node(title), combat: node(power), through: {} }, updatePhysicalCost() {}, async updateDropGrades() {} });
     for (const [stage, expected] of [[1, '200'], [100, '40000'], [200, '80000']]) {
         prep.selectLevel(stage, { getChildByName: () => ({ active: false }) });
         assert.equal(power.string, expected);

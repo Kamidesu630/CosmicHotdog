@@ -4,6 +4,32 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { extractClass, readConfig } = require('./phase0TestHelpers.cjs');
+/** 正式虚拟列表和真实预制体测试环境。 */
+const { cc, buildPrefab, VerticalVirtualList } = require('./virtualListTestHelpers.cjs');
+
+/** 初始化正式选关列表，选择业务单独记录以隔离资源加载。 */
+function createLevelContext(table, mapId, highestUnlocked) {
+    /** 正式窗口中的关卡容器。 */
+    const root = buildPrefab('assets/res/lobby/ui/battlePrepWindow/prefab/window/battlePrepWindow.prefab');
+    const sceleLevel = root.getChildByName('sceleLevel');
+    /** 本次业务选择记录。 */
+    const selected = [];
+    const app = { combatData: { mapId }, dataConfig: { getTable: () => table }, userModel: { getMapHighestUnlockedLevel: () => highestUnlocked }, audioMgr: { playClickClip() {} } };
+    const Window = extractClass('assets/script/game/window/battlePrepWindow.ts', ['initLevelList', 'scrollSelectedLevelToCenter'], {
+        ...cc, app, VerticalVirtualList, NORMAL_LEVEL_GRID_COLOR: 'normal',
+    });
+    const window = Object.assign(new Window(), {
+        views: { sceleLevel }, _levelViews: new Map(),
+        callbacks: [], scheduleOnce: cc.Component.prototype.scheduleOnce, flush: cc.Component.prototype.flush,
+        bindClickEvent(node, callback) { node.click = callback; },
+        selectLevel(id) { this._selectedMapId = id; selected.push(id); },
+    });
+    window.initLevelList();
+    /** 可见格子按数据顺序排列。 */
+    const visible = () => [...window._levelViews].filter(([node]) => node.active && node.parent.active)
+        .sort(([left], [right]) => right.parent.position.y - left.parent.position.y || left.position.x - right.position.x);
+    return { window, app, selected, visible };
+}
 
 test('地图大关、小关和组合编号配置完整，两份正式配置一致', () => {
     /** 正式地图配置及编号唯一性记录。 */
@@ -32,37 +58,16 @@ test('准备列表按大关筛选并按小关排序，显示小关且解锁仍�
         102: { bigLevel: 2, smallLevel: 1, mapKey: 'forest' },
         103: { bigLevel: 2, smallLevel: 3, mapKey: 'forest' },
     };
-    /** 模拟固定层级组件，仅隔离Cocos节点创建。 */
-    function makeLevel() {
-        const children = { txt: { getComponent: () => label }, grid: { getComponent: () => grid }, lock: {}, scele: {} };
-        const label = {};
-        const grid = {};
-        return { active: true, label, children, getChildByName: name => children[name] };
-    }
-    /** 模板、实际列表和节点绑定记录。 */
-    const template = makeLevel();
-    const levels = [];
-    const bound = [];
-    const selected = [];
-    const content = { getChildByName: () => template, addChild: node => levels.push(node) };
-    const app = { combatData: { mapId: 102 }, dataConfig: { getTable: () => table }, userModel: { getMapHighestUnlockedLevel: () => 102 } };
-    const Window = extractClass('assets/script/game/window/battlePrepWindow.ts', ['initLevelList'], {
-        app, instantiate: makeLevel, Label: 'Label', Sprite: 'Sprite', NORMAL_LEVEL_GRID_COLOR: 'normal',
-    });
-    const window = Object.assign(new Window(), {
-        views: { sceleLevel: { getChildByName: () => ({ getChildByName: () => ({ getChildByName: () => content }) }) } },
-        bindClickEvent: (node, callback) => bound.push({ node, callback }),
-        selectLevel: (id, node) => selected.push({ id, node }),
-        scrollSelectedLevelToCenter() {},
-    });
-    window.initLevelList();
-    assert.deepEqual(levels.map(node => node.label.string), ['1', '2', '3']);
-    assert.deepEqual(levels.map(node => node.children.lock.active), [false, false, true]);
+    /** 运行正式列表，验证排序、锁定与复用点击绑定。 */
+    const { window, selected, visible } = createLevelContext(table, 102, 102);
+    assert.deepEqual(visible().map(([, view]) => view.label.string), ['1', '2', '3']);
+    assert.deepEqual(visible().map(([, view]) => view.lock.active), [false, false, true]);
     assert.equal(window._selectedMapId, 101);
-    assert.equal(selected[0].id, 101);
-    assert.equal(bound.length, 2);
-    bound[0].callback();
-    assert.equal(selected.at(-1).id, 102);
+    assert.equal(selected[0], 101);
+    visible()[0][0].click();
+    assert.equal(selected.at(-1), 102);
+    visible()[2][0].click();
+    assert.equal(selected.at(-1), 102);
 });
 
 test('功能锁定提示组合大关和小关，不使用唯一id或手写旧编号', () => {
@@ -79,32 +84,54 @@ test('教程结束后准备列表切回正式关卡，新玩家展示第1关，�
     for (const highestUnlocked of [1, 20]) {
         /** 包含独立教程大关的真实运行配置 */
         const table = readConfig('mapData');
-        /** 本次创建的正式关卡条目 */
-        const levels = [];
-        function makeLevel() {
-            /** 固定模板的显示子节点 */
-            const label = {};
-            const children = { txt: { getComponent: () => label }, grid: { getComponent: () => ({}) }, lock: {}, scele: {} };
-            return { label, children, getChildByName: name => children[name] };
-        }
-        /** 准备列表模板与内容容器 */
-        const content = { getChildByName: makeLevel, addChild: node => levels.push(node) };
-        const app = { combatData: { mapId: 0 }, dataConfig: { getTable: () => table },
-            userModel: { getMapHighestUnlockedLevel: () => highestUnlocked } };
-        const Prep = extractClass('assets/script/game/window/battlePrepWindow.ts', ['initLevelList'], {
-            app, instantiate: makeLevel, Label: 'Label', Sprite: 'Sprite', NORMAL_LEVEL_GRID_COLOR: 'normal',
-        });
-        const prep = Object.assign(new Prep(), {
-            views: { sceleLevel: { getChildByName: () => ({ getChildByName: () => ({ getChildByName: () => content }) }) } },
-            bindClickEvent() {}, selectLevel() {}, scrollSelectedLevelToCenter() {},
-        });
-        prep.initLevelList();
+        /** 真实网格尺寸下仅创建可见行与缓冲行。 */
+        const { window: prep, app, visible } = createLevelContext(table, 0, highestUnlocked);
         assert.equal(app.combatData.mapId, 1);
         assert.equal(prep._selectedMapId, highestUnlocked);
-        assert.equal(levels.length, 200);
-        assert.equal(levels[0].label.string, '1');
-        assert.equal(levels.some(node => node.label.string === '0'), false);
-        assert.equal(levels[highestUnlocked - 1].children.lock.active, false);
-        assert.equal(levels[highestUnlocked].children.lock.active, true);
+        assert.equal(prep._levelList._dataList.flat().length, 200);
+        assert.equal(prep._levelViews.size, 25);
+        assert.equal(visible().some(([, view]) => view.label.string === '0'), false);
+        assert.equal(visible().find(([, view]) => view.mapId === highestUnlocked)[1].lock.active, false);
+        assert.equal(visible().find(([, view]) => view.mapId === highestUnlocked + 1)[1].lock.active, true);
     }
+});
+
+test('二百关列表居中定位后反复跨屏滚动，选中状态与点击编号随数据复用', () => {
+    /** 使用正式关卡表和布局，最高解锁关卡处于列表末段。 */
+    const table = readConfig('mapData');
+    const { window, visible } = createLevelContext(table, 1, 180);
+    /** 接入正式选择方法，隔离掉落图片等资源加载。 */
+    const app = { dataConfig: { getTable: () => table }, userModel: { useHeroId: 1, hasClearedMap: id => id < 180 },
+        heroDataSystem: { getHeroPower: () => ({ totalPower: 80000 }) } };
+    const Select = extractClass('assets/script/game/window/battlePrepWindow.ts', ['selectLevel'], { ...cc, app });
+    window.selectLevel = Select.prototype.selectLevel;
+    window.views.titleBg = { getChildByName: () => ({ getComponent: () => ({}) }) };
+    window.views.combat = { getChildByName: () => ({ getComponent: () => ({}) }) };
+    window.views.through = {};
+    window.updatePhysicalCost = () => {};
+    window.updateDropGrades = async () => {};
+    /** 所有节点在滚动中保持原实例。 */
+    const nodes = [...window._levelViews.keys()];
+    const scroll = window.views.sceleLevel.getChildByName('levelList').getComponent(cc.ScrollView);
+    const initialOffset = scroll.getScrollOffset().y;
+    assert.ok(initialOffset > 0);
+    assert.deepEqual(visible().filter(([, view]) => view.selected.active).map(([, view]) => view.mapId), [180]);
+    for (const offset of [0, 1200, 0, initialOffset, initialOffset - 71.1, initialOffset]) {
+        scroll.scrollToOffset(new cc.Vec2(0, offset));
+        window.flush();
+        assert.deepEqual([...window._levelViews.keys()], nodes);
+        assert.ok(visible().filter(([, view]) => view.selected.active).every(([, view]) => view.mapId === 180));
+        assert.equal(new Set(visible().map(([, view]) => view.mapId)).size, visible().length);
+    }
+    /** 复用后的点击读取当前编号；锁定格子不改变业务选择。 */
+    visible().find(([, view]) => view.mapId === 179)[0].click();
+    assert.equal(window._selectedMapId, 179);
+    assert.deepEqual(visible().filter(([, view]) => view.selected.active).map(([, view]) => view.mapId), [179]);
+    visible().find(([, view]) => view.mapId === 181)[0].click();
+    assert.equal(window._selectedMapId, 179);
+    scroll.scrollToOffset(new cc.Vec2(0, 0));
+    window.flush();
+    visible()[0][0].click();
+    assert.equal(window._selectedMapId, 1);
+    assert.deepEqual(visible().filter(([, view]) => view.selected.active).map(([, view]) => view.mapId), [1]);
 });

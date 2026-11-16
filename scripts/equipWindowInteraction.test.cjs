@@ -4,64 +4,17 @@ const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
 const ts = require('typescript');
+/** 共享引擎替身与正式虚拟列表。 */
+const { cc, buildPrefab, VerticalVirtualList } = require('./virtualListTestHelpers.cjs');
 
 /** 项目根目录 */
 const root = path.resolve(__dirname, '..');
-/** 当前装备预制体 */
-const prefab = JSON.parse(fs.readFileSync(path.join(root, 'assets/res/lobby/ui/equipWindow/prefab/window/equipWindow.prefab'), 'utf8'));
-
 /** 使用真实预制体的节点与文字构建交互测试环境 */
 function createContext() {
-    /** 最小节点替身，缺失固定节点时直接报错 */
-    class Node {
-        static EventType = { TOUCH_START: 'start', TOUCH_END: 'end' };
-        /** 子节点 */
-        children = [];
-        /** 注册的事件监听 */
-        events = new Map();
-        /** 节点显示状态 */
-        active = true;
-        /** 节点缩放 */
-        scale = { x: 1, y: 1, z: 1 };
-        constructor(name) { this.name = name; }
-        addChild(child) { child.parent = this; this.children.push(child); }
-        getChildByName(name) { return this.children.find(child => child.name === name); }
-        getComponent() { return this.component; }
-        setScale(x, y, z) { this.scale = { x, y, z }; }
-        isChildOf(ancestor) {
-            for (let parent = this.parent; parent; parent = parent.parent) {
-                if (parent === ancestor) return true;
-            }
-            return false;
-        }
-        on(type, handler, target) { this.events.set(type, event => handler.call(target, event)); }
-        off(type) { this.events.delete(type); }
-    }
-    /** 还原节点和排序选项的预制体文字 */
-    function build(index) {
-        /** 序列化节点 */
-        const data = prefab[index];
-        /** 当前测试节点 */
-        const node = new Node(data._name);
-        if (data._children !== undefined) {
-            for (const child of data._children) node.addChild(build(child.__id__));
-            for (const ref of data._components) {
-                /** 序列化组件 */
-                const component = prefab[ref.__id__];
-                if (component.__type__ === 'cc.Label') node.component = { string: component._string };
-            }
-        }
-        return node;
-    }
-    /** 星星克隆时复制完整子节点 */
-    function clone(template) {
-        /** 当前星星节点 */
-        const node = new Node(template.name);
-        for (const child of template.children) node.addChild(clone(child));
-        return node;
-    }
+    /** 节点统一使用共享引擎替身。 */
+    const { Node } = cc;
     /** 界面基类，保存实际绑定的点击回调 */
-    class BaseWindow {
+    class BaseWindow extends cc.Component {
         /** 预注册节点表 */
         views = {};
         bindClickEvent(node, handler) { node.click = handler.bind(this); }
@@ -90,6 +43,7 @@ function createContext() {
     let starLevel = 2;
     /** 当前测试应用依赖 */
     const app = {
+        uiMgr: { hideItemDesc() {} },
         audioMgr: { playClickClip() {} },
         userModel: { useHeroId: 1, equipment: {
             getWarehouseInstances: () => warehouse.map(item => ({ ...item })),
@@ -105,11 +59,12 @@ function createContext() {
     };
     /** 正式脚本的运行依赖 */
     const dependencies = {
-        cc: { _decorator: { ccclass: () => target => target }, Node, instantiate: clone,
+        cc: { ...cc, instantiate: cc.instantiate,
             director: { getScene: () => ({ getComponentInChildren: () => ({ node: canvas }) }) } },
         '../../framework/base/baseWindow': { BaseWindow }, '../../app': { default: app },
         '../../appEventType': {}, '../common/itemIcon': {}, '../../cfg/heroStarGrowthData': { HERO_MAX_STAR: 5 },
         '../battle/systems/battlePauseSystem': { BattlePauseReason: { BACKPACK: 'backpack' } },
+        '../../framework/base/verticalVirtualList': { VerticalVirtualList },
     };
     /** 转译后的正式装备界面模块 */
     const module = { exports: {} };
@@ -123,21 +78,25 @@ function createContext() {
     }, module, module.exports);
     /** 正式窗口实例 */
     const window = new module.exports.EquipWindow();
-    window.node = build(1);
+    window.node = buildPrefab('assets/res/lobby/ui/equipWindow/prefab/window/equipWindow.prefab');
     for (const name of ['name', 'mainContent_2', 'combat', 'mainContent_1']) {
         window.views[name] = window.node.getChildByName(name);
     }
     for (const name of ['heal', 'attack']) window.views[name] = window.views.mainContent_1.getChildByName(name);
     window.views.warehouse = window.views.mainContent_2.getChildByName('warehouse');
-    window.views.warehouse.component = { scrollToTop() {} };
-    window._content = { getComponent: () => ({ updateLayout() {} }) };
-    window._items = warehouse.map(() => ({ node: new Node('item'), uid: 0, itemIcon: { setData() {}, showEmpty() {} } }));
+    window._content = window.views.warehouse.getChildByName('view').getChildByName('warehouseContent');
+    window._content.children.length = 0;
+    window._itemTemplate = buildPrefab('assets/res/common/prefab/itemIcon.prefab');
+    window._content.addChild(window._itemTemplate);
+    window.createView = node => ({ node, uid: 0, itemId: 0, itemIcon: { setData() {}, showEmpty() {} } });
+    window.initializeWarehouseList();
     window.initializeWarehouseControls();
     /** 获取当前展示的实例顺序 */
-    const visible = () => window._items.filter(view => view.node.active).map(view => view.uid);
+    const visible = () => window._content.children.filter(row => row.active).sort((left, right) => right.position.y - left.position.y)
+        .flatMap(row => row.children.filter(node => node.active).map(node => window._itemViews.get(node).uid));
     /** 分类按钮容器 */
     const filters = window.views.mainContent_2.getChildByName('title').getChildByName('layout');
-    return { window, warehouse, visible, filters, canvas, Node, setStars: value => { starLevel = value; } };
+    return { window, app, warehouse, visible, filters, canvas, Node, setStars: value => { starLevel = value; } };
 }
 
 test('全部、武器、防具、饰品筛选互斥，保留节点并正确隐藏多余条目', () => {
@@ -152,7 +111,7 @@ test('全部、武器、防具、饰品筛选互斥，保留节点并正确隐�
     filters.getChildByName('type_4').click();
     assert.deepEqual(visible(), [7, 4]);
     assert.deepEqual(window._filterImages.map(node => node.active), [false, false, false, true]);
-    assert.equal(window._items.length, 7);
+    assert.equal(window._itemViews.size, 30);
     assert.deepEqual(warehouse.map(item => item.uid), [1, 2, 3, 4, 5, 6, 7]);
     warehouse.length = 0;
     window.refreshWarehouse();
@@ -176,7 +135,7 @@ test('等级、品级和默认排序支持升降序，选定后更新文字并�
     assert.deepEqual(visible(), [3, 2, 5, 6, 1, 7, 4]);
     choose(3);
     assert.deepEqual(visible(), [2, 3, 5, 6, 1, 7, 4]);
-    assert.equal(window._sortLabel.string, window._sortList.getChildByName('type_3').getChildByName('btn').getChildByName('txt').component.string);
+    assert.equal(window._sortLabel.string, window._sortList.getChildByName('type_3').getChildByName('btn').getChildByName('txt').getComponent(cc.Label).string);
     assert.equal(window._sortList.active, false);
     assert.equal(window._sortArrow.scale.x, 1);
     assert.equal(window._sortArrow.scale.y, 1);
@@ -224,4 +183,61 @@ test('创建五颗星星，切换角色和进阶刷新时同步名称及亮星�
     assert.equal(window._heroName.string, '角色2');
     assert.deepEqual(window._starImages.map(node => node.active), [true, true, true, true, true]);
     assert.equal(window.views.name.getChildByName('layout').children.length, 5);
+});
+
+test('上千装备滚动到末尾仍复用固定节点，筛选缩减和清空后没有空白滞留', () => {
+    /** 使用正式仓库刷新与虚拟列表算法。 */
+    const { window, warehouse, visible, filters } = createContext();
+    warehouse.splice(0, warehouse.length, ...Array.from({ length: 1201 }, (_, index) => ({ uid: index + 1, itemId: index % 7 + 1, enhanceLevel: index % 20 + 1 })));
+    window.refreshWarehouse();
+    /** 初始节点池在后续滚动中保持不变。 */
+    const nodes = [...window._itemViews.keys()];
+    const scroll = window.views.warehouse.getComponent(cc.ScrollView);
+    const maxOffset = window._content.getComponent(cc.UITransform).height - scroll.view.getComponent(cc.UITransform).height;
+    scroll.scrollToOffset(new cc.Vec2(0, maxOffset));
+    window.flush();
+    assert.equal(visible().length, 25);
+    assert.equal(new Set(visible()).size, visible().length);
+    assert.deepEqual([...window._itemViews.keys()], nodes);
+    /** 改变排序再反向逐行滚动，检查全量重绑后的索引映射。 */
+    window._sortAscending = false;
+    window.refreshWarehouse();
+    for (let step = 1; step <= 8; step++) {
+        scroll.scrollToOffset(new cc.Vec2(0, Math.max(0, maxOffset - step * 100)));
+        window.flush();
+        assert.equal(new Set(visible()).size, visible().length);
+    }
+    filters.getChildByName('type_2').click();
+    assert.equal(scroll.getScrollOffset().y, 0);
+    assert.ok(visible().every(uid => warehouse[uid - 1].itemId === 1));
+    warehouse.splice(0, warehouse.length, { uid: 8001, itemId: 1, enhanceLevel: 1 });
+    window.refreshWarehouse();
+    assert.deepEqual(visible(), [8001]);
+    warehouse.length = 0;
+    window.refreshWarehouse();
+    assert.deepEqual(visible(), []);
+    assert.equal(scroll.getScrollOffset().y, 0);
+    assert.deepEqual([...window._itemViews.keys()], nodes);
+});
+
+test('局内道具保持前排顺序，复用后点击身份在道具与装备之间正确切换', () => {
+    /** 使用同一仓库脚本切换到局内数据入口。 */
+    const { window, app, warehouse } = createContext();
+    app.combatData = { battleEquipment: app.userModel.equipment, getBattleConsumableItems: () => [{ itemId: 501, count: 9 }, { itemId: 20006, count: 2 }] };
+    window._isBattle = true;
+    window.refreshWarehouse();
+    /** 节点按行和列排序后检查点击使用的当前身份。 */
+    const views = () => window._content.children.filter(row => row.active).sort((left, right) => right.position.y - left.position.y)
+        .flatMap(row => row.children.filter(node => node.active).map(node => window._itemViews.get(node)));
+    assert.deepEqual(views().slice(0, 2).map(view => [view.uid, view.itemId]), [[0, 501], [0, 20006]]);
+    assert.deepEqual(views().slice(2).map(view => view.uid), [3, 2, 5, 6, 1, 7, 4]);
+    app.combatData.getBattleConsumableItems = () => [];
+    window.refreshWarehouse();
+    assert.equal(views()[0].uid, 3);
+    assert.equal(views()[0].itemId, 0);
+    warehouse.length = 0;
+    app.combatData.getBattleConsumableItems = () => [{ itemId: 20006, count: 1 }];
+    window.refreshWarehouse();
+    assert.equal(views()[0].uid, 0);
+    assert.equal(views()[0].itemId, 20006);
 });
