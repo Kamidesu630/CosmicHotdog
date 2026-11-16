@@ -318,8 +318,27 @@ export class SkillRuntimeData {
                 /** 同等级重复刷新直接复用，避免重复应用组件配置。 */
                 const cached = this._endlessSkillConfigMap.get(skillId);
                 if (cached !== undefined && cached.level === skillLevel) return cached.config;
+                /** 原满级模板缺失时保留完整现场，禁止以默认配置继续运行。 */
+                const base = definition.configByLevel.get(maxLevel);
+                if (base === undefined || base === null) {
+                    /** 只在异常路径收集索引，不展开迭代器，不增加正常运行的序列化开销。 */
+                    const levels: { key: string; keyType: string; config: BattleSkillRuntimeConfig | string | null }[] = [];
+                    definition.configByLevel.forEach((config, level) => {
+                        levels.push({ key: String(level), keyType: typeof level, config: config === undefined ? 'undefined' : config });
+                    });
+                    throw new Error(`[SkillRuntimeData] 无尽武器满级模板缺失: ${JSON.stringify({
+                        build: 'endless-config-diag-20261116-01',
+                        skillId,
+                        skillLevel,
+                        maxLevel: String(maxLevel),
+                        mapSize: definition.configByLevel.size,
+                        levels,
+                        defaultConfig: definition.config,
+                        configLoad: this._dataConfig.getLoadDiagnostics(),
+                    })}`);
+                }
                 /** 本级突破配置仅由原满级数值推导。 */
-                const config = buildEndlessWeaponSkill(definition.configByLevel.get(maxLevel), skillLevel, maxLevel);
+                const config = buildEndlessWeaponSkill(base, skillLevel, maxLevel);
                 this._endlessSkillConfigMap.set(skillId, { level: skillLevel, config });
                 return config;
             }
