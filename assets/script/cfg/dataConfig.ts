@@ -76,10 +76,6 @@ export class DataConfig {
 
     /** 是否已完成配置加载 */
     private _loaded = false;
-    /** 本次启动配置的实际来源，仅用于异常诊断。 */
-    private _configLoadSource = '未加载';
-    /** 本次启动回退旧缓存时的远程更新失败原因。 */
-    private _configUpdateError = '';
     /** 配置加载失败信息（失败后复用，避免重复加载） */
     private _loadError: Error = null;
     /** 加载中的 Promise（并发复用） */
@@ -238,7 +234,6 @@ export class DataConfig {
         const nextCache = this.buildDataConfigCache(tableList);
         this._tableMap = nextCache.tableMap;
         this._idMapByTable = nextCache.idMapByTable;
-        this._configLoadSource = '本地分包';
         this._loaded = true;
     }
 
@@ -307,15 +302,6 @@ export class DataConfig {
         });
     }
 
-    /** 异常时读取本次启动的配置来源，不重新请求或序列化配置。 */
-    public getLoadDiagnostics() {
-        return {
-            source: this._configLoadSource,
-            cdnUrl: GAME_CONFIG_CDN_URL,
-            updateError: this._configUpdateError,
-        };
-    }
-
     /** 获取指定分组全部配置（仅适用于“数组型表”）。 */
     public getList<T extends DataConfigRow = DataConfigRow>(section: string): T[] {
         const list = this._tableMap[section];
@@ -362,15 +348,12 @@ export class DataConfig {
         let nextTableList: RemoteConfigTableData[];
         try {
             nextTableList = await this.loadRemoteTableList(cachedTableList, onProgress);
-            this._configLoadSource = '远程下载';
         } catch (error) {
             if (!hasCompleteCache) {
                 throw new Error(`[DataConfig] 远程配置更新失败且本地缓存不完整: ${this.getErrorMessage(error)}`);
             }
             console.warn(`[DataConfig] 远程配置更新失败，已使用完整本地缓存: ${this.getErrorMessage(error)}`);
             nextTableList = cachedTableList;
-            this._configLoadSource = '本地缓存';
-            this._configUpdateError = this.getErrorMessage(error);
             this.notifyLoadProgress(onProgress, '网络不可用，正在使用本地游戏配置...');
         }
         this.notifyLoadProgress(onProgress, '正在校验游戏配置...');

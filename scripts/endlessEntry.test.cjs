@@ -242,47 +242,6 @@ test('技能运行时缓存当前突破等级，普通模式不读取无尽缓�
     assert.equal(definitions.size, 1);
 });
 
-test('无尽满级模板异常时抛出诊断现场，不调用成长算法或写入缓存', () => {
-    /** 成长算法调用次数及异常时读取的配置来源。 */
-    let growthCalls = 0, diagnosticCalls = 0;
-    /** 正式查询方法，异常必须在进入成长算法之前暴露。 */
-    const Runtime = extractClass('assets/script/cfg/skillRuntimeData.ts', ['getSkillRuntimeConfig'], {
-        buildEndlessWeaponSkill() { growthCalls++; throw new Error('不应进入成长算法'); },
-    }, true);
-    /** 包含正常一级和损坏满级模板的实际索引。 */
-    const base = baseSkill(1002), definitions = new Map([[1, base], [5, undefined]]);
-    /** 模拟远程更新失败后使用完整缓存的配置来源。 */
-    const configLoad = { source: '本地缓存', cdnUrl: '测试配置地址', updateError: '请求超时' };
-    /** 独立运行实例，正常查询不得读取诊断或输出日志。 */
-    const runtime = Object.assign(new Runtime(), {
-        _endlessSkillConfigMap: new Map(),
-        _dataConfig: { getLoadDiagnostics() { diagnosticCalls++; return configLoad; } },
-        getSkillDefinition: () => ({ configByLevel: definitions, config: base }),
-    });
-    assert.equal(runtime.getSkillRuntimeConfig(1002, 1, true), base);
-    assert.equal(diagnosticCalls, 0);
-    assert.throws(() => runtime.getSkillRuntimeConfig(1002, 6, true), error => {
-        /** 从真实抛错正文读取可导出的完整现场。 */
-        const prefix = '[SkillRuntimeData] 无尽武器满级模板缺失: ';
-        assert.ok(error.message.startsWith(prefix));
-        const diagnostic = JSON.parse(error.message.slice(prefix.length));
-        assert.equal(diagnostic.build, 'endless-config-diag-20261116-01');
-        assert.equal(diagnostic.skillId, 1002);
-        assert.equal(diagnostic.skillLevel, 6);
-        assert.equal(diagnostic.maxLevel, '5');
-        assert.equal(diagnostic.mapSize, 2);
-        assert.deepEqual(diagnostic.levels.map(row => [row.key, row.keyType]), [['1', 'number'], ['5', 'number']]);
-        assert.equal(diagnostic.levels[1].config, 'undefined');
-        assert.deepEqual(diagnostic.defaultConfig, base);
-        assert.deepEqual(diagnostic.configLoad, configLoad);
-        assert.match(error.stack, /getSkillRuntimeConfig/);
-        return true;
-    });
-    assert.equal(diagnosticCalls, 1);
-    assert.equal(growthCalls, 0);
-    assert.equal(runtime._endlessSkillConfigMap.size, 0);
-});
-
 test('小游戏降级编译后正确读取无尽武器原等级与突破满级模板', () => {
     /** 正式技能运行时源码语法树。 */
     const filename = path.resolve(__dirname, '../assets/script/cfg/skillRuntimeData.ts');
