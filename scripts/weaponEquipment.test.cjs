@@ -137,7 +137,8 @@ test('全品质武器准确绑定开局词条，固定及随机增伤只作用�
             for (const entry of app.weaponEntryRuntimeData.weaponEntryRuntimeList) {
                 const bound = entry.entryId === row.weaponOptionId || entry.sourceWeaponEntryId === row.weaponOptionId;
                 assert.equal(weapon.skillDamageBonuses.has(entry.skillId), bound);
-                if (bound) assert.equal(weapon.skillDamageBonuses.get(entry.skillId), row.weaponEffectValues.reduce((sum, value) => sum + value, 0)
+                if (bound) assert.equal(weapon.skillDamageBonuses.get(entry.skillId),
+                    (item.weaponDamageBonusPercent === undefined ? row.weaponEffectValues.reduce((sum, value) => sum + value, 0) : item.weaponDamageBonusPercent)
                     + (item.weaponFeatures === undefined ? 0 : item.weaponFeatures.filter(feature => feature.key === 'damage').reduce((sum, feature) => sum + feature.value, 0)));
             }
             equipment.unequip(1, item.uid);

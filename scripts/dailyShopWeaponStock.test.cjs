@@ -61,6 +61,7 @@ test('商品生成后详情、重登和实际购买均不重抽，买前买后�
     const item = world.equipment.getWarehouseInstances()[0];
     assert.deepEqual(item.weaponFeatures, offer.weapon.weaponFeatures);
     assert.deepEqual(item.baseValues, offer.weapon.baseValues);
+    assert.equal(item.weaponDamageBonusPercent, offer.weapon.weaponDamageBonusPercent);
     assert.equal(world.user._gold, 10000000 - offer.price);
     assert.deepEqual(world.equipment.getWeaponFeatureDescriptions(item), world.equipment.getWeaponFeatureDescriptions(offer.weapon));
 });
@@ -88,10 +89,13 @@ test('整店刷新生成新武器特性，旧详情轮次无法购买新商品',
     const first = world.shop.getOffers()[0].weapon;
     withRandom(() => 0.999999, () => assert.equal(world.shop.refreshGoods(), true));
     const second = world.shop.getOffers()[0].weapon;
+    assert.equal(second.weaponDamageBonusPercent, 35);
     assert.notDeepEqual(first.weaponFeatures, second.weaponFeatures);
     assert.equal(world.shop.buy(1, revision), 'refreshed');
     assert.equal(world.equipment.warehouse.length, 0);
     assert.equal(world.user._gold, 10000000);
+    withRandom(() => { throw new Error('第二槽购买时不能重抽'); }, () => assert.equal(world.shop.buy(1, world.shop.revision), 'success'));
+    assert.equal(world.equipment.getWarehouseInstances()[0].weaponDamageBonusPercent, 35);
 });
 
 test('旧版当日陈列只补齐一次，保留商品编号、购买状态和广告次数', () => {

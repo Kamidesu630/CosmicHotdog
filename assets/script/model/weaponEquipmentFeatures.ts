@@ -29,6 +29,15 @@ interface FeatureRule {
     desc: string;
 }
 
+/** 基础武器词条对应的技能名，随机特性统一标明实际作用范围 */
+const WEAPON_SKILL_NAMES: Readonly<Record<number, string>> = {
+    1001: '咒灵力',
+    1002: '五雷法',
+    1005: '辟邪剑',
+    1006: '符箓',
+    1009: '八卦飞镜',
+};
+
 /** 通用权重100，专属权重15，进化技能继承对应基础武器的特性 */
 const FEATURE_RULES: readonly FeatureRule[] = [
     { key: 'cooldown', min: 10, max: 20, weight: 100, grade: 3, entry: 0, desc: '技能冷却缩短{value}%' },
@@ -38,12 +47,12 @@ const FEATURE_RULES: readonly FeatureRule[] = [
     { key: 'runeCount', min: 1, max: 1, weight: 15, grade: 4, entry: 1006, desc: '弹道数量+{value}' },
     { key: 'runeScatter', min: 10, max: 10, weight: 15, grade: 5, entry: 1006, desc: '每颗主弹道有{value}%概率额外扩散2颗' },
     { key: 'missileCount', min: 10, max: 10, weight: 15, grade: 4, entry: 1001, desc: '飞弹数量+{value}%' },
-    { key: 'missileBurst', min: 1, max: 1, weight: 15, grade: 5, entry: 1001, desc: '爆发式射击，一口气射出所有弹丸' },
+    { key: 'missileBurst', min: 1, max: 1, weight: 15, grade: 5, entry: 1001, desc: '攻击改为爆发式，一口气射出所有弹丸' },
     { key: 'lightningJump', min: 1, max: 1, weight: 15, grade: 4, entry: 1002, desc: '跳跃数量+{value}' },
-    { key: 'lightningNoDecay', min: 1, max: 1, weight: 15, grade: 5, entry: 1002, desc: '雷法跳跃伤害无衰减' },
-    { key: 'swordSpeed', min: 10, max: 10, weight: 15, grade: 4, entry: 1005, desc: '辟邪剑转速+{value}%' },
-    { key: 'swordCount', min: 1, max: 1, weight: 15, grade: 5, entry: 1005, desc: '辟邪剑数+{value}' },
-    { key: 'mirrorSpeed', min: 20, max: 20, weight: 15, grade: 4, entry: 1009, desc: '飞镜飞行速度+{value}%' },
+    { key: 'lightningNoDecay', min: 1, max: 1, weight: 15, grade: 5, entry: 1002, desc: '跳跃伤害无衰减' },
+    { key: 'swordSpeed', min: 10, max: 10, weight: 15, grade: 4, entry: 1005, desc: '转速+{value}%' },
+    { key: 'swordCount', min: 1, max: 1, weight: 15, grade: 5, entry: 1005, desc: '数量+{value}' },
+    { key: 'mirrorSpeed', min: 20, max: 20, weight: 15, grade: 4, entry: 1009, desc: '飞行速度+{value}%' },
     { key: 'mirrorRange', min: 20, max: 20, weight: 15, grade: 5, entry: 1009, desc: '攻击距离提升{value}%' },
 ];
 
@@ -63,39 +72,64 @@ export function validateWeaponFeatures(features: readonly WeaponFeature[], entry
     }
 }
 
-/** 每个随机槽独立抽取，数值权重从低到高线性递减 */
+/** 数值权重从低到高线性递减，整数区间只在生成武器时抽取 */
+function rollFeatureValue(min: number, max: number, random: () => number) {
+    /** 整数区间长度 */
+    const count = max - min + 1;
+    /** 数值三角权重游标 */
+    let cursor = random() * count * (count + 1) / 2;
+    for (let offset = 0; offset < count; offset++) {
+        cursor -= count - offset;
+        if (cursor < 0) return min + offset;
+    }
+    throw new Error('[武器特性] 数值权重抽取失败');
+}
+
+/** 第二槽伤害加成：绿20，蓝20至25，紫20至30，橙20至35 */
+export function rollWeaponDamageBonus(grade: number, random: () => number) {
+    return grade <= 2 ? 20 : rollFeatureValue(20, 20 + (grade - 2) * 5, random);
+}
+
+/** 校验已锁定的第二槽伤害加成，旧实例缺省时仍沿用原配置20 */
+export function validateWeaponDamageBonus(value: number, grade: number) {
+    if (!Number.isInteger(value) || grade < 2 || value < 20 || value > 20 + (grade - 2) * 5) {
+        throw new Error('[武器特性] 第二槽伤害加成非法');
+    }
+}
+
+/** 随机槽按权重不放回抽取，伤害提升由第二槽提供 */
 export function rollWeaponFeatures(entry: number, grade: number, random: () => number): WeaponFeature[] {
-    /** 当前品质可用池，只在获得时构建 */
-    const pool = FEATURE_RULES.filter(rule => rule.grade <= grade && (rule.entry === 0 || rule.entry === entry));
+    /** 保留伤害规则用于读取旧存档，新随机池不再加入伤害提升 */
+    const pool = FEATURE_RULES.filter(rule => rule.key !== 'damage' && rule.grade <= grade && (rule.entry === 0 || rule.entry === entry));
     /** 当前池总权重 */
-    const weight = pool.reduce((sum, rule) => sum + rule.weight, 0);
+    let weight = pool.reduce((sum, rule) => sum + rule.weight, 0);
     /** 已锁定随机槽 */
     const features: WeaponFeature[] = [];
     for (let index = 2; index < grade; index++) {
         /** 种类权重游标 */
         let cursor = random() * weight;
-        /** 当前选中的特性 */
-        let selected = pool[0];
-        for (const rule of pool) {
-            cursor -= rule.weight;
-            if (cursor < 0) { selected = rule; break; }
+        /** 本槽选中的候选下标 */
+        let selectedIndex = -1;
+        for (let poolIndex = 0; poolIndex < pool.length; poolIndex++) {
+            cursor -= pool[poolIndex].weight;
+            if (cursor < 0) { selectedIndex = poolIndex; break; }
         }
-        /** 整数区间长度 */
-        const count = selected.max - selected.min + 1;
-        /** 数值三角权重游标 */
-        let valueCursor = random() * count * (count + 1) / 2;
-        /** 本槽最终数值 */
-        let value = selected.min;
-        for (let offset = 0; offset < count; offset++) {
-            valueCursor -= count - offset;
-            if (valueCursor < 0) { value = selected.min + offset; break; }
-        }
+        if (selectedIndex < 0) throw new Error('[武器特性] 种类权重抽取失败');
+        /** 抽中后移除候选，后续槽位不能重复 */
+        const selected = pool.splice(selectedIndex, 1)[0];
+        weight -= selected.weight;
+        /** 本槽最终整数值 */
+        const value = rollFeatureValue(selected.min, selected.max, random);
         features.push({ key: selected.key, value });
     }
     return features;
 }
 
 /** 为详情界面生成独立特性行，不重新抽取 */
-export function describeWeaponFeatures(features: readonly WeaponFeature[]) {
-    return features.map(feature => FEATURE_RULES.find(rule => rule.key === feature.key).desc.replace('{value}', String(feature.value)));
+export function describeWeaponFeatures(features: readonly WeaponFeature[], entry: number) {
+    /** 当前装备关联的具体技能名称 */
+    const name = WEAPON_SKILL_NAMES[entry];
+    if (name === undefined) throw new Error(`[武器特性] 未配置技能名称: entry=${entry}`);
+    return features.map(feature => `<color=#FF9900>${name}</color>`
+        + FEATURE_RULES.find(rule => rule.key === feature.key).desc.replace('{value}', String(feature.value)));
 }

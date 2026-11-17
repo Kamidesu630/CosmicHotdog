@@ -1,5 +1,5 @@
 import { EquipmentRow, EquipmentReward, rollEquipmentReward } from './equipmentData';
-import { validateWeaponFeatures } from './weaponEquipmentFeatures';
+import { validateWeaponFeatures, validateWeaponDamageBonus } from './weaponEquipmentFeatures';
 
 /** 每日商城槽位配置 */
 interface DailyShopSlotRow {
@@ -214,6 +214,7 @@ export class DailyShopData {
             throw new Error(`[DailyShopData] 陈列武器存档非法: itemId=${itemId}`);
         }
         if (weapon.weaponFeatures !== undefined) validateWeaponFeatures(weapon.weaponFeatures, row.weaponOptionId, row.grade);
+        if (weapon.weaponDamageBonusPercent !== undefined) validateWeaponDamageBonus(weapon.weaponDamageBonusPercent, row.grade);
     }
 
     /** 确保本轮商品属于今天，首次打开及跨日才生成 */

@@ -10,7 +10,7 @@ const { extractClass } = require('./phase0TestHelpers.cjs');
 /** 正式实例服务 */
 const { EquipmentData } = loadSource('assets/script/model/equipmentData.ts');
 /** 正式随机池与校验入口 */
-const { rollWeaponFeatures, validateWeaponFeatures } = loadSource('assets/script/model/weaponEquipmentFeatures.ts');
+const { rollWeaponFeatures, validateWeaponFeatures, rollWeaponDamageBonus } = loadSource('assets/script/model/weaponEquipmentFeatures.ts');
 /** 装备配置 */
 const table = readConfig('equipmentData');
 /** 成长配置 */
@@ -52,12 +52,20 @@ test('25件武器覆盖五个品类和五种品质，槽数、固定特性和资
     for (let grade = 1; grade <= 5; grade++) assert.equal(weapons.filter(([, row]) => row.grade === grade).length, 5);
 });
 
-test('随机数值为整数，允许重复，专属仅在所属品类和品质解锁', () => {
+test('随机特性不重复、不再抽伤害提升，专属仅在所属品类和品质解锁', () => {
     assert.deepEqual(rollWeaponFeatures(1006, 3, () => 0), [{ key: 'cooldown', value: 10 }]);
-    assert.deepEqual(rollWeaponFeatures(1006, 5, () => 0), Array.from({ length: 3 }, () => ({ key: 'cooldown', value: 10 })));
+    assert.deepEqual(rollWeaponFeatures(1006, 5, () => 0), [
+        { key: 'cooldown', value: 10 }, { key: 'critDamage', value: 10 }, { key: 'critRate', value: 5 },
+    ]);
     for (const entry of [1001, 1002, 1005, 1006, 1009]) {
         for (let grade = 3; grade <= 5; grade++) {
-            for (let index = 0; index < 100; index++) validateWeaponFeatures(rollWeaponFeatures(entry, grade, Math.random), entry, grade);
+            for (let index = 0; index < 100; index++) {
+                /** 正式生成的随机槽，排除固定第二槽伤害效果 */
+                const features = rollWeaponFeatures(entry, grade, Math.random);
+                validateWeaponFeatures(features, entry, grade);
+                assert.equal(new Set(features.map(feature => feature.key)).size, features.length);
+                assert.equal(features.some(feature => feature.key === 'damage'), false);
+            }
         }
     }
     assert.throws(() => validateWeaponFeatures([{ key: 'runeCount', value: 1 }], 1001, 3), /非法/);
@@ -104,12 +112,12 @@ test('随机槽贯穿拾取、穿戴、胜利入库与重登，返回副本不�
     assert.equal(resumed.getSlotInstances(1)[3].weaponFeatures[0].value, 10);
     const descriptions = resumed.getWeaponFeatureDescriptions(resumed.getSlotInstances(1)[3]);
     assert.equal(descriptions.length, 5);
-    assert.equal(descriptions.filter(text => text.includes('冷却缩短10%')).length, 3);
+    assert.equal(descriptions.filter(text => text.includes('冷却缩短10%')).length, 1);
     resumed.validateBaseValues(resumed.getSlotInstances(1)[3]);
     assert.throws(() => resumed.validateBaseValues({ itemId: 30041, weaponFeatures: [{ key: 'unknown', value: 10 }] }), /非法/);
 });
 
-test('同品类基础与进化技能继承重复效果，其他武器隔离，换装清除旧效果', async () => {
+test('兼容旧版已锁定的重复效果，其他武器隔离，换装清除旧效果', async () => {
     /** 两条同名随机增伤和一条暴击率 */
     const { weapon, runtime } = await createWeapon({ entryId: 1006, skillDamageBonusPercent: 20,
         features: [{ key: 'damage', value: 15 }, { key: 'damage', value: 20 }, { key: 'critRate', value: 10 }] });
@@ -277,4 +285,27 @@ test('实际施法快照合并定向伤害、暴击率与暴击伤害，其他�
         { attack: 100, bonusPercent: 55, critRate: 15, critDamage: 170, rangeScale: 1 });
     assert.deepEqual(hero.buildSkillDamageEffect({ skillId: 1002 }, 80).skillDamageSnapshot,
         { attack: 100, bonusPercent: 0, critRate: 5, critDamage: 150, rangeScale: 1 });
+});
+
+test('第二槽绿20，蓝20至25、紫20至30、橙20至35，显示战斗与存档保持同值', () => {
+    for (const [grade, maximum] of [[3, 25], [4, 30], [5, 35]]) {
+        assert.equal(rollWeaponDamageBonus(grade, () => 0), 20);
+        assert.equal(rollWeaponDamageBonus(grade, () => 0.999999), maximum);
+        /** 最高数值武器及独立库存实例 */
+        const equipment = createEquipment();
+        const reward = equipment.rollReward(30000 + (grade - 1) * 10 + 1, 'monster', () => 0.999999);
+        const [item] = equipment.addRewardItems([reward]);
+        equipment.equip(1, item.uid);
+        assert.equal(item.weaponDamageBonusPercent, maximum);
+        assert.equal(equipment.getWeaponLoadout(1).skillDamageBonusPercent, maximum);
+        assert.ok(equipment.getWeaponFeatureDescriptions(item)[1].includes(`提升${maximum}%`));
+        /** 胜利提交和重登保持同一条第二槽效果 */
+        const battle = equipment.createBattleCopy(1, () => {});
+        equipment.commitBattle(1, battle);
+        const resumed = createEquipment();
+        resumed.restore(JSON.parse(JSON.stringify(equipment.snapshot())));
+        assert.equal(resumed.getSlotInstances(1)[3].weaponDamageBonusPercent, maximum);
+        assert.equal(resumed.getWeaponLoadout(1).skillDamageBonusPercent, maximum);
+    }
+    assert.equal(rollWeaponDamageBonus(2, () => { throw new Error('绿色不得随机第二槽'); }), 20);
 });

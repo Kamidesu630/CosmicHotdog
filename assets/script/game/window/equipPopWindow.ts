@@ -1,4 +1,4 @@
-import { _decorator, Button, Color, instantiate, isValid, Label, Layout, Node, RichText, Sprite, SpriteFrame, UITransform } from 'cc';
+﻿import { _decorator, Button, Color, instantiate, isValid, Label, Layout, Node, RichText, Sprite, SpriteFrame, UITransform } from 'cc';
 import app from '../../app';
 import { AppEventType } from '../../appEventType';
 import { CommonPopupWindow } from './commonPopupWindow';
@@ -24,7 +24,7 @@ interface OwnedEquipPopWindowData {
 /** 局内装备只读详情参数，不依赖局外实例编号 */
 interface BattleEquipPopWindowData {
     /** 暂存装备的编号和初始强化等级 */
-    item: Pick<EquipmentInstance, 'itemId' | 'enhanceLevel' | 'baseValues' | 'weaponFeatures' | 'temporary'>;
+    item: Pick<EquipmentInstance, 'itemId' | 'enhanceLevel' | 'baseValues' | 'weaponFeatures' | 'weaponDamageBonusPercent' | 'temporary'>;
 }
 
 /** 商店装备详情，武器展示已锁定的陈列快照，确认前不创建库存实例 */

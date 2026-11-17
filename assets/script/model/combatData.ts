@@ -43,6 +43,8 @@ export interface BattleBackpackItem {
     baseValues?: readonly number[];
     /** 随装备实例锁定的随机特性 */
     weaponFeatures?: readonly WeaponFeature[];
+    /** 随陈列或掉落武器锁定的第二槽伤害加成 */
+    weaponDamageBonusPercent?: number;
 }
 
 /** 游戏结束原因 */
@@ -221,6 +223,7 @@ export class CombatData{
                     enhanceLevel: item.enhanceLevel,
                     baseValues: item.baseValues,
                     weaponFeatures: item.weaponFeatures,
+                    weaponDamageBonusPercent: item.weaponDamageBonusPercent,
                 });
             }
         }
@@ -279,7 +282,8 @@ export class CombatData{
         this.validateBattleBackpack(items);
         // 旧续关背包中的装备迁移成可穿戴临时实例，属性不重新抽取。
         this.battleEquipment.addRewardItems(items.filter(item => item.enhanceLevel !== undefined)
-            .map(item => ({ itemId: item.itemId, enhanceLevel: item.enhanceLevel, baseValues: item.baseValues, weaponFeatures: item.weaponFeatures })), true);
+            .map(item => ({ itemId: item.itemId, enhanceLevel: item.enhanceLevel, baseValues: item.baseValues,
+                weaponFeatures: item.weaponFeatures, weaponDamageBonusPercent: item.weaponDamageBonusPercent })), true);
         this._battleBackpack = items.filter(item => item.enhanceLevel === undefined
             && (item.itemId === 505 || app.dataConfig.getTable('consumableData')[item.itemId] !== undefined)).map(item => this.copyBackpackItem(item));
         this._battleBackpackStackMap.clear();

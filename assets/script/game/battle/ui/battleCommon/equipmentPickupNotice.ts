@@ -1,4 +1,4 @@
-import { _decorator, Label, Tween, tween, Vec3 } from 'cc';
+﻿import { _decorator, Label, Tween, tween, Vec3 } from 'cc';
 import app from '../../../../app';
 import { Color, Sprite } from 'cc';
 import { BaseWindow } from '../../../../framework/base/baseWindow';
@@ -17,7 +17,7 @@ const NOTICE_HIDDEN_X = 256;
 /** 拾取时记录的单件装备展示信息 */
 interface EquipmentNoticeData {
     /** 物品图标与强化等级 */
-    item: Pick<EquipmentInstance, 'itemId' | 'enhanceLevel' | 'baseValues' | 'weaponFeatures'>;
+    item: Pick<EquipmentInstance, 'itemId' | 'enhanceLevel' | 'baseValues' | 'weaponFeatures' | 'weaponDamageBonusPercent'>;
     /** 装备名称 */
     name: string;
     /** 装备拾取时的战力 */
@@ -70,7 +70,7 @@ export class EquipmentPickupNotice extends BaseWindow {
     }
 
     /** 装备拾取后逐件排队，数量为二时展示两次 */
-    public enqueue(items: Pick<EquipmentInstance, 'itemId' | 'enhanceLevel' | 'baseValues' | 'weaponFeatures'>[]) {
+    public enqueue(items: Pick<EquipmentInstance, 'itemId' | 'enhanceLevel' | 'baseValues' | 'weaponFeatures' | 'weaponDamageBonusPercent'>[]) {
         for (const item of items) {
             this._queue.push({
                 item,
