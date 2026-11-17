@@ -1418,6 +1418,396 @@
       "<color=#FF9900>八卦飞镜</color>技能伤害提升20%。"
     ]
   },
+  "30021": {
+    "key": "equipment_weapon_1006_3",
+    "name": "玄灵宝箓",
+    "itemPath": "item/icon_item_weapon_talisman_3",
+    "itemType": "weapon",
+    "desc": "蓝绫裱边的符卷，朱砂符文贯穿卷面，卷轴两端嵌铜饰。",
+    "grade": 3,
+    "effectKey": "attack",
+    "effectValue": [
+      40
+    ],
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 27000,
+    "weaponOptionId": 1006,
+    "weaponEffectKeys": [
+      "skillDamageBonusPct"
+    ],
+    "weaponEffectValues": [
+      20
+    ],
+    "weaponFeatureDesc": [
+      "角色初始获得<color=#FF9900>符箓</color>词条",
+      "<color=#FF9900>符箓</color>技能伤害提升20%。"
+    ]
+  },
+  "30022": {
+    "key": "equipment_weapon_1001_3",
+    "name": "镇魂法偶",
+    "itemPath": "item/icon_item_weapon_doll_3",
+    "itemType": "weapon",
+    "desc": "深色木偶以铜环束身，胸口嵌镇魂印，红线连缀四肢。",
+    "grade": 3,
+    "effectKey": "attack",
+    "effectValue": [
+      40
+    ],
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 27000,
+    "weaponOptionId": 1001,
+    "weaponEffectKeys": [
+      "skillDamageBonusPct"
+    ],
+    "weaponEffectValues": [
+      20
+    ],
+    "weaponFeatureDesc": [
+      "角色初始获得<color=#FF9900>咒灵力</color>词条",
+      "<color=#FF9900>咒灵力</color>技能伤害提升20%。"
+    ]
+  },
+  "30023": {
+    "key": "equipment_weapon_1002_3",
+    "name": "玄霆雷令",
+    "itemPath": "item/icon_item_weapon_thunder_3",
+    "itemType": "weapon",
+    "desc": "蓝铜令牌刻满云雷纹，令心嵌雷纹晶石，顶端系深蓝穗。",
+    "grade": 3,
+    "effectKey": "attack",
+    "effectValue": [
+      40
+    ],
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 27000,
+    "weaponOptionId": 1002,
+    "weaponEffectKeys": [
+      "skillDamageBonusPct"
+    ],
+    "weaponEffectValues": [
+      20
+    ],
+    "weaponFeatureDesc": [
+      "角色初始获得<color=#FF9900>五雷法</color>词条",
+      "<color=#FF9900>五雷法</color>技能伤害提升20%。"
+    ]
+  },
+  "30024": {
+    "key": "equipment_weapon_1005_3",
+    "name": "玄罡法剑",
+    "itemPath": "item/icon_item_weapon_sword_3",
+    "itemType": "weapon",
+    "desc": "青蓝剑身刻有镇邪篆文，铜质剑格呈云纹，剑柄悬蓝穗。",
+    "grade": 3,
+    "effectKey": "attack",
+    "effectValue": [
+      40
+    ],
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 27000,
+    "weaponOptionId": 1005,
+    "weaponEffectKeys": [
+      "skillDamageBonusPct"
+    ],
+    "weaponEffectValues": [
+      20
+    ],
+    "weaponFeatureDesc": [
+      "角色初始获得<color=#FF9900>辟邪剑</color>词条",
+      "<color=#FF9900>辟邪剑</color>技能伤害提升20%。"
+    ]
+  },
+  "30025": {
+    "key": "equipment_weapon_1009_3",
+    "name": "玄光宝镜",
+    "itemPath": "item/icon_item_weapon_mirror_3",
+    "itemType": "weapon",
+    "desc": "银蓝镜框刻八卦纹，背面镶青玉，镜面泛起清冷玄光。",
+    "grade": 3,
+    "effectKey": "attack",
+    "effectValue": [
+      40
+    ],
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 27000,
+    "weaponOptionId": 1009,
+    "weaponEffectKeys": [
+      "skillDamageBonusPct"
+    ],
+    "weaponEffectValues": [
+      20
+    ],
+    "weaponFeatureDesc": [
+      "角色初始获得<color=#FF9900>八卦飞镜</color>词条",
+      "<color=#FF9900>八卦飞镜</color>技能伤害提升20%。"
+    ]
+  },
+  "30031": {
+    "key": "equipment_weapon_1006_4",
+    "name": "天师敕箓",
+    "itemPath": "item/icon_item_weapon_talisman_4",
+    "itemType": "weapon",
+    "desc": "紫绫金边符卷，中央绘天师敕印，封绳悬有镇邪玉牌。",
+    "grade": 4,
+    "effectKey": "attack",
+    "effectValue": [
+      40
+    ],
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 150000,
+    "weaponOptionId": 1006,
+    "weaponEffectKeys": [
+      "skillDamageBonusPct"
+    ],
+    "weaponEffectValues": [
+      20
+    ],
+    "weaponFeatureDesc": [
+      "角色初始获得<color=#FF9900>符箓</color>词条",
+      "<color=#FF9900>符箓</color>技能伤害提升20%。"
+    ]
+  },
+  "30032": {
+    "key": "equipment_weapon_1001_4",
+    "name": "摄魄灵偶",
+    "itemPath": "item/icon_item_weapon_doll_4",
+    "itemType": "weapon",
+    "desc": "紫黑木偶披符布，额心镶灵珠，背后缠绕数道咒线。",
+    "grade": 4,
+    "effectKey": "attack",
+    "effectValue": [
+      40
+    ],
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 150000,
+    "weaponOptionId": 1001,
+    "weaponEffectKeys": [
+      "skillDamageBonusPct"
+    ],
+    "weaponEffectValues": [
+      20
+    ],
+    "weaponFeatureDesc": [
+      "角色初始获得<color=#FF9900>咒灵力</color>词条",
+      "<color=#FF9900>咒灵力</color>技能伤害提升20%。"
+    ]
+  },
+  "30033": {
+    "key": "equipment_weapon_1002_4",
+    "name": "九霄雷令",
+    "itemPath": "item/icon_item_weapon_thunder_4",
+    "itemType": "weapon",
+    "desc": "紫铜雷令以金纹分九宫，雷印周围缠绕细小电弧。",
+    "grade": 4,
+    "effectKey": "attack",
+    "effectValue": [
+      40
+    ],
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 150000,
+    "weaponOptionId": 1002,
+    "weaponEffectKeys": [
+      "skillDamageBonusPct"
+    ],
+    "weaponEffectValues": [
+      20
+    ],
+    "weaponFeatureDesc": [
+      "角色初始获得<color=#FF9900>五雷法</color>词条",
+      "<color=#FF9900>五雷法</color>技能伤害提升20%。"
+    ]
+  },
+  "30034": {
+    "key": "equipment_weapon_1005_4",
+    "name": "天师斩邪剑",
+    "itemPath": "item/icon_item_weapon_sword_4",
+    "itemType": "weapon",
+    "desc": "紫钢法剑以金线勾勒符印，剑格嵌玉，剑脊透出清正灵光。",
+    "grade": 4,
+    "effectKey": "attack",
+    "effectValue": [
+      40
+    ],
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 150000,
+    "weaponOptionId": 1005,
+    "weaponEffectKeys": [
+      "skillDamageBonusPct"
+    ],
+    "weaponEffectValues": [
+      20
+    ],
+    "weaponFeatureDesc": [
+      "角色初始获得<color=#FF9900>辟邪剑</color>词条",
+      "<color=#FF9900>辟邪剑</color>技能伤害提升20%。"
+    ]
+  },
+  "30035": {
+    "key": "equipment_weapon_1009_4",
+    "name": "两仪镇魂镜",
+    "itemPath": "item/icon_item_weapon_mirror_4",
+    "itemType": "weapon",
+    "desc": "紫铜双环镜框环绕阴阳镜面，镜背刻镇魂符印。",
+    "grade": 4,
+    "effectKey": "attack",
+    "effectValue": [
+      40
+    ],
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 150000,
+    "weaponOptionId": 1009,
+    "weaponEffectKeys": [
+      "skillDamageBonusPct"
+    ],
+    "weaponEffectValues": [
+      20
+    ],
+    "weaponFeatureDesc": [
+      "角色初始获得<color=#FF9900>八卦飞镜</color>词条",
+      "<color=#FF9900>八卦飞镜</color>技能伤害提升20%。"
+    ]
+  },
+  "30041": {
+    "key": "equipment_weapon_1006_5",
+    "name": "太上神箓",
+    "itemPath": "item/icon_item_weapon_talisman_5",
+    "itemType": "weapon",
+    "desc": "金色符卷展开如双翼，赤金符文层叠，卷心凝聚道印。",
+    "grade": 5,
+    "effectKey": "attack",
+    "effectValue": [
+      40
+    ],
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 825000,
+    "weaponOptionId": 1006,
+    "weaponEffectKeys": [
+      "skillDamageBonusPct"
+    ],
+    "weaponEffectValues": [
+      20
+    ],
+    "weaponFeatureDesc": [
+      "角色初始获得<color=#FF9900>符箓</color>词条",
+      "<color=#FF9900>符箓</color>技能伤害提升20%。"
+    ]
+  },
+  "30042": {
+    "key": "equipment_weapon_1001_5",
+    "name": "幽冥咒偶",
+    "itemPath": "item/icon_item_weapon_doll_5",
+    "itemType": "weapon",
+    "desc": "黑金咒偶覆有冥纹甲片，胸中魂火明灭，咒线环绕全身。",
+    "grade": 5,
+    "effectKey": "attack",
+    "effectValue": [
+      40
+    ],
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 825000,
+    "weaponOptionId": 1001,
+    "weaponEffectKeys": [
+      "skillDamageBonusPct"
+    ],
+    "weaponEffectValues": [
+      20
+    ],
+    "weaponFeatureDesc": [
+      "角色初始获得<color=#FF9900>咒灵力</color>词条",
+      "<color=#FF9900>咒灵力</color>技能伤害提升20%。"
+    ]
+  },
+  "30043": {
+    "key": "equipment_weapon_1002_5",
+    "name": "神霄天令",
+    "itemPath": "item/icon_item_weapon_thunder_5",
+    "itemType": "weapon",
+    "desc": "赤金天令悬有五方雷印，令牌边缘呈闪电形，雷光贯通纹路。",
+    "grade": 5,
+    "effectKey": "attack",
+    "effectValue": [
+      40
+    ],
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 825000,
+    "weaponOptionId": 1002,
+    "weaponEffectKeys": [
+      "skillDamageBonusPct"
+    ],
+    "weaponEffectValues": [
+      20
+    ],
+    "weaponFeatureDesc": [
+      "角色初始获得<color=#FF9900>五雷法</color>词条",
+      "<color=#FF9900>五雷法</color>技能伤害提升20%。"
+    ]
+  },
+  "30044": {
+    "key": "equipment_weapon_1005_5",
+    "name": "真武荡魔剑",
+    "itemPath": "item/icon_item_weapon_sword_5",
+    "itemType": "weapon",
+    "desc": "玄黑剑身贯有赤金道纹，龟蛇纹剑格护住剑柄，剑锋凝聚金光。",
+    "grade": 5,
+    "effectKey": "attack",
+    "effectValue": [
+      40
+    ],
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 825000,
+    "weaponOptionId": 1005,
+    "weaponEffectKeys": [
+      "skillDamageBonusPct"
+    ],
+    "weaponEffectValues": [
+      20
+    ],
+    "weaponFeatureDesc": [
+      "角色初始获得<color=#FF9900>辟邪剑</color>词条",
+      "<color=#FF9900>辟邪剑</color>技能伤害提升20%。"
+    ]
+  },
+  "30045": {
+    "key": "equipment_weapon_1009_5",
+    "name": "太极伏魔镜",
+    "itemPath": "item/icon_item_weapon_mirror_5",
+    "itemType": "weapon",
+    "desc": "黑金镜框分列八卦，中央太极纹发出金光，外缘悬有伏魔符印。",
+    "grade": 5,
+    "effectKey": "attack",
+    "effectValue": [
+      40
+    ],
+    "initEnhanceLevel": 1,
+    "currencyType": "gold",
+    "price": 825000,
+    "weaponOptionId": 1009,
+    "weaponEffectKeys": [
+      "skillDamageBonusPct"
+    ],
+    "weaponEffectValues": [
+      20
+    ],
+    "weaponFeatureDesc": [
+      "角色初始获得<color=#FF9900>八卦飞镜</color>词条",
+      "<color=#FF9900>八卦飞镜</color>技能伤害提升20%。"
+    ]
+  },
   "35002": {
     "key": "equipment_clothing_tianshiSet",
     "name": "天师敕令袍",
@@ -1542,7 +1932,7 @@
   "41001": {
     "key": "equipment_head_travelerPurple",
     "name": "玄铁护额",
-    "itemPath": "item/icon_item_head_9",
+    "itemPath": "item/icon_item_head_17",
     "itemType": "head",
     "desc": "山中老匠以陨铁打成，额间凹痕里还嵌着一截断裂的兽牙。",
     "grade": 4,
@@ -1558,7 +1948,7 @@
   "41002": {
     "key": "equipment_clothing_travelerPurple",
     "name": "玄铁行甲",
-    "itemPath": "item/icon_item_clothing_9",
+    "itemPath": "item/icon_item_clothing_17",
     "itemType": "clothing",
     "desc": "甲片历经百次锻火，缝隙中凝着洗不去的山魈黑血。",
     "grade": 4,
@@ -1574,7 +1964,7 @@
   "41003": {
     "key": "equipment_legs_travelerPurple",
     "name": "玄铁行靴",
-    "itemPath": "item/icon_item_legs_9",
+    "itemPath": "item/icon_item_legs_17",
     "itemType": "legs",
     "desc": "靴底钉着七枚玄铁钉，曾踏过乱葬岗上整夜不散的白霜。",
     "grade": 4,
@@ -1590,7 +1980,7 @@
   "41004": {
     "key": "equipment_necklace_travelerPurple",
     "name": "玄铁护心坠",
-    "itemPath": "item/icon_item_necklace_9",
+    "itemPath": "item/icon_item_necklace_17",
     "itemType": "necklace",
     "desc": "远行人从古井底捞起的铁坠，贴在胸前仍有一丝炉火余温。",
     "grade": 4,
@@ -1606,7 +1996,7 @@
   "41005": {
     "key": "equipment_amulet_travelerPurple",
     "name": "玄铁镇邪符",
-    "itemPath": "item/icon_item_amulet_9",
+    "itemPath": "item/icon_item_amulet_17",
     "itemType": "amulet",
     "desc": "符纸早已朽尽，只剩铁片上的朱痕，像一道始终未愈的伤。",
     "grade": 4,
@@ -1622,7 +2012,7 @@
   "41006": {
     "key": "equipment_head_travelerOrange",
     "name": "乾坤行冠",
-    "itemPath": "item/icon_item_head_9",
+    "itemPath": "item/icon_item_head_18",
     "itemType": "head",
     "desc": "无名行者留在山神庙的旧冠，内衬缝着一幅无人识得的归途。",
     "grade": 5,
@@ -1638,7 +2028,7 @@
   "41007": {
     "key": "equipment_clothing_travelerOrange",
     "name": "乾坤行衣",
-    "itemPath": "item/icon_item_clothing_9",
+    "itemPath": "item/icon_item_clothing_18",
     "itemType": "clothing",
     "desc": "衣上补丁取自百家旧布，唯有背后那处爪痕，从未有人缝合。",
     "grade": 5,
@@ -1654,7 +2044,7 @@
   "41008": {
     "key": "equipment_legs_travelerOrange",
     "name": "乾坤行履",
-    "itemPath": "item/icon_item_legs_9",
+    "itemPath": "item/icon_item_legs_18",
     "itemType": "legs",
     "desc": "鞋底沾着不同山川的泥，最后一层，来自地图上没有的村庄。",
     "grade": 5,
@@ -1670,7 +2060,7 @@
   "41009": {
     "key": "equipment_necklace_travelerOrange",
     "name": "乾坤护心玉",
-    "itemPath": "item/icon_item_necklace_9",
+    "itemPath": "item/icon_item_necklace_18",
     "itemType": "necklace",
     "desc": "玉中一缕浑浊气息缓缓游走，仿佛还记得山河初分时的模样。",
     "grade": 5,
@@ -1686,7 +2076,7 @@
   "41010": {
     "key": "equipment_amulet_travelerOrange",
     "name": "乾坤镇邪符",
-    "itemPath": "item/icon_item_amulet_9",
+    "itemPath": "item/icon_item_amulet_18",
     "itemType": "amulet",
     "desc": "老符师临终只画了半笔，余下半笔，在一场无风的夜里自行补全。",
     "grade": 5,
@@ -1702,7 +2092,7 @@
   "41011": {
     "key": "equipment_head_taoistPurple",
     "name": "紫霄道冠",
-    "itemPath": "item/icon_item_head_10",
+    "itemPath": "item/icon_item_head_19",
     "itemType": "head",
     "desc": "冠上紫绦经雷雨洗炼，靠近香炉时，偶有细小电光掠过。",
     "grade": 4,
@@ -1718,7 +2108,7 @@
   "41012": {
     "key": "equipment_clothing_taoistPurple",
     "name": "紫霄道袍",
-    "itemPath": "item/icon_item_clothing_10",
+    "itemPath": "item/icon_item_clothing_19",
     "itemType": "clothing",
     "desc": "道袍袖口绣着残缺云篆，旧主入山之后，再无人读懂末行。",
     "grade": 4,
@@ -1734,7 +2124,7 @@
   "41013": {
     "key": "equipment_legs_taoistPurple",
     "name": "紫霄云履",
-    "itemPath": "item/icon_item_legs_10",
+    "itemPath": "item/icon_item_legs_19",
     "itemType": "legs",
     "desc": "履边银线织成流云，泥泞中的足印，总比旁人浅上几分。",
     "grade": 4,
@@ -1750,7 +2140,7 @@
   "41014": {
     "key": "equipment_necklace_taoistPurple",
     "name": "紫霄阴阳佩",
-    "itemPath": "item/icon_item_necklace_10",
+    "itemPath": "item/icon_item_necklace_19",
     "itemType": "necklace",
     "desc": "一面温润如昼，一面冰凉如夜，两面从未同时映出过人影。",
     "grade": 4,
@@ -1766,7 +2156,7 @@
   "41015": {
     "key": "equipment_amulet_taoistPurple",
     "name": "紫霄八卦符",
-    "itemPath": "item/icon_item_amulet_10",
+    "itemPath": "item/icon_item_amulet_19",
     "itemType": "amulet",
     "desc": "符角留着一道雷火焦痕，唯独中央的朱砂，至今鲜红如初。",
     "grade": 4,
@@ -1782,7 +2172,7 @@
   "41016": {
     "key": "equipment_head_taoistOrange",
     "name": "太清法冠",
-    "itemPath": "item/icon_item_head_10",
+    "itemPath": "item/icon_item_head_20",
     "itemType": "head",
     "desc": "太清观祖师像前供奉的古冠，冠内常有松涛声，纵使四下无风。",
     "grade": 5,
@@ -1798,7 +2188,7 @@
   "41017": {
     "key": "equipment_clothing_taoistOrange",
     "name": "太清法衣",
-    "itemPath": "item/icon_item_clothing_10",
+    "itemPath": "item/icon_item_clothing_20",
     "itemType": "clothing",
     "desc": "法衣不染香灰，唯有衣襟一点旧墨，相传是祖师最后留下的字。",
     "grade": 5,
@@ -1814,7 +2204,7 @@
   "41018": {
     "key": "equipment_legs_taoistOrange",
     "name": "太清踏云履",
-    "itemPath": "item/icon_item_legs_10",
+    "itemPath": "item/icon_item_legs_20",
     "itemType": "legs",
     "desc": "履下暗绣北斗，旧主每逢月缺便出山，归来时从不沾露。",
     "grade": 5,
@@ -1830,7 +2220,7 @@
   "41019": {
     "key": "equipment_necklace_taoistOrange",
     "name": "太清阴阳佩",
-    "itemPath": "item/icon_item_necklace_10",
+    "itemPath": "item/icon_item_necklace_20",
     "itemType": "necklace",
     "desc": "古玉两鱼首尾相衔，夜半相扣之声，常比更鼓早上一息。",
     "grade": 5,
@@ -1846,7 +2236,7 @@
   "41020": {
     "key": "equipment_amulet_taoistOrange",
     "name": "太清护道符",
-    "itemPath": "item/icon_item_amulet_10",
+    "itemPath": "item/icon_item_amulet_20",
     "itemType": "amulet",
     "desc": "符上只书一个道字，历代持符人临行前，都曾看见不同的笔画。",
     "grade": 5,
@@ -1862,7 +2252,7 @@
   "41021": {
     "key": "equipment_head_watchmanPurple",
     "name": "伏夜玄盔",
-    "itemPath": "item/icon_item_head_11",
+    "itemPath": "item/icon_item_head_21",
     "itemType": "head",
     "desc": "盔沿挂着干涸的灯油，是老更夫守住最后一条巷子时留下的。",
     "grade": 4,
@@ -1878,7 +2268,7 @@
   "41022": {
     "key": "equipment_clothing_watchmanPurple",
     "name": "伏夜玄甲",
-    "itemPath": "item/icon_item_clothing_11",
+    "itemPath": "item/icon_item_clothing_21",
     "itemType": "clothing",
     "desc": "玄甲内侧刻满巡夜日期，其中一夜，被人反复划去了名字。",
     "grade": 4,
@@ -1894,7 +2284,7 @@
   "41023": {
     "key": "equipment_legs_watchmanPurple",
     "name": "伏夜战靴",
-    "itemPath": "item/icon_item_legs_11",
+    "itemPath": "item/icon_item_legs_21",
     "itemType": "legs",
     "desc": "靴帮缠着旧锣绳，走过空巷时，身后的脚步总会少上一双。",
     "grade": 4,
@@ -1910,7 +2300,7 @@
   "41024": {
     "key": "equipment_necklace_watchmanPurple",
     "name": "伏夜魂玉",
-    "itemPath": "item/icon_item_necklace_11",
+    "itemPath": "item/icon_item_necklace_21",
     "itemType": "necklace",
     "desc": "玉里封着一点昏黄灯影，像是有人仍在雾中等最后一班更。",
     "grade": 4,
@@ -1926,7 +2316,7 @@
   "41025": {
     "key": "equipment_amulet_watchmanPurple",
     "name": "伏夜护命符",
-    "itemPath": "item/icon_item_amulet_11",
+    "itemPath": "item/icon_item_amulet_21",
     "itemType": "amulet",
     "desc": "符背写着全镇住户的姓氏，最后一户，墨迹却总也晾不干。",
     "grade": 4,
@@ -1942,7 +2332,7 @@
   "41026": {
     "key": "equipment_head_watchmanOrange",
     "name": "镇狱神盔",
-    "itemPath": "item/icon_item_head_11",
+    "itemPath": "item/icon_item_head_22",
     "itemType": "head",
     "desc": "旧城门下出土的神盔，盔中残留的回声，听来竟像一声更鼓。",
     "grade": 5,
@@ -1958,7 +2348,7 @@
   "41027": {
     "key": "equipment_clothing_watchmanOrange",
     "name": "镇狱神甲",
-    "itemPath": "item/icon_item_clothing_11",
+    "itemPath": "item/icon_item_clothing_22",
     "itemType": "clothing",
     "desc": "甲上锁纹由内向外铸成，匠人至死不肯说，它原是为谁准备。",
     "grade": 5,
@@ -1974,7 +2364,7 @@
   "41028": {
     "key": "equipment_legs_watchmanOrange",
     "name": "镇狱行靴",
-    "itemPath": "item/icon_item_legs_11",
+    "itemPath": "item/icon_item_legs_22",
     "itemType": "legs",
     "desc": "靴底磨平了石刻狱字，沟壑里仍积着不属于人间的暗红尘土。",
     "grade": 5,
@@ -1990,7 +2380,7 @@
   "41029": {
     "key": "equipment_necklace_watchmanOrange",
     "name": "镇狱魂玉",
-    "itemPath": "item/icon_item_necklace_11",
+    "itemPath": "item/icon_item_necklace_22",
     "itemType": "necklace",
     "desc": "玉坠取自废狱门楣，入夜之后，孔中偶有细如叹息的风声。",
     "grade": 5,
@@ -2006,7 +2396,7 @@
   "41030": {
     "key": "equipment_amulet_watchmanOrange",
     "name": "镇狱护命符",
-    "itemPath": "item/icon_item_amulet_11",
+    "itemPath": "item/icon_item_amulet_22",
     "itemType": "amulet",
     "desc": "黄纸上的名姓一夜褪尽，只余一笔朱红，横在空白的生死之间。",
     "grade": 5,
@@ -2022,7 +2412,7 @@
   "41031": {
     "key": "equipment_head_shamanPurple",
     "name": "役魂鬼面",
-    "itemPath": "item/icon_item_head_12",
+    "itemPath": "item/icon_item_head_23",
     "itemType": "head",
     "desc": "鬼面背后贴着七张旧名帖，每逢月圆，便有一张悄悄换了位置。",
     "grade": 4,
@@ -2038,7 +2428,7 @@
   "41032": {
     "key": "equipment_clothing_shamanPurple",
     "name": "役魂法袍",
-    "itemPath": "item/icon_item_clothing_12",
+    "itemPath": "item/icon_item_clothing_23",
     "itemType": "clothing",
     "desc": "袍内缝着细密魂线，灯下看去，衣上的影子总比穿衣人多一重。",
     "grade": 4,
@@ -2054,7 +2444,7 @@
   "41033": {
     "key": "equipment_legs_shamanPurple",
     "name": "役魂影履",
-    "itemPath": "item/icon_item_legs_12",
+    "itemPath": "item/icon_item_legs_23",
     "itemType": "legs",
     "desc": "履口系着无铃的红绳，旧主说，真正要避开的东西从不用耳听。",
     "grade": 4,
@@ -2070,7 +2460,7 @@
   "41034": {
     "key": "equipment_necklace_shamanPurple",
     "name": "役魂骨链",
-    "itemPath": "item/icon_item_necklace_12",
+    "itemPath": "item/icon_item_necklace_23",
     "itemType": "necklace",
     "desc": "骨珠取自无主荒冢，颗颗朝着同一方向，像在等谁唤出旧名。",
     "grade": 4,
@@ -2086,7 +2476,7 @@
   "41035": {
     "key": "equipment_amulet_shamanPurple",
     "name": "役魂禁符",
-    "itemPath": "item/icon_item_amulet_12",
+    "itemPath": "item/icon_item_amulet_23",
     "itemType": "amulet",
     "desc": "符上禁字被黑线穿透，线头却始终藏在纸里，怎么也抽不出来。",
     "grade": 4,
@@ -2102,7 +2492,7 @@
   "41036": {
     "key": "equipment_head_shamanOrange",
     "name": "冥渡鬼冠",
-    "itemPath": "item/icon_item_head_12",
+    "itemPath": "item/icon_item_head_24",
     "itemType": "head",
     "desc": "渡口无名碑下的古冠，戴过它的人，梦里总会多出一条河。",
     "grade": 5,
@@ -2118,7 +2508,7 @@
   "41037": {
     "key": "equipment_clothing_shamanOrange",
     "name": "冥渡法衣",
-    "itemPath": "item/icon_item_clothing_12",
+    "itemPath": "item/icon_item_clothing_24",
     "itemType": "clothing",
     "desc": "法衣下摆染着忘川淤泥，任凭清水洗濯，也洗不去彼岸花的气息。",
     "grade": 5,
@@ -2134,7 +2524,7 @@
   "41038": {
     "key": "equipment_legs_shamanOrange",
     "name": "冥渡幽履",
-    "itemPath": "item/icon_item_legs_12",
+    "itemPath": "item/icon_item_legs_24",
     "itemType": "legs",
     "desc": "薄履中藏着一枚渡钱，走到水边时，钱孔里便透出冷月的光。",
     "grade": 5,
@@ -2150,7 +2540,7 @@
   "41039": {
     "key": "equipment_necklace_shamanOrange",
     "name": "冥渡魂链",
-    "itemPath": "item/icon_item_necklace_12",
+    "itemPath": "item/icon_item_necklace_24",
     "itemType": "necklace",
     "desc": "魂链末端没有锁扣，只有一小段空缺，仿佛还等着最后一位归客。",
     "grade": 5,
@@ -2166,7 +2556,7 @@
   "41040": {
     "key": "equipment_amulet_shamanOrange",
     "name": "冥渡禁符",
-    "itemPath": "item/icon_item_amulet_12",
+    "itemPath": "item/icon_item_amulet_24",
     "itemType": "amulet",
     "desc": "禁符以渡船旧木为底，背面刻着归字，笔锋却一直指向河心。",
     "grade": 5,
@@ -2182,7 +2572,7 @@
   "42001": {
     "key": "equipment_head_underworldBlue",
     "name": "阴司无常面",
-    "itemPath": "item/icon_item_head_14",
+    "itemPath": "item/icon_item_head_25",
     "itemType": "head",
     "desc": "白面无常遗落的旧面，眉梢似笑，眼窝里却总含着潮湿的冷意。",
     "grade": 3,
@@ -2198,7 +2588,7 @@
   "42002": {
     "key": "equipment_clothing_underworldBlue",
     "name": "阴司无常衣",
-    "itemPath": "item/icon_item_clothing_15",
+    "itemPath": "item/icon_item_clothing_25",
     "itemType": "clothing",
     "desc": "衣领缝着半截引魂幡，行走之间，布上的旧姓氏时隐时现。",
     "grade": 3,
@@ -2214,7 +2604,7 @@
   "42003": {
     "key": "equipment_legs_underworldBlue",
     "name": "阴司无常靴",
-    "itemPath": "item/icon_item_legs_14",
+    "itemPath": "item/icon_item_legs_25",
     "itemType": "legs",
     "desc": "靴上沾着黄泉渡口的细沙，放了一夜，沙中竟多出几枚小小足印。",
     "grade": 3,
@@ -2230,7 +2620,7 @@
   "42004": {
     "key": "equipment_necklace_underworldBlue",
     "name": "阴司无常链",
-    "itemPath": "item/icon_item_necklace_14",
+    "itemPath": "item/icon_item_necklace_25",
     "itemType": "necklace",
     "desc": "铁链轻得不像凡铁，垂下时，末端却始终指向最近的一座荒坟。",
     "grade": 3,
@@ -2246,7 +2636,7 @@
   "42005": {
     "key": "equipment_amulet_underworldBlue",
     "name": "阴司无常令",
-    "itemPath": "item/icon_item_amulet_14",
+    "itemPath": "item/icon_item_amulet_25",
     "itemType": "amulet",
     "desc": "令牌边角被握得发亮，背面一道浅痕，像谁最后挣脱时留下的。",
     "grade": 3,
@@ -2262,7 +2652,7 @@
   "42006": {
     "key": "equipment_head_underworldPurple",
     "name": "阴司判魂面",
-    "itemPath": "item/icon_item_head_14",
+    "itemPath": "item/icon_item_head_26",
     "itemType": "head",
     "desc": "面额的朱笔印尚未干透，隔着烛火看去，仿佛另有一双眼在审视。",
     "grade": 4,
@@ -2278,7 +2668,7 @@
   "42007": {
     "key": "equipment_clothing_underworldPurple",
     "name": "阴司判魂衣",
-    "itemPath": "item/icon_item_clothing_15",
+    "itemPath": "item/icon_item_clothing_26",
     "itemType": "clothing",
     "desc": "判魂衣袖藏着历年旧案，偶有无字的纸页，在寂静中自行翻动。",
     "grade": 4,
@@ -2294,7 +2684,7 @@
   "42008": {
     "key": "equipment_legs_underworldPurple",
     "name": "阴司判魂靴",
-    "itemPath": "item/icon_item_legs_14",
+    "itemPath": "item/icon_item_legs_26",
     "itemType": "legs",
     "desc": "靴底刻着阴司衙印，踏过之处，积尘里常会浮出陌生人的跪痕。",
     "grade": 4,
@@ -2310,7 +2700,7 @@
   "42009": {
     "key": "equipment_necklace_underworldPurple",
     "name": "阴司判魂链",
-    "itemPath": "item/icon_item_necklace_14",
+    "itemPath": "item/icon_item_necklace_26",
     "itemType": "necklace",
     "desc": "链环上细刻亡者生辰，唯有最靠近心口的一环，始终空着。",
     "grade": 4,
@@ -2326,7 +2716,7 @@
   "42010": {
     "key": "equipment_amulet_underworldPurple",
     "name": "阴司判魂令",
-    "itemPath": "item/icon_item_amulet_14",
+    "itemPath": "item/icon_item_amulet_26",
     "itemType": "amulet",
     "desc": "令上朱批只有一个准字，至于是准归还是准留，须由来人亲读。",
     "grade": 4,
@@ -2342,7 +2732,7 @@
   "42011": {
     "key": "equipment_head_underworldOrange",
     "name": "阴司阎罗面",
-    "itemPath": "item/icon_item_head_14",
+    "itemPath": "item/icon_item_head_27",
     "itemType": "head",
     "desc": "阎罗殿后封存的古面，尘埃不落其上，近看却似覆着一层寒霜。",
     "grade": 5,
@@ -2358,7 +2748,7 @@
   "42012": {
     "key": "equipment_clothing_underworldOrange",
     "name": "阴司阎罗衣",
-    "itemPath": "item/icon_item_clothing_15",
+    "itemPath": "item/icon_item_clothing_27",
     "itemType": "clothing",
     "desc": "袍上暗纹如万重殿门，烛火移过时，总有一扇门仍留在黑暗里。",
     "grade": 5,
@@ -2374,7 +2764,7 @@
   "42013": {
     "key": "equipment_legs_underworldOrange",
     "name": "阴司阎罗靴",
-    "itemPath": "item/icon_item_legs_14",
+    "itemPath": "item/icon_item_legs_27",
     "itemType": "legs",
     "desc": "靴沿缀着沉沉黑玉，相传殿中听见这般足音，连诉冤声也会停下。",
     "grade": 5,
@@ -2390,7 +2780,7 @@
   "42014": {
     "key": "equipment_necklace_underworldOrange",
     "name": "阴司阎罗链",
-    "itemPath": "item/icon_item_necklace_14",
+    "itemPath": "item/icon_item_necklace_27",
     "itemType": "necklace",
     "desc": "玄链曾横在生死簿前，最旧的一环上，留着一道无人敢辨的齿痕。",
     "grade": 5,
@@ -2406,7 +2796,7 @@
   "42015": {
     "key": "equipment_amulet_underworldOrange",
     "name": "阴司阎罗令",
-    "itemPath": "item/icon_item_amulet_14",
+    "itemPath": "item/icon_item_amulet_27",
     "itemType": "amulet",
     "desc": "令背无字，唯有一道深深指痕，像是曾有人握着它，迟迟不愿落判。",
     "grade": 5,
@@ -2418,395 +2808,5 @@
     "initEnhanceLevel": 1,
     "currencyType": "gold",
     "price": 660000
-  },
-  "30021": {
-    "key": "equipment_weapon_1006_3",
-    "name": "玄灵宝箓",
-    "itemPath": "item/icon_item_weapon_talisman_2",
-    "itemType": "weapon",
-    "desc": "蓝绫裱边的符卷，朱砂符文贯穿卷面，卷轴两端嵌铜饰。",
-    "grade": 3,
-    "effectKey": "attack",
-    "effectValue": [
-      40
-    ],
-    "initEnhanceLevel": 1,
-    "currencyType": "gold",
-    "price": 27000,
-    "weaponOptionId": 1006,
-    "weaponEffectKeys": [
-      "skillDamageBonusPct"
-    ],
-    "weaponEffectValues": [
-      20
-    ],
-    "weaponFeatureDesc": [
-      "角色初始获得<color=#FF9900>符箓</color>词条",
-      "<color=#FF9900>符箓</color>技能伤害提升20%。"
-    ]
-  },
-  "30031": {
-    "key": "equipment_weapon_1006_4",
-    "name": "天师敕箓",
-    "itemPath": "item/icon_item_weapon_talisman_2",
-    "itemType": "weapon",
-    "desc": "紫绫金边符卷，中央绘天师敕印，封绳悬有镇邪玉牌。",
-    "grade": 4,
-    "effectKey": "attack",
-    "effectValue": [
-      40
-    ],
-    "initEnhanceLevel": 1,
-    "currencyType": "gold",
-    "price": 150000,
-    "weaponOptionId": 1006,
-    "weaponEffectKeys": [
-      "skillDamageBonusPct"
-    ],
-    "weaponEffectValues": [
-      20
-    ],
-    "weaponFeatureDesc": [
-      "角色初始获得<color=#FF9900>符箓</color>词条",
-      "<color=#FF9900>符箓</color>技能伤害提升20%。"
-    ]
-  },
-  "30041": {
-    "key": "equipment_weapon_1006_5",
-    "name": "太上神箓",
-    "itemPath": "item/icon_item_weapon_talisman_2",
-    "itemType": "weapon",
-    "desc": "金色符卷展开如双翼，赤金符文层叠，卷心凝聚道印。",
-    "grade": 5,
-    "effectKey": "attack",
-    "effectValue": [
-      40
-    ],
-    "initEnhanceLevel": 1,
-    "currencyType": "gold",
-    "price": 825000,
-    "weaponOptionId": 1006,
-    "weaponEffectKeys": [
-      "skillDamageBonusPct"
-    ],
-    "weaponEffectValues": [
-      20
-    ],
-    "weaponFeatureDesc": [
-      "角色初始获得<color=#FF9900>符箓</color>词条",
-      "<color=#FF9900>符箓</color>技能伤害提升20%。"
-    ]
-  },
-  "30022": {
-    "key": "equipment_weapon_1001_3",
-    "name": "镇魂法偶",
-    "itemPath": "item/icon_item_weapon_doll_1",
-    "itemType": "weapon",
-    "desc": "深色木偶以铜环束身，胸口嵌镇魂印，红线连缀四肢。",
-    "grade": 3,
-    "effectKey": "attack",
-    "effectValue": [
-      40
-    ],
-    "initEnhanceLevel": 1,
-    "currencyType": "gold",
-    "price": 27000,
-    "weaponOptionId": 1001,
-    "weaponEffectKeys": [
-      "skillDamageBonusPct"
-    ],
-    "weaponEffectValues": [
-      20
-    ],
-    "weaponFeatureDesc": [
-      "角色初始获得<color=#FF9900>咒灵力</color>词条",
-      "<color=#FF9900>咒灵力</color>技能伤害提升20%。"
-    ]
-  },
-  "30032": {
-    "key": "equipment_weapon_1001_4",
-    "name": "摄魄灵偶",
-    "itemPath": "item/icon_item_weapon_doll_1",
-    "itemType": "weapon",
-    "desc": "紫黑木偶披符布，额心镶灵珠，背后缠绕数道咒线。",
-    "grade": 4,
-    "effectKey": "attack",
-    "effectValue": [
-      40
-    ],
-    "initEnhanceLevel": 1,
-    "currencyType": "gold",
-    "price": 150000,
-    "weaponOptionId": 1001,
-    "weaponEffectKeys": [
-      "skillDamageBonusPct"
-    ],
-    "weaponEffectValues": [
-      20
-    ],
-    "weaponFeatureDesc": [
-      "角色初始获得<color=#FF9900>咒灵力</color>词条",
-      "<color=#FF9900>咒灵力</color>技能伤害提升20%。"
-    ]
-  },
-  "30042": {
-    "key": "equipment_weapon_1001_5",
-    "name": "幽冥咒偶",
-    "itemPath": "item/icon_item_weapon_doll_1",
-    "itemType": "weapon",
-    "desc": "黑金咒偶覆有冥纹甲片，胸中魂火明灭，咒线环绕全身。",
-    "grade": 5,
-    "effectKey": "attack",
-    "effectValue": [
-      40
-    ],
-    "initEnhanceLevel": 1,
-    "currencyType": "gold",
-    "price": 825000,
-    "weaponOptionId": 1001,
-    "weaponEffectKeys": [
-      "skillDamageBonusPct"
-    ],
-    "weaponEffectValues": [
-      20
-    ],
-    "weaponFeatureDesc": [
-      "角色初始获得<color=#FF9900>咒灵力</color>词条",
-      "<color=#FF9900>咒灵力</color>技能伤害提升20%。"
-    ]
-  },
-  "30023": {
-    "key": "equipment_weapon_1002_3",
-    "name": "玄霆雷令",
-    "itemPath": "item/icon_item_weapon_thunder_2",
-    "itemType": "weapon",
-    "desc": "蓝铜令牌刻满云雷纹，令心嵌雷纹晶石，顶端系深蓝穗。",
-    "grade": 3,
-    "effectKey": "attack",
-    "effectValue": [
-      40
-    ],
-    "initEnhanceLevel": 1,
-    "currencyType": "gold",
-    "price": 27000,
-    "weaponOptionId": 1002,
-    "weaponEffectKeys": [
-      "skillDamageBonusPct"
-    ],
-    "weaponEffectValues": [
-      20
-    ],
-    "weaponFeatureDesc": [
-      "角色初始获得<color=#FF9900>五雷法</color>词条",
-      "<color=#FF9900>五雷法</color>技能伤害提升20%。"
-    ]
-  },
-  "30033": {
-    "key": "equipment_weapon_1002_4",
-    "name": "九霄雷令",
-    "itemPath": "item/icon_item_weapon_thunder_2",
-    "itemType": "weapon",
-    "desc": "紫铜雷令以金纹分九宫，雷印周围缠绕细小电弧。",
-    "grade": 4,
-    "effectKey": "attack",
-    "effectValue": [
-      40
-    ],
-    "initEnhanceLevel": 1,
-    "currencyType": "gold",
-    "price": 150000,
-    "weaponOptionId": 1002,
-    "weaponEffectKeys": [
-      "skillDamageBonusPct"
-    ],
-    "weaponEffectValues": [
-      20
-    ],
-    "weaponFeatureDesc": [
-      "角色初始获得<color=#FF9900>五雷法</color>词条",
-      "<color=#FF9900>五雷法</color>技能伤害提升20%。"
-    ]
-  },
-  "30043": {
-    "key": "equipment_weapon_1002_5",
-    "name": "神霄天令",
-    "itemPath": "item/icon_item_weapon_thunder_2",
-    "itemType": "weapon",
-    "desc": "赤金天令悬有五方雷印，令牌边缘呈闪电形，雷光贯通纹路。",
-    "grade": 5,
-    "effectKey": "attack",
-    "effectValue": [
-      40
-    ],
-    "initEnhanceLevel": 1,
-    "currencyType": "gold",
-    "price": 825000,
-    "weaponOptionId": 1002,
-    "weaponEffectKeys": [
-      "skillDamageBonusPct"
-    ],
-    "weaponEffectValues": [
-      20
-    ],
-    "weaponFeatureDesc": [
-      "角色初始获得<color=#FF9900>五雷法</color>词条",
-      "<color=#FF9900>五雷法</color>技能伤害提升20%。"
-    ]
-  },
-  "30024": {
-    "key": "equipment_weapon_1005_3",
-    "name": "玄罡法剑",
-    "itemPath": "item/icon_item_weapon_sword_2",
-    "itemType": "weapon",
-    "desc": "青蓝剑身刻有镇邪篆文，铜质剑格呈云纹，剑柄悬蓝穗。",
-    "grade": 3,
-    "effectKey": "attack",
-    "effectValue": [
-      40
-    ],
-    "initEnhanceLevel": 1,
-    "currencyType": "gold",
-    "price": 27000,
-    "weaponOptionId": 1005,
-    "weaponEffectKeys": [
-      "skillDamageBonusPct"
-    ],
-    "weaponEffectValues": [
-      20
-    ],
-    "weaponFeatureDesc": [
-      "角色初始获得<color=#FF9900>辟邪剑</color>词条",
-      "<color=#FF9900>辟邪剑</color>技能伤害提升20%。"
-    ]
-  },
-  "30034": {
-    "key": "equipment_weapon_1005_4",
-    "name": "天师斩邪剑",
-    "itemPath": "item/icon_item_weapon_sword_2",
-    "itemType": "weapon",
-    "desc": "紫钢法剑以金线勾勒符印，剑格嵌玉，剑脊透出清正灵光。",
-    "grade": 4,
-    "effectKey": "attack",
-    "effectValue": [
-      40
-    ],
-    "initEnhanceLevel": 1,
-    "currencyType": "gold",
-    "price": 150000,
-    "weaponOptionId": 1005,
-    "weaponEffectKeys": [
-      "skillDamageBonusPct"
-    ],
-    "weaponEffectValues": [
-      20
-    ],
-    "weaponFeatureDesc": [
-      "角色初始获得<color=#FF9900>辟邪剑</color>词条",
-      "<color=#FF9900>辟邪剑</color>技能伤害提升20%。"
-    ]
-  },
-  "30044": {
-    "key": "equipment_weapon_1005_5",
-    "name": "真武荡魔剑",
-    "itemPath": "item/icon_item_weapon_sword_2",
-    "itemType": "weapon",
-    "desc": "玄黑剑身贯有赤金道纹，龟蛇纹剑格护住剑柄，剑锋凝聚金光。",
-    "grade": 5,
-    "effectKey": "attack",
-    "effectValue": [
-      40
-    ],
-    "initEnhanceLevel": 1,
-    "currencyType": "gold",
-    "price": 825000,
-    "weaponOptionId": 1005,
-    "weaponEffectKeys": [
-      "skillDamageBonusPct"
-    ],
-    "weaponEffectValues": [
-      20
-    ],
-    "weaponFeatureDesc": [
-      "角色初始获得<color=#FF9900>辟邪剑</color>词条",
-      "<color=#FF9900>辟邪剑</color>技能伤害提升20%。"
-    ]
-  },
-  "30025": {
-    "key": "equipment_weapon_1009_3",
-    "name": "玄光宝镜",
-    "itemPath": "item/icon_item_weapon_mirror_2",
-    "itemType": "weapon",
-    "desc": "银蓝镜框刻八卦纹，背面镶青玉，镜面泛起清冷玄光。",
-    "grade": 3,
-    "effectKey": "attack",
-    "effectValue": [
-      40
-    ],
-    "initEnhanceLevel": 1,
-    "currencyType": "gold",
-    "price": 27000,
-    "weaponOptionId": 1009,
-    "weaponEffectKeys": [
-      "skillDamageBonusPct"
-    ],
-    "weaponEffectValues": [
-      20
-    ],
-    "weaponFeatureDesc": [
-      "角色初始获得<color=#FF9900>八卦飞镜</color>词条",
-      "<color=#FF9900>八卦飞镜</color>技能伤害提升20%。"
-    ]
-  },
-  "30035": {
-    "key": "equipment_weapon_1009_4",
-    "name": "两仪镇魂镜",
-    "itemPath": "item/icon_item_weapon_mirror_2",
-    "itemType": "weapon",
-    "desc": "紫铜双环镜框环绕阴阳镜面，镜背刻镇魂符印。",
-    "grade": 4,
-    "effectKey": "attack",
-    "effectValue": [
-      40
-    ],
-    "initEnhanceLevel": 1,
-    "currencyType": "gold",
-    "price": 150000,
-    "weaponOptionId": 1009,
-    "weaponEffectKeys": [
-      "skillDamageBonusPct"
-    ],
-    "weaponEffectValues": [
-      20
-    ],
-    "weaponFeatureDesc": [
-      "角色初始获得<color=#FF9900>八卦飞镜</color>词条",
-      "<color=#FF9900>八卦飞镜</color>技能伤害提升20%。"
-    ]
-  },
-  "30045": {
-    "key": "equipment_weapon_1009_5",
-    "name": "太极伏魔镜",
-    "itemPath": "item/icon_item_weapon_mirror_2",
-    "itemType": "weapon",
-    "desc": "黑金镜框分列八卦，中央太极纹发出金光，外缘悬有伏魔符印。",
-    "grade": 5,
-    "effectKey": "attack",
-    "effectValue": [
-      40
-    ],
-    "initEnhanceLevel": 1,
-    "currencyType": "gold",
-    "price": 825000,
-    "weaponOptionId": 1009,
-    "weaponEffectKeys": [
-      "skillDamageBonusPct"
-    ],
-    "weaponEffectValues": [
-      20
-    ],
-    "weaponFeatureDesc": [
-      "角色初始获得<color=#FF9900>八卦飞镜</color>词条",
-      "<color=#FF9900>八卦飞镜</color>技能伤害提升20%。"
-    ]
   }
 }
