@@ -369,12 +369,14 @@ export class Boomerang extends BaseWeaponSkillConfig {
         const rangeScale = this.readDamageRangeScale(effectList);
         const finalHitRadius = this.buildBaseProjectileHitRadius(this.configIsAdvancedWeapon ? this.configProjectileHitRadius
             : this.readLevelNumberConfigValue(this.configProjectileHitRadiusByLevel, skillSource.skillLevel, 'projectileHitRadiusByLevel')) * rangeScale;
-        const finalFlyDistance = this.buildBaseSearchRange(this.configSearchRange) * rangeScale;
-        const finalScatterFlyDistance = this.configScatterProjectileFlyDistance * rangeScale;
+        const finalFlyDistance = this.buildBaseSearchRange(this.configSearchRange) * rangeScale
+            * (1 + this.readEquipmentFeature(skillSource, 'mirrorRange') / 100);
+        const finalScatterFlyDistance = this.configScatterProjectileFlyDistance * rangeScale
+            * (1 + this.readEquipmentFeature(skillSource, 'mirrorRange') / 100);
         const finalScatterHitRadius = this.configScatterProjectileHitRadius * rangeScale;
         bulletScript.poolKey = projectilePoolKey;
         bulletScript.flySpeed = this.buildFlySpeed(this.configIsAdvancedWeapon ? this.configProjectileFlySpeed
-            : this.readLevelNumberConfigValue(this.configProjectileFlySpeedByLevel, skillSource.skillLevel, 'projectileFlySpeedByLevel'), '回旋镖');
+            : this.readLevelNumberConfigValue(this.configProjectileFlySpeedByLevel, skillSource.skillLevel, 'projectileFlySpeedByLevel'), '回旋镖') * (1 + this.readEquipmentFeature(skillSource, 'mirrorSpeed') / 100);
         bulletScript.flyDistance = finalFlyDistance;
         bulletScript.hitRadius = finalHitRadius;
         bulletScript.projectileVisualScale = this.buildProjectileVisualScale(finalHitRadius);
@@ -469,7 +471,8 @@ export class Boomerang extends BaseWeaponSkillConfig {
 
         const bulletScript = this.getScatterBulletScript(bulletNode);
         bulletScript.poolKey = scatterProjectilePoolKey;
-        bulletScript.flySpeed = this.buildFlySpeed(this.configScatterProjectileFlySpeed, '进化散射子弹');
+        bulletScript.flySpeed = this.buildFlySpeed(this.configScatterProjectileFlySpeed, '进化散射子弹')
+            * (1 + this.readEquipmentFeature(skillSource, 'mirrorSpeed') / 100);
         bulletScript.flyDistance = flyDistance;
         bulletScript.hitRadius = hitRadius;
         bulletScript.damageRange = 0;
@@ -553,7 +556,8 @@ export class Boomerang extends BaseWeaponSkillConfig {
         searchRange: number,
     ) {
         const baseSearchRange = this.buildBaseSearchRange(searchRange);
-        return attributeStats.buildSkillRangeValue(baseSearchRange, this.buildAttributeSkillConfig());
+        return attributeStats.buildSkillRangeValue(baseSearchRange, this.buildAttributeSkillConfig())
+            * (1 + attributeStats.readWeaponEquipmentEffect(this.buildAttributeSkillConfig().skillId, 'mirrorRange') / 100);
     }
 
     /** 构建基础索敌范围 */

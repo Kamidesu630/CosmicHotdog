@@ -1,3 +1,4 @@
+import type { WeaponFeatureKey } from '../../../model/weaponEquipmentFeatures';
 import type { EffectRuntime } from '../../../cfg/effectRuntimeData';
 import { CharacterAttributeState } from '../../battle/attribute/characterAttributeState';
 import { MAX_DAMAGE_REDUCTION_PERCENT } from '../../battle/damage/damageContracts';
@@ -635,6 +636,14 @@ export abstract class BattleAttributeStats extends BaseWindow {
         );
     }
 
+    /** 装备变更批次，持续型武器据此重建施法快照 */
+    public weaponEquipmentVersion = 0;
+
+    /** 非英雄单位没有装备特性，英雄通过只读索引提供定向效果 */
+    public readWeaponEquipmentEffect(_skillId: number, _key: WeaponFeatureKey) {
+        return 0;
+    }
+
     /** 计算技能范围最终数值 */
     public buildSkillRangeValue(baseValue: number, skillRuntimeConfig?: BattleSkillRuntimeConfig) {
         /** 经过继承开关筛选的各来源范围百分比 */
@@ -660,7 +669,7 @@ export abstract class BattleAttributeStats extends BaseWindow {
         if (speedPercent <= -100) throw new Error('[技能属性] 冷却速度必须大于-100%');
         /** 普通技能最低冷却，连续技能零冷却在入口豁免 */
         const minimum = skillRuntimeConfig === undefined ? 0.2 : this.readSkillCoefficient(skillRuntimeConfig, 'minCooldownSeconds');
-        return Math.max(minimum, (baseCooldown / (1 + speedPercent / 100) * Math.max(0, 1 - entryReduction / 100) - reduction.flat));
+        return Math.max(minimum, (baseCooldown / (1 + speedPercent / 100) * Math.max(0, 1 - (entryReduction + (skillRuntimeConfig === undefined ? 0 : this.readWeaponEquipmentEffect(skillRuntimeConfig.skillId, 'cooldown'))) / 100) - reduction.flat));
     }
 
     /** 计算技能最终暴击率，按局外基础池与局内词条分层结算 */
@@ -729,8 +738,8 @@ export abstract class BattleAttributeStats extends BaseWindow {
         return { effectId: 0, name: 'skillDamage', effectKey: 'damage', value: damagePercent, duration: 0,
             skillDamageSnapshot: Object.freeze({ attack: this.attack,
                 bonusPercent: bonusPercent,
-                critRate: Math.max(0, this.buildSkillCritRate(skillRuntimeConfig)),
-                critDamage: Math.max(0, this.buildSkillCritDamage(skillRuntimeConfig)),
+                critRate: Math.max(0, this.buildSkillCritRate(skillRuntimeConfig) + this.readWeaponEquipmentEffect(skillRuntimeConfig.skillId, 'critRate')),
+                critDamage: Math.max(0, this.buildSkillCritDamage(skillRuntimeConfig) + this.readWeaponEquipmentEffect(skillRuntimeConfig.skillId, 'critDamage')),
                 rangeScale: this.buildSkillRangeValue(1, skillRuntimeConfig) }) };
     }
 
@@ -771,7 +780,8 @@ export abstract class BattleAttributeStats extends BaseWindow {
         if (baseValue <= 0) return baseValue;
         /** 数量保留固定追加，百分比跨层加算，最终一次取整 */
         const modifiers = this.readSkillModifiers('projectileCount', 'projectileCount', 109, skillRuntimeConfig);
-        return Math.max(0, Math.floor(((baseValue + modifiers.flat) * (1 + modifiers.percent / 100))));
+        return Math.max(0, Math.floor((baseValue + modifiers.flat)
+            * (1 + (modifiers.percent + this.readWeaponEquipmentEffect(skillRuntimeConfig.skillId, 'missileCount')) / 100)));
     }
 
     /** 计算技能持续时间最终值，按局外基础池与局内词条分层结算 */

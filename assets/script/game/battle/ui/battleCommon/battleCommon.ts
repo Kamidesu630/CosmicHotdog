@@ -1,4 +1,4 @@
-﻿import { _decorator, Animation, instantiate, Label, Node, Prefab, Sprite, SpriteFrame, Tween, Vec3, Widget, tween } from 'cc';
+import { _decorator, Animation, instantiate, Label, Node, Prefab, Sprite, SpriteFrame, Tween, Vec3, Widget, tween } from 'cc';
 import { NoviceTutorial } from './noviceTutorial';
 import { TreasureLocationIndicator, TreasureLocationPlayData } from './treasureLocationIndicator';
 import app from '../../../../app';
@@ -316,7 +316,7 @@ export class BattleCommon extends BaseWindow {
     }
 
     /** 装备拾取暂存后按顺序显示获取提示 */
-    public showEquipmentPickupNotice(items: Pick<EquipmentInstance, 'itemId' | 'enhanceLevel' | 'baseValues'>[]) {
+    public showEquipmentPickupNotice(items: Pick<EquipmentInstance, 'itemId' | 'enhanceLevel' | 'baseValues' | 'weaponFeatures'>[]) {
         this._equipmentPickupNotice.enqueue(items);
     }
 

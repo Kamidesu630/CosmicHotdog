@@ -177,10 +177,10 @@ export class ShopWindow extends BaseWindow {
         const revision = this._revision;
         /** 购买确认数据，不持有会被刷新复用的商品视图 */
         const data: ItemPopWindowData | ShopEquipPopWindowData = offer.isEquipment ? {
-            item: {
+            item: offer.weapon === undefined ? {
                 itemId: offer.itemId,
                 enhanceLevel: app.userModel.equipment.getRow(offer.itemId).initEnhanceLevel,
-            },
+            } : offer.weapon,
             onConfirm: () => {
                 if (isValid(this.node, true)) this.purchaseProduct(offer.slotId, revision);
             },

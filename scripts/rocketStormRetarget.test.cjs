@@ -13,7 +13,7 @@ function createHost(level = 1) {
     const caster = { name: 'hero' };
     const first = { unitId: 1, node: { name: 'first' }, stats: { currentHp: 100, isDead: false } };
     const second = { unitId: 2, node: { name: 'second' }, stats: { currentHp: 100, isDead: false } };
-    const units = new Map([[caster, { stats: {} }], [first.node, first], [second.node, second]]);
+    const units = new Map([[caster, { stats: { readWeaponEquipmentEffect: () => 0 } }], [first.node, first], [second.node, second]]);
     const app = { combatData: { unitRegistrySystem: { getUnitByNode: node => units.has(node) ? units.get(node) : null } },
         audioMgr: { playRocketStormCastClip() {} } };
     /** 真实目标生命周期检查。 */

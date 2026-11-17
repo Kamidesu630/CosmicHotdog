@@ -27,7 +27,7 @@ function createStartupUser(app) {
     return user;
 }
 
-for (const version of [undefined, 1, 2, 3]) test(`商城版本${version === undefined ? '缺省' : version}在配置初始化前恢复，加载后保留次数`, () => {
+for (const version of [undefined, 1, 2, 3, 4]) test(`商城版本${version === undefined ? '缺省' : version}在配置初始化前恢复，加载后保留次数`, () => {
     /** 模拟App.init尚未创建配置中心的真实阶段。 */
     const app = {};
     const user = createStartupUser(app);
@@ -38,8 +38,8 @@ for (const version of [undefined, 1, 2, 3]) test(`商城版本${version === unde
     /** 三组槽位新版本中的装备池商品。 */
     const equipmentGoodsId = Number(goods.find(([, row]) => row.enabled === 1 && row.poolId === 300)[0]);
     const snapshot = { day: new Date().setHours(0, 0, 0, 0), configVersion: version, refreshCount: 5,
-        slots: Array.from({ length: version === 2 || version === 3 ? 12 : 8 }, (_, index) => ({ slotId: index + 1,
-            goodsId: version === 3 && index < 4 ? equipmentGoodsId : index < 8 ? regularGoodsId : consumableGoodsId,
+        slots: Array.from({ length: version === 2 || version === 3 || version === 4 ? 12 : 8 }, (_, index) => ({ slotId: index + 1,
+            goodsId: (version === 3 || version === 4) && index < 4 ? equipmentGoodsId : index < 8 ? regularGoodsId : consumableGoodsId,
             boughtCount: 1, purchaseRefreshUsed: true })) };
     user.dailyShop.restore(snapshot);
     assert.deepEqual(user.dailyShop.snapshot(), snapshot);
@@ -51,10 +51,10 @@ for (const version of [undefined, 1, 2, 3]) test(`商城版本${version === unde
     assert.equal(user.dailyShop.getOffers().length, 12);
     assert.equal(user.dailyShop.refreshGoods(), false);
     assert.equal(user.dailyShop.snapshot().slots[0].boughtCount, 1);
-    assert.equal(user.dailyShop.snapshot().configVersion, 3);
+    assert.equal(user.dailyShop.snapshot().configVersion, 4);
     assert.ok(user.dailyShop.snapshot().slots.slice(0, snapshot.slots.length).every(slot => slot.boughtCount === 1 && slot.purchaseRefreshUsed));
     assert.ok(user.dailyShop.snapshot().slots.slice(snapshot.slots.length).every(slot => slot.boughtCount === 0 && !slot.purchaseRefreshUsed));
-    if (version === 3) assert.deepEqual(user.dailyShop.snapshot(), snapshot);
+    if (version === 3 || version === 4) assert.deepEqual(user.dailyShop.snapshot(), { ...snapshot, configVersion: 4 });
     /** 同日再次进入不得重抽或恢复已使用额度。 */
     const migrated = user.dailyShop.snapshot();
     user.dailyShop.ensureToday();

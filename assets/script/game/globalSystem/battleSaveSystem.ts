@@ -1,3 +1,4 @@
+import { validateWeaponFeatures } from '../../model/weaponEquipmentFeatures';
 import app from '../../app';
 import { AppEventType } from '../../appEventType';
 import { ColorAffixRuntime } from '../../cfg/colorAffixRuntimeData';
@@ -562,6 +563,7 @@ export class BattleSaveSystem {
                 (loadout.entryId === 0 && loadout.skillDamageBonusPercent !== 0)) {
                 throw new Error('[BattleSaveSystem] 初始武器绑定存档非法');
             }
+            if (loadout.features !== undefined) validateWeaponFeatures(loadout.features, loadout.entryId);
             if (loadout.entryId > 0 && app.weaponEntryRuntimeData.getWeaponEntryRuntime(loadout.entryId).isAdvance) {
                 throw new Error('[BattleSaveSystem] 初始武器绑定必须为基础词条');
             }

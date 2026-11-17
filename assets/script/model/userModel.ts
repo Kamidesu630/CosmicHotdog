@@ -5,7 +5,7 @@ import { DataConfig } from "../cfg/dataConfig";
 import { buildShopUpgradeConfigList } from "../cfg/shopUpgradeConfig";
 import { GAME_SAVE_EPOCH, LocalCacheMgr, LocalCacheModule } from "../framework/manager/localCacheMgr";
 import { GameRulesConfig, BATTLE_ENTRY_SLOT_CAPACITY, BATTLE_WEAPON_SLOT_CAPACITY } from '../game/battle/config/gameRulesConfig';
-import { EquipmentData, EquipmentRow, EquipmentSnapshot } from './equipmentData';
+import { EquipmentData, EquipmentRow, EquipmentSnapshot, EquipmentReward } from './equipmentData';
 import { DailyShopData, DailyShopSnapshot } from './dailyShopData';
 import { DailySignData, DailySignRow, DailySignSnapshot } from './dailySignData';
 
@@ -451,7 +451,7 @@ export class UserModel{
         <T>(name: string) => app.dataConfig.getTable<Record<string, T>>(name),
         () => this.saveToLocalCache(),
         () => this._gold,
-        (itemId, count, price) => this.purchaseDailyShopGoods(itemId, count, price),
+        (itemId, count, price, weapon) => this.purchaseDailyShopGoods(itemId, count, price, weapon),
         () => app.dataConfig.getTable('gameRules')['1'].shopRefreshLimit,
     );
     /** 装备数据统一接入本地及云端用户快照 */
@@ -573,10 +573,16 @@ export class UserModel{
     }
 
     /** 商城扣费与商品一起保存，发奖异常时显式回滚扣费并抛出 */
-    private purchaseDailyShopGoods(itemId: number, count: number, price: number) {
+    private purchaseDailyShopGoods(itemId: number, count: number, price: number, weapon?: EquipmentReward) {
         this._gold -= price;
         try {
-            if (app.dataConfig.getTable('equipmentData')[String(itemId)] !== undefined) {
+            if (weapon !== undefined) {
+                if (weapon.itemId !== itemId) throw new Error('[UserModel] 陈列武器与购买商品不一致');
+                this.equipment.addRewardItems(Array.from({ length: count }, () => weapon));
+            } else if (app.dataConfig.getTable('equipmentData')[String(itemId)] !== undefined) {
+                if (app.dataConfig.getTable('equipmentData')[String(itemId)].itemType === 'weapon') {
+                    throw new Error('[UserModel] 购买武器缺少陈列快照');
+                }
                 this.equipment.addItem(itemId, count, 'shop');
             } else {
                 this.addConsumableItem(itemId, count);

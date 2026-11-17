@@ -1,3 +1,6 @@
+import { EquipmentRow, EquipmentReward, rollEquipmentReward } from './equipmentData';
+import { validateWeaponFeatures } from './weaponEquipmentFeatures';
+
 /** 每日商城槽位配置 */
 interface DailyShopSlotRow {
     /** 商品池编号 */
@@ -38,6 +41,8 @@ interface ShopItemRow {
 
 /** 单个槽位的持久化购买状态 */
 interface DailyShopSlotState {
+    /** 陈列时锁定的武器，详情与发奖共用，不在购买时重抽 */
+    weapon?: EquipmentReward;
     /** 槽位编号 */
     slotId: number;
     /** 本轮抽中的权重池配置编号 */
@@ -77,7 +82,7 @@ export class DailyShopData {
         /** 当前金币读取入口 */
         private readonly _getGold: () => number,
         /** 同步扣费并发放物品 */
-        private readonly _purchaseGoods: (itemId: number, count: number, price: number) => void,
+        private readonly _purchaseGoods: (itemId: number, count: number, price: number, weapon?: EquipmentReward) => void,
         /** 生产入口读取基础规则，工具与旧调用保持原五次上限。 */
         private readonly _getRefreshLimit = () => 5,
     ) {}
@@ -176,11 +181,39 @@ export class DailyShopData {
                 remainingWeight -= row.weight;
                 if (remainingWeight < 0) {
                     if (!row.isRepeat) excludedItemIds.add(row.itemId);
-                    return { slotId: slot.slotId, goodsId, boughtCount: 0, purchaseRefreshUsed: false };
+                    /** 本槽武器在陈列时生成，后续详情和发奖沿用 */
+                    const weapon = this.rollWeapon(row.itemId);
+                    return { slotId: slot.slotId, goodsId, boughtCount: 0, purchaseRefreshUsed: false,
+                        ...(weapon === undefined ? {} : { weapon }) };
                 }
             }
             throw new Error(`[DailyShopData] 商品权重抽取失败: slotId=${slot.slotId}`);
         });
+    }
+
+    /** 只在生成商品或迁移旧版陈列时随机武器，防具沿用原购买逻辑 */
+    private rollWeapon(itemId: number) {
+        /** 当前商品的装备配置，非装备商品不会生成武器 */
+        const row = this._getTable<EquipmentRow>('equipmentData')[String(itemId)];
+        return row !== undefined && row.itemType === 'weapon' ? rollEquipmentReward(row, itemId, 'shop', Math.random) : undefined;
+    }
+
+    /** 隔离陈列武器的基础值及随机槽，界面和存档副本不能改写真实商品 */
+    private copyWeapon(weapon: EquipmentReward): EquipmentReward {
+        return { ...weapon, baseValues: [...weapon.baseValues],
+            ...(weapon.weaponFeatures === undefined ? {} : { weaponFeatures: weapon.weaponFeatures.map(feature => ({ ...feature })) }) };
+    }
+
+    /** 配置加载后校验已陈列武器，损坏的新存档不能静默重抽 */
+    private validateWeapon(weapon: EquipmentReward, itemId: number) {
+        /** 固定商品对应的武器配置 */
+        const row = this._getTable<EquipmentRow>('equipmentData')[String(itemId)];
+        if (weapon === undefined || weapon.itemId !== itemId || weapon.enhanceLevel !== row.initEnhanceLevel
+            || weapon.baseValues.length !== row.effectValue.length || weapon.baseValues.some(value => !Number.isFinite(value))
+            || (row.grade >= 3 && weapon.weaponFeatures === undefined)) {
+            throw new Error(`[DailyShopData] 陈列武器存档非法: itemId=${itemId}`);
+        }
+        if (weapon.weaponFeatures !== undefined) validateWeaponFeatures(weapon.weaponFeatures, row.weaponOptionId, row.grade);
     }
 
     /** 确保本轮商品属于今天，首次打开及跨日才生成 */
@@ -189,7 +222,7 @@ export class DailyShopData {
         /** 当日本地零点 */
         const day = this.getDay();
         if (this._state !== null && this._state.day === day) {
-            if (this._state.configVersion !== 3) {
+            if (this._state.configVersion !== 3 && this._state.configVersion !== 4) {
                 /** 仅迁移旧结构，不返还当日广告及购买额度。 */
                 const slots = this.rollSlots();
                 for (const slot of slots) {
@@ -200,12 +233,23 @@ export class DailyShopData {
                         slot.purchaseRefreshUsed = previous.purchaseRefreshUsed;
                     }
                 }
-                this._state = { ...this._state, configVersion: 3, slots };
+                this._state = { ...this._state, configVersion: 4, slots };
+                this._onChanged();
+            }
+            if (this._state.configVersion === 3) {
+                /** 旧陈列只补一次武器快照，保留商品编号、购买记录与广告额度 */
+                const goods = this._getTable<ShopGoodsRow>('shopGoodsPoolData');
+                for (const slot of this._state.slots) {
+                    /** 仅旧武器商品需要补齐，其他商品保持原结构 */
+                    const weapon = this.rollWeapon(goods[String(slot.goodsId)].itemId);
+                    if (weapon !== undefined) slot.weapon = weapon;
+                }
+                this._state.configVersion = 4;
                 this._onChanged();
             }
             return false;
         }
-        this._state = { day, configVersion: 3, refreshCount: 0, slots: this.rollSlots() };
+        this._state = { day, configVersion: 4, refreshCount: 0, slots: this.rollSlots() };
         this._onChanged();
         return true;
     }
@@ -253,12 +297,15 @@ export class DailyShopData {
             }
             /** 当前物品配置 */
             const item = this.getItem(row.itemId);
+            if (item.itemType === 'weapon') this.validateWeapon(state.weapon, row.itemId);
+            else if (state.weapon !== undefined) throw new Error('[DailyShopData] 非武器商品不能携带陈列武器');
             /** 装备保持原有限购规则，仅非装备商品允许恢复购买次数 */
             const isEquipment = this._getTable<ShopItemRow>('equipmentData')[String(row.itemId)] !== undefined;
             /** 一组商品的总价 */
             const price = item.price * row.quantity;
             if (!Number.isSafeInteger(price)) throw new Error(`[DailyShopData] 商品总价超出安全整数范围: goodsId=${state.goodsId}`);
             return { slotId: state.slotId, itemId: row.itemId, name: item.name, quantity: row.quantity,
+                weapon: state.weapon === undefined ? undefined : this.copyWeapon(state.weapon),
                 price, buyLimit: slot.buyLimit, remainingCount: slot.buyLimit - state.boughtCount,
                 isEquipment, canRefreshPurchase: !isEquipment && state.boughtCount === slot.buyLimit && !state.purchaseRefreshUsed };
         });
@@ -307,7 +354,7 @@ export class DailyShopData {
         const state = this._state.slots.find(value => value.slotId === slotId);
         state.boughtCount++;
         try {
-            this._purchaseGoods(offer.itemId, offer.quantity, offer.price);
+            this._purchaseGoods(offer.itemId, offer.quantity, offer.price, offer.weapon);
         } catch (error) {
             state.boughtCount--;
             throw error;
@@ -318,7 +365,8 @@ export class DailyShopData {
 
     /** 返回隔离的用户快照，未访问商城不会提前加载配置 */
     public snapshot(): DailyShopSnapshot | null {
-        return this._state === null ? null : { ...this._state, slots: this._state.slots.map(slot => ({ ...slot })) };
+        return this._state === null ? null : { ...this._state, slots: this._state.slots.map(slot => ({ ...slot,
+            ...(slot.weapon === undefined ? {} : { weapon: this.copyWeapon(slot.weapon) }) })) };
     }
 
     /** 恢复外部存档，旧版本缺失字段按尚未打开商城处理 */
@@ -328,7 +376,7 @@ export class DailyShopData {
             return;
         }
         if (!Number.isSafeInteger(snapshot.day) || snapshot.day < 0 ||
-            (snapshot.configVersion !== undefined && snapshot.configVersion !== 1 && snapshot.configVersion !== 2 && snapshot.configVersion !== 3) ||
+            (snapshot.configVersion !== undefined && snapshot.configVersion !== 1 && snapshot.configVersion !== 2 && snapshot.configVersion !== 3 && snapshot.configVersion !== 4) ||
             !Number.isSafeInteger(snapshot.refreshCount) || snapshot.refreshCount < 0 ||
             !Array.isArray(snapshot.slots)) {
             throw new Error('[DailyShopData] 每日商城存档非法');
@@ -345,8 +393,14 @@ export class DailyShopData {
                 throw new Error('[DailyShopData] 商城槽位存档非法');
             }
             seenSlots.add(slot.slotId);
+            if (slot.weapon !== undefined && (slot.weapon === null || !Number.isSafeInteger(slot.weapon.itemId)
+                || !Number.isSafeInteger(slot.weapon.enhanceLevel) || !Array.isArray(slot.weapon.baseValues)
+                || (slot.weapon.weaponFeatures !== undefined && !Array.isArray(slot.weapon.weaponFeatures)))) {
+                throw new Error('[DailyShopData] 陈列武器存档结构非法');
+            }
         }
         this._state = { ...snapshot, slots: snapshot.slots.map(slot => ({ ...slot,
+            ...(slot.weapon === undefined ? {} : { weapon: this.copyWeapon(slot.weapon) }),
             // 仅迁移旧版本存档缺失的新字段，非法字段已在上方显式报错。
             purchaseRefreshUsed: slot.purchaseRefreshUsed === undefined ? false : slot.purchaseRefreshUsed,
         })) };

@@ -24,10 +24,10 @@ interface OwnedEquipPopWindowData {
 /** 局内装备只读详情参数，不依赖局外实例编号 */
 interface BattleEquipPopWindowData {
     /** 暂存装备的编号和初始强化等级 */
-    item: Pick<EquipmentInstance, 'itemId' | 'enhanceLevel' | 'baseValues' | 'temporary'>;
+    item: Pick<EquipmentInstance, 'itemId' | 'enhanceLevel' | 'baseValues' | 'weaponFeatures' | 'temporary'>;
 }
 
-/** 商店装备详情，确认前仅展示配置，不创建装备实例 */
+/** 商店装备详情，武器展示已锁定的陈列快照，确认前不创建库存实例 */
 export interface ShopEquipPopWindowData extends BattleEquipPopWindowData {
     /** 确认后沿用商店购买流程 */
     onConfirm: () => void;
@@ -170,7 +170,7 @@ export class EquipPopWindow extends CommonPopupWindow {
         if (isWeapon) {
             this._setContainer.getChildByName('title').getChildByName('txt').getComponent(RichText).string = '<b><outline color=#000000 width=2><color=#FFFFFF>武器特性</color></outline></b>';
             /** 配置数组每项对应一条独立说明，强化说明单独展示 */
-            const descriptions = row.weaponFeatureDesc;
+            const descriptions = this.equipment.getWeaponFeatureDescriptions(item);
             this._weaponFeatureRows.push(featureRow);
             for (let index = 1; index < descriptions.length; index++) {
                 /** 保留原节点名称和子结构的额外说明行 */

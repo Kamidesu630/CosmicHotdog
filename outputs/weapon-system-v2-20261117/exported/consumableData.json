@@ -1,0 +1,137 @@
+{
+  "20001": {
+    "key": "fragment_1",
+    "name": "姜世梅碎片",
+    "desc": "凝聚姜世梅力量的碎片，可用于角色进阶。",
+    "itemPath": "item/icon_fragment_1",
+    "itemType": "fragment",
+    "currencyType": "gold",
+    "price": 750
+  },
+  "20002": {
+    "key": "fragment_2",
+    "name": "道姑碎片",
+    "desc": "凝聚道姑力量的碎片，可用于角色进阶。",
+    "itemPath": "item/icon_fragment_2",
+    "itemType": "fragment",
+    "currencyType": "gold",
+    "price": 750
+  },
+  "20003": {
+    "key": "test",
+    "name": "测试物品",
+    "desc": "测试用消耗品，使用恢复生命。",
+    "itemPath": "item/icon_fragment_1",
+    "itemType": "test",
+    "effectId": [
+      5
+    ],
+    "effectValue": [
+      50
+    ],
+    "effectDuration": [
+      0
+    ],
+    "useCount": 1,
+    "currencyType": "gold",
+    "price": 250
+  },
+  "20004": {
+    "key": "enhanceMat_1",
+    "name": "朱砂",
+    "desc": "传统符箓绘制和镇邪仪式中的常见材料，用于装备强化。",
+    "itemPath": "item/icon_item_enhance_1",
+    "itemType": "enhanceMat",
+    "currencyType": "gold",
+    "price": 160
+  },
+  "20005": {
+    "key": "reviveCoin",
+    "name": "复活币",
+    "desc": "复活消耗1枚，免广告且不占复活次数。",
+    "itemPath": "item/icon_item_consumable_4",
+    "itemType": "reviveCoin",
+    "useCount": 1,
+    "currencyType": "gold",
+    "price": 1500
+  },
+  "20006": {
+    "key": "treasureMap",
+    "name": "寻龙宝图",
+    "desc": "使用后本局游戏获得角色附近宝箱提示。同效果不叠加。",
+    "itemPath": "item/icon_item_consumable_5",
+    "itemType": "treasureMap",
+    "useCount": 1,
+    "currencyType": "gold",
+    "price": 225,
+    "initialDelay": 3,
+    "cooldown": 10,
+    "nearDistance": 1000,
+    "maxDistance": 5000,
+    "maxTargets": 1,
+    "minBgScaleX": 0.3,
+    "maxBgScaleX": 1,
+    "maxErrorDeg": 20,
+    "errorScalePower": 3,
+    "priority": 0
+  },
+  "20007": {
+    "key": "randomFragment",
+    "name": "随机角色碎片",
+    "desc": "从实际角色碎片池随机获得1枚角色碎片。",
+    "itemPath": "item/icon_fragment_3",
+    "itemType": "randomFragment",
+    "currencyType": "gold",
+    "price": 700
+  },
+  "20008": {
+    "key": "luckyCat",
+    "name": "招财猫",
+    "desc": "使用后本局游戏获胜后基础通关勾玉翻倍。同种效果不叠加。",
+    "itemPath": "item/icon_item_consumable_6",
+    "itemType": "battleBuff",
+    "useCount": 1,
+    "currencyType": "gold",
+    "price": 250
+  },
+  "20009": {
+    "key": "bossDamage",
+    "name": "糯米",
+    "desc": "使用后本局游戏对Boss伤害增加20%。同种效果不叠加。",
+    "itemPath": "item/icon_item_consumable_3",
+    "itemType": "battleBuff",
+    "useCount": 1,
+    "currencyType": "gold",
+    "price": 200
+  },
+  "20010": {
+    "key": "monsterDamage",
+    "name": "水银",
+    "desc": "使用后本局游戏对普通敌人伤害增加10%。同种效果不叠加。",
+    "itemPath": "item/icon_item_consumable_2",
+    "itemType": "battleBuff",
+    "useCount": 1,
+    "currencyType": "gold",
+    "price": 150
+  },
+  "20011": {
+    "key": "damageReduction",
+    "name": "金刚符箓",
+    "desc": "使用后本局游戏全伤害减少20%。同种效果不叠加。",
+    "itemPath": "item/icon_item_consumable_1",
+    "itemType": "battleBuff",
+    "useCount": 1,
+    "currencyType": "gold",
+    "price": 250
+  },
+  "20012": {
+    "key": "teleport",
+    "name": "传送符箓",
+    "desc": "使用后蓄力3秒撤离并携带已拾取战利品，蓄力中死亡会失败。",
+    "itemPath": "item/icon_item_consumable_7",
+    "itemType": "teleport",
+    "useCount": 1,
+    "currencyType": "gold",
+    "price": 1000
+  }
+}

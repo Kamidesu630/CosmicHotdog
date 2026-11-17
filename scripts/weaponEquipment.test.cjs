@@ -121,7 +121,7 @@ test('启动云存档覆盖本地装备后，再按最终存档发放默认武�
     assert.equal(equipment.getAllInstances().length, 1);
 });
 
-test('十把武器准确绑定开局词条，灰色无增伤，绿色只作用于关联武器', async () => {
+test('全品质武器准确绑定开局词条，固定及随机增伤只作用于关联武器', async () => {
     /** 实际词条及武器类 */
     const { HeroWeapon, app } = await createWeapons();
     for (const [id, row] of Object.entries(readConfig('equipmentData'))) {
@@ -137,7 +137,8 @@ test('十把武器准确绑定开局词条，灰色无增伤，绿色只作用�
             for (const entry of app.weaponEntryRuntimeData.weaponEntryRuntimeList) {
                 const bound = entry.entryId === row.weaponOptionId || entry.sourceWeaponEntryId === row.weaponOptionId;
                 assert.equal(weapon.skillDamageBonuses.has(entry.skillId), bound);
-                if (bound) assert.equal(weapon.skillDamageBonuses.get(entry.skillId), row.weaponEffectValues.reduce((sum, value) => sum + value, 0));
+                if (bound) assert.equal(weapon.skillDamageBonuses.get(entry.skillId), row.weaponEffectValues.reduce((sum, value) => sum + value, 0)
+                    + (item.weaponFeatures === undefined ? 0 : item.weaponFeatures.filter(feature => feature.key === 'damage').reduce((sum, feature) => sum + feature.value, 0)));
             }
             equipment.unequip(1, item.uid);
             assert.equal(weapon.initialWeaponLoadout.entryId, row.weaponOptionId);

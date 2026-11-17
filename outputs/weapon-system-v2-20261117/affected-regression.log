@@ -1,0 +1,47 @@
+﻿✖ 多件装备按队列展示，弹出后倒计时3、2、1、0，收起后才展示下一件 (0.933ms)
+✖ 弹出中点击可提前收起，重复点击不跳过下一件，空队列隐藏提示 (0.1735ms)
+✔ 入库返回每件真实装备实例的副本，提示不会改写仓库数据 (29.8383ms)
+✖ 辟邪剑正式施放及命中：各级33%伤害，无减速及击退 (34.1984ms)
+✔ 辟邪剑升级只增加刀数，伤害、转速、持续时间和范围保持一级配置 (13.0898ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 2
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 435.8682
+
+✖ failing tests:
+
+test at scripts\equipmentPickupNotice.test.cjs:42:1
+✖ 多件装备按队列展示，弹出后倒计时3、2、1、0，收起后才展示下一件 (0.933ms)
+  TypeError: app.userModel.equipment.getItemPower is not a function
+      at SourceMethods.enqueue (eval at extractClass (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0TestHelpers.cjs:54:12), <anonymous>:9:48)
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\equipmentPickupNotice.test.cjs:45:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.start (node:internal/test_runner/test:1015:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17)
+
+test at scripts\equipmentPickupNotice.test.cjs:73:1
+✖ 弹出中点击可提前收起，重复点击不跳过下一件，空队列隐藏提示 (0.1735ms)
+  TypeError: app.userModel.equipment.getItemPower is not a function
+      at SourceMethods.enqueue (eval at extractClass (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0TestHelpers.cjs:54:12), <anonymous>:9:48)
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\equipmentPickupNotice.test.cjs:75:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3)
+
+test at scripts\orbitSwordSlow.test.cjs:21:1
+✖ 辟邪剑正式施放及命中：各级33%伤害，无减速及击退 (34.1984ms)
+  ReferenceError: ORBIT_SWORD_ORBIT_RADIUS is not defined
+      at SourceMethods.castWeaponSkill (eval at extractClass (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0TestHelpers.cjs:54:12), <anonymous>:52:33)
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\orbitSwordSlow.test.cjs:61:21)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.start (node:internal/test_runner/test:1015:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17)

@@ -1,4 +1,4 @@
-﻿import { _decorator, Node, Vec3 } from 'cc';
+import { _decorator, Node, Vec3 } from 'cc';
 import app from '../../../../../app';
 import { EffectRuntime } from '../../../../../cfg/effectRuntimeData';
 import { EffectApplyContext } from '../../battleEffectSystem/battleEffectSystem';
@@ -159,7 +159,7 @@ export class RuneStrike extends BaseWeaponSkillConfig {
         }
         const attributeStats = this.getAttributeStats(casterRuntime.stats, skillSource.skillId);
         const projectileCount = this.buildProjectileCount(
-            this.configProjectileCount,
+            this.configProjectileCount + attributeStats.readWeaponEquipmentEffect(skillSource.skillId, 'runeCount'),
         );
         const waveCount = this.buildWaveCount(
             skillSource,
@@ -175,6 +175,8 @@ export class RuneStrike extends BaseWeaponSkillConfig {
         const projectileInterval = this.buildProjectileInterval(this.configProjectileInterval);
         const waveInterval = this.buildWaveInterval(this.configWaveInterval);
 
+        /** 当前施法锁定装备扩散概率，扩散弹不递归判定 */
+        const equipmentScatterChance = attributeStats.readWeaponEquipmentEffect(skillSource.skillId, 'runeScatter');
         const lockedTargetNode = this.buildLockedTargetData(skillSource, attributeStats);
         for (let waveIndex = 0; waveIndex < waveCount; waveIndex++) {
             for (let projectileIndex = 0; projectileIndex < projectileCount; projectileIndex++) {
@@ -185,6 +187,9 @@ export class RuneStrike extends BaseWeaponSkillConfig {
                     effectContext,
                     lockedTargetNode,
                 );
+                if (equipmentScatterChance > 0 && Math.random() * 100 < equipmentScatterChance) {
+                    await this.castScatter(skillSource, attributeStats, effectList, effectContext, lockedTargetNode, 2);
+                }
                 /** 包含本枚在内的剩余主弹数量 */
                 const remainingProjectileCount = (waveCount - waveIndex) * projectileCount - projectileIndex;
                 // 四级仅最后一枚扩散，五级从倒数第二枚开始扩散。
@@ -212,9 +217,10 @@ export class RuneStrike extends BaseWeaponSkillConfig {
 
     /** 末尾主弹使用同一批伤害快照，按当前等级数量向两侧扩散 */
     private async castScatter(skillSource: BattleSkillSourceRuntime, attributeStats: BattleAttributeStats,
-        effectList: EffectRuntime[], context: EffectApplyContext, target: Node | null) {
+        effectList: EffectRuntime[], context: EffectApplyContext, target: Node | null, scatterCount?: number) {
         /** 当前等级额外扩散数量 */
-        const count = this.readLevelNumberConfigValue(this.configScatterCountByLevel, skillSource.skillLevel, 'scatterCountByLevel');
+        const count = scatterCount === undefined
+            ? this.readLevelNumberConfigValue(this.configScatterCountByLevel, skillSource.skillLevel, 'scatterCountByLevel') : scatterCount;
         for (let index = 0; index < count; index++) {
             /** 扩散方向在锁定方向两侧对称展开 */
             const offset = (index - (count - 1) / 2) * this.configScatterAngle;

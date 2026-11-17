@@ -186,7 +186,8 @@ export class ChainLightning extends BaseWeaponSkillConfig {
             );
             hitUnitIdSet.add(currentTargetRuntime.unitId);
 
-            const jumpDamageDecay = this.readLevelNumberConfigValue(this.configDamageDecayByLevel, skillSource.skillLevel, 'damageDecay');
+            const jumpDamageDecay = this.readEquipmentFeature(skillSource, 'lightningNoDecay') > 0
+                ? 0 : this.readLevelNumberConfigValue(this.configDamageDecayByLevel, skillSource.skillLevel, 'damageDecay');
             const jumpEffectList = this.buildJumpEffectList(
                 baseEffectList,
                 jumpDamageDecay,
@@ -325,7 +326,8 @@ export class ChainLightning extends BaseWeaponSkillConfig {
         }
 
         const attributeStats = this.getAttributeStats(casterRuntime.stats, skillSource.skillId);
-        return attributeStats.buildSkillCountValue(skillSource.skillRuntimeConfig, safeJumpCount);
+        return attributeStats.buildSkillCountValue(skillSource.skillRuntimeConfig, safeJumpCount)
+            + attributeStats.readWeaponEquipmentEffect(skillSource.skillId, 'lightningJump');
     }
 
     /** 构建跳跃半径 */

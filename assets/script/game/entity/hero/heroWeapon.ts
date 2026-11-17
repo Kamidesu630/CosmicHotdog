@@ -1,5 +1,6 @@
 import app from '../../../app';
 import type { WeaponLoadout } from '../../../model/equipmentData';
+import { WeaponFeatureKey, validateWeaponFeatures } from '../../../model/weaponEquipmentFeatures';
 import { WeaponEntryLevelRuntime } from '../../../cfg/weaponEntryRuntimeData';
 
 /** 英雄持有武器数据 */
@@ -25,6 +26,8 @@ export class HeroWeapon {
 
     /** 关联基础及进化技能的定向增伤，施法时直接查询 */
     private readonly _skillDamageBonuses = new Map<number, number>();
+    /** 换装时预聚合的技能专属效果，不在攻击时扫描特性列表 */
+    private readonly _equipmentEffects = new Map<number, Readonly<Partial<Record<WeaponFeatureKey, number>>>>();
 
     /** 当前持有武器列表 */
     private _ownedWeaponList: HeroOwnedWeaponData[] = [];
@@ -35,23 +38,39 @@ export class HeroWeapon {
             (loadout.entryId === 0 && loadout.skillDamageBonusPercent !== 0)) {
             throw new Error('[HeroWeapon] 开局武器绑定非法');
         }
-        this._initialWeaponLoadout = Object.freeze({ ...loadout });
+        this._initialWeaponLoadout = Object.freeze({ ...loadout,
+            ...(loadout.features === undefined ? {} : { features: Object.freeze(loadout.features.map(feature => Object.freeze({ ...feature }))) }) });
         this.setEquipmentLoadout(loadout);
     }
 
     /** 换装只替换当前武器的定向增伤，已获得的技能与等级保持不变 */
     public setEquipmentLoadout(loadout: WeaponLoadout) {
         this._skillDamageBonuses.clear();
+        this._equipmentEffects.clear();
+        if (loadout.features !== undefined) validateWeaponFeatures(loadout.features, loadout.entryId);
         if (loadout.entryId > 0) {
             /** 武器绑定必须指向基础词条 */
             const initialEntry = app.weaponEntryRuntimeData.getWeaponEntryRuntime(loadout.entryId);
             if (initialEntry.isAdvance) throw new Error('[HeroWeapon] 装备不能绑定进化词条');
+            /** 重复数值特性加算，机制特性由技能侧按大于零启用 */
+            const effects: Partial<Record<WeaponFeatureKey, number>> = {};
+            if (loadout.features !== undefined) for (const feature of loadout.features) {
+                /** 已累计效果值，未出现的业务特性从零开始 */
+                const previous = effects[feature.key];
+                effects[feature.key] = (previous === undefined ? 0 : previous) + feature.value;
+            }
             for (const entry of app.weaponEntryRuntimeData.weaponEntryRuntimeList) {
                 if (entry.entryId === loadout.entryId || entry.sourceWeaponEntryId === loadout.entryId) {
-                    this._skillDamageBonuses.set(entry.skillId, loadout.skillDamageBonusPercent);
+                    this._skillDamageBonuses.set(entry.skillId, loadout.skillDamageBonusPercent + (effects.damage === undefined ? 0 : effects.damage));
+                    this._equipmentEffects.set(entry.skillId, Object.freeze(effects));
                 }
             }
         }
+    }
+
+    /** 提供给属性脚本的只读索引，换装时原地更新 */
+    public get equipmentEffects(): ReadonlyMap<number, Readonly<Partial<Record<WeaponFeatureKey, number>>>> {
+        return this._equipmentEffects;
     }
 
     /** 提供给局内存档的开局绑定快照 */

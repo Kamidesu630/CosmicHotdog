@@ -1,3 +1,4 @@
+import type { WeaponFeatureKey } from '../../../model/weaponEquipmentFeatures';
 import type { UnitController } from '../unit/unitController';
 import { CharacterAttributeState } from '../../battle/attribute/characterAttributeState';
 import type { AttributeKey } from '../../battle/attribute/attributeTypes';
@@ -153,6 +154,19 @@ export class HeroStats extends BattleAttributeStats {
 
     /** 当前穿戴武器的定向技能增伤索引，局内换装原地更新 */
     private _weaponSkillDamageBonuses: ReadonlyMap<number, number> = new Map();
+
+    /** 武器专属随机效果索引，换装时由武器服务原地更新 */
+    private _weaponEquipmentEffects: ReadonlyMap<number, Readonly<Partial<Record<WeaponFeatureKey, number>>>> = new Map();
+
+    /** 当前技能没有穿戴武器效果时正常返回零 */
+    public readWeaponEquipmentEffect(skillId: number, key: WeaponFeatureKey) {
+        /** 技能对应的专属效果 */
+        const effects = this._weaponEquipmentEffects.get(skillId);
+        if (effects === undefined) return 0;
+        /** 该种特性未被抽中时没有加成 */
+        const value = effects[key];
+        return value === undefined ? 0 : value;
+    }
 
     /** 在施法快照中合并装备增伤，命中时不重复计算 */
     public buildSkillDamageEffect(skillRuntimeConfig: BattleSkillRuntimeConfig, damagePercent: number) {
@@ -417,6 +431,7 @@ export class HeroStats extends BattleAttributeStats {
         this._baseCritRate = this.heroData.baseCritRate + equipment.critRate;
         this._baseCritDamage = this.heroData.baseCritDamage + equipment.critDamage;
         this.getHeroWeapon().setEquipmentLoadout(app.combatData.battleEquipment.getWeaponLoadout(app.userModel.useHeroId));
+        this.weaponEquipmentVersion += 1;
         this._currentHealth = Math.min(health, this.maxHealth);
         this.onCurrentHealthChanged();
     }
@@ -1384,7 +1399,9 @@ export class HeroStats extends BattleAttributeStats {
     private initializeHeroWeapon() {
         this.getHeroWeapon().initializeOwnedWeaponList();
         this.getHeroWeapon().setEquipmentLoadout(app.combatData.battleEquipment.getWeaponLoadout(app.userModel.useHeroId));
+        this.weaponEquipmentVersion += 1;
         this._weaponSkillDamageBonuses = this.getHeroWeapon().skillDamageBonuses;
+        this._weaponEquipmentEffects = this.getHeroWeapon().equipmentEffects;
     }
 
     /** 获取英雄武器根源数据 */

@@ -1,4 +1,4 @@
-﻿/** 使用项目锁定的编译器直接测试纯装备数据规则 */
+/** 使用项目锁定的编译器直接测试纯装备数据规则 */
 const ts = require('typescript');
 /** 读取装备数据源码 */
 const fs = require('node:fs');
@@ -17,6 +17,7 @@ const compiled = ts.transpileModule(fs.readFileSync(sourcePath, 'utf8'), {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 },
 }).outputText;
 new Function('require', 'exports', 'module', compiled)(name => {
+    if (name === './weaponEquipmentFeatures') return require('./combatPowerTestHelpers.cjs').loadSource('assets/script/model/weaponEquipmentFeatures.ts');
     if (name !== './combatPowerCalculator') throw new Error(`未声明的装备测试依赖: ${name}`);
     return require('./combatPowerTestHelpers.cjs').loadSource('assets/script/model/combatPowerCalculator.ts');
 }, equipmentModule.exports, equipmentModule);

@@ -48,6 +48,7 @@ test('辟邪剑正式施放及命中：各级33%伤害，无减速及击退', as
             configSwordCountByLevel: row.swordCountByLevel, configDurationByLevel: row.durationByLevel,
             configDamageByLevel: row.damage, configHitDiameterByLevel: row.hitDiameterByLevel,
             readLevelNumberConfigValue: values => values[0], getAttributeStats: () => ({
+                readWeaponEquipmentEffect: () => 0,
                 buildSkillDamageEffect: (config, percent) => ({ effectKey: 'damage', value: percent }),
             }), buildSwordCount: () => row.swordCountByLevel[0], buildDuration: () => 10,
             createSwordInstanceList: () => [sword], applyOrbitRadius() {}, buildHitDiameter: () => 156,

@@ -2806,5 +2806,245 @@
     "weight": 0.002222222,
     "enabled": 1,
     "isRepeat": true
+  },
+  "10332": {
+    "poolId": 100,
+    "itemId": 30021,
+    "quantity": 1,
+    "weight": 0.08,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10333": {
+    "poolId": 100,
+    "itemId": 30031,
+    "quantity": 1,
+    "weight": 0.003265306,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10334": {
+    "poolId": 100,
+    "itemId": 30041,
+    "quantity": 1,
+    "weight": 0.001111111,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10335": {
+    "poolId": 100,
+    "itemId": 30022,
+    "quantity": 1,
+    "weight": 0.08,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10336": {
+    "poolId": 100,
+    "itemId": 30032,
+    "quantity": 1,
+    "weight": 0.003265306,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10337": {
+    "poolId": 100,
+    "itemId": 30042,
+    "quantity": 1,
+    "weight": 0.001111111,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10338": {
+    "poolId": 100,
+    "itemId": 30023,
+    "quantity": 1,
+    "weight": 0.08,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10339": {
+    "poolId": 100,
+    "itemId": 30033,
+    "quantity": 1,
+    "weight": 0.003265306,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10340": {
+    "poolId": 100,
+    "itemId": 30043,
+    "quantity": 1,
+    "weight": 0.001111111,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10341": {
+    "poolId": 100,
+    "itemId": 30024,
+    "quantity": 1,
+    "weight": 0.08,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10342": {
+    "poolId": 100,
+    "itemId": 30034,
+    "quantity": 1,
+    "weight": 0.003265306,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10343": {
+    "poolId": 100,
+    "itemId": 30044,
+    "quantity": 1,
+    "weight": 0.001111111,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10344": {
+    "poolId": 100,
+    "itemId": 30025,
+    "quantity": 1,
+    "weight": 0.08,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10345": {
+    "poolId": 100,
+    "itemId": 30035,
+    "quantity": 1,
+    "weight": 0.003265306,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10346": {
+    "poolId": 100,
+    "itemId": 30045,
+    "quantity": 1,
+    "weight": 0.001111111,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10347": {
+    "poolId": 300,
+    "itemId": 30021,
+    "quantity": 1,
+    "weight": 0.08,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10348": {
+    "poolId": 300,
+    "itemId": 30031,
+    "quantity": 1,
+    "weight": 0.003265306,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10349": {
+    "poolId": 300,
+    "itemId": 30041,
+    "quantity": 1,
+    "weight": 0.001111111,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10350": {
+    "poolId": 300,
+    "itemId": 30022,
+    "quantity": 1,
+    "weight": 0.08,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10351": {
+    "poolId": 300,
+    "itemId": 30032,
+    "quantity": 1,
+    "weight": 0.003265306,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10352": {
+    "poolId": 300,
+    "itemId": 30042,
+    "quantity": 1,
+    "weight": 0.001111111,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10353": {
+    "poolId": 300,
+    "itemId": 30023,
+    "quantity": 1,
+    "weight": 0.08,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10354": {
+    "poolId": 300,
+    "itemId": 30033,
+    "quantity": 1,
+    "weight": 0.003265306,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10355": {
+    "poolId": 300,
+    "itemId": 30043,
+    "quantity": 1,
+    "weight": 0.001111111,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10356": {
+    "poolId": 300,
+    "itemId": 30024,
+    "quantity": 1,
+    "weight": 0.08,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10357": {
+    "poolId": 300,
+    "itemId": 30034,
+    "quantity": 1,
+    "weight": 0.003265306,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10358": {
+    "poolId": 300,
+    "itemId": 30044,
+    "quantity": 1,
+    "weight": 0.001111111,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10359": {
+    "poolId": 300,
+    "itemId": 30025,
+    "quantity": 1,
+    "weight": 0.08,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10360": {
+    "poolId": 300,
+    "itemId": 30035,
+    "quantity": 1,
+    "weight": 0.003265306,
+    "enabled": 1,
+    "isRepeat": true
+  },
+  "10361": {
+    "poolId": 300,
+    "itemId": 30045,
+    "quantity": 1,
+    "weight": 0.001111111,
+    "enabled": 1,
+    "isRepeat": true
   }
 }

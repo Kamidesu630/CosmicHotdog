@@ -222,7 +222,8 @@ export class RocketStorm extends BaseWeaponSkillConfig {
         /** 当前单轮火箭数 */
         const projectileCount = this.buildProjectileCount(skillSource, attributeStats, this.configProjectileCount);
         /** 当前波次间隔 */
-        const waveInterval = this.buildWaveInterval();
+        const waveInterval = attributeStats.readWeaponEquipmentEffect(skillSource.skillId, 'missileBurst') > 0
+            ? 0 : this.buildWaveInterval();
         /** 当前伤害效果列表 */
         const effectList = this.buildEffectList(skillSource, attributeStats);
         /** 当前效果上下文 */
@@ -250,7 +251,7 @@ export class RocketStorm extends BaseWeaponSkillConfig {
                     effectContext,
                 );
             }
-            if (waveIndex >= waveCount - 1) {
+            if (waveIndex >= waveCount - 1 || waveInterval === 0) {
                 continue;
             }
             const hasWaitCompleted = await this.waitForSeconds(waveInterval);

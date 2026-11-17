@@ -1,4 +1,5 @@
-﻿import { Camera, Node, NodePool, Vec3 } from "cc";
+import type { WeaponFeature } from './weaponEquipmentFeatures';
+import { Camera, Node, NodePool, Vec3 } from "cc";
 import app from "../app";
 import { AppEventType } from "../appEventType";
 import { BattleEffectSystem } from "../game/battle/systems/battleEffectSystem/battleEffectSystem";
@@ -40,6 +41,8 @@ export interface BattleBackpackItem {
     enhanceLevel?: number;
     /** 拾取时锁定的装备初始属性，续关与胜利入库沿用 */
     baseValues?: readonly number[];
+    /** 随装备实例锁定的随机特性 */
+    weaponFeatures?: readonly WeaponFeature[];
 }
 
 /** 游戏结束原因 */
@@ -217,6 +220,7 @@ export class CombatData{
                     count: 1,
                     enhanceLevel: item.enhanceLevel,
                     baseValues: item.baseValues,
+                    weaponFeatures: item.weaponFeatures,
                 });
             }
         }
@@ -266,7 +270,8 @@ export class CombatData{
 
     /** 隔离初始属性数组，续关和展示快照不能改写本局装备 */
     private copyBackpackItem(item: BattleBackpackItem) {
-        return { ...item, ...(item.baseValues === undefined ? {} : { baseValues: [...item.baseValues] }) };
+        return { ...item, ...(item.baseValues === undefined ? {} : { baseValues: [...item.baseValues] }),
+            ...(item.weaponFeatures === undefined ? {} : { weaponFeatures: item.weaponFeatures.map(feature => ({ ...feature })) }) };
     }
 
     /** 恢复暂存条目及叠加索引 */
@@ -274,7 +279,7 @@ export class CombatData{
         this.validateBattleBackpack(items);
         // 旧续关背包中的装备迁移成可穿戴临时实例，属性不重新抽取。
         this.battleEquipment.addRewardItems(items.filter(item => item.enhanceLevel !== undefined)
-            .map(item => ({ itemId: item.itemId, enhanceLevel: item.enhanceLevel, baseValues: item.baseValues })), true);
+            .map(item => ({ itemId: item.itemId, enhanceLevel: item.enhanceLevel, baseValues: item.baseValues, weaponFeatures: item.weaponFeatures })), true);
         this._battleBackpack = items.filter(item => item.enhanceLevel === undefined
             && (item.itemId === 505 || app.dataConfig.getTable('consumableData')[item.itemId] !== undefined)).map(item => this.copyBackpackItem(item));
         this._battleBackpackStackMap.clear();

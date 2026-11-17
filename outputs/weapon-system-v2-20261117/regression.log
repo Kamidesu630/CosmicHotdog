@@ -1,0 +1,270 @@
+﻿✔ 临时装备可立即穿脱，账号原装备与仓库在对局失败时保持入场状态 (76.185ms)
+✔ 胜利把穿戴中和仓库中的临时装备一次转正，随机属性和原强化等级不丢失 (43.7772ms)
+✔ 对局中额外发放的账号装备与临时编号碰撞时，胜利提交不会覆盖额外奖励 (36.7145ms)
+✔ 续关恢复局内穿戴、临时标记和随机属性，局外账号仍保持原装备 (61.1896ms)
+✔ 旧版暂存装备迁移成可穿戴临时实例，已有随机属性不重抽 (46.7106ms)
+✔ 勾玉固定排首格，带入全部已有消耗品并合并临时库存，指定及随机碎片都不显示 (29.3997ms)
+✔ 同种增益重复使用扣数量且效果不叠加，不同种增益可同时使用 (34.4099ms)
+✔ 宝图重复使用照常扣库存，效果不叠加也不重置定位批次与冷却 (33.3224ms)
+✔ 局外不能预使用下局增益或宝图，原有数量保持不变 (28.8628ms)
+✔ 临时复活币和传送符优先消耗，带入物品使用后即使失败也不返还 (29.6873ms)
+✔ 局内装备图标在仓库和穿戴槽都显示临时标签，正式装备不带标签 (9.7145ms)
+✔ 原背包按钮打开局内装备页，并只持有自己的暂停来源 (8.318ms)
+✔ 正式续关保存包含当前穿戴和临时装备，复活次数跨续局保留 (71.4879ms)
+✔ 无尽传送符箓无法消耗，背包点击不打开使用弹窗，普通模式仍可正常使用 (34.0288ms)
+装备数据验证通过：交换与存档、GM发放、独立强化、金币不足、满级、异常传播、旧存档迁移、饰品替换、多属性校验与实际属性取整
+✔ scripts\equipmentData.test.cjs (492.1126ms)
+✔ 四类套装常驻属性进入真实英雄与技能快照，重入及卸装不残留 (910.0988ms)
+✔ 套装护盾独立累计与吸收，技能护盾到期不清空套装护盾 (137.73ms)
+✔ 完整英雄入局使用真实商店配置，装备与养成只应用一次，重新初始化不累计 (133.6293ms)
+✔ 换装、卸装及局外养成重新加载后，重新入局只读取当前来源 (126.6513ms)
+✔ 实际复活入口恢复满血并保留本局词条，Buff到期后不会累计或复活旧贡献 (128.647ms)
+✔ 两层属性经实际效果入口聚合，最终向下取整为304 (130.0359ms)
+✔ 普通词条升级只发布最终来源，撤销旧等级时最大生命不中断，GM降级及移除保持比例 (128.8988ms)
+✔ 独立Buff实例分别到期、来源撤销可恢复属性，未到期推进不重算 (152.5231ms)
+✔ 生命Buff到期按比例回落，永久养成和临时百分比属于独立层 (129.1566ms)
+✔ 同一技能效果列表先加生命Buff再治疗，按既有顺序结算且治疗量不随生命比例放大 (128.7904ms)
+✔ 自然回血按战斗整秒结算，局外局内回血百分比乘算并钳制至满血 (129.8884ms)
+✔ 经验与金币以拾取量为基础，双层分别修正，最后只取整一次 (134.937ms)
+✖ 主要getter统一读取结果，负减益受最终边界保护，不启用暴击或移速软阈值 (131.2345ms)
+✔ 临时效果持续百分比跨层加算；无变更重复getter只读缓存 (125.5252ms)
+✔ 未初始化英雄属性显式报错；怪物原公式及非属性目标效果入口保留 (123.3709ms)
+✔ 进阶属性进入局外层，与装备及商店加算，重新入局不重复累计 (129.9891ms)
+✖ 账号天赋进入局外层，重复入局不累计，回血与暴击使用一致单位 (122.3147ms)
+✖ 怪物与首领天赋减伤分别生效，环境伤害正常结算且不会被减为负数 (123.8636ms)
+✖ 局内穿脱同步技能暴击快照，保留生命、经验和已有词条，不累加旧套装 (163.8151ms)
+✔ 功能百分比跨层加算；范围阈值只处理一次，系数作用于基础值 (128.4047ms)
+✔ 八卦罗盘排除旋转及穿透武器，保留其他来源的范围加成 (133.5641ms)
+✔ 范围60%边界、负加成、无上限持续及缓存失效 (144.781ms)
+✔ 冷却百分比加算、固定减秒、最低值与零冷却豁免 (134.1517ms)
+✔ 攻击仍分层，技能增伤加算，施法快照不受后续属性和等级变化影响 (131.6877ms)
+✔ 目标条件与普通增伤加算，攻击伤害同池放大，暴击独立 (118.539ms)
+✔ 数量固定追加保留，现代词条109生效；旧固定范围和持续值明确报错 (127.4096ms)
+✔ 已计算的Buff持续时间只应用一次，表现与到期使用同一秒数 (127.8222ms)
+✔ 当前正式技能 101：各等级系数与施法快照覆盖 (127.9571ms)
+✔ 当前正式技能 102：各等级系数与施法快照覆盖 (132.9484ms)
+✔ 当前正式技能 103：各等级系数与施法快照覆盖 (123.4596ms)
+✔ 当前正式技能 104：各等级系数与施法快照覆盖 (130.5187ms)
+✔ 当前正式技能 105：各等级系数与施法快照覆盖 (118.7398ms)
+✔ 当前正式技能 106：各等级系数与施法快照覆盖 (122.9321ms)
+✔ 当前正式技能 107：各等级系数与施法快照覆盖 (130.4535ms)
+✖ 当前正式技能 108：各等级系数与施法快照覆盖 (154.7829ms)
+✔ 当前正式技能 1001：各等级系数与施法快照覆盖 (127.362ms)
+✔ 当前正式技能 1002：各等级系数与施法快照覆盖 (140.6854ms)
+✔ 当前正式技能 1003：各等级系数与施法快照覆盖 (121.1344ms)
+✔ 当前正式技能 1004：各等级系数与施法快照覆盖 (126.9953ms)
+✔ 当前正式技能 1005：各等级系数与施法快照覆盖 (127.9968ms)
+✔ 当前正式技能 1006：各等级系数与施法快照覆盖 (123.0717ms)
+✔ 当前正式技能 1007：各等级系数与施法快照覆盖 (126.3838ms)
+✔ 当前正式技能 1008：各等级系数与施法快照覆盖 (127.805ms)
+✔ 当前正式技能 1009：各等级系数与施法快照覆盖 (121.7461ms)
+✔ 当前正式技能 1010：各等级系数与施法快照覆盖 (121.8975ms)
+✔ 当前正式技能 1011：各等级系数与施法快照覆盖 (123.8956ms)
+✔ 当前正式技能 10001：各等级系数与施法快照覆盖 (114.2049ms)
+✔ 当前正式技能 10002：各等级系数与施法快照覆盖 (130.3438ms)
+✔ 当前正式技能 10004：各等级系数与施法快照覆盖 (142.7256ms)
+✔ 当前正式技能 10005：各等级系数与施法快照覆盖 (128.0129ms)
+✔ 当前正式技能 10006：各等级系数与施法快照覆盖 (123.3731ms)
+✔ 当前正式技能 10008：各等级系数与施法快照覆盖 (133.5479ms)
+✔ 当前正式技能 10009：各等级系数与施法快照覆盖 (116.6005ms)
+✔ 当前正式技能 10010：各等级系数与施法快照覆盖 (121.0155ms)
+✔ 持续攻击和冰甲在施法采样，连锁复制保留快照，命中入口不读取施法者或技能等级 (17.2827ms)
+✖ 实际命中读取目标当前护甲，伤害和目标生命各结算一次 (114.2681ms)
+✔ 替身符、飞镜和引雷符只按攻击计算，火弓各等级DOT保持百分比系数 (135.6446ms)
+✖ 真实配置构建为26技能提供功能系数，自建配置保持属性键及现代词条编号 (21.5519ms)
+✖ 火箭各等级在目标死亡、注销或节点复用后转移剩余波次，未失效时不重复索敌 (40.0558ms)
+✖ 资源等待期间失效的目标重新索敌，同波多发之间失效也继续发射 (25.4922ms)
+✖ 暂无目标时完成空场轰炸，后续波次出现敌人时立即恢复锁定 (21.5605ms)
+✖ 全部波次发射完成后才进入冷却，等待被取消时停止剩余波次 (20.5351ms)
+✖ 火箭生成时设置专属转向速度，导弹按角速度约束转弯且出池恢复默认值 (5.66ms)
+ℹ tests 78
+ℹ suites 0
+ℹ pass 66
+ℹ fail 12
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8608.9033
+
+✖ failing tests:
+
+test at scripts\phase1CharacterAttribute.test.cjs:388:1
+✖ 主要getter统一读取结果，负减益受最终边界保护，不启用暴击或移速软阈值 (131.2345ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  10 !== 1
+  
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase1CharacterAttribute.test.cjs:405:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 10,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts\phase1CharacterAttribute.test.cjs:464:1
+✖ 账号天赋进入局外层，重复入局不累计，回血与暴击使用一致单位 (122.3147ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  6 !== 2
+  
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase1CharacterAttribute.test.cjs:481:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 6,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts\phase1CharacterAttribute.test.cjs:485:1
+✖ 怪物与首领天赋减伤分别生效，环境伤害正常结算且不会被减为负数 (123.8636ms)
+  AssertionError [ERR_ASSERTION]: 36.199095022624434 != 44.34389140271493
+      at close (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase1CharacterAttribute.test.cjs:153:43)
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase1CharacterAttribute.test.cjs:501:5)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts\phase1CharacterAttribute.test.cjs:508:1
+✖ 局内穿脱同步技能暴击快照，保留生命、经验和已有词条，不累加旧套装 (163.8151ms)
+  TypeError: Cannot convert undefined or null to object
+      at Object.keys (<anonymous>)
+      at scaleGrowthPower (eval at load (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0TestHelpers.cjs:28:5), <anonymous>:67:30)
+      at EquipmentData.calculateInstancePower (eval at load (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0TestHelpers.cjs:28:5), <anonymous>:804:61)
+      at EquipmentData.getInstanceCombat (eval at load (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0TestHelpers.cjs:28:5), <anonymous>:792:21)
+      at EquipmentData.equipAll (eval at load (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0TestHelpers.cjs:28:5), <anonymous>:448:34)
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase1CharacterAttribute.test.cjs:537:15)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+
+test at scripts\phase2SkillAttribute.test.cjs:214:5
+✖ 当前正式技能 108：各等级系数与施法快照覆盖 (154.7829ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(Number(id) === 103 || Number(id) === 106)
+  
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase2SkillAttribute.test.cjs:224:20)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts\phase2SkillAttribute.test.cjs:328:1
+✖ 实际命中读取目标当前护甲，伤害和目标生命各结算一次 (114.2681ms)
+  AssertionError [ERR_ASSERTION]: 109.0909090909091 != 60
+      at close (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase1CharacterAttribute.test.cjs:153:43)
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase2SkillAttribute.test.cjs:347:5)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts\phase2SkillAttribute.test.cjs:404:1
+✖ 真实配置构建为26技能提供功能系数，自建配置保持属性键及现代词条编号 (21.5519ms)
+  TypeError: this.buildHeroSkillDescription is not a function
+      at CurrentMethods.buildSkillRuntimeConfig (eval at currentMethods (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase2SkillAttribute.test.cjs:53:12), <anonymous>:44:29)
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase2SkillAttribute.test.cjs:418:33)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+
+test at scripts\rocketStormRetarget.test.cjs:52:1
+✖ 火箭各等级在目标死亡、注销或节点复用后转移剩余波次，未失效时不重复索敌 (40.0558ms)
+  TypeError: attributeStats.readWeaponEquipmentEffect is not a function
+      at SourceMethods.castWeaponSkill (eval at extractClass (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0TestHelpers.cjs:54:12), <anonymous>:23:45)
+      at async TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\rocketStormRetarget.test.cjs:65:13)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3)
+
+test at scripts\rocketStormRetarget.test.cjs:74:1
+✖ 资源等待期间失效的目标重新索敌，同波多发之间失效也继续发射 (25.4922ms)
+  TypeError: attributeStats.readWeaponEquipmentEffect is not a function
+      at SourceMethods.castWeaponSkill (eval at extractClass (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0TestHelpers.cjs:54:12), <anonymous>:23:45)
+      at async TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\rocketStormRetarget.test.cjs:79:5)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+
+test at scripts\rocketStormRetarget.test.cjs:97:1
+✖ 暂无目标时完成空场轰炸，后续波次出现敌人时立即恢复锁定 (21.5605ms)
+  TypeError: attributeStats.readWeaponEquipmentEffect is not a function
+      at SourceMethods.castWeaponSkill (eval at extractClass (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0TestHelpers.cjs:54:12), <anonymous>:23:45)
+      at async TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\rocketStormRetarget.test.cjs:104:5)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+
+test at scripts\rocketStormRetarget.test.cjs:110:1
+✖ 全部波次发射完成后才进入冷却，等待被取消时停止剩余波次 (20.5351ms)
+  TypeError: attributeStats.readWeaponEquipmentEffect is not a function
+      at SourceMethods.castWeaponSkill (eval at extractClass (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0TestHelpers.cjs:54:12), <anonymous>:23:45)
+      at async SourceMethods.runAutoCastLoop (eval at extractClass (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0TestHelpers.cjs:54:12), <anonymous>:56:13)
+      at async TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\rocketStormRetarget.test.cjs:123:5)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+
+test at scripts\rocketStormRetarget.test.cjs:132:1
+✖ 火箭生成时设置专属转向速度，导弹按角速度约束转弯且出池恢复默认值 (5.66ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(speed > 720 && speed <= 1080)
+  
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\rocketStormRetarget.test.cjs:136:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

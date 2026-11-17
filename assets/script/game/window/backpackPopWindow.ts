@@ -1,4 +1,4 @@
-﻿import { _decorator, Canvas, director, EventTouch, instantiate, Layout, Label, Node, ScrollView, UITransform } from 'cc';
+import { _decorator, Canvas, director, EventTouch, instantiate, Layout, Label, Node, ScrollView, UITransform } from 'cc';
 import app from '../../app';
 import { AppEventType } from '../../appEventType';
 import { CommonPopupWindow } from './commonPopupWindow';
@@ -389,7 +389,8 @@ export class BackpackPopWindow extends CommonPopupWindow {
             const data = this._isHome
                 ? { heroId: app.userModel.useHeroId, uid: item.uid, hideEquip: true }
                 : { item: { itemId: item.itemId, enhanceLevel: item.enhanceLevel,
-                    ...(item.baseValues === undefined ? {} : { baseValues: [...item.baseValues] }) } };
+                    ...(item.baseValues === undefined ? {} : { baseValues: [...item.baseValues] }),
+                    ...(item.weaponFeatures === undefined ? {} : { weaponFeatures: item.weaponFeatures.map(feature => ({ ...feature })) }) } };
             app.uiMgr.showWindow(AppEventType.GAME_EQUIP_POP_WINDOW, data).catch(error => {
                 console.error('[BackpackPopWindow] 装备详情打开失败', error);
             }).finally(() => {

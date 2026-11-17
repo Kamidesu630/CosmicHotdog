@@ -150,7 +150,7 @@ export class RuneStrikePierce extends BaseWeaponSkillConfig {
             throw new Error(`[RuneStrikePierce] 技能施法者未注册到单位系统: skillId=${skillSource.skillId}, node=${skillSource.casterNode.name}`);
         }
         const attributeStats = this.getAttributeStats(casterRuntime.stats, skillSource.skillId);
-        const projectileCount = this.buildProjectileCount(this.configProjectileCount);
+        const projectileCount = this.buildProjectileCount(this.configProjectileCount + attributeStats.readWeaponEquipmentEffect(skillSource.skillId, 'runeCount'));
         const waveCount = this.buildWaveCount(
             skillSource,
             attributeStats,
@@ -165,6 +165,8 @@ export class RuneStrikePierce extends BaseWeaponSkillConfig {
         const projectileInterval = this.buildProjectileInterval(this.configProjectileInterval);
         const waveInterval = this.buildWaveInterval(this.configWaveInterval);
 
+        /** 每颗主弹独立判定装备扩散 */
+        const equipmentScatterChance = attributeStats.readWeaponEquipmentEffect(skillSource.skillId, 'runeScatter');
         const lockedTargetNode = this.buildLockedTargetData(skillSource, attributeStats);
         for (let waveIndex = 0; waveIndex < waveCount; waveIndex++) {
             for (let projectileIndex = 0; projectileIndex < projectileCount; projectileIndex++) {
@@ -175,6 +177,10 @@ export class RuneStrikePierce extends BaseWeaponSkillConfig {
                     effectContext,
                     lockedTargetNode,
                 );
+                if (equipmentScatterChance > 0 && Math.random() * 100 < equipmentScatterChance) {
+                    await this.spawnRuneStrikePierceBullet(skillSource, attributeStats, effectList, effectContext, lockedTargetNode, -10);
+                    await this.spawnRuneStrikePierceBullet(skillSource, attributeStats, effectList, effectContext, lockedTargetNode, 10);
+                }
                 if (projectileIndex >= projectileCount - 1) {
                     continue;
                 }
@@ -260,6 +266,8 @@ export class RuneStrikePierce extends BaseWeaponSkillConfig {
         effectList: EffectRuntime[],
         effectContext: EffectApplyContext,
         lockedTargetNode: Node | null,
+        /** 扩散方向偏移角度 */
+        angleOffset = 0,
     ) {
         const projectilePoolKey = this.buildProjectilePoolKey(skillSource.skillId);
         const bulletNode = await app.objectPoolManager.spawnAndInit(
@@ -270,7 +278,12 @@ export class RuneStrikePierce extends BaseWeaponSkillConfig {
         bulletNode.active = true;
         this.readCasterWorldPosition(skillSource, this._casterWorldPosition);
         bulletNode.setWorldPosition(this._casterWorldPosition);
-        bulletNode.angle = Math.atan2(this._lockedDirection.y, this._lockedDirection.x) * 180 / Math.PI;
+        /** 本弹独立方向，不改写本轮锁定方向 */
+        const angle = angleOffset * Math.PI / 180;
+        /** 按偏移旋转后的飞行方向 */
+        const direction = new Vec3(this._lockedDirection.x * Math.cos(angle) - this._lockedDirection.y * Math.sin(angle),
+            this._lockedDirection.x * Math.sin(angle) + this._lockedDirection.y * Math.cos(angle), 0);
+        bulletNode.angle = Math.atan2(direction.y, direction.x) * 180 / Math.PI;
 
         const bulletScript = this.getBulletScript(bulletNode);
         /** 当前最终命中半径 */
@@ -290,7 +303,7 @@ export class RuneStrikePierce extends BaseWeaponSkillConfig {
         bulletScript.casterNode = skillSource.casterNode;
         bulletScript.setTargetData(lockedTargetNode, this._lockedImpactWorldPosition);
         bulletScript.playHero1AttackHitSound = true;
-        bulletScript.initBullet(this._lockedDirection, skillSource.campId);
+        bulletScript.initBullet(direction, skillSource.campId);
         app.audioMgr.playHero1AttackCastClip();
     }
 

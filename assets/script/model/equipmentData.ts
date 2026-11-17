@@ -1,7 +1,8 @@
-﻿import type { EquipmentGrowthRuntime } from '../cfg/equipmentGrowthData';
+import type { EquipmentGrowthRuntime } from '../cfg/equipmentGrowthData';
 
 import type { PowerResult } from './combatPowerCalculator';
 import { scaleGrowthPower } from './combatPowerCalculator';
+import { WeaponFeature, rollWeaponFeatures, validateWeaponFeatures, describeWeaponFeatures } from './weaponEquipmentFeatures';
 
 /** 装备静态配置，图标固定使用 common 分包 */
 export interface EquipmentRow {
@@ -45,6 +46,8 @@ export interface EquipmentRow {
 
 /** 开局确定的武器词条与定向增伤，独立于局外后续换装 */
 export interface WeaponLoadout {
+    /** 获得时锁定的随机特性，灰绿及旧存档可以缺省 */
+    features?: readonly WeaponFeature[];
     /** 初始基础武器词条编号，零表示未装备 */
     entryId: number;
     /** 对应武器及其进化技能的普通增伤百分点 */
@@ -71,6 +74,8 @@ export interface EquipmentSetRow {
 
 /** 每件装备独立保存，换装时整体移动 */
 export interface EquipmentInstance {
+    /** 独立实例的随机特性，获得时生成并随实例保存 */
+    weaponFeatures?: readonly WeaponFeature[];
     /** 本局新拾取的临时装备，胜利后才写入正式库存 */
     temporary?: boolean;
     /** 获得时锁定的初始属性；旧存档缺失时沿用配置基准 */
@@ -84,9 +89,21 @@ export interface EquipmentInstance {
 }
 
 /** 未入库装备也携带已锁定的初始属性 */
-export type EquipmentReward = Pick<EquipmentInstance, 'itemId' | 'enhanceLevel' | 'baseValues'>;
+export type EquipmentReward = Pick<EquipmentInstance, 'itemId' | 'enhanceLevel' | 'baseValues' | 'weaponFeatures'>;
 /** 怪物来源允许低于基准，其他随机渠道只在基准以上浮动 */
 export type EquipmentSource = 'monster' | 'chest' | 'shop' | 'reward';
+
+/** 商店陈列与局内获得共用随机规则，调用方决定生成时机 */
+export function rollEquipmentReward(row: EquipmentRow, itemId: number, source: EquipmentSource, random: () => number): EquipmentReward {
+    return { itemId, enhanceLevel: row.initEnhanceLevel,
+        ...(row.itemType === 'weapon' && row.grade >= 3 ? { weaponFeatures: rollWeaponFeatures(row.weaponOptionId, row.grade, random) } : {}),
+        baseValues: row.effectValue.map(value => {
+            if (source === 'reward') return value;
+            /** 怪物来源允许低于基准，商店等随机来源仅向上浮动 */
+            const rate = source === 'monster' ? 0.7 + random() * 0.6 : 1 + random() * 0.3;
+            return Math.round(value * rate);
+        }) };
+}
 
 /** 旧版编号存档，加载后按需迁移 */
 interface LegacyEquipmentSnapshot {
@@ -242,7 +259,17 @@ export class EquipmentData {
             }
             skillDamageBonusPercent += value;
         }
-        return { entryId: row.weaponOptionId, skillDamageBonusPercent };
+        return { entryId: row.weaponOptionId, skillDamageBonusPercent,
+            ...(item.weaponFeatures === undefined ? {} : { features: item.weaponFeatures.map(feature => ({ ...feature })) }) };
+    }
+
+    /** 武器详情按实例展示固定特性及已锁定随机特性 */
+    public getWeaponFeatureDescriptions(item: Pick<EquipmentInstance, 'itemId' | 'weaponFeatures'>) {
+        /** 固定特性说明 */
+        const row = this.getRow(item.itemId);
+        return [...row.weaponFeatureDesc, ...(item.weaponFeatures === undefined
+            ? Array.from({ length: Math.max(0, row.grade - 2) }, () => '随机特性（获得时生成）')
+            : describeWeaponFeatures(item.weaponFeatures))];
     }
 
     /** 读取角色装备实例副本 */
@@ -290,7 +317,9 @@ export class EquipmentData {
         const added: EquipmentInstance[] = [];
         for (let i = 0; i < count; i++) {
             /** 本次创建的独立装备实例 */
-            const item = { ...this.createInstance(itemId), ...(source === 'reward' ? {} : this.rollReward(itemId, source)) };
+            const reward = source === 'reward' ? undefined : this.rollReward(itemId, source);
+            /** 实例承接已生成的随机槽，不重复抽取 */
+            const item = reward === undefined ? this.createInstance(itemId) : { ...this.createInstance(itemId, reward.weaponFeatures), ...reward };
             this._state.warehouse.push(item);
             added.push(this.copyInstance(item));
         }
@@ -314,12 +343,7 @@ export class EquipmentData {
     public rollReward(itemId: number, source: EquipmentSource, random: () => number = Math.random): EquipmentReward {
         /** 当前装备基准配置 */
         const row = this.getRow(itemId);
-        return { itemId, enhanceLevel: row.initEnhanceLevel, baseValues: row.effectValue.map(value => {
-            if (source === 'reward') return value;
-            /** 怪物及其宝箱按基准的70%至130%浮动，其他随机渠道按100%至130%浮动 */
-            const rate = source === 'monster' ? 0.7 + random() * 0.6 : 1 + random() * 0.3;
-            return Math.round(value * rate);
-        }) };
+        return rollEquipmentReward(row, itemId, source, random);
     }
 
     /** 胜利入库使用拾取时的数值，不再次抽取 */
@@ -333,7 +357,7 @@ export class EquipmentData {
         const added: EquipmentInstance[] = [];
         for (const item of items) {
             /** 已锁定初始属性的独立装备 */
-            const instance = { ...this.createInstance(item.itemId),
+            const instance = { ...this.createInstance(item.itemId, item.weaponFeatures),
                 ...(temporary ? { temporary: true } : {}),
                 ...(item.baseValues === undefined ? {} : { baseValues: [...item.baseValues] }) };
             this._state.warehouse.push(instance);
@@ -365,7 +389,7 @@ export class EquipmentData {
         /** 将临时编号转成正式新编号，原有装备保持原实例和强化状态 */
         const commit = (item: EquipmentInstance): EquipmentInstance => {
             if (item.temporary !== true) return this.findInstance(item.uid);
-            return { ...this.createInstance(item.itemId),
+            return { ...this.createInstance(item.itemId, item.weaponFeatures),
                 ...(item.baseValues === undefined ? {} : { baseValues: [...item.baseValues] }) };
         };
         /** 生成全部正式实例后再一次替换仓库与槽位 */
@@ -378,7 +402,13 @@ export class EquipmentData {
     }
 
     /** 外部存档只允许完整、有限的初始属性；缺失字段为旧存档兼容 */
-    public validateBaseValues(item: Pick<EquipmentInstance, 'itemId' | 'baseValues'>) {
+    public validateBaseValues(item: Pick<EquipmentInstance, 'itemId' | 'baseValues' | 'weaponFeatures'>) {
+        if (item.weaponFeatures !== undefined) {
+            /** 当前武器配置用于校验随机池归属 */
+            const row = this.getRow(item.itemId);
+            if (row.itemType !== 'weapon') throw new Error('[EquipmentData] 非武器不能拥有随机特性');
+            validateWeaponFeatures(item.weaponFeatures, row.weaponOptionId, row.grade);
+        }
         if (item.baseValues !== undefined && (!Array.isArray(item.baseValues)
             || item.baseValues.length !== this.getRow(item.itemId).effectValue.length
             || item.baseValues.some(value => !Number.isFinite(value)))) {
@@ -767,8 +797,22 @@ export class EquipmentData {
                 throw error;
             }
         }
+        /** 新特性字段只在旧存档首次迁移时补齐，之后始终沿用实例 */
+        let migratedFeatures = false;
+        if (this._needsConfigCleanup) for (const slots of [this._state.warehouse, ...Object.values(this._state.heroes)]) {
+            for (const item of slots) {
+                if (item === null) continue;
+                /** 当前装备配置 */
+                const row = this.getRow(item.itemId);
+                if (row.itemType === 'weapon' && row.grade >= 3 && item.weaponFeatures === undefined) {
+                    item.weaponFeatures = rollWeaponFeatures(row.weaponOptionId, row.grade, Math.random);
+                    migratedFeatures = true;
+                }
+                this.validateBaseValues(item);
+            }
+        }
         this._needsConfigCleanup = false;
-        if (cleaned) {
+        if (cleaned || migratedFeatures) {
             this._onChanged();
         }
     }
@@ -810,17 +854,20 @@ export class EquipmentData {
     }
 
     /** 创建合法初始实例 */
-    private createInstance(itemId: number) {
+    private createInstance(itemId: number, features?: readonly WeaponFeature[]) {
         /** 当前静态装备配置 */
         const row = this.getRow(itemId);
         if (!Number.isSafeInteger(this._state.nextUid + 1)) throw new Error('[EquipmentData] 装备实例编号超出范围');
         if (row.initEnhanceLevel > this._getGrowth(row.grade).maxLevel) throw new Error(`[EquipmentData] 初始强化等级非法: itemId=${itemId}`);
-        return { uid: this._state.nextUid++, itemId, enhanceLevel: row.initEnhanceLevel };
+        return { uid: this._state.nextUid++, itemId, enhanceLevel: row.initEnhanceLevel,
+            ...(row.itemType === 'weapon' && row.grade >= 3
+                ? { weaponFeatures: features === undefined ? rollWeaponFeatures(row.weaponOptionId, row.grade, Math.random) : features.map(feature => ({ ...feature })) } : {}) };
     }
 
     /** 副本隔离随机属性数组，界面和调用方不能改写正式存档 */
     private copyInstance(item: EquipmentInstance): EquipmentInstance {
-        return { ...item, ...(item.baseValues === undefined ? {} : { baseValues: [...item.baseValues] }) };
+        return { ...item, ...(item.baseValues === undefined ? {} : { baseValues: [...item.baseValues] }),
+            ...(item.weaponFeatures === undefined ? {} : { weaponFeatures: item.weaponFeatures.map(feature => ({ ...feature })) }) };
     }
 
     /** 配置可用后检查实例等级上限 */

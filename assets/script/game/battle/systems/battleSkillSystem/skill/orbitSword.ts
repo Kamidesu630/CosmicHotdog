@@ -228,6 +228,9 @@ export class OrbitSword extends BaseWeaponSkillConfig {
 
         /** 施法者属性脚本 */
         const attributeStats = this.getAttributeStats(casterRuntime.stats, skillSource.skillId);
+        this._castEquipmentVersion = attributeStats.weaponEquipmentVersion;
+        /** 本轮角速度，后续旋转和命中采样共用 */
+        this._equipmentRotateSpeed = this._rotateSpeed * (1 + attributeStats.readWeaponEquipmentEffect(skillSource.skillId, 'swordSpeed') / 100);
         /** 最终剑数量 */
         const swordCount = this.buildSwordCount(
             skillSource,
@@ -303,7 +306,7 @@ export class OrbitSword extends BaseWeaponSkillConfig {
                     this._pendingImmediateRecast = true;
                     return;
                 }
-                orbitRootNode.angle += this._rotateSpeed * deltaSeconds;
+                orbitRootNode.angle += this._equipmentRotateSpeed * deltaSeconds;
 
                 while (nextSpawnIndex < swordInstanceList.length) {
                     if (elapsedDuration < nextSpawnTime) {
@@ -462,7 +465,7 @@ export class OrbitSword extends BaseWeaponSkillConfig {
             }
 
             this.updateSwordHitCycle(swordInstance, deltaSeconds);
-            swordInstance.rotationDegreeSinceHitCheck += this._rotateSpeed * deltaSeconds;
+            swordInstance.rotationDegreeSinceHitCheck += this._equipmentRotateSpeed * deltaSeconds;
             swordInstance.swordNode.getWorldPosition(this._swordWorldPosition);
             this._swordHitEndLocalPosition.set(0, hitDiameter, 0);
             Vec3.transformMat4(
@@ -510,7 +513,7 @@ export class OrbitSword extends BaseWeaponSkillConfig {
 
     /** 推进单把剑的命中周期 */
     private updateSwordHitCycle(swordInstance: OrbitSwordInstance, deltaSeconds: number) {
-        swordInstance.rotationDegreeSinceHitReset += this._rotateSpeed * deltaSeconds;
+        swordInstance.rotationDegreeSinceHitReset += this._equipmentRotateSpeed * deltaSeconds;
         if (swordInstance.rotationDegreeSinceHitReset < 360) {
             return;
         }
@@ -715,6 +718,12 @@ export class OrbitSword extends BaseWeaponSkillConfig {
         );
     }
 
+    /** 本轮施法快照对应的装备批次 */
+    private _castEquipmentVersion = 0;
+
+    /** 本轮装备加成后的角速度，基础转速保持原配置 */
+    private _equipmentRotateSpeed = this._rotateSpeed;
+
     /** 构建最终剑数量 */
     private buildSwordCount(
         skillSource: BattleSkillSourceRuntime,
@@ -725,7 +734,8 @@ export class OrbitSword extends BaseWeaponSkillConfig {
         if (safeSwordCount <= 0) {
             throw new Error(`[OrbitSword] 环绕剑数量必须大于0: swordCount=${swordCount}`);
         }
-        return attributeStats.buildSkillCountValue(skillSource.skillRuntimeConfig, safeSwordCount);
+        return attributeStats.buildSkillCountValue(skillSource.skillRuntimeConfig, safeSwordCount)
+            + attributeStats.readWeaponEquipmentEffect(skillSource.skillId, 'swordCount');
     }
 
     /** 判断当前飞剑配置是否已发生变化 */
@@ -743,7 +753,9 @@ export class OrbitSword extends BaseWeaponSkillConfig {
         const latestSwordCount = this.buildSwordCount(skillSource, attributeStats, baseSwordCount);
         const latestHitDiameter = this.buildHitDiameter(skillSource, attributeStats, this.configIsAdvancedWeapon ? this.configHitDiameter
             : this.readLevelNumberConfigValue(this.configHitDiameterByLevel, skillSource.skillLevel, 'hitDiameterByLevel'));
-        return latestSwordCount !== currentSwordCount || latestHitDiameter !== currentHitDiameter;
+        return attributeStats.weaponEquipmentVersion !== this._castEquipmentVersion
+            || latestSwordCount !== currentSwordCount || latestHitDiameter !== currentHitDiameter
+            || this._equipmentRotateSpeed !== this._rotateSpeed * (1 + attributeStats.readWeaponEquipmentEffect(skillSource.skillId, 'swordSpeed') / 100);
     }
 
     /** 构建最终命中直径 */
@@ -795,7 +807,7 @@ export class OrbitSword extends BaseWeaponSkillConfig {
         if (angleStep <= 0) {
             throw new Error(`[OrbitSword] 环绕剑夹角必须大于0: angleStep=${angleStep}`);
         }
-        return angleStep / this._rotateSpeed;
+        return angleStep / this._equipmentRotateSpeed;
     }
 
     /** 读取单位世界坐标 */

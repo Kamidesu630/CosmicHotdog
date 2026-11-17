@@ -195,6 +195,8 @@ export abstract class BaseSkillConfig extends BaseWindow {
 
     /** 当前全部等待任务 */
     private _waitTaskList: SkillWaitTask[] = [];
+    /** 属性快照保留真实技能编号，用于武器装备定向修正 */
+    private _runtimeSkillId = 0;
 
     /** 读取当前技能固定施法模式 */
     protected abstract getSkillCastMode(): BattleSkillCastMode;
@@ -204,6 +206,7 @@ export abstract class BaseSkillConfig extends BaseWindow {
 
     /** 应用由技能拆分表生成的运行时配置 */
     public applyRuntimeConfig(preview: BattleSkillRuntimeConfig) {
+        this._runtimeSkillId = preview.skillId;
         this.configAffectedAttrKeyList = (preview['affectedAttrKeyList'] as string[]).slice();
         const previewRecord = preview as Record<string, unknown>;
         const componentRecord = this as unknown as Record<string, unknown>;
@@ -416,7 +419,7 @@ export abstract class BaseSkillConfig extends BaseWindow {
     /** 构建公共技能运行字段 */
     protected buildBaseAttributeSkillConfig() {
         const preview: BattleSkillRuntimeConfig = {
-            skillId: 0,
+            skillId: this._runtimeSkillId,
             skillName: '',
             iconPath: '',
             desc: this.configDesc,

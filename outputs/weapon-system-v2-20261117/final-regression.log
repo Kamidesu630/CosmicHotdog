@@ -1,0 +1,524 @@
+﻿✔ 临时装备可立即穿脱，账号原装备与仓库在对局失败时保持入场状态 (101.0681ms)
+✔ 胜利把穿戴中和仓库中的临时装备一次转正，随机属性和原强化等级不丢失 (57.7745ms)
+✔ 对局中额外发放的账号装备与临时编号碰撞时，胜利提交不会覆盖额外奖励 (68.1679ms)
+✔ 续关恢复局内穿戴、临时标记和随机属性，局外账号仍保持原装备 (106.319ms)
+✔ 旧版暂存装备迁移成可穿戴临时实例，已有随机属性不重抽 (60.8567ms)
+✔ 勾玉固定排首格，带入全部已有消耗品并合并临时库存，指定及随机碎片都不显示 (38.8959ms)
+✔ 同种增益重复使用扣数量且效果不叠加，不同种增益可同时使用 (53.2358ms)
+✔ 宝图重复使用照常扣库存，效果不叠加也不重置定位批次与冷却 (41.0664ms)
+✔ 局外不能预使用下局增益或宝图，原有数量保持不变 (58.4415ms)
+✔ 临时复活币和传送符优先消耗，带入物品使用后即使失败也不返还 (41.2405ms)
+✔ 局内装备图标在仓库和穿戴槽都显示临时标签，正式装备不带标签 (14.0093ms)
+✔ 原背包按钮打开局内装备页，并只持有自己的暂停来源 (17.9572ms)
+✔ 正式续关保存包含当前穿戴和临时装备，复活次数跨续局保留 (127.2566ms)
+✔ 无尽传送符箓无法消耗，背包点击不打开使用弹窗，普通模式仍可正常使用 (72.0257ms)
+装备数据验证通过：交换与存档、GM发放、独立强化、金币不足、满级、异常传播、旧存档迁移、饰品替换、多属性校验与实际属性取整
+✔ scripts\equipmentData.test.cjs (725.8514ms)
+✔ 新增十一套五部位装备均可穿戴、强化，同品质达到2/4/5件才激活对应档位 (7.4672ms)
+✔ 阴司赠送绿保持专属成长且不与蓝紫橙混穿凑套装 (0.5618ms)
+✔ 新增普通防具均进入宝箱候选和两类商城装备池，赠送阴司继续排除 (38.6229ms)
+✖ 多件装备按队列展示，弹出后倒计时3、2、1、0，收起后才展示下一件 (1.2713ms)
+✖ 弹出中点击可提前收起，重复点击不跳过下一件，空队列隐藏提示 (0.2722ms)
+✔ 入库返回每件真实装备实例的副本，提示不会改写仓库数据 (60.5828ms)
+[EquipmentData] 已清理配置中不存在的存档装备 [ 507, 522 ]
+[EquipmentData] 已清理配置中不存在的存档装备 [ 507, 522 ]
+[CombatData] 已清理局内存档中配置不存在的装备 [ 522 ]
+✔ 阴司降为绿色后旧超限等级迁移为10级，保留普通装备及穿戴位置 (19.8694ms)
+✔ 旧编号存档清理仓库和角色装备槽，保留有效装备并保存一次 (3.9621ms)
+✔ 实例存档只删除缺失装备，保留有效实例编号、强化等级和下次编号 (11.9562ms)
+✔ 局内暂存背包仅删除配置缺失装备，保留有效装备与体力 (32.0897ms)
+✖ 辟邪剑正式施放及命中：各级33%伤害，无减速及击退 (64.9521ms)
+✔ 辟邪剑升级只增加刀数，伤害、转速、持续时间和范围保持一级配置 (21.4941ms)
+✔ 四类套装常驻属性进入真实英雄与技能快照，重入及卸装不残留 (1583.7669ms)
+✔ 套装护盾独立累计与吸收，技能护盾到期不清空套装护盾 (150.7555ms)
+✔ 完整英雄入局使用真实商店配置，装备与养成只应用一次，重新初始化不累计 (149.6455ms)
+✔ 换装、卸装及局外养成重新加载后，重新入局只读取当前来源 (135.0682ms)
+✔ 实际复活入口恢复满血并保留本局词条，Buff到期后不会累计或复活旧贡献 (141.0405ms)
+✔ 两层属性经实际效果入口聚合，最终向下取整为304 (136.8663ms)
+✔ 普通词条升级只发布最终来源，撤销旧等级时最大生命不中断，GM降级及移除保持比例 (135.1584ms)
+✔ 独立Buff实例分别到期、来源撤销可恢复属性，未到期推进不重算 (146.1224ms)
+✔ 生命Buff到期按比例回落，永久养成和临时百分比属于独立层 (126.8486ms)
+✔ 同一技能效果列表先加生命Buff再治疗，按既有顺序结算且治疗量不随生命比例放大 (133.6721ms)
+✔ 自然回血按战斗整秒结算，局外局内回血百分比乘算并钳制至满血 (139.3354ms)
+✔ 经验与金币以拾取量为基础，双层分别修正，最后只取整一次 (131.6312ms)
+✖ 主要getter统一读取结果，负减益受最终边界保护，不启用暴击或移速软阈值 (137.9384ms)
+✔ 临时效果持续百分比跨层加算；无变更重复getter只读缓存 (131.5985ms)
+✔ 未初始化英雄属性显式报错；怪物原公式及非属性目标效果入口保留 (129.5452ms)
+✔ 进阶属性进入局外层，与装备及商店加算，重新入局不重复累计 (138.1486ms)
+✖ 账号天赋进入局外层，重复入局不累计，回血与暴击使用一致单位 (134.3346ms)
+✖ 怪物与首领天赋减伤分别生效，环境伤害正常结算且不会被减为负数 (121.5701ms)
+✖ 局内穿脱同步技能暴击快照，保留生命、经验和已有词条，不累加旧套装 (169.8527ms)
+✔ 功能百分比跨层加算；范围阈值只处理一次，系数作用于基础值 (138.9952ms)
+✔ 八卦罗盘排除旋转及穿透武器，保留其他来源的范围加成 (146.6742ms)
+✔ 范围60%边界、负加成、无上限持续及缓存失效 (133.4646ms)
+✔ 冷却百分比加算、固定减秒、最低值与零冷却豁免 (146.5068ms)
+✔ 攻击仍分层，技能增伤加算，施法快照不受后续属性和等级变化影响 (129.4324ms)
+✔ 目标条件与普通增伤加算，攻击伤害同池放大，暴击独立 (121.8563ms)
+✔ 数量固定追加保留，现代词条109生效；旧固定范围和持续值明确报错 (127.263ms)
+✔ 已计算的Buff持续时间只应用一次，表现与到期使用同一秒数 (125.6764ms)
+✔ 当前正式技能 101：各等级系数与施法快照覆盖 (128.7656ms)
+✔ 当前正式技能 102：各等级系数与施法快照覆盖 (126.6731ms)
+✔ 当前正式技能 103：各等级系数与施法快照覆盖 (122.6639ms)
+✔ 当前正式技能 104：各等级系数与施法快照覆盖 (128.278ms)
+✔ 当前正式技能 105：各等级系数与施法快照覆盖 (115.1231ms)
+✔ 当前正式技能 106：各等级系数与施法快照覆盖 (122.8639ms)
+✔ 当前正式技能 107：各等级系数与施法快照覆盖 (126.2851ms)
+✖ 当前正式技能 108：各等级系数与施法快照覆盖 (127.7156ms)
+✔ 当前正式技能 1001：各等级系数与施法快照覆盖 (132.9536ms)
+✔ 当前正式技能 1002：各等级系数与施法快照覆盖 (132.93ms)
+✔ 当前正式技能 1003：各等级系数与施法快照覆盖 (149.622ms)
+✔ 当前正式技能 1004：各等级系数与施法快照覆盖 (131.7349ms)
+✔ 当前正式技能 1005：各等级系数与施法快照覆盖 (131.4144ms)
+✔ 当前正式技能 1006：各等级系数与施法快照覆盖 (127.5834ms)
+✔ 当前正式技能 1007：各等级系数与施法快照覆盖 (162.1257ms)
+✔ 当前正式技能 1008：各等级系数与施法快照覆盖 (135.6801ms)
+✔ 当前正式技能 1009：各等级系数与施法快照覆盖 (142.2128ms)
+✔ 当前正式技能 1010：各等级系数与施法快照覆盖 (128.8945ms)
+✔ 当前正式技能 1011：各等级系数与施法快照覆盖 (130.4986ms)
+✔ 当前正式技能 10001：各等级系数与施法快照覆盖 (117.4134ms)
+✔ 当前正式技能 10002：各等级系数与施法快照覆盖 (125.1564ms)
+✔ 当前正式技能 10004：各等级系数与施法快照覆盖 (130.2541ms)
+✔ 当前正式技能 10005：各等级系数与施法快照覆盖 (128.8349ms)
+✔ 当前正式技能 10006：各等级系数与施法快照覆盖 (125.0197ms)
+✔ 当前正式技能 10008：各等级系数与施法快照覆盖 (132.0692ms)
+✔ 当前正式技能 10009：各等级系数与施法快照覆盖 (139.4858ms)
+✔ 当前正式技能 10010：各等级系数与施法快照覆盖 (124.2254ms)
+✔ 持续攻击和冰甲在施法采样，连锁复制保留快照，命中入口不读取施法者或技能等级 (8.1991ms)
+✖ 实际命中读取目标当前护甲，伤害和目标生命各结算一次 (122.6594ms)
+✔ 替身符、飞镜和引雷符只按攻击计算，火弓各等级DOT保持百分比系数 (149.1277ms)
+✖ 真实配置构建为26技能提供功能系数，自建配置保持属性键及现代词条编号 (13.1927ms)
+✔ 火箭各等级在目标死亡、注销或节点复用后转移剩余波次，未失效时不重复索敌 (535.8255ms)
+✔ 资源等待期间失效的目标重新索敌，同波多发之间失效也继续发射 (35.3625ms)
+✔ 暂无目标时完成空场轰炸，后续波次出现敌人时立即恢复锁定 (15.5185ms)
+✔ 全部波次发射完成后才进入冷却，等待被取消时停止剩余波次 (32.9193ms)
+✖ 火箭生成时设置专属转向速度，导弹按角速度约束转弯且出池恢复默认值 (7.0914ms)
+✔ 符箓一级持续输出基准计入连续发射的波次等待 (1.5132ms)
+✖ 五雷法实际逐跳方法在全部等级末目标保留20%，整链输出低于符箓主弹 (96.5744ms)
+✔ 飞镜计入全部弹丸往返命中，单目标预算低于符箓 (2.4012ms)
+✔ 火弓执行正式火圈更新，正常帧与长帧均结算完整持续伤害 (21.7654ms)
+✔ 炎炎焰全弹重叠并维持点燃，单目标上界不超过符箓含散射预算的115% (1.6965ms)
+✖ 宝箱概率使用百分比，0不生成、100必生成，5%的边界正确 (1.9664ms)
+✖ 奖励类型按相对权重抽取，装备再次抽品质和同品质装备 (2.1145ms)
+✖ 第五关必出装备复用正式品质配置，并随机选择同品质装备 (15.1223ms)
+✖ 装备数量为2时，每件重新抽品质和装备，金币数量直接保留 (0.2461ms)
+✖ Boss 宝箱排除词条后按剩余相对权重抽取，普通宝箱仍可抽词条 (0.2346ms)
+✖ 起始宝箱仅在金币和词条之间按原权重随机，数量沿用配置 (0.1926ms)
+✖ 奖励数量缺失、长度不一致、零或小数均显式报错 (1.1624ms)
+✖ 错误奖励配置显式报错，预留编号只能以零权重占位 (0.396ms)
+✔ 正式关卡配置均可构建宝箱奖励，引用物品和装备有效 (51.1264ms)
+✔ 同局地块重载不重复抽概率，已开启地块不再生成宝箱 (2.1344ms)
+✔ 起始地块跳过零概率固定生成一个宝箱，重载保留且开启后不再生成 (3.6562ms)
+✔ 词条数量为2时，开箱完成后向现有选择队列通知两次 (0.2456ms)
+✔ 只有 Boss 死亡掉落的宝箱启用排除词条，精英掉落仍用普通池 (0.2864ms)
+✔ 非原点出生地块必出限定奖励宝箱，原点恢复普通概率 (0.3948ms)
+✔ 未抽中宝箱的地块重载后不会再次抽取，近身拾取边界为配置的75 (0.5196ms)
+✔ GM当前每个地块追加一个宝箱，后续新地块跳过概率，重复追加全部可卸载 (0.5085ms)
+✔ GM宝箱按钮触发刷新后关闭窗口，预制体只在layout_6中注册唯一按钮名 (31.796ms)
+✔ 装备只在拾取飞行完成后入库，结束后完成掉落回收 (0.5569ms)
+✔ 开箱切换图片并使用0.3秒缓动，复用时恢复关闭状态 (6.195ms)
+✔ 地形完成后通知一次，卸载宽限期结束后才回收宝箱 (31.4731ms)
+✔ 宝箱奖励生成使用普通散落参数与光柱，异步退出后回收掉落 (36.8247ms)
+✔ 金币30作为一个带数量的地面掉落生成，拾取结束时结算30次 (20.7498ms)
+[EquipmentData] 已清理配置中不存在的存档装备 [ 649, 650 ]
+武器启动测试 ===== initOnce =====
+✔ 默认武器每个角色只发一次，重登及主动卸装不会自动补装 (5.1485ms)
+✔ 老账号清理旧武器后获得一次默认武器，已有新武器时保留穿戴 (4.0825ms)
+✔ 启动初始化及后续解锁都发放默认武器，锁定角色不提前领取 (233.6083ms)
+✖ 启动云存档覆盖本地装备后，再按最终存档发放默认武器 (15.2091ms)
+✔ 全品质武器准确绑定开局词条，固定及随机增伤只作用于关联武器 (53.0659ms)
+✔ 绿色武器升级进化后仍属于初始武器，相关增伤继续生效 (28.3922ms)
+✔ 配置缺失和未知武器效果直接报错，不把错误当成未装备 (1.3736ms)
+✔ 未装备进入普通模式先确认，取消不扣体力，确认后仅进入一次 (19.3275ms)
+✖ 无尽新局同样确认未装备，取消保留状态，确认不重复进场 (16.3077ms)
+✖ 续局保留原武器绑定并完全恢复保存列表，不额外加入一级武器 (65.1537ms)
+✔ 局内换武器仅替换对应技能增伤，已获得武器技能和等级不重置或额外叠加 (27.6846ms)
+✔ 25件武器覆盖五个品类和五种品质，槽数、固定特性和资源路径完整 (6.182ms)
+✔ 随机数值为整数，允许重复，专属仅在所属品类和品质解锁 (4.3499ms)
+✔ 低数值权重更高，专属种类出现概率低于通用种类 (1.6121ms)
+✔ 随机槽贯穿拾取、穿戴、胜利入库与重登，返回副本不能改写存档 (1.9311ms)
+✔ 同品类基础与进化技能继承重复效果，其他武器隔离，换装清除旧效果 (79.5352ms)
+✔ 对应技能冷却直接缩短，飞弹百分比与词条合并后统一向下取整 (16.7411ms)
+✔ 技能属性自建配置保留真实技能编号，避免冷却与飞弹修正查到零编号 (14.8063ms)
+✔ 启用的两个商店池均覆盖新增15件武器，源配置和运行时配置一致 (5.5947ms)
+✔ 符箓基础和进化主弹逐颗判定扩散，扩散弹不会递归触发 (25.7117ms)
+✔ 咒灵力爆发模式保留全部弹丸并移除波次间等待，普通模式保持间隔 (21.0217ms)
+✔ 五雷法额外跳跃参与施放，无衰减使用原始伤害效果 (19.92ms)
+✔ 辟邪剑额外剑数与转速参与持续武器重建判断 (21.0327ms)
+✔ 飞镜速度和射程在实际生成弹丸时生效，命中半径不随射程放大 (10.9661ms)
+✔ 实际施法快照合并定向伤害、暴击率与暴击伤害，其他武器不获得加成 (32.346ms)
+ℹ tests 142
+ℹ suites 0
+ℹ pass 119
+ℹ fail 23
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9918.3137
+
+✖ failing tests:
+
+test at scripts\equipmentPickupNotice.test.cjs:42:1
+✖ 多件装备按队列展示，弹出后倒计时3、2、1、0，收起后才展示下一件 (1.2713ms)
+  TypeError: app.userModel.equipment.getItemPower is not a function
+      at SourceMethods.enqueue (eval at extractClass (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0TestHelpers.cjs:54:12), <anonymous>:9:48)
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\equipmentPickupNotice.test.cjs:45:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.start (node:internal/test_runner/test:1015:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17)
+
+test at scripts\equipmentPickupNotice.test.cjs:73:1
+✖ 弹出中点击可提前收起，重复点击不跳过下一件，空队列隐藏提示 (0.2722ms)
+  TypeError: app.userModel.equipment.getItemPower is not a function
+      at SourceMethods.enqueue (eval at extractClass (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0TestHelpers.cjs:54:12), <anonymous>:9:48)
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\equipmentPickupNotice.test.cjs:75:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3)
+
+test at scripts\orbitSwordSlow.test.cjs:21:1
+✖ 辟邪剑正式施放及命中：各级33%伤害，无减速及击退 (64.9521ms)
+  ReferenceError: ORBIT_SWORD_ORBIT_RADIUS is not defined
+      at SourceMethods.castWeaponSkill (eval at extractClass (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0TestHelpers.cjs:54:12), <anonymous>:52:33)
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\orbitSwordSlow.test.cjs:61:21)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.start (node:internal/test_runner/test:1015:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17)
+
+test at scripts\phase1CharacterAttribute.test.cjs:388:1
+✖ 主要getter统一读取结果，负减益受最终边界保护，不启用暴击或移速软阈值 (137.9384ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  10 !== 1
+  
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase1CharacterAttribute.test.cjs:405:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 10,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts\phase1CharacterAttribute.test.cjs:464:1
+✖ 账号天赋进入局外层，重复入局不累计，回血与暴击使用一致单位 (134.3346ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  6 !== 2
+  
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase1CharacterAttribute.test.cjs:481:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 6,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts\phase1CharacterAttribute.test.cjs:485:1
+✖ 怪物与首领天赋减伤分别生效，环境伤害正常结算且不会被减为负数 (121.5701ms)
+  AssertionError [ERR_ASSERTION]: 36.199095022624434 != 44.34389140271493
+      at close (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase1CharacterAttribute.test.cjs:153:43)
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase1CharacterAttribute.test.cjs:501:5)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts\phase1CharacterAttribute.test.cjs:508:1
+✖ 局内穿脱同步技能暴击快照，保留生命、经验和已有词条，不累加旧套装 (169.8527ms)
+  TypeError: Cannot convert undefined or null to object
+      at Object.keys (<anonymous>)
+      at scaleGrowthPower (eval at load (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0TestHelpers.cjs:28:5), <anonymous>:67:30)
+      at EquipmentData.calculateInstancePower (eval at load (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0TestHelpers.cjs:28:5), <anonymous>:807:61)
+      at EquipmentData.getInstanceCombat (eval at load (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0TestHelpers.cjs:28:5), <anonymous>:795:21)
+      at EquipmentData.equipAll (eval at load (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0TestHelpers.cjs:28:5), <anonymous>:450:34)
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase1CharacterAttribute.test.cjs:537:15)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+
+test at scripts\phase2SkillAttribute.test.cjs:214:5
+✖ 当前正式技能 108：各等级系数与施法快照覆盖 (127.7156ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(Number(id) === 103 || Number(id) === 106)
+  
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase2SkillAttribute.test.cjs:224:20)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts\phase2SkillAttribute.test.cjs:328:1
+✖ 实际命中读取目标当前护甲，伤害和目标生命各结算一次 (122.6594ms)
+  AssertionError [ERR_ASSERTION]: 109.0909090909091 != 60
+      at close (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase1CharacterAttribute.test.cjs:153:43)
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase2SkillAttribute.test.cjs:347:5)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts\phase2SkillAttribute.test.cjs:404:1
+✖ 真实配置构建为26技能提供功能系数，自建配置保持属性键及现代词条编号 (13.1927ms)
+  TypeError: this.buildHeroSkillDescription is not a function
+      at CurrentMethods.buildSkillRuntimeConfig (eval at currentMethods (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase2SkillAttribute.test.cjs:53:12), <anonymous>:44:29)
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase2SkillAttribute.test.cjs:418:33)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+
+test at scripts\rocketStormRetarget.test.cjs:132:1
+✖ 火箭生成时设置专属转向速度，导弹按角速度约束转弯且出池恢复默认值 (7.0914ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(speed > 720 && speed <= 1080)
+  
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\rocketStormRetarget.test.cjs:136:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts\runeWeaponBalance.test.cjs:24:1
+✖ 五雷法实际逐跳方法在全部等级末目标保留20%，整链输出低于符箓主弹 (96.5744ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(Math.abs(values.at(-1) / values[0] - 0.2) < 1e-8)
+  
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\runeWeaponBalance.test.cjs:34:16)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts\treasureBox.test.cjs:16:1
+✖ 宝箱概率使用百分比，0不生成、100必生成，5%的边界正确 (1.9664ms)
+  Error: [TreasureBoxRewardData] 怪物饰品概率非法
+      at new TreasureBoxRewardData (eval at load (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0TestHelpers.cjs:28:5), <anonymous>:52:23)
+      at createRewardData (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\treasureBox.test.cjs:13:12)
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\treasureBox.test.cjs:18:18)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.start (node:internal/test_runner/test:1015:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17)
+
+test at scripts\treasureBox.test.cjs:26:1
+✖ 奖励类型按相对权重抽取，装备再次抽品质和同品质装备 (2.1145ms)
+  Error: [TreasureBoxRewardData] 怪物饰品概率非法
+      at new TreasureBoxRewardData (eval at load (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0TestHelpers.cjs:28:5), <anonymous>:52:23)
+      at createRewardData (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\treasureBox.test.cjs:13:12)
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\treasureBox.test.cjs:28:18)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3)
+
+test at scripts\treasureBox.test.cjs:38:1
+✖ 第五关必出装备复用正式品质配置，并随机选择同品质装备 (15.1223ms)
+  TypeError: Cannot read properties of undefined (reading 'grade')
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\treasureBox.test.cjs:51:52)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+
+test at scripts\treasureBox.test.cjs:59:1
+✖ 装备数量为2时，每件重新抽品质和装备，金币数量直接保留 (0.2461ms)
+  Error: [TreasureBoxRewardData] 怪物饰品概率非法
+      at new TreasureBoxRewardData (eval at load (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0TestHelpers.cjs:28:5), <anonymous>:52:23)
+      at createRewardData (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\treasureBox.test.cjs:13:12)
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\treasureBox.test.cjs:61:18)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+
+test at scripts\treasureBox.test.cjs:70:1
+✖ Boss 宝箱排除词条后按剩余相对权重抽取，普通宝箱仍可抽词条 (0.2346ms)
+  Error: [TreasureBoxRewardData] 怪物饰品概率非法
+      at new TreasureBoxRewardData (eval at load (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0TestHelpers.cjs:28:5), <anonymous>:52:23)
+      at createRewardData (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\treasureBox.test.cjs:13:12)
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\treasureBox.test.cjs:72:18)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+
+test at scripts\treasureBox.test.cjs:85:1
+✖ 起始宝箱仅在金币和词条之间按原权重随机，数量沿用配置 (0.1926ms)
+  Error: [TreasureBoxRewardData] 怪物饰品概率非法
+      at new TreasureBoxRewardData (eval at load (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0TestHelpers.cjs:28:5), <anonymous>:52:23)
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\treasureBox.test.cjs:87:18)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+
+test at scripts\treasureBox.test.cjs:98:1
+✖ 奖励数量缺失、长度不一致、零或小数均显式报错 (1.1624ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /奖励数量/. Input:
+  
+  'Error: [TreasureBoxRewardData] 怪物饰品概率非法'
+  
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\treasureBox.test.cjs:100:16)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: Error: [TreasureBoxRewardData] 怪物饰品概率非法
+        at new TreasureBoxRewardData (eval at load (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0TestHelpers.cjs:28:5), <anonymous>:52:23)
+        at createRewardData (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\treasureBox.test.cjs:13:12)
+        at F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\treasureBox.test.cjs:100:29
+        at getActual (node:assert:611:5)
+        at strict.throws (node:assert:759:24)
+        at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\treasureBox.test.cjs:100:16)
+        at Test.runInAsyncScope (node:async_hooks:228:14)
+        at Test.run (node:internal/test_runner/test:1118:25)
+        at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+        at Test.postRun (node:internal/test_runner/test:1247:19),
+    expected: /奖励数量/,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at scripts\treasureBox.test.cjs:104:1
+✖ 错误奖励配置显式报错，预留编号只能以零权重占位 (0.396ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /预留奖励/. Input:
+  
+  'Error: [TreasureBoxRewardData] 怪物饰品概率非法'
+  
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\treasureBox.test.cjs:105:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: Error: [TreasureBoxRewardData] 怪物饰品概率非法
+        at new TreasureBoxRewardData (eval at load (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0TestHelpers.cjs:28:5), <anonymous>:52:23)
+        at createRewardData (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\treasureBox.test.cjs:13:12)
+        at F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\treasureBox.test.cjs:105:25
+        at getActual (node:assert:611:5)
+        at strict.throws (node:assert:759:24)
+        at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\treasureBox.test.cjs:105:12)
+        at Test.runInAsyncScope (node:async_hooks:228:14)
+        at Test.run (node:internal/test_runner/test:1118:25)
+        at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+        at Test.postRun (node:internal/test_runner/test:1247:19),
+    expected: /预留奖励/,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at scripts\weaponEquipment.test.cjs:100:1
+✖ 启动云存档覆盖本地装备后，再按最终存档发放默认武器 (15.2091ms)
+  TypeError: Cannot read properties of undefined (reading 'loadBundle')
+      at SourceMethods.initOnce (eval at extractClass (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0TestHelpers.cjs:54:12), <anonymous>:19:28)
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\weaponEquipment.test.cjs:118:16)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+
+test at scripts\weaponEquipment.test.cjs:213:1
+✖ 无尽新局同样确认未装备，取消保留状态，确认不重复进场 (16.3077ms)
+  ReferenceError: endlessModeRules is not defined
+      at SourceMethods.beginNewEndlessBattle (eval at extractClass (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0TestHelpers.cjs:54:12), <anonymous>:38:32)
+      at SourceMethods.enterNewEndlessBattle (eval at extractClass (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0TestHelpers.cjs:54:12), <anonymous>:23:18)
+      at Object.onConfirm (eval at extractClass (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0TestHelpers.cjs:54:12), <anonymous>:11:39)
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\weaponEquipment.test.cjs:228:23)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7)
+
+test at scripts\weaponEquipment.test.cjs:233:1
+✖ 续局保留原武器绑定并完全恢复保存列表，不额外加入一级武器 (65.1537ms)
+  ReferenceError: BattleMode is not defined
+      at SourceMethods.restoreHeroBuild (eval at extractClass (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\phase0TestHelpers.cjs:54:12), <anonymous>:53:59)
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\weaponEquipment.test.cjs:251:10)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7)

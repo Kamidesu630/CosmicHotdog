@@ -335,7 +335,8 @@ export class LightningStrike extends BaseWeaponSkillConfig {
         if (this.configBaseStrikeCount <= 0) {
             throw new Error(`[LightningStrike] 基础落雷数量必须大于0: count=${this.configBaseStrikeCount}`);
         }
-        return attributeStats.buildSkillCountValue(skillRuntimeConfig, this.configBaseStrikeCount);
+        return attributeStats.buildSkillCountValue(skillRuntimeConfig, this.configBaseStrikeCount)
+            + attributeStats.readWeaponEquipmentEffect(skillRuntimeConfig.skillId, 'lightningJump');
     }
 
     /** 构建最终范围伤害半径 */
