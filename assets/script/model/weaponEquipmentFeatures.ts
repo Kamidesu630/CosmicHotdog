@@ -98,14 +98,24 @@ export function validateWeaponDamageBonus(value: number, grade: number) {
 }
 
 /** 随机槽按权重不放回抽取，伤害提升由第二槽提供 */
-export function rollWeaponFeatures(entry: number, grade: number, random: () => number): WeaponFeature[] {
+export function rollWeaponFeatures(entry: number, grade: number, random: () => number, includeAllExclusive = false): WeaponFeature[] {
     /** 保留伤害规则用于读取旧存档，新随机池不再加入伤害提升 */
     const pool = FEATURE_RULES.filter(rule => rule.key !== 'damage' && rule.grade <= grade && (rule.entry === 0 || rule.entry === entry));
-    /** 当前池总权重 */
-    let weight = pool.reduce((sum, rule) => sum + rule.weight, 0);
     /** 已锁定随机槽 */
     const features: WeaponFeature[] = [];
-    for (let index = 2; index < grade; index++) {
+    if (includeAllExclusive) {
+        for (let index = pool.length - 1; index >= 0; index--) {
+            /** GM 指定保留的本品类专属特性，抽取后移出候选池 */
+            const rule = pool[index];
+            if (rule.entry === entry) {
+                features.unshift({ key: rule.key, value: rollFeatureValue(rule.min, rule.max, random) });
+                pool.splice(index, 1);
+            }
+        }
+    }
+    /** 剩余候选池总权重 */
+    let weight = pool.reduce((sum, rule) => sum + rule.weight, 0);
+    for (let index = 2 + features.length; index < grade; index++) {
         /** 种类权重游标 */
         let cursor = random() * weight;
         /** 本槽选中的候选下标 */

@@ -32,9 +32,9 @@ test('全部关卡探索宝箱装备三成，勾玉三成五与词条一成九�
     }
     assert.equal(groups[20].equipmentQualityWeights[2], 0.5);
     assert.equal(groups[40].equipmentQualityWeights[3], 0.5);
-    assert.equal(groups[70].equipmentQualityWeights[4], 0.1);
+    assert.equal(groups[70].equipmentQualityWeights[4], 0.0375);
     for (const [start, end, grade] of [[5, 19, 2], [20, 39, 3], [40, 69, 4], [70, 200, 5]]) {
-        assert.equal(groups[end].equipmentQualityWeights[grade - 1], 80);
+        assert.equal(groups[end].equipmentQualityWeights[grade - 1], grade === 5 ? 30 : 80);
         for (let stage = start + 1; stage <= end; stage++) {
             assert.ok(groups[stage].equipmentQualityWeights[grade - 1] >= groups[stage - 1].equipmentQualityWeights[grade - 1]);
             assert.ok(groups[stage].equipmentQualityWeights[grade - 2] <= groups[stage - 1].equipmentQualityWeights[grade - 2]);

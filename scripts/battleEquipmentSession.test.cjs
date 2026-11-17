@@ -107,6 +107,49 @@ test('续关恢复局内穿戴、临时标记和随机属性，局外账号仍�
     assert.equal(resumed.account.getAllInstances().length, 3);
 });
 
+test('无尽续局结算仅入库临时奖励，不覆盖局外换装强化或恢复已删除装备', () => {
+    for (const removed of [false, true]) {
+        /** 入场正式装备与本局拾取的两件武器。 */
+        const first = createBattle();
+        const original = first.account.getSlotInstances(1)[0];
+        const picked = first.combat.addBattleEquipment(30041, 2, 'monster');
+        // 覆盖旧版存档中已穿戴临时装备的情况，结算后仍只进入仓库。
+        first.combat.battleEquipment.equip(1, picked[0].uid);
+        /** 实际快照顺序为仓库后穿戴槽，按该顺序核对奖励属性。 */
+        const expectedRewards = first.combat.battleEquipment.getAllInstances().filter(item => item.temporary === true);
+        /** 保存当时局内的装备状态。 */
+        const battleSnapshot = first.combat.battleEquipment.snapshot();
+        /** 存档后在局外换上另一件装备并强化。 */
+        const replacement = first.account.getWarehouseInstances()[0];
+        first.account.equip(1, replacement.uid);
+        assert.equal(first.account.enhance(replacement.uid, 100000000, () => {}), 'SUCCESS');
+        if (removed) first.account.remove(original.uid);
+        else first.account.equip(2, original.uid);
+        /** 续局前最新的局外状态。 */
+        const before = first.account.snapshot();
+        const resumed = createBattle(before);
+        resumed.combat.isEndlessMode = true;
+        resumed.combat.beginBattleEquipment(battleSnapshot);
+        resumed.combat.settleBattleBackpack();
+        assert.deepEqual(resumed.account.snapshot().heroes, before.heroes);
+        for (const item of first.account.getAllInstances()) assert.deepEqual(resumed.account.getInstance(item.uid), item);
+        /** 两件临时武器均入库，保留随机属性、特性和伤害加成。 */
+        const rewards = resumed.account.getWarehouseInstances().filter(item => item.itemId === 30041);
+        assert.equal(rewards.length, 2);
+        for (let index = 0; index < rewards.length; index++) {
+            assert.equal(rewards[index].temporary, undefined);
+            assert.deepEqual(rewards[index].baseValues, expectedRewards[index].baseValues);
+            assert.deepEqual(rewards[index].weaponFeatures, expectedRewards[index].weaponFeatures);
+            assert.equal(rewards[index].weaponDamageBonusPercent, expectedRewards[index].weaponDamageBonusPercent);
+        }
+        assert.equal(resumed.account.getAllInstances().length, first.account.getAllInstances().length + 2);
+        /** 重复结算不重复发奖，也不改动穿戴。 */
+        const settled = resumed.account.snapshot();
+        resumed.combat.settleBattleBackpack();
+        assert.deepEqual(resumed.account.snapshot(), settled);
+    }
+});
+
 test('旧版暂存装备迁移成可穿戴临时实例，已有随机属性不重抽', () => {
     /** 旧版仅有背包条目，没有局内装备快照。 */
     const state = createBattle();
@@ -220,6 +263,11 @@ test('原背包按钮打开局内装备页，并只持有自己的暂停来源',
     assert.equal(calls[1][0], AppEventType.GAME_EQUIP_WINDOW);
     assert.equal(calls[1][1].battle, true);
     assert.equal(calls[1][1].pauseSystem, pauseSystem);
+    // 无尽隐藏背包后，即使直接触发旧点击回调，也不打开窗口或暂停战斗。
+    calls.length = 0;
+    app.combatData.isEndlessMode = true;
+    await new Hud().openBackpack();
+    assert.deepEqual(calls, []);
 });
 
 test('正式续关保存包含当前穿戴和临时装备，复活次数跨续局保留', async () => {

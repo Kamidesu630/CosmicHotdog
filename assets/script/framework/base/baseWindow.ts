@@ -42,6 +42,11 @@ export class BaseWindow extends BaseView {
     /** 窗口是否已经开始关闭 */
     private _hasWindowCloseStarted: boolean = false;
 
+    /** 已开始关闭的窗口不再接收新的展示请求。 */
+    public get isClosing() {
+        return this._hasWindowCloseStarted;
+    }
+
     constructor() {
         super();
     }

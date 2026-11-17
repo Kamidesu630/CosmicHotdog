@@ -279,6 +279,14 @@ export class VictoryWindow extends BaseWindow {
                     this.addRewardItem(rewardList, template, item);
                 }
             }
+            if (!app.combatData.isSweep) {
+                // 普通与无尽的临时装备独立存储，逐件展示；扫荡已在奖励快照中展示。
+                for (const item of app.combatData.battleEquipment.getAllInstances()) {
+                    if (item.temporary === true) {
+                        this.addRewardItem(rewardList, template, { ...item, count: 1 });
+                    }
+                }
+            }
         }
         rewardList.getComponent(Layout).updateLayout();
     }

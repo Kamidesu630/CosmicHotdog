@@ -130,10 +130,37 @@ test('免费和广告无尽新局均按入场自然日选择昼夜，加载期�
     }
 });
 
-test('免费次数可用时直接新开局，只传递申请日期，不在按钮点击时扣次', async () => {
+test('连续确认弹窗不复用关闭动画中的旧窗口，仍复用尚未关闭的窗口', async () => {
+    /** 正式窗口关闭状态与唯一窗口调度。 */
+    const Popup = extractClass('assets/script/framework/base/baseWindow.ts', ['isClosing']);
+    const Manager = extractClass('assets/script/framework/manager/uiMgr.ts', ['showUniqueWindow']);
+    /** 已创建的弹窗，使用正式关闭状态访问入口。 */
+    const windows = [];
+    /** 只隔离资源加载，唯一窗口缓存仍执行正式代码。 */
+    const manager = Object.assign(new Manager(), {
+        _uniqueWindowMap: new Map(), _uniqueWindowOpeningPromiseMap: new Map(),
+        async showWindow() {
+            /** 当前弹窗实例，关闭动画期间节点仍有效。 */
+            const window = Object.assign(new Popup(), { node: { isValid: true }, _hasWindowCloseStarted: false });
+            windows.push(window);
+            return window;
+        },
+    });
+    /** 首次出战确认弹窗。 */
+    const first = await manager.showUniqueWindow('confirm');
+    assert.equal(await manager.showUniqueWindow('confirm'), first);
+    first._hasWindowCloseStarted = true;
+    assert.notEqual(await manager.showUniqueWindow('confirm'), first);
+    assert.equal(windows.length, 2);
+});
+
+test('免费次数可用时先确认角色装备，确认后新开局且仅传递申请日期', async () => {
     const { window, app, events, prompts } = createWindow();
     await window.openEndlessMode();
-    assert.equal(prompts.length, 0);
+    assert.equal(prompts.length, 1);
+    assert.match(prompts[0].content, /是否使用当前装备、角色出战/);
+    assert.deepEqual(events, []);
+    await prompts[0].onConfirm();
     assert.deepEqual(events, ['clear', { event: 'enter', data: { endlessFreeEntryDate: 1000 } }]);
     assert.equal(app.userModel.endlessFreeRemainCount, 1);
     await window.openEndlessMode();
@@ -151,15 +178,36 @@ test('免费次数用尽后的广告曝光和完整观看都使用无尽入场�
 test('免费次数用尽先询问，取消和广告未看完均不进入，不覆盖存档', async () => {
     const { window, app, events, prompts } = createWindow(0);
     await window.openEndlessMode();
-    assert.equal(prompts[0].content, '是否观看广告进入？');
-    assert.equal(prompts[0].confirmType, TipsPopUpConfirmType.REWARDED_AD);
+    assert.match(prompts[0].content, /是否使用当前装备、角色出战/);
     assert.deepEqual(events, []);
     await prompts[0].onCancel();
     assert.deepEqual(events, []);
+    await window.openEndlessMode();
+    await prompts[1].onConfirm();
+    assert.equal(prompts[2].content, '是否观看广告进入？');
+    assert.equal(prompts[2].confirmType, TipsPopUpConfirmType.REWARDED_AD);
+    await prompts[2].onCancel();
+    assert.deepEqual(events, []);
     app.sdkMgr.playRewardedVideo = async () => false;
-    await prompts[0].onConfirm();
+    await prompts[2].onConfirm();
     assert.deepEqual(events, []);
     assert.equal(window._isStartButtonOpening, false);
+});
+
+test('出战确认前不读取次数，未装备武器时仍可取消或确认后继续检查次数', async () => {
+    /** 正式入口及弹窗记录。 */
+    const { window, app, prompts, events } = createWindow(0);
+    /** 次数读取次数，确保确认之前不会提前询问广告。 */
+    let checks = 0;
+    Object.defineProperty(app.userModel, 'endlessFreeRemainCount', { get() { checks++; return 0; } });
+    app.userModel.equipment.getWeaponLoadout = () => ({ entryId: 0 });
+    await window.openEndlessMode();
+    assert.equal(checks, 0);
+    assert.match(prompts[0].content, /未装备武器/);
+    await prompts[0].onConfirm();
+    assert.equal(checks, 1);
+    assert.equal(prompts[1].confirmType, TipsPopUpConfirmType.REWARDED_AD);
+    assert.deepEqual(events, []);
 });
 
 test('完整观看广告只启动一次，异步期间连点、页面销毁或广告异常均不会绕过校验', async () => {

@@ -20,12 +20,31 @@ function createEquipment() {
 test('怪物装备逐属性随机取整，覆盖七成、基准与一百三十个百分点', () => {
     /** 正式装备数据。 */
     const data = createEquipment();
-    for (const [roll, expected] of [[0, [7, 70]], [0.5, [10, 100]], [0.999999, [13, 130]]]) {
+    for (const [roll, expected] of [[0, [7, 70]], [0.5, [9, 85]], [Math.SQRT1_2, [10, 100]], [0.999999, [13, 130]]]) {
         assert.deepEqual(data.rollReward(1, 'monster', () => roll).baseValues, expected);
     }
     /** 两项属性分别抽取，不共用同一个随机值。 */
     const rolls = [0, 0.999999];
     assert.deepEqual(data.rollReward(1, 'monster', () => rolls.shift()).baseValues, [7, 130]);
+});
+
+test('局内装备偏向低值，高于基准的怪物装备少于三成，商店保持均匀随机', () => {
+    /** 正式装备数据。 */
+    const data = createEquipment();
+    assert.deepEqual(data.rollReward(1, 'chest', () => 0.5).baseValues, [11, 108]);
+    assert.deepEqual(data.rollReward(1, 'shop', () => 0.5).baseValues, [12, 115]);
+    /** 等宽属性区间的命中数量，由低值到高值排列。 */
+    const counts = [0, 0, 0];
+    /** 高于基准的装备数量，使用实际取整结果统计。 */
+    let aboveBaseline = 0;
+    for (let index = 0; index < 10000; index++) {
+        /** 均匀遍历随机输入，避免概率测试偶发失败。 */
+        const value = data.rollReward(1, 'monster', () => (index + 0.5) / 10000).baseValues[1];
+        counts[value < 90 ? 0 : value < 110 ? 1 : 2]++;
+        if (value > 100) aboveBaseline++;
+    }
+    assert.ok(counts[0] > counts[1] && counts[1] > counts[2]);
+    assert.ok(aboveBaseline > 2800 && aboveBaseline < 3000);
 });
 
 test('商店与地图宝箱不低于基准，系统赠品沿用基准', () => {

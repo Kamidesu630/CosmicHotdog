@@ -167,12 +167,18 @@ export class EquipWindow extends BaseWindow {
         this.views['sceleHeroRoot'].getChildByName('left').active = !this._isBattle;
         this.views['sceleHeroRoot'].getChildByName('right').active = !this._isBattle;
         this.views['details'].active = !this._isBattle;
+        /** 无尽模式禁止一键穿脱，局外与普通战斗沿用现有操作。 */
+        const canChangeEquipment = !this._isBattle || !app.combatData.isEndlessMode;
+        this.views['equipAll'].active = canChangeEquipment;
+        this.views['unequipAllButton'].active = canChangeEquipment;
         this.bindClickEvent(this.views['equipAll'].getChildByName('normal'), () => {
+            if (!canChangeEquipment) return;
             this.selectView(null);
             this.equipment.equipAll(this._heroId);
             if (this._isBattle) app.combatData.refreshBattleEquipment();
         });
         this.bindClickEvent(this.views['unequipAllButton'], () => {
+            if (!canChangeEquipment) return;
             this.selectView(null);
             this.equipment.unequipAll(this._heroId);
             if (this._isBattle) app.combatData.refreshBattleEquipment();

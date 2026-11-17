@@ -4,10 +4,11 @@ const assert = require('node:assert/strict');
 const { extractClass } = require('./phase0TestHelpers.cjs');
 
 /** 使用实际展示方法收集图标数据，隔离引擎绘制 */
-function displayRewards(mapGold, battleGold, items) {
+function displayRewards(mapGold, battleGold, items, equipment = [], isSweep = false) {
     /** 当前结算数据及图标输出 */
     const app = { combatData: { settledMapGoldReward: mapGold, settledBattleGoldReward: battleGold,
-        getBattleBackpackItems: () => items }, directPlayMgr: { isActive: false } };
+        getBattleBackpackItems: () => items, battleEquipment: { getAllInstances: () => equipment }, isSweep },
+        directPlayMgr: { isActive: false } };
     /** 本次生成的图标展示数据 */
     const shown = [];
     /** 固定列表结构与布局组件 */
@@ -38,6 +39,28 @@ test('撤离只展示带出物品，无金币拾取时也不显示金币', () =>
     assert.deepEqual(displayRewards(0, 0, items), items);
     assert.deepEqual(displayRewards(0, 0, []), []);
     assert.deepEqual(displayRewards(0, 30, [{ itemId: 501, count: 30 }]), [{ itemId: 501, count: 30 }]);
+});
+
+test('普通与无尽结算均逐件展示临时装备，正式装备不列入奖励且扫荡不重复展示', () => {
+    /** 同编号装备拥有不同随机属性，分别位于局内仓库和穿戴槽。 */
+    const equipment = [
+        { uid: 1, itemId: 601, enhanceLevel: 2 },
+        { uid: 2, itemId: 30041, enhanceLevel: 1, temporary: true, baseValues: [100],
+            weaponFeatures: [{ key: 'test', value: 1 }], weaponDamageBonusPercent: 28 },
+        { uid: 3, itemId: 30041, enhanceLevel: 1, temporary: true, baseValues: [120],
+            weaponFeatures: [{ key: 'test', value: 2 }], weaponDamageBonusPercent: 32 },
+    ];
+    /** 本局剩余消耗品和材料。 */
+    const items = [{ itemId: 20008, count: 2 }, { itemId: 20004, count: 3 }];
+    /** 普通与无尽共用结算界面，奖励逐件显示且保留实例属性数据。 */
+    const expected = [...items, ...equipment.slice(1).map(item => ({ ...item, count: 1 }))];
+    assert.deepEqual(displayRewards(0, 0, items, equipment), expected);
+    assert.deepEqual(displayRewards(120, 0, items, equipment), [
+        { itemId: 501, count: 120, tagText: '关卡奖励' }, ...expected,
+    ]);
+    /** 扫荡已带有装备展示快照，不再追加局内实例。 */
+    const sweepItems = [...items, { itemId: 30041, count: 1, enhanceLevel: 1 }];
+    assert.deepEqual(displayRewards(0, 0, sweepItems, equipment, true), sweepItems);
 });
 
 test('胜利结算已暂停时取消传送回调，避免通关与撤离重复结算', () => {

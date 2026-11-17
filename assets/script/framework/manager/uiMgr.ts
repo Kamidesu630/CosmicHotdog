@@ -235,7 +235,7 @@ export class UIMgr extends BaseMgr {
         if (existingWindow !== undefined) {
             /** 已缓存窗口的节点，窗口销毁后 Cocos 会将其置空 */
             const existingWindowNode = existingWindow.node;
-            if (existingWindowNode !== null && existingWindowNode.isValid) {
+            if (existingWindowNode !== null && existingWindowNode.isValid && !existingWindow.isClosing) {
                 return Promise.resolve(existingWindow);
             }
             this._uniqueWindowMap.delete(eventName);

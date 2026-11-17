@@ -140,6 +140,8 @@ export class EquipPopWindow extends CommonPopupWindow {
 
     /** 缓存结构、绑定交互并并行加载一次所需资源 */
     private async initializeDetails(data: EquipPopWindowData) {
+        // 无尽装备详情只展示属性，不允许穿戴或卸下。
+        if ('uid' in data && data.battle === true && app.combatData.isEndlessMode) data.hideEquip = true;
         /** 与详情资源并行准备的窗口背景，展示前必须完成 */
         const backgroundTask = this.spawnWindowBg(null, 'onConfirm' in data ? 'prefab/windowEquipBg_2' : 'prefab/windowEquipBg');
         this._data = data;

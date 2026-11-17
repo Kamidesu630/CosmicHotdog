@@ -295,7 +295,7 @@ export class CombatData{
     /** 胜利时发放装备与体力，经验和回血已经在局内生效 */
     public settleBattleBackpack() {
         if (this._hasBattleBackpackSettled) return;
-        app.userModel.equipment.commitBattle(app.userModel.useHeroId, this.battleEquipment);
+        app.userModel.equipment.commitBattle(app.userModel.useHeroId, this.battleEquipment, this.isEndlessMode);
         for (const item of this._battleBackpack) {
             if (item.enhanceLevel === undefined && app.dataConfig.getTable('consumableData')[String(item.itemId)] !== undefined) {
                 app.userModel.addConsumableItem(item.itemId, item.count);

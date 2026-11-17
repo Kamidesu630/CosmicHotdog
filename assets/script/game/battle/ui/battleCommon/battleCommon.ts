@@ -393,6 +393,7 @@ export class BattleCommon extends BaseWindow {
         this.views['stopBtn'].active = !app.directPlayMgr.isActive;
         this.bindClickEvent(this.views['stopBtn'], this.pauseGameSetting,true);
         this.bindClickEvent(this.views['helpBtn'], this.openBattleHelp, true);
+        this.views['backpack'].active = !app.combatData.isEndlessMode;
         this.bindClickEvent(this.views['backpack'], this.openBackpack, true);
         this.bindClickEvent(this.views['autoAttack'], this.toggleAutoAttack, true);
         this.bindClickEvent(this.views['autoSkill'], this.toggleAutoSkill, true);
@@ -1001,6 +1002,8 @@ export class BattleCommon extends BaseWindow {
 
     /** 打开背包前暂停，加载失败或请求失效时释放暂停来源 */
     private async openBackpack() {
+        // 无尽模式使用入场装备，不开放局内背包。
+        if (app.combatData.isEndlessMode) return;
         /** 当前战斗暂停管理器，避免异步加载结束后误操作下一局 */
         const pauseSystem = app.combatData.battlePauseSystem;
         pauseSystem.pause(BattlePauseReason.BACKPACK);

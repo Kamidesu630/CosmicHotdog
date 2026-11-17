@@ -36,6 +36,10 @@ export class EndlessModeRules {
     private readonly _dailyNightAnchor = Date.UTC(2026, 10, 13);
     /** 每阶段五波，十波一次首领。 */
     private readonly _stageWaves = 5;
+    /** 战力不足五千点时达到额外属性增幅上限。 */
+    private readonly _maxPowerDeficit = 5000;
+    /** 战力不足时怪物生命最高放大至一百倍，攻击沿用半幅增量。 */
+    private readonly _maxHealthMultiplier = 100;
     /** 独立考核每隔一百五十有效战斗秒至少推进一次。 */
     private readonly _assessmentInterval = 150;
     /** 开局散怪自然刷新秒数。 */
@@ -69,7 +73,7 @@ export class EndlessModeRules {
     /** 只在开波合成半场及战力差额倍率，首波散怪使用上半场，出生时直接复用快照。 */
     public buildSpawnScalings(wave: number, map: EndlessReferenceMap, heroPower: number) {
         /** 当前五波目标战力的修正，不随局内临时属性变化。 */
-        const correction = buildCombatPowerCorrection(this.getPower(wave), heroPower, 1000, 10);
+        const correction = buildCombatPowerCorrection(this.getPower(wave), heroPower, this._maxPowerDeficit, this._maxHealthMultiplier);
         /** 每完成十波，新出生怪物的掉落经验增加半倍。 */
         const experienceMultiplier = 1 + Math.floor((wave - 1) / 10) * 0.5;
         /** 主线普通怪的基础属性。 */

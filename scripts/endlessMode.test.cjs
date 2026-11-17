@@ -159,7 +159,7 @@ test('开局首波散怪使用上半场属性并保留战力差额修正，第�
     /** 当前开局对标关卡。 */
     const map = maps[rules.getMapId(1, maps)];
     assert.equal(rules.buildWave(1, maps, elites).isClusterWave, false);
-    for (const [heroPower, health, attack] of [[200, 1, 1], [100, 1.9, 1.45], [0, 2.8, 1.9]]) {
+    for (const [heroPower, health, attack] of [[200, 1, 1], [100, 2.98, 1.99], [0, 4.96, 2.98]]) {
         system._endlessHeroPower = heroPower;
         system.setEndlessWave(1);
         assert.deepEqual(system.getSpawnScaling('enemy', 'normal', 110), {
@@ -195,13 +195,14 @@ test('第三十波普通怪、精英、首领统一采用对标第二十五关�
     }
 });
 
-test('无尽战力差额连续修正，差一千及以上血量十倍攻击五点五倍且不开波叠加', () => {
+test('无尽战力差额连续修正，差五千及以上血量一百倍攻击五十点五倍且不开波叠加', () => {
     /** 同一阶段基准倍率。 */
     const { system } = createSystem(30);
     /** 达标时所有出生来源的倍率。 */
     const baseline = system._endlessSpawnScaling;
-    for (const [heroPower, health, attack] of [[12000, 1, 1], [10000, 1, 1], [9900, 1.9, 1.45],
-        [9800, 2.8, 1.9], [9500, 5.5, 3.25], [9000, 10, 5.5], [0, 10, 5.5]]) {
+    for (const [heroPower, health, attack] of [[12000, 1, 1], [10000, 1, 1], [9900, 2.98, 1.99],
+        [9800, 4.96, 2.98], [9500, 10.9, 5.95], [9000, 20.8, 10.9],
+        [7500, 50.5, 25.75], [5000, 100, 50.5], [0, 100, 50.5]]) {
         system._endlessHeroPower = heroPower;
         system.setEndlessWave(30);
         for (const key of Object.keys(baseline)) {
@@ -219,7 +220,7 @@ test('无尽战力差额连续修正，差一千及以上血量十倍攻击五�
     system.setEndlessWave(wave);
     const map = maps[app.combatData.endlessRewardMapId];
     assert.notEqual(map.recommendedPower, rules.getPower(wave));
-    assert.equal(system.getSpawnScaling('boss').health, map.bossAttributeMultiplier[0] * map.secondHalfBossMultiplier[0] * 2.8);
+    assert.equal(system.getSpawnScaling('boss').health, map.bossAttributeMultiplier[0] * map.secondHalfBossMultiplier[0] * 4.96);
 });
 
 test('无尽保留主线散怪、集群和狼飞龙独立覆盖，生命修正仅乘一次', () => {

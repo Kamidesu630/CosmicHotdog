@@ -566,19 +566,17 @@ export class StartWindow extends BaseWindow {
 
     /** 使用当前出战角色开始新的无尽模式战斗 */
     private async startNewEndlessBattle() {
-        if (app.userModel.equipment.getWeaponLoadout(app.userModel.useHeroId).entryId === 0) {
-            /** 无尽新局使用相同的未装备确认，续局直接恢复原有构筑 */
-            const confirmData: TipsPopUpWindowData = {
-                title: '提示',
-                content: '当前角色未装备武器，是否仍要进入游戏？',
-                confirmType: TipsPopUpConfirmType.NORMAL,
-                onConfirm: () => this.enterNewEndlessBattle(),
-                onCancel: () => {},
-            };
-            await app.uiMgr.showUniqueWindow(AppEventType.GAME_TIPS_POP_UP_WINDOW, confirmData);
-            return;
-        }
-        await this.enterNewEndlessBattle();
+        /** 先确认当前角色与装备，确认后才检查免费次数或询问广告。 */
+        const confirmData: TipsPopUpWindowData = {
+            title: '出战确认',
+            content: app.userModel.equipment.getWeaponLoadout(app.userModel.useHeroId).entryId === 0
+                ? '当前角色未装备武器，是否使用当前装备、角色出战？无尽模式中无法更换装备。'
+                : '是否使用当前装备、角色出战？无尽模式中无法更换装备。',
+            confirmType: TipsPopUpConfirmType.NORMAL,
+            onConfirm: () => this.enterNewEndlessBattle(),
+            onCancel: () => {},
+        };
+        await app.uiMgr.showUniqueWindow(AppEventType.GAME_TIPS_POP_UP_WINDOW, confirmData);
     }
 
     /** 新局统一检查次数，续局不会经过此入口。 */

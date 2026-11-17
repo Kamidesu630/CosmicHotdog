@@ -74,6 +74,35 @@ test('随机特性不重复、不再抽伤害提升，专属仅在所属品类�
     assert.throws(() => validateWeaponFeatures([], 1006, 5), /数量非法/);
 });
 
+test('GM全部装备的五把橙武必带两条本品类专属，保留五槽且存档不重抽', () => {
+    /** 各品类应固定携带的紫色与橙色专属 */
+    const exclusiveKeys = {
+        1006: ['runeCount', 'runeScatter'], 1001: ['missileCount', 'missileBurst'],
+        1002: ['lightningJump', 'lightningNoDecay'], 1005: ['swordSpeed', 'swordCount'],
+        1009: ['mirrorSpeed', 'mirrorRange'],
+    };
+    /** GM生成和重登后的真实实例服务 */
+    const equipment = createEquipment();
+    equipment.addAllItemsByGm();
+    const resumed = createEquipment();
+    resumed.restore(JSON.parse(JSON.stringify(equipment.snapshot())));
+    /** 重登后的五把橙色武器 */
+    const weapons = resumed.snapshot().warehouse.filter(item => table[item.itemId].itemType === 'weapon' && table[item.itemId].grade === 5);
+    assert.equal(weapons.length, 5);
+    for (const item of weapons) {
+        /** 当前品类的专属键和实际随机槽 */
+        const expected = exclusiveKeys[table[item.itemId].weaponOptionId];
+        const keys = item.weaponFeatures.map(feature => feature.key);
+        assert.equal(keys.length, 3);
+        assert.equal(new Set(keys).size, 3);
+        for (const key of expected) assert.ok(keys.includes(key));
+        assert.equal(keys.filter(key => ['cooldown', 'critDamage', 'critRate'].includes(key)).length, 1);
+        assert.equal(resumed.getWeaponFeatureDescriptions(item).length, 5);
+        validateWeaponFeatures(item.weaponFeatures, table[item.itemId].weaponOptionId, 5);
+        assert.deepEqual(item, equipment.snapshot().warehouse.find(original => original.uid === item.uid));
+    }
+});
+
 test('低数值权重更高，专属种类出现概率低于通用种类', () => {
     /** 按均匀网格枚举随机输入，避免概率测试偶发失败 */
     const values = new Map();

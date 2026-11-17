@@ -104,8 +104,11 @@ export function rollEquipmentReward(row: EquipmentRow, itemId: number, source: E
         } : {}),
         baseValues: row.effectValue.map(value => {
             if (source === 'reward') return value;
-            /** 怪物来源允许低于基准，商店等随机来源仅向上浮动 */
-            const rate = source === 'monster' ? 0.7 + random() * 0.6 : 1 + random() * 0.3;
+            /** 每项属性独立抽取，局内掉落使用平方分布，使高数值更稀有。 */
+            const roll = random();
+            /** 保留怪物七至十三成、宝箱与商店十至十三成范围，商店沿用均匀分布。 */
+            const rate = source === 'monster' ? 0.7 + roll * roll * 0.6
+                : 1 + (source === 'chest' ? roll * roll : roll) * 0.3;
             return Math.round(value * rate);
         }) };
 }
@@ -143,6 +146,8 @@ const EQUIPMENT_TIER_START_RATE = 1.05;
 
 /** 装备实例、穿戴和成长服务，无逐帧更新 */
 export class EquipmentData {
+    /** 所有橙色装备统一按百分之七点五回收，包含累计强化与材料价值。 */
+    private readonly _orangeSalvageMultiplier = 7.5;
     /** 当前实例存档 */
     private _state: EquipmentInstanceSnapshot = { version: 2, nextUid: 1, warehouse: [], heroes: {} };
     /** 配置加载前保留的旧版存档 */
@@ -394,15 +399,9 @@ export class EquipmentData {
         return battle;
     }
 
-    /** 胜利提交当前角色换装及临时装备，保留对局期间额外发放的正式装备 */
-    public commitBattle(heroId: number, battle: EquipmentData) {
+    /** 结算临时装备，无尽仅入库奖励并保留局外穿戴，普通模式同步局内换装。 */
+    public commitBattle(heroId: number, battle: EquipmentData, preserveEquipment = false) {
         this.ensureMigrated();
-        /** 本局仓库及出战角色装备槽 */
-        const warehouse = battle.getWarehouseInstances();
-        /** 本局实际穿戴槽位 */
-        const slots = battle.getSlotInstances(heroId);
-        /** 参与换装的原有装备编号，其他角色装备和新发放奖励不受影响 */
-        const permanentIds = new Set([...warehouse, ...slots].filter(item => item !== null && item.temporary !== true).map(item => item.uid));
         /** 将临时编号转成正式新编号，原有装备保持原实例和强化状态 */
         const commit = (item: EquipmentInstance): EquipmentInstance => {
             if (item.temporary !== true) return this.findInstance(item.uid);
@@ -410,6 +409,18 @@ export class EquipmentData {
                 enhanceLevel: item.enhanceLevel,
                 ...(item.baseValues === undefined ? {} : { baseValues: [...item.baseValues] }) };
         };
+        if (preserveEquipment) {
+            // 不读取或恢复入场正式装备，避免覆盖局外换装、强化或已分解的装备。
+            this._state.warehouse.push(...battle.getAllInstances().filter(item => item.temporary === true).map(commit));
+            this._onChanged(true);
+            return;
+        }
+        /** 本局仓库及出战角色装备槽 */
+        const warehouse = battle.getWarehouseInstances();
+        /** 本局实际穿戴槽位 */
+        const slots = battle.getSlotInstances(heroId);
+        /** 参与换装的原有装备编号，其他角色装备和新发放奖励不受影响 */
+        const permanentIds = new Set([...warehouse, ...slots].filter(item => item !== null && item.temporary !== true).map(item => item.uid));
         /** 生成全部正式实例后再一次替换仓库与槽位 */
         const committedWarehouse = warehouse.map(commit);
         /** 穿戴中的临时装备同步转正 */
@@ -450,7 +461,15 @@ export class EquipmentData {
             const row = this.getRow(id);
             if (row.initEnhanceLevel > this._getGrowth(row.grade).maxLevel) throw new Error(`[EquipmentData] 初始强化等级非法: itemId=${id}`);
         }
-        for (const id of ids) this._state.warehouse.push(this.createInstance(id));
+        for (const id of ids) {
+            /** GM 橙色武器必带本品类全部专属，其余随机槽沿用正常规则 */
+            const row = this.getRow(id);
+            /** 非橙色武器沿用原实例生成流程 */
+            const features = row.itemType === 'weapon' && row.grade === 5
+                ? rollWeaponFeatures(row.weaponOptionId, row.grade, Math.random, true) : undefined;
+            this._state.warehouse.push(this.createInstance(id, features,
+                features === undefined ? undefined : rollWeaponDamageBonus(row.grade, Math.random)));
+        }
         if (ids.length > 0) this._onChanged(true);
         return ids.length;
     }
@@ -543,7 +562,7 @@ export class EquipmentData {
         if (!Number.isSafeInteger(materialGold) || materialGold < 0 || !Number.isSafeInteger(value) || value < 0) {
             throw new Error(`[EquipmentData] 装备累计回收价值非法: uid=${uid}, materialGold=${materialGold}, value=${value}`);
         }
-        return Math.floor(value * multiplier / 100);
+        return Math.floor(value * (row.grade === 5 ? this._orangeSalvageMultiplier : multiplier) / 100);
     }
 
     /** 删除指定独立实例，仓库和任意角色已穿戴装备均可定位 */

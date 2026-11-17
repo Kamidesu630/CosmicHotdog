@@ -63,6 +63,40 @@ function createUser() {
     return { user, app, table, saves, events, setFailSave(value) { failSave = value; } };
 }
 
+test('所有橙色装备按总价值百分之七点五回收，覆盖未强化、强化及实际分解', () => {
+    /** 正式用户及装备配置。 */
+    const { user, app, table } = createUser();
+    /** 强化材料的正式物品价格配置。 */
+    const materials = readConfig('consumableData');
+    for (const [id, row] of Object.entries(table)) {
+        if (row.grade !== 5) continue;
+        user.equipment.addItem(Number(id));
+        /** 本次待回收的橙色装备实例。 */
+        const item = user.equipment.getWarehouseInstances().at(-1);
+        assert.equal(user.getEquipmentSalvageGold(item.uid), row.itemType === 'weapon' ? 61875 : 49500);
+        /** 实际强化时扣除的勾玉。 */
+        let goldSpent = 0;
+        /** 目标等级对应的材料折价。 */
+        const materialGold = app.equipmentGrowthData.getEnhanceMaterialCosts(row.initEnhanceLevel + 1)
+            .reduce((sum, cost) => sum + cost.count * materials[String(cost.itemId)].price, 0);
+        assert.equal(user.equipment.enhance(item.uid, 100000000, cost => goldSpent += cost), 'SUCCESS');
+        /** 强化装备基础价格、强化勾玉与材料折价统一按百分之七点五结算。 */
+        const expected = Math.floor((row.price + goldSpent + materialGold) * 0.075);
+        assert.equal(user.getEquipmentSalvageGold(item.uid), expected);
+        /** 实际分解前的余额，用于确认发放与报价一致。 */
+        const beforeGold = user._gold;
+        assert.equal(user.decomposeEquipment(item.uid), expected);
+        assert.equal(user._gold, beforeGold + expected);
+    }
+    for (const [id, row] of Object.entries(table)) {
+        if (row.grade === 5) continue;
+        user.equipment.addItem(Number(id));
+        /** 其他品质仍使用未强化回收配置。 */
+        const item = user.equipment.getWarehouseInstances().at(-1);
+        assert.equal(user.getEquipmentSalvageGold(item.uid), Math.floor(row.price * app.gameRulesConfig.salvageUnenhancedMultiplier / 100));
+    }
+});
+
 test('正式规则读取回收百分比，允许小数，缺失或超出百分比范围直接报错', async () => {
     /** 正式规则字段读取与校验方法 */
     const Rules = extractClass('assets/script/game/battle/config/gameRulesConfig.ts', ['ensureInitialized', 'readIntegerRule', 'salvageMultiplier', 'salvageUnenhancedMultiplier'], {
