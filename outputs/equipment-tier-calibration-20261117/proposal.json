@@ -1,0 +1,3522 @@
+[
+  {
+    "id": 601,
+    "name": "粗布巾",
+    "type": "head",
+    "grade": 1,
+    "startAttrs": [
+      {
+        "key": "maxHp",
+        "value": 550
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "maxHp",
+        "value": 694.362328
+      }
+    ],
+    "previousPower": null,
+    "startPower": 110,
+    "endPower": 540,
+    "stepPercent": 6.000000000000005
+  },
+  {
+    "id": 602,
+    "name": "游方道冠",
+    "type": "head",
+    "grade": 1,
+    "startAttrs": [
+      {
+        "key": "maxHp",
+        "value": 550
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "maxHp",
+        "value": 694.362328
+      }
+    ],
+    "previousPower": null,
+    "startPower": 110,
+    "endPower": 540,
+    "stepPercent": 6.000000000000005
+  },
+  {
+    "id": 603,
+    "name": "巡夜斗笠",
+    "type": "head",
+    "grade": 1,
+    "startAttrs": [
+      {
+        "key": "maxHp",
+        "value": 550
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "maxHp",
+        "value": 694.362328
+      }
+    ],
+    "previousPower": null,
+    "startPower": 110,
+    "endPower": 540,
+    "stepPercent": 6.000000000000005
+  },
+  {
+    "id": 604,
+    "name": "走阴面巾",
+    "type": "head",
+    "grade": 1,
+    "startAttrs": [
+      {
+        "key": "maxHp",
+        "value": 550
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "maxHp",
+        "value": 694.362328
+      }
+    ],
+    "previousPower": null,
+    "startPower": 110,
+    "endPower": 540,
+    "stepPercent": 6.000000000000005
+  },
+  {
+    "id": 605,
+    "name": "坚韧皮帽",
+    "type": "head",
+    "grade": 2,
+    "startAttrs": [
+      {
+        "key": "maxHp",
+        "value": 729.0804444000001
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "maxHp",
+        "value": 1207.9774556869247
+      }
+    ],
+    "previousPower": 540,
+    "startPower": 570,
+    "endPower": 1140,
+    "stepPercent": 5.770563952466179
+  },
+  {
+    "id": 606,
+    "name": "开光道冠",
+    "type": "head",
+    "grade": 2,
+    "startAttrs": [
+      {
+        "key": "maxHp",
+        "value": 729.0804444000001
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "maxHp",
+        "value": 1207.9774556869247
+      }
+    ],
+    "previousPower": 540,
+    "startPower": 570,
+    "endPower": 1140,
+    "stepPercent": 5.770563952466179
+  },
+  {
+    "id": 607,
+    "name": "守夜铁盔",
+    "type": "head",
+    "grade": 2,
+    "startAttrs": [
+      {
+        "key": "maxHp",
+        "value": 729.0804444000001
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "maxHp",
+        "value": 1207.9774556869247
+      }
+    ],
+    "previousPower": 540,
+    "startPower": 570,
+    "endPower": 1140,
+    "stepPercent": 5.770563952466179
+  },
+  {
+    "id": 608,
+    "name": "通幽面具",
+    "type": "head",
+    "grade": 2,
+    "startAttrs": [
+      {
+        "key": "maxHp",
+        "value": 729.0804444000001
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "maxHp",
+        "value": 1207.9774556869247
+      }
+    ],
+    "previousPower": 540,
+    "startPower": 570,
+    "endPower": 1140,
+    "stepPercent": 5.770563952466179
+  },
+  {
+    "id": 609,
+    "name": "百炼铁冠",
+    "type": "head",
+    "grade": 3,
+    "startAttrs": [
+      {
+        "key": "maxHp",
+        "value": 1268.3763284712718
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "maxHp",
+        "value": 2113.9451986303866
+      }
+    ],
+    "previousPower": 1140,
+    "startPower": 1200,
+    "endPower": 1820,
+    "stepPercent": 3.7160847734880154
+  },
+  {
+    "id": 610,
+    "name": "玄门法冠",
+    "type": "head",
+    "grade": 3,
+    "startAttrs": [
+      {
+        "key": "maxHp",
+        "value": 1268.3763284712718
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "maxHp",
+        "value": 2113.9451986303866
+      }
+    ],
+    "previousPower": 1140,
+    "startPower": 1200,
+    "endPower": 1820,
+    "stepPercent": 3.7160847734880154
+  },
+  {
+    "id": 611,
+    "name": "镇夜玄盔",
+    "type": "head",
+    "grade": 3,
+    "startAttrs": [
+      {
+        "key": "maxHp",
+        "value": 1268.3763284712718
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "maxHp",
+        "value": 2113.9451986303866
+      }
+    ],
+    "previousPower": 1140,
+    "startPower": 1200,
+    "endPower": 1820,
+    "stepPercent": 3.7160847734880154
+  },
+  {
+    "id": 612,
+    "name": "摄魂鬼面",
+    "type": "head",
+    "grade": 3,
+    "startAttrs": [
+      {
+        "key": "maxHp",
+        "value": 1268.3763284712718
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "maxHp",
+        "value": 2113.9451986303866
+      }
+    ],
+    "previousPower": 1140,
+    "startPower": 1200,
+    "endPower": 1820,
+    "stepPercent": 3.7160847734880154
+  },
+  {
+    "id": 613,
+    "name": "天师冠",
+    "type": "head",
+    "grade": 4,
+    "startAttrs": [
+      {
+        "key": "maxHp",
+        "value": 2219.642458561908
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "maxHp",
+        "value": 3827.3833701408003
+      }
+    ],
+    "previousPower": 1820,
+    "startPower": 1920,
+    "endPower": 2670,
+    "stepPercent": 2.9090640918883137
+  },
+  {
+    "id": 615,
+    "name": "玄甲镇魔盔",
+    "type": "head",
+    "grade": 4,
+    "startAttrs": [
+      {
+        "key": "maxHp",
+        "value": 2219.642458561908
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "maxHp",
+        "value": 3827.3833701408003
+      }
+    ],
+    "previousPower": 1820,
+    "startPower": 1920,
+    "endPower": 2670,
+    "stepPercent": 2.9090640918883137
+  },
+  {
+    "id": 616,
+    "name": "钟馗伏魔冠",
+    "type": "head",
+    "grade": 5,
+    "startAttrs": [
+      {
+        "key": "maxHp",
+        "value": 4018.752538647844
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "maxHp",
+        "value": 6680.74215809127
+      }
+    ],
+    "previousPower": 2670,
+    "startPower": 2810,
+    "endPower": 3740,
+    "stepPercent": 2.140323003917266
+  },
+  {
+    "id": 617,
+    "name": "粗布衣",
+    "type": "clothing",
+    "grade": 1,
+    "startAttrs": [
+      {
+        "key": "armor",
+        "value": 80
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "armor",
+        "value": 100.99815679999999
+      }
+    ],
+    "previousPower": null,
+    "startPower": 320,
+    "endPower": 800,
+    "stepPercent": 6.000000000000005
+  },
+  {
+    "id": 618,
+    "name": "游方道袍",
+    "type": "clothing",
+    "grade": 1,
+    "startAttrs": [
+      {
+        "key": "armor",
+        "value": 80
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "armor",
+        "value": 100.99815679999999
+      }
+    ],
+    "previousPower": null,
+    "startPower": 320,
+    "endPower": 800,
+    "stepPercent": 6.000000000000005
+  },
+  {
+    "id": 619,
+    "name": "更夫短褂",
+    "type": "clothing",
+    "grade": 1,
+    "startAttrs": [
+      {
+        "key": "armor",
+        "value": 80
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "armor",
+        "value": 100.99815679999999
+      }
+    ],
+    "previousPower": null,
+    "startPower": 320,
+    "endPower": 800,
+    "stepPercent": 6.000000000000005
+  },
+  {
+    "id": 620,
+    "name": "走阴法衣",
+    "type": "clothing",
+    "grade": 1,
+    "startAttrs": [
+      {
+        "key": "armor",
+        "value": 80
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "armor",
+        "value": 100.99815679999999
+      }
+    ],
+    "previousPower": null,
+    "startPower": 320,
+    "endPower": 800,
+    "stepPercent": 6.000000000000005
+  },
+  {
+    "id": 621,
+    "name": "坚韧皮甲",
+    "type": "clothing",
+    "grade": 2,
+    "startAttrs": [
+      {
+        "key": "armor",
+        "value": 106.04806464000004
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "armor",
+        "value": 175.70581173627997
+      }
+    ],
+    "previousPower": 800,
+    "startPower": 840,
+    "endPower": 1600,
+    "stepPercent": 5.770563952466179
+  },
+  {
+    "id": 622,
+    "name": "开光道袍",
+    "type": "clothing",
+    "grade": 2,
+    "startAttrs": [
+      {
+        "key": "armor",
+        "value": 106.04806464000004
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "armor",
+        "value": 175.70581173627997
+      }
+    ],
+    "previousPower": 800,
+    "startPower": 840,
+    "endPower": 1600,
+    "stepPercent": 5.770563952466179
+  },
+  {
+    "id": 623,
+    "name": "守夜锁甲",
+    "type": "clothing",
+    "grade": 2,
+    "startAttrs": [
+      {
+        "key": "armor",
+        "value": 106.04806464000004
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "armor",
+        "value": 175.70581173627997
+      }
+    ],
+    "previousPower": 800,
+    "startPower": 840,
+    "endPower": 1600,
+    "stepPercent": 5.770563952466179
+  },
+  {
+    "id": 624,
+    "name": "通幽法袍",
+    "type": "clothing",
+    "grade": 2,
+    "startAttrs": [
+      {
+        "key": "armor",
+        "value": 106.04806464000004
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "armor",
+        "value": 175.70581173627997
+      }
+    ],
+    "previousPower": 800,
+    "startPower": 840,
+    "endPower": 1600,
+    "stepPercent": 5.770563952466179
+  },
+  {
+    "id": 625,
+    "name": "百炼铁衣",
+    "type": "clothing",
+    "grade": 3,
+    "startAttrs": [
+      {
+        "key": "armor",
+        "value": 184.49110232309405
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "armor",
+        "value": 307.4829379826017
+      }
+    ],
+    "previousPower": 1600,
+    "startPower": 1680,
+    "endPower": 2630,
+    "stepPercent": 3.7160847734880154
+  },
+  {
+    "id": 626,
+    "name": "玄门法衣",
+    "type": "clothing",
+    "grade": 3,
+    "startAttrs": [
+      {
+        "key": "armor",
+        "value": 184.49110232309405
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "armor",
+        "value": 307.4829379826017
+      }
+    ],
+    "previousPower": 1600,
+    "startPower": 1680,
+    "endPower": 2630,
+    "stepPercent": 3.7160847734880154
+  },
+  {
+    "id": 627,
+    "name": "镇夜玄甲",
+    "type": "clothing",
+    "grade": 3,
+    "startAttrs": [
+      {
+        "key": "armor",
+        "value": 184.49110232309405
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "armor",
+        "value": 307.4829379826017
+      }
+    ],
+    "previousPower": 1600,
+    "startPower": 1680,
+    "endPower": 2630,
+    "stepPercent": 3.7160847734880154
+  },
+  {
+    "id": 628,
+    "name": "摄魂幽衣",
+    "type": "clothing",
+    "grade": 3,
+    "startAttrs": [
+      {
+        "key": "armor",
+        "value": 184.49110232309405
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "armor",
+        "value": 307.4829379826017
+      }
+    ],
+    "previousPower": 1600,
+    "startPower": 1680,
+    "endPower": 2630,
+    "stepPercent": 3.7160847734880154
+  },
+  {
+    "id": 631,
+    "name": "玄甲镇魔铠",
+    "type": "clothing",
+    "grade": 4,
+    "startAttrs": [
+      {
+        "key": "armor",
+        "value": 322.8570848817321
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "armor",
+        "value": 556.7103083841164
+      }
+    ],
+    "previousPower": 2630,
+    "startPower": 2770,
+    "endPower": 4130,
+    "stepPercent": 2.9090640918883137
+  },
+  {
+    "id": 632,
+    "name": "钟馗伏魔袍",
+    "type": "clothing",
+    "grade": 5,
+    "startAttrs": [
+      {
+        "key": "armor",
+        "value": 584.5458238033228
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "armor",
+        "value": 971.7443139041849
+      }
+    ],
+    "previousPower": 4130,
+    "startPower": 4340,
+    "endPower": 6290,
+    "stepPercent": 2.140323003917266
+  },
+  {
+    "id": 633,
+    "name": "草编履",
+    "type": "legs",
+    "grade": 1,
+    "startAttrs": [
+      {
+        "key": "moveSpeed",
+        "value": 5
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "moveSpeed",
+        "value": 6.312384799999999
+      }
+    ],
+    "previousPower": null,
+    "startPower": 100,
+    "endPower": 530,
+    "stepPercent": 6.000000000000005
+  },
+  {
+    "id": 634,
+    "name": "行云履",
+    "type": "legs",
+    "grade": 1,
+    "startAttrs": [
+      {
+        "key": "moveSpeed",
+        "value": 5
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "moveSpeed",
+        "value": 6.312384799999999
+      }
+    ],
+    "previousPower": null,
+    "startPower": 100,
+    "endPower": 530,
+    "stepPercent": 6.000000000000005
+  },
+  {
+    "id": 635,
+    "name": "巡夜布靴",
+    "type": "legs",
+    "grade": 1,
+    "startAttrs": [
+      {
+        "key": "moveSpeed",
+        "value": 5
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "moveSpeed",
+        "value": 6.312384799999999
+      }
+    ],
+    "previousPower": null,
+    "startPower": 100,
+    "endPower": 530,
+    "stepPercent": 6.000000000000005
+  },
+  {
+    "id": 636,
+    "name": "踏阴履",
+    "type": "legs",
+    "grade": 1,
+    "startAttrs": [
+      {
+        "key": "moveSpeed",
+        "value": 5
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "moveSpeed",
+        "value": 6.312384799999999
+      }
+    ],
+    "previousPower": null,
+    "startPower": 100,
+    "endPower": 530,
+    "stepPercent": 6.000000000000005
+  },
+  {
+    "id": 637,
+    "name": "厚底行靴",
+    "type": "legs",
+    "grade": 2,
+    "startAttrs": [
+      {
+        "key": "moveSpeed",
+        "value": 6.628004040000002
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "moveSpeed",
+        "value": 10.981613233517498
+      }
+    ],
+    "previousPower": 530,
+    "startPower": 560,
+    "endPower": 1120,
+    "stepPercent": 5.770563952466179
+  },
+  {
+    "id": 638,
+    "name": "开光云履",
+    "type": "legs",
+    "grade": 2,
+    "startAttrs": [
+      {
+        "key": "moveSpeed",
+        "value": 6.628004040000002
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "moveSpeed",
+        "value": 10.981613233517498
+      }
+    ],
+    "previousPower": 530,
+    "startPower": 560,
+    "endPower": 1120,
+    "stepPercent": 5.770563952466179
+  },
+  {
+    "id": 639,
+    "name": "守夜战靴",
+    "type": "legs",
+    "grade": 2,
+    "startAttrs": [
+      {
+        "key": "moveSpeed",
+        "value": 6.628004040000002
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "moveSpeed",
+        "value": 10.981613233517498
+      }
+    ],
+    "previousPower": 530,
+    "startPower": 560,
+    "endPower": 1120,
+    "stepPercent": 5.770563952466179
+  },
+  {
+    "id": 640,
+    "name": "通幽鬼履",
+    "type": "legs",
+    "grade": 2,
+    "startAttrs": [
+      {
+        "key": "moveSpeed",
+        "value": 6.628004040000002
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "moveSpeed",
+        "value": 10.981613233517498
+      }
+    ],
+    "previousPower": 530,
+    "startPower": 560,
+    "endPower": 1120,
+    "stepPercent": 5.770563952466179
+  },
+  {
+    "id": 641,
+    "name": "百炼行履",
+    "type": "legs",
+    "grade": 3,
+    "startAttrs": [
+      {
+        "key": "moveSpeed",
+        "value": 11.530693895193378
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "moveSpeed",
+        "value": 19.217683623912606
+      }
+    ],
+    "previousPower": 1120,
+    "startPower": 1180,
+    "endPower": 1780,
+    "stepPercent": 3.7160847734880154
+  },
+  {
+    "id": 642,
+    "name": "玄门踏风履",
+    "type": "legs",
+    "grade": 3,
+    "startAttrs": [
+      {
+        "key": "moveSpeed",
+        "value": 11.530693895193378
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "moveSpeed",
+        "value": 19.217683623912606
+      }
+    ],
+    "previousPower": 1120,
+    "startPower": 1180,
+    "endPower": 1780,
+    "stepPercent": 3.7160847734880154
+  },
+  {
+    "id": 643,
+    "name": "镇夜疾风靴",
+    "type": "legs",
+    "grade": 3,
+    "startAttrs": [
+      {
+        "key": "moveSpeed",
+        "value": 11.530693895193378
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "moveSpeed",
+        "value": 19.217683623912606
+      }
+    ],
+    "previousPower": 1120,
+    "startPower": 1180,
+    "endPower": 1780,
+    "stepPercent": 3.7160847734880154
+  },
+  {
+    "id": 644,
+    "name": "摄魂影履",
+    "type": "legs",
+    "grade": 3,
+    "startAttrs": [
+      {
+        "key": "moveSpeed",
+        "value": 11.530693895193378
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "moveSpeed",
+        "value": 19.217683623912606
+      }
+    ],
+    "previousPower": 1120,
+    "startPower": 1180,
+    "endPower": 1780,
+    "stepPercent": 3.7160847734880154
+  },
+  {
+    "id": 645,
+    "name": "天师追云履",
+    "type": "legs",
+    "grade": 4,
+    "startAttrs": [
+      {
+        "key": "moveSpeed",
+        "value": 20.178567805108255
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "moveSpeed",
+        "value": 34.794394274007274
+      }
+    ],
+    "previousPower": 1780,
+    "startPower": 1870,
+    "endPower": 2600,
+    "stepPercent": 2.9090640918883137
+  },
+  {
+    "id": 647,
+    "name": "玄甲镇魔靴",
+    "type": "legs",
+    "grade": 4,
+    "startAttrs": [
+      {
+        "key": "moveSpeed",
+        "value": 20.178567805108255
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "moveSpeed",
+        "value": 34.794394274007274
+      }
+    ],
+    "previousPower": 1780,
+    "startPower": 1870,
+    "endPower": 2600,
+    "stepPercent": 2.9090640918883137
+  },
+  {
+    "id": 648,
+    "name": "钟馗踏煞靴",
+    "type": "legs",
+    "grade": 5,
+    "startAttrs": [
+      {
+        "key": "moveSpeed",
+        "value": 45.302301344757524
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "moveSpeed",
+        "value": 75.3101843275743
+      }
+    ],
+    "previousPower": 2760,
+    "startPower": 2900,
+    "endPower": 3910,
+    "stepPercent": 2.140323003917266
+  },
+  {
+    "id": 665,
+    "name": "草木坠",
+    "type": "necklace",
+    "grade": 1,
+    "startAttrs": [
+      {
+        "key": "critRate",
+        "value": 3
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "critRate",
+        "value": 3.78743088
+      }
+    ],
+    "previousPower": null,
+    "startPower": 150,
+    "endPower": 590,
+    "stepPercent": 6.000000000000005
+  },
+  {
+    "id": 666,
+    "name": "五帝钱链",
+    "type": "necklace",
+    "grade": 1,
+    "startAttrs": [
+      {
+        "key": "critRate",
+        "value": 3
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "critRate",
+        "value": 3.78743088
+      }
+    ],
+    "previousPower": null,
+    "startPower": 150,
+    "endPower": 590,
+    "stepPercent": 6.000000000000005
+  },
+  {
+    "id": 667,
+    "name": "更漏铜坠",
+    "type": "necklace",
+    "grade": 1,
+    "startAttrs": [
+      {
+        "key": "critRate",
+        "value": 3
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "critRate",
+        "value": 3.78743088
+      }
+    ],
+    "previousPower": null,
+    "startPower": 150,
+    "endPower": 590,
+    "stepPercent": 6.000000000000005
+  },
+  {
+    "id": 668,
+    "name": "镇煞骨链",
+    "type": "necklace",
+    "grade": 1,
+    "startAttrs": [
+      {
+        "key": "critRate",
+        "value": 3
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "critRate",
+        "value": 3.78743088
+      }
+    ],
+    "previousPower": null,
+    "startPower": 150,
+    "endPower": 590,
+    "stepPercent": 6.000000000000005
+  },
+  {
+    "id": 669,
+    "name": "山灵玉坠",
+    "type": "necklace",
+    "grade": 2,
+    "startAttrs": [
+      {
+        "key": "critRate",
+        "value": 3.976802424000001
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "critRate",
+        "value": 6.588967940110498
+      }
+    ],
+    "previousPower": 590,
+    "startPower": 620,
+    "endPower": 1230,
+    "stepPercent": 5.770563952466179
+  },
+  {
+    "id": 670,
+    "name": "开光钱链",
+    "type": "necklace",
+    "grade": 2,
+    "startAttrs": [
+      {
+        "key": "critRate",
+        "value": 3.976802424000001
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "critRate",
+        "value": 6.588967940110498
+      }
+    ],
+    "previousPower": 590,
+    "startPower": 620,
+    "endPower": 1230,
+    "stepPercent": 5.770563952466179
+  },
+  {
+    "id": 671,
+    "name": "守夜铜佩",
+    "type": "necklace",
+    "grade": 2,
+    "startAttrs": [
+      {
+        "key": "critRate",
+        "value": 3.976802424000001
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "critRate",
+        "value": 6.588967940110498
+      }
+    ],
+    "previousPower": 590,
+    "startPower": 620,
+    "endPower": 1230,
+    "stepPercent": 5.770563952466179
+  },
+  {
+    "id": 672,
+    "name": "通幽骨链",
+    "type": "necklace",
+    "grade": 2,
+    "startAttrs": [
+      {
+        "key": "critRate",
+        "value": 3.976802424000001
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "critRate",
+        "value": 6.588967940110498
+      }
+    ],
+    "previousPower": 590,
+    "startPower": 620,
+    "endPower": 1230,
+    "stepPercent": 5.770563952466179
+  },
+  {
+    "id": 673,
+    "name": "百炼护心玉",
+    "type": "necklace",
+    "grade": 3,
+    "startAttrs": [
+      {
+        "key": "critRate",
+        "value": 6.918416337116028
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "critRate",
+        "value": 11.530610174347562
+      }
+    ],
+    "previousPower": 1230,
+    "startPower": 1300,
+    "endPower": 1980,
+    "stepPercent": 3.7160847734880154
+  },
+  {
+    "id": 674,
+    "name": "玄门阴阳佩",
+    "type": "necklace",
+    "grade": 3,
+    "startAttrs": [
+      {
+        "key": "critRate",
+        "value": 6.918416337116028
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "critRate",
+        "value": 11.530610174347562
+      }
+    ],
+    "previousPower": 1230,
+    "startPower": 1300,
+    "endPower": 1980,
+    "stepPercent": 3.7160847734880154
+  },
+  {
+    "id": 675,
+    "name": "镇夜魂玉",
+    "type": "necklace",
+    "grade": 3,
+    "startAttrs": [
+      {
+        "key": "critRate",
+        "value": 6.918416337116028
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "critRate",
+        "value": 11.530610174347562
+      }
+    ],
+    "previousPower": 1230,
+    "startPower": 1300,
+    "endPower": 1980,
+    "stepPercent": 3.7160847734880154
+  },
+  {
+    "id": 676,
+    "name": "摄魂骨玉链",
+    "type": "necklace",
+    "grade": 3,
+    "startAttrs": [
+      {
+        "key": "critRate",
+        "value": 6.918416337116028
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "critRate",
+        "value": 11.530610174347562
+      }
+    ],
+    "previousPower": 1230,
+    "startPower": 1300,
+    "endPower": 1980,
+    "stepPercent": 3.7160847734880154
+  },
+  {
+    "id": 677,
+    "name": "天师法印链",
+    "type": "necklace",
+    "grade": 4,
+    "startAttrs": [
+      {
+        "key": "critRate",
+        "value": 12.107140683064952
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "critRate",
+        "value": 20.87663656440436
+      }
+    ],
+    "previousPower": 1980,
+    "startPower": 2080,
+    "endPower": 2940,
+    "stepPercent": 2.9090640918883137
+  },
+  {
+    "id": 679,
+    "name": "玄甲护心坠",
+    "type": "necklace",
+    "grade": 4,
+    "startAttrs": [
+      {
+        "key": "critRate",
+        "value": 12.107140683064952
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "critRate",
+        "value": 20.87663656440436
+      }
+    ],
+    "previousPower": 1980,
+    "startPower": 2080,
+    "endPower": 2940,
+    "stepPercent": 2.9090640918883137
+  },
+  {
+    "id": 680,
+    "name": "钟馗镇邪印",
+    "type": "necklace",
+    "grade": 5,
+    "startAttrs": [
+      {
+        "key": "critRate",
+        "value": 21.920468392624603
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "critRate",
+        "value": 36.44041177140693
+      }
+    ],
+    "previousPower": 2940,
+    "startPower": 3090,
+    "endPower": 4220,
+    "stepPercent": 2.140323003917266
+  },
+  {
+    "id": 681,
+    "name": "平安符",
+    "type": "amulet",
+    "grade": 1,
+    "startAttrs": [
+      {
+        "key": "critDamage",
+        "value": 10
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "critDamage",
+        "value": 12.624769599999999
+      }
+    ],
+    "previousPower": null,
+    "startPower": 300,
+    "endPower": 780,
+    "stepPercent": 6.000000000000005
+  },
+  {
+    "id": 682,
+    "name": "护身黄符",
+    "type": "amulet",
+    "grade": 1,
+    "startAttrs": [
+      {
+        "key": "critDamage",
+        "value": 10
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "critDamage",
+        "value": 12.624769599999999
+      }
+    ],
+    "previousPower": null,
+    "startPower": 300,
+    "endPower": 780,
+    "stepPercent": 6.000000000000005
+  },
+  {
+    "id": 683,
+    "name": "守夜灯符",
+    "type": "amulet",
+    "grade": 1,
+    "startAttrs": [
+      {
+        "key": "critDamage",
+        "value": 10
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "critDamage",
+        "value": 12.624769599999999
+      }
+    ],
+    "previousPower": null,
+    "startPower": 300,
+    "endPower": 780,
+    "stepPercent": 6.000000000000005
+  },
+  {
+    "id": 684,
+    "name": "引魂符",
+    "type": "amulet",
+    "grade": 1,
+    "startAttrs": [
+      {
+        "key": "critDamage",
+        "value": 10
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "critDamage",
+        "value": 12.624769599999999
+      }
+    ],
+    "previousPower": null,
+    "startPower": 300,
+    "endPower": 780,
+    "stepPercent": 6.000000000000005
+  },
+  {
+    "id": 685,
+    "name": "避灾符",
+    "type": "amulet",
+    "grade": 2,
+    "startAttrs": [
+      {
+        "key": "critDamage",
+        "value": 13.256008080000004
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "critDamage",
+        "value": 21.963226467034996
+      }
+    ],
+    "previousPower": 780,
+    "startPower": 820,
+    "endPower": 1560,
+    "stepPercent": 5.770563952466179
+  },
+  {
+    "id": 686,
+    "name": "朱砂护身符",
+    "type": "amulet",
+    "grade": 2,
+    "startAttrs": [
+      {
+        "key": "critDamage",
+        "value": 13.256008080000004
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "critDamage",
+        "value": 21.963226467034996
+      }
+    ],
+    "previousPower": 780,
+    "startPower": 820,
+    "endPower": 1560,
+    "stepPercent": 5.770563952466179
+  },
+  {
+    "id": 687,
+    "name": "辟邪灯符",
+    "type": "amulet",
+    "grade": 2,
+    "startAttrs": [
+      {
+        "key": "critDamage",
+        "value": 13.256008080000004
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "critDamage",
+        "value": 21.963226467034996
+      }
+    ],
+    "previousPower": 780,
+    "startPower": 820,
+    "endPower": 1560,
+    "stepPercent": 5.770563952466179
+  },
+  {
+    "id": 688,
+    "name": "摄魂符",
+    "type": "amulet",
+    "grade": 2,
+    "startAttrs": [
+      {
+        "key": "critDamage",
+        "value": 13.256008080000004
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "critDamage",
+        "value": 21.963226467034996
+      }
+    ],
+    "previousPower": 780,
+    "startPower": 820,
+    "endPower": 1560,
+    "stepPercent": 5.770563952466179
+  },
+  {
+    "id": 689,
+    "name": "百炼镇邪符",
+    "type": "amulet",
+    "grade": 3,
+    "startAttrs": [
+      {
+        "key": "critDamage",
+        "value": 23.061387790386757
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "critDamage",
+        "value": 38.43536724782521
+      }
+    ],
+    "previousPower": 1560,
+    "startPower": 1640,
+    "endPower": 2550,
+    "stepPercent": 3.7160847734880154
+  },
+  {
+    "id": 690,
+    "name": "玄门八卦符",
+    "type": "amulet",
+    "grade": 3,
+    "startAttrs": [
+      {
+        "key": "critDamage",
+        "value": 23.061387790386757
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "critDamage",
+        "value": 38.43536724782521
+      }
+    ],
+    "previousPower": 1560,
+    "startPower": 1640,
+    "endPower": 2550,
+    "stepPercent": 3.7160847734880154
+  },
+  {
+    "id": 691,
+    "name": "镇夜护命符",
+    "type": "amulet",
+    "grade": 3,
+    "startAttrs": [
+      {
+        "key": "critDamage",
+        "value": 23.061387790386757
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "critDamage",
+        "value": 38.43536724782521
+      }
+    ],
+    "previousPower": 1560,
+    "startPower": 1640,
+    "endPower": 2550,
+    "stepPercent": 3.7160847734880154
+  },
+  {
+    "id": 692,
+    "name": "摄魂禁符",
+    "type": "amulet",
+    "grade": 3,
+    "startAttrs": [
+      {
+        "key": "critDamage",
+        "value": 23.061387790386757
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "critDamage",
+        "value": 38.43536724782521
+      }
+    ],
+    "previousPower": 1560,
+    "startPower": 1640,
+    "endPower": 2550,
+    "stepPercent": 3.7160847734880154
+  },
+  {
+    "id": 693,
+    "name": "天师敕令符",
+    "type": "amulet",
+    "grade": 4,
+    "startAttrs": [
+      {
+        "key": "critDamage",
+        "value": 40.35713561021651
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "critDamage",
+        "value": 69.58878854801455
+      }
+    ],
+    "previousPower": 2550,
+    "startPower": 2680,
+    "endPower": 3990,
+    "stepPercent": 2.9090640918883137
+  },
+  {
+    "id": 695,
+    "name": "玄甲护命符",
+    "type": "amulet",
+    "grade": 4,
+    "startAttrs": [
+      {
+        "key": "critDamage",
+        "value": 40.35713561021651
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "critDamage",
+        "value": 69.58878854801455
+      }
+    ],
+    "previousPower": 2550,
+    "startPower": 2680,
+    "endPower": 3990,
+    "stepPercent": 2.9090640918883137
+  },
+  {
+    "id": 696,
+    "name": "钟馗伏魔符",
+    "type": "amulet",
+    "grade": 5,
+    "startAttrs": [
+      {
+        "key": "critDamage",
+        "value": 73.06822797541535
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "critDamage",
+        "value": 121.46803923802311
+      }
+    ],
+    "previousPower": 3990,
+    "startPower": 4190,
+    "endPower": 6040,
+    "stepPercent": 2.140323003917266
+  },
+  {
+    "id": 30001,
+    "name": "镇邪黄符",
+    "type": "weapon",
+    "grade": 1,
+    "startAttrs": [
+      {
+        "key": "attack",
+        "value": 40
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "attack",
+        "value": 50.499078399999995
+      }
+    ],
+    "previousPower": null,
+    "startPower": 200,
+    "endPower": 650,
+    "stepPercent": 6.000000000000005
+  },
+  {
+    "id": 30002,
+    "name": "缚魂草偶",
+    "type": "weapon",
+    "grade": 1,
+    "startAttrs": [
+      {
+        "key": "attack",
+        "value": 40
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "attack",
+        "value": 50.499078399999995
+      }
+    ],
+    "previousPower": null,
+    "startPower": 200,
+    "endPower": 650,
+    "stepPercent": 6.000000000000005
+  },
+  {
+    "id": 30003,
+    "name": "引雷木令",
+    "type": "weapon",
+    "grade": 1,
+    "startAttrs": [
+      {
+        "key": "attack",
+        "value": 40
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "attack",
+        "value": 50.499078399999995
+      }
+    ],
+    "previousPower": null,
+    "startPower": 200,
+    "endPower": 650,
+    "stepPercent": 6.000000000000005
+  },
+  {
+    "id": 30004,
+    "name": "桃木法剑",
+    "type": "weapon",
+    "grade": 1,
+    "startAttrs": [
+      {
+        "key": "attack",
+        "value": 40
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "attack",
+        "value": 50.499078399999995
+      }
+    ],
+    "previousPower": null,
+    "startPower": 200,
+    "endPower": 650,
+    "stepPercent": 6.000000000000005
+  },
+  {
+    "id": 30005,
+    "name": "八卦铜镜",
+    "type": "weapon",
+    "grade": 1,
+    "startAttrs": [
+      {
+        "key": "attack",
+        "value": 40
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "attack",
+        "value": 50.499078399999995
+      }
+    ],
+    "previousPower": null,
+    "startPower": 200,
+    "endPower": 650,
+    "stepPercent": 6.000000000000005
+  },
+  {
+    "id": 30011,
+    "name": "敕令符卷",
+    "type": "weapon",
+    "grade": 2,
+    "startAttrs": [
+      {
+        "key": "attack",
+        "value": 53.02403232000002
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "attack",
+        "value": 87.85290586813998
+      }
+    ],
+    "previousPower": 650,
+    "startPower": 690,
+    "endPower": 1340,
+    "stepPercent": 5.770563952466179
+  },
+  {
+    "id": 30012,
+    "name": "锁灵木偶",
+    "type": "weapon",
+    "grade": 2,
+    "startAttrs": [
+      {
+        "key": "attack",
+        "value": 53.02403232000002
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "attack",
+        "value": 87.85290586813998
+      }
+    ],
+    "previousPower": 650,
+    "startPower": 690,
+    "endPower": 1340,
+    "stepPercent": 5.770563952466179
+  },
+  {
+    "id": 30013,
+    "name": "五雷令牌",
+    "type": "weapon",
+    "grade": 2,
+    "startAttrs": [
+      {
+        "key": "attack",
+        "value": 53.02403232000002
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "attack",
+        "value": 87.85290586813998
+      }
+    ],
+    "previousPower": 650,
+    "startPower": 690,
+    "endPower": 1340,
+    "stepPercent": 5.770563952466179
+  },
+  {
+    "id": 30014,
+    "name": "七星铜剑",
+    "type": "weapon",
+    "grade": 2,
+    "startAttrs": [
+      {
+        "key": "attack",
+        "value": 53.02403232000002
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "attack",
+        "value": 87.85290586813998
+      }
+    ],
+    "previousPower": 650,
+    "startPower": 690,
+    "endPower": 1340,
+    "stepPercent": 5.770563952466179
+  },
+  {
+    "id": 30015,
+    "name": "阴阳法镜",
+    "type": "weapon",
+    "grade": 2,
+    "startAttrs": [
+      {
+        "key": "attack",
+        "value": 53.02403232000002
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "attack",
+        "value": 87.85290586813998
+      }
+    ],
+    "previousPower": 650,
+    "startPower": 690,
+    "endPower": 1340,
+    "stepPercent": 5.770563952466179
+  },
+  {
+    "id": 30021,
+    "name": "玄灵宝箓",
+    "type": "weapon",
+    "grade": 3,
+    "startAttrs": [
+      {
+        "key": "attack",
+        "value": 92.24555116154703
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "attack",
+        "value": 153.74146899130085
+      }
+    ],
+    "previousPower": 1340,
+    "startPower": 1410,
+    "endPower": 2170,
+    "stepPercent": 3.7160847734880154
+  },
+  {
+    "id": 30022,
+    "name": "镇魂法偶",
+    "type": "weapon",
+    "grade": 3,
+    "startAttrs": [
+      {
+        "key": "attack",
+        "value": 92.24555116154703
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "attack",
+        "value": 153.74146899130085
+      }
+    ],
+    "previousPower": 1340,
+    "startPower": 1410,
+    "endPower": 2170,
+    "stepPercent": 3.7160847734880154
+  },
+  {
+    "id": 30023,
+    "name": "玄霆雷令",
+    "type": "weapon",
+    "grade": 3,
+    "startAttrs": [
+      {
+        "key": "attack",
+        "value": 92.24555116154703
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "attack",
+        "value": 153.74146899130085
+      }
+    ],
+    "previousPower": 1340,
+    "startPower": 1410,
+    "endPower": 2170,
+    "stepPercent": 3.7160847734880154
+  },
+  {
+    "id": 30024,
+    "name": "玄罡法剑",
+    "type": "weapon",
+    "grade": 3,
+    "startAttrs": [
+      {
+        "key": "attack",
+        "value": 92.24555116154703
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "attack",
+        "value": 153.74146899130085
+      }
+    ],
+    "previousPower": 1340,
+    "startPower": 1410,
+    "endPower": 2170,
+    "stepPercent": 3.7160847734880154
+  },
+  {
+    "id": 30025,
+    "name": "玄光宝镜",
+    "type": "weapon",
+    "grade": 3,
+    "startAttrs": [
+      {
+        "key": "attack",
+        "value": 92.24555116154703
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "attack",
+        "value": 153.74146899130085
+      }
+    ],
+    "previousPower": 1340,
+    "startPower": 1410,
+    "endPower": 2170,
+    "stepPercent": 3.7160847734880154
+  },
+  {
+    "id": 30031,
+    "name": "天师敕箓",
+    "type": "weapon",
+    "grade": 4,
+    "startAttrs": [
+      {
+        "key": "attack",
+        "value": 161.42854244086604
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "attack",
+        "value": 278.3551541920582
+      }
+    ],
+    "previousPower": 2170,
+    "startPower": 2280,
+    "endPower": 3290,
+    "stepPercent": 2.9090640918883137
+  },
+  {
+    "id": 30032,
+    "name": "摄魄灵偶",
+    "type": "weapon",
+    "grade": 4,
+    "startAttrs": [
+      {
+        "key": "attack",
+        "value": 161.42854244086604
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "attack",
+        "value": 278.3551541920582
+      }
+    ],
+    "previousPower": 2170,
+    "startPower": 2280,
+    "endPower": 3290,
+    "stepPercent": 2.9090640918883137
+  },
+  {
+    "id": 30033,
+    "name": "九霄雷令",
+    "type": "weapon",
+    "grade": 4,
+    "startAttrs": [
+      {
+        "key": "attack",
+        "value": 161.42854244086604
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "attack",
+        "value": 278.3551541920582
+      }
+    ],
+    "previousPower": 2170,
+    "startPower": 2280,
+    "endPower": 3290,
+    "stepPercent": 2.9090640918883137
+  },
+  {
+    "id": 30034,
+    "name": "天师斩邪剑",
+    "type": "weapon",
+    "grade": 4,
+    "startAttrs": [
+      {
+        "key": "attack",
+        "value": 161.42854244086604
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "attack",
+        "value": 278.3551541920582
+      }
+    ],
+    "previousPower": 2170,
+    "startPower": 2280,
+    "endPower": 3290,
+    "stepPercent": 2.9090640918883137
+  },
+  {
+    "id": 30035,
+    "name": "两仪镇魂镜",
+    "type": "weapon",
+    "grade": 4,
+    "startAttrs": [
+      {
+        "key": "attack",
+        "value": 161.42854244086604
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "attack",
+        "value": 278.3551541920582
+      }
+    ],
+    "previousPower": 2170,
+    "startPower": 2280,
+    "endPower": 3290,
+    "stepPercent": 2.9090640918883137
+  },
+  {
+    "id": 30041,
+    "name": "太上神箓",
+    "type": "weapon",
+    "grade": 5,
+    "startAttrs": [
+      {
+        "key": "attack",
+        "value": 292.2729119016614
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "attack",
+        "value": 485.87215695209244
+      }
+    ],
+    "previousPower": 3290,
+    "startPower": 3460,
+    "endPower": 4830,
+    "stepPercent": 2.140323003917266
+  },
+  {
+    "id": 30042,
+    "name": "幽冥咒偶",
+    "type": "weapon",
+    "grade": 5,
+    "startAttrs": [
+      {
+        "key": "attack",
+        "value": 292.2729119016614
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "attack",
+        "value": 485.87215695209244
+      }
+    ],
+    "previousPower": 3290,
+    "startPower": 3460,
+    "endPower": 4830,
+    "stepPercent": 2.140323003917266
+  },
+  {
+    "id": 30043,
+    "name": "神霄天令",
+    "type": "weapon",
+    "grade": 5,
+    "startAttrs": [
+      {
+        "key": "attack",
+        "value": 292.2729119016614
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "attack",
+        "value": 485.87215695209244
+      }
+    ],
+    "previousPower": 3290,
+    "startPower": 3460,
+    "endPower": 4830,
+    "stepPercent": 2.140323003917266
+  },
+  {
+    "id": 30044,
+    "name": "真武荡魔剑",
+    "type": "weapon",
+    "grade": 5,
+    "startAttrs": [
+      {
+        "key": "attack",
+        "value": 292.2729119016614
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "attack",
+        "value": 485.87215695209244
+      }
+    ],
+    "previousPower": 3290,
+    "startPower": 3460,
+    "endPower": 4830,
+    "stepPercent": 2.140323003917266
+  },
+  {
+    "id": 30045,
+    "name": "太极伏魔镜",
+    "type": "weapon",
+    "grade": 5,
+    "startAttrs": [
+      {
+        "key": "attack",
+        "value": 292.2729119016614
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "attack",
+        "value": 485.87215695209244
+      }
+    ],
+    "previousPower": 3290,
+    "startPower": 3460,
+    "endPower": 4830,
+    "stepPercent": 2.140323003917266
+  },
+  {
+    "id": 35002,
+    "name": "天师敕令袍",
+    "type": "clothing",
+    "grade": 4,
+    "startAttrs": [
+      {
+        "key": "armor",
+        "value": 322.8570848817321
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "armor",
+        "value": 556.7103083841164
+      }
+    ],
+    "previousPower": 2630,
+    "startPower": 2770,
+    "endPower": 4130,
+    "stepPercent": 2.9090640918883137
+  },
+  {
+    "id": 40001,
+    "name": "阴司鬼面",
+    "type": "head",
+    "grade": 2,
+    "startAttrs": [
+      {
+        "key": "maxHp",
+        "value": 729.0804444000001
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "maxHp",
+        "value": 1058.0058432973478
+      }
+    ],
+    "previousPower": 540,
+    "startPower": 570,
+    "endPower": 1110,
+    "stepPercent": 4.224079586923346
+  },
+  {
+    "id": 40002,
+    "name": "阴司拘魂衣",
+    "type": "clothing",
+    "grade": 2,
+    "startAttrs": [
+      {
+        "key": "armor",
+        "value": 106.04806464000004
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "armor",
+        "value": 153.89175902506878
+      }
+    ],
+    "previousPower": 800,
+    "startPower": 840,
+    "endPower": 1520,
+    "stepPercent": 4.224079586923346
+  },
+  {
+    "id": 40003,
+    "name": "阴司追魂靴",
+    "type": "legs",
+    "grade": 2,
+    "startAttrs": [
+      {
+        "key": "moveSpeed",
+        "value": 6.628004040000002
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "moveSpeed",
+        "value": 9.618234939066799
+      }
+    ],
+    "previousPower": 530,
+    "startPower": 560,
+    "endPower": 1090,
+    "stepPercent": 4.224079586923346
+  },
+  {
+    "id": 40004,
+    "name": "阴司勾魂链",
+    "type": "necklace",
+    "grade": 2,
+    "startAttrs": [
+      {
+        "key": "critRate",
+        "value": 3.976802424000001
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "critRate",
+        "value": 5.7709409634400775
+      }
+    ],
+    "previousPower": 590,
+    "startPower": 620,
+    "endPower": 1190,
+    "stepPercent": 4.224079586923346
+  },
+  {
+    "id": 40005,
+    "name": "阴司拘魂令",
+    "type": "amulet",
+    "grade": 2,
+    "startAttrs": [
+      {
+        "key": "critDamage",
+        "value": 13.256008080000004
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "critDamage",
+        "value": 19.236469878133597
+      }
+    ],
+    "previousPower": 780,
+    "startPower": 820,
+    "endPower": 1480,
+    "stepPercent": 4.224079586923346
+  },
+  {
+    "id": 41001,
+    "name": "玄铁护额",
+    "type": "head",
+    "grade": 4,
+    "startAttrs": [
+      {
+        "key": "maxHp",
+        "value": 2219.642458561908
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "maxHp",
+        "value": 3827.3833701408003
+      }
+    ],
+    "previousPower": 1820,
+    "startPower": 1920,
+    "endPower": 2670,
+    "stepPercent": 2.9090640918883137
+  },
+  {
+    "id": 41002,
+    "name": "玄铁行甲",
+    "type": "clothing",
+    "grade": 4,
+    "startAttrs": [
+      {
+        "key": "armor",
+        "value": 322.8570848817321
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "armor",
+        "value": 556.7103083841164
+      }
+    ],
+    "previousPower": 2630,
+    "startPower": 2770,
+    "endPower": 4130,
+    "stepPercent": 2.9090640918883137
+  },
+  {
+    "id": 41003,
+    "name": "玄铁行靴",
+    "type": "legs",
+    "grade": 4,
+    "startAttrs": [
+      {
+        "key": "moveSpeed",
+        "value": 20.178567805108255
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "moveSpeed",
+        "value": 34.794394274007274
+      }
+    ],
+    "previousPower": 1780,
+    "startPower": 1870,
+    "endPower": 2600,
+    "stepPercent": 2.9090640918883137
+  },
+  {
+    "id": 41004,
+    "name": "玄铁护心坠",
+    "type": "necklace",
+    "grade": 4,
+    "startAttrs": [
+      {
+        "key": "critRate",
+        "value": 12.107140683064952
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "critRate",
+        "value": 20.87663656440436
+      }
+    ],
+    "previousPower": 1980,
+    "startPower": 2080,
+    "endPower": 2940,
+    "stepPercent": 2.9090640918883137
+  },
+  {
+    "id": 41005,
+    "name": "玄铁镇邪符",
+    "type": "amulet",
+    "grade": 4,
+    "startAttrs": [
+      {
+        "key": "critDamage",
+        "value": 40.35713561021651
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "critDamage",
+        "value": 69.58878854801455
+      }
+    ],
+    "previousPower": 2550,
+    "startPower": 2680,
+    "endPower": 3990,
+    "stepPercent": 2.9090640918883137
+  },
+  {
+    "id": 41006,
+    "name": "乾坤行冠",
+    "type": "head",
+    "grade": 5,
+    "startAttrs": [
+      {
+        "key": "maxHp",
+        "value": 4018.752538647844
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "maxHp",
+        "value": 6680.74215809127
+      }
+    ],
+    "previousPower": 2670,
+    "startPower": 2810,
+    "endPower": 3740,
+    "stepPercent": 2.140323003917266
+  },
+  {
+    "id": 41007,
+    "name": "乾坤行衣",
+    "type": "clothing",
+    "grade": 5,
+    "startAttrs": [
+      {
+        "key": "armor",
+        "value": 584.5458238033228
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "armor",
+        "value": 971.7443139041849
+      }
+    ],
+    "previousPower": 4130,
+    "startPower": 4340,
+    "endPower": 6290,
+    "stepPercent": 2.140323003917266
+  },
+  {
+    "id": 41008,
+    "name": "乾坤行履",
+    "type": "legs",
+    "grade": 5,
+    "startAttrs": [
+      {
+        "key": "moveSpeed",
+        "value": 36.53411398770768
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "moveSpeed",
+        "value": 60.734019619011555
+      }
+    ],
+    "previousPower": 2600,
+    "startPower": 2730,
+    "endPower": 3610,
+    "stepPercent": 2.140323003917266
+  },
+  {
+    "id": 41009,
+    "name": "乾坤护心玉",
+    "type": "necklace",
+    "grade": 5,
+    "startAttrs": [
+      {
+        "key": "critRate",
+        "value": 21.920468392624603
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "critRate",
+        "value": 36.44041177140693
+      }
+    ],
+    "previousPower": 2940,
+    "startPower": 3090,
+    "endPower": 4220,
+    "stepPercent": 2.140323003917266
+  },
+  {
+    "id": 41010,
+    "name": "乾坤镇邪符",
+    "type": "amulet",
+    "grade": 5,
+    "startAttrs": [
+      {
+        "key": "critDamage",
+        "value": 73.06822797541535
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "critDamage",
+        "value": 121.46803923802311
+      }
+    ],
+    "previousPower": 3990,
+    "startPower": 4190,
+    "endPower": 6040,
+    "stepPercent": 2.140323003917266
+  },
+  {
+    "id": 41011,
+    "name": "紫霄道冠",
+    "type": "head",
+    "grade": 4,
+    "startAttrs": [
+      {
+        "key": "maxHp",
+        "value": 2219.642458561908
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "maxHp",
+        "value": 3827.3833701408003
+      }
+    ],
+    "previousPower": 1820,
+    "startPower": 1920,
+    "endPower": 2670,
+    "stepPercent": 2.9090640918883137
+  },
+  {
+    "id": 41012,
+    "name": "紫霄道袍",
+    "type": "clothing",
+    "grade": 4,
+    "startAttrs": [
+      {
+        "key": "armor",
+        "value": 322.8570848817321
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "armor",
+        "value": 556.7103083841164
+      }
+    ],
+    "previousPower": 2630,
+    "startPower": 2770,
+    "endPower": 4130,
+    "stepPercent": 2.9090640918883137
+  },
+  {
+    "id": 41013,
+    "name": "紫霄云履",
+    "type": "legs",
+    "grade": 4,
+    "startAttrs": [
+      {
+        "key": "moveSpeed",
+        "value": 20.178567805108255
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "moveSpeed",
+        "value": 34.794394274007274
+      }
+    ],
+    "previousPower": 1780,
+    "startPower": 1870,
+    "endPower": 2600,
+    "stepPercent": 2.9090640918883137
+  },
+  {
+    "id": 41014,
+    "name": "紫霄阴阳佩",
+    "type": "necklace",
+    "grade": 4,
+    "startAttrs": [
+      {
+        "key": "critRate",
+        "value": 12.107140683064952
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "critRate",
+        "value": 20.87663656440436
+      }
+    ],
+    "previousPower": 1980,
+    "startPower": 2080,
+    "endPower": 2940,
+    "stepPercent": 2.9090640918883137
+  },
+  {
+    "id": 41015,
+    "name": "紫霄八卦符",
+    "type": "amulet",
+    "grade": 4,
+    "startAttrs": [
+      {
+        "key": "critDamage",
+        "value": 40.35713561021651
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "critDamage",
+        "value": 69.58878854801455
+      }
+    ],
+    "previousPower": 2550,
+    "startPower": 2680,
+    "endPower": 3990,
+    "stepPercent": 2.9090640918883137
+  },
+  {
+    "id": 41016,
+    "name": "太清法冠",
+    "type": "head",
+    "grade": 5,
+    "startAttrs": [
+      {
+        "key": "maxHp",
+        "value": 4018.752538647844
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "maxHp",
+        "value": 6680.74215809127
+      }
+    ],
+    "previousPower": 2670,
+    "startPower": 2810,
+    "endPower": 3740,
+    "stepPercent": 2.140323003917266
+  },
+  {
+    "id": 41017,
+    "name": "太清法衣",
+    "type": "clothing",
+    "grade": 5,
+    "startAttrs": [
+      {
+        "key": "armor",
+        "value": 584.5458238033228
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "armor",
+        "value": 971.7443139041849
+      }
+    ],
+    "previousPower": 4130,
+    "startPower": 4340,
+    "endPower": 6290,
+    "stepPercent": 2.140323003917266
+  },
+  {
+    "id": 41018,
+    "name": "太清踏云履",
+    "type": "legs",
+    "grade": 5,
+    "startAttrs": [
+      {
+        "key": "moveSpeed",
+        "value": 36.53411398770768
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "moveSpeed",
+        "value": 60.734019619011555
+      }
+    ],
+    "previousPower": 2600,
+    "startPower": 2730,
+    "endPower": 3610,
+    "stepPercent": 2.140323003917266
+  },
+  {
+    "id": 41019,
+    "name": "太清阴阳佩",
+    "type": "necklace",
+    "grade": 5,
+    "startAttrs": [
+      {
+        "key": "critRate",
+        "value": 21.920468392624603
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "critRate",
+        "value": 36.44041177140693
+      }
+    ],
+    "previousPower": 2940,
+    "startPower": 3090,
+    "endPower": 4220,
+    "stepPercent": 2.140323003917266
+  },
+  {
+    "id": 41020,
+    "name": "太清护道符",
+    "type": "amulet",
+    "grade": 5,
+    "startAttrs": [
+      {
+        "key": "critDamage",
+        "value": 73.06822797541535
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "critDamage",
+        "value": 121.46803923802311
+      }
+    ],
+    "previousPower": 3990,
+    "startPower": 4190,
+    "endPower": 6040,
+    "stepPercent": 2.140323003917266
+  },
+  {
+    "id": 41021,
+    "name": "伏夜玄盔",
+    "type": "head",
+    "grade": 4,
+    "startAttrs": [
+      {
+        "key": "maxHp",
+        "value": 2219.642458561908
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "maxHp",
+        "value": 3827.3833701408003
+      }
+    ],
+    "previousPower": 1820,
+    "startPower": 1920,
+    "endPower": 2670,
+    "stepPercent": 2.9090640918883137
+  },
+  {
+    "id": 41022,
+    "name": "伏夜玄甲",
+    "type": "clothing",
+    "grade": 4,
+    "startAttrs": [
+      {
+        "key": "armor",
+        "value": 322.8570848817321
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "armor",
+        "value": 556.7103083841164
+      }
+    ],
+    "previousPower": 2630,
+    "startPower": 2770,
+    "endPower": 4130,
+    "stepPercent": 2.9090640918883137
+  },
+  {
+    "id": 41023,
+    "name": "伏夜战靴",
+    "type": "legs",
+    "grade": 4,
+    "startAttrs": [
+      {
+        "key": "moveSpeed",
+        "value": 20.178567805108255
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "moveSpeed",
+        "value": 34.794394274007274
+      }
+    ],
+    "previousPower": 1780,
+    "startPower": 1870,
+    "endPower": 2600,
+    "stepPercent": 2.9090640918883137
+  },
+  {
+    "id": 41024,
+    "name": "伏夜魂玉",
+    "type": "necklace",
+    "grade": 4,
+    "startAttrs": [
+      {
+        "key": "critRate",
+        "value": 12.107140683064952
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "critRate",
+        "value": 20.87663656440436
+      }
+    ],
+    "previousPower": 1980,
+    "startPower": 2080,
+    "endPower": 2940,
+    "stepPercent": 2.9090640918883137
+  },
+  {
+    "id": 41025,
+    "name": "伏夜护命符",
+    "type": "amulet",
+    "grade": 4,
+    "startAttrs": [
+      {
+        "key": "critDamage",
+        "value": 40.35713561021651
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "critDamage",
+        "value": 69.58878854801455
+      }
+    ],
+    "previousPower": 2550,
+    "startPower": 2680,
+    "endPower": 3990,
+    "stepPercent": 2.9090640918883137
+  },
+  {
+    "id": 41026,
+    "name": "镇狱神盔",
+    "type": "head",
+    "grade": 5,
+    "startAttrs": [
+      {
+        "key": "maxHp",
+        "value": 4018.752538647844
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "maxHp",
+        "value": 6680.74215809127
+      }
+    ],
+    "previousPower": 2670,
+    "startPower": 2810,
+    "endPower": 3740,
+    "stepPercent": 2.140323003917266
+  },
+  {
+    "id": 41027,
+    "name": "镇狱神甲",
+    "type": "clothing",
+    "grade": 5,
+    "startAttrs": [
+      {
+        "key": "armor",
+        "value": 584.5458238033228
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "armor",
+        "value": 971.7443139041849
+      }
+    ],
+    "previousPower": 4130,
+    "startPower": 4340,
+    "endPower": 6290,
+    "stepPercent": 2.140323003917266
+  },
+  {
+    "id": 41028,
+    "name": "镇狱行靴",
+    "type": "legs",
+    "grade": 5,
+    "startAttrs": [
+      {
+        "key": "moveSpeed",
+        "value": 36.53411398770768
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "moveSpeed",
+        "value": 60.734019619011555
+      }
+    ],
+    "previousPower": 2600,
+    "startPower": 2730,
+    "endPower": 3610,
+    "stepPercent": 2.140323003917266
+  },
+  {
+    "id": 41029,
+    "name": "镇狱魂玉",
+    "type": "necklace",
+    "grade": 5,
+    "startAttrs": [
+      {
+        "key": "critRate",
+        "value": 21.920468392624603
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "critRate",
+        "value": 36.44041177140693
+      }
+    ],
+    "previousPower": 2940,
+    "startPower": 3090,
+    "endPower": 4220,
+    "stepPercent": 2.140323003917266
+  },
+  {
+    "id": 41030,
+    "name": "镇狱护命符",
+    "type": "amulet",
+    "grade": 5,
+    "startAttrs": [
+      {
+        "key": "critDamage",
+        "value": 73.06822797541535
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "critDamage",
+        "value": 121.46803923802311
+      }
+    ],
+    "previousPower": 3990,
+    "startPower": 4190,
+    "endPower": 6040,
+    "stepPercent": 2.140323003917266
+  },
+  {
+    "id": 41031,
+    "name": "役魂鬼面",
+    "type": "head",
+    "grade": 4,
+    "startAttrs": [
+      {
+        "key": "maxHp",
+        "value": 2219.642458561908
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "maxHp",
+        "value": 3827.3833701408003
+      }
+    ],
+    "previousPower": 1820,
+    "startPower": 1920,
+    "endPower": 2670,
+    "stepPercent": 2.9090640918883137
+  },
+  {
+    "id": 41032,
+    "name": "役魂法袍",
+    "type": "clothing",
+    "grade": 4,
+    "startAttrs": [
+      {
+        "key": "armor",
+        "value": 322.8570848817321
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "armor",
+        "value": 556.7103083841164
+      }
+    ],
+    "previousPower": 2630,
+    "startPower": 2770,
+    "endPower": 4130,
+    "stepPercent": 2.9090640918883137
+  },
+  {
+    "id": 41033,
+    "name": "役魂影履",
+    "type": "legs",
+    "grade": 4,
+    "startAttrs": [
+      {
+        "key": "moveSpeed",
+        "value": 20.178567805108255
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "moveSpeed",
+        "value": 34.794394274007274
+      }
+    ],
+    "previousPower": 1780,
+    "startPower": 1870,
+    "endPower": 2600,
+    "stepPercent": 2.9090640918883137
+  },
+  {
+    "id": 41034,
+    "name": "役魂骨链",
+    "type": "necklace",
+    "grade": 4,
+    "startAttrs": [
+      {
+        "key": "critRate",
+        "value": 12.107140683064952
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "critRate",
+        "value": 20.87663656440436
+      }
+    ],
+    "previousPower": 1980,
+    "startPower": 2080,
+    "endPower": 2940,
+    "stepPercent": 2.9090640918883137
+  },
+  {
+    "id": 41035,
+    "name": "役魂禁符",
+    "type": "amulet",
+    "grade": 4,
+    "startAttrs": [
+      {
+        "key": "critDamage",
+        "value": 40.35713561021651
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "critDamage",
+        "value": 69.58878854801455
+      }
+    ],
+    "previousPower": 2550,
+    "startPower": 2680,
+    "endPower": 3990,
+    "stepPercent": 2.9090640918883137
+  },
+  {
+    "id": 41036,
+    "name": "冥渡鬼冠",
+    "type": "head",
+    "grade": 5,
+    "startAttrs": [
+      {
+        "key": "maxHp",
+        "value": 4018.752538647844
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "maxHp",
+        "value": 6680.74215809127
+      }
+    ],
+    "previousPower": 2670,
+    "startPower": 2810,
+    "endPower": 3740,
+    "stepPercent": 2.140323003917266
+  },
+  {
+    "id": 41037,
+    "name": "冥渡法衣",
+    "type": "clothing",
+    "grade": 5,
+    "startAttrs": [
+      {
+        "key": "armor",
+        "value": 584.5458238033228
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "armor",
+        "value": 971.7443139041849
+      }
+    ],
+    "previousPower": 4130,
+    "startPower": 4340,
+    "endPower": 6290,
+    "stepPercent": 2.140323003917266
+  },
+  {
+    "id": 41038,
+    "name": "冥渡幽履",
+    "type": "legs",
+    "grade": 5,
+    "startAttrs": [
+      {
+        "key": "moveSpeed",
+        "value": 36.53411398770768
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "moveSpeed",
+        "value": 60.734019619011555
+      }
+    ],
+    "previousPower": 2600,
+    "startPower": 2730,
+    "endPower": 3610,
+    "stepPercent": 2.140323003917266
+  },
+  {
+    "id": 41039,
+    "name": "冥渡魂链",
+    "type": "necklace",
+    "grade": 5,
+    "startAttrs": [
+      {
+        "key": "critRate",
+        "value": 21.920468392624603
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "critRate",
+        "value": 36.44041177140693
+      }
+    ],
+    "previousPower": 2940,
+    "startPower": 3090,
+    "endPower": 4220,
+    "stepPercent": 2.140323003917266
+  },
+  {
+    "id": 41040,
+    "name": "冥渡禁符",
+    "type": "amulet",
+    "grade": 5,
+    "startAttrs": [
+      {
+        "key": "critDamage",
+        "value": 73.06822797541535
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "critDamage",
+        "value": 121.46803923802311
+      }
+    ],
+    "previousPower": 3990,
+    "startPower": 4190,
+    "endPower": 6040,
+    "stepPercent": 2.140323003917266
+  },
+  {
+    "id": 42001,
+    "name": "阴司无常面",
+    "type": "head",
+    "grade": 3,
+    "startAttrs": [
+      {
+        "key": "maxHp",
+        "value": 1268.3763284712718
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "maxHp",
+        "value": 2113.9451986303866
+      }
+    ],
+    "previousPower": 1140,
+    "startPower": 1200,
+    "endPower": 1820,
+    "stepPercent": 3.7160847734880154
+  },
+  {
+    "id": 42002,
+    "name": "阴司无常衣",
+    "type": "clothing",
+    "grade": 3,
+    "startAttrs": [
+      {
+        "key": "armor",
+        "value": 184.49110232309405
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "armor",
+        "value": 307.4829379826017
+      }
+    ],
+    "previousPower": 1600,
+    "startPower": 1680,
+    "endPower": 2630,
+    "stepPercent": 3.7160847734880154
+  },
+  {
+    "id": 42003,
+    "name": "阴司无常靴",
+    "type": "legs",
+    "grade": 3,
+    "startAttrs": [
+      {
+        "key": "moveSpeed",
+        "value": 11.530693895193378
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "moveSpeed",
+        "value": 19.217683623912606
+      }
+    ],
+    "previousPower": 1120,
+    "startPower": 1180,
+    "endPower": 1780,
+    "stepPercent": 3.7160847734880154
+  },
+  {
+    "id": 42004,
+    "name": "阴司无常链",
+    "type": "necklace",
+    "grade": 3,
+    "startAttrs": [
+      {
+        "key": "critRate",
+        "value": 6.918416337116028
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "critRate",
+        "value": 11.530610174347562
+      }
+    ],
+    "previousPower": 1230,
+    "startPower": 1300,
+    "endPower": 1980,
+    "stepPercent": 3.7160847734880154
+  },
+  {
+    "id": 42005,
+    "name": "阴司无常令",
+    "type": "amulet",
+    "grade": 3,
+    "startAttrs": [
+      {
+        "key": "critDamage",
+        "value": 23.061387790386757
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "critDamage",
+        "value": 38.43536724782521
+      }
+    ],
+    "previousPower": 1560,
+    "startPower": 1640,
+    "endPower": 2550,
+    "stepPercent": 3.7160847734880154
+  },
+  {
+    "id": 42006,
+    "name": "阴司判魂面",
+    "type": "head",
+    "grade": 4,
+    "startAttrs": [
+      {
+        "key": "maxHp",
+        "value": 2219.642458561908
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "maxHp",
+        "value": 3827.3833701408003
+      }
+    ],
+    "previousPower": 1820,
+    "startPower": 1920,
+    "endPower": 2670,
+    "stepPercent": 2.9090640918883137
+  },
+  {
+    "id": 42007,
+    "name": "阴司判魂衣",
+    "type": "clothing",
+    "grade": 4,
+    "startAttrs": [
+      {
+        "key": "armor",
+        "value": 322.8570848817321
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "armor",
+        "value": 556.7103083841164
+      }
+    ],
+    "previousPower": 2630,
+    "startPower": 2770,
+    "endPower": 4130,
+    "stepPercent": 2.9090640918883137
+  },
+  {
+    "id": 42008,
+    "name": "阴司判魂靴",
+    "type": "legs",
+    "grade": 4,
+    "startAttrs": [
+      {
+        "key": "moveSpeed",
+        "value": 20.178567805108255
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "moveSpeed",
+        "value": 34.794394274007274
+      }
+    ],
+    "previousPower": 1780,
+    "startPower": 1870,
+    "endPower": 2600,
+    "stepPercent": 2.9090640918883137
+  },
+  {
+    "id": 42009,
+    "name": "阴司判魂链",
+    "type": "necklace",
+    "grade": 4,
+    "startAttrs": [
+      {
+        "key": "critRate",
+        "value": 12.107140683064952
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "critRate",
+        "value": 20.87663656440436
+      }
+    ],
+    "previousPower": 1980,
+    "startPower": 2080,
+    "endPower": 2940,
+    "stepPercent": 2.9090640918883137
+  },
+  {
+    "id": 42010,
+    "name": "阴司判魂令",
+    "type": "amulet",
+    "grade": 4,
+    "startAttrs": [
+      {
+        "key": "critDamage",
+        "value": 40.35713561021651
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "critDamage",
+        "value": 69.58878854801455
+      }
+    ],
+    "previousPower": 2550,
+    "startPower": 2680,
+    "endPower": 3990,
+    "stepPercent": 2.9090640918883137
+  },
+  {
+    "id": 42011,
+    "name": "阴司阎罗面",
+    "type": "head",
+    "grade": 5,
+    "startAttrs": [
+      {
+        "key": "maxHp",
+        "value": 4018.752538647844
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "maxHp",
+        "value": 6680.74215809127
+      }
+    ],
+    "previousPower": 2670,
+    "startPower": 2810,
+    "endPower": 3740,
+    "stepPercent": 2.140323003917266
+  },
+  {
+    "id": 42012,
+    "name": "阴司阎罗衣",
+    "type": "clothing",
+    "grade": 5,
+    "startAttrs": [
+      {
+        "key": "armor",
+        "value": 584.5458238033228
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "armor",
+        "value": 971.7443139041849
+      }
+    ],
+    "previousPower": 4130,
+    "startPower": 4340,
+    "endPower": 6290,
+    "stepPercent": 2.140323003917266
+  },
+  {
+    "id": 42013,
+    "name": "阴司阎罗靴",
+    "type": "legs",
+    "grade": 5,
+    "startAttrs": [
+      {
+        "key": "moveSpeed",
+        "value": 36.53411398770768
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "moveSpeed",
+        "value": 60.734019619011555
+      }
+    ],
+    "previousPower": 2600,
+    "startPower": 2730,
+    "endPower": 3610,
+    "stepPercent": 2.140323003917266
+  },
+  {
+    "id": 42014,
+    "name": "阴司阎罗链",
+    "type": "necklace",
+    "grade": 5,
+    "startAttrs": [
+      {
+        "key": "critRate",
+        "value": 21.920468392624603
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "critRate",
+        "value": 36.44041177140693
+      }
+    ],
+    "previousPower": 2940,
+    "startPower": 3090,
+    "endPower": 4220,
+    "stepPercent": 2.140323003917266
+  },
+  {
+    "id": 42015,
+    "name": "阴司阎罗令",
+    "type": "amulet",
+    "grade": 5,
+    "startAttrs": [
+      {
+        "key": "critDamage",
+        "value": 73.06822797541535
+      }
+    ],
+    "endAttrs": [
+      {
+        "key": "critDamage",
+        "value": 121.46803923802311
+      }
+    ],
+    "previousPower": 3990,
+    "startPower": 4190,
+    "endPower": 6040,
+    "stepPercent": 2.140323003917266
+  }
+]

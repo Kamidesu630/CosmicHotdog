@@ -197,9 +197,7 @@ export class HeroDataSystem {
         /** 战力预览与装备列表读取同一库存 */
         equipmentData: EquipmentData = this._userModel.equipment) {
         /** 强化与进阶评价分独立列入特殊补偿，不进入战斗模型。 */
-        const progressionPower = equipmentData.getSlotInstances(heroId)
-            .reduce((sum, item) => sum + (item === null ? 0 : (item.enhanceLevel - 1) * 10), 0)
-            + this.getHeroData(heroId).outGameLevel * 100;
+        const progressionPower = equipmentData.getEvaluationPower(heroId) + this.getHeroData(heroId).outGameLevel * 100;
         /** 当前角色的完整局外评分。 */
         const current = app.combatPowerWeightData.calculate(this.getHeroPreviewAttributes(heroId, this.getHeroData(heroId).outGameLevel, equipmentData, false).powerAttributes, progressionPower);
         if (!this._basePower.has(heroId)) {

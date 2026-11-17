@@ -179,10 +179,10 @@ test('真实预制体展示多属性、百分比、单件战力及品质，确�
                 /** 当前行的数值显示，百分比按百分点展示 */
                 const percent = after[index].key === 'critRate' || after[index].key === 'critDamage';
                 /** 格式化后的旧值与新值 */
-                const format = value => `${value}${percent ? '%' : ''}`;
-                assert.ok(Number.isInteger(before[index].value));
-                assert.ok(Number.isInteger(after[index].value));
-                assert.ok(Number.isInteger(after[index].value - before[index].value));
+                const format = value => `${Number(value.toFixed(1))}${percent ? '%' : ''}`;
+                assert.ok(Number.isFinite(before[index].value));
+                assert.ok(Number.isFinite(after[index].value));
+                assert.ok(after[index].value > before[index].value);
                 /** 当前行内的指定文本 */
                 const label = name => visible[index].getChildByName('mask').getChildByName(name).getComponent('cc.Label').string;
                 assert.equal(label('num_1'), format(before[index].value));

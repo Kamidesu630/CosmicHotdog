@@ -378,7 +378,7 @@ export class EquipPopWindow extends CommonPopupWindow {
                 const display = ATTRIBUTE_VIEWS[attribute.key];
                 node.getChildByName('txt').getComponent(Label).string = display.name;
                 node.getChildByName('icon').getComponent(Sprite).spriteFrame = this._attributeFrames[display.icon - 1];
-                node.getChildByName('num').getComponent(Label).string = `${attribute.value >= 0 ? '+' : ''}${Number(attribute.value.toFixed(2))}${display.percent ? '%' : ''}`;
+                node.getChildByName('num').getComponent(Label).string = `${attribute.value >= 0 ? '+' : ''}${Number(attribute.value.toFixed(1))}${display.percent ? '%' : ''}`;
             }
         }
         this._attributeContainer.getComponent(Layout).updateLayout();

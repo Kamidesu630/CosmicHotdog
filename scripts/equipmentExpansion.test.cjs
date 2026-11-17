@@ -30,8 +30,11 @@ test('新增十一套五部位装备均可穿戴、强化，同品质达到2/4/5
             const item = equipment.addItem(id)[0];
             assert.equal(items[id].systemOnly, undefined);
             assert.equal(items[id].growthRates, undefined);
-            assert.deepEqual(equipment.getAttributes(item.uid), [{ key: items[id].effectKey,
-                value: Math.floor(items[id].effectValue[0] * growth[items[id].grade].attributeRate) }]);
+            /** 高品质初始属性应高于同基值前品质满级 */
+            const previous = growth[items[id].grade - 1];
+            const expectedValue = items[id].effectValue[0] * previous.attributeRate * Math.pow(1 + previous.enhanceRate, previous.maxLevel - 1) * 1.05;
+            assert.equal(equipment.getAttributes(item.uid)[0].key, items[id].effectKey);
+            assert.ok(Math.abs(equipment.getAttributes(item.uid)[0].value - expectedValue) < 1e-7);
             equipment.equip(1, item.uid);
             assert.deepEqual(resolveEquipmentSets(equipment, 1, sets).map(set => [set.row.setKey, set.count]),
                 index === 0 ? [] : [[row.setKey, index + 1]]);

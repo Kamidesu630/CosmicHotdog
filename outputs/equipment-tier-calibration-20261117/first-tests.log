@@ -1,0 +1,133 @@
+﻿✔ 临时装备可立即穿脱，账号原装备与仓库在对局失败时保持入场状态 (155.6939ms)
+✔ 胜利把穿戴中和仓库中的临时装备一次转正，随机属性和原强化等级不丢失 (104.0766ms)
+✔ 对局中额外发放的账号装备与临时编号碰撞时，胜利提交不会覆盖额外奖励 (60.7741ms)
+✔ 续关恢复局内穿戴、临时标记和随机属性，局外账号仍保持原装备 (116.6613ms)
+✔ 旧版暂存装备迁移成可穿戴临时实例，已有随机属性不重抽 (44.9064ms)
+✔ 勾玉固定排首格，带入全部已有消耗品并合并临时库存，指定及随机碎片都不显示 (52.8625ms)
+✔ 同种增益重复使用扣数量且效果不叠加，不同种增益可同时使用 (40.7686ms)
+✔ 宝图重复使用照常扣库存，效果不叠加也不重置定位批次与冷却 (42.1083ms)
+✔ 局外不能预使用下局增益或宝图，原有数量保持不变 (46.1152ms)
+✔ 临时复活币和传送符优先消耗，带入物品使用后即使失败也不返还 (43.8378ms)
+✔ 局内装备图标在仓库和穿戴槽都显示临时标签，正式装备不带标签 (11.6177ms)
+✔ 原背包按钮打开局内装备页，并只持有自己的暂停来源 (17.1466ms)
+✔ 正式续关保存包含当前穿戴和临时装备，复活次数跨续局保留 (90.1112ms)
+✔ 无尽传送符箓无法消耗，背包点击不打开使用弹窗，普通模式仍可正常使用 (47.1719ms)
+✔ 商品生成后详情、重登和实际购买均不重抽，买前买后属性与特性一致 (59.682ms)
+✔ 展示数据和存档副本不能修改真实陈列，读取不会增加存档次数 (39.8571ms)
+✔ 整店刷新生成新武器特性，旧详情轮次无法购买新商品 (31.3053ms)
+✔ 旧版当日陈列只补齐一次，保留商品编号、购买状态和广告次数 (43.3648ms)
+✔ 新版陈列缺失或特性损坏直接报错，不重抽，也不扣费 (50.1035ms)
+✔ 武器购买详情使用陈列快照，确认后入库相同特性 (56.0392ms)
+✔ 局内掉落仍在获得时随机，每次生成独立结果 (29.5511ms)
+✔ 强化按当前属性递增，保留内部精度，预览、实际强化与重登一致 (23.7822ms)
+✖ 全部正式装备每一级正属性都有增长，低数值饰品不再出现零提升 (18.4465ms)
+✖ 恢复原有单件装备评分，不附加品质或属性增量倍率 (1.0591ms)
+装备数据验证通过：交换与存档、GM发放、独立强化、金币不足、满级、异常传播、旧存档迁移、饰品替换、多属性校验与浮点强化
+✔ scripts\equipmentData.test.cjs (919.8461ms)
+✔ 按目标等级减五计算材料，四舍五入，门槛前不消耗；覆盖全套对照值 (5.5126ms)
+✔ 非法材料引用、错误类型、重复材料、缺失规则和非法系数在初始化时明确报错 (10.1085ms)
+✔ 金币和朱砂与装备等级仅保存一次；材料扣光后旧存档入口可正常恢复 (117.9298ms)
+✔ 金币不足、材料不足和满级均不扣费、不保存、不增加强化任务 (124.5986ms)
+✔ 门槛前只扣金币，普通品质满级不会要求朱砂，免费金币配置仍扣材料 (72.2451ms)
+✔ 已穿戴装备同样扣除朱砂，快照保留角色槽位，材料费用不足时不能连点越级 (42.857ms)
+✔ 保存异常完整回滚等级、金币和材料；保存后的通知异常不撤销已提交数据 (65.6437ms)
+✔ 费用行随强化门槛扩容并复用，缺材料标红，满级隐藏费用与按钮 (74.5085ms)
+✔ 真实预制体展示多属性、百分比、单件战力及品质，确定按钮关闭 (5633.4534ms)
+✔ 初始化时同步播放内嵌金光及音效，不请求特效资源或新增金光节点 (21.7546ms)
+✔ 读取实例副本生成升级前后快照，弹窗加载期间连点不重复强化 (8.2735ms)
+✔ 满级、金币不足和材料不足沿用提示，不打开成功弹窗 (18.995ms)
+✔ 装备背景明确使用无标题模式，保留关闭和遮罩交互；普通背景缺标题仍报错 (2.3676ms)
+✖ 新增十一套五部位装备均可穿戴、强化，同品质达到2/4/5件才激活对应档位 (5.675ms)
+✔ 阴司赠送绿保持专属成长且不与蓝紫橙混穿凑套装 (1.2027ms)
+✔ 新增普通防具均进入宝箱候选和两类商城装备池，赠送阴司继续排除 (10.8729ms)
+✔ 25件武器覆盖五个品类和五种品质，槽数、固定特性和资源路径完整 (5.5969ms)
+✔ 随机特性不重复、不再抽伤害提升，专属仅在所属品类和品质解锁 (6.3006ms)
+✔ 低数值权重更高，专属种类出现概率低于通用种类 (1.5415ms)
+✔ 随机槽贯穿拾取、穿戴、胜利入库与重登，返回副本不能改写存档 (2.3773ms)
+✔ 兼容旧版已锁定的重复效果，其他武器隔离，换装清除旧效果 (67.7892ms)
+✔ 对应技能冷却直接缩短，飞弹百分比与词条合并后统一向下取整 (20.9798ms)
+✔ 技能属性自建配置保留真实技能编号，避免冷却与飞弹修正查到零编号 (9.0066ms)
+✔ 启用的两个商店池均覆盖新增15件武器，源配置和运行时配置一致 (4.7727ms)
+✔ 符箓基础和进化主弹逐颗判定扩散，扩散弹不会递归触发 (20.1796ms)
+✔ 咒灵力爆发模式保留全部弹丸并移除波次间等待，普通模式保持间隔 (25.9294ms)
+✔ 五雷法额外跳跃参与施放，无衰减使用原始伤害效果 (16.0918ms)
+✔ 辟邪剑额外剑数与转速参与持续武器重建判断 (10.2667ms)
+✔ 飞镜速度和射程在实际生成弹丸时生效，命中半径不随射程放大 (10.4121ms)
+✔ 实际施法快照合并定向伤害、暴击率与暴击伤害，其他武器不获得加成 (30.3257ms)
+✔ 第二槽绿20，蓝20至25、紫20至30、橙20至35，显示战斗与存档保持同值 (1.5826ms)
+ℹ tests 56
+ℹ suites 0
+ℹ pass 53
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6910.8901
+
+✖ failing tests:
+
+test at scripts\equipmentCompoundGrowth.test.cjs:48:1
+✖ 全部正式装备每一级正属性都有增长，低数值饰品不再出现零提升 (18.4465ms)
+  AssertionError [ERR_ASSERTION]: 4.144785723404457 != 3.906
+      at close (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\equipmentCompoundGrowth.test.cjs:21:12)
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\equipmentCompoundGrowth.test.cjs:66:5)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts\equipmentCompoundGrowth.test.cjs:69:1
+✖ 恢复原有单件装备评分，不附加品质或属性增量倍率 (1.0591ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  690 !== 260
+  
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\equipmentCompoundGrowth.test.cjs:77:20)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 690,
+    expected: 260,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts\equipmentExpansion.test.cjs:19:1
+✖ 新增十一套五部位装备均可穿戴、强化，同品质达到2/4/5件才激活对应档位 (5.675ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      {
+        key: 'maxHp',
+  +     value: 2219.642458561906
+  -     value: 1265
+      }
+    ]
+  
+      at TestContext.<anonymous> (F:\GameProjectSVN\game_2\cocosGame\CosmicHotdog\scripts\equipmentExpansion.test.cjs:33:20)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.start (node:internal/test_runner/test:1015:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ { key: 'maxHp', value: 2219.642458561906 } ],
+    expected: [ { key: 'maxHp', value: 1265 } ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

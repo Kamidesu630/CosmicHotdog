@@ -7,7 +7,7 @@ export interface EquipmentGrowthRow {
     maxLevel: number;
     /** 品质基础属性倍率，战力由最终属性评分 */
     attributeRate: number;
-    /** 每一级强化的线性成长率 */
+    /** 每一级强化按当前完整精度属性计算的成长率 */
     enhanceRate: number;
     /** 装备一级升到二级的金币成本 */
     costBase: number;

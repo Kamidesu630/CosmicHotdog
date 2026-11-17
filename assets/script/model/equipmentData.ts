@@ -32,7 +32,7 @@ export interface EquipmentRow {
     setKey: string;
     /** 特殊系统赠品不进入随机装备池。 */
     systemOnly?: boolean;
-    /** 专属成长的初始倍率与每级增量，空数组表示使用普通品质成长。 */
+    /** 专属成长的初始倍率与每级当前属性成长率，空数组表示使用普通品质成长。 */
     growthRates?: number[];
     /** 武器提供的初始词条编号，其他部位不填写 */
     weaponOptionId?: number;
@@ -138,6 +138,8 @@ export type EquipmentSnapshot = LegacyEquipmentSnapshot | EquipmentInstanceSnaps
 const SLOT_TYPES = ['head', 'clothing', 'legs', 'weapon', 'necklace', 'amulet'];
 /** 允许展示和应用的普通属性 */
 const ATTRIBUTE_KEYS = ['attack', 'armor', 'maxHp', 'moveSpeed', 'critRate', 'critDamage'];
+/** 下一品质初始属性及评分比前品质满级高百分之五 */
+const EQUIPMENT_TIER_START_RATE = 1.05;
 
 /** 装备实例、穿戴和成长服务，无逐帧更新 */
 export class EquipmentData {
@@ -405,6 +407,7 @@ export class EquipmentData {
         const commit = (item: EquipmentInstance): EquipmentInstance => {
             if (item.temporary !== true) return this.findInstance(item.uid);
             return { ...this.createInstance(item.itemId, item.weaponFeatures, item.weaponDamageBonusPercent),
+                enhanceLevel: item.enhanceLevel,
                 ...(item.baseValues === undefined ? {} : { baseValues: [...item.baseValues] }) };
         };
         /** 生成全部正式实例后再一次替换仓库与槽位 */
@@ -612,7 +615,7 @@ export class EquipmentData {
         return changed;
     }
 
-    /** 单件最终属性每次从基础值计算，各项属性统一向下取整 */
+    /** 单件属性按锁定基础值逐级推导，和实际强化、下一等级预览保持一致 */
     public getAttributes(uid: number) {
         /** 当前实例 */
         const item = this.findInstance(uid);
@@ -621,20 +624,54 @@ export class EquipmentData {
 
     /** 当前属性与强化预览共用成长公式，不修改实例等级 */
     private getInstanceAttributes(item: Pick<EquipmentInstance, 'itemId' | 'baseValues'>, enhanceLevel: number) {
+        /** 当前品质和冻结的原满级端点 */
+        const row = this.getRow(item.itemId);
+        const growth = this._getGrowth(row.grade);
+        if (row.grade === 1 || enhanceLevel === growth.maxLevel) {
+            return this.getOriginalAttributes(item, row.grade, enhanceLevel, true);
+        }
+        /** 前品质同基值的原满级属性，作为当前品质初始下限 */
+        const previous = this._getGrowth(row.grade - 1);
+        const start = this.getOriginalAttributes(item, row.grade - 1, previous.maxLevel, false);
+        /** 当前品质原满级属性保持不变 */
+        const end = this.getOriginalAttributes(item, row.grade, growth.maxLevel, true);
+        return start.map((attribute, index) => {
+            /** 零属性保持零，不凭空生成属性 */
+            const initial = attribute.value * EQUIPMENT_TIER_START_RATE;
+            if (initial === 0) return { key: attribute.key, value: 0 };
+            if (initial >= end[index].value) throw new Error(`[EquipmentData] 品质初始属性超出满级端点: itemId=${item.itemId}`);
+            /** 根据初始与冻结终点反推每级复利率 */
+            const rate = Math.pow(end[index].value / initial, 1 / (growth.maxLevel - 1)) - 1;
+            /** 每级按当前完整精度属性增长 */
+            let value = initial;
+            for (let level = 1; level < enhanceLevel; level++) value += value * rate;
+            return { key: attribute.key, value };
+        });
+    }
+
+    /** 原成长公式仅用于冻结端点和灰色成长，不随新起点反复放大 */
+    private getOriginalAttributes(item: Pick<EquipmentInstance, 'itemId' | 'baseValues'>, grade: number, enhanceLevel: number, useSpecial: boolean) {
         /** 静态装备配置 */
         const row = this.getRow(item.itemId);
         /** 品质成长配置 */
-        const growth = this._getGrowth(row.grade);
+        const growth = this._getGrowth(grade);
         /** 属性键列表 */
         const keys = typeof row.effectKey === 'string' ? [row.effectKey] : row.effectKey;
-        /** 特殊套装使用独立初始倍率与线性增量，不修改普通装备。 */
-        const multiplier = row.growthRates !== undefined && row.growthRates.length > 0
-            ? row.growthRates[0] + (enhanceLevel - 1) * row.growthRates[1]
-            : growth.attributeRate * (1 + (enhanceLevel - 1) * growth.enhanceRate);
+        /** 专属装备保留独立初始倍率与成长率，普通装备读取品质配置 */
+        const isSpecialGrowth = useSpecial && row.growthRates !== undefined && row.growthRates.length > 0;
+        /** 初始属性品质倍率，仅在一级计算一次 */
+        const initialRate = isSpecialGrowth ? row.growthRates[0] : growth.attributeRate;
+        /** 每次强化都按当前完整精度的属性计算成长 */
+        const enhanceRate = isSpecialGrowth ? row.growthRates[1] : growth.enhanceRate;
         this.validateBaseValues(item);
         /** 仅旧存档及配置预览没有随机属性，读取时绝不重新抽取 */
         const values = item.baseValues === undefined ? row.effectValue : item.baseValues;
-        return keys.map((key, index) => ({ key, value: Math.floor(values[index] * multiplier) }));
+        return keys.map((key, index) => {
+            /** 当前等级属性，零属性不会凭空产生数值 */
+            let value = values[index] * initialRate;
+            for (let level = 1; level < enhanceLevel; level++) value += value * enhanceRate;
+            return { key, value };
+        });
     }
 
     /** 汇总角色已装备的普通属性 */
@@ -652,6 +689,16 @@ export class EquipmentData {
     /** 装备属性统一累计后评分，仅用于装备贡献查询，不是角色总战力 */
     public getCombat(heroId: number) {
         return scaleGrowthPower(this._calculatePower(this.getHeroAttributes(heroId))).totalPower;
+    }
+
+    /** 角色评分共用单件装备的校准补偿，满级仍为原强化补偿 */
+    public getEvaluationPower(heroId: number) {
+        /** 未放大十倍的装备评价合计 */
+        let power = 0;
+        for (const item of this.getSlotInstances(heroId)) {
+            if (item !== null) power += this.calculateInstancePower(item, item.enhanceLevel).specialEffectPower / 10;
+        }
+        return power;
     }
 
     /** 查询单件装备战力及属性贡献明细 */
@@ -908,15 +955,43 @@ export class EquipmentData {
 
     /** 先汇总同名属性再评分，品质及强化只在属性计算中作用一次 */
     private calculateInstancePower(item: Pick<EquipmentInstance, 'itemId' | 'baseValues'>, enhanceLevel: number) {
+        /** 当前实际属性评分 */
+        const result = this.scoreAttributes(this.getInstanceAttributes(item, enhanceLevel));
+        /** 当前品质和原满级边界 */
+        const row = this.getRow(item.itemId);
+        const growth = this._getGrowth(row.grade);
+        if (row.grade === 1 || enhanceLevel === growth.maxLevel) {
+            /** 灰色和满级保持原有评分及原始补偿，避免角色总战力漂移 */
+            const enhancementPower = (enhanceLevel - 1) * 10;
+            return scaleGrowthPower({ ...result, specialEffectPower: result.specialEffectPower + enhancementPower,
+                totalPower: result.totalPower + enhancementPower });
+        }
+        /** 前品质满级评分，以同一件装备锁定的基础值计算 */
+        const previous = this._getGrowth(row.grade - 1);
+        const previousScore = this.scoreAttributes(this.getOriginalAttributes(item, row.grade - 1, previous.maxLevel, false));
+        /** 新初始评分严格高于前品质满级，不叠加原每级固定分 */
+        const startPower = Math.ceil((previousScore.totalPower + (previous.maxLevel - 1) * 10) * EQUIPMENT_TIER_START_RATE);
+        /** 原满级实际属性和未取整评分，用于守住单件与角色总战力端点 */
+        const end = this.scoreAttributes(this.getOriginalAttributes(item, row.grade, growth.maxLevel, true));
+        const endPower = end.attributePower + end.specialEffectPower + (growth.maxLevel - 1) * 10;
+        if (startPower >= endPower) throw new Error(`[EquipmentData] 品质初始评分超出满级端点: itemId=${item.itemId}`);
+        /** 新初始属性评分，用于按真实属性成长进度插值 */
+        const start = this.scoreAttributes(this.getInstanceAttributes(item, 1));
+        /** 全零属性装备仅沿用等级进度，普通装备由属性进度决定 */
+        const progress = end.attributePower === start.attributePower ? (enhanceLevel - 1) / (growth.maxLevel - 1)
+            : (result.attributePower - start.attributePower) / (end.attributePower - start.attributePower);
+        /** 初始和满级间的有界评分，不使用全局放大倍率 */
+        const power = startPower + (endPower - startPower) * progress;
+        return scaleGrowthPower({ ...result, specialEffectPower: power - result.attributePower,
+            totalPower: Math.max(0, Math.round(power)) });
+    }
+
+    /** 同名属性合并后统一评分，避免多属性重复或计分单位不一致 */
+    private scoreAttributes(values: readonly { key: string; value: number }[]) {
         /** 单件装备贡献属性 */
         const attributes = { attack: 0, armor: 0, maxHp: 0, moveSpeed: 0, critRate: 0, critDamage: 0 };
-        for (const attribute of this.getInstanceAttributes(item, enhanceLevel)) attributes[attribute.key] += attribute.value;
-        /** 强化评价分与实际属性分分列，绝不接入伤害公式。 */
-        const result = this._calculatePower(attributes);
-        /** 强化评价补偿，不进入实际战斗属性。 */
-        const enhancementPower = (enhanceLevel - 1) * 10;
-        return scaleGrowthPower({ ...result, specialEffectPower: result.specialEffectPower + enhancementPower,
-            totalPower: result.totalPower + enhancementPower });
+        for (const attribute of values) attributes[attribute.key] += attribute.value;
+        return this._calculatePower(attributes);
     }
 
     /** 校验角色编号 */

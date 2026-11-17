@@ -32,7 +32,7 @@ const GRADE_NAMES = ['普通', '优秀', '稀有', '史诗', '传说'];
 
 /** 展示装备服务计算的整数属性，百分比使用百分点 */
 function formatValue(value: number, percent: boolean) {
-    return `${value}${percent ? '%' : ''}`;
+    return `${Number(value.toFixed(1))}${percent ? '%' : ''}`;
 }
 
 /** 装备强化成功对比弹窗，无逐帧更新 */

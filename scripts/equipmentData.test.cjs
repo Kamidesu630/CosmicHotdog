@@ -148,10 +148,10 @@ assert.equal(enhanced.enhance(first.uid, gold, charge), 'SUCCESS');
 assert.equal(gold, 9900);
 assert.equal(enhanced.getEnhanceCost(first.uid), Math.ceil(100 * 1.1));
 assert.equal(enhanced.getInstance(second.uid).enhanceLevel, 1);
-assert.equal(enhanced.getAttributes(first.uid)[0].value, 42);
+assert.equal(enhanced.getAttributes(first.uid)[0].value, 42.4);
 enhanced.equip(1, first.uid);
 assert.equal(enhanced.getSlotInstances(1)[3].uid, first.uid);
-assert.equal(enhanced.getHeroAttributes(1).attack, 42);
+assert.equal(enhanced.getHeroAttributes(1).attack, 42.4);
 enhanced.unequip(1, first.uid);
 assert.equal(enhanced.getInstance(first.uid).enhanceLevel, 2);
 assert.equal(enhanced.getSlots(1)[3], 0);
@@ -160,7 +160,7 @@ assert.throws(() => enhanced.enhance(first.uid, gold, () => { throw new Error('�
 assert.equal(enhanced.getInstance(first.uid).enhanceLevel, 2);
 for (let level = 2; level < 5; level++) assert.equal(enhanced.enhance(first.uid, gold, charge), 'SUCCESS');
 assert.equal(charges, 4);
-assert.equal(enhanced.getAttributes(first.uid)[0].value, 49);
+assert.ok(Math.abs(enhanced.getAttributes(first.uid)[0].value - 50.4990784) < 1e-9);
 /** 满级前的最终余额 */
 const maxGold = gold;
 assert.equal(enhanced.enhance(first.uid, gold, charge), 'MAX_LEVEL');
@@ -232,23 +232,25 @@ assert.throws(() => multiple.getRow(601), /装备配置非法/);
 const roundedTable = { 601: { ...liveTable[601],
     effectKey: ['attack', 'armor', 'maxHp', 'moveSpeed', 'critRate', 'critDamage'],
     effectValue: [3.9, 2.8, 30.2, 1.9, 5.9, 10.8] } };
-/** 实际属性、预览及战力共用取整规则 */
+/** 实际属性、预览及战力保留相同的小数精度 */
 const rounded = new EquipmentData(() => roundedTable, () => {}, getGrowth, calculatePower);
 rounded.addItem(601);
 /** 待强化装备编号 */
 const roundedUid = rounded.getWarehouseInstances()[0].uid;
-/** 强化前已取整的实际属性 */
+/** 强化前保留小数的实际属性 */
 const roundedBefore = rounded.getAttributes(roundedUid);
-assert.deepEqual(roundedBefore.map(attribute => attribute.value), [3, 2, 30, 1, 5, 10]);
+assert.deepEqual(roundedBefore.map(attribute => attribute.value), [3.9, 2.8, 30.2, 1.9, 5.9, 10.8]);
 /** 强化预览使用相同的最终属性与评分 */
 const roundedPreview = rounded.getEnhancePreview(roundedUid);
-assert.deepEqual(roundedPreview.attributes.map(attribute => attribute.value), [4, 2, 32, 2, 6, 11]);
+/** 手工核对的强化后数值 */
+const expectedFractionalValues = [4.134, 2.968, 32.012, 2.014, 6.254, 11.448];
+roundedPreview.attributes.forEach((attribute, index) => assert.ok(Math.abs(attribute.value - expectedFractionalValues[index]) < 1e-9));
 assert.equal(rounded.enhance(roundedUid, 10000, () => {}), 'SUCCESS');
 assert.deepEqual(rounded.getAttributes(roundedUid), roundedPreview.attributes);
-assert.deepEqual(rounded.getAttributes(roundedUid).map((attribute, index) => attribute.value - roundedBefore[index].value), [1, 0, 2, 1, 1, 1]);
+assert.ok(rounded.getAttributes(roundedUid).every((attribute, index) => attribute.value > roundedBefore[index].value));
 assert.deepEqual(rounded.getPower(roundedUid), roundedPreview.power);
 rounded.equip(1, roundedUid);
-assert.deepEqual(rounded.getHeroAttributes(1), { attack: 4, armor: 2, maxHp: 32, moveSpeed: 2, critRate: 6, critDamage: 11 });
-console.log('装备数据验证通过：交换与存档、GM发放、独立强化、金币不足、满级、异常传播、旧存档迁移、饰品替换、多属性校验与实际属性取整');
+assert.deepEqual(rounded.getHeroAttributes(1), Object.fromEntries(roundedPreview.attributes.map(attribute => [attribute.key, attribute.value])));
+console.log('装备数据验证通过：交换与存档、GM发放、独立强化、金币不足、满级、异常传播、旧存档迁移、饰品替换、多属性校验与浮点强化');
 
 
