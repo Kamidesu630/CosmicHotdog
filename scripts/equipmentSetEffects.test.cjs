@@ -622,3 +622,46 @@ test('局内相同套装刷新不重置冷却，卸装立即撤销旧套装临�
     assert.equal(state.controller.replaceSets([]), true);
     assert.equal(state.hero.critBonus, 0);
 });
+
+test('新增阴司蓝紫橙沿用动画帧召唤，四件缩短死亡补召冷却，五件保留两个独立名额', async () => {
+    for (const setId of [26, 27, 28]) {
+        for (const count of [2, 4, 5]) {
+            /** 当前品质及档位的真实套装控制器。 */
+            const state = createBattle([setId], count);
+            const expectedCount = count === 5 ? 2 : 1;
+            const interval = count >= 4 ? table[setId].effectValue_2[0] : table[setId].effectValue_1[0];
+            state.advance(0.01);
+            await Promise.resolve();
+            await Promise.resolve();
+            assert.equal(state.spawns.length, 0);
+            assert.equal(state.summonEffects.length, expectedCount);
+            for (const effect of state.summonEffects) await effect.onSummon();
+            assert.equal(state.spawns.length, expectedCount);
+            assert.equal(state.spawns[0].data.health, state.hero.maxHealth * 4);
+            /** 真实死亡后，必须等待当前品质配置的完整冷却再补召。 */
+            const first = Array.from(state.units.values())[0];
+            first.stats.takeDamage(1e9, state.hero.node, false, 0, true);
+            state.advance(interval - 0.01);
+            assert.equal(state.summonEffects.length, expectedCount);
+            state.advance(0.02);
+            assert.equal(state.summonEffects.length, expectedCount + 1);
+            await state.summonEffects.at(-1).onSummon();
+            assert.equal(state.units.size, expectedCount);
+        }
+    }
+});
+
+test('新增四系列紫橙使用各自配置的回血、暴伤、护盾和大型怪增伤', () => {
+    for (const ids of [[18, 20, 22, 24], [19, 21, 23, 25]]) {
+        /** 同品质四类效果共用既有战斗入口。 */
+        const state = createBattle(ids, 5);
+        const target = state.addTarget('elites');
+        state.controller.onEnemyDeath(target.stats, true);
+        assert.equal(state.hero.healed, state.hero.maxHealth * table[ids[0]].effectValue_3[1] / 100);
+        assert.equal(state.hero.critBonus, table[ids[1]].effectValue_3[1]);
+        assert.equal(state.hero.shield, state.hero.maxHealth * table[ids[2]].effectValue_2[0] / 100);
+        assert.equal(state.controller.getDirectDamageBonusPercent(target.stats), table[ids[3]].effectValue_2[0]);
+        state.advance(3.01);
+        assert.equal(state.hero.critBonus, 0);
+    }
+});

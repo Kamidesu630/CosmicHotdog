@@ -318,8 +318,231 @@
       1
     ],
     "effectDesc": [
-      "2件：开局立即召唤1名骷髅兵，继承角色400%的最大生命、100%的攻击力、100%的护甲、100%的移动速度和100%的回血速度，死亡后冷却30秒再召唤",
+      "2件：开局立即召唤1名骷髅兵，继承角色400%的最大生命，死亡后冷却30秒再召唤",
       "4件：召唤冷却缩短为20秒",
+      "5件：额外召唤1只，每名骷髅兵独立计算死亡冷却"
+    ]
+  },
+  "18": {
+    "setKey": "travelerPurple",
+    "setName": "玄铁行装",
+    "effectKey": "travelerSet",
+    "effectValue_1": [
+      18
+    ],
+    "effectValue_2": [
+      35
+    ],
+    "effectValue_3": [
+      10,
+      5.3
+    ],
+    "effectDesc": [
+      "2件：防御力+18%",
+      "4件：生命恢复速度+35%",
+      "5件：击杀敌人有10%概率恢复5.3%最大生命值"
+    ]
+  },
+  "19": {
+    "setKey": "travelerOrange",
+    "setName": "乾坤行装",
+    "effectKey": "travelerSet",
+    "effectValue_1": [
+      22
+    ],
+    "effectValue_2": [
+      40
+    ],
+    "effectValue_3": [
+      12,
+      6
+    ],
+    "effectDesc": [
+      "2件：防御力+22%",
+      "4件：生命恢复速度+40%",
+      "5件：击杀敌人有12%概率恢复6%最大生命值"
+    ]
+  },
+  "20": {
+    "setKey": "taoistPurple",
+    "setName": "紫霄道装",
+    "effectKey": "taoistSet",
+    "effectValue_1": [
+      15
+    ],
+    "effectValue_2": [
+      70
+    ],
+    "effectValue_3": [
+      10,
+      70,
+      3
+    ],
+    "effectDesc": [
+      "2件：攻击力+15%",
+      "4件：暴击伤害+70%",
+      "5件：击杀敌人有10%概率额外提升70%暴击伤害，持续3秒（不可叠加，可刷新）"
+    ]
+  },
+  "21": {
+    "setKey": "taoistOrange",
+    "setName": "太清道装",
+    "effectKey": "taoistSet",
+    "effectValue_1": [
+      18
+    ],
+    "effectValue_2": [
+      80
+    ],
+    "effectValue_3": [
+      12,
+      80,
+      3
+    ],
+    "effectDesc": [
+      "2件：攻击力+18%",
+      "4件：暴击伤害+80%",
+      "5件：击杀敌人有12%概率额外提升80%暴击伤害，持续3秒（不可叠加，可刷新）"
+    ]
+  },
+  "22": {
+    "setKey": "watchmanPurple",
+    "setName": "伏夜更衣",
+    "effectKey": "watchmanSet",
+    "effectValue_1": [
+      18
+    ],
+    "effectValue_2": [
+      0.53
+    ],
+    "effectValue_3": [
+      61
+    ],
+    "effectDesc": [
+      "2件：最大生命值+18%",
+      "4件：击杀敌人获得最大生命值0.53%的护盾",
+      "5件：护盾上限提升至最大生命值的61%"
+    ]
+  },
+  "23": {
+    "setKey": "watchmanOrange",
+    "setName": "镇狱更衣",
+    "effectKey": "watchmanSet",
+    "effectValue_1": [
+      22
+    ],
+    "effectValue_2": [
+      0.6
+    ],
+    "effectValue_3": [
+      70
+    ],
+    "effectDesc": [
+      "2件：最大生命值+22%",
+      "4件：击杀敌人获得最大生命值0.6%的护盾",
+      "5件：护盾上限提升至最大生命值的70%"
+    ]
+  },
+  "24": {
+    "setKey": "shamanPurple",
+    "setName": "役魂法衣",
+    "effectKey": "shamanSet",
+    "effectValue_1": [
+      15
+    ],
+    "effectValue_2": [
+      35
+    ],
+    "effectValue_3": [
+      18,
+      10
+    ],
+    "effectDesc": [
+      "2件：暴击率+15%",
+      "4件：对大型怪物伤害+35%",
+      "5件：击杀大型怪物有18%概率额外掉落10金币"
+    ]
+  },
+  "25": {
+    "setKey": "shamanOrange",
+    "setName": "冥渡法衣",
+    "effectKey": "shamanSet",
+    "effectValue_1": [
+      18
+    ],
+    "effectValue_2": [
+      40
+    ],
+    "effectValue_3": [
+      22,
+      10
+    ],
+    "effectDesc": [
+      "2件：暴击率+18%",
+      "4件：对大型怪物伤害+40%",
+      "5件：击杀大型怪物有22%概率额外掉落10金币"
+    ]
+  },
+  "26": {
+    "setKey": "underworldBlue",
+    "setName": "阴司无常",
+    "effectKey": "underworldSet",
+    "effectValue_1": [
+      25,
+      1,
+      901
+    ],
+    "effectValue_2": [
+      17
+    ],
+    "effectValue_3": [
+      1
+    ],
+    "effectDesc": [
+      "2件：开局立即召唤1名骷髅兵，继承角色400%的最大生命，死亡后冷却25秒再召唤",
+      "4件：召唤冷却缩短为17秒",
+      "5件：额外召唤1只，每名骷髅兵独立计算死亡冷却"
+    ]
+  },
+  "27": {
+    "setKey": "underworldPurple",
+    "setName": "阴司判魂",
+    "effectKey": "underworldSet",
+    "effectValue_1": [
+      20,
+      1,
+      901
+    ],
+    "effectValue_2": [
+      14
+    ],
+    "effectValue_3": [
+      1
+    ],
+    "effectDesc": [
+      "2件：开局立即召唤1名骷髅兵，继承角色400%的最大生命，死亡后冷却20秒再召唤",
+      "4件：召唤冷却缩短为14秒",
+      "5件：额外召唤1只，每名骷髅兵独立计算死亡冷却"
+    ]
+  },
+  "28": {
+    "setKey": "underworldOrange",
+    "setName": "阴司阎罗",
+    "effectKey": "underworldSet",
+    "effectValue_1": [
+      15,
+      1,
+      901
+    ],
+    "effectValue_2": [
+      10
+    ],
+    "effectValue_3": [
+      1
+    ],
+    "effectDesc": [
+      "2件：开局立即召唤1名骷髅兵，继承角色400%的最大生命，死亡后冷却15秒再召唤",
+      "4件：召唤冷却缩短为10秒",
       "5件：额外召唤1只，每名骷髅兵独立计算死亡冷却"
     ]
   }
