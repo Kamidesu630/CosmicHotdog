@@ -4,6 +4,7 @@ import { AppEventType } from '../../../appEventType';
 import { BaseWindow } from '../../../framework/base/baseWindow';
 import { DropItem, DropRewardPayload, DropItemInitData, getDropItemPoolKey } from '../common/dropItem';
 import { BattleSpatialHashChannel, BattleSpatialHashSystem } from './battleSpatialHashSystem';
+import type { CityRoadLayout } from './mapGeneration/cityRoadLayout';
 import type { TreasureBoxSystem } from './treasureBoxSystem';
 import { TreasureLocationSystem } from './treasureLocationSystem';
 
@@ -152,7 +153,7 @@ export class DropRegistrySystem extends BaseWindow {
     }
 
     /** 恢复未领取怪物奖励，旧存档没有字段时维持原行为。 */
-    public async restoreLogicalRewards(rows: LogicalDropSave[]) {
+    public async restoreLogicalRewards(rows: LogicalDropSave[], cityRoads: CityRoadLayout | null = null) {
         if (!Array.isArray(rows)) throw new Error('[DropRegistrySystem] 奖励账本存档不是数组');
         /** 先完整校验再生成，损坏快照不能部分入场。 */
         for (const row of rows) {
@@ -164,6 +165,7 @@ export class DropRegistrySystem extends BaseWindow {
         await Promise.all(rows.map(async row => {
             /** 存档记录的原始世界坐标。 */
             const position = new Vec3(row.position.x, row.position.y, row.position.z);
+            if (cityRoads !== null) cityRoads.snapToWalkable(position.x, position.y, 25, position);
             /** 本批奖励对应的正式物品运行时。 */
             const item = app.itemRuntimeData.getItemRuntime(row.itemId);
             /** 当前操作的初始化参数。 */

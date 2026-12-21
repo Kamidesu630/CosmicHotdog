@@ -12,6 +12,8 @@ interface TerrainVisualRecord {
     node: Node;
     /** 节点树内的精灵组件 */
     spriteList: Sprite[];
+    /** 居中大贴图超出节点中心的保守可见余量。 */
+    padding: number;
     /** 世界横坐标 */
     worldX: number;
     /** 世界纵坐标 */
@@ -229,7 +231,7 @@ export class BattleVisualCullingSystem extends BaseWindow {
     }
 
     /** 注册不会移动的程序化地形表现 */
-    public registerTerrainVisual(node: Node) {
+    public registerTerrainVisual(node: Node, padding = 0) {
         if (this._terrainVisualMap.has(node)) {
             throw new Error(`[BattleVisualCullingSystem] 地形表现重复注册: node=${node.name}`);
         }
@@ -243,6 +245,7 @@ export class BattleVisualCullingSystem extends BaseWindow {
         const record: TerrainVisualRecord = {
             node: node,
             spriteList: spriteList,
+            padding,
             worldX: this._terrainWorldPosition.x,
             worldY: this._terrainWorldPosition.y,
             listIndex: this._terrainVisualList.length,
@@ -292,8 +295,8 @@ export class BattleVisualCullingSystem extends BaseWindow {
         for (let recordIndex = 0; recordIndex < this._terrainVisualList.length; recordIndex++) {
             /** 当前地形表现记录 */
             const record = this._terrainVisualList[recordIndex];
-            const isCulled = Math.abs(record.worldX - this._cameraWorldPosition.x) > halfCameraWidth
-                || Math.abs(record.worldY - this._cameraWorldPosition.y) > halfCameraHeight;
+            const isCulled = Math.abs(record.worldX - this._cameraWorldPosition.x) > halfCameraWidth + record.padding
+                || Math.abs(record.worldY - this._cameraWorldPosition.y) > halfCameraHeight + record.padding;
             if (record.isCulled === isCulled) {
                 continue;
             }

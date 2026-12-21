@@ -2,7 +2,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 /** 使用正式源码方法替换引擎边界 */
-const { extractClass } = require('./phase0TestHelpers.cjs');
+const { extractClass, load } = require('./phase0TestHelpers.cjs');
 /** 世界坐标替身 */
 class Vec3 {
     constructor(x = 0, y = 0, z = 0) { Object.assign(this, { x, y, z }); }
@@ -187,6 +187,26 @@ test('远处掉落只记录状态，地块加载时创建；Boss结算能收取�
     bossBoxes.pickupBossDrops();
     assert.equal(bossBoxes._extraBoxMap.get(1).opened, true);
     assert.equal(bossBoxes._runtimeByBox.size, 1);
+});
+
+test('城市街距更新后，旧宝箱保持开箱状态和编号，未开的移到同地块车道', () => {
+    const { CityRoadLayout } = load('assets/script/game/battle/systems/mapGeneration/cityRoadLayout.ts');
+    const roads = new CityRoadLayout(12345);
+    const junction = roads.junction(0, 0);
+    const onOldRoad = { x: junction.x + 480, y: junction.y + 600, z: 0 };
+    assert.equal(roads.isWalkable(onOldRoad.x, onOldRoad.y, 50), false);
+    const boxes = createBoxes();
+    boxes.restoreSaveData([
+        { chunkKey: '0,0', opened: false, position: onOldRoad },
+        { chunkKey: '0,0', boxId: 7, opened: true, position: onOldRoad },
+    ], roads);
+    const [random, extra] = boxes.getSaveData();
+    assert.equal(random.chunkKey, '0,0');
+    assert.equal(random.opened, false);
+    assert.equal(roads.isWalkable(random.position.x, random.position.y, 50), true);
+    assert.equal(extra.boxId, 7);
+    assert.equal(extra.opened, true);
+    assert.notEqual(random.position.x, onOldRoad.x);
 });
 
 test('Boss宝箱收取等待开箱动画及异步奖励生成，随机宝箱不会自动打开', async () => {

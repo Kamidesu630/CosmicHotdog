@@ -397,7 +397,11 @@ export class BattleSaveSystem {
             app.combatData.setBattleGoldGain(snapshot.battleGoldGain);
             // 旧存档的装备已发放，不能再次补发，只恢复新增字段内的暂存物品。
             if (snapshot.battleBackpack !== undefined) app.combatData.restoreBattleBackpack(snapshot.battleBackpack);
-            if (snapshot.logicalDrops !== undefined) await app.combatData.dropRegistrySystem.restoreLogicalRewards(snapshot.logicalDrops);
+            if (snapshot.logicalDrops !== undefined) {
+                await app.combatData.dropRegistrySystem.restoreLogicalRewards(
+                    snapshot.logicalDrops, app.combatData.playerCollisionSystem.cityRoads,
+                );
+            }
             app.combatData.initializeAffixRerollRemainCount(snapshot.affixRerollRemainCount);
             app.combatData.initializeEntrySelectAdRemainCount(
                 snapshot.affixAdRerollRemainCount,

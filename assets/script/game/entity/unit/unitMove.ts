@@ -110,6 +110,14 @@ export class UnitMove extends BaseWindow {
             ? 3 : data.behaviorType === 'wolf' ? 1 : data.flying === true ? 2 : 0;
     }
 
+    /** 城市追击的下一处路口及受道路约束的实际落点。 */
+    private readonly _cityWaypoint = new Vec3();
+    /** 本次建筑绕行所追踪的目标位置。 */
+    private readonly _cityRouteTarget = new Vec3();
+    /** 还有未抵达的城市绕行拐点。 */
+    private _cityWaypointActive = false;
+    private readonly _cityMovePosition = new Vec3();
+
     /** 由统一调度器推进一次活跃移动 */
     public processMovement(deltaTime: number) {
         if (app.combatData.isEnemyRetreating && this.unitStats.unitController.campId === 2) {
@@ -157,7 +165,31 @@ export class UnitMove extends BaseWindow {
             && this.buildInterceptWorldPosition(offsetX, offsetY, targetDistance)
             ? this._interceptWorldPosition
             : this._targetWorldPosition;
-        if (!useLocalFlow) {
+        /** 城市单位沿十字路网追击，离屏后使用相同的路缘边界。 */
+        const roads = app.combatData.playerCollisionSystem.cityRoads;
+        let movementTarget = this._targetWorldPosition;
+        if (roads) {
+            const radius = this.unitStats.size;
+            if (roads.travelFraction(this._worldPosition.x, this._worldPosition.y,
+                movementTarget.x, movementTarget.y, radius) < 1) {
+                if (!this._cityWaypointActive
+                    || Vec3.distance(this._worldPosition, this._cityWaypoint) < 1
+                    || Vec3.distance(movementTarget, this._cityRouteTarget) >= 48
+                    || roads.travelFraction(this._worldPosition.x, this._worldPosition.y,
+                        this._cityWaypoint.x, this._cityWaypoint.y, radius) < 1) {
+                    roads.nextWaypoint(this._worldPosition.x, this._worldPosition.y,
+                        movementTarget.x, movementTarget.y, radius, this._cityWaypoint);
+                    this._cityWaypoint.z = this._worldPosition.z;
+                    this._cityRouteTarget.set(movementTarget);
+                    this._cityWaypointActive = true;
+                }
+                movementTarget = this._cityWaypoint;
+            } else {
+                this._cityWaypointActive = false;
+            }
+            this.changeNavigationMode(MonsterNavigationMode.DIRECT);
+            this._flowDirection.set(movementTarget).subtract(this._worldPosition).normalize();
+        } else if (!useLocalFlow) {
             this.changeNavigationMode(MonsterNavigationMode.DIRECT);
             this._flowDirection.set(offsetX / targetDistance, offsetY / targetDistance, 0);
         } else if (canCheckDirectPath
@@ -194,10 +226,12 @@ export class UnitMove extends BaseWindow {
             this._worldPosition.z,
         );
 
-        const forwardDistance = (this._moveDirection.x * offsetX + this._moveDirection.y * offsetY)
-            / targetDistance * deltaTime;
-        if (forwardDistance >= targetDistance) {
-            this._nextWorldPosition.set(this._targetWorldPosition);
+        /** 转弯时以拐点为本帧上限，防止一步越过。 */
+        const remainingX = movementTarget.x - this._worldPosition.x;
+        const remainingY = movementTarget.y - this._worldPosition.y;
+        const remainingSq = remainingX * remainingX + remainingY * remainingY;
+        if ((this._moveDirection.x * remainingX + this._moveDirection.y * remainingY) * deltaTime >= remainingSq) {
+            this._nextWorldPosition.set(movementTarget);
         }
 
         if (this._navigationMode === MonsterNavigationMode.FLOW
@@ -431,6 +465,8 @@ export class UnitMove extends BaseWindow {
     /** 更新移动目标 */
     private startMovement(targetWorldPosition: Vec3, onArrive?: () => void) {
         this._targetWorldPosition.set(targetWorldPosition);
+        const roads = app.combatData.playerCollisionSystem.cityRoads;
+        if (roads) roads.snapToWalkable(targetWorldPosition.x, targetWorldPosition.y, this.unitStats.size, this._targetWorldPosition);
         if (onArrive !== undefined) {
             this._onArriveCallback = onArrive;
         }
@@ -458,6 +494,7 @@ export class UnitMove extends BaseWindow {
         this._attackRange = 0;
         this._faceTargetWhileMoving = false;
         this._offscreenMovementElapsed = 0;
+        this._cityWaypointActive = false;
         this.changeNavigationMode(MonsterNavigationMode.DIRECT);
         this._currentVelocity.set(0, 0, 0);
         this._crowdCorrection.set(0, 0, 0);
@@ -467,7 +504,7 @@ export class UnitMove extends BaseWindow {
     /** 立即传送单位并同步战斗空间索引 */
     public teleportToWorldPosition(worldPosition: Vec3) {
         this.stop();
-        this.applyWorldPosition(worldPosition);
+        this.applyWorldPosition(worldPosition, true);
     }
 
     /** 标记该单位是否使用普通怪局部流场 */
@@ -534,6 +571,7 @@ export class UnitMove extends BaseWindow {
         this._playerFlowTargetActive = false;
         this._faceTargetWhileMoving = false;
         this._offscreenMovementElapsed = 0;
+        this._cityWaypointActive = false;
         this._currentVelocity.set(0, 0, 0);
         this._crowdCorrection.set(0, 0, 0);
         const callback = this._onArriveCallback;
@@ -560,7 +598,17 @@ export class UnitMove extends BaseWindow {
     }
 
     /** 应用世界坐标并刷新空间索引与排序 */
-    private applyWorldPosition(worldPosition: Vec3) {
+    private applyWorldPosition(worldPosition: Vec3, teleport = false) {
+        const roads = app.combatData.playerCollisionSystem.cityRoads;
+        if (roads) {
+            /** 飞行、退散、击退和普通移动都受路缘限制，传送只约束落点。 */
+            const origin = this.node.worldPosition;
+            const radius = this.unitStats.size;
+            if (teleport) roads.snapToWalkable(worldPosition.x, worldPosition.y, radius, this._cityMovePosition);
+            else roads.constrainMovement(origin.x, origin.y, worldPosition.x, worldPosition.y, radius, this._cityMovePosition);
+            this._cityMovePosition.z = worldPosition.z;
+            worldPosition = this._cityMovePosition;
+        }
         const parent = this.node.parent;
         if (parent !== null) {
             parent.inverseTransformPoint(this._nextLocalPosition, worldPosition);

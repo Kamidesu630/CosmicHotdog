@@ -1,6 +1,8 @@
 import { Node, Prefab, Vec2, Vec3 } from 'cc';
 import { ChunkPrefabSet, ChunkType, createChunkGenerationProfile } from './chunkGenerationProfile';
 import { ChunkGenerator, ChunkObstacleRegistry } from './chunkGenerator';
+import { CityChunkGenerator } from './cityChunkGenerator';
+import { CITY_VISUAL_PADDING, type CityRoadLayout } from './cityRoadLayout';
 import { ReservedArea } from './reservedArea';
 import { CHUNK_SIZE, CONNECTION_DEPTH, createConnectionReservedAreaList, getChunkConnectionSet, getChunkObstacleBoundary, getChunkSeed, getChunkType, SPAWN_SAFE_RADIUS } from './worldGenerationRules';
 
@@ -17,7 +19,7 @@ interface ChunkInstance {
     /** 地图节点 */
     mapNode: Node;
     /** 内容生成器 */
-    generator: ChunkGenerator;
+    generator: Pick<ChunkGenerator, 'processGenerationItem' | 'processClearItem' | 'forEachGeneratedNode'>;
     /** 地块实例唯一编号 */
     instanceId: number;
     /** 地块内容是否已经全部生成 */
@@ -32,6 +34,8 @@ interface ChunkInstance {
 export interface ChunkStreamingWorldConfig {
     /** 无尽模式只生成空地，类型查询与障碍边界使用同一规则。 */
     openChunksOnly?: boolean;
+    /** 城市路网与单位碰撞共用同一个实例。 */
+    cityRoads?: CityRoadLayout;
     mapRoot: Node;
     entityRoot: Node;
     mapPrefab: Prefab;
@@ -50,7 +54,7 @@ export interface ChunkStreamingWorldConfig {
 
 /** 程序化地形表现裁剪注册器 */
 export interface ChunkVisualCullingRegistry {
-    registerTerrainVisual(node: Node): void;
+    registerTerrainVisual(node: Node, padding?: number): void;
     unregisterTerrainVisual(node: Node): void;
 }
 
@@ -64,6 +68,8 @@ export interface ChunkOcclusionFadeRegistry {
 export class ChunkStreamingWorld {
     /** 世界配置 */
     private readonly _config: ChunkStreamingWorldConfig;
+    /** 跨地块的道路和房屋统一画在全部地基上方。 */
+    private readonly _cityOverlayLayer: Node;
     /** 当前加载的地块表 */
     private readonly _loadedChunkMap: Map<string, ChunkInstance> = new Map<string, ChunkInstance>();
     /** 当前九宫格需要保留的地块坐标表 */
@@ -101,6 +107,11 @@ export class ChunkStreamingWorld {
 
     constructor(config: ChunkStreamingWorldConfig) {
         this._config = config;
+        if (config.cityRoads !== undefined) {
+            this._cityOverlayLayer = new Node('CityOverlay');
+            this._cityOverlayLayer.layer = config.mapRoot.layer;
+            config.mapRoot.addChild(this._cityOverlayLayer);
+        }
     }
 
     /** 初始化玩家所在位置周围的九宫格 */
@@ -203,18 +214,28 @@ export class ChunkStreamingWorld {
         let nearest: ChunkCoordinate = null;
         let nearestDistanceSq = Infinity;
         let nearestCenterDistanceSq = Infinity;
+        /** 城市选有道路的瓦片，其他地图沿用空地规则。 */
+        const cityRoads = this._config.cityRoads;
         for (const instance of this._loadedChunkMap.values()) {
             if (!instance.generationComplete) continue;
             /** 当前实际加载地块的确定性类型 */
             const coordinate = instance.coordinate;
-            const type = getChunkType(getChunkSeed(this._worldSeed, coordinate.x, coordinate.y),
-                coordinate.x, coordinate.y, this._spawnChunkX, this._spawnChunkY, this._config.openChunksOnly);
-            if (type !== ChunkType.Open) continue;
+            const vertical = cityRoads !== undefined && cityRoads.hasVerticalRoad(coordinate.x);
+            const horizontal = cityRoads !== undefined && cityRoads.hasHorizontalRoad(coordinate.y);
+            if (cityRoads !== undefined) {
+                if (!vertical && !horizontal) continue;
+            } else if (getChunkType(getChunkSeed(this._worldSeed, coordinate.x, coordinate.y),
+                coordinate.x, coordinate.y, this._spawnChunkX, this._spawnChunkY, this._config.openChunksOnly) !== ChunkType.Open) {
+                continue;
+            }
             /** 玩家到地块中心与矩形边界的距离，位于地块内时边界距离为零 */
             const dx = Math.abs(position.x - coordinate.x * CHUNK_SIZE);
             const dy = Math.abs(position.y - coordinate.y * CHUNK_SIZE);
             // 地块中心可以位于排除圈内，只要留白后的地块仍有圈外可用位置。
-            if ((dx + halfSize) ** 2 + (dy + halfSize) ** 2 <= minDistanceSq) continue;
+            const farthestDistanceSq = cityRoads === undefined ? (dx + halfSize) ** 2 + (dy + halfSize) ** 2
+                : Math.max(vertical ? dx * dx + (dy + halfSize) ** 2 : 0,
+                    horizontal ? (dx + halfSize) ** 2 + dy * dy : 0);
+            if (farthestDistanceSq <= minDistanceSq) continue;
             const edgeX = Math.max(0, dx - halfSize);
             const edgeY = Math.max(0, dy - halfSize);
             const distanceSq = Math.max(minDistanceSq, edgeX * edgeX + edgeY * edgeY);
@@ -226,7 +247,8 @@ export class ChunkStreamingWorld {
             }
         }
         // 附近空地可能还在分帧生成，调用方等待后重新查询。
-        return nearest === null ? null : new Vec3(nearest.x * CHUNK_SIZE, nearest.y * CHUNK_SIZE, position.z);
+        if (nearest === null) return null;
+        return new Vec3(nearest.x * CHUNK_SIZE, nearest.y * CHUNK_SIZE, position.z);
     }
 
     /** 查询目标坐标是否已有地块实例，远处掉落可延迟创建实体 */
@@ -347,6 +369,10 @@ export class ChunkStreamingWorld {
 
     /** 加载单个坐标地块 */
     private loadChunk(key: string, chunkX: number, chunkY: number) {
+        if (this._config.cityRoads !== undefined) {
+            this.loadCityChunk(key, chunkX, chunkY, this._config.cityRoads);
+            return;
+        }
         /** 地块世界中心横坐标 */
         const originX = chunkX * CHUNK_SIZE;
         /** 地块世界中心纵坐标 */
@@ -422,6 +448,24 @@ export class ChunkStreamingWorld {
         if (this._config.showDebug) {
             console.log(`[ChunkStreamingWorld] Load=(${chunkX},${chunkY}) Type=${ChunkType[chunkType]} Seed=${chunkSeed}`);
         }
+    }
+
+    /** 城市沿用九宫格和同一条分帧队列，地图节点由现有对象池回收。 */
+    private loadCityChunk(key: string, x: number, y: number, roads: CityRoadLayout) {
+        const mapNode = this._config.spawnPooledNode(this._config.mapPoolKey, this._config.mapRoot);
+        mapNode.name = `Chunk_${x}_${y}`;
+        mapNode.setPosition(x * CHUNK_SIZE, y * CHUNK_SIZE, 0);
+        this._cityOverlayLayer.setSiblingIndex(this._config.mapRoot.children.length - 1);
+        const generator = new CityChunkGenerator(mapNode, this._cityOverlayLayer, roads.visuals(x, y), this._config.prefabSet.poolKeyPrefix,
+            this._config.spawnPooledNode, this._config.recyclePooledNode,
+            (node) => this.registerGeneratedNodeVisual(node), (node) => this.unregisterGeneratedNodeVisual(node));
+        mapNode.active = true;
+        const instance: ChunkInstance = {
+            coordinate: { x, y }, mapNode, generator, instanceId: ++this._chunkInstanceIdSeed,
+            generationComplete: false, unloadRemainingTime: 0, unloadStarted: false,
+        };
+        this._loadedChunkMap.set(key, instance);
+        this._generationQueue.push(instance);
     }
 
     /** 卸载指定地块 */
@@ -511,7 +555,7 @@ export class ChunkStreamingWorld {
         if (this._visualCullingRegistry === null) {
             return;
         }
-        this._visualCullingRegistry.registerTerrainVisual(node);
+        this._visualCullingRegistry.registerTerrainVisual(node, this._config.cityRoads === undefined ? 0 : CITY_VISUAL_PADDING);
         this._visualRegisteredNodeSet.add(node);
     }
 

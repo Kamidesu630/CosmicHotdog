@@ -6,6 +6,7 @@ import { DropItem, DropItemInitData, getDropItemPoolKey, TREASURE_EQUIPMENT_DROP
 import { TreasureBox, TREASURE_BOX_POOL_KEY, TreasureBoxInitData } from '../common/treasureBox';
 import { BattleSpatialHashChannel } from './battleSpatialHashSystem';
 import type { ChunkCoordinate, ChunkStreamingWorld } from './mapGeneration/chunkStreamingWorld';
+import type { CityRoadLayout } from './mapGeneration/cityRoadLayout';
 import { CHUNK_SIZE } from './mapGeneration/worldGenerationRules';
 import { EquipmentDropSource, TreasureBoxMapData, TreasureBoxReward, TreasureBoxRewardData, TreasureBoxRewardGroup } from './treasureBoxRewardData';
 import type { TreasureLocationTarget } from './treasureLocationData';
@@ -237,7 +238,7 @@ export class TreasureBoxSystem {
     }
 
     /** 在地块生成前恢复已知宝箱，防止重抽和重复开箱 */
-    public restoreSaveData(entries: TreasureBoxSaveEntry[] | undefined) {
+    public restoreSaveData(entries: TreasureBoxSaveEntry[] | undefined, cityRoads?: CityRoadLayout) {
         // 旧存档没有宝箱记录，保留原有按地块抽取流程。
         if (entries !== undefined) {
             for (const entry of entries) {
@@ -247,6 +248,11 @@ export class TreasureBoxSystem {
                         || !Number.isFinite(entry.position.y) || !Number.isFinite(entry.position.z)))) {
                     throw new Error('[TreasureBoxSystem] 宝箱存档记录非法');
                 }
+                /** 保留旧箱子的归属地块，路网变化时只校正位置。 */
+                const position = entry.position === null ? null : { ...entry.position };
+                if (cityRoads !== undefined && position !== null) {
+                    cityRoads.snapToWalkable(position.x, position.y, 50, position);
+                }
                 if (entry.boxId !== undefined) {
                     if (!Number.isSafeInteger(entry.boxId) || entry.boxId <= 0 || entry.position === null
                         || this._extraBoxMap.has(entry.boxId)
@@ -255,15 +261,15 @@ export class TreasureBoxSystem {
                         || (entry.equipmentSource !== undefined && !['chest', 'elite', 'boss'].includes(entry.equipmentSource))) {
                         throw new Error('[TreasureBoxSystem] 追加宝箱存档非法');
                     }
-                    this.addExtraBoxRecord({ ...entry, position: { ...entry.position } });
+                    this.addExtraBoxRecord({ ...entry, position });
                     this._nextExtraBoxId = Math.max(this._nextExtraBoxId, entry.boxId + 1);
                     continue;
                 }
                 if (this._chunkRollMap.has(entry.chunkKey)) {
                     throw new Error('[TreasureBoxSystem] 宝箱存档记录非法：重复地块抽取记录');
                 }
-                this._chunkRollMap.set(entry.chunkKey, entry.position === null ? null
-                    : new Vec3(entry.position.x, entry.position.y, entry.position.z));
+                this._chunkRollMap.set(entry.chunkKey, position === null ? null
+                    : new Vec3(position.x, position.y, position.z));
                 if (entry.opened) {
                     this._openedChunkSet.add(entry.chunkKey);
                 }
@@ -408,6 +414,18 @@ export class TreasureBoxSystem {
         const radius = 50;
         /** 地块内允许采样的半宽 */
         const halfSize = CHUNK_SIZE * 0.5 - radius;
+        const roads = app.combatData.playerCollisionSystem.cityRoads;
+        if (roads) {
+            /** 直道沿自身方向取点，地基地块的结果移到邻近道路。 */
+            const vertical = roads.hasVerticalRoad(coordinate.x);
+            const horizontal = roads.hasHorizontalRoad(coordinate.y);
+            const offset = (Math.random() * 2 - 1) * halfSize;
+            const alongY = vertical && (!horizontal || Math.random() < 0.5);
+            const position = new Vec3(coordinate.x * CHUNK_SIZE + (alongY ? 0 : offset),
+                coordinate.y * CHUNK_SIZE + (alongY ? offset : 0), 0);
+            roads.snapToWalkable(position.x, position.y, radius, position);
+            return position;
+        }
         for (let attempt = 0; attempt < 64; attempt++) {
             /** 当前非种子随机世界坐标 */
             const position = new Vec3(

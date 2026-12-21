@@ -1,8 +1,9 @@
 import { LocalCacheMgr } from '../framework/manager/localCacheMgr';
 import { assetManager, AssetManager, JsonAsset, sys } from 'cc';
+import { BUILD, HTML5 } from 'cc/env';
 
-/** 是否使用本地 gameConfig 分包配置；false 时读取远端配置表 */
-const USE_LOCAL_GAME_CONFIG = false;
+/** Web 构建使用随包配置，支持 NAS 沙箱内启动。 */
+const USE_LOCAL_GAME_CONFIG = BUILD && HTML5;
 /** 本地配置资源分包名称 */
 const LOCAL_GAME_CONFIG_BUNDLE_NAME = 'gameConfig';
 /** 游戏配置 CDN 根地址 

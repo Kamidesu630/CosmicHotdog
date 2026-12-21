@@ -1,4 +1,5 @@
 import { _decorator, Vec2, Vec3 } from 'cc';
+import type { CityRoadLayout } from './mapGeneration/cityRoadLayout';
 import { BaseWindow } from '../../../framework/base/baseWindow';
 import { NavigationChangeVisitor } from './localFlowField/localFlowFieldTypes';
 
@@ -68,6 +69,8 @@ interface PlayerCollisionHitResult {
 export class PlayerCollisionSystem extends BaseWindow {
     /** 障碍或地图边界变化版本，供局部流场按需刷新 */
     private _navigationRevision: number = 0;
+    /** 城市通行规则，森林与原地形仍走原障碍碰撞。 */
+    private _cityRoads: CityRoadLayout | null = null;
     /** 是否存在尚未消费的导航变化 */
     private _hasNavigationChange: boolean = false;
     /** 尚未消费的导航变化是否影响全部范围 */
@@ -208,8 +211,22 @@ export class PlayerCollisionSystem extends BaseWindow {
         this._navigationChangeMaxYList.push(obstacle.maxY);
     }
 
+    /** 地图初始化时绑定城市路网。 */
+    public setCityRoads(roads: CityRoadLayout) {
+        this._cityRoads = roads;
+        this._markFullNavigationChange();
+    }
+
+    /** 渲染、敌人和玩家复用同一个城市路网。 */
+    public get cityRoads() {
+        return this._cityRoads;
+    }
+
     /** 判断标准圆形导航体能否安全占据指定世界坐标 */
     public isWorldPositionWalkable(worldPosition: Vec3, radius: number) {
+        if (this._cityRoads !== null) {
+            return this._cityRoads.isWalkable(worldPosition.x, worldPosition.y, radius);
+        }
         const minX = worldPosition.x - radius;
         const maxX = worldPosition.x + radius;
         const minY = worldPosition.y - radius;
@@ -232,6 +249,9 @@ export class PlayerCollisionSystem extends BaseWindow {
 
     /** 判断带半径的直线路径是否避开所有障碍包围盒 */
     public isDirectPathClear(startWorldPos: Vec3, endWorldPos: Vec3, radius: number) {
+        if (this._cityRoads !== null) {
+            return this._cityRoads.travelFraction(startWorldPos.x, startWorldPos.y, endWorldPos.x, endWorldPos.y, radius) === 1;
+        }
         if (this._obstacleMap.size === 0) {
             return true;
         }
@@ -300,6 +320,11 @@ export class PlayerCollisionSystem extends BaseWindow {
 
     /** 解析玩家世界坐标移动并保留切向速度 */
     public resolveWorldMovement(currentWorldPos: Vec3, desiredWorldPos: Vec3, radius: number, outWorldPos: Vec3): Vec3 {
+        if (this._cityRoads !== null) {
+            this._cityRoads.constrainMovement(currentWorldPos.x, currentWorldPos.y, desiredWorldPos.x, desiredWorldPos.y, radius, outWorldPos);
+            outWorldPos.z = currentWorldPos.z;
+            return outWorldPos;
+        }
         this._remainingOffset.set(
             desiredWorldPos.x - currentWorldPos.x,
             desiredWorldPos.y - currentWorldPos.y,

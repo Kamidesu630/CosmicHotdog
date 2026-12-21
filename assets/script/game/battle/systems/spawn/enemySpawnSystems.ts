@@ -2049,10 +2049,7 @@ export class EnemySpawnSystems extends BaseWindow {
         hatred: boolean,
         sourceData?: Partial<UnitInitData>,
     ) {
-        const enemyObject = await this.getEnemyObject(enemyId, spawnWorldPosition, baseMultiplier, { hatred, ...sourceData });
-        enemyObject.setWorldPosition(spawnWorldPosition);
-        app.combatData.sorting2DSystem.markSiblingOrderDirty(enemyObject);
-        return enemyObject;
+        return this.spawnEnemyByInitData(enemyId, spawnWorldPosition, baseMultiplier, { hatred, ...sourceData });
     }
 
     /** 教程在玩家500范围内寻找可行走且尽量朝上的位置 */
@@ -2088,7 +2085,6 @@ export class EnemySpawnSystems extends BaseWindow {
         overrideData: Partial<UnitInitData>,
     ) {
         const enemyObject = await this.getEnemyObject(enemyId, spawnWorldPosition, baseMultiplier, overrideData);
-        enemyObject.setWorldPosition(spawnWorldPosition);
         app.combatData.sorting2DSystem.markSiblingOrderDirty(enemyObject);
         return enemyObject;
     }
@@ -2233,6 +2229,13 @@ export class EnemySpawnSystems extends BaseWindow {
                     ? app.combatData.currentBattleWave : spawnEnemyData.battleSpawnWave) : map.bossLevel;
             spawnEnemyData.isFirstMapBoss = app.combatData.battleMode === BattleMode.NORMAL && app.combatData.mapId === 1;
         }
+        /** 普通刷怪、召唤及读档都落在可通行车道。 */
+        const roads = app.combatData.playerCollisionSystem.cityRoads;
+        const radius = Number(spawnEnemyData.size);
+        if (roads && !roads.isWalkable(spawnWorldPosition.x, spawnWorldPosition.y, radius)) {
+            spawnWorldPosition = spawnWorldPosition.clone();
+            roads.snapToWalkable(spawnWorldPosition.x, spawnWorldPosition.y, radius, spawnWorldPosition);
+        }
         this._pendingEnemySpawnCount += 1;
         try {
             /** 对象池初始化期间保留本次人口名额，失败也必须释放。 */
@@ -2240,6 +2243,7 @@ export class EnemySpawnSystems extends BaseWindow {
                 String(unitData.key), spawnEnemyData, app.combatData.worldRoot.entityRoot, spawnWorldPosition,
             );
             enemyNode.active = true;
+            enemyNode.setWorldPosition(spawnWorldPosition);
             // 夜晚首领实际入场即播放笑声，不依赖仇恨激活或血条显示。
             if (spawnEnemyData.unitType === 'boss'
                 && app.dataConfig.getTable('mapData')[String(app.combatData.mapId)].daytime === false) {

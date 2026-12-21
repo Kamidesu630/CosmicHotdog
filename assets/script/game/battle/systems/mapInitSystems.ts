@@ -37,6 +37,7 @@ import { BattleOcclusionFadeSystem } from './battleOcclusionFadeSystem';
 import { getDropItemPoolKey } from '../common/dropItem';
 import type { EquipmentSetRow } from '../../../model/equipmentData';
 import type { UnitInitData } from '../../entity/unit/unitController';
+import { CITY_MAP_BUNDLE, CityRoadLayout } from './mapGeneration/cityRoadLayout';
 import { ChunkStreamingWorld } from './mapGeneration/chunkStreamingWorld';
 import { CHUNK_SIZE, SPAWN_SAFE_RADIUS, SPAWN_CHUNK_RANGE } from './mapGeneration/worldGenerationRules';
 import { deriveSeed } from './mapGeneration/seededRandom';
@@ -145,6 +146,22 @@ export class MapInitSystems extends BaseWindow {
         this.initWorldGenerationState();
 
         const mapBundleName = this._mapData.bundle;
+        /** 城市新局重新抽种子，读档沿用原局的路网。 */
+        let cityRoads: CityRoadLayout | undefined;
+        if (mapBundleName === CITY_MAP_BUNDLE) {
+            if (!app.battleSaveSystem.hasPendingResume) {
+                app.combatData.worldSeed = Math.floor(Math.random() * 0x100000000);
+            }
+            cityRoads = new CityRoadLayout(app.combatData.worldSeed);
+            if (app.battleSaveSystem.hasPendingResume) {
+                cityRoads.snapToWalkable(this._heroSpawnPosition.x, this._heroSpawnPosition.y, 25, this._heroSpawnPosition);
+            } else {
+                const spawn = app.combatData.spawnChunk;
+                const junction = cityRoads.junction(spawn.x, spawn.y);
+                app.combatData.spawnChunk = { x: junction.x / CHUNK_SIZE, y: junction.y / CHUNK_SIZE };
+                this._heroSpawnPosition.set(junction.x, junction.y, 0);
+            }
+        }
         await app.loadResMgr.loadBundle(mapBundleName);
 
         const mapPrefab = await app.loadResMgr.loadAsset<Prefab>(MAP_PREFAB_PATH, Prefab, mapBundleName);
@@ -166,9 +183,10 @@ export class MapInitSystems extends BaseWindow {
         this.initBattleSkillSystem();
         this.initMapPathfindingSystems(CHUNK_SIZE, CHUNK_SIZE);
         this.initPlayerCollisionSystem();
+        if (cityRoads !== undefined) app.combatData.playerCollisionSystem.setCityRoads(cityRoads);
         await app.itemRuntimeData.ensureInitialized();
         this._treasureBoxSystem = new TreasureBoxSystem(this._mapData, app.combatData.spawnChunk);
-        this._treasureBoxSystem.restoreSaveData(app.battleSaveSystem.pendingTreasureBoxes);
+        this._treasureBoxSystem.restoreSaveData(app.battleSaveSystem.pendingTreasureBoxes, cityRoads);
         app.combatData.dropRegistrySystem.bindTreasureBoxSystem(this._treasureBoxSystem);
         /** 当前存档的定位状态，续局绝不读取新使用的局外宝图 */
         const location = app.combatData.dropRegistrySystem.treasureLocation;
@@ -182,7 +200,7 @@ export class MapInitSystems extends BaseWindow {
             location.setSource('item:20006', profile);
         }
         await this._treasureBoxSystem.prepare();
-        await this.initProceduralWorld(mapPrefab, mapBundleName);
+        await this.initProceduralWorld(mapPrefab, mapBundleName, cityRoads);
         console.log(`[地图耗时] 系统初始化、宝箱准备与初始地形：${Date.now() - stageStartMs}ms`);
         stageStartMs = Date.now();
         await this.initHero();
@@ -938,7 +956,7 @@ export class MapInitSystems extends BaseWindow {
     }
 
     /** 初始化动态九宫格程序化世界 */
-    private async initProceduralWorld(mapPrefab: Prefab, mapBundleName: string) {
+    private async initProceduralWorld(mapPrefab: Prefab, mapBundleName: string, cityRoads?: CityRoadLayout) {
         /** 当前地图预制体目录内的全部资源 */
         const mapPrefabList = await app.loadResMgr.preloadBundleDir<Prefab>(mapBundleName, 'prefab', Prefab);
         /** 树木预制体列表 */
@@ -956,12 +974,23 @@ export class MapInitSystems extends BaseWindow {
         this.registerProceduralPrefabPoolList(terrainPoolKeyList, treePrefabList, poolKeyPrefix, 225, 1200);
         this.registerProceduralPrefabPoolList(terrainPoolKeyList, stonePrefabList, poolKeyPrefix, 225, 1500);
         this.registerProceduralPrefabPoolList(terrainPoolKeyList, grassPrefabList, poolKeyPrefix, 20, 600);
+        if (cityRoads !== undefined) {
+            /** 两种道路和三种建筑都使用同一个地形对象池入口。 */
+            const roads = this.collectProceduralPrefabList(mapPrefabList, /^road_[12]$/);
+            const buildings = this.collectProceduralPrefabList(mapPrefabList, /^architecture_[123]$/);
+            if (roads.length !== 2 || buildings.length !== 3) {
+                throw new Error('[MapInitSystems] map_3 道路或建筑预制体缺失');
+            }
+            this.registerProceduralPrefabPoolList(terrainPoolKeyList, roads, poolKeyPrefix, 36, 96);
+            this.registerProceduralPrefabPoolList(terrainPoolKeyList, buildings, poolKeyPrefix, 81, 180);
+        }
         await app.objectPoolManager.waitForRegisteredPoolWarmup(terrainPoolKeyList, (completedCount: number, totalCount: number) => {
             app.uiMgr.setLoadingGameWindowDescription(`正在生成地形 (${completedCount}/${totalCount})...`);
         });
         app.uiMgr.setLoadingGameWindowDescription('正在生成初始地形...');
         this._streamingWorld = new ChunkStreamingWorld({
             openChunksOnly: app.combatData.isEndlessMode,
+            cityRoads,
             mapRoot: this.views['mapRoot'],
             entityRoot: this.views['entityRoot'],
             mapPrefab: mapPrefab,

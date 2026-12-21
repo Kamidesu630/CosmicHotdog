@@ -68,7 +68,7 @@
   "1": {
     "bigLevel": 1,
     "mapKey": "forest",
-    "bundle": "map_1",
+    "bundle": "map_3",
     "name": "诡异森林",
     "spawnWave": "spawnWaveData1",
     "enemyMaxCount": 250,

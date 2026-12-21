@@ -307,7 +307,11 @@ test('正式续关保存包含当前穿戴和临时装备，复活次数跨续�
     save.restoreHeroBuild = () => {};
     state.combat.battleTimeSystem.restoreElapsedSeconds = () => {};
     state.combat.dropRegistrySystem.treasureLocation.rebaseRestoredTime = () => {};
-    state.combat.dropRegistrySystem.restoreLogicalRewards = async () => {};
+    state.combat.playerCollisionSystem = { cityRoads: null };
+    state.combat.dropRegistrySystem.restoreLogicalRewards = async (rows, cityRoads) => {
+        assert.deepEqual(rows, []);
+        assert.equal(cityRoads, null);
+    };
     state.combat.setBattleGoldGain = () => {};
     state.combat.initializeAffixRerollRemainCount = () => {};
     state.combat.initializeEntrySelectAdRemainCount = () => {};

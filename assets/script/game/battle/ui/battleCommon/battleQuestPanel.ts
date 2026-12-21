@@ -406,6 +406,9 @@ export class BattleQuestPanel extends BaseWindow {
         let position: Vec3;
         if (saved !== undefined) {
             position = new Vec3(saved.position.x, saved.position.y, saved.position.z);
+            /** 续局时已激活的方尖碑跟随当前城市道路。 */
+            const roads = app.combatData.playerCollisionSystem.cityRoads;
+            if (roads) roads.snapToWalkable(position.x, position.y, 25, position);
         } else {
             position = await this.findSideQuestSpawnPosition(Number(row.ring), isCurrent);
             if (!isCurrent()) {
