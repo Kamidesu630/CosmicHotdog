@@ -1,0 +1,38 @@
+{
+  "source": "assets/res/battle/tutorial/player/hero_1/spine/qqr.json",
+  "fps": 30,
+  "width": 437,
+  "height": 403,
+  "originFromTopLeftPx": {
+    "x": 243,
+    "y": 312
+  },
+  "animations": {
+    "animation": {
+      "frameCount": 1,
+      "durationSeconds": 0,
+      "finalPoseIncluded": false,
+      "transparentFrames": []
+    },
+    "die": {
+      "frameCount": 31,
+      "durationSeconds": 1,
+      "finalPoseIncluded": true,
+      "transparentFrames": [
+        31
+      ]
+    },
+    "idle": {
+      "frameCount": 120,
+      "durationSeconds": 4,
+      "finalPoseIncluded": false,
+      "transparentFrames": []
+    },
+    "run": {
+      "frameCount": 18,
+      "durationSeconds": 0.6000000238418579,
+      "finalPoseIncluded": false,
+      "transparentFrames": []
+    }
+  }
+}

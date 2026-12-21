@@ -1,0 +1,25 @@
+military-scout.png
+size: 1073,1465
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+military-scout
+  rotate: false
+  xy: 0, 0
+  size: 1073, 1465
+  orig: 1073, 1465
+  offset: 0, 0
+  index: -1
+
+muzzle-flash.png
+size: 96,72
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+muzzle-flash
+  rotate: false
+  xy: 0, 0
+  size: 96, 72
+  orig: 96, 72
+  offset: 0, 0
+  index: -1
