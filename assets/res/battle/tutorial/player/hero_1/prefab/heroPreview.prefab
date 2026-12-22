@@ -76,6 +76,12 @@
       },
       {
         "__id__": 5
+      },
+      {
+        "__id__": 11
+      },
+      {
+        "__id__": 13
       }
     ],
     "_prefab": {
@@ -96,9 +102,9 @@
     },
     "_lscale": {
       "__type__": "cc.Vec3",
-      "x": 0.376,
-      "y": 0.376,
-      "z": 0.376
+      "x": 0.237,
+      "y": 0.237,
+      "z": 0.237
     },
     "_mobility": 0,
     "_layer": 33554432,
@@ -124,13 +130,13 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 193.0500030517578,
-      "height": 282.489990234375
+      "width": 512,
+      "height": 512
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
-      "x": 0.5524475516184552,
-      "y": 0.02244327364423691
+      "x": 0.5,
+      "y": 0.0625
     },
     "_id": ""
   },
@@ -139,7 +145,7 @@
     "fileId": "a8tKtrWL9MxrjmlHOC9cLT"
   },
   {
-    "__type__": "sp.Skeleton",
+    "__type__": "cc.Sprite",
     "_name": "",
     "_objFlags": 0,
     "__editorExtras__": {},
@@ -160,23 +166,23 @@
       "b": 255,
       "a": 255
     },
-    "_skeletonData": {
-      "__uuid__": "d2bd59e6-5c66-4d3a-8c3a-7b332577a943",
-      "__expectedType__": "sp.SkeletonData"
+    "_spriteFrame": {
+      "__uuid__": "9657eb60-5d8c-4018-9f10-28c0b06029db@f9941",
+      "__expectedType__": "cc.SpriteFrame"
     },
-    "defaultSkin": "default",
-    "defaultAnimation": "idle",
-    "_premultipliedAlpha": true,
-    "_timeScale": 1,
-    "_preCacheMode": 0,
-    "_cacheMode": 0,
-    "_sockets": [],
-    "_useTint": false,
-    "_debugMesh": false,
-    "_debugBones": false,
-    "_debugSlots": false,
-    "_enableBatch": false,
-    "loop": true,
+    "_type": 0,
+    "_fillType": 0,
+    "_sizeMode": 0,
+    "_fillCenter": {
+      "__type__": "cc.Vec2",
+      "x": 0,
+      "y": 0
+    },
+    "_fillStart": 0,
+    "_fillRange": 0,
+    "_isTrimmedMode": false,
+    "_useGrayscale": false,
+    "_atlas": null,
     "_id": ""
   },
   {
@@ -235,5 +241,58 @@
     "fileId": "ec7IlWJdVDIZLicPgTZqdY",
     "instance": null,
     "targetOverrides": null
+  },
+  {
+    "__type__": "8c429ELJU1F+rgvkgu7hCXG",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 2
+    },
+    "_enabled": true,
+    "__prefab": {
+      "__id__": 12
+    },
+    "anchors": {
+      "__uuid__": "1d96e9d7-13c7-45c1-bbe5-aa81581019cf",
+      "__expectedType__": "cc.JsonAsset"
+    },
+    "bundleName": "tutorial",
+    "heroPath": "player/hero_1",
+    "_id": ""
+  },
+  {
+    "__type__": "cc.CompPrefabInfo",
+    "fileId": "hk3JAwiWSFzvUFc3nYgAOA"
+  },
+  {
+    "__type__": "cc.Animation",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 2
+    },
+    "_enabled": true,
+    "__prefab": {
+      "__id__": 14
+    },
+    "playOnLoad": true,
+    "_clips": [
+      {
+        "__uuid__": "a5bca164-8953-4f51-963c-b7b2eaade2fa",
+        "__expectedType__": "cc.AnimationClip"
+      }
+    ],
+    "_defaultClip": {
+      "__uuid__": "a5bca164-8953-4f51-963c-b7b2eaade2fa",
+      "__expectedType__": "cc.AnimationClip"
+    },
+    "_id": ""
+  },
+  {
+    "__type__": "cc.CompPrefabInfo",
+    "fileId": "x08hp8bp/fBKyUki39zvqw"
   }
 ]

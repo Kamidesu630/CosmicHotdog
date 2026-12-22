@@ -1,0 +1,16 @@
+{
+  "tab_on": 32,
+  "tab_off": 32,
+  "btn_gold_down": 32,
+  "btn_dark_down": 32,
+  "btn_red_down": 32,
+  "panel": 48,
+  "frame": 48,
+  "bar": 24,
+  "btn_gold": 32,
+  "btn_gray": 32,
+  "btn_dark": 32,
+  "btn_red": 32,
+  "fill": 10,
+  "tag_bg": 15
+}

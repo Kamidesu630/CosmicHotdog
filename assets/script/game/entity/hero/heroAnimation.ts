@@ -14,7 +14,7 @@ export class HeroAnimation extends BaseWindow {
      * HeroAnimation - 英雄动画控制
      *
      * 用途
-     * - 驱动骨骼动画播放（待机/跑动/攻击/跑射）；
+     * - 驱动序列帧或骨骼动画播放（待机/跑动/攻击/跑射）；
      * - 支持暂停/恢复。
      */
 
@@ -74,17 +74,16 @@ export class HeroAnimation extends BaseWindow {
         this.addListener();
     }
     public addListener(){
-        this._useClipAnimation = this.heroStatsScript.heroData.useFrameAnimation;
+        // 远端角色表可能晚于预制体更新，按 heroAnim 实际挂载的组件选择驱动。
+        this._clipAnimation = this.node.getComponent(Animation);
+        this._useClipAnimation = this._clipAnimation !== null;
         if (this._useClipAnimation) {
-            this._clipAnimation = this.node.getComponent(Animation);
-            
             this._clipAnimation.off(Animation.EventType.FINISHED, this.onClipAnimationFinished, this);
             this._animationComponent = null;
         } else {
             this._animationComponent = this.node.getComponent(sp.Skeleton);
 
             this._animationComponent.setCompleteListener(null);
-            this._clipAnimation = null;
         }
         this._isPaused = !app.commonModel.gameStatus;
         this._isPlayingDeadAnimation = false;
@@ -151,6 +150,7 @@ export class HeroAnimation extends BaseWindow {
     /** 同步跑动动画速度 */
     public syncMoveAnimationSpeed() {
         if (this._useClipAnimation) {
+            this._clipAnimation.getState(this.ANIM_RUN).speed = this._buildMoveAnimationTimeScale();
             return;
         }
         const entry = this._animationComponent.getCurrent(1);

@@ -68,7 +68,7 @@
   },
   {
     "__type__": "cc.animation.ComponentPath",
-    "component": "sp.Skeleton"
+    "component": "cc.UIRenderer"
   },
   {
     "__type__": "cc.animation.Channel",

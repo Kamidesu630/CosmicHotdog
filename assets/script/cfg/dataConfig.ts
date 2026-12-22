@@ -1,9 +1,9 @@
 import { LocalCacheMgr } from '../framework/manager/localCacheMgr';
 import { assetManager, AssetManager, JsonAsset, sys } from 'cc';
-import { BUILD, HTML5 } from 'cc/env';
+import { BUILD, HTML5, PREVIEW } from 'cc/env';
 
-/** Web 构建使用随包配置，支持 NAS 沙箱内启动。 */
-const USE_LOCAL_GAME_CONFIG = BUILD && HTML5;
+/** 编辑器预览和 Web 构建均使用本地 gameConfig 分包。 */
+const USE_LOCAL_GAME_CONFIG = PREVIEW || (BUILD && HTML5);
 /** 本地配置资源分包名称 */
 const LOCAL_GAME_CONFIG_BUNDLE_NAME = 'gameConfig';
 /** 游戏配置 CDN 根地址 

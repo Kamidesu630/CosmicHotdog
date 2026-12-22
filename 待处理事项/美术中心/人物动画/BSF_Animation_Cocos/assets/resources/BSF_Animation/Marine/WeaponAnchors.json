@@ -1,0 +1,212 @@
+{
+  "Idle": {
+    "fps": 8,
+    "loop": true,
+    "frames": [
+      {
+        "x": 262.57,
+        "y": 303.09,
+        "rotation": 0.8,
+        "visible": true
+      },
+      {
+        "x": 262.4,
+        "y": 305.75,
+        "rotation": 1.13,
+        "visible": true
+      },
+      {
+        "x": 262,
+        "y": 306.8,
+        "rotation": 0.8,
+        "visible": true
+      },
+      {
+        "x": 261.59,
+        "y": 305.63,
+        "rotation": 0,
+        "visible": true
+      },
+      {
+        "x": 261.43,
+        "y": 302.92,
+        "rotation": -0.8,
+        "visible": true
+      },
+      {
+        "x": 261.59,
+        "y": 300.26,
+        "rotation": -1.13,
+        "visible": true
+      },
+      {
+        "x": 262,
+        "y": 299.2,
+        "rotation": -0.8,
+        "visible": true
+      },
+      {
+        "x": 262.4,
+        "y": 300.37,
+        "rotation": 0,
+        "visible": true
+      }
+    ]
+  },
+  "Run": {
+    "fps": 16,
+    "loop": true,
+    "frames": [
+      {
+        "x": 266.25,
+        "y": 302.17,
+        "rotation": 1,
+        "visible": true
+      },
+      {
+        "x": 268.28,
+        "y": 311.69,
+        "rotation": 3.77,
+        "visible": true
+      },
+      {
+        "x": 269.01,
+        "y": 308.4,
+        "rotation": 3.77,
+        "visible": true
+      },
+      {
+        "x": 268.25,
+        "y": 299.72,
+        "rotation": 1,
+        "visible": true
+      },
+      {
+        "x": 266.95,
+        "y": 292.72,
+        "rotation": -1.77,
+        "visible": true
+      },
+      {
+        "x": 266.22,
+        "y": 293.52,
+        "rotation": -1.77,
+        "visible": true
+      },
+      {
+        "x": 266.25,
+        "y": 302.17,
+        "rotation": 1,
+        "visible": true
+      },
+      {
+        "x": 266.28,
+        "y": 311.69,
+        "rotation": 3.77,
+        "visible": true
+      },
+      {
+        "x": 265.55,
+        "y": 308.4,
+        "rotation": 3.77,
+        "visible": true
+      },
+      {
+        "x": 264.25,
+        "y": 299.72,
+        "rotation": 1,
+        "visible": true
+      },
+      {
+        "x": 263.49,
+        "y": 292.72,
+        "rotation": -1.77,
+        "visible": true
+      },
+      {
+        "x": 264.22,
+        "y": 293.52,
+        "rotation": -1.77,
+        "visible": true
+      }
+    ]
+  },
+  "Death": {
+    "fps": 12,
+    "loop": false,
+    "frames": [
+      {
+        "x": 262,
+        "y": 303,
+        "rotation": 0,
+        "visible": true
+      },
+      {
+        "x": 250.68,
+        "y": 310.6,
+        "rotation": -5,
+        "visible": true
+      },
+      {
+        "x": 241.34,
+        "y": 326.65,
+        "rotation": -8,
+        "visible": true
+      },
+      {
+        "x": 236.04,
+        "y": 349.15,
+        "rotation": -9,
+        "visible": true
+      },
+      {
+        "x": 238.05,
+        "y": 369.98,
+        "rotation": -8,
+        "visible": true
+      },
+      {
+        "x": 250.02,
+        "y": 386.52,
+        "rotation": -4,
+        "visible": true
+      },
+      {
+        "x": 269.88,
+        "y": 379.64,
+        "rotation": -57,
+        "visible": false
+      },
+      {
+        "x": 281.86,
+        "y": 364.62,
+        "rotation": -72,
+        "visible": false
+      },
+      {
+        "x": 290.23,
+        "y": 349.57,
+        "rotation": -88,
+        "visible": false
+      },
+      {
+        "x": 295.57,
+        "y": 342.04,
+        "rotation": -97,
+        "visible": false
+      },
+      {
+        "x": 289.82,
+        "y": 337.43,
+        "rotation": -92,
+        "visible": false
+      },
+      {
+        "x": 292.6,
+        "y": 342.32,
+        "rotation": -96,
+        "visible": false
+      }
+    ]
+  }
+}

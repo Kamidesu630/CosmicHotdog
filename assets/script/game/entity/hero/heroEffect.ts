@@ -1,4 +1,4 @@
-import { _decorator, Animation, AnimationClip, color, Node, sp } from 'cc';
+import { _decorator, Animation, AnimationClip, color, Node, UIRenderer } from 'cc';
 import app from '../../../app';
 import { AppEventType } from '../../../appEventType';
 import { BaseWindow } from '../../../framework/base/baseWindow';
@@ -208,8 +208,7 @@ export class HeroEffect extends BaseWindow {
     /** 停止复活无敌渐隐并恢复玩家身体不透明度 */
     private stopReviveInvincibleBlink() {
         this._heroInvincibleBlinkAnimation.stop();
-        const heroSpine = this.views["heroAnim"].getComponent(sp.Skeleton);
-        heroSpine.color = color(255,255,255,255);
+        this.views["heroAnim"].getComponent(UIRenderer).color = color(255, 255, 255, 255);
     }
 
     /** 运行无敌特效完整流程 */

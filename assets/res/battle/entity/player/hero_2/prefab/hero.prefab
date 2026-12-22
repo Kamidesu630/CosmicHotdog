@@ -373,6 +373,12 @@
       },
       {
         "__id__": 20
+      },
+      {
+        "__id__": 22
+      },
+      {
+        "__id__": 61
       }
     ],
     "_prefab": {
@@ -393,9 +399,9 @@
     },
     "_lscale": {
       "__type__": "cc.Vec3",
-      "x": 0.376,
-      "y": 0.376,
-      "z": 0.376
+      "x": 0.245,
+      "y": 0.245,
+      "z": 0.245
     },
     "_mobility": 0,
     "_layer": 1,
@@ -427,30 +433,30 @@
     },
     "_lpos": {
       "__type__": "cc.Vec3",
-      "x": -34.547637939453125,
-      "y": 82.30086517333984,
+      "x": 6.57,
+      "y": 176.91,
       "z": 0
     },
     "_lrot": {
       "__type__": "cc.Quat",
       "x": 0,
       "y": 0,
-      "z": 0.80328538238333,
-      "w": -0.5955943203635065
+      "z": 0,
+      "w": 1
     },
     "_lscale": {
       "__type__": "cc.Vec3",
-      "x": 0.9999999322017311,
-      "y": 1.0000000549274712,
-      "z": 1
+      "x": 1.5346938775510204,
+      "y": 1.5346938775510204,
+      "z": 1.5346938775510204
     },
     "_mobility": 0,
     "_layer": 1,
     "_euler": {
       "__type__": "cc.Vec3",
-      "x": -180,
-      "y": -180,
-      "z": -73.11002290936264
+      "x": 0,
+      "y": 0,
+      "z": 0
     },
     "_id": ""
   },
@@ -509,13 +515,13 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 231.61000061035156,
-      "height": 292.2300109863281
+      "width": 512,
+      "height": 512
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
-      "x": 0.5065411656908425,
-      "y": 0.015398829110027754
+      "x": 0.5,
+      "y": 0.0625
     },
     "_id": ""
   },
@@ -524,7 +530,7 @@
     "fileId": "bfPIrY4UZNE6lAVUVpsQFh"
   },
   {
-    "__type__": "sp.Skeleton",
+    "__type__": "cc.Sprite",
     "_name": "",
     "_objFlags": 0,
     "__editorExtras__": {},
@@ -545,27 +551,23 @@
       "b": 255,
       "a": 255
     },
-    "_skeletonData": {
-      "__uuid__": "4cb360ff-5d5f-4646-b08d-fcb1a8e6776f",
-      "__expectedType__": "sp.SkeletonData"
+    "_spriteFrame": {
+      "__uuid__": "17f9fb9d-8bb1-4abe-a68c-fe5d4193de67@f9941",
+      "__expectedType__": "cc.SpriteFrame"
     },
-    "defaultSkin": "default",
-    "defaultAnimation": "idle",
-    "_premultipliedAlpha": false,
-    "_timeScale": 1,
-    "_preCacheMode": 0,
-    "_cacheMode": 0,
-    "_sockets": [
-      {
-        "__id__": 22
-      }
-    ],
-    "_useTint": false,
-    "_debugMesh": false,
-    "_debugBones": false,
-    "_debugSlots": false,
-    "_enableBatch": false,
-    "loop": true,
+    "_type": 0,
+    "_fillType": 0,
+    "_sizeMode": 0,
+    "_fillCenter": {
+      "__type__": "cc.Vec2",
+      "x": 0,
+      "y": 0
+    },
+    "_fillStart": 0,
+    "_fillRange": 0,
+    "_isTrimmedMode": false,
+    "_useGrayscale": false,
+    "_atlas": null,
     "_id": ""
   },
   {
@@ -573,11 +575,24 @@
     "fileId": "3ambO0kYZPqJRJVZ3byAdF"
   },
   {
-    "__type__": "sp.Skeleton.SpineSocket",
-    "path": "root/all/q7/q8/q17/q18/q23/q28",
-    "target": {
-      "__id__": 14
-    }
+    "__type__": "8c429ELJU1F+rgvkgu7hCXG",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 13
+    },
+    "_enabled": true,
+    "__prefab": {
+      "__id__": 60
+    },
+    "anchors": {
+      "__uuid__": "bea194fb-b94f-4fda-95c4-d90462287c26",
+      "__expectedType__": "cc.JsonAsset"
+    },
+    "bundleName": "player",
+    "heroPath": "hero_2",
+    "_id": ""
   },
   {
     "__type__": "cc.PrefabInfo",
@@ -1336,5 +1351,46 @@
     "fileId": "ec7IlWJdVDIZLicPgTZqdY",
     "instance": null,
     "targetOverrides": null
+  },
+  {
+    "__type__": "cc.CompPrefabInfo",
+    "fileId": "g8iFOAvUvSMVQIyrr+QlIQ"
+  },
+  {
+    "__type__": "cc.Animation",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 13
+    },
+    "_enabled": true,
+    "__prefab": {
+      "__id__": 62
+    },
+    "playOnLoad": false,
+    "_clips": [
+      {
+        "__uuid__": "5e57e6b9-23fb-44c5-b0c4-b5e8bc907baf",
+        "__expectedType__": "cc.AnimationClip"
+      },
+      {
+        "__uuid__": "51d01bb5-442a-44af-b75a-c626153c6b9c",
+        "__expectedType__": "cc.AnimationClip"
+      },
+      {
+        "__uuid__": "af9c7f6d-3573-4996-9ab2-594fcb2f86e5",
+        "__expectedType__": "cc.AnimationClip"
+      }
+    ],
+    "_defaultClip": {
+      "__uuid__": "5e57e6b9-23fb-44c5-b0c4-b5e8bc907baf",
+      "__expectedType__": "cc.AnimationClip"
+    },
+    "_id": ""
+  },
+  {
+    "__type__": "cc.CompPrefabInfo",
+    "fileId": "3cWQ2QyX8xIb4DiI34URvw"
   }
 ]
