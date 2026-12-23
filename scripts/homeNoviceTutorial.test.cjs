@@ -11,7 +11,7 @@ const { extractClass } = require('./phase0TestHelpers.cjs');
 /** 使用正式启动界面检查入口，模拟一次游戏启动或对局结束后的进入 */
 async function enterHome(highestClearedMapId, shown = [], alive = true) {
     /** 已显示记录及实际加载调用 */
-    const calls = { steps: [], loads: [], attached: 0, released: 0 };
+    const calls = { steps: [], loads: [], attached: 0, released: 0, refreshes: 0 };
     /** 当前进入时的账号与资源服务 */
     const app = { userModel: { highestClearedMapId, hasShownHomeTutorial: flag => shown.includes(flag) },
         loadResMgr: { async loadAsset(...args) { calls.loads.push(args); return {}; } } };
@@ -25,6 +25,7 @@ async function enterHome(highestClearedMapId, shown = [], alive = true) {
     /** 当前启动界面 */
     const window = new Start();
     window.node = { alive };
+    window.queueGameCircleRefresh = () => calls.refreshes++;
     window.views = { stats: { name: 'stats' }, hero: { name: 'hero' }, equip: { name: 'equip' },
         novice: { addComponent: () => ({ alive: true, destroy() { calls.released++; } }),
             addChild() { calls.attached++; } } };
@@ -38,6 +39,7 @@ test('装备初始开放且不展示装备教程，连续通关只按天赋、�
         const result = await enterHome(level);
         assert.deepEqual(result.steps.map(step => step.flag), flags);
         assert.equal(result.loads.length, flags.length > 0 ? 1 : 0);
+        assert.equal(result.refreshes, flags.length > 0 ? 2 : 0);
         if (flags.length > 0) assert.deepEqual(result.loads[0].filter(arg => typeof arg === 'string'), ['prefab/noviceTipsWindow_2', 'commonWindow']);
     }
     assert.deepEqual((await enterHome(5, [1])).steps.map(step => step.flag), [2]);
@@ -46,6 +48,7 @@ test('装备初始开放且不展示装备教程，连续通关只按天赋、�
     const destroyed = await enterHome(5, [], false);
     assert.equal(destroyed.attached, 0);
     assert.equal(destroyed.released, 1);
+    assert.equal(destroyed.refreshes, 1);
 });
 
 test('未通关的新账号点击装备入口直接打开装备界面', () => {

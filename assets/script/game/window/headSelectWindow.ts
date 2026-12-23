@@ -85,9 +85,9 @@ export class HeadSelectWindow extends CommonPopupWindow {
     private async loadHeroHeadSprite(heroHeadNode: Node, heroRuntime: HeroRuntime, refreshVersion: number) {
         /** 角色头像资源 */
         const heroHeadSpriteFrame = await app.loadResMgr.loadAsset<SpriteFrame>(
-            `${heroRuntime.headPath}/spriteFrame`,
+            (heroRuntime.heroId === 1 ? 'airborne_face' : 'marine_face') + '/spriteFrame',
             SpriteFrame,
-            heroRuntime.bundle,
+            'lobbyArt',
         );
         if (!this.isHeroHeadRefreshValid(refreshVersion) || !isValid(heroHeadNode, true)) {
             return;

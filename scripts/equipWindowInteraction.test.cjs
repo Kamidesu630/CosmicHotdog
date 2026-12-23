@@ -10,7 +10,7 @@ const { cc, buildPrefab, VerticalVirtualList } = require('./virtualListTestHelpe
 /** 项目根目录 */
 const root = path.resolve(__dirname, '..');
 /** 使用真实预制体的节点与文字构建交互测试环境 */
-function createContext() {
+function createContext(lobby = false) {
     /** 节点统一使用共享引擎替身。 */
     const { Node } = cc;
     /** 界面基类，保存实际绑定的点击回调 */
@@ -57,12 +57,16 @@ function createContext() {
         },
         combatPowerWeightData: { calculate: () => ({ totalPower: 15 }) },
     };
+    /** 两页共享浏览状态 */
+    const LobbyPage = { heroId: 0 };
     /** 正式脚本的运行依赖 */
     const dependencies = {
+        './lobbyPage': { LobbyPage },
+        './lobbyPortrait': { LobbyPortrait: class { refresh(id) { this.heroId = id; } } },
         cc: { ...cc, instantiate: cc.instantiate,
             director: { getScene: () => ({ getComponentInChildren: () => ({ node: canvas }) }) } },
         '../../framework/base/baseWindow': { BaseWindow }, '../../app': { default: app },
-        '../../appEventType': {}, '../common/itemIcon': {}, '../../cfg/heroStarGrowthData': { HERO_MAX_STAR: 5 },
+        '../../appEventType': { AppEventType: {} }, '../common/itemIcon': {}, '../../cfg/heroStarGrowthData': { HERO_MAX_STAR: 5 },
         '../battle/systems/battlePauseSystem': { BattlePauseReason: { BACKPACK: 'backpack' } },
         '../../framework/base/verticalVirtualList': { VerticalVirtualList },
     };
@@ -89,15 +93,90 @@ function createContext() {
     window._itemTemplate = buildPrefab('assets/res/common/prefab/itemIcon.prefab');
     window._content.addChild(window._itemTemplate);
     window.createView = node => ({ node, uid: 0, itemId: 0, itemIcon: { setData() {}, showEmpty() {} } });
-    window.initializeWarehouseList();
-    window.initializeWarehouseControls();
+    if (!lobby) {
+        window.initializeWarehouseList();
+        window.initializeWarehouseControls();
+    } else {
+        /** 读取正式交付图层，测试与图层索引的关联 */
+        const layout = JSON.parse(fs.readFileSync(path.join(root, 'assets/res/lobby/ui/lobbyArt/02_Equipment.json'), 'utf8'));
+        /** 模拟大厅渲染节点 */
+        const page = window._page = {
+            root: new Node('page'),
+            layers: layout.layers.map(layer => {
+                /** 图片或文字节点 */
+                const node = new Node(layer.id);
+                node.addComponent(cc.UITransform).setContentSize(layer.w, layer.h);
+                node.addComponent(layer.type === 'text' ? cc.Label : cc.Sprite);
+                node.setPosition(layer.x + layer.w / 2 - 375, 667 - layer.y - layer.h / 2);
+                node.setSiblingIndex = () => {};
+                return node;
+            }),
+            click(index, callback) { this.layers[index].click = callback; },
+            text(index, value) { this.layers[index].getComponent(cc.Label).string = value; },
+            sprite(index, id) { this.layers[index].getComponent(cc.Sprite).spriteFrame = id; },
+            frame: id => id,
+        };
+        for (const node of page.layers) page.root.addChild(node);
+        /** 模拟 Cocos 节点重挂 */
+        function setParent(parent) { parent.addChild(this); }
+        window.views.warehouse.setParent = setParent;
+        window.views.mainContent_2.getChildByName('title').getChildByName('layout').getChildByName('type_5')
+            .getChildByName('btn').getChildByName('list').setParent = setParent;
+        for (let index = 1; index <= 6; index++) {
+            /** 真实装备预制体 */
+            const slot = window.views[`equip_${index}`] = cc.instantiate(window._itemTemplate);
+            slot.setParent = setParent;
+        }
+        window.views.warehouse.getComponent(cc.ScrollView).getMaxScrollOffset = () =>
+            new cc.Vec2(0, window._content.getComponent(cc.UITransform).height - 186);
+        app.notification = { on() {} };
+        app.heroDataSystem.getHeroData = () => ({ unlocked: true, outGameLevel: starLevel });
+        app.heroDataSystem.isHeroUnlocked = () => true;
+        app.userModel.equipment.getSlotInstances = () => Array(6).fill(null);
+        window._heroId = 1;
+        window.initializeLobbyEquipment();
+    }
     /** 获取当前展示的实例顺序 */
     const visible = () => window._content.children.filter(row => row.active).sort((left, right) => right.position.y - left.position.y)
         .flatMap(row => row.children.filter(node => node.active).map(node => window._itemViews.get(node).uid));
     /** 分类按钮容器 */
     const filters = window.views.mainContent_2.getChildByName('title').getChildByName('layout');
-    return { window, app, warehouse, visible, filters, canvas, Node, setStars: value => { starLevel = value; } };
+    return { window, app, warehouse, visible, filters, canvas, Node, LobbyPage, setStars: value => { starLevel = value; } };
 }
+
+test('大厅装备六列两行，切换浏览不出战，批量穿脱只传浏览编号', () => {
+    /** 新大厅及正式虚拟列表 */
+    const { window, app, warehouse, visible, LobbyPage } = createContext(true);
+    /** 交付图层和仓库滚动组件 */
+    const layers = window._page.layers, scroll = window.views.warehouse.getComponent(cc.ScrollView);
+    assert.equal(window._warehouseColumnCount, 6);
+    assert.equal(window._itemViews.size, 24);
+    assert.equal(layers[110].active, false);
+    assert.equal(layers[57].name, 'avatar');
+    layers[57].click();
+    assert.equal(LobbyPage.heroId, 2);
+    assert.equal(window._portrait.heroId, 2);
+    assert.equal(app.userModel.useHeroId, 1);
+    assert.equal(layers[58].position.x, layers[55].position.x);
+    /** 记录实际收到的角色编号 */
+    const calls = [];
+    app.userModel.equipment.unequipAll = id => calls.push(['卸', id]);
+    app.userModel.equipment.equipAll = id => calls.push(['穿', id]);
+    layers[111].click();
+    layers[113].click();
+    assert.deepEqual(calls, [['卸', 2], ['穿', 2]]);
+    layers[60].click();
+    assert.equal(LobbyPage.heroId, 1);
+    warehouse.push(...warehouse.map(item => ({ ...item, uid: item.uid + 7 })));
+    window.refreshWarehouse();
+    assert.equal(scroll.getMaxScrollOffset().y, 93);
+    assert.equal(layers[110].active, true);
+    scroll.scrollToOffset(new cc.Vec2(0, 93));
+    layers[65].click();
+    assert.equal(scroll.getScrollOffset().y, 0);
+    assert.deepEqual(visible(), [1, 8]);
+    assert.equal(layers[110].active, false);
+});
 
 test('全部、武器、防具、饰品筛选互斥，保留节点并正确隐藏多余条目', () => {
     /** 当前窗口与类别按钮 */

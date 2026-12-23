@@ -134,22 +134,25 @@ test('动态描述缺少必需数值时暴露错误，其他技能沿用原描�
 test('角色窗口使用当前等级的动态描述，忽略拆分表中的过时说明', async () => {
     /** 通过真实运行缓存提供二级描述。 */
     const runtime = await createRuntime();
-    /** 标签边界与节点替身。 */
-    const Label = class {};
-    const makeNode = () => ({ active: false, getChildByName: () => ({ getComponent: () => ({ string: '' }) }) });
-    /** 只替换引擎和角色等级查询，执行正式刷新方法。 */
+    /** 图标与文本替身 */
+    const layers = Array.from({ length: 75 }, () => ({ getComponent() { return this; } }));
+    /** 正式刷新方法 */
     const Hero = extractClass('assets/script/game/window/heroWindow.ts', ['refreshSkillList'], {
-        Label, app: { skillRuntimeData: runtime, heroDataSystem: { getHeroSkillLevels: () => new Map([[103, 1], [104, 2], [102, 2]]) } },
+        Sprite: 'Sprite', SpriteFrame: 'SpriteFrame', isValid: () => true,
+        app: { skillRuntimeData: runtime, heroDataSystem: { getHeroSkillLevels: () => new Map([[103, 1], [104, 2], [102, 2]]) },
+            heroRuntimeData: { getHeroRuntime: () => ({ useSkillList: [104, 103, 102] }) },
+            loadResMgr: { loadAsset: async path => path } },
     });
-    /** 窗口容器及故意错误的原始表说明。 */
-    const hero = Object.assign(new Hero(), { _passiveSkillNode: makeNode(), _normalSkillNodeList: [makeNode(), makeNode()],
+    /** 当前角色展示层 */
+    const hero = Object.assign(new Hero(), { heroId: 1, skillVersion: 0, page: { layers, text(i, text) { layers[i].text = text; } },
         _skillTipsViewList: Array.from({ length: 3 }, () => ({ tipsLabel: { string: '' }, titleLabel: { string: '' } })),
-        hideAllSkillTipsImmediately() {}, isHeroPassiveSkill: id => id === 103,
-        getSkillData: (id, level) => ({ name: String(id), level, desc: '过时静态说明' }), loadSkillIcon: async () => {} });
-    await hero.refreshSkillList({ heroId: 1, useSkillList: [104, 103, 102] }, 1);
+        hideAllSkillTipsImmediately() {} });
+    await hero.refreshSkillList();
+    assert.equal(layers[70].spriteFrame, runtime.getSkillRuntimeConfig(104, 2).iconPath + '/spriteFrame');
+    assert.equal(layers[71].text, runtime.getSkillRuntimeConfig(104, 2).skillName);
     assert.equal(hero._skillTipsViewList[1].tipsLabel.string.replace(/<[^>]+>/g, ''), runtime.getSkillRuntimeConfig(104, 2).desc);
     assert.equal(hero._skillTipsViewList[2].tipsLabel.string.replace(/<[^>]+>/g, ''), runtime.getSkillRuntimeConfig(102, 2).desc);
-    assert.deepEqual(hero._skillTipsViewList.map(view => view.titleLabel.string), ['103·Lv.1', '104·Lv.2', '102·Lv.2']);
+    assert.deepEqual(hero._skillTipsViewList.map(view => view.titleLabel.string), [103, 104, 102].map(id => runtime.getSkillRuntimeConfig(id).skillName + (id === 103 ? '·Lv.1' : '·Lv.2')));
     assert.ok(hero._skillTipsViewList[1].tipsLabel.string.includes('<color=#CA5100>97.75%</color>'));
     assert.ok(hero._skillTipsViewList[1].tipsLabel.string.startsWith('<color=#1D0D27><b>冷却'));
     assert.match(hero._skillTipsViewList[1].tipsLabel.string, /<color=#CA5100>\d+<\/color>秒/);
@@ -313,25 +316,19 @@ test('十一种普通武器逐级升级和降级均切换整行配置，缺级�
     assert.throws(() => missing.getSkillRuntimeConfig(1006, 2), /技能等级配置不存在/);
 });
 
-test('英雄窗口按技能编号和指定等级显示配置，缺失及重复直接报错', () => {
-    /** 可替换的技能拆分表。 */
-    let rune = readConfig('runeStrike');
-    /** 当前正式窗口读取方法。 */
-    const HeroWindow = extractClass('assets/script/game/window/heroWindow.ts', ['getSkillData'], {
-        app: { dataConfig: { getTable: name => name === 'runeStrike' ? rune : readConfig(name) } },
-    });
-    /** 窗口读取实例。 */
-    const window = new HeroWindow();
-    assert.equal(window.getSkillData(1006).name, '符箓');
-    assert.equal(window.getSkillData(10006).name, '通天箓');
-    assert.equal(window.getSkillData(104).level, 1);
-    assert.equal(window.getSkillData(104, 2).level, 2);
-    assert.equal(window.getSkillData(102, 2).level, 2);
-    rune = { arbitrary: Object.values(rune).find(row => row.skillId === 1006 && row.level === 1) };
-    assert.equal(window.getSkillData(1006).skillId, 1006);
-    assert.throws(() => window.getSkillData(10006), /等级配置不存在/);
-    rune.another = rune.arbitrary;
-    assert.throws(() => window.getSkillData(1006), /等级配置重复/);
+test('英雄窗口使用的技能运行缓存按编号和指定等级读取，缺失及重复直接报错', async () => {
+    /** 界面与战斗共享的真实技能运行缓存 */
+    const runtime = await createRuntime();
+    assert.equal(runtime.getSkillRuntimeConfig(1006).skillName, '符箓');
+    assert.equal(runtime.getSkillRuntimeConfig(10006).skillName, '通天箓');
+    assert.equal(runtime.getSkillRuntimeConfig(104).level, 1);
+    assert.equal(runtime.getSkillRuntimeConfig(104, 2).level, 2);
+    assert.equal(runtime.getSkillRuntimeConfig(102, 2).level, 2);
+    assert.throws(() => runtime.getSkillRuntimeConfig(104, 7), /等级配置不存在/);
+    /** 重复等级的拆分表 */
+    const runeStrike = readConfig('runeStrike');
+    runeStrike.another = Object.values(runeStrike)[0];
+    await assert.rejects(createRuntime({ runeStrike }), /等级配置重复/);
 });
 
 test('怪物技能按编号和等级缓存，应用组件时排除新增元数据', () => {

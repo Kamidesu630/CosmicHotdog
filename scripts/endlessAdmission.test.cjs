@@ -277,19 +277,17 @@ test('跨午夜加载完成时仅扣申请日，次日仍有免费次数', () =>
     assert.equal(user.endlessFreeRemainCount, 0);
 });
 
-test('复用现有无尽按钮和富文本，剩余次数样式与零次显示正确', () => {
-    /** 验证现有预制体中的固定层级与组件，避免代码接错节点。 */
-    const prefab = JSON.parse(fs.readFileSync('assets/res/lobby/ui/startWindow/prefab/window/startWindow.prefab', 'utf8'));
-    const button = prefab.find(node => node._name === 'startBtn_2');
-    const textNode = button._children.map(ref => prefab[ref.__id__]).find(node => node._name === 'txt');
-    assert.equal(textNode._components.some(ref => prefab[ref.__id__].__type__ === 'cc.RichText'), true);
-    /** 执行真实文本更新方法，检查富文本样式与次数。 */
-    const { app, window } = createWindow(1), text = { string: '' };
-    window.views = { startBtn_2: { getChildByName: () => ({ getComponent: () => text }) } };
+test('大厅无尽入口使用真实免费次数并显示零次', () => {
+    /** 正式布局与对应文本更新 */
+    const { app, window } = createWindow(1);
+    const layers = require('../assets/res/lobby/ui/lobbyArt/01_Home.json').layers;
+    assert.equal(layers[38].text, '今日免费次数');
+    assert.equal(layers[39].type, 'text');
+    const output = {};
+    window.page = { text(index, value) { output[index] = value; } };
     window.refreshEndlessEntryCount();
-    assert.match(text.string, /<b><outline color=#000000 width=2><color=#FFFFFF>/);
-    assert.match(text.string, /<color=#FFA300>1\/1<\/color>/);
+    assert.equal(output[39], '1/1');
     app.userModel.endlessFreeRemainCount = 0;
     window.refreshEndlessEntryCount();
-    assert.match(text.string, /<color=#FFA300>0\/1<\/color>/);
+    assert.equal(output[39], '0/1');
 });

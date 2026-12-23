@@ -1,0 +1,349 @@
+{
+  "width": 750,
+  "height": 1334,
+  "origin": "top-left",
+  "layers": [
+    {
+      "id": "backdrop",
+      "path": "07_Settings/dim.png",
+      "x": 0,
+      "y": 0,
+      "w": 750,
+      "h": 1334,
+      "slice": 0
+    },
+    {
+      "id": "panel",
+      "path": "07_Settings/panel.png",
+      "x": 51,
+      "y": 236,
+      "w": 648,
+      "h": 866,
+      "slice": 48
+    },
+    {
+      "id": "header",
+      "path": "07_Settings/title.png",
+      "x": 165,
+      "y": 194,
+      "w": 420,
+      "h": 100,
+      "slice": 0
+    },
+    {
+      "id": "heading",
+      "text": "设置",
+      "x": 375,
+      "y": 241,
+      "size": 44,
+      "color": "#ffda48",
+      "stroke": 6
+    },
+    {
+      "id": "close",
+      "path": "07_Settings/close.png",
+      "x": 633,
+      "y": 209,
+      "w": 77,
+      "h": 77,
+      "slice": 0
+    },
+    {
+      "id": "soundRow",
+      "path": "07_Settings/row.png",
+      "x": 96,
+      "y": 326,
+      "w": 558,
+      "h": 96,
+      "slice": 0
+    },
+    {
+      "id": "soundIcon",
+      "path": "07_Settings/sound.png",
+      "x": 113,
+      "y": 339,
+      "w": 70,
+      "h": 70,
+      "slice": 0
+    },
+    {
+      "id": "soundName",
+      "text": "音效",
+      "x": 289,
+      "y": 372,
+      "size": 32,
+      "color": "#fff9e6",
+      "stroke": 5
+    },
+    {
+      "id": "sound",
+      "path": "07_Settings/switch_on.png",
+      "x": 427,
+      "y": 341,
+      "w": 194,
+      "h": 66,
+      "slice": 0
+    },
+    {
+      "id": "soundValue",
+      "text": "开",
+      "x": 483,
+      "y": 372,
+      "size": 26,
+      "color": "#251b10",
+      "stroke": 0
+    },
+    {
+      "id": "musicRow",
+      "path": "07_Settings/row.png",
+      "x": 96,
+      "y": 440,
+      "w": 558,
+      "h": 96,
+      "slice": 0
+    },
+    {
+      "id": "musicIcon",
+      "path": "07_Settings/music.png",
+      "x": 113,
+      "y": 453,
+      "w": 70,
+      "h": 70,
+      "slice": 0
+    },
+    {
+      "id": "musicName",
+      "text": "音乐",
+      "x": 289,
+      "y": 486,
+      "size": 32,
+      "color": "#fff9e6",
+      "stroke": 5
+    },
+    {
+      "id": "music",
+      "path": "07_Settings/switch_on.png",
+      "x": 427,
+      "y": 455,
+      "w": 194,
+      "h": 66,
+      "slice": 0
+    },
+    {
+      "id": "musicValue",
+      "text": "开",
+      "x": 483,
+      "y": 486,
+      "size": 26,
+      "color": "#251b10",
+      "stroke": 0
+    },
+    {
+      "id": "vibrationRow",
+      "path": "07_Settings/row.png",
+      "x": 96,
+      "y": 554,
+      "w": 558,
+      "h": 96,
+      "slice": 0
+    },
+    {
+      "id": "vibrationIcon",
+      "path": "07_Settings/vibration.png",
+      "x": 113,
+      "y": 567,
+      "w": 70,
+      "h": 70,
+      "slice": 0
+    },
+    {
+      "id": "vibrationName",
+      "text": "震动",
+      "x": 289,
+      "y": 600,
+      "size": 32,
+      "color": "#fff9e6",
+      "stroke": 5
+    },
+    {
+      "id": "vibration",
+      "path": "07_Settings/switch_on.png",
+      "x": 427,
+      "y": 569,
+      "w": 194,
+      "h": 66,
+      "slice": 0
+    },
+    {
+      "id": "vibrationValue",
+      "text": "开",
+      "x": 483,
+      "y": 600,
+      "size": 26,
+      "color": "#251b10",
+      "stroke": 0
+    },
+    {
+      "id": "joystickRow",
+      "path": "07_Settings/row.png",
+      "x": 96,
+      "y": 668,
+      "w": 558,
+      "h": 96,
+      "slice": 0
+    },
+    {
+      "id": "joystickIcon",
+      "path": "07_Settings/joystick.png",
+      "x": 113,
+      "y": 681,
+      "w": 70,
+      "h": 70,
+      "slice": 0
+    },
+    {
+      "id": "joystickName",
+      "text": "摇杆模式",
+      "x": 289,
+      "y": 714,
+      "size": 32,
+      "color": "#fff9e6",
+      "stroke": 5
+    },
+    {
+      "id": "joystick",
+      "path": "07_Settings/switch_off.png",
+      "x": 427,
+      "y": 683,
+      "w": 194,
+      "h": 66,
+      "slice": 0
+    },
+    {
+      "id": "joystickValue",
+      "text": "手动",
+      "x": 563,
+      "y": 714,
+      "size": 26,
+      "color": "#fff9e6",
+      "stroke": 4
+    },
+    {
+      "id": "layoutRow",
+      "path": "07_Settings/row.png",
+      "x": 96,
+      "y": 782,
+      "w": 558,
+      "h": 96,
+      "slice": 0
+    },
+    {
+      "id": "layoutIcon",
+      "path": "07_Settings/layout.png",
+      "x": 113,
+      "y": 795,
+      "w": 70,
+      "h": 70,
+      "slice": 0
+    },
+    {
+      "id": "layoutName",
+      "text": "技能布局",
+      "x": 289,
+      "y": 828,
+      "size": 32,
+      "color": "#fff9e6",
+      "stroke": 5
+    },
+    {
+      "id": "layout",
+      "path": "07_Settings/side_right.png",
+      "x": 427,
+      "y": 797,
+      "w": 194,
+      "h": 66,
+      "slice": 0
+    },
+    {
+      "id": "abandon",
+      "path": "07_Settings/btn_red.png",
+      "x": 96,
+      "y": 920,
+      "w": 253,
+      "h": 85,
+      "slice": 32
+    },
+    {
+      "id": "abandonText",
+      "text": "放弃战斗",
+      "x": 222,
+      "y": 960,
+      "size": 31,
+      "color": "#fff9e6",
+      "stroke": 5
+    },
+    {
+      "id": "save",
+      "path": "07_Settings/btn_gold.png",
+      "x": 401,
+      "y": 920,
+      "w": 253,
+      "h": 85,
+      "slice": 32
+    },
+    {
+      "id": "saveText",
+      "text": "保存并退出",
+      "x": 527,
+      "y": 960,
+      "size": 31,
+      "color": "#261b0c",
+      "stroke": 0
+    },
+    {
+      "id": "uid",
+      "text": "UID: 未登录",
+      "x": 375,
+      "y": 1046,
+      "size": 19,
+      "color": "#adbed5",
+      "stroke": 2
+    },
+    {
+      "id": "railL",
+      "path": "07_Settings/rail.png",
+      "x": 104,
+      "y": 1042,
+      "w": 168,
+      "h": 10,
+      "slice": 0
+    },
+    {
+      "id": "railR",
+      "path": "07_Settings/rail.png",
+      "x": 478,
+      "y": 1042,
+      "w": 168,
+      "h": 10,
+      "slice": 0
+    },
+    {
+      "id": "leftLabel",
+      "text": "左侧",
+      "x": 477,
+      "y": 828,
+      "size": 25,
+      "color": "#fff9e6",
+      "stroke": 5
+    },
+    {
+      "id": "rightLabel",
+      "text": "右侧",
+      "x": 570,
+      "y": 828,
+      "size": 25,
+      "color": "#231604",
+      "stroke": 0
+    }
+  ]
+}

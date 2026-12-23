@@ -1,0 +1,170 @@
+{
+  "06_HUD/slot.png": [
+    144,
+    144
+  ],
+  "06_HUD/cooldown.png": [
+    192,
+    192
+  ],
+  "06_HUD/trail.png": [
+    128,
+    128
+  ],
+  "06_HUD/dna.png": [
+    128,
+    128
+  ],
+  "06_HUD/speed.png": [
+    128,
+    128
+  ],
+  "06_HUD/bag.png": [
+    128,
+    128
+  ],
+  "06_HUD/tile_on.png": [
+    160,
+    160
+  ],
+  "06_HUD/ring.png": [
+    192,
+    192
+  ],
+  "06_HUD/panel.png": [
+    360,
+    360
+  ],
+  "06_HUD/unfold.png": [
+    172,
+    108
+  ],
+  "06_HUD/strike.png": [
+    128,
+    128
+  ],
+  "06_HUD/hex.png": [
+    192,
+    192
+  ],
+  "06_HUD/pause.png": [
+    96,
+    96
+  ],
+  "06_HUD/objective.png": [
+    88,
+    88
+  ],
+  "06_HUD/level.png": [
+    156,
+    76
+  ],
+  "06_HUD/fill.png": [
+    280,
+    28
+  ],
+  "06_HUD/bar.png": [
+    320,
+    62
+  ],
+  "06_HUD/status.png": [
+    36,
+    36
+  ],
+  "06_HUD/burst.png": [
+    128,
+    128
+  ],
+  "06_HUD/shade.png": [
+    192,
+    192
+  ],
+  "06_HUD/battle.png": [
+    128,
+    128
+  ],
+  "06_HUD/mission.png": [
+    552,
+    92
+  ],
+  "06_HUD/tile.png": [
+    160,
+    160
+  ],
+  "06_HUD/counter.png": [
+    404,
+    96
+  ],
+  "06_HUD/fold.png": [
+    172,
+    108
+  ],
+  "07_Settings/side_left.png": [
+    372,
+    128
+  ],
+  "07_Settings/switch_off.png": [
+    372,
+    128
+  ],
+  "07_Settings/btn_gold.png": [
+    320,
+    100
+  ],
+  "07_Settings/layout.png": [
+    128,
+    128
+  ],
+  "07_Settings/sound.png": [
+    128,
+    128
+  ],
+  "07_Settings/music.png": [
+    128,
+    128
+  ],
+  "07_Settings/close.png": [
+    152,
+    152
+  ],
+  "07_Settings/panel.png": [
+    360,
+    360
+  ],
+  "07_Settings/rail.png": [
+    428,
+    24
+  ],
+  "07_Settings/switch_on.png": [
+    372,
+    128
+  ],
+  "07_Settings/joystick.png": [
+    128,
+    128
+  ],
+  "07_Settings/row.png": [
+    1080,
+    188
+  ],
+  "07_Settings/dim.png": [
+    8,
+    8
+  ],
+  "07_Settings/btn_red.png": [
+    320,
+    100
+  ],
+  "07_Settings/vibration.png": [
+    128,
+    128
+  ],
+  "07_Settings/title.png": [
+    420,
+    100
+  ],
+  "07_Settings/side_right.png": [
+    372,
+    128
+  ]
+}

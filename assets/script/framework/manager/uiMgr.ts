@@ -128,10 +128,24 @@ export class UIMgr extends BaseMgr {
         script.isBottomAnimation = config.isBottomAnimation === true;
         script.isTipsAnimation = config.isTipsAnimation === true;
         if (script.isBottomAnimation) {
-            node.addComponent(UIOpacity);
+            node.addComponent(UIOpacity).opacity = playShowAnimation ? 0 : 255;
         }
         if (!playShowAnimation) {
             return script;
+        }
+        // 从大厅直达与引导打开时，同样等待可用首屏，失败释放遮罩以便重试。
+        if (script.isBottomAnimation) {
+            try {
+                /** 页面异步加载结果 */
+                const ready = await script.uiReady;
+                if (!isValid(node, true)) return null;
+                if (!ready) throw new Error('首屏初始化失败');
+            } catch (error) {
+                if (isValid(node, true)) script.closeImmediately();
+                console.error('[UiMgr] 窗口打开失败', eventName, error);
+                this.showTopWindow(AppEventType.GAME_TIPS_WINDOW, '加载失败，请重试');
+                return null;
+            }
         }
         if (config.isPopUpAnim) {
             script.showPopUpAnimation();
@@ -365,22 +379,21 @@ export class UIMgr extends BaseMgr {
 
     /** 显示常规窗口 */
     public async showResidenWindow(eventName: AppEventType, data?: any) {
-        return new Promise(async (resolve, reject) => {
-            const { config, prefab } = await this.loadWindowPrefab(eventName);
-            const node = instantiate(prefab);
-            const windowNode = instantiate(this.residentWindowNode);
-            this.residentWindowNode.addChild(windowNode);
-            windowNode.addChild(node);
-            node.setPosition(new Vec3(0, 0, 0));
-            const script = node.addComponent(config.script) as BaseWindow;
-            script.initUI(data);
-            this.reportPageShow(eventName);
-            if (config.isPopUpAnim) {
-                script.isPopUpWindow = config.isPopUpAnim;
-                script.showPopUpAnimation();
-            }
-            resolve(script);
-        });
+        const { config, prefab } = await this.loadWindowPrefab(eventName);
+        const node = instantiate(prefab);
+        const windowNode = instantiate(this.residentWindowNode);
+        this.residentWindowNode.addChild(windowNode);
+        windowNode.addChild(node);
+        node.setPosition(new Vec3(0, 0, 0));
+        const script = node.addComponent(config.script) as BaseWindow;
+        script.initUI(data);
+        this.reportPageShow(eventName);
+        if (config.isPopUpAnim) {
+            script.isPopUpWindow = config.isPopUpAnim;
+            script.showPopUpAnimation();
+        }
+        await script.uiReady;
+        return script;
     }
 
     /**

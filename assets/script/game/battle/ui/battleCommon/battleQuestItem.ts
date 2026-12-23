@@ -1,4 +1,4 @@
-﻿import { _decorator, RichText } from 'cc';
+﻿import { _decorator, Node, RichText, UITransform } from 'cc';
 import { BaseWindow } from '../../../../framework/base/baseWindow';
 import type { BattleQuestRow } from './battleQuestPanel';
 const { ccclass } = _decorator;
@@ -28,6 +28,7 @@ export class BattleQuestItem extends BaseWindow {
     constructor() {
         super();
         this.views['questText'] = null;
+        this.views['questBackground'] = null;
     }
 
     public initUI(data: BattleQuestItemData) {
@@ -38,6 +39,12 @@ export class BattleQuestItem extends BaseWindow {
     /** 缓存文本并显示初始进度 */
     private addListener(data: BattleQuestItemData) {
         this._text = this.views['questText'].getComponent(RichText);
+        /** 长任务和支线倒计时按实际文字宽度延伸底图 */
+        const background = this.views['questBackground'].getComponent(UITransform);
+        const text = this._text.node.getComponent(UITransform);
+        this._text.node.on(Node.EventType.SIZE_CHANGED, () => {
+            background.width = Math.max(280, text.width + 124);
+        }, this);
         this._quest = data.quest;
         this.refreshProgress(data.count, data.remainSeconds);
     }
@@ -61,8 +68,8 @@ export class BattleQuestItem extends BaseWindow {
         /** 仅限时任务追加红色倒计时 */
         const countdownText = remainSecond === -1 ? '' : `<color=#FF0000>（${Math.floor(remainSecond / 60)}:${String(remainSecond % 60).padStart(2, '0')}）</color>`;
         this._text.string = this._quest.objectiveType === 'endlessKills'
-            ? `<b><color=#FFFFFF>${this._quest.description}</color><color=#FFB800>（${count}）</color></b>`
-            : `<b><color=#FFFFFF>${this._quest.description} </color><color=#FFB800>${count}/${this._quest.targetCount}</color>${countdownText}</b>`;
+            ? `<b><color=#FFF9E6>${this._quest.description}</color><color=#FFDA48>（${count}）</color></b>`
+            : `<b><color=#FFF9E6>${this._quest.description} </color><color=#FFDA48>${count}/${this._quest.targetCount}</color>${countdownText}</b>`;
     }
 }
 

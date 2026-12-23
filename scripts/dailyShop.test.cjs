@@ -180,10 +180,10 @@ test('朱砂与复活币使用正式价格、扣费和消耗品入库入口，�
     /** 两个独立限购槽位。 */
     const shop = new DailyShopData(name => tables[name], () => {}, () => user._gold, (...args) => user.purchaseDailyShopGoods(...args));
     shop.ensureToday();
-    assert.deepEqual(shop.getOffers().map(offer => offer.price), [160, 3000]);
+    assert.deepEqual(shop.getOffers().map(offer => offer.price), [160, 1500]);
     assert.equal(shop.buy(1, shop.revision), 'success');
     assert.equal(shop.buy(2, shop.revision), 'success');
-    assert.equal(user._gold, 340);
+    assert.equal(user._gold, 1840);
     assert.deepEqual([...inventory], [[20004, 1], [20005, 1]]);
     tables.shopGoodsPoolData[55].itemId = 20003;
     assert.throws(() => new DailyShopData(name => tables[name], () => {}, () => 1000, () => {}).ensureToday(), /类型或价格非法/);
@@ -314,7 +314,7 @@ test('权重边界抽取、禁用槽位、外部存档损坏与缺失商品池�
         const last = new DailyShopData(name => tables[name], () => {}, () => 0, () => {});
         last.ensureToday();
         assert.equal(tables.equipmentData[last.getOffers()[0].itemId].grade, 5);
-        assert.equal(last.getOffers()[4].itemId, 20012);
+        assert.equal(last.getOffers()[4].itemId, 30045);
         assert.equal(last.getOffers()[1].quantity, 1);
         assert.throws(() => last.restore({ day: 1, refreshCount: -1, slots: [] }), /存档非法/);
         /** 重复槽位的损坏存档 */
@@ -473,7 +473,9 @@ function createPurchaseWindow(state) {
     /** 售罄音效触发次数 */
     let sounds = 0;
     /** 本次确认流程的应用入口 */
-    const app = { userModel: { dailyShop: state.shop }, audioMgr: {
+    /** 使用真实装备表初始化确认窗 */
+    const equipmentData = readConfig('equipmentData');
+    const app = { userModel: { dailyShop: state.shop, equipment: { getRow: id => equipmentData[id] } }, audioMgr: {
         playSoldOutClip() { sounds++; },
     }, uiMgr: {
         showTopWindow(event, message) { tips.push(message); },
@@ -494,16 +496,14 @@ function createPurchaseWindow(state) {
     window.node = { valid: true };
     window._pendingSoldOut = new Map();
     window._products = state.shop.getOffers().map(offer => ({
-        slotId: offer.slotId, node: {}, item: { setData() {} }, nameText: {}, quantity: {}, price: {}, restriction: {},
+        slotId: offer.slotId, node: {}, item: { setData() {} }, title: {}, price: { node: { setPosition() {} } }, limit: {},
         goldIcon: {}, refreshIcon: {},
         soldOut: { active: false, getComponent() { return { play() { animations++; } }; } },
     }));
-    window._layout = { updateLayout() {} };
-    window._contentLayout = { updateLayout() {} };
-    window._dailyTransform = {};
-    window._baseHeight = 330;
-    window._template = { getComponent() { return { height: 100 }; } };
-    window._refreshTips = {};
+    window._scroll = { stopAutoScroll() {} };
+    window._content = { getComponent: () => ({}), setPosition() {} };
+    window._page = { text() {} };
+    app.sdkMgr = { trackRewardedVideoAdPlacementShow() {} };
     window.refreshTime = () => window.refreshProducts();
     return { window, app, popups, tips, receivedItems, animations: () => animations, sounds: () => sounds };
 }
@@ -519,8 +519,8 @@ test('点击未售罄商品只打开确认弹窗，确认后才扣费发奖；�
     const before = state.gold();
     flow.window.onClickProduct({ slotId: offer.slotId });
     assert.equal(flow.popups.length, 1);
-    assert.equal(flow.popups[0].itemId, offer.itemId);
-    assert.equal(flow.popups[0].quantity, offer.quantity);
+    assert.equal(flow.popups[0].item.itemId, offer.itemId);
+    assert.equal(flow.popups[0].item.enhanceLevel, readConfig("equipmentData")[offer.itemId].initEnhanceLevel);
     assert.equal(state.gold(), before);
     assert.equal(state.equipment.warehouse.length, 0);
     assert.equal(flow.receivedItems.length, 0);
@@ -749,7 +749,7 @@ test('非装备购买后切换广告图标和刷新购买，恢复后回到金�
     const flow = createPurchaseWindow(state);
     /** 广告播放次数 */
     let adCalls = 0;
-    flow.app.sdkMgr = { async playRewardedVideo() { adCalls++; return true; } };
+    flow.app.sdkMgr = { trackRewardedVideoAdPlacementShow() {}, async playRewardedVideo() { adCalls++; return true; } };
     flow.window.onClickProduct({ slotId: 2 });
     flow.popups[0].onConfirm();
     flow.receivedItems[0].onClosed();
@@ -788,7 +788,7 @@ test('恢复购买广告取消保留额度，连续点击不重复播放，销�
     let adCalls = 0;
     /** 当前广告完成回调 */
     let finishAd;
-    flow.app.sdkMgr = { playRewardedVideo() { adCalls++; return new Promise(resolve => { finishAd = resolve; }); } };
+    flow.app.sdkMgr = { trackRewardedVideoAdPlacementShow() {}, playRewardedVideo() { adCalls++; return new Promise(resolve => { finishAd = resolve; }); } };
     /** 第一次广告取消，点击购买入口不会重放 */
     const cancelled = flow.window.onClickRefreshPurchase(2, state.shop.revision);
     flow.window.onClickProduct({ slotId: 2 });
@@ -816,7 +816,7 @@ test('恢复购买广告期间整店刷新，完成回调不覆盖新商品和�
     state.shop.buy(2, state.shop.revision);
     /** 广告完成回调 */
     let finishAd;
-    flow.app.sdkMgr = { playRewardedVideo() { return new Promise(resolve => { finishAd = resolve; }); } };
+    flow.app.sdkMgr = { trackRewardedVideoAdPlacementShow() {}, playRewardedVideo() { return new Promise(resolve => { finishAd = resolve; }); } };
     /** 广告播放期间换成新一轮商品 */
     const rewarded = flow.window.onClickRefreshPurchase(2, state.shop.revision);
     state.shop.refreshGoods();
@@ -826,3 +826,4 @@ test('恢复购买广告期间整店刷新，完成回调不覆盖新商品和�
     assert.equal(state.shop.snapshot().slots[1].purchaseRefreshUsed, false);
     assert.equal(flow.tips.at(-1), '商品已刷新，请重新选择');
 });
+

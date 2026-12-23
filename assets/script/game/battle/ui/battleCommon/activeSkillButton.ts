@@ -39,6 +39,7 @@ export class ActiveSkillButton extends BaseWindow {
         this.views['icon'] = null;
         this.views['cooldown'] = null;
         this.views['time'] = null;
+        this.views['shade'] = null;
     }
 
     /** 初始化主动技能按钮 */
@@ -67,7 +68,9 @@ export class ActiveSkillButton extends BaseWindow {
 
     /** 刷新主动技能冷却与可点击状态 */
     public refreshCooldown(cooldownProgress: number, cooldownRemaining: number, isAutoCastEnabled: boolean, isAimSessionActive: boolean, isCurrentAimSlot: boolean) {
-        this._cooldownSprite.fillRange = cooldownProgress;
+        this._cooldownSprite.fillRange = -cooldownProgress;
+        this._cooldownSprite.node.active = cooldownProgress > 0;
+        this.views['shade'].active = cooldownProgress > 0;
         if (cooldownProgress > 0) {
             this._timeText.node.active = true;
             this._timeText.string = this.formatCooldownText(cooldownRemaining);

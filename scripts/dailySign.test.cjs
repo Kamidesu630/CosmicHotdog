@@ -37,7 +37,7 @@ test('每天仅领一次，禁止跳领，漏签保留累计进度，七天结�
     today += 86400000;
     assert.equal(sign.getStatus(1), 'claimed');
     assert.equal(sign.claim(7), null);
-    assert.deepEqual(granted, [[501, 100], [20005, 1], [20005, 2], [40001, 1], [40002, 1], [40003, 1], [20001, 10]]);
+    assert.deepEqual(granted, [[501, 100], [20005, 1], [501, 600], [40001, 1], [40002, 1], [40003, 1], [20001, 10]]);
 });
 
 test('保存时包含本次进度，恢复后防止重领，回拨日期不会额外发奖', () => {
@@ -94,8 +94,8 @@ test('真实用户发奖方法将金币、装备和碎片路由到项目现有�
     user.addGold = (...args) => grants.push(['gold', ...args]);
     user.equipment = { addItem: (...args) => grants.push(['equipment', ...args]) };
     for (const row of Object.values(readConfig('dailySignData'))) user.grantDailySignReward(row.rewardIds, row.rewardCounts);
-    assert.deepEqual(grants, [['gold', 100, '每日签到'], ['equipment', 40001, 1], ['equipment', 40002, 1], ['equipment', 40003, 1], ['fragment', 20001, 10]]);
-    assert.equal(user._consumableCounts[20005], 3);
+    assert.deepEqual(grants, [['gold', 100, '每日签到'], ['gold', 600, '每日签到'], ['equipment', 40001, 1], ['equipment', 40002, 1], ['equipment', 40003, 1], ['fragment', 20001, 10]]);
+    assert.equal(user._consumableCounts[20005], 1);
 });
 
 test('普通消耗品叠加保存，保存失败回滚数量和购买扣费，旧存档恢复为空库存', () => {
@@ -239,7 +239,7 @@ test('待领取点击发奖，未开启及已领取点击切换共用描述且�
     ui.root.addChild(window.node);
     window._days = app.userModel.dailySign.rewards.map(reward => {
         /** 当前奖励配置及独立定位节点。 */
-        const table = reward.rewardIds === 501 ? 'dropItemData' : reward.rewardIds < 10000 ? 'equipmentData' : 'consumableData';
+        const table = reward.rewardIds === 501 ? 'dropItemData' : equipmentTable[reward.rewardIds] !== undefined ? 'equipmentData' : 'consumableData';
         const row = readConfig(table)[reward.rewardIds];
         const node = new ui.TestNode('reward');
         const anchor = new ui.TestNode('anchor');
@@ -264,8 +264,8 @@ test('待领取点击发奖，未开启及已领取点击切换共用描述且�
     assert.equal(opened.length, 0);
     app.userModel.dailySign.restore({ claimedDays: 1, lastClaimDate: app.userModel.dailySign.today - 86400000 });
     await click(2);
-    assert.deepEqual(grants, [[602, 1]]);
-    assert.deepEqual(opened[0], { event: 'reward', data: { itemId: 602, count: 1 } });
+    assert.deepEqual(grants, [[20005, 1]]);
+    assert.deepEqual(opened[0], { event: 'reward', data: { items: [{ itemId: 20005, count: 1 }] } });
     await click(2);
     assert.equal(opened.length, 1);
     assert.equal(grants.length, 1);
@@ -371,15 +371,12 @@ test('启动页签到红点随领取立即隐藏、次日恢复，七天领完�
     /** 独立的任务红点 */
     const taskRed = { active: false };
     home._dailySignRed = { active: false };
-    home.views = { task: { getChildByName: name => {
-        assert.equal(name, 'btn');
-        return { getChildByName: childName => { assert.equal(childName, 'red'); return taskRed; } };
-    } } };
+    home.page = { layers: { 26: taskRed } };
     home.refreshDailySignRedPoint();
     assert.equal(home._dailySignRed.active, true);
     /** 正式领取方法触发启动页刷新事件 */
     app.notification = { emit: event => { assert.equal(event, 'signChanged'); home.refreshDailySignRedPoint(); } };
-    app.uiMgr = { showUniqueWindow() {} };
+    app.uiMgr = { async showUniqueWindow() {} };
     /** 实际签到领取入口 */
     const Window = extractClass('assets/script/game/window/dailyCheckInWindow.ts', ['claim'], {
         app, AppEventType: { UPDATE_DAILY_SIGN_EVENT: 'signChanged', GAME_GET_ITEM_WINDOW: 'reward' },
@@ -427,6 +424,7 @@ test('每次启动首次进入主页有奖励才自动弹出，返回主页不�
         /** 当前启动实例 */
         const game = new Game();
         game._hasCheckedDailySign = false;
+        game.reportHeroPowerChange = () => {};
         game.closeBattleSettingWindow = () => {};
         game.invalidateBattleSettingRequest = () => {};
         game.exitCurrentBattleAndClearObjectPools = async () => {};
@@ -482,6 +480,10 @@ test('签到预制体保留原名子节点且层级组件匹配，首页入口�
             assert.ok(node._components.some(ref => prefab[ref.__id__].__type__ === 'cc.Label'));
         }
     }
+    /** 新首页中任务与签到的按钮、图标及独立红点 */
+    const home = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../assets/res/lobby/ui/lobbyArt/01_Home.json'), 'utf8'));
+    assert.deepEqual(home.layers.slice(24, 27).map(layer => layer.id), ['tile', 'quest', 'dot']);
+    assert.deepEqual(home.layers.slice(29, 32).map(layer => layer.id), ['tile', 'calendar', 'dot']);
     /** 首页实际预制体 */
     const start = JSON.parse(fs.readFileSync(path.resolve(__dirname,
         '../assets/res/lobby/ui/startWindow/prefab/window/startWindow.prefab'), 'utf8'));

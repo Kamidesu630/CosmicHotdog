@@ -1,4 +1,4 @@
-﻿/** 测试运行入口 */
+/** 测试运行入口 */
 const test = require('node:test');
 /** 严格断言 */
 const assert = require('node:assert/strict');
@@ -41,7 +41,7 @@ test('提前打开英雄窗口时等待技能配置初始化，失败继续向�
     /** 初始化及展示调用顺序 */
     const calls = [];
     /** 明确提供窗口依赖，保留正式初始化方法 */
-    const dependencies = { Prefab: 'cc.Prefab', app: {
+    const dependencies = { LobbyPage: { heroId: 0, mount: async () => ({}) }, isValid: () => true, app: {
         heroRuntimeData: { async ensureInitialized() { calls.push('英雄数据'); } },
         skillRuntimeData: { async ensureInitialized() { calls.push('技能数据'); await skillInitialization; } },
         loadResMgr: { async loadAsset() { calls.push('加载头像'); return {}; } },
@@ -51,19 +51,15 @@ test('提前打开英雄窗口时等待技能配置初始化，失败继续向�
     const Window = extractClass('assets/script/game/window/heroWindow.ts', ['initializeHeroWindow'], dependencies);
     /** 等待依赖的窗口实例 */
     const window = new Window();
-    window._heroHeadRefreshVersion = 0;
-    window.initializeAttributes = async () => {};
-    window.isHeroHeadRefreshValid = () => true;
-    window.buildHeroHeadList = async () => { calls.push('头像列表'); };
+    window.bindPage = () => calls.push('绑定角色页');
     window.selectHero = async () => { calls.push('展示技能'); };
-    window.prewarmOtherHeroPreviewAssets = () => {};
     /** 本次窗口初始化任务 */
     const initialization = window.initializeHeroWindow();
     await Promise.resolve();
     assert.deepEqual(calls, ['英雄数据', '技能数据']);
     finishSkillInitialization();
     await initialization;
-    assert.deepEqual(calls, ['英雄数据', '技能数据', '加载头像', '头像列表', '展示技能']);
+    assert.deepEqual(calls, ['英雄数据', '技能数据', '绑定角色页', '展示技能']);
     dependencies.app.skillRuntimeData.ensureInitialized = async () => { throw new Error('技能配置加载失败'); };
     await assert.rejects(window.initializeHeroWindow(), /技能配置加载失败/);
 });
@@ -118,39 +114,38 @@ test('真实进阶界面在碎片不足、可进阶及满星时更新按钮与�
     /** 当前下一星配置 */
     let growth = { fragmentCost: 10 };
     /** 正式界面方法 */
-    const Window = extractClass('assets/script/game/window/heroWindow.ts', ['refreshAdvanceState'], { Label,
-        app: { heroDataSystem: { getHeroData: () => hero, getNextHeroStarGrowth: () => growth } } });
-    /** 实际预制体节点 */
-    const root = readPrefab('heroWindow');
-    /** 碎片区及按钮区 */
-    const registered = views(root, ['upgrading']);
-    /** 碎片展示节点 */
-    const fragment = registered.upgrading.getChildByName('hero');
-    /** 按钮展示节点 */
-    const buttons = registered.upgrading.getChildByName('btn');
-    /** 初始化实际界面方法所需缓存 */
-    const window = Object.assign(new Window(), { _selectedHeroId: 1, _starImages: Array.from({ length: 5 }, () => ({ active: false })),
-        _fragmentBar: fragment.getChildByName('bar').getComponent(Sprite), _fragmentNum: fragment.getChildByName('num').getComponent(RichText),
-        _advanceButton: buttons.getChildByName('confirm'), _advanceDisable: buttons.getChildByName('disable') });
-    // 进度条必须采用从左侧开始的水平填充，普通模式不会显示填充比例变化。
-    assert.equal(window._fragmentBar.type, 3);
-    assert.equal(window._fragmentBar.fillType, 0);
-    assert.equal(window._fragmentBar.fillStart, 0);
+    const Window = extractClass('assets/script/game/window/heroWindow.ts', ['refreshAdvanceState'], {
+        Sprite, HERO_MAX_STAR, UITransform: 'cc.UITransform',
+        app: { heroRuntimeData: { getHeroRuntime: () => readConfig('heroData')[1] },
+            dataConfig: { getTable: readConfig }, heroDataSystem: { getHeroData: () => hero, getNextHeroStarGrowth: () => growth } } });
+    /** 从交付布局读取真实层序与位置 */
+    const layers = JSON.parse(fs.readFileSync('assets/res/lobby/ui/lobbyArt/03_Character.json', 'utf8')).layers.map(item => ({
+        ...item, width: item.w, position: { x: item.x, y: item.y }, getComponent() { return this; },
+        setAnchorPoint(x) { this.anchor = x; }, setPosition(x) { this.position.x = x; }, setScale(x) { this.scale = x; },
+    }));
+    assert.equal(layers[61].id, 'fill');
+    assert.equal(layers[63].id, 'btn_gold');
+    /** 页内文本、贴图更新替身 */
+    const page = { layers, sprite(index, id) { layers[index].id = id; }, text(index, text) { layers[index].text = text; } };
+    /** 正式进阶显示方法 */
+    const window = Object.assign(new Window(), { heroId: 1, page });
     window.refreshAdvanceState();
-    assert.equal(window._advanceButton.active, false);
-    assert.equal(window._fragmentNum.string, '<b><color=#ff0000>9</color>/10</b>');
-    assert.equal(window._fragmentBar.fillRange, 0.9);
+    assert.equal(layers[61].anchor, 0);
+    assert.equal(layers[61].scale, 0.9);
+    assert.equal(layers[63].grayscale, true);
+    assert.equal(layers[62].text, '9 / 10');
+    assert.equal(layers[64].text, '碎片不足');
     hero.fragmentCount = 10;
     window.refreshAdvanceState();
-    assert.equal(window._advanceButton.active, true);
-    assert.equal(window._advanceDisable.active, false);
-    assert.equal(window._fragmentNum.string, '<b>10/10</b>');
+    assert.equal(layers[63].grayscale, false);
+    assert.equal(layers[62].text, '10 / 10');
+    assert.equal(layers[64].text, '升阶');
     hero.outGameLevel = 5;
     growth = null;
     window.refreshAdvanceState();
-    assert.equal(window._advanceButton.active, false);
-    assert.equal(window._fragmentNum.string, '<b>已满星</b>');
-    assert.equal(window._starImages.filter(value => value.active).length, 5);
+    assert.equal(layers[63].grayscale, true);
+    assert.equal(layers[62].text, '已满星');
+    assert.equal(layers.slice(7, 12).filter(item => item.id === 'star').length, 5);
 });
 
 test('真实成功弹窗预制体显示五颗星、七项属性、中文提示与关闭操作', async () => {
@@ -159,7 +154,7 @@ test('真实成功弹窗预制体显示五颗星、七项属性、中文提示�
     /** 实际界面方法 */
     const Popup = extractClass('assets/script/game/window/heroAdvancePopWindow.ts', ['addListener', 'formatValue'], {
         HERO_MAX_STAR, HERO_STAR_ATTRIBUTES, Label, Sprite, Layout, RichText, Animation, instantiate: node => node.clone(),
-        app: { audioMgr: { playGetItemClip() { audioPlays++; } }, heroRuntimeData: { getHeroRuntime: () => ({ headPath: 'hero_1/img/img_common_head', bundle: 'player' }) } },
+        app: { audioMgr: { playGetItemClip() { audioPlays++; } }, heroRuntimeData: { getHeroRuntime: id => readConfig('heroData')[id] } },
     });
     /** 实际成功弹窗 */
     const root = readPrefab('heroPopWindow');
@@ -168,7 +163,7 @@ test('真实成功弹窗预制体显示五颗星、七项属性、中文提示�
     /** 图片路径检查记录 */
     const icons = [];
     /** 图片目录映射 */
-    const folders = { player: 'assets/res/battle/entity/player', common: 'assets/res/common', equipWindow: 'assets/res/lobby/ui/equipWindow' };
+    const folders = { tutorial: 'assets/res/battle/tutorial', player: 'assets/res/battle/entity/player', common: 'assets/res/common', equipWindow: 'assets/res/lobby/ui/equipWindow' };
     /** 当前弹窗方法实例 */
     const popup = Object.assign(new Popup(), { views: views(root, ['main_1', 'main_2', 'main_3', 'starLayout', 'goldLight']),
         spawnWindowBg: async () => {}, closeWindow() {}, bindClickEvent: () => closeBindings++,
@@ -291,14 +286,15 @@ test('连续五次进阶弹窗关闭只销毁自身遮罩，保留窗口容器�
     /** 正式进阶点击入口 */
     const Hero = extractClass('assets/script/game/window/heroWindow.ts', ['onClickAdvanceHero'], {
         AppEventType: { GAME_HERO_ADVANCE_POP_WINDOW: 'advance' },
-        app: { heroDataSystem: { advanceHero: () => star < 5 ? { star: ++star } : null },
+        app: { heroDataSystem: { isHeroUnlocked: () => true, advanceHero: () => star < 5 ? { star: ++star } : null },
             heroRuntimeData: { getHeroRuntime: () => ({ heroId: 1 }) },
             uiMgr: { showWindow(event, data) { opening = manager.showWindow(event, data); return opening; } } },
     });
     /** 当前英雄界面 */
-    const hero = Object.assign(new Hero(), { _selectedHeroId: 1, refreshSkillList: async () => {} });
+    const hero = Object.assign(new Hero(), { heroId: 1, refreshSkillList: async () => {} });
     for (let targetStar = 1; targetStar <= 5; targetStar++) {
-        hero.onClickAdvanceHero();
+        /** 打开弹窗期间的重复点击不再扣费 */
+        await Promise.all([hero.onClickAdvanceHero(), hero.onClickAdvanceHero()]);
         /** 实际创建的弹窗 */
         const popup = await opening;
         assert.equal(popup.data.star, targetStar);
@@ -355,4 +351,65 @@ test('一星成功弹窗展示三个技能升级，显示技能名称图标及�
         assert.ok(iconPaths.includes(icon + '/spriteFrame'));
         assert.ok(fs.existsSync(`assets/res/common/${icon}.png`));
     }
+});
+
+test('角色浏览与出战独立，锁定时禁止出战，确认后标签和按钮同步', () => {
+    /** 浏览状态和实际存档 */
+    const LobbyPage = { heroId: 0 };
+    /** 第二角色解锁标记 */
+    let unlocked = false;
+    /** 出战写入记录 */
+    const deployments = [];
+    /** 使用项目实际角色配置 */
+    const app = { heroRuntimeData: { getHeroRuntime: id => readConfig('heroData')[id] },
+        heroDataSystem: { getHeroData: id => ({ unlocked: id === 1 || unlocked }), isHeroUnlocked: id => id === 1 || unlocked,
+            getHeroPreviewAttributes: () => ({ displayAttributes: {} }) },
+        userModel: { useHeroId: 1, deployHero(id) { deployments.push(id); this.useHeroId = id; } } };
+    /** 正式图层位置 */
+    const layers = JSON.parse(fs.readFileSync('assets/res/lobby/ui/lobbyArt/03_Character.json', 'utf8')).layers.map(item => ({
+        position: { x: item.x, y: item.y }, setPosition(x, y) { this.position = typeof x === 'number' ? { x, y } : x; },
+    }));
+    /** 执行正式浏览与出战方法 */
+    const Hero = extractClass('assets/script/game/window/heroWindow.ts', ['selectHero', 'onClickUseHero', 'refreshHeroProfileState'], { app, LobbyPage });
+    /** 省略独立测试覆盖的技能、升阶内容 */
+    const window = Object.assign(new Hero(), { page: { layers, text() {} }, deploy: {}, portrait: { refresh() {} },
+        refreshAdvanceState() {}, refreshSkillList() {} });
+    window.selectHero(2);
+    assert.equal(LobbyPage.heroId, 2);
+    assert.equal(layers[22].position.x, layers[26].position.x);
+    assert.equal(layers[27].position.x, layers[24].position.x);
+    assert.equal(window.deploy.active, false);
+    window.onClickUseHero();
+    assert.deepEqual(deployments, []);
+    unlocked = true;
+    window.refreshHeroProfileState();
+    assert.equal(window.deploy.active, true);
+    window.onClickUseHero();
+    window.onClickUseHero();
+    window.refreshHeroProfileState();
+    assert.deepEqual(deployments, [2]);
+    assert.equal(layers[27].position.x, layers[26].position.x);
+    assert.equal(window.deploy.active, false);
+    window.selectHero(1);
+    assert.equal(window.deploy.active, true);
+    assert.equal(layers[27].position.x, layers[26].position.x);
+});
+
+test('同步出战保存失败回滚两项选择，保存成功后才广播变更事件', () => {
+    /** 保存与事件发生顺序 */
+    const calls = [];
+    /** 使用项目的同步存档方法 */
+    const User = extractClass('assets/script/model/userModel.ts', ['deployHero'], {
+        AppEventType: { UPDATE_HERO_DISPLAY_EVENT: '展示', UPDATE_HERO_PROFILE_EVENT: '出战' },
+        app: { notification: { emit(event) { calls.push(event); } } },
+    });
+    /** 已有出战选择 */
+    const user = Object.assign(new User(), { _useHeroId: 1, _displayHeroId: 1,
+        saveToLocalCache() { throw new Error('模拟本地写入失败'); } });
+    assert.throws(() => user.deployHero(2), /模拟本地写入失败/);
+    assert.deepEqual([user._useHeroId, user._displayHeroId], [1, 1]);
+    assert.deepEqual(calls, []);
+    user.saveToLocalCache = () => calls.push([user._useHeroId, user._displayHeroId]);
+    user.deployHero(2);
+    assert.deepEqual(calls, [[2, 2], '展示', '出战']);
 });

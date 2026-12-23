@@ -1,0 +1,346 @@
+{
+  "width": 750,
+  "height": 1334,
+  "origin": "top-left",
+  "layers": [
+    {
+      "id": "resource",
+      "path": "06_HUD/counter.png",
+      "x": 21,
+      "y": 89,
+      "w": 200,
+      "h": 48,
+      "slice": 0
+    },
+    {
+      "id": "dna",
+      "path": "06_HUD/dna.png",
+      "x": 17,
+      "y": 84,
+      "w": 55,
+      "h": 55,
+      "slice": 0
+    },
+    {
+      "id": "balance",
+      "text": "31500",
+      "x": 139,
+      "y": 111,
+      "size": 28,
+      "color": "#fff9e6",
+      "stroke": 5
+    },
+    {
+      "id": "quest",
+      "path": "06_HUD/mission.png",
+      "x": 0,
+      "y": 151,
+      "w": 280,
+      "h": 46,
+      "slice": 0
+    },
+    {
+      "id": "objective",
+      "path": "06_HUD/objective.png",
+      "x": 21,
+      "y": 152,
+      "w": 44,
+      "h": 44,
+      "slice": 0
+    },
+    {
+      "id": "mission",
+      "text": "击杀首领",
+      "x": 127,
+      "y": 172,
+      "size": 25,
+      "color": "#fff9e6",
+      "stroke": 5
+    },
+    {
+      "id": "progress",
+      "text": "0/1",
+      "x": 211,
+      "y": 172,
+      "size": 25,
+      "color": "#ffda48",
+      "stroke": 5
+    },
+    {
+      "id": "pause",
+      "path": "06_HUD/tile.png",
+      "x": 640,
+      "y": 202,
+      "w": 84,
+      "h": 84,
+      "slice": 0
+    },
+    {
+      "id": "pauseIcon",
+      "path": "06_HUD/pause.png",
+      "x": 655,
+      "y": 217,
+      "w": 54,
+      "h": 54,
+      "slice": 0
+    },
+    {
+      "id": "move",
+      "path": "06_HUD/tile.png",
+      "x": 640,
+      "y": 308,
+      "w": 84,
+      "h": 84,
+      "slice": 0
+    },
+    {
+      "id": "moveIcon",
+      "path": "06_HUD/speed.png",
+      "x": 655,
+      "y": 323,
+      "w": 54,
+      "h": 54,
+      "slice": 0
+    },
+    {
+      "id": "moveText",
+      "text": "自动移动",
+      "x": 682,
+      "y": 401,
+      "size": 23,
+      "color": "#fff9e6",
+      "stroke": 5
+    },
+    {
+      "id": "moveLed",
+      "path": "06_HUD/status.png",
+      "x": 703,
+      "y": 309,
+      "w": 20,
+      "h": 20,
+      "slice": 0,
+      "visible": false
+    },
+    {
+      "id": "auto",
+      "path": "06_HUD/tile.png",
+      "x": 640,
+      "y": 431,
+      "w": 84,
+      "h": 84,
+      "slice": 0
+    },
+    {
+      "id": "autoIcon",
+      "path": "06_HUD/battle.png",
+      "x": 655,
+      "y": 446,
+      "w": 54,
+      "h": 54,
+      "slice": 0
+    },
+    {
+      "id": "autoText",
+      "text": "自动技能",
+      "x": 682,
+      "y": 524,
+      "size": 23,
+      "color": "#fff9e6",
+      "stroke": 5
+    },
+    {
+      "id": "autoLed",
+      "path": "06_HUD/status.png",
+      "x": 703,
+      "y": 432,
+      "w": 20,
+      "h": 20,
+      "slice": 0,
+      "visible": false
+    },
+    {
+      "id": "bag",
+      "path": "06_HUD/tile.png",
+      "x": 640,
+      "y": 1229,
+      "w": 84,
+      "h": 84,
+      "slice": 0
+    },
+    {
+      "id": "bagIcon",
+      "path": "06_HUD/bag.png",
+      "x": 655,
+      "y": 1244,
+      "w": 54,
+      "h": 54,
+      "slice": 0
+    },
+    {
+      "id": "support",
+      "path": "06_HUD/hex.png",
+      "x": 615,
+      "y": 552,
+      "w": 125,
+      "h": 125,
+      "slice": 0
+    },
+    {
+      "id": "supportIcon",
+      "path": "06_HUD/strike.png",
+      "x": 640,
+      "y": 577,
+      "w": 75,
+      "h": 75,
+      "slice": 0
+    },
+    {
+      "id": "skill0",
+      "path": "06_HUD/ring.png",
+      "x": 617,
+      "y": 686,
+      "w": 121,
+      "h": 121,
+      "slice": 0
+    },
+    {
+      "id": "skill0Icon",
+      "path": "06_HUD/trail.png",
+      "x": 644,
+      "y": 713,
+      "w": 67,
+      "h": 67,
+      "slice": 0
+    },
+    {
+      "id": "skill0Mask",
+      "path": "06_HUD/shade.png",
+      "x": 634.5,
+      "y": 703.5,
+      "w": 86,
+      "h": 86,
+      "slice": 0,
+      "radial": 0.77
+    },
+    {
+      "id": "skill0CD",
+      "path": "06_HUD/cooldown.png",
+      "x": 617,
+      "y": 686,
+      "w": 121,
+      "h": 121,
+      "slice": 0,
+      "radial": 0.77
+    },
+    {
+      "id": "skill0Time",
+      "text": "54",
+      "x": 677.5,
+      "y": 745,
+      "size": 34,
+      "color": "#ffffff",
+      "stroke": 6
+    },
+    {
+      "id": "skill1",
+      "path": "06_HUD/ring.png",
+      "x": 617,
+      "y": 825,
+      "w": 121,
+      "h": 121,
+      "slice": 0
+    },
+    {
+      "id": "skill1Icon",
+      "path": "06_HUD/burst.png",
+      "x": 644,
+      "y": 852,
+      "w": 67,
+      "h": 67,
+      "slice": 0
+    },
+    {
+      "id": "skill1Mask",
+      "path": "06_HUD/shade.png",
+      "x": 634.5,
+      "y": 842.5,
+      "w": 86,
+      "h": 86,
+      "slice": 0,
+      "radial": 0.29
+    },
+    {
+      "id": "skill1CD",
+      "path": "06_HUD/cooldown.png",
+      "x": 617,
+      "y": 825,
+      "w": 121,
+      "h": 121,
+      "slice": 0,
+      "radial": 0.29
+    },
+    {
+      "id": "skill1Time",
+      "text": "2.6",
+      "x": 677.5,
+      "y": 884,
+      "size": 34,
+      "color": "#ffffff",
+      "stroke": 6
+    },
+    {
+      "id": "dock",
+      "path": "06_HUD/panel.png",
+      "x": 108,
+      "y": 1234,
+      "w": 534,
+      "h": 85,
+      "slice": 44
+    },
+    {
+      "id": "toggle",
+      "path": "06_HUD/unfold.png",
+      "x": 332,
+      "y": 1198,
+      "w": 86,
+      "h": 54,
+      "slice": 0
+    },
+    {
+      "id": "levelPlate",
+      "path": "06_HUD/level.png",
+      "x": 136,
+      "y": 1259,
+      "w": 80,
+      "h": 38,
+      "slice": 0
+    },
+    {
+      "id": "level",
+      "text": "Lv.1",
+      "x": 176,
+      "y": 1277,
+      "size": 22,
+      "color": "#ffda48",
+      "stroke": 5
+    },
+    {
+      "id": "xp",
+      "path": "06_HUD/bar.png",
+      "x": 222,
+      "y": 1259,
+      "w": 393,
+      "h": 38,
+      "slice": 16
+    },
+    {
+      "id": "xpFill",
+      "path": "06_HUD/fill.png",
+      "x": 231,
+      "y": 1268,
+      "w": 124,
+      "h": 20,
+      "slice": 9
+    }
+  ]
+}

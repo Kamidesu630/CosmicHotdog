@@ -1,4 +1,6 @@
-import { _decorator, Canvas, director, EventTouch, instantiate, isValid, Label, Layout, Node, Prefab, ScrollView, Sprite, SpriteFrame, UITransform } from 'cc';
+import { _decorator, Canvas, Color, director, EventTouch, instantiate, isValid, Label, Layout, Node, Prefab, ScrollView, Sprite, SpriteFrame, UITransform } from 'cc';
+import { LobbyPage } from './lobbyPage';
+import { LobbyPortrait } from './lobbyPortrait';
 import { BaseWindow } from '../../framework/base/baseWindow';
 import app from '../../app';
 import { AppEventType } from '../../appEventType';
@@ -21,6 +23,8 @@ export interface EquipWindowData extends HeroEquipWindowData {
 const { ccclass } = _decorator;
 /** 默认排序使用的固定部位顺序 */
 const EQUIPMENT_PARTS = ['head', 'clothing', 'legs', 'weapon', 'necklace', 'amulet'];
+/** 装备品质从一级灰色开始 */
+const SLOT_FRAMES = ['slot_gray', 'slot_green', 'slot_blue', 'slot_purple', 'slot_gold'];
 
 /** 单个装备项的固定组件缓存 */
 interface EquipmentView {
@@ -39,6 +43,10 @@ type WarehouseItem = EquipmentInstance | { itemId: number; count: number };
 
 @ccclass('equipWindow')
 export class EquipWindow extends BaseWindow {
+    /** 局外大厅图层，局内沿用原对局背包 */
+    private _page: LobbyPage;
+    /** 与角色页共用的持枪立绘 */
+    private _portrait: LobbyPortrait;
     /** 当前界面是否服务于局内装备 */
     private _isBattle = false;
     /** 本窗口持有的暂停管理器 */
@@ -145,16 +153,17 @@ export class EquipWindow extends BaseWindow {
         if (this._isBattle) this._heroId = app.userModel.useHeroId;
         this._content = this.views['warehouseContent'];
         this._itemTemplate = this.views['warehouseItem'];
+        await app.heroRuntimeData.ensureInitialized();
+        if (!isValid(this.node, true)) return;
+        if (!this._isBattle) {
+            this._page = await LobbyPage.mount(this, '02_Equipment');
+            if (!isValid(this.node, true)) return;
+            if ((!data || data.heroId === undefined) && LobbyPage.heroId !== 0) this._heroId = LobbyPage.heroId;
+            return this.initializeLobbyEquipment();
+        }
         this.initializeWarehouseList();
         this.bindClickEvent(this.views['close'].getChildByName('btn'), this.onClickClose, true, 'close');
         this.initializeWarehouseControls();
-        await app.heroRuntimeData.ensureInitialized();
-        if (!isValid(this.node, true)) {
-            return;
-        }
-        if (!app.heroDataSystem.isHeroUnlocked(this._heroId)) {
-            this._heroId = app.userModel.useHeroId;
-        }
         for (let i = 0; i < 6; i++) {
             this._slots.push(this.createView(this.views[`equip_${i + 1}`]));
         }
@@ -162,34 +171,27 @@ export class EquipWindow extends BaseWindow {
         if (!isValid(this.node, true)) {
             return;
         }
-        this.bindClickEvent(this.views['sceleHeroRoot'].getChildByName('left').getChildByName('btn'), () => this.cycleHero(-1));
-        this.bindClickEvent(this.views['sceleHeroRoot'].getChildByName('right').getChildByName('btn'), () => this.cycleHero(1));
-        this.views['sceleHeroRoot'].getChildByName('left').active = !this._isBattle;
-        this.views['sceleHeroRoot'].getChildByName('right').active = !this._isBattle;
-        this.views['details'].active = !this._isBattle;
-        /** 无尽模式禁止一键穿脱，局外与普通战斗沿用现有操作。 */
-        const canChangeEquipment = !this._isBattle || !app.combatData.isEndlessMode;
+        this.views['sceleHeroRoot'].getChildByName('left').active = false;
+        this.views['sceleHeroRoot'].getChildByName('right').active = false;
+        this.views['details'].active = false;
+        /** 无尽模式禁止一键穿脱 */
+        const canChangeEquipment = !app.combatData.isEndlessMode;
         this.views['equipAll'].active = canChangeEquipment;
         this.views['unequipAllButton'].active = canChangeEquipment;
         this.bindClickEvent(this.views['equipAll'].getChildByName('normal'), () => {
             if (!canChangeEquipment) return;
             this.selectView(null);
             this.equipment.equipAll(this._heroId);
-            if (this._isBattle) app.combatData.refreshBattleEquipment();
+            app.combatData.refreshBattleEquipment();
         });
         this.bindClickEvent(this.views['unequipAllButton'], () => {
             if (!canChangeEquipment) return;
             this.selectView(null);
             this.equipment.unequipAll(this._heroId);
-            if (this._isBattle) app.combatData.refreshBattleEquipment();
-        });
-        this.bindClickEvent(this.views['details'].getChildByName('btn'), () => {
-            this.switchToHeroWindow({
-                heroId: this._heroId,
-            });
+            app.combatData.refreshBattleEquipment();
         });
         app.notification.on(AppEventType.UPDATE_HERO_PROFILE_EVENT, this.refresh, this);
-        if (this._isBattle) app.notification.on(AppEventType.GAME_UPDATE_GOLD, this.refreshWarehouse, this);
+        app.notification.on(AppEventType.GAME_UPDATE_GOLD, this.refreshWarehouse, this);
         await this.selectHero(this._heroId);
         if (!isValid(this.node, true)) {
             return;
@@ -197,6 +199,114 @@ export class EquipWindow extends BaseWindow {
         // 首次打开时列表已完成布局，立即定位顶部；后续装备刷新保留滚动位置。
         this.views['warehouse'].getComponent(ScrollView).scrollToTop(0);
         this._warehouseList.refreshVisibleItems();
+    }
+
+    /** 将原背包滚动组件、物品组件接入交付图层，示例物品不参与游戏。 */
+    private initializeLobbyEquipment() {
+        /** 装备布局的固定图层顺序 */
+        const page = this._page, layers = page.layers;
+        this._portrait = new LobbyPortrait(page, 19);
+        this._heroIds = [1, 2];
+        for (const id of this._heroIds) page.click(id === 1 ? 55 : 57, () => this.selectHero(id));
+        page.click(60, () => this.cycleHero(-1));
+        page.click(61, () => this.cycleHero(1));
+        page.click(111, () => this.equipment.unequipAll(this._heroId));
+        page.click(113, () => this.equipment.equipAll(this._heroId));
+        for (let slot = 0; slot < 6; slot++) {
+            /** 每槽由底图、物品、等级、部位底图和部位图组成 */
+            const base = 20 + slot * 5;
+            layers[base + 1].active = layers[base + 2].active = false;
+            /** 保留预制体的物品详情点击和图标加载 */
+            const item = this.views[`equip_${slot + 1}`];
+            item.setParent(layers[base]);
+            item.active = true;
+            item.setPosition(0, 0);
+            item.setScale(1, 1);
+            item.getChildByName('bg').active = false;
+            this._slots.push(this.createView(item));
+        }
+        for (let index = 73; index <= 108; index++) layers[index].active = false;
+        /** 交付包背包区域，六列两行，图标为原始尺寸的九成 */
+        const warehouse = this.views['warehouse'];
+        warehouse.setParent(page.root);
+        warehouse.setPosition(-3, -271);
+        warehouse.getComponent(Sprite).enabled = false;
+        warehouse.getComponent(UITransform).setContentSize(650, 186);
+        warehouse.getChildByName('view').getComponent(UITransform).setContentSize(650, 186);
+        this._content.getComponent(UITransform).setContentSize(650, 186);
+        this._itemTemplate.setScale(0.9, 0.9);
+        /** 六列各宽九十，列间距二十，行间距三 */
+        const layout = this._content.getComponent(Layout);
+        layout.enabled = false;
+        layout.paddingLeft = layout.paddingRight = 0;
+        layout.spacingX = 20;
+        layout.spacingY = 3;
+        layout.paddingTop = layout.paddingBottom = 1.5;
+        this.initializeWarehouseList();
+        warehouse.on(ScrollView.EventType.SCROLLING, this.updateScrollIndicator, this);
+        for (let type = 1; type <= 4; type++) {
+            page.click(61 + 2 * type, () => {
+                this._filterType = type;
+                this.renderFilters();
+                this.resetWarehouse();
+            });
+        }
+        this.renderFilters();
+        /** 复用原项目的等级、品级和部位排序菜单，展开时覆盖滚动区 */
+        const sort = this.views['mainContent_2'].getChildByName('title').getChildByName('layout').getChildByName('type_5');
+        this._sortButton = layers[71];
+        this._sortButton.setSiblingIndex(page.root.children.length - 1);
+        layers[72].setSiblingIndex(page.root.children.length - 1);
+        this._sortList = sort.getChildByName('btn').getChildByName('list');
+        this._sortList.setParent(this._sortButton);
+        this._sortLabel = layers[72].getComponent(Label);
+        this.initializeSorting();
+        app.notification.on(AppEventType.UPDATE_HERO_PROFILE_EVENT, this.refresh, this);
+        return this.selectHero(this._heroId);
+    }
+
+    /** 当前分类使用金色底图和深色文字 */
+    private renderFilters() {
+        for (let type = 1; type <= 4; type++) {
+            /** 每个分类占底图和文字两层 */
+            const index = 61 + type * 2;
+            /** 是否正在浏览本类别 */
+            const selected = this._filterType === type;
+            this._page.sprite(index, selected ? 'tab_on' : 'tab_off');
+            /** 分类标题 */
+            const label = this._page.layers[index + 1].getComponent(Label);
+            label.color = selected ? new Color(32, 22, 7) : new Color(255, 249, 232);
+            label.enableOutline = !selected;
+            label.outlineWidth = selected ? 0 : 1.5;
+        }
+    }
+
+    /** 滚动条随实际行数和偏移更新 */
+    private updateScrollIndicator() {
+        /** 可滚动的最大距离 */
+        const scroll = this.views['warehouse'].getComponent(ScrollView);
+        /** 内容多出视口的高度 */
+        const max = scroll.getMaxScrollOffset().y;
+        /** 进度条及底槽 */
+        const track = this._page.layers[109], fill = this._page.layers[110];
+        track.active = fill.active = max > 0;
+        if (max <= 0) return;
+        /** 按可视比例计算滑块长度 */
+        const height = track.getComponent(UITransform).height;
+        /** 当前可见窗口占总高度的比例 */
+        const size = Math.max(12, height * 186 / (max + 186));
+        fill.getComponent(UITransform).height = size;
+        fill.setPosition(track.position.x, track.position.y + (height - size) *
+            (0.5 - Math.max(0, Math.min(1, scroll.getScrollOffset().y / max))));
+    }
+
+    /** 筛选或排序时停止惯性并回到首行 */
+    private resetWarehouse() {
+        /** 仓库滚动组件 */
+        const scroll = this.views['warehouse'].getComponent(ScrollView);
+        scroll.stopAutoScroll();
+        scroll.scrollToTop(0);
+        this.refreshWarehouse();
     }
 
     /** 沿用预制体网格尺寸，仅创建可视行与缓冲行 */
@@ -208,7 +318,7 @@ export class EquipWindow extends BaseWindow {
         /** 内容容器尺寸 */
         const contentTransform = this._content.getComponent(UITransform);
         /** 单个物品尺寸 */
-        const itemSize = this._itemTemplate.getComponent(UITransform).contentSize;
+        const itemSize = this._page ? { width: 90, height: 90 } : this._itemTemplate.getComponent(UITransform).contentSize;
         /** 每行物品数量 */
         const columnCount = Math.floor((contentTransform.width - layout.paddingLeft - layout.paddingRight + layout.spacingX)
             / (itemSize.width + layout.spacingX));
@@ -304,9 +414,7 @@ export class EquipWindow extends BaseWindow {
                 for (let imageIndex = 0; imageIndex < this._filterImages.length; imageIndex++) {
                     this._filterImages[imageIndex].active = imageIndex === index - 1;
                 }
-                this.refreshWarehouse();
-                this.views['warehouse'].getComponent(ScrollView).scrollToTop(0);
-                this._warehouseList.refreshVisibleItems();
+                this.resetWarehouse();
             });
         }
         this._sortButton = layout.getChildByName('type_5');
@@ -315,24 +423,27 @@ export class EquipWindow extends BaseWindow {
         this._sortList = sortContent.getChildByName('list');
         this._sortLabel = sortContent.getChildByName('txt').getComponent(Label);
         this._sortArrow = sortContent.getChildByName('arrow');
-        this._sortList.active = false;
         this._sortArrow.setScale(1, 1, this._sortArrow.scale.z);
         sortContent.getChildByName('img_dis').active = true;
         sortContent.getChildByName('img_nor').active = false;
+        this.initializeSorting();
+    }
+
+    /** 局内外共用排序选项 */
+    private initializeSorting() {
+        this._sortList.active = false;
         for (let mode = 1; mode <= 3; mode++) {
             /** 当前排序选项按钮 */
             const option = this._sortList.getChildByName(`type_${mode}`);
             /** 沿用预制体的排序选项文字 */
             const label = option.getChildByName('btn').getChildByName('txt').getComponent(Label).string;
-            if (mode === this._sortMode) this._sortLabel.string = label;
+            if (mode === this._sortMode) this._sortLabel.string = this._page ? label + ' ▾' : label;
             this.bindClickEvent(option, () => {
                 this._sortAscending = mode === this._sortMode ? !this._sortAscending : true;
                 this._sortMode = mode;
-                this._sortLabel.string = label;
+                this._sortLabel.string = this._page ? label + (this._sortAscending ? ' ▾' : ' ▴') : label;
                 this.setSortExpanded(false);
-                this.refreshWarehouse();
-                this.views['warehouse'].getComponent(ScrollView).scrollToTop(0);
-                this._warehouseList.refreshVisibleItems();
+                this.resetWarehouse();
             });
         }
         this._sortButton.on(Node.EventType.TOUCH_END, this.onSortButtonTouch, this);
@@ -351,7 +462,7 @@ export class EquipWindow extends BaseWindow {
     /** 仅在下拉列表展开时捕获画布触摸，不拦截原有按钮事件 */
     private setSortExpanded(expanded: boolean) {
         this._sortList.active = expanded;
-        this._sortArrow.setScale(1, expanded ? -1 : 1, this._sortArrow.scale.z);
+        if (!this._page) this._sortArrow.setScale(1, expanded ? -1 : 1, this._sortArrow.scale.z);
         if (this._sortTouchRoot !== null) {
             this._sortTouchRoot.off(Node.EventType.TOUCH_START, this.onSortOutsideTouch, this, true);
             this._sortTouchRoot = null;
@@ -408,8 +519,13 @@ export class EquipWindow extends BaseWindow {
     }
 
     /** 切换浏览角色并刷新独立装备 */
-    private selectHero(heroId: number) {
+    private async selectHero(heroId: number) {
         this._heroId = heroId;
+        if (!this._isBattle) {
+            LobbyPage.heroId = heroId;
+            this.refresh();
+            return;
+        }
         this.selectView(null);
         for (const [id, head] of this._heads) {
             head.getChildByName('scele').active = id === heroId;
@@ -450,22 +566,33 @@ export class EquipWindow extends BaseWindow {
     /** 按事件刷新装备与仓库，只渲染仓库可视行 */
     private refresh() {
         this.selectView(null);
-        this._heroName.string = app.heroRuntimeData.getHeroRuntime(this._heroId).name;
         /** 当前角色已进阶的星级 */
         const heroData = app.heroDataSystem.getHeroData(this._heroId);
+        /** 当前角色装备槽 */
+        const slots = this.equipment.getSlotInstances(this._heroId);
+        for (let i = 0; i < slots.length; i++) this.renderItem(this._slots[i], slots[i]);
+        this.refreshWarehouse();
+        /** 直接评分最终角色属性，不重复汇总装备战力 */
+        const combat = app.heroDataSystem.getHeroPower(this._heroId, this.equipment).totalPower;
+        if (this._page) {
+            /** 浏览光圈和出战标签分别跟随独立状态 */
+            const page = this._page, layers = page.layers;
+            this._portrait.refresh(this._heroId);
+            page.text(8, app.heroRuntimeData.getHeroRuntime(this._heroId).name);
+            page.text(52, `战力  ${combat}`);
+            for (const id of this._heroIds) layers[id === 1 ? 54 : 56].getComponent(Sprite).grayscale = !app.heroDataSystem.isHeroUnlocked(id);
+            for (let i = 0; i < HERO_MAX_STAR; i++) page.sprite(9 + i, i < heroData.outGameLevel ? 'star' : 'star_off');
+            layers[53].setPosition(layers[this._heroId === 1 ? 55 : 57].position);
+            for (const index of [58, 59]) layers[index].setPosition(layers[app.userModel.useHeroId === 1 ? 55 : 57].position.x, layers[index].position.y);
+            for (const index of [111, 112, 113, 114]) layers[index].active = heroData.unlocked;
+            return;
+        }
+        this._heroName.string = app.heroRuntimeData.getHeroRuntime(this._heroId).name;
         for (let index = 0; index < this._starImages.length; index++) {
             this._starImages[index].active = index < heroData.outGameLevel;
         }
-        /** 当前角色装备槽 */
-        const slots = this.equipment.getSlotInstances(this._heroId);
-        for (let i = 0; i < slots.length; i++) {
-            this.renderItem(this._slots[i], slots[i]);
-        }
-        this.refreshWarehouse();
         /** 角色基础属性与现有局外养成后的最终属性 */
         const attributes = app.heroDataSystem.getHeroPreviewAttributes(this._heroId);
-        /** 直接评分最终角色属性，不重复汇总装备战力 */
-        const combat = app.heroDataSystem.getHeroPower(this._heroId, this.equipment).totalPower;
         this.views['combat'].getChildByName('num').getComponent(Label).string = `${combat}`;
         this.views['heal'].getChildByName('num').getComponent(Label).string = `${this._isBattle ? app.combatData.heroData.stats.maxHealth : attributes.health}`;
         this.views['attack'].getChildByName('num').getComponent(Label).string = `${this._isBattle ? app.combatData.heroData.stats.attack : attributes.attack}`;
@@ -506,6 +633,7 @@ export class EquipWindow extends BaseWindow {
         }
         this.hideWarehouseDescriptions();
         this._warehouseList.setDataList(rows);
+        if (this._page) this.updateScrollIndicator();
     }
 
     /** 将装备实例转换为通用图标数据，保留详情所需实例编号 */
@@ -517,6 +645,16 @@ export class EquipWindow extends BaseWindow {
             enhanceLevel: item.enhanceLevel,
             tagText: item.temporary === true ? '临时' : undefined,
         });
+        if (this._page) {
+            /** 使用交付的品质框，保留真实物品图标与强化等级 */
+            const grade = item === null ? 1 : this.equipment.getRow(item.itemId).grade;
+            /** 六个装备槽自带部位标记，仓库只展示物品 */
+            const slot = this._slots.indexOf(view);
+            view.node.getChildByName('grade').active = false;
+            view.node.getChildByName('type').active = false;
+            if (slot >= 0) this._page.sprite(20 + 5 * slot, SLOT_FRAMES[grade - 1]);
+            else view.node.getChildByName('bg').getChildByName('bg').getComponent(Sprite).spriteFrame = this._page.frame(SLOT_FRAMES[grade - 1]);
+        }
     }
 
     /** 点击已穿戴或仓库装备直接打开详情，空槽没有详情 */
@@ -531,6 +669,7 @@ export class EquipWindow extends BaseWindow {
                 heroId: this._heroId,
                 uid: view.uid,
                 battle: this._isBattle,
+                hideEquip: !this._isBattle && !app.heroDataSystem.isHeroUnlocked(this._heroId),
             }).catch((error) => {
                 console.error('[EquipWindow] 打开装备详情失败', error);
             }).finally(() => {
@@ -572,22 +711,6 @@ export class EquipWindow extends BaseWindow {
         this._selected = view;
         if (view !== null) {
             view.itemIcon.setSelected(true);
-        }
-    }
-
-    /** 成功打开角色页后释放当前界面，失败时保留原界面 */
-    private async switchToHeroWindow(data: HeroEquipWindowData) {
-        if (this._isSwitchingWindow) return;
-        this._isSwitchingWindow = true;
-        try {
-            /** 本次打开的角色界面，空值表示打开请求已取消 */
-            const window = await app.uiMgr.slideWindow(this, AppEventType.GAME_HERO_WINDOW, -1, data);
-            if (window === null) {
-                this._isSwitchingWindow = false;
-            }
-        } catch (error) {
-            this._isSwitchingWindow = false;
-            console.error('[EquipWindow] 切换角色界面失败', error);
         }
     }
 

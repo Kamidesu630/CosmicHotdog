@@ -869,6 +869,20 @@ export class UserModel{
         this.saveToLocalCache();
         app.notification.emit(AppEventType.UPDATE_HERO_PROFILE_EVENT);
     }
+    /** 主动出战时一次保存战斗与大厅选择，续局恢复仍只修改战斗角色。 */
+    public deployHero(heroId: number) {
+        /** 保存失败时恢复原有选择 */
+        const previous = [this._useHeroId, this._displayHeroId];
+        this._useHeroId = this._displayHeroId = heroId;
+        try {
+            this.saveToLocalCache();
+        } catch (error) {
+            [this._useHeroId, this._displayHeroId] = previous;
+            throw error;
+        }
+        app.notification.emit(AppEventType.UPDATE_HERO_DISPLAY_EVENT);
+        app.notification.emit(AppEventType.UPDATE_HERO_PROFILE_EVENT);
+    }
     /**获取当前使用的英雄*/
     public get useHeroId(): number {
         return this._useHeroId;

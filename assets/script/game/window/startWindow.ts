@@ -1,4 +1,6 @@
-import { _decorator, BlockInputEvents, Canvas, Color, director, instantiate, isValid, Label, Node, Prefab, RichText, screen, Sprite, SpriteFrame, tween, UITransform, Vec3 } from 'cc';
+import { LobbyPage } from './lobbyPage';
+import { LobbyPortrait } from './lobbyPortrait';
+import { _decorator, BlockInputEvents, Canvas, Color, director, instantiate, isValid, Node, Prefab, screen, Sprite, UITransform, Vec3 } from 'cc';
 import { BaseWindow } from '../../framework/base/baseWindow';
 import app from '../../app';
 import { endlessModeRules } from '../battle/systems/spawn/endlessModeRules';
@@ -27,29 +29,12 @@ export class StartWindow extends BaseWindow {
     /** 需要监听遮挡变化的窗口容器 */
     private _gameCircleLayers: Node[] = [];
 
-    /** 可选择的游戏模式及显示名称 */
-    private readonly _modeList: { mode: BattleMode; label: string }[] = [
-        { mode: BattleMode.NORMAL, label: '普通模式' },
-        { mode: BattleMode.ENDLESS, label: '无尽模式' },
-    ];
-
-    /** 当前选中模式在列表中的索引 */
-    private _modeIndex: number = 0;
-
-    /** 开始按钮图片刷新序号 */
-    private _startButtonRefreshVersion: number = 0;
-
-    /** 当前居中的模式文字节点 */
-    private _currentModeText: Node = null;
-
-    /** 等待滑入的模式文字节点 */
-    private _standbyModeText: Node = null;
-
-    /** 模式文字是否正在切换 */
-    private _isModeSwitching: boolean = false;
-
-    /**缓存金币文本组件*/
-    private _goldText: Label = null;
+    /** 大厅图层 */
+    private page: LobbyPage;
+    /** 当前展示角色的立绘 */
+    private portrait: LobbyPortrait;
+    /** 续局查询序号 */
+    private _startButtonRefreshVersion = 0;
     /** 签到入口的红点节点，初始化时按层级缓存 */
     private _dailySignRed: Node = null;
     /** 签到红点最近刷新日期 */
@@ -76,44 +61,9 @@ export class StartWindow extends BaseWindow {
     /** 开始按钮是否正在处理 */
     private _isStartButtonOpening: boolean = false;
 
-    /** 角色大立绘刷新序号 */
-    private _heroBigSpineRefreshVersion: number = 0;
-
-    /** 角色头像刷新序号 */
-    private _heroHeadIconRefreshVersion: number = 0;
-
-    constructor(){
+    constructor() {
         super();
-        this.views["setting"] = null;
-        this.views["startBtn"] = null;
-        this.views['startBtn_2'] = null;
-        this.views["endless"] = null;
-        this.views['modeText_1'] = null;
-        this.views['modeText_2'] = null;
-        this.views['rightModeArrow'] = null;
-        this.views['leftModeArrow'] = null;
-
-        this.views['gold'] = null;
-        this.views['btn'] = null;
-        this.views['physical'] = null;
-
-        this.views['task'] = null;
-        this.views['hero'] = null;
-        this.views['stats'] = null;
-        this.views['setting'] = null;
-        this.views['task'] = null;
-        this.views['gift'] = null;
-        this.views['rank'] = null;
-        this.views['main'] = null;
-        this.views['equip'] = null;
-        this.views['backpack'] = null;
-        this.views['shop'] = null;
-        this.views['dailyCheckIn'] = null;
-        this.views['gameCircle'] = null;
-
-        this.views['headIcon'] = null;
         this.views['novice'] = null;
-
     }
 
     public initUI(data?: any) {
@@ -121,32 +71,59 @@ export class StartWindow extends BaseWindow {
         this.addListener(data);
     }
     
-    private addListener(data?:any){
-        this._dailySignRed = this.views['dailyCheckIn'].getChildByName('btn').getChildByName('red');
-        this.bindClickEvent(this.views['setting'], this.onClickSetting,true);
-        this.bindClickEvent(this.views["startBtn"],this.onClickStart,true);
-        this.bindClickEvent(this.views['startBtn_2'], this.openEndlessMode, true);
-        this.refreshEndlessEntryCount();
-        this.bindClickEvent(this.views['stats'], this.openShopAttributeWindow,true);
-        this.bindClickEvent(this.views['task'], this.openTaskWindow,true);
-        this.bindClickEvent(this.views['hero'], this.openHeroWindow,true);
-        this.bindClickEvent(this.views['rank'], this.openRankWindow,true);
-        this.bindClickEvent(this.views['equip'], this.openEquipWindow,true);
-        this.bindClickEvent(this.views['backpack'], this.openBackpackWindow,true);
-        this.bindClickEvent(this.views['shop'], this.openShopWindow,true);
-        this.bindClickEvent(this.views['dailyCheckIn'], this.openDailyCheckInWindow, true);
-        this.initGiftButtonState();
+    private addListener(data?: unknown) {
+        this.uiReady = this.createHome();
+    }
+
+    private async createHome() {
+        /** 单独保留原预制体中的解锁教程层 */
+        const page = this.page = await LobbyPage.mount(this, '01_Home');
+        if (!isValid(this.node, true)) return false;
+        /** 大厅固定图层 */
+        const layers = page.layers;
+        /** 其他弹窗仅遮挡立绘，保留大厅背景和入口。 */
+        const main = this.views['main'] = new Node('portrait');
+        main.layer = page.root.layer;
+        page.root.addChild(main);
+        main.setSiblingIndex(layers[19].getSiblingIndex());
+        layers[19].setParent(main);
+        this.views['novice'].active = true;
+        this.views['novice'].setSiblingIndex(this.node.children.length - 1);
+        this.views['hero'] = layers[50];
+        this.views['hero'].name = 'hero';
+        this.views['stats'] = layers[53];
+        this.views['stats'].name = 'stats';
+        this._dailySignRed = layers[31];
+        this.portrait = new LobbyPortrait(page, 19, true);
+        page.click(3, () => this.openHeadSelectWindow());
+        page.click(12, () => this.showGoldRewardWindow());
+        page.click(20, () => this.onClickSetting());
+        page.click(22, () => this.openRankWindow());
+        page.click(24, () => this.openTaskWindow());
+        page.click(27, () => this.openBackpackWindow());
+        page.click(29, () => this.openDailyCheckInWindow());
+        page.click(34, () => this.openSceleMap());
+        page.click(36, () => this.openEndlessMode());
+        page.click(41, () => this.openShopWindow());
+        page.click(44, () => this.openEquipWindow());
+        page.click(50, () => this.openHeroWindow());
+        page.click(53, () => this.openShopAttributeWindow());
+        this.views['gameCircle'] = layers[32];
         this.initGameCircle();
-        this.bindClickEvent(this.views['headIcon'], this.openHeadSelectWindow,true);
-        this.bindClickEvent(this.views['btn'], this.showGoldRewardWindow,true);
-        this.bindClickEvent(this.views['rightModeArrow'], this.switchToNextMode,true);
-        this.bindClickEvent(this.views['leftModeArrow'], this.switchToPrevMode,true);
-        this._currentModeText = this.views['modeText_2'];
-        this._standbyModeText = this.views['modeText_1'];
+        if (typeof tt !== 'undefined') {
+            layers[32].active = true;
+            page.click(32, () => this.openRewardWindow());
+        }
+        layers[33].active = layers[32].active;
+        // 项目没有账号经验条与商店红点状态。
+        for (const index of [7, 8, 56]) layers[index].active = false;
+        page.text(6, 'Lv.' + app.userModel.level);
+        this.refreshNickname();
+        this.refreshEndlessEntryCount();
         app.notification.on(AppEventType.GAME_BATTLE_WINDOW, this.closeStartWindow, this);
         app.notification.on(AppEventType.GAME_UPDATE_GOLD, this.updateGold, this);
-        app.notification.on(AppEventType.UPDATE_HERO_DISPLAY_EVENT, this.refreshHeroBigSpine, this);
-        app.notification.on(AppEventType.UPDATE_HERO_DISPLAY_EVENT, this.refreshHeroHeadIcon, this);
+        app.notification.on(AppEventType.UPDATE_HERO_DISPLAY_EVENT, this.refreshPortrait, this);
+        app.notification.on(AppEventType.UPDATE_HERO_PROFILE_EVENT, this.refreshPortrait, this);
         app.notification.on(AppEventType.UPDATE_TASK_PROGRESS_EVENT, this.refreshTaskRedPoint, this);
         app.notification.on(AppEventType.UPDATE_DAILY_SIGN_EVENT, this.refreshDailySignRedPoint, this);
         app.notification.on(AppEventType.UPDATE_LEVEL_RECORD_EVENT, this.refreshFeatureLocks, this);
@@ -154,11 +131,11 @@ export class StartWindow extends BaseWindow {
         this.updateGold();
         this.refreshFeatureLocks();
         this.refreshTaskRedPoint();
-        this.views['physical'].addComponent(PhyscialUpdate).initUI();
-        app.uiMgr.registerStartMainNode(this.views['main']);
-        this.refreshModeSelection();
-        this.refreshHeroBigSpine();
-        this.refreshHeroHeadIcon();
+        this.refreshDailySignRedPoint();
+        page.root.addComponent(PhyscialUpdate).initUI({ page });
+        app.uiMgr.registerStartMainNode(main);
+        this.refreshStartButton();
+        this.refreshPortrait();
         this.playBgm();
         // 等本帧布局适配完成后，再使用功能按钮的实际世界坐标。
         this.scheduleOnce(() => {
@@ -166,6 +143,7 @@ export class StartWindow extends BaseWindow {
                 console.error('[StartWindow] 功能解锁引导展示失败', error);
             });
         });
+        return true;
     }
 
     /** 仅在微信环境创建游戏圈入口，布局完成后对齐原生点击层 */
@@ -337,16 +315,6 @@ export class StartWindow extends BaseWindow {
         }
     }
 
-    /** 初始化抖音专属礼物入口 */
-    private initGiftButtonState() {
-        /** 是否运行在抖音小游戏环境 */
-        const isDouyinMiniGame = typeof tt !== 'undefined';
-        this.views['gift'].active = isDouyinMiniGame;
-        if (isDouyinMiniGame) {
-            this.bindClickEvent(this.views['gift'], this.openRewardWindow, true);
-        }
-    }
-
     /**播放背景音乐*/
     public playBgm() {
         app.audioMgr.playStartAudioThenBgm();
@@ -381,113 +349,26 @@ export class StartWindow extends BaseWindow {
             } catch (error) {
                 console.warn('[StartWindow] 玩家资料授权或同步失败', error);
             }
+            this.refreshNickname();
             await this.openIndependentWindow(AppEventType.GAME_RANK_WINDOW);
         } finally {
             this._isRankProfileAuthorizing = false;
         }
     }
 
-    /** 向右侧模式切换 */
-    public switchToNextMode() {
-        this.animateModeSwitch(1);
+    /** 未授权资料时不显示虚构账号编号 */
+    private refreshNickname() {
+        /** 当前平台授权资料 */
+        const profile = app.iaaMgr.getAuthorizedUserProfile();
+        this.page.text(5, profile === null ? '幸存者' : Array.from(profile.nickname).slice(0, 9).join(''));
     }
 
-    /** 向左侧模式切换 */
-    public switchToPrevMode() {
-        this.animateModeSwitch(-1);
-    }
-
-    /** 按箭头方向滑动切换模式文字 */
-    private animateModeSwitch(direction: number) {
-        /** 切换后的模式索引 */
-        const nextModeIndex = this._modeIndex + direction;
-        if (this._isModeSwitching || nextModeIndex < 0 || nextModeIndex >= this._modeList.length) {
-            return;
-        }
-        this._isModeSwitching = true;
-        this.views['leftModeArrow'].active = false;
-        this.views['rightModeArrow'].active = false;
-        this._standbyModeText.getComponent(Label).string = this._modeList[nextModeIndex].label;
-        this._standbyModeText.setPosition(direction * 180, this._standbyModeText.position.y, this._standbyModeText.position.z);
-        tween(this._currentModeText)
-            .to(0.3, { position: new Vec3(-direction * 180, this._currentModeText.position.y, this._currentModeText.position.z) },{easing: 'sineOut'})
-            .start();
-        tween(this._standbyModeText)
-            .to(0.3, { position: new Vec3(0, this._standbyModeText.position.y, this._standbyModeText.position.z) },{easing: 'sineOut'})
-            .call(() => {
-                /** 切换前居中的模式文字节点 */
-                const previousModeText = this._currentModeText;
-                this._currentModeText = this._standbyModeText;
-                this._standbyModeText = previousModeText;
-                this._modeIndex = nextModeIndex;
-                this._isModeSwitching = false;
-                this.refreshModeSelection();
-            })
-            .start();
-    }
-
-    /** 刷新当前模式的文字、箭头和开始按钮 */
-    private refreshModeSelection() {
-        this._currentModeText.getComponent(Label).string = this._modeList[this._modeIndex].label;
-        this.views['leftModeArrow'].active = this._modeIndex > 0;
-        this.views['rightModeArrow'].active = this._modeIndex < this._modeList.length - 1;
-        this.refreshStartButton();
-    }
-
-    /** 按当前选中的模式开始游戏 */
-    private onClickStart() {
-        if (this._isModeSwitching) {
-            return;
-        }
-        switch (this._modeList[this._modeIndex].mode) {
-            case BattleMode.NORMAL:
-                return this.openSceleMap();
-            case BattleMode.ENDLESS:
-                return this.openEndlessMode();
-            default:
-                throw new Error(`[StartWindow] 不支持的游戏模式: ${this._modeList[this._modeIndex].mode}`);
-        }
-    }
-
-    /** 加载当前展示角色的大立绘 */
-    private async refreshHeroBigSpine() {
-        /** 本次大立绘刷新序号 */
-        const refreshVersion = ++this._heroBigSpineRefreshVersion;
-        await app.heroRuntimeData.ensureInitialized();
-        /** 当前展示英雄运行时数据 */
-        const heroRuntime = app.heroRuntimeData.getHeroRuntime(app.userModel.displayHeroId);
-        /** 角色大立绘预制体 */
-        const heroBigSpinePrefab = await app.loadResMgr.loadAsset<Prefab>(
-            heroRuntime.bigSpinePath,
-            Prefab,
-            heroRuntime.bundle,
-        );
-        if (refreshVersion !== this._heroBigSpineRefreshVersion || !isValid(this.node, true)) {
-            return;
-        }
-        this.views['main'].destroyAllChildren();
-        this.views['main'].addChild(instantiate(heroBigSpinePrefab));
-    }
-
-    /** 刷新当前展示角色头像 */
-    private async refreshHeroHeadIcon() {
-        /** 本次头像刷新序号 */
-        const refreshVersion = ++this._heroHeadIconRefreshVersion;
-        await app.heroRuntimeData.ensureInitialized();
-        /** 当前展示英雄运行时数据 */
-        const heroRuntime = app.heroRuntimeData.getHeroRuntime(app.userModel.displayHeroId);
-        /** 当前展示英雄头像资源 */
-        const heroHeadSpriteFrame = await app.loadResMgr.loadAsset<SpriteFrame>(
-            `${heroRuntime.headPath}/spriteFrame`,
-            SpriteFrame,
-            heroRuntime.bundle,
-        );
-        if (refreshVersion !== this._heroHeadIconRefreshVersion || !isValid(this.node, true)) {
-            return;
-        }
-        /** 启动页头像组件 */
-        const heroHeadIconSprite = this.views['headIcon'].getChildByName('bg').getChildByName('icon').getComponent(Sprite);
-        heroHeadIconSprite.spriteFrame = heroHeadSpriteFrame;
+    /** 头像选择与主动出战都通过展示事件更新 */
+    private refreshPortrait() {
+        /** 保留原项目的独立头像选择能力 */
+        const heroId = app.userModel.displayHeroId;
+        this.page.sprite(2, heroId === 1 ? 'airborne_face' : 'marine_face');
+        this.portrait.refresh(heroId);
     }
 
     /** 点击开始游戏 */
@@ -618,11 +499,10 @@ export class StartWindow extends BaseWindow {
         app.notification.emit(AppEventType.GAME_BATTLE_WINDOW, freeEntryDate === undefined ? undefined : { endlessFreeEntryDate: freeEntryDate });
     }
 
-    /** 富文本统一加粗、白字和两像素黑描边，仅次数使用橙色。 */
+    /** 免费次数与无尽入口分开显示 */
     private refreshEndlessEntryCount() {
         this._endlessFreeRemainCount = app.userModel.endlessFreeRemainCount;
-        this.views['startBtn_2'].getChildByName('txt').getComponent(RichText).string =
-            `<b><outline color=#000000 width=2><color=#FFFFFF>（今日免费次数<color=#FFA300>${this._endlessFreeRemainCount}/1</color>）</color></outline></b>`;
+        this.page.text(39, this._endlessFreeRemainCount + '/1');
     }
 
     /** 确认后恢复局内存档并进入战斗 */
@@ -642,28 +522,11 @@ export class StartWindow extends BaseWindow {
     private async refreshStartButton() {
         /** 本次开始按钮图片刷新序号 */
         const refreshVersion = ++this._startButtonRefreshVersion;
-        /** 本次刷新对应的模式索引 */
-        const modeIndex = this._modeIndex;
-        const hasUsableSave = await app.battleSaveSystem.hasUsableSave(this._modeList[modeIndex].mode);
-        if (!this.isValid || refreshVersion !== this._startButtonRefreshVersion) {
-            return;
+        /** 普通模式与无尽模式使用独立入口 */
+        const saved = await app.battleSaveSystem.hasUsableSave(BattleMode.NORMAL);
+        if (isValid(this.node, true) && refreshVersion === this._startButtonRefreshVersion) {
+            this.page.text(35, saved ? '继续战斗' : '开始战斗');
         }
-        /** 开始按钮背景图片路径 */
-        const startButtonImagePath = hasUsableSave
-            ? 'img/img_start_jxzd/spriteFrame'
-            : 'img/img_start_startGame/spriteFrame';
-        /** 开始按钮背景图片 */
-        const startButtonSpriteFrame = await app.loadResMgr.loadAsset<SpriteFrame>(
-            startButtonImagePath,
-            SpriteFrame,
-            'startWindow',
-        );
-        if (!this.isValid || refreshVersion !== this._startButtonRefreshVersion) {
-            return;
-        }
-        /** 开始按钮背景组件 */
-        const startButtonBackground = this.views['startBtn'].getChildByName('bg').getComponent(Sprite);
-        startButtonBackground.spriteFrame = startButtonSpriteFrame;
     }
 
     // 点击设置
@@ -680,34 +543,19 @@ export class StartWindow extends BaseWindow {
 
     /**更新持有金币*/
     public updateGold() {
-        if (!this._goldText) {
-            this._goldText = this.views['gold'].getChildByName('txt').getComponent(Label);
-        }
-        this._goldText.string = app.userModel.gold.toString();
+        this.page.text(11, app.userModel.gold);
     }
 
     /** 刷新任务可领取奖励红点 */
     private refreshTaskRedPoint() {
-        this.views['task'].getChildByName('btn').getChildByName('red').active = app.taskSystem.hasClaimableTaskReward();
+        this.page.layers[26].active = app.taskSystem.hasClaimableTaskReward();
     }
 
-    /** 按通关进度刷新功能入口的锁图标与颜色 */
+    /** 未开放入口使用灰色图标，点击展示具体解锁关卡 */
     private refreshFeatureLocks() {
-        /** 当前历史最高通关编号 */
-        const highestClearedMapId = app.userModel.highestClearedMapId;
-        for (const feature of Object.keys(FEATURE_UNLOCK_MAP_IDS)) {
-            /** 当前功能入口 */
-            const entry = this.views[feature];
-            /** 功能是否尚未解锁 */
-            const locked = highestClearedMapId < FEATURE_UNLOCK_MAP_IDS[feature];
-            /** 入口按钮图片节点 */
-            const button = entry.getChildByName('btn');
-            /** 当前入口展示颜色 */
-            const color = locked ? FEATURE_LOCKED_COLOR : Color.WHITE;
-            entry.getChildByName('lock').active = locked;
-            button.getComponent(Sprite).color = color;
-            button.getChildByName('icon').getComponent(Sprite).color = color;
-            button.getChildByName('txt').getComponent(Sprite).color = color;
+        for (const [index, mapId] of [[51, FEATURE_UNLOCK_MAP_IDS.hero], [54, FEATURE_UNLOCK_MAP_IDS.stats]]) {
+            this.page.layers[index].getComponent(Sprite).color =
+                app.userModel.highestClearedMapId < mapId ? FEATURE_LOCKED_COLOR : Color.WHITE;
         }
     }
 

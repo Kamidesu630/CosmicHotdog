@@ -4,6 +4,7 @@ import app from '../../app';
 import { BattleMode } from '../../model/combatData';
 import { AppEventType } from '../../appEventType';
 import { BattlePauseReason } from '../battle/systems/battlePauseSystem';
+import { TipsPopUpConfirmType, TipsPopUpWindowData } from './tipsPopUpWindow';
 const { ccclass } = _decorator;
 
 /** 设置界面初始化参数 */
@@ -28,7 +29,7 @@ export class SettingWindow extends CommonPopupWindow {
     private static readonly GM_WINDOW_CLICK_COUNT: number = 5;
 
     /** 是否允许通过点击隐藏入口打开 GM 窗口 */
-    public static isGmEnabled: boolean = false;
+    public static isGmEnabled: boolean = true;
 
     /** 打开来源 */
     private _source: string = '';
@@ -62,14 +63,14 @@ export class SettingWindow extends CommonPopupWindow {
     }
 
     public initUI(data?: SettingWindowInitData) {
-        super.initUI();
-        this.initWindowState(data);
-        this.addListener();
+        super.initUI(data);
+        this.addListener(data);
     }
 
-    public addListener() {
+    private addListener(data?: SettingWindowInitData) {
+        this.initWindowState(data);
         this.bindClickEvent(this.views['cheating'], this.onClickCheating, false);
-        this.spawnWindowBg('设置', 'prefab/windowMinBg');
+        this.bindClickEvent(this.views['windowBg'].getChildByName('closeBtn'), this.closeWindow, true, 'close');
         this.initSetting();
         this.initActionButtons();
         this.refreshUid();
@@ -160,7 +161,9 @@ export class SettingWindow extends CommonPopupWindow {
         /** 技能栏布局切换按钮 */
         const layout = this.views['layoutBtn'].getChildByName('btn');
         this.setButtonState(this.views['layoutBtn'], app.userModel.isSkillLayoutOpen);
-        this.bindClickEvent(layout, this.layoutControl);
+        // 只响应当前未选中的一侧，保持已选侧不变。
+        this.bindClickEvent(layout.getChildByName('open').getChildByName('txt'), this.layoutControl);
+        this.bindClickEvent(layout.getChildByName('close').getChildByName('rightLabel'), this.layoutControl);
     }
 
     /** 初始化局内操作按钮 */
@@ -175,8 +178,34 @@ export class SettingWindow extends CommonPopupWindow {
             return;
         }
 
-        this.bindClickEvent(this.views['home'], this.onClickHome);
-        this.bindClickEvent(this.views['retry'], this.saveAndExit);
+        this.bindClickEvent(this.views['home'], () => this.confirmExit(false));
+        this.bindClickEvent(this.views['retry'], () => this.confirmExit(true));
+    }
+
+    /** 确认期间保留设置窗口的暂停来源 */
+    private async confirmExit(save: boolean) {
+        if (this.isClosing) return;
+        /** 确认之前不改变存档、战斗状态或设置窗口 */
+        const data: TipsPopUpWindowData = {
+            title: save ? '保存并退出' : '放弃战斗',
+            content: save ? '确定保存当前战斗进度并退出吗？' : '确定放弃本次战斗吗？放弃后无法继续本局。',
+            confirmType: TipsPopUpConfirmType.NORMAL,
+            onConfirm: () => {
+                // 结算或切场景可能已经关闭了发起确认的设置窗口。
+                if (this.isClosing || !this.isValid) return;
+                if (save) this.saveAndExit();
+                else this.onClickHome();
+            },
+            onCancel: () => {},
+        };
+        try {
+            /** 资源加载期间用户仍可能点叉返回战斗 */
+            const popup = await app.uiMgr.showUniqueWindow(AppEventType.GAME_TIPS_POP_UP_WINDOW, data);
+            if (popup !== null && (this.isClosing || !this.isValid)) popup.closeImmediately();
+        } catch (error) {
+            console.warn('[SettingWindow] 退出确认窗口加载失败', error);
+            if (this.isValid && !this.isClosing) app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW, '确认窗口加载失败，请重试');
+        }
     }
 
     /** 手动加载云端存档 */
@@ -224,8 +253,11 @@ export class SettingWindow extends CommonPopupWindow {
     }
 
     /**关闭设置窗口*/
-    public closeWindow() {
+    public closeWindow(leaving = false) {
+        if (this.isClosing) return;
         if (this._resumeGameOnClose) {
+            // 退出时由场景切换接管暂停，避免移除设置暂停时短暂派发战斗恢复事件。
+            if (leaving) app.combatData.battlePauseSystem.pause(BattlePauseReason.FLOW);
             app.combatData.battlePauseSystem.resume(BattlePauseReason.SETTING);
         }
         this.notifyWindowClosed();
@@ -265,7 +297,7 @@ export class SettingWindow extends CommonPopupWindow {
     /** 点击返回启动界面 */
     private onClickHome() {
         if (app.combatData.isEndlessMode) {
-            this.closeWindow();
+            this.closeWindow(true);
             app.notification.emit(AppEventType.GAME_CONFIRM_FAILURE_EVENT);
             return;
         }
@@ -274,7 +306,7 @@ export class SettingWindow extends CommonPopupWindow {
         }
         app.battleSaveSystem.clearSave();
         this.reportCloudSaveAfterSettlement('主动放弃');
-        this.closeWindow();
+        this.closeWindow(true);
         app.notification.emit(AppEventType.GAME_INIT_GAME);
     }
 
@@ -299,8 +331,14 @@ export class SettingWindow extends CommonPopupWindow {
 
     /** 保存游戏并退出 */
     public saveAndExit() {
-        app.battleSaveSystem.saveCurrentBattle();
-        this.closeWindow();
+        try {
+            app.battleSaveSystem.saveCurrentBattle();
+        } catch (error) {
+            console.warn('[SettingWindow] 战斗存档保存失败', error);
+            app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW, '保存失败，请重试');
+            return;
+        }
+        this.closeWindow(true);
         app.notification.emit(AppEventType.GAME_INIT_GAME);
     }
 

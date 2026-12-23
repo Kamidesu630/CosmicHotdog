@@ -1,4 +1,5 @@
-import { _decorator, Label, RichText } from 'cc';
+import type { LobbyPage } from "../window/lobbyPage";
+import { _decorator } from 'cc';
 import { BaseWindow } from '../../framework/base/baseWindow';
 import app from '../../app';
 import { AppEventType } from '../../appEventType';
@@ -9,29 +10,20 @@ const { ccclass } = _decorator;
 @ccclass('PhyscialUpdate')
 export class PhyscialUpdate extends BaseWindow {
 
-    /** 缓存体力文本组件 */
-    private _physicalText: RichText = null;
-
-    /** 缓存体力倒计时文本组件 */
-    private _physicalTimeText: Label = null;
+    /** 大厅体力入口和倒计时 */
+    private page: LobbyPage;
 
     /** 体力秒级调度回调 */
     private readonly _physicalTickCallback = this.refreshPhysicalDisplay.bind(this);
 
-    constructor() {
-        super();
-        this.views['txt'] = null;
-        this.views['time'] = null;
-        this.views['btn'] = null;
-    }
-
-    public initUI(data?: any) {
+    public initUI(data: { page: LobbyPage }) {
         super.initUI(data);
-        this.addListener();
+        this.addListener(data);
     }
 
-    private addListener() {
-        this.bindClickEvent(this.views['btn'], this.openPhysicalRewardWindow, true);
+    private addListener(data: { page: LobbyPage }) {
+        this.page = data.page;
+        this.page.click(16, () => this.openPhysicalRewardWindow());
         app.notification.on(AppEventType.GAME_UPDATE_PHYSICAL, this.refreshPhysicalDisplay, this);
         app.timeMgr.registerSecondTick(this._physicalTickCallback);
     }
@@ -99,26 +91,20 @@ export class PhyscialUpdate extends BaseWindow {
 
     /** 更新体力数量文本 */
     private updatePhysicalText(currentPhysical: number, maxPhysical: number) {
-        if (!this._physicalText) {
-            this._physicalText = this.views['txt'].getComponent(RichText);
-        }
-        this._physicalText.string = `<color=#FFFFFF><b>${currentPhysical}</b>/</color><color=#FFEB00><b>${maxPhysical}</b></color>`;
+        this.page.text(15, currentPhysical + '/' + maxPhysical);
     }
 
     /** 更新体力恢复时间文本 */
     private updatePhysicalTimeText(currentPhysical: number, maxPhysical: number, lastRecoverTime: number, nowSecond: number, physicalRecoverIntervalSec: number) {
-        if (!this._physicalTimeText) {
-            this._physicalTimeText = this.views['time'].getComponent(Label);
-        }
         if (currentPhysical >= maxPhysical) {
-            this._physicalTimeText.string = '已满';
+            this.page.text(17, '已满');
             return;
         }
         /** 本轮恢复已经经过的秒数 */
         const passedSecond = Math.max(0, nowSecond - lastRecoverTime) % physicalRecoverIntervalSec;
         /** 距离下一点体力恢复的秒数 */
         const remainSecond = physicalRecoverIntervalSec - passedSecond;
-        this._physicalTimeText.string = this.formatPhysicalTime(remainSecond);
+        this.page.text(17, this.formatPhysicalTime(remainSecond));
     }
 
     /** 格式化体力恢复倒计时 */

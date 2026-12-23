@@ -1,4 +1,5 @@
-﻿import { _decorator, instantiate, Node, ParticleSystem2D, Prefab, SpriteFrame, Widget } from 'cc';
+import { LobbyPage } from './window/lobbyPage';
+﻿import { _decorator, instantiate, Node, ParticleSystem2D, Prefab, Widget } from 'cc';
 import app from '../app';
 import { AppEventType } from '../appEventType';
 import { BaseView } from '../framework/base/baseView';
@@ -349,20 +350,7 @@ export class GameView extends BaseView {
     private async preloadStartWindowHeroResources() {
         app.uiMgr.setLoadingGameWindowDescription('正在预加载启动页角色资源...');
         await app.heroRuntimeData.ensureInitialized();
-        /** 当前展示英雄运行时数据 */
-        const heroRuntime = app.heroRuntimeData.getHeroRuntime(app.userModel.displayHeroId);
-        await Promise.all([
-            app.loadResMgr.loadAsset<Prefab>(
-                heroRuntime.bigSpinePath,
-                Prefab,
-                heroRuntime.bundle,
-            ),
-            app.loadResMgr.loadAsset<SpriteFrame>(
-                `${heroRuntime.headPath}/spriteFrame`,
-                SpriteFrame,
-                heroRuntime.bundle,
-            ),
-        ]);
+        await LobbyPage.load('01_Home');
     }
 
     /** 战斗画面显示后静默预加载常用窗口与词条图标 */
@@ -525,18 +513,7 @@ export class GameView extends BaseView {
         try {
             await app.uiMgr.preloadWindowPrefab(AppEventType.GAME_STARTGAME_WINDOW);
             await app.heroRuntimeData.ensureInitialized();
-            /** 当前英雄展示配置 */
-            const heroRuntime = app.heroRuntimeData.getHeroRuntime(app.userModel.displayHeroId);
-            await app.loadResMgr.loadAsset<Prefab>(
-                heroRuntime.bigSpinePath,
-                Prefab,
-                heroRuntime.bundle,
-            );
-            await app.loadResMgr.loadAsset<SpriteFrame>(
-                `${heroRuntime.headPath}/spriteFrame`,
-                SpriteFrame,
-                heroRuntime.bundle,
-            );
+            await LobbyPage.load('01_Home');
         }
         catch (error) {
             console.error('[GameView] 首局启动页资源预加载失败', error);

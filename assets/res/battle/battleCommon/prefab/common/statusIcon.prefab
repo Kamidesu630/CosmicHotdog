@@ -25,9 +25,6 @@
         "__id__": 12
       },
       {
-        "__id__": 26
-      },
-      {
         "__id__": 42
       },
       {
@@ -35,6 +32,9 @@
       },
       {
         "__id__": 64
+      },
+      {
+        "__id__": 26
       }
     ],
     "_active": true,
@@ -190,8 +190,8 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 64,
-      "height": 64
+      "width": 74,
+      "height": 74
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
@@ -227,7 +227,7 @@
       "a": 255
     },
     "_spriteFrame": {
-      "__uuid__": "90250b79-b257-4d8d-a83a-08f78f3bdbf8@f9941",
+      "__uuid__": "07a6c631-379f-4bc5-b1a5-041ab1988215@f9941",
       "__expectedType__": "cc.SpriteFrame"
     },
     "_type": 0,
@@ -683,7 +683,7 @@
       "__id__": 26
     },
     "_children": [],
-    "_active": true,
+    "_active": false,
     "_components": [
       {
         "__id__": 28
@@ -834,7 +834,7 @@
     "_lpos": {
       "__type__": "cc.Vec3",
       "x": 0,
-      "y": -23.719,
+      "y": -23,
       "z": 0
     },
     "_lrot": {
@@ -874,8 +874,8 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 42.53515625,
-      "height": 54.4
+      "width": 72,
+      "height": 33
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
@@ -906,19 +906,19 @@
     "_color": {
       "__type__": "cc.Color",
       "r": 255,
-      "g": 255,
-      "b": 255,
+      "g": 249,
+      "b": 230,
       "a": 255
     },
     "_string": "Lv.1",
     "_horizontalAlign": 1,
     "_verticalAlign": 1,
-    "_actualFontSize": 20,
-    "_fontSize": 20,
+    "_actualFontSize": 17,
+    "_fontSize": 17,
     "_fontFamily": "Arial",
-    "_lineHeight": 40,
-    "_overflow": 0,
-    "_enableWrapText": true,
+    "_lineHeight": 21,
+    "_overflow": 2,
+    "_enableWrapText": false,
     "_font": null,
     "_isSystemFontUsed": true,
     "_spacingX": 0,
@@ -930,9 +930,9 @@
     "_enableOutline": true,
     "_outlineColor": {
       "__type__": "cc.Color",
-      "r": 0,
-      "g": 0,
-      "b": 0,
+      "r": 16,
+      "g": 22,
+      "b": 35,
       "a": 255
     },
     "_outlineWidth": 2,
@@ -1740,8 +1740,8 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 64,
-      "height": 64
+      "width": 74,
+      "height": 74
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",

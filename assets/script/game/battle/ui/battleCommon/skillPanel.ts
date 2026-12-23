@@ -164,7 +164,7 @@ export class SkillPanel {
             const skillId = passiveSkillIdList[i];
             /** 被动技能图标节点 */
             const passiveSkillNode = instantiate(passiveSkillPrefab);
-            this._skillRoot.addChild(passiveSkillNode);
+            this._skillRoot.insertChild(passiveSkillNode, i);
             const skillRuntimeConfig = app.skillRuntimeData.getSkillRuntimeConfig(skillId);
             /** 被动技能按钮脚本 */
             const skillButton = passiveSkillNode.addComponent(PassiveSkillButton);

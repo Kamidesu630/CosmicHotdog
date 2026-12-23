@@ -1,51 +1,64 @@
-﻿import { _decorator, Animation, instantiate, isValid, Label, Layout, Node, RichText, UITransform } from 'cc';
+import { _decorator, Animation, instantiate, isValid, Label, Mask, Node, ScrollView, UITransform } from 'cc';
 import { BaseWindow } from '../../framework/base/baseWindow';
 import app from '../../app';
 import { AppEventType } from '../../appEventType';
 import { RewardedVideoAdPlacement } from '../../framework/manager/sdkMgr';
-import { ShopProductView } from '../common/shopProductView';
+import { ItemIcon } from '../common/itemIcon';
 import { RewardAdType } from './rewardAdPopUpWindow';
 import { ItemPopWindowData } from './itemPopWindow';
 import type { ShopEquipPopWindowData } from './equipPopWindow';
+import { LobbyPage } from './lobbyPage';
+
 /** 组件注册装饰器 */
 const { ccclass } = _decorator;
+
+/** 每个商品卡对应真实商品槽位 */
+interface ProductCard {
+    /** 卡片根节点 */
+    node: Node;
+    /** 配置槽位 */
+    slotId: number;
+    /** 标准物品图标 */
+    item: ItemIcon;
+    /** 商品名称和数量 */
+    title: Label;
+    /** 限购信息 */
+    limit: Label;
+    /** 价格或售罄状态 */
+    price: Label;
+    /** 货币图标 */
+    goldIcon: Node;
+    /** 上次是否展示广告恢复购买 */
+    refreshIcon: Node;
+    /** 真实售罄动画 */
+    soldOut: Node;
+}
 
 /** 每日道具商城，复用商品节点并使用公共秒级调度 */
 @ccclass('shopWindow')
 export class ShopWindow extends BaseWindow {
-    /** 可复用的商品视图 */
-    private _products: ShopProductView[] = [];
-    /** 预制体商品模板 */
-    private _template: Node;
-    /** 商品排列组件 */
-    private _layout: Layout;
-    /** 滚动内容排列组件 */
-    private _contentLayout: Layout;
-    /** 每日商城容器尺寸 */
-    private _dailyTransform: UITransform;
-    /** 单行商品时的默认高度 */
-    private _baseHeight = 0;
-    /** 倒计时富文本 */
-    private _timeText: RichText;
-    /** 刷新次数富文本 */
-    private _refreshTips: RichText;
-    /** 玩家持有金币文本 */
-    private _goldText: Label;
+    /** 美术交付图层 */
+    private _page: LobbyPage;
+    /** 可复用商品卡 */
+    private _products: ProductCard[] = [];
+    /** 商品网格 */
+    private _content: Node;
+    /** 商品滚动视口 */
+    private _scroll: ScrollView;
     /** 当前展示商品轮次 */
     private _revision = '';
     /** 广告正在播放，避免重复刷新与购买 */
     private _refreshing = false;
-    /** 等待获得物品弹窗关闭的售罄槽位及对应商品轮次 */
+    /** 奖励弹窗关闭后再显示对应轮次的售罄反馈 */
     private _pendingSoldOut = new Map<number, string>();
     /** 可注册和注销的秒级回调 */
     private readonly _secondTick = () => this.refreshTime();
 
     constructor() {
         super();
-        this.views['dailyShop_1'] = null;
-        this.views['content'] = null;
-        this.views['close'] = null;
-        this.views['userGold'] = null;
+        this.views['item'] = null;
+        this.views['soldOut'] = null;
+        this.views['shopRefreshIcon'] = null;
     }
 
     public initUI(data?: unknown) {
@@ -53,90 +66,158 @@ export class ShopWindow extends BaseWindow {
         this.addListener();
     }
 
-    /** 保留预制体节点名称，缓存固定组件并绑定交互 */
+    /** 首次进入时等待资源，禁止在未就绪时切页 */
     private addListener() {
-        /** 每日商城容器 */
-        const dailyShop = this.views['dailyShop_1'];
-        this._layout = dailyShop.getChildByName('layout').getComponent(Layout);
-        this._contentLayout = this.views['content'].getComponent(Layout);
-        this._template = this._layout.node.getChildByName('product_1');
-        this._template.active = false;
-        this._dailyTransform = dailyShop.getComponent(UITransform);
-        this._baseHeight = this._dailyTransform.height;
-        this._timeText = dailyShop.getChildByName('time').getChildByName('text').getComponent(RichText);
-        this._refreshTips = dailyShop.getChildByName('refresh').getChildByName('tips').getComponent(RichText);
-        this._goldText = this.views['userGold'].getChildByName('txt').getComponent(Label);
-        this.bindClickEvent(this.views['close'], this.closeSelf, true, 'close');
-        this.bindClickEvent(this.views['userGold'].getChildByName('btn'), this.showGoldRewardWindow, true);
-        this.bindClickEvent(dailyShop.getChildByName('refresh').getChildByName('btn_1'), this.onClickRefresh, true);
+        this.uiReady = this.setup();
+    }
+
+    private async setup() {
+        /** 商店布局 */
+        const page = await LobbyPage.mount(this, '05_Shop');
+        if (!isValid(this.node, true)) return false;
+        this._page = page;
+        /** 已授权昵称 */
+        const profile = app.iaaMgr.getAuthorizedUserProfile();
+        page.text(6, profile === null ? '游客' : profile.nickname);
+        // 样例商品、折扣、付费礼包不直接展示，复用第一张商品卡的切图。
+        for (let i = 46; i <= 98; i++) page.layers[i].active = false;
+        for (const i of [28, 43, 44, 45, 103, 104, 108, 109, 110, 111, 112, 113, 114, 115, 116, 120, 121, 122]) {
+            page.layers[i].active = false;
+        }
+        page.layers[9].getComponent(UITransform).width = 105;
+        page.click(7, () => this.showGoldRewardWindow());
+        page.click(16, () => this._scroll.scrollToTop(0.2));
+        for (const i of [20, 24, 29, 33]) {
+            page.click(i, () => app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW, '该分类暂未开放'));
+        }
+        page.layers[42].getComponent(Label).fontSize = 20;
+        page.layers[42].getComponent(UITransform).width = 130;
+        page.click(41, () => this.onClickRefresh());
+        page.text(102, '每日勾玉补给');
+        page.text(107, '×' + app.gameRulesConfig.goldAdReward);
+        page.text(118, '获取勾玉');
+        page.text(119, '分享或观看广告');
+        page.click(117, () => this.showGoldRewardWindow());
+        this.createGrid();
         app.notification.on(AppEventType.GAME_UPDATE_GOLD, this.updateGold, this);
         this.updateGold();
         app.timeMgr.registerSecondTick(this._secondTick);
         app.sdkMgr.trackRewardedVideoAdPlacementShow(RewardedVideoAdPlacement.RESET);
+        return true;
     }
 
-    /** 金币变化时更新缓存文本，购买与奖励共用现有通知 */
+    /** 固定两行视口，商品数量按真实配置扩展 */
+    private createGrid() {
+        /** 裁剪区 */
+        const view = new Node('dailyShopView');
+        view.layer = this._page.root.layer;
+        view.addComponent(UITransform).setContentSize(496, 436);
+        view.setPosition(84, 4);
+        view.addComponent(Mask);
+        this._content = new Node('dailyShopContent');
+        this._content.layer = view.layer;
+        /** 滚动内容尺寸 */
+        const body = this._content.addComponent(UITransform);
+        body.setAnchorPoint(0.5, 1);
+        body.setContentSize(496, 436);
+        view.addChild(this._content);
+        this._content.setPosition(0, 218);
+        this._scroll = view.addComponent(ScrollView);
+        this._scroll.horizontal = false;
+        this._scroll.content = this._content;
+        this._page.root.addChild(view);
+    }
+
+    /** 随购买、奖励同步余额 */
     private updateGold() {
-        this._goldText.string = app.userModel.gold.toString();
+        this._page.text(9, app.userModel.gold);
     }
 
-    /** 与启动页一致，点击金币加号打开金币奖励弹窗 */
     private showGoldRewardWindow() {
-        app.uiMgr.showUniqueWindow(AppEventType.GAME_GET_GOLD_WINDOW, {
-            rewardType: RewardAdType.GOLD,
-        });
+        app.uiMgr.showUniqueWindow(AppEventType.GAME_GET_GOLD_WINDOW, { rewardType: RewardAdType.GOLD });
     }
 
-    /** 克隆商品模板并缓存组件，后续刷新复用节点 */
-    private createProduct() {
-        /** 新商品节点 */
-        const node = instantiate(this._template);
-        this._layout.node.addChild(node);
-        /** 新商品视图及固定组件 */
-        const product = node.addComponent(ShopProductView);
-        product.initUI();
-        this.bindClickEvent(node, () => this.onClickProduct(product), true);
+    /** 以交付卡片为模板，图标复用项目内含品质和真实物品图的组件 */
+    private createProduct(index: number) {
+        /** 卡片节点 */
+        const node = instantiate(this._page.layers[46]);
+        node.active = true;
+        this._content.addChild(node);
+        node.setPosition((index % 3 - 1) * 165, -109 - Math.floor(index / 3) * 218);
+        /** 卡片子图层使用卡片局部坐标 */
+        const part = (layer: number, x: number, y: number) => {
+            /** 当前子图层 */
+            const child = instantiate(this._page.layers[layer]);
+            child.active = true;
+            node.addChild(child);
+            child.setPosition(x, y);
+            return child;
+        };
+        /** 物品模板 */
+        const icon = instantiate(this.views['item']);
+        node.addChild(icon);
+        icon.active = true;
+        icon.setPosition(0, 15);
+        /** 物品缩放比例 */
+        const scale = 80 / icon.getComponent(UITransform).width;
+        icon.setScale(scale, scale, 1);
+        part(50, 0, -70);
+        /** 商品卡片引用 */
+        const product: ProductCard = {
+            node, slotId: 0, item: icon.getComponent(ItemIcon),
+            title: part(47, 0, 74).getComponent(Label),
+            limit: part(49, 0, -36).getComponent(Label),
+            price: part(53, 17, -70).getComponent(Label),
+            goldIcon: part(52, -34, -70), refreshIcon: instantiate(this.views['shopRefreshIcon']),
+            soldOut: instantiate(this.views['soldOut']),
+        };
+        node.addChild(product.refreshIcon);
+        product.refreshIcon.setPosition(-40, -70);
+        product.refreshIcon.setScale(0.8, 0.8, 1);
+        node.addChild(product.soldOut);
+        product.soldOut.setScale(0.49, 0.49, 1);
+        product.price.node.getComponent(UITransform).width = 91;
+        product.item.initUI();
+        this.bindClickEvent(node, () => this.onClickProduct(product));
         return product;
     }
 
     /** 商品变化时更新列表和高度，不在每秒重建列表 */
     private refreshProducts() {
-        /** 当前商品数据 */
-        const offers = app.userModel.dailyShop.getOffers();
-        while (this._products.length < offers.length) this._products.push(this.createProduct());
-        for (let i = 0; i < this._products.length; i++) {
-            /** 当前复用视图 */
-            const product = this._products[i];
-            product.node.active = i < offers.length;
-            if (i >= offers.length) continue;
-            /** 对应槽位商品 */
-            const offer = offers[i];
-            // 商品首次展示或恢复购买入口重新出现时，上报每日限购广告曝光。
-            if (offer.canRefreshPurchase && (this._revision !== app.userModel.dailyShop.revision
+        /** 当前商品槽位 */
+        const shop = app.userModel.dailyShop;
+        /** 真实商品 */
+        const offers = shop.getOffers();
+        this._content.getComponent(UITransform).height = Math.max(2, Math.ceil(offers.length / 3)) * 218;
+        if (this._revision !== shop.revision) {
+            this._scroll.stopAutoScroll();
+            this._content.setPosition(0, 218);
+        }
+        while (this._products.length < offers.length) this._products.push(this.createProduct(this._products.length));
+        this._products.forEach((product, index) => {
+            product.node.active = index < offers.length;
+            if (index >= offers.length) return;
+            /** 商品真实限购状态 */
+            const offer = offers[index];
+            if (offer.canRefreshPurchase && (this._revision !== shop.revision
                 || product.slotId !== offer.slotId || !product.refreshIcon.active)) {
                 app.sdkMgr.trackRewardedVideoAdPlacementShow(RewardedVideoAdPlacement.DAILY_LIMIT);
             }
             product.slotId = offer.slotId;
-            product.item.setData({ itemId: offer.itemId, descriptionEnabled: false });
-            product.nameText.string = offer.name;
-            product.quantity.string = `x${offer.quantity}`;
-            product.price.string = offer.remainingCount > 0 || offer.isEquipment ? `${offer.price}`
-                : offer.canRefreshPurchase ? '刷新购买' : '今日已售罄';
-            product.price.fontSize = offer.remainingCount === 0 && !offer.isEquipment ? 18 : 20;
-            product.goldIcon.active = offer.remainingCount > 0 || offer.isEquipment;
             product.refreshIcon.active = offer.canRefreshPurchase;
-            product.restriction.string = `限购 ${offer.remainingCount}/${offer.buyLimit}`;
-            product.soldOut.active = offer.isEquipment && offer.remainingCount === 0 &&
-                this._pendingSoldOut.get(offer.slotId) !== app.userModel.dailyShop.revision;
-        }
-        this._layout.updateLayout();
-        /** 两个商品一行，按文档每新增一行扩展一个商品高度 */
-        const extraRows = Math.max(0, Math.ceil(offers.length / 2) - 1);
-        this._dailyTransform.height = this._baseHeight + extraRows *
-            this._template.getComponent(UITransform).height;
-        this._contentLayout.updateLayout();
-        this._revision = app.userModel.dailyShop.revision;
-        this._refreshTips.string = `<b><color=#FFFFFF>今日剩余：</color><color=#FFC200>${app.userModel.dailyShop.remainingRefreshCount}/${app.userModel.dailyShop.refreshLimit}</color></b>`;
+            product.soldOut.active = offer.isEquipment && offer.remainingCount === 0
+                && this._pendingSoldOut.get(offer.slotId) !== shop.revision;
+            product.item.setData({ itemId: offer.itemId, descriptionEnabled: false });
+            product.title.string = offer.name + ' ×' + offer.quantity;
+            product.limit.string = '限购 ' + offer.remainingCount + '/' + offer.buyLimit;
+            product.goldIcon.active = offer.remainingCount > 0;
+            product.price.node.setPosition(product.goldIcon.active || product.refreshIcon.active ? 17 : 0, -70);
+            product.price.fontSize = product.goldIcon.active ? 19 : 16;
+            product.price.string = product.goldIcon.active ? String(offer.price)
+                : product.refreshIcon.active ? '刷新购买' : '今日已售罄';
+        });
+        this._revision = shop.revision;
+        this._page.text(42, '广告刷新 ' + shop.remainingRefreshCount + '/' + shop.refreshLimit);
     }
 
     /** 秒级倒计时，跨日自动更新商品和刷新次数 */
@@ -151,11 +232,11 @@ export class ShopWindow extends BaseWindow {
         const minutes = `${Math.floor(seconds / 60) % 60}`.padStart(2, '0');
         /** 倒计时秒数部分 */
         const remainder = `${seconds % 60}`.padStart(2, '0');
-        this._timeText.string = `<b><color=#FFFFFF>刷新时间：</color><color=#FFC200>${hours}:${minutes}:${remainder}</color></b>`;
+        this._page.text(40, [hours, minutes, remainder].join(':'));
     }
 
     /** 未售罄商品先确认购买，非装备商品售罄后可通过广告恢复一次购买 */
-    private onClickProduct(product: ShopProductView) {
+    private onClickProduct(product: ProductCard) {
         if (this._refreshing) return;
         app.userModel.dailyShop.ensureToday();
         if (this._revision !== app.userModel.dailyShop.revision) {
@@ -203,7 +284,7 @@ export class ShopWindow extends BaseWindow {
         /** 本次购买结果 */
         const result = app.userModel.dailyShop.buy(slotId, revision);
         if (result === 'success') {
-            /** 达到限购上限的槽位暂缓显示售罄，购买数据仍立即保存 */
+            /** 奖励遮盖期间暂缓售罄动画 */
             const offer = app.userModel.dailyShop.getOffers().find(value => value.slotId === slotId);
             if (offer.isEquipment && offer.remainingCount === 0) this._pendingSoldOut.set(slotId, revision);
         }
@@ -221,10 +302,7 @@ export class ShopWindow extends BaseWindow {
                 items: [{ itemId: offer.itemId, count: offer.quantity }],
                 onClosed: () => this.revealSoldOut(slotId, revision),
             }).catch(error => {
-                if (isValid(this.node, true) && this._pendingSoldOut.get(slotId) === revision) {
-                    this._pendingSoldOut.delete(slotId);
-                    this.refreshProducts();
-                }
+                this.revealSoldOut(slotId, revision);
                 console.error('[ShopWindow] 获得物品弹窗打开失败', error);
             });
         }
@@ -254,20 +332,14 @@ export class ShopWindow extends BaseWindow {
         }
     }
 
-    /** 奖励窗口完全关闭后，仅对仍属于原轮次的商品播放售罄反馈 */
+    /** 关闭奖励后只对原槽位播放一次，旧轮次反馈直接丢弃 */
     private revealSoldOut(slotId: number, revision: string) {
         if (!isValid(this.node, true) || this._pendingSoldOut.get(slotId) !== revision) return;
         this._pendingSoldOut.delete(slotId);
-        app.userModel.dailyShop.ensureToday();
-        if (app.userModel.dailyShop.revision !== revision) {
-            this.refreshTime();
-            return;
-        }
+        this.refreshTime();
+        if (app.userModel.dailyShop.revision !== revision) return;
         this.refreshProducts();
-        /** 原购买槽位对应的复用视图 */
-        const product = this._products.find(value => value.slotId === slotId);
-        product.soldOut.getComponent(Animation).play();
-        // app.audioMgr.playSoldOutClip();
+        this._products.find(product => product.slotId === slotId).soldOut.getComponent(Animation).play();
     }
 
     /** 完整观看广告才刷新，关闭窗口后仍兑现已获得的刷新 */
@@ -303,4 +375,6 @@ export class ShopWindow extends BaseWindow {
         super.onDestroy();
     }
 }
+
+
 

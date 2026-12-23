@@ -76,26 +76,61 @@ test('离开上一局后注销技能事件，新局自动模式开启时不访�
     assert.equal(panel._skillAimController, null);
 });
 
-test('界面销毁使未完成的图标请求失效，部分初始化也可正常释放', () => {
+test('技能面板尚未初始化时销毁界面，后续模式通知不会访问已销毁的按钮', () => {
     /** 尚未创建技能面板的界面 */
     const env = createLifecycle();
     const hud = new env.BattleCommon();
-    const version = hud._autoAttackIconLoadVersion;
+    env.app.notification.on(env.AppEventType.MSG_UPDATE_CAST_MODE, hud.refreshAutoAttackIcon, hud);
     hud.onDestroy();
-    assert.equal(hud._autoAttackIconLoadVersion, version + 1);
+    assert.equal(env.listeners.length, 0);
+    assert.doesNotThrow(() => env.app.notification.emit(env.AppEventType.MSG_UPDATE_CAST_MODE));
 });
 
-test('图标资源在界面销毁后返回，不再写入已销毁的精灵', async () => {
-    /** 界面及尚未返回的资源请求 */
+test('主动和被动技能预制体在界面销毁后返回，不再写入技能栏', async () => {
+    /** 自动控制按钮已内置图标，技能栏仍有两份异步资源 */
     const env = createLifecycle();
     const hud = new env.BattleCommon();
+    env.app.combatData.heroData.stats = { heroData: { useSkillList: [] } };
+    /** 销毁后触碰技能根节点即失败 */
+    const panel = new env.SkillPanel({ destroyAllChildren() { assert.fail('销毁后不得重建技能栏'); } }, {});
+    hud._skillPanel = panel;
+    /** 暂停预制体加载，在销毁后模拟返回 */
     const completions = [];
     env.app.loadResMgr = { loadAsset: () => new Promise(resolve => completions.push(resolve)) };
-    /** 使用正式异步图标加载方法 */
-    const task = hud.loadAutoAttackIcon();
-    assert.equal(completions.length, 4);
+    const task = panel.initSkillSlot();
+    const version = panel._skillSlotIconLoadVersion;
+    assert.equal(completions.length, 2);
+    assert.equal(panel.isSkillSlotLoadValid(version), true);
     hud.onDestroy();
+    assert.equal(panel.isSkillSlotLoadValid(version), false);
     for (const complete of completions) complete({});
     await task;
-    assert.equal(hud._autoCastEnabledSpriteFrame, null);
+    assert.equal(env.listeners.length, 0);
+});
+
+test('战斗和设置预制体的子节点只挂在唯一父节点下，退出时不会重复销毁', () => {
+    /** 战斗界面、动态实例和设置窗口 */
+    const files = [
+        'battle/battleCommon/prefab/window/battleCommonWindow',
+        'battle/battleCommon/prefab/common/btnActiveSkill',
+        'battle/battleCommon/prefab/common/btnPassiveSkill',
+        'battle/battleCommon/prefab/common/statusIcon',
+        'battle/battleCommon/prefab/common/weaponIcon',
+        'lobby/ui/settingWindow/prefab/window/settingWindow',
+    ];
+    for (const file of files) {
+        /** Creator 序列化对象及已挂载的节点编号 */
+        const objects = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../assets/res', file + '.prefab'), 'utf8'));
+        const mounted = new Set();
+        objects.forEach((node, index) => {
+            if (node.__type__ !== 'cc.Node' || !node._children) return;
+            for (const child of node._children) {
+                /** 嵌套预制体的父子关系由 Creator 展开 */
+                const current = objects[child.__id__];
+                assert.ok(!mounted.has(child.__id__), file + ' 重复挂载 ' + current._name);
+                mounted.add(child.__id__);
+                if (current._parent) assert.equal(current._parent.__id__, index, file + ' 父节点不一致 ' + current._name);
+            }
+        });
+    }
 });

@@ -1,4 +1,4 @@
-﻿import { _decorator, Animation, instantiate, Label, Node, Prefab, Sprite, SpriteFrame, Tween, Vec3, Widget, tween } from 'cc';
+﻿import { _decorator, Animation, instantiate, Label, Node, Prefab, Color, SpriteFrame, Tween, UITransform, Vec3, Widget, sys, view, tween } from 'cc';
 import { NoviceTutorial } from './noviceTutorial';
 import { TreasureLocationIndicator, TreasureLocationPlayData } from './treasureLocationIndicator';
 import app from '../../../../app';
@@ -57,25 +57,10 @@ type BattleNoticeData = {
 const { ccclass } = _decorator;
 
 /** 属性栏展开纵坐标 */
-const STATUS_ICON_EXPANDED_POSITION_Y = 197;
+const STATUS_ICON_EXPANDED_POSITION_Y = 218;
 
 /** 属性栏收起纵坐标 */
-const STATUS_ICON_COLLAPSED_POSITION_Y = 38.5;
-
-/** 自动施法开启图标路径 */
-const AUTO_CAST_ENABLED_ICON_PATH = 'img/icon_battleCommon_autoSkill/spriteFrame';
-
-/** 自动施法关闭图标路径 */
-const AUTO_CAST_DISABLED_ICON_PATH = 'img/icon_battleCommon_autoSkill2/spriteFrame';
-
-/** 移动托管开启图标路径 */
-const AUTO_MOVE_ENABLED_ICON_PATH = 'img/icon_battleCommon_autoMove/spriteFrame';
-
-/** 移动托管关闭图标路径 */
-const AUTO_MOVE_DISABLED_ICON_PATH = 'img/icon_battleCommon_autoMove2/spriteFrame';
-
-/** 战斗通用资源包名 */
-const BATTLE_COMMON_BUNDLE_NAME = 'battleCommon';
+const STATUS_ICON_COLLAPSED_POSITION_Y = 42;
 
 /** 局内教程弹窗打开参数 */
 interface BattleHelpOpenData {
@@ -213,26 +198,6 @@ export class BattleCommon extends BaseWindow {
     /** 场上怪物数量文本 */
     private _fieldEnemyNumLabel: Label = null;
 
-    /** 移动托管按钮图标 */
-    private _autoAttackIcon: Sprite = null;
-    /** 自动技能按钮图标 */
-    private _autoSkillIcon: Sprite = null;
-
-    /** 自动施法开启图标资源 */
-    private _autoCastEnabledSpriteFrame: SpriteFrame = null;
-
-    /** 自动施法关闭图标资源 */
-    private _autoCastDisabledSpriteFrame: SpriteFrame = null;
-
-    /** 移动托管开启图标资源 */
-    private _autoMoveEnabledSpriteFrame: SpriteFrame = null;
-
-    /** 移动托管关闭图标资源 */
-    private _autoMoveDisabledSpriteFrame: SpriteFrame = null;
-
-    /** 自动施法图标加载批次号 */
-    private _autoAttackIconLoadVersion: number = 0;
-
     /** 敌群警告横幅节点 */
     private _enemyWaveWarningNode: Node = null;
 
@@ -272,6 +237,7 @@ export class BattleCommon extends BaseWindow {
         this.views['entrySelect'] = null;
         this.views['statsList'] = null;
         this.views['weaponList'] = null;
+        this.views['list'] = null;
         this.views['listBtn'] = null;
         this.views['expand'] = null;
         this.views['battleTime'] = null;
@@ -305,9 +271,8 @@ export class BattleCommon extends BaseWindow {
         this.addListener();
     }
 
-    /** 离场时释放技能面板监听，并使未完成的图标加载失效 */
+    /** 离场时释放技能面板监听 */
     protected onDestroy() {
-        this._autoAttackIconLoadVersion += 1;
         // 初始化中途失败时，技能面板可能尚未创建。
         if (this._skillPanel !== null) {
             this._skillPanel.destroy();
@@ -343,6 +308,7 @@ export class BattleCommon extends BaseWindow {
     }
 
     private addListener() {
+        this.alignHudEdges();
         this.refreshEndlessWave();
         this._bossHpBar = this.views['topCommonBar'].getChildByName('bossHp').addComponent(BossHpBar);
         this._bossHpBar.initUI();
@@ -363,9 +329,7 @@ export class BattleCommon extends BaseWindow {
             this.views['waringTimeRoot'],
             this.views['waringTime'],
         );
-        this._autoAttackIcon = this.views['autoAttack'].getChildByName('img').getChildByName('icon').getComponent(Sprite);
-        this._autoSkillIcon = this.views['autoSkill'].getChildByName('img').getChildByName('icon').getComponent(Sprite);
-        this.loadAutoAttackIcon();
+        this.refreshAutoAttackIcon();
         this._fieldEnemyNumLabel = this.views['unitNum'].getComponent(Label);
         this.views['rvoNum'].active = false;
         this.views['gmTest'].active = false;
@@ -631,7 +595,7 @@ export class BattleCommon extends BaseWindow {
         const listBtn = this.views['listBtn'];
         listBtn.setPosition(listBtn.position.x, STATUS_ICON_COLLAPSED_POSITION_Y, listBtn.position.z);
         this.views['expand'].active = false;
-        this.views['listArrow'].setRotationFromEuler(0, 0, 180);
+        this.refreshDock(false);
         this._isStatusIconExpanded = false;
         this._isStatusIconMovePlaying = false;
     }
@@ -647,52 +611,41 @@ export class BattleCommon extends BaseWindow {
         app.userModel.isCastModeAuto = !app.userModel.isCastModeAuto;
     }
 
-    /** 并行加载移动托管与自动技能各自的开关图标 */
-    private async loadAutoAttackIcon() {
-        const loadVersion = ++this._autoAttackIconLoadVersion;
-        const [enabledSpriteFrame, disabledSpriteFrame, moveEnabledSpriteFrame, moveDisabledSpriteFrame] = await Promise.all([
-            app.loadResMgr.loadAsset<SpriteFrame>(
-                AUTO_CAST_ENABLED_ICON_PATH,
-                SpriteFrame,
-                BATTLE_COMMON_BUNDLE_NAME,
-            ),
-            app.loadResMgr.loadAsset<SpriteFrame>(
-                AUTO_CAST_DISABLED_ICON_PATH,
-                SpriteFrame,
-                BATTLE_COMMON_BUNDLE_NAME,
-            ),
-            app.loadResMgr.loadAsset<SpriteFrame>(
-                AUTO_MOVE_ENABLED_ICON_PATH,
-                SpriteFrame,
-                BATTLE_COMMON_BUNDLE_NAME,
-            ),
-            app.loadResMgr.loadAsset<SpriteFrame>(
-                AUTO_MOVE_DISABLED_ICON_PATH,
-                SpriteFrame,
-                BATTLE_COMMON_BUNDLE_NAME,
-            ),
-        ]);
-        if (loadVersion !== this._autoAttackIconLoadVersion) {
-            return;
-        }
-        this._autoCastEnabledSpriteFrame = enabledSpriteFrame;
-        this._autoCastDisabledSpriteFrame = disabledSpriteFrame;
-        this._autoMoveEnabledSpriteFrame = moveEnabledSpriteFrame;
-        this._autoMoveDisabledSpriteFrame = moveDisabledSpriteFrame;
-        this.refreshAutoAttackIcon();
+    /** 同步预制体中的高亮底板、指示灯与文字 */
+    private refreshAutoAttackIcon() {
+        /** 两个按钮使用相同样式，开关状态相互独立 */
+        const refresh = (button: Node, enabled: boolean) => {
+            /** 按钮图层 */
+            const image = button.getChildByName('img');
+            image.getChildByName('enabled').active = enabled;
+            image.getChildByName('txt').getComponent(Label).color = enabled
+                ? new Color(255, 218, 72) : new Color(255, 249, 230);
+        };
+        refresh(this.views['autoAttack'], app.combatData.autoPlay.enabled);
+        refresh(this.views['autoSkill'], app.userModel.isCastModeAuto);
     }
 
-    /** 分别按移动托管与自动技能开关刷新各自图标 */
-    private refreshAutoAttackIcon() {
-        if (this._autoCastEnabledSpriteFrame === null || this._autoCastDisabledSpriteFrame === null) {
-            return;
+    /** 保留顶部预留空间，底栏和背包避开系统手势区 */
+    private alignHudEdges() {
+        /** 竖屏安全区和可视范围 */
+        const safe = sys.getSafeAreaRect(false);
+        const visible = view.getVisibleSize();
+        /** 顶部已有 84 像素空白 */
+        const top = Math.max(0, visible.height - safe.yMax - 84);
+        for (const name of ['gold', 'task']) {
+            /** 左上角信息栏 */
+            const widget = this.views[name].getComponent(Widget);
+            widget.top += top;
+            widget.left += safe.x;
         }
-        this._autoAttackIcon.spriteFrame = app.combatData.autoPlay.enabled
-            ? this._autoMoveEnabledSpriteFrame
-            : this._autoMoveDisabledSpriteFrame;
-        this._autoSkillIcon.spriteFrame = app.userModel.isCastModeAuto
-            ? this._autoCastEnabledSpriteFrame
-            : this._autoCastDisabledSpriteFrame;
+        for (const name of ['stopBtn', 'autoAttack', 'autoSkill', 'skill', 'backpack']) {
+            /** 右侧操作区 */
+            const widget = this.views[name].getComponent(Widget);
+            widget.right += visible.width - safe.xMax;
+            if (name === 'backpack') widget.bottom += safe.y;
+            else widget.top += top;
+        }
+        this.views['list'].getComponent(Widget).bottom += safe.y;
     }
 
     /** 刷新技能栏左右布局 */
@@ -705,11 +658,7 @@ export class BattleCommon extends BaseWindow {
         const isSkillLayoutOpen = app.userModel.isSkillLayoutOpen;
         skillWidget.isAlignLeft = !isSkillLayoutOpen;
         skillWidget.isAlignRight = isSkillLayoutOpen;
-        if (isSkillLayoutOpen) {
-            skillWidget.right = 20;
-        } else {
-            skillWidget.left = 20;
-        }
+        skillWidget.left = 10 + sys.getSafeAreaRect(false).x;
         skillWidget.updateAlignment();
     }
 
@@ -858,14 +807,22 @@ export class BattleCommon extends BaseWindow {
         this.setStatusIconExpanded(!this._isStatusIconExpanded);
     }
 
+    /** 底板与等级条一起移动，收起时只保留经验区域 */
+    private refreshDock(expanded: boolean) {
+        /** 九宫格底板 */
+        const panel = this.views['listBtn'].getChildByName('bg');
+        panel.getComponent(UITransform).height = expanded ? 261 : 85;
+        panel.setPosition(0, expanded ? -139.5 : -51.5, 0);
+        this.views['listArrow'].active = expanded;
+        this.views['listBtn'].getChildByName('unfold').active = !expanded;
+    }
+
     /** 设置属性栏展开状态 */
     private setStatusIconExpanded(isExpanding: boolean) {
         /** 属性栏按钮节点 */
         const listBtn = this.views['listBtn'];
-        this.views['listArrow'].setRotationFromEuler(0, 0, isExpanding ? 0 : 180);
-        if (isExpanding) {
-            this.views['expand'].active = true;
-        }
+        this.refreshDock(isExpanding);
+        this.views['expand'].active = isExpanding;
         /** 属性栏目标坐标 */
         const targetPosition = new Vec3(
             listBtn.position.x,
@@ -878,9 +835,6 @@ export class BattleCommon extends BaseWindow {
         tween(listBtn)
             .to(0.5, { position: targetPosition }, { easing: 'quartOut' })
             .call(() => {
-                if (!isExpanding) {
-                    this.views['expand'].active = false;
-                }
                 this._isStatusIconMovePlaying = false;
             })
             .start();

@@ -445,6 +445,18 @@ test('触摸取消、暂停和隐藏触摸层均释放人工接管，关闭托�
     assert.equal(world.controller.isRunning, true);
 });
 
+/** 从正式预制体读取节点关系，保留同名子节点所属的开关状态。 */
+function prefabViews(relative, names) {
+    /** 界面序列化对象 */
+    const objects = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../assets/res', relative), 'utf8'));
+    for (const node of objects.filter(item => item.__type__ === 'cc.Node')) {
+        node.active = node._active;
+        node.getChildByName = name => node._children.map(ref => objects[ref.__id__]).find(child => child._name === name);
+        node.getComponent = type => node._components.map(ref => objects[ref.__id__]).find(component => component.__type__ === type);
+    }
+    return Object.fromEntries(names.map(name => [name, objects.find(item => item.__type__ === 'cc.Node' && item._name === name)]));
+}
+
 test('自动技能默认开启，两个按钮分别控制技能和移动并独立刷新图标', () => {
     /** 正式托管、战斗按钮与技能栏同步方法 */
     const world = createWorld();
@@ -458,18 +470,47 @@ test('自动技能默认开启，两个按钮分别控制技能和移动并独�
     const states = new Map();
     app.combatData.mapId = 1;
     app.combatData.battleSkillSystem.setManualSkillAutoCastEnabled = (node, skillId, enabled) => states.set(skillId, enabled);
+    /** 按钮文字颜色 */
+    class Color {
+        constructor(r, g, b) { this.rgb = [r, g, b]; }
+    }
     /** 按钮实际执行方法与两套独立图标 */
     const Battle = extractClass('assets/script/game/battle/ui/battleCommon/battleCommon.ts',
-        ['toggleAutoAttack', 'toggleAutoSkill', 'refreshAutoAttackIcon'], { app }, true);
-    const battle = Object.assign(new Battle(), { _autoCastEnabledSpriteFrame: 'enabled', _autoCastDisabledSpriteFrame: 'disabled',
-        _autoMoveEnabledSpriteFrame: 'move-enabled', _autoMoveDisabledSpriteFrame: 'move-disabled',
-        _autoAttackIcon: { spriteFrame: '' }, _autoSkillIcon: { spriteFrame: '' } });
+        ['toggleAutoAttack', 'toggleAutoSkill', 'refreshAutoAttackIcon'], { app, Label: 'cc.Label', Color }, true);
+    /** 静态底板、图标和高亮层均由预制体提供 */
+    const views = prefabViews('battle/battleCommon/prefab/window/battleCommonWindow.prefab', ['autoAttack', 'autoSkill']);
+    const battle = Object.assign(new Battle(), { views });
+    /** 校验原先异步加载的图标均已绑定至正确的切图 */
+    function checkFrame(node, name) {
+        /** 美术资源导入后的精灵标识 */
+        const meta = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../assets/res/battle/battleCommon/img/hud', name + '.png.meta'), 'utf8'));
+        assert.equal(node.getComponent('cc.Sprite')._spriteFrame.__uuid__, meta.subMetas.f9941.uuid);
+    }
+    for (const [button, icon] of [[views.autoAttack, 'speed'], [views.autoSkill, 'battle']]) {
+        /** 默认底板与高亮底板共用一个功能图标 */
+        const image = button.getChildByName('img');
+        checkFrame(image, 'tile');
+        checkFrame(image.getChildByName('icon'), icon);
+        checkFrame(image.getChildByName('enabled'), 'tile_on');
+        checkFrame(image.getChildByName('enabled').getChildByName('led'), 'status');
+    }
+    /** 每次切换都同时核对两组按钮 */
+    function checkButtons(move, skill) {
+        for (const [button, on] of [[views.autoAttack, move], [views.autoSkill, skill]]) {
+            /** 指示灯属于高亮图层，随父节点一起显示和隐藏 */
+            const image = button.getChildByName('img');
+            const enabled = image.getChildByName('enabled');
+            assert.equal(enabled.active, on);
+            assert.equal(enabled.getChildByName('led').active, true);
+            assert.deepEqual(image.getChildByName('txt').getComponent('cc.Label').color.rgb,
+                on ? [255, 218, 72] : [255, 249, 230]);
+        }
+    }
     panel.syncManualSkillCastMode();
     battle.refreshAutoAttackIcon();
     assert.equal(world.controller.enabled, false);
     assert.deepEqual([...states.values()], [true, true]);
-    assert.equal(battle._autoAttackIcon.spriteFrame, 'move-disabled');
-    assert.equal(battle._autoSkillIcon.spriteFrame, 'enabled');
+    checkButtons(false, true);
     /** 自动技能使用现有模式通知同步技能栏与图标 */
     let savedMode = true;
     Object.defineProperty(app.userModel, 'isCastModeAuto', {
@@ -478,20 +519,19 @@ test('自动技能默认开启，两个按钮分别控制技能和移动并独�
     });
     battle.toggleAutoAttack();
     assert.deepEqual([...states.values()], [true, true]);
-    assert.equal(battle._autoAttackIcon.spriteFrame, 'move-enabled');
+    checkButtons(true, true);
     battle.toggleAutoSkill();
     assert.deepEqual([...states.values()], [false, false]);
     assert.equal(world.controller.enabled, true);
-    assert.equal(battle._autoAttackIcon.spriteFrame, 'move-enabled');
-    assert.equal(battle._autoSkillIcon.spriteFrame, 'disabled');
+    checkButtons(true, false);
     battle.toggleAutoAttack();
     assert.equal(world.controller.enabled, false);
     assert.equal(app.userModel.isCastModeAuto, false);
     assert.deepEqual([...states.values()], [false, false]);
-    assert.equal(battle._autoAttackIcon.spriteFrame, 'move-disabled');
+    checkButtons(false, false);
     battle.toggleAutoSkill();
     assert.equal(world.controller.enabled, false);
-    assert.equal(battle._autoSkillIcon.spriteFrame, 'enabled');
+    checkButtons(false, true);
     assert.deepEqual([...states.values()], [true, true]);
     world.controller.setJoystickTouchActive(true);
     world.controller.reset();
@@ -508,17 +548,36 @@ test('设置页不重复提供自动技能开关，其他设置仍正常绑定',
     /** 当前应用与正式设置初始化入口 */
     const world = createWorld();
     const app = world.app;
-    const Setting = extractClass('assets/script/game/window/settingWindow.ts', ['initSetting'], { app }, true);
+    const Setting = extractClass('assets/script/game/window/settingWindow.ts', ['initSetting', 'setButtonState', 'layoutControl'], { app }, true);
     /** 已绑定的按钮及固定设置容器 */
-    const bound = [];
-    const views = { castModeBtn: { active: true, getChildByName() { throw new Error('不应绑定独立自动施法开关'); } } };
-    for (const name of ['musicBtn', 'soundBtn', 'joystickBtn', 'vibrationBtn', 'layoutBtn']) {
-        views[name] = { getChildByName: () => name };
-    }
-    const setting = Object.assign(new Setting(), { views, setButtonState() {}, bindClickEvent: button => bound.push(button) });
+    const bound = new Map();
+    const switches = ['musicBtn', 'soundBtn', 'joystickBtn', 'vibrationBtn'];
+    const views = prefabViews('lobby/ui/settingWindow/prefab/window/settingWindow.prefab', [...switches, 'layoutBtn', 'castModeBtn']);
+    const setting = Object.assign(new Setting(), { views, bindClickEvent(button, callback) {
+        assert.ok(button);
+        assert.equal(bound.has(button), false);
+        bound.set(button, callback);
+    } });
+    app.userModel.isSkillLayoutOpen = true;
     setting.initSetting();
     assert.equal(views.castModeBtn.active, false);
-    assert.deepEqual(bound, ['musicBtn', 'soundBtn', 'joystickBtn', 'vibrationBtn', 'layoutBtn']);
+    assert.equal(bound.size, 6);
+    for (const name of switches) assert.ok(bound.has(views[name].getChildByName('btn')));
+    /** 左右两种布局均只能点选另一侧 */
+    const layout = views.layoutBtn.getChildByName('btn');
+    const right = layout.getChildByName('open');
+    const left = layout.getChildByName('close');
+    assert.equal(right.active, true);
+    assert.equal(bound.has(right.getChildByName('rightLabel')), false);
+    bound.get(right.getChildByName('txt')).call(setting);
+    assert.equal(app.userModel.isSkillLayoutOpen, false);
+    assert.equal(right.active, false);
+    assert.equal(left.active, true);
+    assert.equal(bound.has(left.getChildByName('txt')), false);
+    bound.get(left.getChildByName('rightLabel')).call(setting);
+    assert.equal(app.userModel.isSkillLayoutOpen, true);
+    assert.equal(right.active, true);
+    assert.equal(left.active, false);
 });
 
 test('当前目标死亡后先收完该批掉落，期间不重新索敌或转向其他经验', () => {
