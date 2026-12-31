@@ -1,4 +1,4 @@
-﻿import { _decorator, Animation, instantiate, Label, Node, Prefab, Color, SpriteFrame, Tween, UITransform, Vec3, Widget, sys, view, tween } from 'cc';
+﻿import { _decorator, Animation, instantiate, Label, Node, Prefab, Color, Sprite, SpriteFrame, Tween, UITransform, Vec3, Widget, sys, view, tween } from 'cc';
 import { NoviceTutorial } from './noviceTutorial';
 import { TreasureLocationIndicator, TreasureLocationPlayData } from './treasureLocationIndicator';
 import app from '../../../../app';
@@ -146,6 +146,15 @@ export class BattleCommon extends BaseWindow {
 
     /** 经验面板 */
     private _expPanel: ExpPanel = null;
+
+    /** 首关底栏左上方的弹匣读数 */
+    private _magazineLabel: Label = null;
+    /** 上次显示的余弹 */
+    private _shownRounds = -1;
+    /** 上次显示的弹匣容量 */
+    private _shownCapacity = -1;
+    /** 上次显示的换弹倒计时（十分之一秒） */
+    private _shownReloadTenths = 0;
 
     /** 技能面板 */
     private _skillPanel: SkillPanel = null;
@@ -319,10 +328,13 @@ export class BattleCommon extends BaseWindow {
         this._equipmentPickupNotice.initUI();
         this._goldPanel = new GoldPanel(this.views['gold']);
         this._expPanel = new ExpPanel(this.views['exp']);
-        // 每次进入战斗默认开启自动技能，移动托管保持独立。
-        if (!app.userModel.isCastModeAuto) app.userModel.isCastModeAuto = true;
-        // 普通对局开局默认开启移动托管，教程保留摇杆操作教学。
-        app.combatData.autoPlay.setEnabled(app.combatData.mapId !== 0);
+        // 首关已在入场时恢复托管，旧关和教程维持原初始化规则。
+        if (!app.combatData.useCityRifle) {
+            if (!app.userModel.isCastModeAuto) app.userModel.isCastModeAuto = true;
+            app.combatData.autoPlay.setEnabled(app.combatData.mapId !== 0);
+        }
+        this.views['autoSkill'].getChildByName('img').getChildByName('txt').getComponent(Label).string =
+            app.combatData.useCityRifle ? '自动支援' : '自动技能';
         this._skillPanel = new SkillPanel(this.views['skill'], this.views['touch']);
         this._timerPanel = new TimerPanel(
             this.views['battleTime'],
@@ -394,9 +406,94 @@ export class BattleCommon extends BaseWindow {
         this._eventNoticeAnimation.off(Animation.EventType.FINISHED, this.onEventNoticeFinished, this);
         this._eventNoticeAnimation.on(Animation.EventType.FINISHED, this.onEventNoticeFinished, this);
         this._eventNoticeNode.active = false;
+        if (app.combatData.mapId !== 0 || app.combatData.isEndlessMode) {
+            this.styleBattleReadouts();
+            // 目标指引位于战场之上、操作与读数之下，保留原触区和布局。
+            this.views['waringIndicator'].setSiblingIndex(this.views['gold'].getSiblingIndex());
+            this._eventNoticeLabel.node.getChildByName('pointer').active = false;
+            this._eventNoticeLabel.node.setPosition(0, this._eventNoticeLabel.node.position.y);
+            this.applyCityNotice(this._eventNoticeNode, 'event');
+            this.applyCityNotice(this._enemyWaveWarningNode, 'alert');
+        }
         this.initStatusIconExpandState();
         this.initCaptureProgressBar();
         this.hideCaptureProgressBar();
+    }
+
+    /** 首领血条、占点与拾取提示共用常驻 HUD 图素，不等待加载再开战。 */
+    private styleBattleReadouts() {
+        /** 右上角避开自动技能按钮，提示自身的滑入滑出与点击区一起移动。 */
+        const pickup = this.views['getItem'];
+        const edge = pickup.getComponent(Widget);
+        edge.top = 10 + Math.max(0, view.getVisibleSize().height - sys.getSafeAreaRect(false).yMax);
+        /** 旧拾取底图带浅色箭头，连同文字配色一起替换。 */
+        const root = pickup.getChildByName('root');
+        root.getChildByName('name').getComponent(Label).color = Color.WHITE;
+        root.getChildByName('power').getComponent(Label).color = new Color('#FFD463');
+        const tips = root.getChildByName('tips').getComponent(Label);
+        tips.color = new Color('#D1E6FA');
+        tips.fontSize = 18;
+        tips.lineHeight = 21;
+        /** 血条和倒计时分区；组件仍控制原实时、延迟填充和入场闪烁。 */
+        const top = this.views['topCommonBar'];
+        const boss = top.getChildByName('bossHp');
+        // 外层预制体会覆盖子预制体的激活状态，显式隐藏两套旧装饰。
+        boss.getChildByName('boss-Hp').active = false;
+        boss.getChildByName('boss-Hp-KL').active = false;
+        boss.getChildByName('bg_1').active = false;
+        boss.getChildByName('bg_2').active = false;
+        // 在顶栏金币与拾取提示之间显示，不移动原血条组件和它的动画目标。
+        for (const name of ['bg', 'bar', 'delayBar']) boss.getChildByName(name).setPosition(-47, 161);
+        /** 血条名不参与动画和触控。 */
+        const title = new Node('bossTitle');
+        title.layer = boss.layer;
+        boss.addChild(title);
+        title.setPosition(-47, 196);
+        const label = title.addComponent(Label);
+        label.string = '首领';
+        label.fontSize = 24;
+        label.lineHeight = 28;
+        label.isBold = true;
+        label.color = new Color('#FFDE79');
+        label.enableOutline = true;
+        label.outlineWidth = 3;
+        label.outlineColor = Color.BLACK;
+        /** 保留原捕获进度节点，移除旧尖框。 */
+        const capture = this.views['captureBar'];
+        capture.getChildByName('bg_1').active = false;
+        /** 背景仅替换实例图帧；填充条沿用 FILLED 及当前 fillRange。 */
+        const paint = (node: Node, key: string, width: number, height: number) => {
+            /** 原图层及其尺寸。 */
+            const sprite = node.getComponent(Sprite);
+            sprite.sizeMode = Sprite.SizeMode.CUSTOM;
+            if (key === 'counter') sprite.type = Sprite.Type.SIMPLE;
+            node.getComponent(UITransform).setContentSize(width, height);
+            sprite.spriteFrame = null;
+            app.loadResMgr.loadAsset<SpriteFrame>(`img/hud/${key}/spriteFrame`, SpriteFrame, 'battleCommon').then(frame => {
+                if (node.isValid) sprite.spriteFrame = frame;
+            }).catch(error => console.error(`[BattleCommon] 加载战场读数图失败 ${key}`, error));
+        };
+        paint(root.getChildByName('bg'), 'counter', 256, 112);
+        /** 临时物品标签只作用于当前拾取提示，不改公用物品图标。 */
+        const tag = root.getChildByPath('item/tag/bg');
+        paint(tag, 'bar', 56, 30);
+        tag.setPosition(16, 36);
+        tag.getChildByName('txt').getComponent(Label).color = new Color('#FFDE64');
+        paint(boss.getChildByName('bg'), 'bar', 230, 38);
+        boss.getChildByName('bg').active = true;
+        for (const key of ['bar', 'delayBar']) paint(boss.getChildByName(key), 'fill', 208, 16);
+        paint(capture.getChildByName('bg'), 'bar', 310, 32);
+        paint(capture.getChildByName('bar'), 'fill', 288, 13);
+    }
+
+    /** 常规战斗复用首关提示底图，保留原动画队列及动态文字。 */
+    private applyCityNotice(root: Node, key: string) {
+        /** 仅替换当前战斗实例的底图 */
+        const image = root.getChildByName('img').getComponent(Sprite);
+        image.spriteFrame = null;
+        app.loadResMgr.loadAsset<SpriteFrame>(`img/hud/${key}/spriteFrame`, SpriteFrame, 'battleCommon').then(frame => {
+            if (root.isValid) image.spriteFrame = frame;
+        }).catch(error => console.error(`[BattleCommon] 加载战场提示图失败 ${key}`, error));
     }
 
     /** 按Boss拾取流程剩余时间更新显示，负数结束并隐藏 */
@@ -608,7 +705,12 @@ export class BattleCommon extends BaseWindow {
 
     /** 独立切换主动技能自动施法，由模式通知同步技能栏与图标 */
     private toggleAutoSkill() {
-        app.userModel.isCastModeAuto = !app.userModel.isCastModeAuto;
+        if (app.combatData.useCityRifle) {
+            app.combatData.cityAutoSupport = !app.combatData.cityAutoSupport;
+            app.notification.emit(AppEventType.MSG_UPDATE_CAST_MODE, app.combatData.cityAutoSupport);
+        } else {
+            app.userModel.isCastModeAuto = !app.userModel.isCastModeAuto;
+        }
     }
 
     /** 同步预制体中的高亮底板、指示灯与文字 */
@@ -622,7 +724,7 @@ export class BattleCommon extends BaseWindow {
                 ? new Color(255, 218, 72) : new Color(255, 249, 230);
         };
         refresh(this.views['autoAttack'], app.combatData.autoPlay.enabled);
-        refresh(this.views['autoSkill'], app.userModel.isCastModeAuto);
+        refresh(this.views['autoSkill'], app.combatData.useCityRifle ? app.combatData.cityAutoSupport : app.userModel.isCastModeAuto);
     }
 
     /** 保留顶部预留空间，底栏和背包避开系统手势区 */
@@ -690,9 +792,44 @@ export class BattleCommon extends BaseWindow {
     /** 英雄战斗 UI 数据就绪后统一刷新 HUD */
     private refreshHeroBattleUI() {
         this._skillPanel.init();
+        if (app.combatData.useCityRifle && this._magazineLabel === null) {
+            /** 复用原有金属底板及文字样式，随底栏移动并避开中央展开键 */
+            const gold = this.views['gold'];
+            /** 弹匣面板不绑定按钮和触控事件 */
+            const panel = instantiate(gold.getChildByName('bg'));
+            panel.name = 'magazine';
+            panel.setScale(0.8, 0.8, 1);
+            panel.setPosition(-149, 10, 0);
+            this.views['listBtn'].addChild(panel);
+            /** 弹量居中显示，留出三位数弹容量的宽度 */
+            const text = instantiate(gold.getChildByName('txt'));
+            text.setPosition(0, 1, 0);
+            text.getComponent(UITransform).width = 178;
+            panel.addChild(text);
+            this._magazineLabel = text.getComponent(Label);
+            this.refreshMagazine();
+        }
         this.refreshEntryStatusIconList();
         this.refreshWeaponIconList();
         this.refreshTargetRangeDpsSkillList();
+    }
+
+    /** 仅在弹数改变或倒计时跨过十分之一秒时更新文字 */
+    private refreshMagazine() {
+        /** 当前武器的只读弹匣状态 */
+        const magazine = app.combatData.heroData.weapon.magazine;
+        /** 向上取整，完成换弹前不显示零秒 */
+        const tenths = Math.ceil(magazine.reloadRemaining * 10);
+        if (this._shownRounds === magazine.rounds && this._shownCapacity === magazine.capacity
+            && this._shownReloadTenths === tenths) return;
+        if ((tenths > 0) !== (this._shownReloadTenths > 0)) {
+            this._magazineLabel.color = tenths > 0 ? new Color(255, 218, 72) : new Color(255, 249, 230);
+        }
+        this._shownRounds = magazine.rounds;
+        this._shownCapacity = magazine.capacity;
+        this._shownReloadTenths = tenths;
+        this._magazineLabel.string = tenths > 0
+            ? `换弹 ${Math.min(magazine.reloadSeconds, tenths / 10)}s` : `弹药 ${magazine.rounds}/${magazine.capacity}`;
     }
 
     /** 更新金币 */
@@ -712,6 +849,7 @@ export class BattleCommon extends BaseWindow {
         this._goldPanel.tick(dt);
         this._expPanel.tick(dt);
         this._skillPanel.tick(dt);
+        if (this._magazineLabel !== null && app.combatData.useCityRifle) this.refreshMagazine();
         this._weaponIconList.refreshWeaponCooldown();
     }
 
@@ -842,6 +980,8 @@ export class BattleCommon extends BaseWindow {
 
     /** 奖励窗口入队 */
     private enqueueRewardWindow(initData: EntrySelectWindowInitData) {
+        /** 城市升级、支线和宝箱暂不进入旧词条队列，后续在此分流。 */
+        if (app.combatData.useCityRifle) return;
         this._rewardWindowQueue.push(initData);
         this.tryShowNextRewardWindow();
     }

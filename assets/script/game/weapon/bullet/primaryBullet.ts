@@ -3,6 +3,10 @@ import type { BattleDangerZones } from '../../battle/systems/battleDangerZones';
 import app from '../../../app';
 import { BattleUnitRuntime, BulletSegmentHitResult } from '../../battle/systems/unitRegistrySystem';
 import { bulletBase } from '../base/bulletBase';
+import { applyCityRifleStatus } from '../../battle/systems/cityRifleStatus';
+
+/** 首关步枪穿透暂定值：每级触发概率、基础追加目标数、逐次伤害保留系数。 */
+export const CITY_RIFLE_PIERCE = { chancePerLevel: 0.1, extraTargets: 1, retain: 0.8 } as const;
 
 const { ccclass } = _decorator;
 
@@ -32,6 +36,21 @@ export class PrimaryBullet extends bulletBase {
 
     /** 已累计飞行距离 */
     private _travelDistance: number = 0;
+    /** 霰弹中远距离命中采用单独的施放快照。 */
+    public farEffects: PrimaryBullet['skillEffectList'] = null;
+    /** 首关步枪发射时的穿透、追加目标、点燃、击退等级与攻击力。 */
+    public cityRifleHit: { pierce: number; extra: number; burn: number; push: number; attack: number } = null;
+    /** 同一枪的弹丸共享只读等级，每颗分别记录已经命中的单位。 */
+    public cityMgHit: { pierce: number; push: number } = null;
+    /** 霰弹命中等级快照。 */
+    public cityShotgunHit: { pierce: number; push: number } = null;
+    /** 仅成功穿透的弹丸创建，跨帧排除已经命中的单位。 */
+    private cityPiercedIds: Set<number> = null;
+    /** 以实际弹道起点计算的衰减距离。 */
+    public falloffDistance = 0;
+    /** 首次发射时的平面坐标。 */
+    private startX = 0;
+    private startY = 0;
 
     /** 当前弹丸是否已经开始飞行 */
     private _isFlying: boolean = false;
@@ -71,6 +90,10 @@ export class PrimaryBullet extends bulletBase {
     }
 
     public addListener() {
+        this.cityRifleHit = null;
+        this.cityShotgunHit = null;
+        this.cityMgHit = null;
+        this.cityPiercedIds = null;
         this.onFlightEnd = null;
         this._travelDistance = 0;
         this._isFlying = false;
@@ -115,6 +138,8 @@ export class PrimaryBullet extends bulletBase {
         if (campId === 2) app.combatData.autoPlay.sources.add(this);
         this._applySkillHitProfileIfNeeded();
         this.node.getWorldPosition(this._worldPosition);
+        this.startX = this._worldPosition.x;
+        this.startY = this._worldPosition.y;
         this._lastHitCheckWorldPosition.set(this._worldPosition);
         this.registerProjectileFrameTask(this);
         this.views['img'].active = true;
@@ -200,19 +225,42 @@ export class PrimaryBullet extends bulletBase {
 
     /** 检查是否命中敌方单位 */
     private _checkHit() {
-        const hitRuntime = app.combatData.unitRegistrySystem.findFirstHitTargetByBulletSegment(
-            this._lastHitCheckWorldPosition,
-            this._worldPosition,
-            this.campId,
-            this.hitRadius,
-            this.ignoredHitUnitId,
-            this._hitResult,
-        );
-        if (hitRuntime) {
+        // 分帧检测可能一次覆盖多个目标，按最近命中顺序处理本段，不回退弹丸的显示位置。
+        while (true) {
+            /** 当前线段尚未结算的最近目标。 */
+            const hitRuntime = app.combatData.unitRegistrySystem.findFirstHitTargetByBulletSegment(
+                this._lastHitCheckWorldPosition,
+                this._worldPosition,
+                this.campId,
+                this.hitRadius,
+                this.ignoredHitUnitId,
+                this._hitResult,
+                this.cityPiercedIds,
+            );
+            if (!hitRuntime) return;
+            if ((this.cityRifleHit || this.cityShotgunHit || this.cityMgHit) && this.continueCityPierce(hitRuntime)) continue;
             this._worldPosition.set(this._hitResult.impactWorldPosition);
             this.node.setWorldPosition(this._worldPosition);
             this._hitTarget(hitRuntime);
+            return;
         }
+    }
+
+    /** 步枪首次命中抽取一次，霰弹和重机枪每级固定追加一个目标。 */
+    private continueCityPierce(runtime: BattleUnitRuntime) {
+        /** 步枪专属的概率和追加等级。 */
+        const hit = this.cityRifleHit;
+        /** 当前弹丸最多可穿过的不同单位数。 */
+        const limit = hit ? CITY_RIFLE_PIERCE.extraTargets + hit.extra : (this.cityMgHit || this.cityShotgunHit).pierce;
+        if (!this.cityPiercedIds) {
+            if (limit === 0 || (hit && (hit.pierce === 0 || Math.random() >= hit.pierce * CITY_RIFLE_PIERCE.chancePerLevel))) return false;
+            this.cityPiercedIds = new Set();
+        }
+        if (this.cityPiercedIds.size >= limit) return false;
+        this.applyDirectHit(runtime);
+        this.playHitEffectAtWorldPosition(this._hitResult.impactWorldPosition);
+        this.cityPiercedIds.add(runtime.unitId);
+        return true;
     }
 
     /** 处理命中目标后的逻辑 */
@@ -227,10 +275,43 @@ export class PrimaryBullet extends bulletBase {
             return;
         }
 
+        this.applyDirectHit(runtime);
+        this._playHitEffect();
+    }
+
+    /** 首次、穿透中间和末次均使用相同的直接命中路径，死亡或回收的目标不追加状态。 */
+    private applyDirectHit(runtime: BattleUnitRuntime) {
+        /** 按实际命中点选取近远伤害，不能使用当前帧移动终点。 */
+        const point = this._hitResult.impactWorldPosition;
+        /** 同组共享近距快照，单次结算后还原。 */
+        const base = this.skillEffectList;
+        if (this.farEffects && Math.hypot(point.x - this.startX, point.y - this.startY) > this.falloffDistance) {
+            this.skillEffectList = this.farEffects;
+        }
+        /** 按本颗弹丸已穿过的目标数衰减，不改写共享的近远快照。 */
+        const depth = this.cityPiercedIds ? this.cityPiercedIds.size : 0;
+        if (depth) {
+            this.skillEffectList = this.skillEffectList.map(effect => {
+                if (effect.effectKey !== 'damage') return effect;
+                /** 与步枪逐次乘算的顺序一致。 */
+                let value = effect.value;
+                for (let i = 0; i < depth; i++) value *= CITY_RIFLE_PIERCE.retain;
+                return { ...effect, value };
+            });
+        }
         this.applyDamageToRuntime(runtime);
+        this.skillEffectList = base;
+        /** 状态伤害按独立攻击快照计算，不读取已衰减的直接系数。 */
+        const hit = this.cityRifleHit;
+        if (hit && (hit.burn || hit.push) && this.canApplyDamageToRuntime(runtime)) {
+            applyCityRifleStatus(runtime, this._direction, hit.burn, hit.push, hit.attack);
+        } else if (this.cityMgHit && this.cityMgHit.push && this.canApplyDamageToRuntime(runtime)) {
+            applyCityRifleStatus(runtime, this._direction, 0, this.cityMgHit.push, 0, 'hmg');
+        } else if (this.cityShotgunHit && this.cityShotgunHit.push && this.canApplyDamageToRuntime(runtime)) {
+            applyCityRifleStatus(runtime, this._direction, 0, this.cityShotgunHit.push, 0, 'shotgun');
+        }
         this.playHero1AttackHitSoundIfNeeded();
         this.onBulletHitTarget(runtime);
-        this._playHitEffect();
     }
 
     /** 对范围内全部敌人造成伤害 */
@@ -321,7 +402,12 @@ export class PrimaryBullet extends bulletBase {
         this._isFlying = false;
         this._isWaitingFinishCheck = false;
         this.onBeforeRecycle();
+        this.cityRifleHit = null;
+        this.cityShotgunHit = null;
+        this.cityMgHit = null;
+        this.cityPiercedIds = null;
         this.skillEffectList = null;
+        this.farEffects = null;
         this.onSkillHit = null;
         this.skillEffectContext = null;
         this.casterNode = null;

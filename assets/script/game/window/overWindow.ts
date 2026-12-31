@@ -1,4 +1,4 @@
-﻿import { _decorator, Button, Label, RichText, Vec3 } from 'cc';
+﻿import { _decorator, Button, Color, isValid, Label, Node, RichText, Sprite, SpriteFrame, UITransform, Vec3 } from 'cc';
 import { BaseWindow } from '../../framework/base/baseWindow';
 import app from '../../app';
 import { AppEventType } from '../../appEventType';
@@ -46,6 +46,15 @@ export class OverWindow extends BaseWindow {
     public initUI(data?: any) {
         super.initUI(data);
         this.addListener();
+        if (app.combatData.mapId > 0 || app.combatData.isEndlessMode) {
+            this.uiReady = this.showCityRevive().catch(error => {
+                console.error('[OverWindow] 复活面板加载失败', error);
+                if (!isValid(this.node, true) || this.isClosing) return false;
+                this.views['btn_1'].parent.active = true;
+                this.views['title2'].active = true;
+                return true;
+            });
+        }
     }
 
     private addListener() {
@@ -58,6 +67,75 @@ export class OverWindow extends BaseWindow {
         this.bindClickEvent(this.views['btn_1'].getChildByName('btn'), this.onClickHome);
         // app.notification.on(AppEventType.GAME_UPDATE_GOLD, this.updateGold, this);
         // this.updateGold();
+    }
+
+    /** 在原复活窗口内换装，按钮、广告图标和点击事件仍由原节点负责。 */
+    private async showCityRevive() {
+        /** 弹窗始终位于战场遮罩之上，素材加载期间不露旧按钮。 */
+        const layout = this.views['btn_1'].parent;
+        const title = this.views['title2'];
+        layout.active = title.active = false;
+        /** 两个按钮底板和独立徽章。 */
+        const [panel, dark, gold, badge, coin] = await Promise.all([
+            app.loadResMgr.loadAsset<SpriteFrame>('panel/spriteFrame', SpriteFrame, 'lobbyArt'),
+            app.loadResMgr.loadAsset<SpriteFrame>('btn_dark/spriteFrame', SpriteFrame, 'lobbyArt'),
+            app.loadResMgr.loadAsset<SpriteFrame>('btn_gold/spriteFrame', SpriteFrame, 'lobbyArt'),
+            app.loadResMgr.loadAsset<SpriteFrame>('citySettlement/evacLoss/spriteFrame', SpriteFrame, 'battleCommon'),
+            this.views['reviveText'].getChildByName('icon').active ?
+                app.loadResMgr.loadAsset<SpriteFrame>('citySettlement/reviveCoin/spriteFrame', SpriteFrame, 'battleCommon') : null,
+        ]);
+        if (!isValid(this.node, true) || this.isClosing) return false;
+        /** 显示尺寸与触区独立，徽章等比，金属件按源图边距拉伸。 */
+        const skin = (node: Node, frame: SpriteFrame, width: number, height: number) => {
+            /** 当前底图。 */
+            const sprite = node.getComponent(Sprite);
+            sprite.sizeMode = Sprite.SizeMode.CUSTOM;
+            sprite.type = frame.insetLeft ? Sprite.Type.SLICED : Sprite.Type.SIMPLE;
+            sprite.spriteFrame = frame;
+            sprite.color = Color.WHITE;
+            node.getComponent(UITransform).setContentSize(width, height);
+        };
+        /** 复用未启用的装饰节点，不改共享预制体。 */
+        const plate = this.node.getChildByName('bg_1');
+        plate.getComponent(UITransform).setAnchorPoint(0.5, 0.5);
+        plate.setPosition(0, 0);
+        skin(plate, panel, 674, 610);
+        plate.active = true;
+        /** 独立徽章不参与标题及按钮排版。 */
+        const emblem = new Node('evacLoss');
+        emblem.layer = plate.layer;
+        plate.addChild(emblem);
+        emblem.addComponent(Sprite);
+        emblem.setPosition(0, 189);
+        skin(emblem, badge, 272, 170);
+        /** 动态标题依照实际复活资格展示。 */
+        const prompt = title.getComponent(Label);
+        prompt.fontSize = 48;
+        prompt.lineHeight = 60;
+        prompt.outlineWidth = 3;
+        if (!app.combatData.isEnemyRampage && app.combatData.gameOverReason === GameOverReason.HERO_DEAD) {
+            prompt.string = this.views['btn_2'].active ? '是否复活？' : app.combatData.isEndlessMode ? '挑战结束' : '任务失败';
+        }
+        title.setPosition(0, 46);
+        layout.setPosition(0, -102);
+        /** 原按钮文字、独立广告或复活币图标。 */
+        const back = this.views['btn_1'].getChildByPath('btn/bg');
+        const revive = this.views['btn_2'].getChildByPath('btn/bg');
+        skin(back, dark, 260, 76);
+        skin(revive, gold, 266, 76);
+        if (coin) skin(this.views['reviveText'].getChildByName('icon'), coin, 72, 72);
+        back.getChildByName('txt').getComponent(Label).string = this.views['btn_2'].active ? '放弃复活'
+            : app.combatData.isEndlessMode ? '查看结算' : '返回大厅';
+        for (const text of [this.views['reviveText'], this.views['reviveFreeText']]) {
+            /** 高对比按钮字。 */
+            const label = text.getComponent(Label);
+            label.color = new Color('#382005');
+            label.outlineWidth = 0;
+        }
+        this.views['reviveTips'].setPosition(-170, -96);
+        this.views['reviveTips'].getComponent(RichText).fontSize = 26;
+        layout.active = title.active = true;
+        return true;
     }
 
     /** 重试游戏 */

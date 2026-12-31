@@ -143,10 +143,11 @@ test('旧经验单位按比例换算，保留等级并限制旧曲线余量，�
     /** 只替换构筑与引擎组件边界，保留正式恢复方法。 */
     const restoreApp = { dataConfig: { getTable: readConfig }, heroRuntimeData: { getHeroLevelRuntimeList: () => Object.values(readConfig('expData')) },
         combatData: { heroData: { weapon: { ownedWeaponList: [] },
-            stats: { heroData: { expGroupId: 1 }, restoreBattleExperience: (...args) => restored.push(args) },
+            stats: { heroData: { expGroupId: 1 }, restoreBattleExperience: (...args) => restored.push(args),
+                restoreBattleHealth: hp => assert.equal(hp, 100) },
             node: { getComponent: () => ({ refreshHeroSkillBySources() {} }) } } } };
     /** 正式构筑恢复入口。 */
-    const Restore = extractClass('assets/script/game/globalSystem/battleSaveSystem.ts', ['restoreHeroBuild'], { app: restoreApp, HeroController });
+    const Restore = extractClass('assets/script/game/globalSystem/battleSaveSystem.ts', ['restoreHeroBuild'], { app: restoreApp, HeroController, BattleMode: { ENDLESS: 'endless' } });
     /** 不包含武器和词条的合法恢复数据。 */
     const snapshot = { entryList: [], weaponList: [], colorAffixId: 0, heroLevel: 10, heroExperience: 999, totalBattleExperience: 2000, heroHp: 100 };
     new Restore().restoreHeroBuild(snapshot);

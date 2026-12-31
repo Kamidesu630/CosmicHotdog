@@ -29,7 +29,7 @@ import { BackpackPopWindow } from "../game/window/backpackPopWindow";
 import { HeroAdvancePopWindow } from "../game/window/heroAdvancePopWindow";
 import { ShopWindow } from "../game/window/shopWindow";
 import { DailyCheckInWindow } from "../game/window/dailyCheckInWindow";
-import { TalentWindow } from "../game/window/talentWindow";
+import { TrainingWindow } from "../game/window/trainingWindow";
 
 
 /**窗口配置表类型 */
@@ -362,7 +362,7 @@ export class WindowConfig {
             eventName:AppEventType.GAME_TALENT_WINDOW,
             prefabPath:"prefab/window/talentWindow",
             bundleName:"shopUpgradeWindow",
-            script:TalentWindow,
+            script:TrainingWindow,
             isBottomAnimation:true,
             hideStartMain: true,
         })

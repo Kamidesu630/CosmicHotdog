@@ -117,7 +117,7 @@ export class EquipmentSetController {
         /** 本局装备快照 */
         sets: readonly ActiveEquipmentSet[],
     ) {
-        for (const set of sets) {
+        for (const set of this.triggerSets(sets)) {
             /** 同类混品质时，触发效果取实际已激活的最高档，常驻属性仍分别累计 */
             const previous = this._sets.get(set.row.effectKey);
             if (previous === undefined || set.count > previous.count) this._sets.set(set.row.effectKey, set);
@@ -131,6 +131,12 @@ export class EquipmentSetController {
         }
     }
 
+    /** 城市不触发召唤、落雷、印记爆炸和反击波，常驻属性仍按完整装备计算。 */
+    private triggerSets(sets: readonly ActiveEquipmentSet[]) {
+        if (!app.combatData.useCityRifle) return sets;
+        return sets.filter(set => !['underworldSet', 'tianshiSet', 'zhongkuiSet', 'demonGuardSet'].includes(set.row.effectKey));
+    }
+
     /** 战斗时间统一跟随暂停系统 */
     private get now() { return app.combatData.battleTimeSystem.elapsedSeconds; }
 
@@ -138,7 +144,7 @@ export class EquipmentSetController {
     public replaceSets(sets: readonly ActiveEquipmentSet[]) {
         /** 同类效果取当前实际激活的最高档 */
         const next = new Map<string, ActiveEquipmentSet>();
-        for (const set of sets) {
+        for (const set of this.triggerSets(sets)) {
             /** 当前同类候选 */
             const previous = next.get(set.row.effectKey);
             if (previous === undefined || set.count > previous.count) next.set(set.row.effectKey, set);

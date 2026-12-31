@@ -1,7 +1,7 @@
 import { Vec3 } from 'cc';
 import type { PlayerCollisionSystem } from './playerCollisionSystem';
 
-/** 只为托管玩家计算局部绕行，每次最多扩展一百九十二个格子 */
+/** 托管玩家在城市沿路口绕行，其他地图使用有界局部寻路 */
 export class AutoPlayNavigation {
     /** 局部网格边长，覆盖玩家周围九百六十像素 */
     private readonly _width = 21;
@@ -37,6 +37,14 @@ export class AutoPlayNavigation {
         this._remaining = 0.5;
         this.active = false;
         if (navigation.isDirectPathClear(start, goal, radius)) return;
+        /** 城市街坊宽于局部搜索范围，先沿道路前往可达路口。 */
+        const roads = navigation.cityRoads;
+        if (roads) {
+            roads.nextWaypoint(start.x, start.y, goal.x, goal.y, radius, this.waypoint);
+            this.waypoint.z = start.z;
+            this.active = true;
+            return;
+        }
         this._states.fill(0);
         this._costs.fill(Infinity);
         this._parents.fill(-1);

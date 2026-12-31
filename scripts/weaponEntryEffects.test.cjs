@@ -142,7 +142,7 @@ test('红轿五级实际生成两辆，三级后使用加长的真实碰撞距�
     assert.ok(spawned[0][3] > skillConfig(1003).hitLength[0]);
 });
 
-test('符箓仅五级主弹和扩散弹穿透，各级均不携带爆炸范围', async () => {
+test('普通符箓四级末发、五级末两发扩散，默认不穿透，开启穿透后仍无爆炸范围', async () => {
     /** 真实发射与弹丸参数构建方法。 */
     const battle = createBattle();
     battle.hero.initHeroAttribute();
@@ -166,18 +166,27 @@ test('符箓仅五级主弹和扩散弹穿透，各级均不携带爆炸范围',
             const bullet = { setTargetData() {}, initBullet(direction) { this.direction = new Vec3().set(direction); } };
             bullets.push(bullet); return bullet;
         } });
-    for (let level = 1; level <= 5; level++) {
-        /** 每次升级应用对应等级的完整配置。 */
-        const current = skillConfig(1006, level);
+    /** 按实际发射顺序校验主弹与两侧扩散弹的角度。 */
+    const expectedAngles = [
+        [0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0, 0],
+        [0, 0, 0, 0, 0, -15, 15],
+        [0, 0, 0, 0, -45, -15, 15, 45, 0, -45, -15, 15, 45],
+    ];
+    /** 前五轮使用正式配置，最后一轮显式开启穿透，保留独立分支覆盖。 */
+    const cases = expectedAngles.map((_, index) => skillConfig(1006, index + 1));
+    for (const current of cases) assert.equal(current.piercing, false);
+    cases.push({ ...cases[4], piercing: true });
+    for (const current of cases) {
+        /** 本轮技能等级。 */
+        const level = current.level;
         configure(host, current);
         bullets.length = 0;
         await host.castSingleCycle({ skillId: 1006, skillLevel: level, casterNode: battle.hero.node, skillRuntimeConfig: current });
-        assert.equal(bullets.length, current.waveCountByLevel[0] + current.scatterCountByLevel[0]);
-        if (level >= 4) assert.ok(bullets[5].direction.y < 0 && bullets[6].direction.y > 0);
+        assert.deepEqual(bullets.map(bullet => Math.round(Math.atan2(bullet.direction.y, bullet.direction.x) * 180 / Math.PI)), expectedAngles[level - 1]);
         for (const bullet of bullets) {
             assert.equal(bullet.damageRange, 0);
-            assert.equal(bullet.poolKey, level === 5 ? 'skill_1006_runeStrike_piercing_bullet' : 'skill_1006_runeStrike_bullet');
-            if (level === 5) {
+            assert.equal(bullet.poolKey, current.piercing ? 'skill_1006_runeStrike_piercing_bullet' : 'skill_1006_runeStrike_bullet');
+            if (current.piercing) {
                 assert.equal(bullet.playHitEffectOnTarget, true);
                 assert.equal(bullet.playEndHitEffect, false);
             }
@@ -254,7 +263,7 @@ test('点燃通过实际效果系统按秒结算、同来源刷新、暂停不�
     app.commonModel.gameStatus = false; system.update(1); close(target.currentHp, 1000);
     app.commonModel.gameStatus = true;
     for (let second = 0; second < 3; second++) system.update(1);
-    close(target.currentHp, 1000 - hero.attack * 0.2 * 3);
+    close(target.currentHp, 1000 - hero.attack * 0.1 * 3);
     assert.equal(system._damageOverTimeList.length, 0);
 });
 
@@ -277,7 +286,7 @@ test('火圈五级的真实施放效果包含减速，并进入控制效果系�
         buildCurrentShotTargetData: () => null, waitForSeconds: async () => true,
         spawnFireBowBullet: async (...args) => captured.push(args[5]) });
     await host.castSingleCycle({ skillId: 1007, skillLevel: 5, casterNode: battle.hero.node, skillRuntimeConfig: config });
-    assert.equal(captured.length, 3);
+    assert.equal(captured.length, 2);
     /** 火圈伤害之后立即刷新实际敌方目标的减速实例。 */
     const target = new battle.BattleAttributeStats();
     target.node = { name: '火圈目标', isValid: true };
@@ -287,11 +296,21 @@ test('火圈五级的真实施放效果包含减速，并进入控制效果系�
     const originalSpeed = target.speed;
     battle.app.combatData.battleEffectSystem.applyEffectList(captured[0],
         { sourceType: 'skill', sourceId: 1007, casterNode: battle.hero.node }, target.node);
-    close(target.speed, originalSpeed * 0.7);
-    assert.equal(battle.system._controlEffectList[0].value, 30);
+    close(target.speed, originalSpeed * 0.85);
+    assert.equal(battle.system._controlEffectList[0].value, 15);
+    close(battle.system._controlEffectList[0].remainingDuration, 0.5);
+    /** 第二发刷新同一减速，半数抗性只应缩短持续时间。 */
+    const controller = new battle.UnitController();
+    controller.getDebuffResistance = key => { assert.equal(key, 'slow'); return 50; };
+    battle.units.get(target.node).controller = controller;
+    battle.system.applyEffectList(captured[1],
+        { sourceType: 'skill', sourceId: 1007, casterNode: battle.hero.node }, target.node);
+    assert.equal(battle.system._controlEffectList.length, 1);
+    close(battle.system._controlEffectList[0].remainingDuration, 0.25);
+    close(target.speed, originalSpeed * 0.85);
 });
 
-test('离火弹五级在实际弹丸上绑定点燃，低等级弹丸没有点燃回调', async () => {
+test('炎炎焰五级在实际弹丸上绑定点燃，低等级弹丸没有点燃回调', async () => {
     /** 实际弹丸创建方法与统一持续伤害系统。 */
     const battle = createBattle();
     battle.hero.initHeroAttribute();
@@ -316,7 +335,7 @@ test('离火弹五级在实际弹丸上绑定点燃，低等级弹丸没有点�
     assert.equal(typeof bullets[0].onSkillHit, 'function');
     bullets[0].onSkillHit({ node: battle.hero.node });
     assert.equal(battle.system._damageOverTimeList.length, 1);
-    assert.equal(battle.system._damageOverTimeList[0].effectList[0].value, 20);
+    assert.equal(battle.system._damageOverTimeList[0].effectList[0].value, 10);
     source.skillLevel = 4;
     configure(host, skillConfig(1011, 4));
     source.skillRuntimeConfig = skillConfig(1011, 4);
@@ -353,7 +372,7 @@ test('普通替身符实际储存两层，逐次挡伤且三级起触发消耗�
     assert.equal(bursts, 2);
 });
 
-test('血参提供固定回血、更漏直接减间隔、桃木剑增伤覆盖攻击伤害', () => {
+test('血参按百分比提高自然回血、更漏直接减间隔、桃木剑增伤覆盖攻击伤害', () => {
     /** 实际词条升级入口使用正式效果表。 */
     const { hero, entries } = createBattle();
     hero.initHeroAttribute();
@@ -366,13 +385,14 @@ test('血参提供固定回血、更漏直接减间隔、桃木剑增伤覆盖�
         entries.set(id, { levelMap: new Map(levels.map(row => [row.level, row])) });
         hero.applyEntryLevelByGm(levels[level - 1]);
     }
-    applyEntry(113, 1); close(hero.naturalHpRegen, 12);
-    applyEntry(113, 6); close(hero.naturalHpRegen, 22);
-    applyEntry(108, 1); close(hero.buildActiveSkillCooldown(10, skillConfig(1001)), 9.2);
-    applyEntry(108, 6); close(hero.buildActiveSkillCooldown(10, skillConfig(1001)), 5.2);
+    close(hero.naturalHpRegen, 10);
+    applyEntry(113, 1); close(hero.naturalHpRegen, 13);
+    applyEntry(113, 6); close(hero.naturalHpRegen, 30);
+    applyEntry(108, 1); close(hero.buildActiveSkillCooldown(10, skillConfig(1001)), 9.6);
+    applyEntry(108, 6); close(hero.buildActiveSkillCooldown(10, skillConfig(1001)), 7.6);
     applyEntry(101, 1);
     /** 攻击伤害受到词条增伤。 */
     const effect = hero.buildSkillDamageEffect(skillConfig(1009), 100);
     const { calculateSkillSnapshotDamage } = load('assets/script/game/battle/damage/damageContracts.ts');
-    close(calculateSkillSnapshotDamage(effect.skillDamageSnapshot, 100, 0), hero.attack * 1.12);
+    close(calculateSkillSnapshotDamage(effect.skillDamageSnapshot, 100, 0), hero.attack * 1.04);
 });

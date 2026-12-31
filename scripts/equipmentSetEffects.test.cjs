@@ -13,7 +13,7 @@ const { resolveEquipmentSets, getEquipmentSetAttributeEffects } = loadSource('as
 const table = readConfig('equipmentSetData');
 
 /** 仅替换引擎表现，所有套装规则执行正式源码 */
-function createBattle(setIds, count = 5) {
+function createBattle(setIds, count = 5, useCityRifle = false) {
     /** 测试世界坐标 */
     class Vec3 {
         constructor(x = 0, y = 0, z = 0) { this.x = x; this.y = y; this.z = z; }
@@ -152,6 +152,7 @@ function createBattle(setIds, count = 5) {
     const { UnitStats } = loadGame('assets/script/game/entity/unit/unitStats.ts');
     /** 当前装备快照 */
     const sets = setIds.map(id => ({ row: table[id], count }));
+    app.combatData.useCityRifle = useCityRifle;
     const controller = hero.equipmentSetEffects = new EquipmentSetController(hero, sets);
     // 固定为必定触发，具体概率用例再显式覆盖。
     controller.roll = () => true;
@@ -663,5 +664,20 @@ test('新增四系列紫橙使用各自配置的回血、暴伤、护盾和大�
         assert.equal(state.controller.getDirectDamageBonusPercent(target.stats), table[ids[3]].effectValue_2[0]);
         state.advance(3.01);
         assert.equal(state.hero.critBonus, 0);
+    }
+});
+
+test('城市开局与换装均屏蔽四类旧法术触发，保留其他套装收益', () => {
+    /** 全套装夹具同时覆盖各类触发。 */
+    const ids = Object.keys(table);
+    /** 首关装备初始化。 */
+    const { controller } = createBattle(ids, 5, true);
+    for (const count of [5, 4]) {
+        if (count === 4) controller.replaceSets(ids.map(id => ({ row: table[id], count })));
+        for (const key of ['underworldSet', 'tianshiSet', 'zhongkuiSet', 'demonGuardSet']) {
+            assert.equal(controller._sets.has(key), false);
+        }
+        assert.equal(controller._summons.length, 0);
+        assert.equal(controller._sets.has('travelerSet'), true);
     }
 });

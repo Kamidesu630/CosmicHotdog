@@ -29,7 +29,7 @@ function damageBattle() {
 }
 
 /** 注册使用正式受击方法的敌人 */
-function enemy(battle, armor = 100, type = 'enemy') {
+function enemy(battle, armor = 1000, type = 'enemy') {
     /** 敌人实际属性组件 */
     const target = new battle.UnitStats();
     target.node = { name: '伤害测试敌人', isValid: true };
@@ -58,7 +58,10 @@ test('绿色武器定向增伤进入真实施法与命中链路，同池加算�
     await runtime.ensureInitialized();
     /** 从武器绑定生成真实的基础及进化技能索引 */
     const { HeroWeapon } = loadSource('assets/script/game/entity/hero/heroWeapon.ts', { weaponEntryRuntimeData: runtime });
-    const weapon = new HeroWeapon({ entryId: 1006, skillDamageBonusPercent: 20 });
+    /** 初始化及局内重读使用同一份装备绑定。 */
+    const loadout = { entryId: 1006, skillDamageBonusPercent: 20 };
+    battle.app.combatData.battleEquipment.getWeaponLoadout = () => loadout;
+    const weapon = new HeroWeapon(loadout);
     /** 通过正式初始化方法将武器及增伤接入实际英雄 */
     battle.hero.getHeroWeapon = () => weapon;
     battle.hero.constructor.prototype.initializeHeroWeapon.call(battle.hero);
@@ -88,10 +91,10 @@ test('护心镜六档为独立免伤，升级替换、降级、移除与重新�
     const battle = damageBattle();
     /** 正式护心镜六级数据 */
     const rows = Object.values(readConfig('optionData')).filter(row => row.optionId === 102).sort((a, b) => a.level - b.level);
-    assert.deepEqual(rows.map(row => row.value), [4.8, 5.76, 6.72, 7.68, 8.64, 9.6]);
+    assert.deepEqual(rows.map(row => row.value), [3, 6, 9, 12, 15, 18]);
     assert.ok(rows.every(row => row.entryKey === 'damageReduction' && row.effectId === 48 && row.desc.includes('{value}%')));
     assert.equal(readConfig('effectData')[48].effectKey, 'addDamageReduction');
-    /** 正式配置加载链路，验证小数百分点不会被截断 */
+    /** 正式配置加载链路，核对六档免伤效果 */
     const dataConfig = { getTable: readConfig, async ensureLoaded() {} };
     /** 正式效果及词条索引构造器 */
     const { EffectRuntimeData } = load('assets/script/cfg/effectRuntimeData.ts');
@@ -108,12 +111,36 @@ test('护心镜六档为独立免伤，升级替换、降级、移除与重新�
         close(battle.hero.armor, armor);
     }
     battle.hero.updateEntryLevelDirect(102, 1);
-    close(battle.hero.damageReductionPercent, 4.8);
+    close(battle.hero.damageReductionPercent, 3);
     battle.hero.removeEntryDirect(102);
     close(battle.hero.damageReductionPercent, 0);
     battle.apply([effect('addDamageReduction', 50)]);
     battle.hero.initHeroAttribute();
     close(battle.hero.damageReductionPercent, 0);
+});
+
+test('护心镜保留小数百分点，多来源相加后按角色免伤规则向下取整', async () => {
+    /** 仅在本次测试使用的独立配置副本中模拟小数档位。 */
+    const options = readConfig('optionData');
+    Object.values(options).find(row => row.optionId === 102 && row.level === 1).value = 4.8;
+    /** 其余表仍从项目配置加载。 */
+    const config = { getTable: name => name === 'optionData' ? options : readConfig(name), async ensureLoaded() {} };
+    /** 正式效果与词条加载器。 */
+    const { EffectRuntimeData } = load('assets/script/cfg/effectRuntimeData.ts');
+    const { EntryRuntimeData } = load('assets/script/cfg/entryRuntimeData.ts');
+    /** 通过实际发奖链路核对小数精度。 */
+    const runtime = new EntryRuntimeData(config, new EffectRuntimeData(config));
+    await runtime.ensureInitialized();
+    /** 本轮独立战斗。 */
+    const battle = damageBattle();
+    battle.entries.set(102, runtime.getEntryRuntime(102));
+    /** 词条层不应提前截断，最终属性按 CharacterAttributeState 的规则取整。 */
+    const level = battle.entries.get(102).levelMap.get(1);
+    close(level.effectList[0].value, 4.8);
+    battle.hero.applyEntryLevelReward(level);
+    close(battle.hero.damageReductionPercent, 4);
+    battle.apply([effect('addDamageReduction', 0.5)], 'outGameUpgrade', 1);
+    close(battle.hero.damageReductionPercent, 5);
 });
 
 test('免伤跨来源加算后限制八成，超限临时效果到期恢复真实剩余值', () => {
@@ -135,7 +162,7 @@ test('免伤跨来源加算后限制八成，超限临时效果到期恢复真�
 test('怪物近战、弹丸共用受击入口，护甲与免伤相乘，锁血模式使用相同结果', () => {
     /** 当前目标与英雄攻击来源 */
     const battle = damageBattle();
-    /** 一百护甲将入伤减半 */
+    /** 千点护甲将入伤减半 */
     const target = enemy(battle);
     target.addDamageReduction(20);
     close(target.takeDamage(100, battle.hero.node), 40);
@@ -153,8 +180,8 @@ test('怪物近战、弹丸共用受击入口，护甲与免伤相乘，锁血�
 test('技能、彩词条、套装与眩晕增伤同池加算，不重复放大或重复暴击', () => {
     /** 正式技能命中与敌人受击链路 */
     const battle = damageBattle();
-    /** 精英满足套装条件，护甲一百 */
-    const target = enemy(battle, 100, 'elites');
+    /** 精英满足套装条件，护甲一千 */
+    const target = enemy(battle, 1000, 'elites');
     /** 套装配置四件生效的普通增伤 */
     const set = readConfig('equipmentSetData')[4];
     battle.hero.equipmentSetEffects = new battle.hero.equipmentSetEffects.constructor(battle.hero, [{ row: set, count: 4 }]);
@@ -178,7 +205,7 @@ test('技能、彩词条、套装与眩晕增伤同池加算，不重复放大�
 test('进攻快照保持施法值，目标免伤在每次命中实时读取，暴击只应用一次', () => {
     /** 相同施法跨多个命中的实际战斗 */
     const battle = damageBattle();
-    /** 目标一百护甲 */
+    /** 目标一千护甲 */
     const target = enemy(battle);
     battle.apply([effect('addCritRate', 100), effect('addSkillDamagePct', 20)]);
     /** 满继承技能的必定暴击快照 */
@@ -200,8 +227,8 @@ test('天赋固定减伤先于防御，护盾消耗实际伤害，阻挡后不�
     /** 高血量英雄与不同类型的攻击来源 */
     const battle = damageBattle();
     battle.apply([effect('addMaxHp', 1000)]);
-    /** 将英雄护甲明确设置为一百 */
-    const armorDelta = 100 - battle.hero.armor;
+    /** 将英雄护甲明确设置为一千 */
+    const armorDelta = 1000 - battle.hero.armor;
     battle.apply([effect('addArmor', armorDelta), effect('addDamageReduction', 20)]);
     battle.hero._talentMonsterDamageReduction = 10;
     battle.hero._talentBossDamageReduction = 30;
@@ -215,7 +242,8 @@ test('天赋固定减伤先于防御，护盾消耗实际伤害，阻挡后不�
     close(battle.hero.totalDamageShield, 0);
     close(battle.hero.takeDamage(100, boss.node), 28);
     close(battle.hero.takeDamage(100), 40);
-    close(battle.hero.takeDamage(5, monster.node), 1);
+    // 十倍数值换算后，英雄有效受击最低为十点，护盾仍可吸收。
+    close(battle.hero.takeDamage(5, monster.node), 10);
     battle.hero.addEquipmentSetShield(5, 100);
     /** 阻挡器看到的是防御和护盾之后剩余的实际伤害 */
     let blockedDamage = 0;

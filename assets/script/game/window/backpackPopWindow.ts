@@ -1,4 +1,5 @@
 ﻿import { _decorator, Canvas, director, EventTouch, instantiate, Layout, Label, Node, ScrollView, UITransform } from 'cc';
+import { Color, isValid, Sprite, SpriteFrame } from 'cc';
 import app from '../../app';
 import { AppEventType } from '../../appEventType';
 import { CommonPopupWindow } from './commonPopupWindow';
@@ -71,6 +72,12 @@ export class BackpackPopWindow extends CommonPopupWindow {
     private _sortArrow: Node;
     /** 展开期间监听外部触摸的画布节点 */
     private _sortTouchRoot: Node = null;
+    /** 已穿戴实例，按编号区分同款物品 */
+    private readonly _worn = new Set<number>();
+    /** 当前空页提示 */
+    private _empty: Node = null;
+    /** 背包面板异步加载后才切换选中态颜色 */
+    private _panel: SpriteFrame = null;
 
     constructor() {
         super();
@@ -90,6 +97,13 @@ export class BackpackPopWindow extends CommonPopupWindow {
     /** 初始化固定节点、虚拟列表和窗口背景 */
     private addListener(data: BackpackWindowData) {
         this._isHome = 'mode' in data;
+        if (this._isHome) {
+            for (const hero of app.userModel.heroList) {
+                for (const equipped of app.userModel.equipment.getSlotInstances(hero.heroId)) {
+                    if (equipped !== null) this._worn.add(equipped.uid);
+                }
+            }
+        }
         // 临时背包显示局内提示，局外库存背包隐藏。
         this.views['tips'].active = !this._isHome;
         if ('pauseSystem' in data) this._pauseSystem = data.pauseSystem;
@@ -162,9 +176,14 @@ export class BackpackPopWindow extends CommonPopupWindow {
                             || (!this._isHome && !app.combatData.isEndlessMode && item.itemId === 20012)
                             || (!this._isHome && (item.itemId === TREASURE_MAP_ITEM_ID
                                 || app.dataConfig.getTable('consumableData')[item.itemId].itemType === 'battleBuff'));
-                        iconNode.getComponent(ItemIcon).setData(item.enhanceLevel === undefined
-                            ? { itemId: item.itemId, count: item.count, grade: 1, descriptionEnabled: !opensPopup }
-                            : { itemId: item.itemId, enhanceLevel: item.enhanceLevel, descriptionEnabled: false });
+                        /** 保留原品质和等级，碎片与穿戴状态随格子重新绑定。 */
+                        const icon = iconNode.getComponent(ItemIcon);
+                        icon.cityGold = item.itemId === 501;
+                        icon.setData(item.enhanceLevel === undefined
+                            ? { itemId: item.itemId, count: item.count, grade: 1, shop: true, descriptionEnabled: !opensPopup,
+                                tagText: item.itemId === 20001 || item.itemId === 20002 ? '碎片' : undefined }
+                            : { itemId: item.itemId, enhanceLevel: item.enhanceLevel, descriptionEnabled: false,
+                                tagText: this._isHome && this._worn.has(item.uid) ? '穿戴' : undefined });
                     }
                 }
             },
@@ -172,6 +191,112 @@ export class BackpackPopWindow extends CommonPopupWindow {
         this.refreshItems();
         if (this._isHome) app.notification.on(AppEventType.UPDATE_HERO_PROFILE_EVENT, this.refreshItems, this);
         scrollView.scrollToTop(0);
+    }
+
+    /** 虚拟行初始化后装饰本实例，不替换原有交互。 */
+    protected start() {
+        /** 原背景保留触摸拦截和关闭事件 */
+        const bg = this.views.windowBg.getChildByName('windowBg');
+        for (const image of bg.getComponentsInChildren(Sprite)) image.spriteFrame = null;
+        this.views.main.getChildByName('bg').getComponent(Sprite).enabled = false;
+        this.views.backpack.getComponent(Sprite).enabled = false;
+        this.views.tips.getChildByName('img').getComponent(Sprite).enabled = false;
+        this.views.tips.getComponent(Label).color = Color.WHITE;
+        /** 原关闭按钮 */
+        const close = bg.getChildByPath('close/btn');
+        this.caption(close, 'cross', '×', 52);
+        this._empty = this.caption(this.node, 'emptyText', '暂无物品', 30);
+        this._empty.active = this._itemDataMap.size === 0;
+        this.applySkin(bg, close).catch(error => console.error('[BackpackPopWindow] 背包面板加载失败', error));
+    }
+
+    /** 关闭和空态使用独立文本 */
+    private caption(parent: Node, name: string, text: string, size: number) {
+        /** 文字节点 */
+        const node = new Node(name);
+        node.layer = parent.layer;
+        parent.addChild(node);
+        /** 标签样式 */
+        const label = node.addComponent(Label);
+        label.fontSize = size;
+        label.lineHeight = size + 6;
+        label.isBold = true;
+        label.color = Color.WHITE;
+        label.string = text;
+        return node;
+    }
+
+    /** 背包内复用大厅切图，物品沿用原品质框。 */
+    private async applySkin(bg: Node, close: Node) {
+        // 资源到位前先清除旧框；背包内物品都有品级底，不再叠加普通紫色空槽。
+        for (const row of this.views.content.children) {
+            for (const icon of row.children) {
+                icon.getChildByPath('bg/bg').getComponent(Sprite).enabled = false;
+                /** 随复用节点切换的短标签 */
+                const badge = icon.getChildByPath('tag/bg');
+                badge.getComponent(Sprite).spriteFrame = null;
+                badge.setPosition(19, 36);
+                /** 角色碎片及穿戴状态 */
+                const text = badge.getChildByName('txt').getComponent(Label);
+                text.fontSize = 21;
+                text.color = new Color(255, 219, 101);
+            }
+        }
+        // 原下拉末项会挡住武器页签，菜单改为向上展开。
+        this._sortButton.setPosition(-190, -383);
+        this._sortList.getComponent(UITransform).setAnchorPoint(0.5, 0);
+        this._sortList.setPosition(0, 30);
+        this._sortList.addComponent(Sprite);
+        this._sortList.getComponent(Layout).paddingTop = 10;
+        this._sortList.getComponent(Layout).paddingBottom = 10;
+        /** 原排序入口与三个选项 */
+        const options = [this._sortButton, ...this._sortList.children];
+        for (const option of options) {
+            option.getComponent(UITransform).setContentSize(158, 60);
+            option.getChildByPath('btn/img_dis').getComponent(Sprite).spriteFrame = null;
+            /** 排序文字 */
+            const text = option.getChildByPath('btn/txt').getComponent(Label);
+            text.color = Color.WHITE;
+            text.fontSize = 25;
+        }
+        this._sortArrow.getComponent(Sprite).enabled = false;
+        this._sortArrow.setPosition(38, 0);
+        this.caption(this._sortArrow, 'direction', '▲', 21);
+        /** 本窗口使用的零件 */
+        const [panel, title, dark, normal, selected, bar, tag] = await Promise.all(
+            ['panel', 'title', 'btn_dark', 'tab_off', 'tab_on', 'bar', 'tag_bg'].map(
+                key => app.loadResMgr.loadAsset<SpriteFrame>(key + '/spriteFrame', SpriteFrame, 'lobbyArt')));
+        if (!isValid(this.node, true) || this.isClosing) return;
+        /** 替换图片，不改按钮热区 */
+        const paint = (node: Node, frame: SpriteFrame, width: number, height: number) => {
+            /** 预制体图片 */
+            const sprite = node.getComponent(Sprite);
+            sprite.sizeMode = Sprite.SizeMode.CUSTOM;
+            sprite.spriteFrame = frame;
+            sprite.color = Color.WHITE;
+            sprite.type = frame.insetLeft > 0 ? Sprite.Type.SLICED : Sprite.Type.SIMPLE;
+            node.getComponent(UITransform).setContentSize(width, height);
+        };
+        paint(bg.getChildByName('bg_2'), panel, 680, 924);
+        paint(bg.getChildByName('title'), title, 420, 100);
+        bg.getChildByPath('title/titleTxt').getComponent(Label).color = new Color(255, 219, 101);
+        paint(close.getChildByName('img'), dark, 82, 82);
+        for (const image of this._filterImages) {
+            paint(image.parent.getChildByName('img_1'), normal, 178, 88);
+            paint(image, selected, 178, 88);
+        }
+        this._panel = panel;
+        this.refreshFilterTags();
+        paint(this._sortList, panel, 182, 200);
+        for (const option of options) {
+            paint(option.getChildByPath('btn/img_dis'), option === this._sortButton ? dark : bar, 158, 60);
+        }
+        for (const row of this.views.content.children) {
+            for (const icon of row.children) {
+                paint(icon.getChildByPath('tag/bg'), tag, 66, 28);
+                icon.getComponent(ItemIcon).setCityGoldTip(null, panel);
+            }
+        }
     }
 
     /** 使用现有节点名称缓存筛选和排序按钮，只绑定一次事件 */
@@ -231,6 +356,12 @@ export class BackpackPopWindow extends CommonPopupWindow {
             /** 当前标签显示缩放 */
             const scale = selected ? 1.2 : 1;
             this._filterImages[index].active = selected;
+            if (this._panel) {
+                /** 选中态金底深色字 */
+                const text = this._filterImages[index].parent.getChildByName('txt').getComponent(Label);
+                text.enableOutline = false;
+                text.color = selected ? new Color(40, 26, 10) : Color.WHITE;
+            }
             this._filterTags[index].setScale(scale, scale, this._filterTags[index].scale.z);
         }
     }
@@ -325,6 +456,7 @@ export class BackpackPopWindow extends CommonPopupWindow {
         const rows: BackpackItem[][] = [];
         for (let index = 0; index < items.length; index += this._columnCount) rows.push(items.slice(index, index + this._columnCount));
         this._list.setDataList(rows);
+        if (this._empty) this._empty.active = rows.length === 0;
     }
 
     /** 开始滑动或刷新数据时收起描述，后续惯性与回弹不再取消新的展示 */

@@ -1,4 +1,5 @@
 import type { WeaponFeature } from './weaponEquipmentFeatures';
+import type { CityEntrySession } from '../game/battle/ui/EntrySelect/cityEntrySession';
 import { Camera, Node, NodePool, Vec3 } from "cc";
 import app from "../app";
 import { AppEventType } from "../appEventType";
@@ -308,6 +309,69 @@ export class CombatData{
     }
     /** 当前战斗模式 */
     private _battleMode: BattleMode = BattleMode.NORMAL;
+
+    /** 首关步枪试验按对局锁定，旧存档保留原武器。 */
+    public useCityRifle = false;
+    /** 零训练的新局也有明确快照。 */
+    public cityTraining: import('./trainingModel').CityTraining | null = null;
+    /** 首关职业，0 表示沿用原角色且不追加被动。 */
+    public cityHeroId = 0;
+    /** 首关已锁定职业的单局成长，旧模式不创建。 */
+    public cityEntries: CityEntrySession = null;
+    /** 首关支援托管独立于局外技能偏好。 */
+    public cityAutoSupport = false;
+    /** 陆战队固定落区与战斗时钟，保存下一枚序号防止续局重复。 */
+    public navalSupport: {
+        x: number; y: number; start: number; next: number; damage: number; radius?: number; cooldown?: number;
+        /** 舰炮释放时的集中等级和总次数，旧档缺失。 */
+        focus?: number; count?: number;
+        /** 单轮轰炸的光点总数，伤害已在施放时合并。 */
+        barrageCount?: number;
+    } = null;
+    /** 地毯式轰炸的独立快照，序号 0 等待落地，1 已结算。 */
+    public barrageSupport: CombatData['navalSupport'] = null;
+    /** 仅首关陆战队启用。 */
+    public get hasNavalSupport() {
+        return this.useCityRifle && this.cityHeroId === 2;
+    }
+    /** 空袭冷却按战斗累计秒数结算，独立于技能栏重建。 */
+    public readonly airstrikeCooldown = 150;
+    /** 释放时的完整冷却，后续升级不回改本轮。 */
+    public airstrikeCastCooldown = this.airstrikeCooldown;
+    /** 下一次空袭可用的战斗时刻。 */
+    private airstrikeReadyAt = 0;
+    /** 扫射使用独立战斗时钟终点。 */
+    public readonly strafeCooldown = 20;
+    /** 扫射独立保存释放时冷却。 */
+    public strafeCastCooldown = this.strafeCooldown;
+    /** 扫射下次可用的战斗时刻。 */
+    private strafeReadyAt = 0;
+
+    public get strafeRemaining() {
+        return Math.max(0, this.strafeReadyAt - this.battleTimeSystem.elapsedSeconds);
+    }
+
+    public set strafeRemaining(seconds: number) {
+        this.strafeReadyAt = this.battleTimeSystem.elapsedSeconds
+            + (Number.isFinite(seconds) ? Math.min(this.strafeCooldown, Math.max(0, seconds)) : 0);
+    }
+
+    /** 旧试验档不补发职业技能，陆战队保留原技能栏。 */
+    public get hasCityAirstrike() {
+        return this.useCityRifle && this.cityHeroId === 1;
+    }
+
+    public get airstrikeRemaining() {
+        return Math.max(0, this.airstrikeReadyAt - this.battleTimeSystem.elapsedSeconds);
+    }
+
+    /** 读档先恢复战斗时钟，再恢复剩余冷却，离线不推进。 */
+    public set airstrikeRemaining(seconds: number) {
+        this.airstrikeReadyAt = this.battleTimeSystem.elapsedSeconds
+            + (Number.isFinite(seconds) ? Math.min(this.airstrikeCooldown, Math.max(0, seconds)) : 0);
+    }
+    /** 城市试验局开局选定的武器，非试验局不启用。 */
+    public cityWeapon: 'rifle' | 'shotgun' | 'smg' | 'hmg' = 'rifle';
 
     /** 设置当前战斗模式 */
     public set battleMode(val: BattleMode) {
@@ -983,6 +1047,18 @@ export class CombatData{
 
     /** 重置当前战斗运行时数据 */
     public resetBattleRuntimeState() {
+        this.useCityRifle = false;
+        this.cityTraining = null;
+        this.cityHeroId = 0;
+        this.cityEntries = null;
+        this.airstrikeCastCooldown = this.airstrikeCooldown;
+        this.strafeCastCooldown = this.strafeCooldown;
+        this.cityAutoSupport = false;
+        this.navalSupport = null;
+        this.barrageSupport = null;
+        this.airstrikeReadyAt = 0;
+        this.strafeReadyAt = 0;
+        this.cityWeapon = 'rifle';
         this.autoPlay.reset();
         this.battleBuffs = [];
         this._battleEquipment = null;

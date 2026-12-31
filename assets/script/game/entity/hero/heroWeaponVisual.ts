@@ -1,5 +1,6 @@
 import { _decorator, Component, isValid, JsonAsset, Node, Sprite, SpriteFrame, UITransform } from 'cc';
 import app from '../../../app';
+import { Color, Graphics, Vec3 } from 'cc';
 
 /** 组件与资源属性装饰器 */
 const { ccclass, property } = _decorator;
@@ -46,6 +47,67 @@ export class HeroWeaponVisual extends Component {
     /** 仅最后一次换装请求可以提交 */
     private version = 0;
 
+    /** 步枪枪口节点，用于弹道起点与短闪共用定位。 */
+    private muzzle: Node;
+    /** 握把到枪口的贴身检测距离。 */
+    private barrelLength = 0;
+    /** 当前射击角度，跑步换帧时保持。 */
+    private aimAngle: number = null;
+
+    /** rifle_1 原图枪口在 (420,140)，相对握把 (208,160)。 */
+    private createMuzzle() {
+        this.muzzle = new Node('RifleMuzzle');
+        this.muzzle.layer = this.node.layer;
+        this.weapon.node.addChild(this.muzzle);
+        /** 外焰和高亮焰心在装配时绘制一次。 */
+        const flash = this.muzzle.addComponent(Graphics);
+        flash.fillColor = new Color(255, 139, 25, 235);
+        flash.moveTo(0, 0);
+        flash.lineTo(58, 36);
+        flash.lineTo(42, 11);
+        flash.lineTo(115, 0);
+        flash.lineTo(42, -11);
+        flash.lineTo(58, -36);
+        flash.close();
+        flash.fill();
+        flash.fillColor = new Color(255, 251, 183);
+        flash.moveTo(0, 0);
+        flash.lineTo(24, 12);
+        flash.lineTo(79, 0);
+        flash.lineTo(24, -12);
+        flash.close();
+        flash.fill();
+        this.muzzle.active = false;
+    }
+
+    public aimAt(target: Vec3, origin: Vec3) {
+        /** 转回身体的局部方向，兼容父节点左右翻转。 */
+        const grip = this.weapon.node.worldPosition;
+        const dx = (target.x - grip.x) / this.node.worldScale.x;
+        const dy = (target.y - grip.y) / this.node.worldScale.y;
+        /** 扣除枪管高于握把的偏角。 */
+        const distance = Math.hypot(dx, dy);
+        this.aimAngle = (Math.atan2(dy, dx) - Math.asin(this.muzzle.position.y / Math.max(this.barrelLength, distance))) * 180 / Math.PI;
+        this.weapon.node.angle = this.aimAngle;
+        this.muzzle.active = true;
+        // 贴身目标在枪口以内时，从握把检测，避免子弹反向飞行。
+        if (distance <= this.barrelLength) origin.set(grip);
+        else this.muzzle.getWorldPosition(origin);
+        this.unschedule(this.hideFlash);
+        this.unschedule(this.resetAim);
+        this.scheduleOnce(this.hideFlash, 0.065);
+        this.scheduleOnce(this.resetAim, 0.35);
+    }
+
+    private hideFlash() {
+        this.muzzle.active = false;
+    }
+
+    private resetAim() {
+        this.aimAngle = null;
+        this.renderPose();
+    }
+
     protected onLoad() {
         this.torch = this.node.getChildByName('hand');
         this.renderPose();
@@ -74,7 +136,7 @@ export class HeroWeaponVisual extends Component {
         this.weapon.node.active = this.hand.node.active = grip.visible && !!this.weapon.spriteFrame;
         if (!this.weapon.node.active) return;
         this.weapon.node.setPosition(x, y, 0);
-        this.weapon.node.angle = -grip.rotation;
+        this.weapon.node.angle = this.aimAngle === null ? -grip.rotation : this.aimAngle;
         this.hand.spriteFrame = this.frames[this.index];
     }
 
@@ -105,6 +167,14 @@ export class HeroWeaponVisual extends Component {
                 this.frames = frames;
             }
             this.weapon.spriteFrame = weapon;
+            if (id === 'rifle_1' || id === 'shotgun_1' || id === 'submachine_gun_1' || id === 'machine_gun_1') {
+                if (!this.muzzle) this.createMuzzle();
+                if (id === 'machine_gun_1') this.muzzle.setPosition(228, 13, 0);
+                else if (id === 'submachine_gun_1') this.muzzle.setPosition(162, 21, 0);
+                else if (id === 'shotgun_1') this.muzzle.setPosition(198, 26, 0);
+                else this.muzzle.setPosition(212, 20, 0);
+                this.barrelLength = Math.ceil(this.muzzle.position.length());
+            }
             this.renderPose();
             return true;
         } catch (error) {
@@ -115,10 +185,9 @@ export class HeroWeaponVisual extends Component {
 
     protected onDestroy() {
         ++this.version;
-        if (this.weapon && isValid(this.node, true)) {
-            this.weapon.node.destroy();
-            this.hand.node.destroy();
-        }
+        // 退出时子节点可能已先于角色组件销毁，仅清理仍存活的显示层。
+        if (isValid(this.weapon, true)) this.weapon.node.destroy();
+        if (isValid(this.hand, true)) this.hand.node.destroy();
     }
 
     private loadHands() {

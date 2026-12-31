@@ -223,7 +223,8 @@ export class BattleEffectSystem extends BaseWindow {
             }
             item.tickRemaining -= Math.min(dt, item.remainingDuration);
             item.remainingDuration -= dt;
-            while (item.tickRemaining <= 0) {
+            // 步枪点燃的末跳与到期同刻，允许帧时间累减的浮点尾差。
+            while (item.tickRemaining <= (item.context.sourceType === 'cityRifleBurn' ? 1e-9 : 0)) {
                 item.tickRemaining += item.tickInterval;
                 this.applyEffectList(item.effectList, item.context, target.node, target);
             }

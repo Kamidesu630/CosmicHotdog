@@ -1,5 +1,7 @@
 ﻿import { _decorator } from 'cc';
 import { HeroAnimation } from './heroAnimation';
+import { Vec3 } from 'cc';
+import { HeroWeaponVisual } from './heroWeaponVisual';
 import { HeroEffect } from './heroEffect';
 import { HeroStats } from './heroStats';
 import { HeroMove } from './heroMove';
@@ -8,10 +10,18 @@ import { AppEventType } from '../../../appEventType';
 import { BaseWindow } from '../../../framework/base/baseWindow';
 import { BattleUnitType } from '../../battle/systems/unitRegistrySystem';
 import { HeroRuntime } from '../../../cfg/heroRuntimeData';
-import { HeroWeapon } from './heroWeapon';
+import { HeroWeapon, WeaponMagazine } from './heroWeapon';
 import { HeroSkillController as HeroSkillRuntimeController } from './heroSkillController';
 
 const { ccclass } = _decorator;
+
+/** 首关武器外观、弹匣容量及换弹秒数。 */
+const CITY_GUNS = {
+    rifle: { skin: 'rifle_1', rounds: 30, reload: 1.5 },
+    shotgun: { skin: 'shotgun_1', rounds: 8, reload: 2 },
+    smg: { skin: 'submachine_gun_1', rounds: 30, reload: 1.25 },
+    hmg: { skin: 'machine_gun_1', rounds: 100, reload: 4 },
+};
 
 /**
  * HeroController - 英雄总控（装配与状态机）
@@ -77,6 +87,21 @@ export class HeroController extends BaseWindow {
     /** 英雄技能控制器 */
     private _heroSkillController: HeroSkillRuntimeController = null;
 
+    /** 首关步枪与动画帧挂点。 */
+    private rifleVisual: HeroWeaponVisual;
+
+    /** 开战前装好枪和前景手，确保首发也有正确的枪口。 */
+    public equipCityRifle() {
+        this.rifleVisual = this.views['heroAnim'].getComponent(HeroWeaponVisual);
+        return this.rifleVisual.equip(CITY_GUNS[app.combatData.cityWeapon].skin);
+    }
+
+    /** 先转身再取握把的世界坐标。 */
+    public aimRifleAt(targetWorld: Vec3, outMuzzleWorld: Vec3) {
+        this.heroMoveScript.faceShot(targetWorld.x - this.node.worldPosition.x);
+        this.rifleVisual.aimAt(targetWorld, outMuzzleWorld);
+    }
+
     constructor(){
         super();
         this.views["heroAnim"] = null;
@@ -108,8 +133,12 @@ export class HeroController extends BaseWindow {
         const weaponLoadout = app.battleSaveSystem.hasPendingResume
             ? app.battleSaveSystem.pendingWeaponLoadout
             : app.combatData.battleEquipment.getWeaponLoadout(this.heroData.heroId);
+        /** 仅首关试验局启用弹匣。 */
+        const gun = app.combatData.useCityRifle ? CITY_GUNS[app.combatData.cityWeapon] : null;
         /** 本局持有武器及定向增伤来源 */
-        const heroWeapon = new HeroWeapon(weaponLoadout);
+        const heroWeapon = new HeroWeapon(app.combatData.useCityRifle && weaponLoadout.entryId !== 1006
+            ? { entryId: 1006, skillDamageBonusPercent: 0 } : weaponLoadout,
+            gun ? WeaponMagazine.forCity(gun.rounds, gun.reload) : undefined);
         this._heroSkillController = new HeroSkillRuntimeController(this.node, this.heroData, heroWeapon);
         app.combatData.heroData.weapon = heroWeapon;
         app.combatData.heroData.skillController = this._heroSkillController;

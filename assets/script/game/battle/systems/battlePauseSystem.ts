@@ -11,6 +11,8 @@ export enum BattlePauseReason {
     SKILL_AIM = 'skillAim',
     /** 词条奖励暂停 */
     REWARD = 'reward',
+    /** 首关城市成长独占的选牌暂停。 */
+    CITY_ENTRY = 'cityEntry',
     /** 设置窗口暂停 */
     SETTING = 'setting',
     /** 帮助窗口暂停 */

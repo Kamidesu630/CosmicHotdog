@@ -232,6 +232,8 @@ export class IaaMgr {
         if (!this._isBusinessDataEnabled) {
             return Promise.resolve();
         }
+        /** 在等待同步锁和登录前封存首次初始化结果，手动下载和上报不授予恢复资格。 */
+        const initial = this._localCacheMgr.emptyAtStartup ? this._userModel.takeInitialAccount() : null;
         return this.withCloudSaveLock(async () => {
             /** 当前登录会话 */
             const session = await this.ensureLogin();
@@ -239,7 +241,21 @@ export class IaaMgr {
                 return;
             }
             /** 重连后重新请求云端，避免重复使用登录时的历史快照 */
-            await this.synchronizeSave(session, await this.requestCloudSave(session));
+            /** 当前会话主动请求的云档，不使用登录附带的旧 ext。 */
+            const { uid, gameId, token } = session;
+            const cloud = await this.requestCloudSave(session);
+            if (initial && cloud && cloud.data && cloud.data.progress.training !== undefined) {
+                if (this._session !== session || uid !== session.uid || token !== session.token || gameId !== session.gameId
+                    || !Number.isSafeInteger(uid) || uid <= 0 || !token || !Number.isSafeInteger(gameId) || gameId <= 0
+                    || this._localCacheMgr.has(LocalCacheModule.USER, this.buildCloudSaveStateCacheKey(uid))
+                    || cloud.saveVersion !== IAA_CLOUD_SAVE_VERSION || cloud.migrationVersion !== IAA_CLOUD_SAVE_MIGRATION_VERSION) {
+                    throw new Error('[训练] 首次恢复会话、版本或同步基线不符');
+                }
+                initial(cloud.data, value => this.stableSerialize(value));
+                this.saveCloudSaveState(uid, cloud.saveRevision, cloud.contentHash);
+            } else {
+                await this.synchronizeSave(session, cloud);
+            }
             /** 云端进度应用后补齐本次登录统计 */
             const hasLoginStatisticsChanged = this._userModel.updateIaaLoginStatistics(Date.now());
             if (hasLoginStatisticsChanged) {
@@ -659,6 +675,18 @@ export class IaaMgr {
             return 'local-newer';
         }
         if (localState.saveRevision > cloudSave.saveRevision) {
+            if (localSnapshot.progress.training !== undefined || cloudSave.data.progress.training !== undefined) {
+                /** 只允许覆盖本机确认过的云端基线，离线分叉不能靠修订号推断胜方。 */
+                const baseline = this._localCacheMgr.getObject<IaaCloudSaveState>(
+                    LocalCacheModule.USER, this.buildCloudSaveStateCacheKey(session.uid), null);
+                /** 已确认的训练历史不可丢失或改写。 */
+                const remote = cloudSave.data.progress.training;
+                const local = localSnapshot.progress.training;
+                if (!baseline || baseline.saveRevision !== cloudSave.saveRevision || baseline.contentHash !== cloudSave.contentHash
+                    || (remote && (!local || remote.owned.some((id, index) => local.owned[index] !== id)))) {
+                    throw new Error('[训练] 云端基线冲突，停止上传');
+                }
+            }
             await this.uploadCloudSave(session, localSnapshot, localState.saveRevision, localHash);
             return 'local-newer';
         }
@@ -666,6 +694,14 @@ export class IaaMgr {
             if (cloudSave.migrationVersion < IAA_CLOUD_SAVE_MIGRATION_VERSION) {
                 await this.uploadCloudSave(session, localSnapshot, cloudSave.saveRevision + 1, localHash);
             }
+            return 'same';
+        }
+        if (localSnapshot.progress.training !== undefined || cloudSave.data.progress.training !== undefined) {
+            // 内容相同仅跟进基线，不触发第二轮账号通知或清理战斗档。
+            if (this.stableSerialize(localSnapshot) !== this.stableSerialize(cloudSave.data)) {
+                throw new Error('[训练] 云端冲突，保留双方进度');
+            }
+            this.saveCloudSaveState(session.uid, cloudSave.saveRevision, localHash);
             return 'same';
         }
         await this.applyCloudSave(session, cloudSave);
@@ -722,8 +758,9 @@ export class IaaMgr {
 
     /** 应用服务端完整存档 */
     private async applyCloudSave(session: IaaSession, cloudSave: IaaCloudSaveData) {
-        this._localCacheMgr.clearModule(LocalCacheModule.BATTLE);
         this._userModel.applyCloudCacheSnapshot(cloudSave.data);
+        // 训练冲突会拒绝应用，不能在拒绝前删除本机战斗记录。
+        this._localCacheMgr.clearModule(LocalCacheModule.BATTLE);
         /** 应用兼容字段及默认值后的本地快照 */
         const snapshot = this._userModel.exportCacheSnapshot();
         /** 应用完成时的本地基线摘要 */
@@ -852,6 +889,9 @@ export class IaaMgr {
         }
         /** 根据服务端实际返回内容重新计算的摘要 */
         const calculatedHash = this.buildContentHash(snapshot);
+        if (progress.training !== undefined && calculatedHash !== extData.contentHash) {
+            throw invalidFormat('[训练] 云端快照摘要不一致');
+        }
         return {
             saveEpoch: saveEpoch as number,
             saveVersion: extData.saveVersion as number,

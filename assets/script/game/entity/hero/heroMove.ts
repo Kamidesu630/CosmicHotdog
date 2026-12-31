@@ -21,6 +21,20 @@ export class HeroMove extends BaseWindow {
     /** 是否正在移动 */
     private _isMoving: boolean = false;
 
+    /** 射击后短暂保持面向敌人，允许边退边打。 */
+    private shotFacingTime = 0;
+
+    public faceShot(dx: number) {
+        this.shotFacingTime = 0.35;
+        this.faceDirection(dx);
+    }
+
+    private faceDirection(dx: number) {
+        /** 仅改变美术根节点，不翻转世界移动向量。 */
+        const root = this.views['root'];
+        if (dx * root.scale.x < 0) root.setScale(-root.scale.x, root.scale.y, root.scale.z);
+    }
+
     /** 是否处于暂停（GAME_PAUSE）状态 */
     private _isPaused: boolean = false;
 
@@ -105,6 +119,7 @@ export class HeroMove extends BaseWindow {
         }
 
         // 从模型中取出“含力度”的原始方向向量（长度 ∈ [0,1]）
+        if (this.shotFacingTime > 0) this.shotFacingTime -= deltaTime;
         const moveDir = app.combatData.autoPlay.isRunning
             ? app.combatData.autoPlay.getDirection(deltaTime, this.heroStatsScript)
             : app.combatData.joystickData.joystickRawDir;
@@ -127,15 +142,7 @@ export class HeroMove extends BaseWindow {
      * @param moveDir   从摇杆获取的 Vec2(方向×力度)，length ∈ [0,1]
      */
     public executeMove(deltaTime: number, moveDir: Vec3) {
-        const moveDirX = moveDir.x;
-        const hero = this.views["root"];
-        const heroScale = hero.getScale();
-        if(moveDirX < 0){
-            hero.setScale(new Vec3(-(Math.abs(heroScale.x)), heroScale.y, heroScale.z));
-        }
-        else if(moveDirX > 0){
-            hero.setScale(new Vec3(Math.abs(heroScale.x), heroScale.y, heroScale.z));
-        }
+        if (this.shotFacingTime <= 0) this.faceDirection(moveDir.x);
 
         // 1. 输入力度
         const inputStrength = moveDir.length();

@@ -7,6 +7,7 @@ const { extractClass } = require('./phase0TestHelpers.cjs');
 /** 正式存档读取及共用迁移逻辑 */
 const Model = extractClass('assets/script/model/userModel.ts', [
     'loadFromLocalCache', 'applyCloudCacheSnapshot', 'validateCloudCacheSnapshot', 'cloneConsumableCounts',
+    'checkTrainingSync', 'trainingWriteBlocked',
     'applyTutorialCacheData', 'hasCompletedTutorial', 'isFirstGameEntry',
 ], { GAME_SAVE_EPOCH: 1, LocalCacheModule: { USER: 'user' }, UserModel: { CACHE_KEY: 'snapshot', CACHE_VERSION: 1 } });
 

@@ -1,6 +1,7 @@
 import { _decorator, Animation, instantiate, isValid, Prefab } from 'cc';
 import { BaseWindow, BOTTOM_WINDOW_SHOW_DURATION } from '../../framework/base/baseWindow';
 import app from '../../app';
+import { CitySettlement } from './citySettlement';
 import { AppEventType } from '../../appEventType';
 
 const { ccclass } = _decorator;
@@ -21,6 +22,11 @@ export class VictoryAnimWindow extends BaseWindow {
 
     public initUI(data?: any) {
         super.initUI();
+        if (CitySettlement.active || CitySettlement.otherMode) {
+            this.uiReady = new CitySettlement().show(this.node, true);
+            this.scheduleOnce(this.showVictoryWindow, this._victoryAnimDuration * 0.5);
+            return;
+        }
         this.addListener();
         this.loadHeroBigSpine();
     }

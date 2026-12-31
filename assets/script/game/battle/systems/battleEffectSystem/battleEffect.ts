@@ -116,8 +116,9 @@ export class BattleEffect {
             ? app.dataConfig.getTable<Record<string, { damageType: 'MELEE' | 'RANGED' }>>('skillData')[String(context.sourceId)].damageType
             : 'RANGED';
         if (damageType !== 'MELEE' && damageType !== 'RANGED') throw new Error('[BattleEffect] 技能缺少有效伤害类型: ' + context.sourceId);
+        /** 点燃保留击杀归属，但和套装次生伤害一样不再触发直接命中加成。 */
         const finalDamage = attributeStats.takeDamage(damageResult.damage, context.casterNode, damageResult.isCritical,
-            context.sourceId, false, context.sourceType === 'skill', damageType);
+            context.sourceId, context.sourceType === 'cityRifleBurn', context.sourceType === 'skill', damageType);
         if (damageResult.isCritical && finalDamage > 0 && context.casterNode === app.combatData.heroData.node) {
             app.taskSystem.recordTaskProgressByAdd('criticalHit', 'all', 1);
         }

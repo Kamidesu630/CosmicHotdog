@@ -1,13 +1,16 @@
-import { _decorator, Animation, instantiate, isValid, Label, Layout, Sprite, SpriteFrame, UITransform } from 'cc';
+import { _decorator, Animation, Color, instantiate, isValid, Label, Layout, Sprite, SpriteFrame, UITransform } from 'cc';
 import app from '../../app';
 import { ItemIcon } from '../common/itemIcon';
 import { CommonPopupWindow } from './commonPopupWindow';
+import type { LobbyEquipmentSkin } from './equipPopWindow';
 
 /** 弹窗组件注册器 */
 const { ccclass } = _decorator;
 
 /** 本次成功强化的等级快照，不持有可变装备实例 */
 export interface EquipEnhancePopWindowData {
+    /** 仅由局外装备页传入已加载的皮肤。 */
+    skin?: LobbyEquipmentSkin;
     /** 装备配置编号 */
     itemId: number;
     /** 强化前等级 */
@@ -56,9 +59,11 @@ export class EquipEnhancePopWindow extends CommonPopupWindow {
 
     /** 按成功快照填充界面，属性与战力共用装备服务的计算规则 */
     private addListener(data: EquipEnhancePopWindowData) {
-        // 强化标题由弹窗自带图片展示，装备背景没有通用标题节点。
-        this.spawnWindowBg(null, 'prefab/windowEquipBg').catch(error => console.error('[EquipEnhancePopWindow] 背景加载失败', error));
-        this.views['goldLight'].getComponent(Animation).play();
+        this.spawnWindowBg(null, 'prefab/windowEquipBg').then(background => {
+            if (data.skin && background && isValid(this.node, true)) data.skin.background(background, 790);
+        }).catch(error => console.error('[EquipEnhancePopWindow] 背景加载失败', error));
+        if (data.skin) this.decorateResult(data.skin);
+        else this.views['goldLight'].getComponent(Animation).play();
         app.audioMgr.playGetItemClip();
         this.bindClickEvent(this.views['config'].getChildByName('btn'), this.closeWindow, true, 'close');
         /** 当前装备静态配置 */
@@ -108,7 +113,24 @@ export class EquipEnhancePopWindow extends CommonPopupWindow {
             mask.getChildByName('txt').getComponent(Label).string = display.name;
             mask.getChildByName('num_1').getComponent(Label).string = formatValue(beforeValue, display.percent);
             mask.getChildByName('num_2').getComponent(Label).string = `${formatValue(attribute.value, display.percent)}（+${formatValue(attribute.value - beforeValue, display.percent)}）`;
-            this.loadSprite(mask.getChildByName('icon').getComponent(Sprite), `icon/icon_attr_${display.icon}/spriteFrame`)
+            if (data.skin) {
+                /** 同一属性与装备详情使用同一图标，数值按左右两列避让箭头。 */
+                const key = data.skin.attributes[attribute.key];
+                data.skin.image(mask.getChildByName('icon'), key, 48, 48);
+                data.skin.image(mask.getChildByName('bg'), 'tag_bg', 504, 41);
+                // 原动画将前值位置写回 x=0，使用右锚点固定数字右缘。
+                const previous = mask.getChildByName('num_1');
+                previous.getComponent(UITransform).setAnchorPoint(1, 0.5);
+                previous.getComponent(Label).fontSize = 23;
+                mask.getChildByName('arrow').setPosition(30, -23);
+                data.skin.image(mask.getChildByName('arrow'), 'arrow', 26, 26);
+                /** 限制极长的小数和百分号组合，避开动画箭头。 */
+                const next = mask.getChildByName('num_2').getComponent(Label);
+                next.fontSize = 23;
+                next.overflow = Label.Overflow.SHRINK;
+                next.enableWrapText = false;
+                next.node.getComponent(UITransform).setContentSize(181, 48);
+            } else this.loadSprite(mask.getChildByName('icon').getComponent(Sprite), `icon/icon_attr_${display.icon}/spriteFrame`)
                 .catch(error => console.error('[EquipEnhancePopWindow] 属性图标加载失败', error));
             attributeRow.getComponent(Animation).play();
         }
@@ -123,6 +145,41 @@ export class EquipEnhancePopWindow extends CommonPopupWindow {
         this.views['combat'].getChildByName('icon').getChildByName('title').getChildByName('num_1').getComponent(Label).string = `${beforePower}`;
         this.views['combat'].getChildByName('num_2').getComponent(Label).string = `${afterPower}（+${afterPower - beforePower}）`;
         this.views['combat'].getComponent(Animation).play();
+    }
+
+    /** 原属性动画仍控制遮罩，沿用等级、战力和确认回调。 */
+    private decorateResult(skin: LobbyEquipmentSkin) {
+        this.views['goldLight'].active = false;
+        this.node.getChildByName('bg_2').active = false;
+        this.node.getChildByName('particle').active = false;
+        /** 强化标题用动态文字替代烘字。 */
+        const title = this.node.getChildByName('title');
+        title.setPosition(0, 377);
+        title.getChildByName('txt').active = false;
+        skin.image(title.getChildByName('img'), 'title', 420, 100);
+        skin.text(title, 'resultTitle', '强化成功', 34);
+        this.views['item'].getChildByName('bg').active = false;
+        /** 强化前后等级 */
+        const level = this.node.getChildByName('level');
+        skin.image(level.getChildByName('level'), 'tag_bg', 335, 58);
+        skin.image(level.getChildByName('arrow'), 'arrow', 32, 32);
+        /** 保留原布局和逐行增长的高度。 */
+        const main = this.views['main_1'];
+        skin.image(main.getChildByName('bg'), 'tag_bg', 532, 107);
+        skin.image(main.getChildByPath('layout/baseAttr/title/img'), 'star', 24, 24);
+        /** 单件战力区与原确定热区分离。 */
+        const combat = this.views['combat'];
+        combat.setPosition(0, -187);
+        skin.image(combat.getChildByName('bg'), 'tag_bg', 536, 65);
+        skin.image(combat.getChildByName('arrow'), 'arrow', 32, 32);
+        this.views['config'].setPosition(0, -302);
+        /** 结果确认按钮 */
+        const button = this.views['config'].getChildByName('btn');
+        skin.image(button.getChildByName('img'), 'btn_gold', 281, 82);
+        /** 深色确认文字 */
+        const label = button.getComponentInChildren(Label);
+        label.enableOutline = false;
+        label.color = new Color(40, 26, 10);
     }
 
     /** 加载通用分包图片，异步加载期间关闭弹窗后不再访问销毁节点 */

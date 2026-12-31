@@ -454,6 +454,15 @@ export class EnemySpawnSystems extends BaseWindow {
 
         this._mainCamera = app.combatData.heroData.node.getChildByName('mainCamera').getComponent(Camera);
         this._unitAllData = app.dataConfig.getTable('unitData');
+        // 城市首关本局外观，精英和首领沿用原池键，预热、补刷和读档共用。
+        if (app.combatData.useCityRifle) {
+            this._unitAllData = {
+                ...this._unitAllData,
+                110: { ...this._unitAllData[110], key: 'city_zombie_110', name: '普通感染者', prefab: 'enemy/cityZombie/prefab/enemy' },
+                201: { ...this._unitAllData[201], prefab: 'enemy/cityCarrier201/prefab/enemy' },
+                301: { ...this._unitAllData[301], prefab: 'cityRed301/prefab/enemy' },
+            };
+        }
         this.currentStageRuntime = this.enemySpawnData.getCurrentStageRuntime();
         if (app.combatData.battleMode === BattleMode.ENDLESS) {
             this._endlessHeroPower = app.heroDataSystem.getHeroPower(app.userModel.useHeroId).totalPower;

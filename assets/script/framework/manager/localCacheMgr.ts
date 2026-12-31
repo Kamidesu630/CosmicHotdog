@@ -22,6 +22,20 @@ export class LocalCacheMgr {
     /** 当前会话禁止读写的缓存模块 */
     private _disabledModuleKeySet: Set<string> = new Set();
 
+    /** 启动清理和默认值写入前的空设备证据，只在本轮初始化有效。 */
+    private _emptyAtStartup = false;
+
+    public get emptyAtStartup() {
+        return this._emptyAtStartup && !this._disabledModuleKeySet.size
+            && this.getNumber('saveControl', 'epoch', 0) === GAME_SAVE_EPOCH;
+    }
+
+    /** 既查索引也查两个实际存档键，避免索引写入中断后漏判。 */
+    public hasBattleRecords() {
+        return this.has(LocalCacheModule.BATTLE, this.buildModuleIndexKey(LocalCacheModule.BATTLE))
+            || this.has(LocalCacheModule.BATTLE, 'battle_save') || this.has(LocalCacheModule.BATTLE, 'endless_battle_save');
+    }
+
     /** 初始化缓存前缀 */
     public init(storagePrefix: string) {
         /** 安全前缀 */
@@ -34,10 +48,25 @@ export class LocalCacheMgr {
 
     /** 读取业务数据前执行批次清档，离线启动同样生效，写入失败时下次继续清理 */
     public prepareGameSave() {
+        this._emptyAtStartup = false;
+        /** 写入 epoch 前核对，不能把旧档迁移、清理或未决事务当成首次安装。 */
+        const empty = !this._disabledModuleKeySet.size && !this.has('saveControl', 'epoch')
+            && !this.has(LocalCacheModule.USER, this.buildModuleIndexKey(LocalCacheModule.USER))
+            && !this.has(LocalCacheModule.USER, 'snapshot') && !this.has(LocalCacheModule.USER, 'trainingPending')
+            && !this.hasBattleRecords();
+        this.resolveTrainingWrite();
         /** 已完成清理的本地批次 */
         const epoch = this.getNumber('saveControl', 'epoch', 0);
         /** 当前用户快照，仅检查批次，防止旧客户端重新写回历史进度 */
-        const snapshot = this.getObject<{ saveEpoch?: number }>(LocalCacheModule.USER, 'snapshot', null);
+        const snapshot = JSON.parse(this.getString(LocalCacheModule.USER, 'snapshot', 'null'));
+        if (epoch !== GAME_SAVE_EPOCH && (snapshot && snapshot.saveEpoch === GAME_SAVE_EPOCH
+            || !snapshot && (this.hasBattleRecords() || this.has(LocalCacheModule.USER, this.buildModuleIndexKey(LocalCacheModule.USER))))) {
+            throw new Error('[训练] 批次缺失且仍有账号或战斗记录，保留原档');
+        }
+        if (snapshot && snapshot.progress && snapshot.progress.training !== undefined
+            && (snapshot.saveEpoch !== GAME_SAVE_EPOCH || epoch !== GAME_SAVE_EPOCH)) {
+            throw new Error('[训练] 批次不匹配，保留原档');
+        }
         if (!Number.isSafeInteger(epoch) || epoch < 0 || epoch > GAME_SAVE_EPOCH) {
             throw new Error(`[LocalCacheMgr] 本地清档批次不兼容: epoch=${epoch}`);
         }
@@ -50,6 +79,52 @@ export class LocalCacheMgr {
         this.remove(LocalCacheModule.USER, 'snapshot');
         this.clearModule(LocalCacheModule.BATTLE);
         this.setNumber('saveControl', 'epoch', GAME_SAVE_EPOCH);
+        this._emptyAtStartup = empty;
+    }
+
+    /** 恢复只核对主键，绝不重放扣费。先于旧缓存解析和清理执行。 */
+    public resolveTrainingWrite() {
+        /** 独立临时凭据，仅在写入窗口保留两份完整序列化结果。 */
+        const raw = this.getString(LocalCacheModule.USER, 'trainingPending', null);
+        if (raw === null) return;
+        /** 仅接受两端完整快照，拒绝部分写入。 */
+        const pending = JSON.parse(raw);
+        const current = this.getString(LocalCacheModule.USER, 'snapshot');
+        if (!current || (current !== pending.before && current !== pending.after)) {
+            throw new Error('[训练] 写入结果不确定，保留凭据并冻结');
+        }
+        try {
+            this.remove(LocalCacheModule.USER, 'trainingPending');
+        } catch (error) {
+            // 删除主键后，索引更新仍可能失败。
+            if (this.has(LocalCacheModule.USER, 'trainingPending')) throw error;
+            console.warn('[训练] 凭据已删除，索引更新失败', error);
+        }
+        if (this.has(LocalCacheModule.USER, 'trainingPending')) throw new Error('[训练] 凭据未能清除');
+        return current;
+    }
+
+    /** 同步写入一次账号主键，主键或索引抛错都以实际读回为准。 */
+    public commitTraining(before: string, after: string) {
+        /** 凭据也必须读回成功，避免中断时无法判断。 */
+        const pending = JSON.stringify({ before, after });
+        if (this.has(LocalCacheModule.USER, 'trainingPending')) throw new Error('[训练] 上次写入待核对');
+        if (this.getString(LocalCacheModule.USER, 'snapshot') !== before) throw new Error('[训练] 提交前账号已改变');
+        try {
+            this.setString(LocalCacheModule.USER, 'trainingPending', pending);
+            if (this.getString(LocalCacheModule.USER, 'trainingPending') !== pending
+                || this.getString(LocalCacheModule.USER, 'snapshot') !== before) {
+                throw new Error('[训练] 凭据或账号发生变化');
+            }
+            this.setString(LocalCacheModule.USER, 'snapshot', after);
+        } catch (error) {
+            console.warn('[训练] 写入异常，核对实际结果', error);
+        }
+        /** 无凭据时仅允许确认未开始写入。 */
+        const current = this.resolveTrainingWrite();
+        if (current === after) return true;
+        if (current === before || (!current && this.getString(LocalCacheModule.USER, 'snapshot') === before)) return false;
+        throw new Error('[训练] 主键状态不确定');
     }
 
     /** 禁止当前会话读写指定缓存模块，已有持久化数据保持不变 */
@@ -165,6 +240,12 @@ export class LocalCacheMgr {
 
     /** 读取对象缓存 */
     public getObject<T>(moduleKey: string, cacheKey: string, defaultValue: T) {
+        if (moduleKey === LocalCacheModule.USER && cacheKey === 'snapshot') {
+            if (this.has(moduleKey, 'trainingPending')) throw new Error('[训练] 需先核对未完成写入');
+            /** 账号解析异常必须保留原文。 */
+            const raw = this.getString(moduleKey, cacheKey, null);
+            return raw === null ? defaultValue : JSON.parse(raw) as T;
+        }
         /** 字符串结果 */
         const rawValue = this.getString(moduleKey, cacheKey, '');
         if (rawValue.length <= 0) {
@@ -181,6 +262,17 @@ export class LocalCacheMgr {
 
     /** 写入对象缓存 */
     public setObject(moduleKey: string, cacheKey: string, value: unknown) {
+        if (moduleKey === LocalCacheModule.USER && cacheKey === 'snapshot') {
+            if (this.has(moduleKey, 'trainingPending')) throw new Error('[训练] 禁止覆盖待核对账号');
+            /** 旧实例不能通过普通保存撤销已提交的训练记录。 */
+            const previous = JSON.parse(this.getString(moduleKey, cacheKey, 'null'));
+            if (previous && previous.progress && previous.progress.training !== undefined) {
+                const next = value as { progress: { training?: unknown } };
+                if (JSON.stringify(previous.progress.training) !== JSON.stringify(next.progress.training)) {
+                    throw new Error('[训练] 旧快照不能覆盖训练记录');
+                }
+            }
+        }
         /** 序列化结果 */
         const jsonValue = JSON.stringify(value);
         this.setString(moduleKey, cacheKey, jsonValue);

@@ -1,12 +1,11 @@
-import { _decorator, Animation, instantiate, isValid, Label, Mask, Node, ScrollView, UITransform } from 'cc';
+import { _decorator, Animation, Color, instantiate, isValid, Label, Mask, Node, ScrollView, Sprite, Tween, UITransform, Widget } from 'cc';
 import { BaseWindow } from '../../framework/base/baseWindow';
 import app from '../../app';
 import { AppEventType } from '../../appEventType';
 import { RewardedVideoAdPlacement } from '../../framework/manager/sdkMgr';
 import { ItemIcon } from '../common/itemIcon';
-import { RewardAdType } from './rewardAdPopUpWindow';
 import { ItemPopWindowData } from './itemPopWindow';
-import type { ShopEquipPopWindowData } from './equipPopWindow';
+import { LobbyEquipmentSkin, ShopEquipPopWindowData } from './equipPopWindow';
 import { LobbyPage } from './lobbyPage';
 
 /** 组件注册装饰器 */
@@ -39,6 +38,8 @@ interface ProductCard {
 export class ShopWindow extends BaseWindow {
     /** 美术交付图层 */
     private _page: LobbyPage;
+    /** 仅商品确认和购买结果使用本页预载的图层。 */
+    private readonly _shopSkin = new LobbyEquipmentSkin();
     /** 可复用商品卡 */
     private _products: ProductCard[] = [];
     /** 商品网格 */
@@ -71,36 +72,65 @@ export class ShopWindow extends BaseWindow {
         this.uiReady = this.setup();
     }
 
+    /** 保留原透明度动画与销毁，在军需员区域提示，避开倒计时和商品。 */
+    private async placeNotice(notice: Promise<unknown>) {
+        /** 本次创建的独立提示节点 */
+        const tip = await notice as { node: Node };
+        Tween.stopAllByTarget(tip.node);
+        /** 提示内容 */
+        const root = tip.node.getChildByName('root');
+        root.setPosition(0, 402);
+        this._shopSkin.image(root.getChildByName('bg'), 'panel', 504, 96);
+        root.getChildByName('txt').getComponent(Label).fontSize = 30;
+    }
+
     private async setup() {
         /** 商店布局 */
-        const page = await LobbyPage.mount(this, '05_Shop');
+        const [page] = await Promise.all([LobbyPage.mount(this, '05_Shop'), this._shopSkin.load()]);
         if (!isValid(this.node, true)) return false;
         this._page = page;
-        /** 已授权昵称 */
-        const profile = app.iaaMgr.getAuthorizedUserProfile();
-        page.text(6, profile === null ? '游客' : profile.nickname);
+        // 昵称和余额由大厅共用顶栏展示，移除旧侧栏的重复入口。
+        for (let i = 6; i <= 9; i++) page.layers[i].active = false;
         // 样例商品、折扣、付费礼包不直接展示，复用第一张商品卡的切图。
         for (let i = 46; i <= 98; i++) page.layers[i].active = false;
         for (const i of [28, 43, 44, 45, 103, 104, 108, 109, 110, 111, 112, 113, 114, 115, 116, 120, 121, 122]) {
             page.layers[i].active = false;
         }
-        page.layers[9].getComponent(UITransform).width = 105;
-        page.click(7, () => this.showGoldRewardWindow());
         page.click(16, () => this._scroll.scrollToTop(0.2));
         for (const i of [20, 24, 29, 33]) {
-            page.click(i, () => app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW, '该分类暂未开放'));
+            /** 复用分类原名和空白按钮文字，直接说明未开放状态。 */
+            const name = page.layers[i + 3].getComponent(Label);
+            const status = page.layers[i + 1].getComponent(Label);
+            const center = page.layers[i].position.y;
+            page.layers[i + 2].getComponent(Sprite).grayscale = true;
+            name.node.setPosition(name.node.position.x, center + 10);
+            status.node.setPosition(name.node.position.x, center - 11);
+            status.fontSize = 17;
+            status.lineHeight = 20;
+            status.color = new Color(189, 204, 223);
+            status.string = '未开放';
+            page.click(i, () => this.placeNotice(app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW, name.string + '暂未开放')));
         }
         page.layers[42].getComponent(Label).fontSize = 20;
         page.layers[42].getComponent(UITransform).width = 130;
         page.click(41, () => this.onClickRefresh());
-        page.text(102, '每日勾玉补给');
+        // 商品价格模板和补给使用同一金币图标，数量紧邻图标显示。
+        page.sprite(52, 'coin');
+        page.sprite(106, 'coin');
+        page.text(102, '每日金币补给');
+        /** 广告基础奖励数量沿用实际配置。 */
+        const amount = page.layers[107].getComponent(Label);
+        amount.node.setPosition(page.layers[106].position.x + 44, page.layers[106].position.y);
+        amount.node.getComponent(UITransform).setAnchorPoint(0, 0.5);
+        amount.node.getComponent(UITransform).setContentSize(180, 42);
+        amount.horizontalAlign = Label.HorizontalAlign.LEFT;
+        amount.fontSize = 26;
+        amount.lineHeight = 32;
         page.text(107, '×' + app.gameRulesConfig.goldAdReward);
-        page.text(118, '获取勾玉');
+        page.text(118, '获取金币');
         page.text(119, '分享或观看广告');
         page.click(117, () => this.showGoldRewardWindow());
         this.createGrid();
-        app.notification.on(AppEventType.GAME_UPDATE_GOLD, this.updateGold, this);
-        this.updateGold();
         app.timeMgr.registerSecondTick(this._secondTick);
         app.sdkMgr.trackRewardedVideoAdPlacementShow(RewardedVideoAdPlacement.RESET);
         return true;
@@ -128,13 +158,16 @@ export class ShopWindow extends BaseWindow {
         this._page.root.addChild(view);
     }
 
-    /** 随购买、奖励同步余额 */
-    private updateGold() {
-        this._page.text(9, app.userModel.gold);
+    /** 未决期间不启动交易、获取奖励或广告。 */
+    private showAccountBlocked() {
+        /** 仅调整本次商店提示。 */
+        const notice = app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW, '账号待核对，请重启后再试');
+        if (this._shopSkin) this.placeNotice(notice);
     }
 
     private showGoldRewardWindow() {
-        app.uiMgr.showUniqueWindow(AppEventType.GAME_GET_GOLD_WINDOW, { rewardType: RewardAdType.GOLD });
+        if (app.userModel.trainingWriteBlocked) return this.showAccountBlocked();
+        this._page.hud.openReward(true);
     }
 
     /** 以交付卡片为模板，图标复用项目内含品质和真实物品图的组件 */
@@ -172,6 +205,8 @@ export class ShopWindow extends BaseWindow {
             soldOut: instantiate(this.views['soldOut']),
         };
         node.addChild(product.refreshIcon);
+        // 旧按钮的左对齐偏移会把视频标记拉到上一格，只解绑此副本的定位。
+        product.refreshIcon.getComponent(Widget).enabled = false;
         product.refreshIcon.setPosition(-40, -70);
         product.refreshIcon.setScale(0.8, 0.8, 1);
         node.addChild(product.soldOut);
@@ -207,7 +242,7 @@ export class ShopWindow extends BaseWindow {
             product.refreshIcon.active = offer.canRefreshPurchase;
             product.soldOut.active = offer.isEquipment && offer.remainingCount === 0
                 && this._pendingSoldOut.get(offer.slotId) !== shop.revision;
-            product.item.setData({ itemId: offer.itemId, descriptionEnabled: false });
+            product.item.setData({ itemId: offer.itemId, descriptionEnabled: false, shop: true });
             product.title.string = offer.name + ' ×' + offer.quantity;
             product.limit.string = '限购 ' + offer.remainingCount + '/' + offer.buyLimit;
             product.goldIcon.active = offer.remainingCount > 0;
@@ -222,6 +257,7 @@ export class ShopWindow extends BaseWindow {
 
     /** 秒级倒计时，跨日自动更新商品和刷新次数 */
     private refreshTime() {
+        if (app.userModel.trainingWriteBlocked) return;
         app.userModel.dailyShop.ensureToday();
         if (this._revision !== app.userModel.dailyShop.revision) this.refreshProducts();
         /** 距离下次零点的剩余秒数 */
@@ -238,10 +274,13 @@ export class ShopWindow extends BaseWindow {
     /** 未售罄商品先确认购买，非装备商品售罄后可通过广告恢复一次购买 */
     private onClickProduct(product: ProductCard) {
         if (this._refreshing) return;
+        if (app.userModel.trainingWriteBlocked) return this.showAccountBlocked();
         app.userModel.dailyShop.ensureToday();
         if (this._revision !== app.userModel.dailyShop.revision) {
             this.refreshProducts();
-            app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW, '商品已刷新，请重新选择');
+            /** 仅调整本次商店提示。 */
+            const notice = app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW, '商品已刷新，请重新选择');
+            if (this._shopSkin) this.placeNotice(notice);
             return;
         }
         /** 当前槽位商品，点击时读取真实限购状态 */
@@ -251,13 +290,18 @@ export class ShopWindow extends BaseWindow {
                 this.onClickRefreshPurchase(offer.slotId, this._revision);
                 return;
             }
-            app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW, '今日已售罄');
+            /** 仅调整本次商店提示。 */
+            const notice = app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW, '今日已售罄');
+            if (this._shopSkin) this.placeNotice(notice);
             return;
         }
         /** 弹窗打开时的商品轮次，确认时不得替换为刷新后的轮次 */
         const revision = this._revision;
+        /** 锁定本轮展示总价，确认仍由原槽位和轮次进行结算。 */
+        const shop = { skin: this._shopSkin, price: offer.price, quantity: offer.quantity };
         /** 购买确认数据，不持有会被刷新复用的商品视图 */
         const data: ItemPopWindowData | ShopEquipPopWindowData = offer.isEquipment ? {
+            shop,
             item: offer.weapon === undefined ? {
                 itemId: offer.itemId,
                 enhanceLevel: app.userModel.equipment.getRow(offer.itemId).initEnhanceLevel,
@@ -266,6 +310,7 @@ export class ShopWindow extends BaseWindow {
                 if (isValid(this.node, true)) this.purchaseProduct(offer.slotId, revision);
             },
         } : {
+            shop,
             itemId: offer.itemId,
             name: offer.name,
             quantity: offer.quantity,
@@ -281,6 +326,7 @@ export class ShopWindow extends BaseWindow {
     /** 确认后同步购买，重新检查金币、限购及商品轮次 */
     private purchaseProduct(slotId: number, revision: string) {
         if (this._refreshing) return;
+        if (app.userModel.trainingWriteBlocked) return this.showAccountBlocked();
         /** 本次购买结果 */
         const result = app.userModel.dailyShop.buy(slotId, revision);
         if (result === 'success') {
@@ -290,16 +336,24 @@ export class ShopWindow extends BaseWindow {
         }
         this.refreshProducts();
         if (result === 'soldOut') {
-            app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW, '今日已售罄');
+            /** 仅调整本次商店提示。 */
+            const notice = app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW, '今日已售罄');
+            if (this._shopSkin) this.placeNotice(notice);
         } else if (result === 'insufficientGold') {
-            app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW, '勾玉不足');
+            /** 仅调整本次商店提示。 */
+            const notice = app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW, '金币不足');
+            if (this._shopSkin) this.placeNotice(notice);
         } else if (result === 'refreshed') {
-            app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW, '商品已刷新，请重新选择');
+            /** 仅调整本次商店提示。 */
+            const notice = app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW, '商品已刷新，请重新选择');
+            if (this._shopSkin) this.placeNotice(notice);
         } else {
             /** 成功购买的槽位物品及数量，沿用本轮商品配置 */
             const offer = app.userModel.dailyShop.getOffers().find(value => value.slotId === slotId);
             app.uiMgr.showWindow(AppEventType.GAME_GET_ITEM_WINDOW, {
                 items: [{ itemId: offer.itemId, count: offer.quantity }],
+                shopSkin: this._shopSkin,
+                shopName: offer.name,
                 onClosed: () => this.revealSoldOut(slotId, revision),
             }).catch(error => {
                 this.revealSoldOut(slotId, revision);
@@ -322,7 +376,9 @@ export class ShopWindow extends BaseWindow {
                 this.refreshTime();
                 this.refreshProducts();
                 if (result === 'refreshed') {
-                    app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW, '商品已刷新，请重新选择');
+                    /** 仅调整本次商店提示。 */
+                    const notice = app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW, '商品已刷新，请重新选择');
+                    if (this._shopSkin) this.placeNotice(notice);
                 }
             }
         } catch (error) {
@@ -345,9 +401,12 @@ export class ShopWindow extends BaseWindow {
     /** 完整观看广告才刷新，关闭窗口后仍兑现已获得的刷新 */
     private async onClickRefresh() {
         if (this._refreshing) return;
+        if (app.userModel.trainingWriteBlocked) return this.showAccountBlocked();
         this.refreshTime();
         if (app.userModel.dailyShop.remainingRefreshCount === 0) {
-            app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW, '今日刷新次数已用完');
+            /** 仅调整本次商店提示。 */
+            const notice = app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW, '今日刷新次数已用完');
+            if (this._shopSkin) this.placeNotice(notice);
             return;
         }
         this._refreshing = true;

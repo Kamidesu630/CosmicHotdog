@@ -1,4 +1,4 @@
-﻿import { _decorator, Animation, Button, Label, Node, RichText, tween, Vec3 } from 'cc';
+﻿import { _decorator, Animation, Button, Color, Graphics, Label, Mask, Node, RichText, Sprite, tween, UITransform, Vec3 } from 'cc';
 import { BaseWindow } from '../../../../framework/base/baseWindow';
 import app from '../../../../app';
 import { HeroController } from '../../../entity/hero/heroController';
@@ -18,6 +18,36 @@ import {
     WeaponEntryCandidate,
 } from './entrySelectTypes';
 const { ccclass } = _decorator;
+
+/** 已装饰的卡牌随池复用，不延长节点寿命。 */
+const styledCards = new WeakSet<Node>();
+
+/** 沿用首关的钢蓝切角板，保留原触控节点和动画层。 */
+function plate(parent: Node, width: number, height: number, fill: string, edge: string, x = 0, y = 0) {
+    /** 独立绘制层位于文字下方。 */
+    const node = new Node('steel');
+    node.layer = parent.layer;
+    parent.addChild(node);
+    node.setSiblingIndex(0);
+    node.setPosition(x, y);
+    node.addComponent(UITransform).setContentSize(width, height);
+    /** 切角与边框。 */
+    const g = node.addComponent(Graphics);
+    const w = width / 2, h = height / 2, cut = Math.min(15, height / 5);
+    g.lineWidth = 3;
+    g.strokeColor = new Color(edge);
+    g.fillColor = new Color(fill);
+    g.moveTo(-w, h - cut);
+    g.lineTo(-w + cut, h);
+    g.lineTo(w, h);
+    g.lineTo(w, -h + cut);
+    g.lineTo(w - cut, -h);
+    g.lineTo(-w, -h);
+    g.close();
+    g.fill();
+    g.stroke();
+    return g;
+}
 
 /** 同等级武器推荐顺序，进化武器沿用来源武器的顺序 */
 const WEAPON_RECOMMENDATION_ORDER = [1001, 1009, 1010, 1003, 1007, 1002, 1006, 1011, 1005, 1008];
@@ -125,9 +155,100 @@ export class EntrySelectWindow extends BaseWindow {
             }
         }
         this.resetWindowState();
+        this.styleWindow();
         this.refreshTitle();
         this.bindActionButtons();
         this.reloadCurrentCandidates();
+    }
+
+    /** 标题、按钮保留原广告标志、手势及动态文案。 */
+    private styleWindow() {
+        /** 替换标题两侧紫焰。 */
+        const title = this.views.title.getComponent(Label);
+        title.node.parent.getComponent(Sprite).enabled = false;
+        title.node.setPosition(0, 0);
+        title.color = new Color('#FFDC72');
+        title.fontSize = 39;
+        /** 两侧警示短线。 */
+        const head = plate(title.node.parent, 466, 90, '#13243B', '#91ABC5');
+        head.fillColor = new Color('#FFCE49');
+        for (const side of [-1, 1]) {
+            for (let i = 0; i < 3; i++) head.rect(side * (173 + 14 * i) - 4, -9, 8, 18);
+        }
+        head.fill();
+        /** 复用原刷新和全领控件。 */
+        const refresh = this.views.btn_1.getChildByName('img');
+        const all = this.views.btn_2.getChildByName('img');
+        refresh.getComponent(Sprite).enabled = all.getComponent(Sprite).enabled = false;
+        plate(refresh, 210, 70, '#233C59', '#A6BDD3');
+        plate(all, 210, 70, '#FFCA42', '#FFE9A8');
+        for (const key of ['takeAllTxt', 'takeAllFree']) {
+            /** 金底使用深色文字。 */
+            const label = this.views[key].getComponent(Label);
+            label.enableOutline = false;
+            label.color = new Color('#162236');
+        }
+        this.views.takeAllTxt.getChildByName('icon').getComponent(Sprite).color = new Color('#162236');
+    }
+
+    /** 每张卡只装饰一次，保留原始词条图、星级、彩色图标框和入场光效。 */
+    private styleCard(node: Node, poolKey: string) {
+        if (styledCards.has(node)) return;
+        styledCards.add(node);
+        /** 三种模板仍按池子区分属性、普通武器、进化或彩词条。 */
+        const entry = node.getChildByName('content').getChildByName('entry');
+        const edge = poolKey === 'entryStats' ? '#76C0EC' : poolKey === 'entryWeapon' ? '#F8C656' : '#CE9BFF';
+        entry.getComponent(Sprite).enabled = false;
+        /** 词条正文与底部等级条分区。 */
+        const card = plate(entry, 212, 454, '#13243A', edge);
+        card.fillColor = new Color('#0B1728');
+        card.rect(-97, -155, 194, 174);
+        card.fill();
+        card.fillColor = new Color('#263E59');
+        card.rect(-97, 19, 194, 48);
+        card.fill();
+        card.fillColor = new Color(edge);
+        card.rect(-97, 17, 194, 3);
+        card.rect(-54, -222, 108, 5);
+        card.fill();
+        /** 保留数值高亮，扩展换行宽度并与底部星位留出间距。 */
+        const description = entry.getChildByName('txt_2').getComponent(RichText);
+        description.maxWidth = 150;
+        description.fontSize = 22;
+        description.lineHeight = 29;
+        description.node.setPosition(0, 6);
+        /** 单行词条名称。 */
+        const name = entry.getChildByName('txt').getComponent(Label);
+        name.fontSize = 26;
+        name.overflow = Label.Overflow.SHRINK;
+        name.enableWrapText = false;
+        name.node.getComponent(UITransform).setContentSize(184, 46);
+        /** 新词条、进化和彩标记。 */
+        const level = entry.getChildByName('level').getComponent(Label);
+        level.node.setPosition(90, 189);
+        level.fontSize = 23;
+        level.color = new Color('#FFDD69');
+        entry.getChildByName('icon').setPosition(0, 119);
+        /** 推荐沿用原显隐与扫光轨道。 */
+        const tag = entry.getChildByName('tag');
+        tag.getChildByName('img').active = false;
+        tag.getChildByName('tagLight_1').active = false;
+        const badge = plate(tag, 92, 40, '#FFCA42', '#FFE6A0', -47, 189);
+        /** 动态推荐文字。 */
+        const caption = new Node('recommend');
+        caption.layer = node.layer;
+        badge.node.addChild(caption);
+        const label = caption.addComponent(Label);
+        label.fontSize = 24;
+        label.lineHeight = 30;
+        label.isBold = true;
+        label.color = new Color('#122338');
+        label.string = '推荐';
+        /** 原火焰遮罩改为铭牌矩形。 */
+        const mask = tag.getChildByName('mask');
+        mask.getComponent(Mask).type = Mask.Type.GRAPHICS_RECT;
+        mask.setPosition(-47, 189);
+        mask.setScale(0.35, 0.27);
     }
 
     /** 判断指定模式当前是否存在可抽候选 */
@@ -454,6 +575,7 @@ export class EntrySelectWindow extends BaseWindow {
             /** 当前展示卡牌 */
             const displayedCardRuntime = this._displayedCardRuntimeList[i];
             displayedCardRuntime.card.playEnterAnimation();
+            this.alignPercentage(displayedCardRuntime.node);
             if (i < this._displayedCardRuntimeList.length - 1) {
                 await this.waitCardEnterInterval();
             }
@@ -465,6 +587,22 @@ export class EntrySelectWindow extends BaseWindow {
         // if (app.combatData.takeAllAdRemainCount > 0) {
         app.sdkMgr.trackRewardedVideoAdPlacementShow(RewardedVideoAdPlacement.MULTIPLIER_RECEIVE);
         // }
+    }
+
+    /** 激活后才有实际富文本行。仅数字和百分号被分行时微调宽度，不改词条内容。 */
+    private alignPercentage(node: Node) {
+        /** 先还原池化卡牌的标准宽度。 */
+        const text = node.getChildByPath('content/entry/txt_2').getComponent(RichText);
+        text.maxWidth = 150;
+        if (!text.string.includes('%')) return;
+        /** 数字高亮使百分号独立成段，按实际布局找出跨行的相邻段。 */
+        for (const width of [166, 182, 144]) {
+            const parts = text.node.getComponentsInChildren(Label);
+            const split = parts.some((part, i) => i > 0 && part.string.startsWith('%')
+                && part.node.position.y !== parts[i - 1].node.position.y);
+            if (!split) break;
+            text.maxWidth = width;
+        }
     }
 
     /** 等待下一张卡牌入场 */
@@ -1016,6 +1154,7 @@ export class EntrySelectWindow extends BaseWindow {
         /** 当前词条卡牌脚本 */
         const card = app.objectPoolManager.getCachedScript<EntrySelectCard>(entryNode);
         entryNode.active = false;
+        this.styleCard(entryNode, poolKey);
         this._displayedCardRuntimeList[candidateIndex] = {
             poolKey: poolKey,
             node: entryNode,

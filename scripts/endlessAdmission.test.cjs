@@ -39,16 +39,16 @@ function createWindow(free = 1) {
     const events = [], prompts = [], placements = [];
     const app = { userModel: { endlessFreeRemainCount: free, dailySign: { today: 1000 }, useHeroId: 1,
         equipment: { getWeaponLoadout: () => ({ entryId: 1001 }) } }, combatData: { isBattleFlowActive: false },
-        battleSaveSystem: { async hasUsableSave() { return false; }, async prepareResume() { events.push('resume'); }, clearSave() { events.push('clear'); } },
+        battleSaveSystem: { async hasUsableSave() { return false; }, getSaveText() { return ''; }, async prepareResume() { events.push('resume'); return true; }, clearSave() { events.push('clear'); } },
         sdkMgr: { trackRewardedVideoAdPlacementShow(placement) { placements.push(['show', placement]); },
             async playRewardedVideo(placement) { placements.push(['play', placement]); events.push('ad'); return true; } },
         uiMgr: { async showUniqueWindow(event, data) { prompts.push(data); } },
         notification: { emit(event, data) { events.push({ event, data }); app.combatData.isBattleFlowActive = true; } } };
     const Window = extractClass('assets/script/game/window/startWindow.ts', [
         'openEndlessMode', 'startNewEndlessBattle', 'enterNewEndlessBattle', 'enterEndlessBattleByAd',
-        'beginNewEndlessBattle', 'resumeEndlessBattleFromSave', 'refreshEndlessEntryCount',
-        'abandonEndlessBattleSave',
-    ], { app, BattleMode, AppEventType, TipsPopUpConfirmType, RewardedVideoAdPlacement,
+        'beginNewEndlessBattle', 'openBattleEntry', 'refreshEndlessEntryCount',
+        'openNewBattle', 'resolveSaveChoice', 'canChooseSave', 'notifySaveChanged',
+    ], { app, isValid: () => true, BattleMode, AppEventType, TipsPopUpConfirmType, RewardedVideoAdPlacement,
         endlessModeRules: load('assets/script/game/battle/systems/spawn/endlessModeRules.ts').endlessModeRules, RichText: class {} }, true);
     const window = Object.assign(new Window(), { isValid: true, _isStartButtonOpening: false, consumeOpenActionClick: () => true });
     return { app, window, events, prompts, placements };
@@ -236,6 +236,7 @@ test('完整观看广告只启动一次，异步期间连点、页面销毁或�
 test('续局直接恢复原局，不检查免费次数，也不播放广告', async () => {
     const { window, app, events, prompts } = createWindow(0);
     app.battleSaveSystem.hasUsableSave = async () => true;
+    app.battleSaveSystem.getSaveText = () => 'endless-save';
     await window.openEndlessMode();
     assert.match(prompts[0].content, /是否继续游戏/);
     await prompts[0].onConfirm();

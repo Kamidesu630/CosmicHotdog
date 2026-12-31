@@ -116,9 +116,124 @@ export class TaskWindow extends CommonPopupWindow {
         this.addListener();
     }
 
+    /** 任务卡在虚拟列表首次建立或扩容时各装饰一次。 */
+    private skinReady = false;
+    /** 当前窗口的空列表说明 */
+    private emptyText: Node;
+
+    /** 替换任务实例图片，保留进度条的填充类型。 */
+    private async paint(node: Node, key: string, width: number, height: number, sliced = false) {
+        /** 固定尺寸，避免异步换图改变点击区域。 */
+        const sprite = node.getComponent(Sprite);
+        sprite.sizeMode = Sprite.SizeMode.CUSTOM;
+        if (sliced) sprite.type = Sprite.Type.SLICED;
+        node.getComponent(UITransform).setContentSize(width, height);
+        // 填充条在异步换帧前仍需有效纹理计算进度坐标。
+        if (sprite.type !== Sprite.Type.FILLED) sprite.spriteFrame = null;
+        /** 大厅图集中的同主题图素 */
+        const frame = await app.loadResMgr.loadAsset<SpriteFrame>(key + '/spriteFrame', SpriteFrame, 'lobbyArt');
+        if (isValid(node, true)) {
+            sprite.color = Color.WHITE;
+            sprite.spriteFrame = frame;
+        }
+    }
+
+    /** 页签与空态保持可编辑文本 */
+    private caption(parent: Node, text: string, color: Color, size: number) {
+        /** 独立文字节点 */
+        const node = new Node('caption');
+        parent.addChild(node);
+        node.layer = parent.layer;
+        /** 高对比文字 */
+        const label = node.addComponent(Label);
+        label.string = text;
+        label.fontSize = size;
+        label.lineHeight = size + 6;
+        label.isBold = true;
+        label.color = color;
+        return node;
+    }
+
+    /** 任务中心沿用原遮罩、滚动区和关闭回调。 */
+    private styleWindow(bg: Node) {
+        if (!bg) return; // 等待预制体期间已离开
+        for (const name of ['bg', 'bg_1', 'bg_3']) bg.getChildByName(name).getComponent(Sprite).enabled = false;
+        /** 整体钢板外框 */
+        const panel = bg.getChildByName('bg_2');
+        panel.getComponent(UITransform).setAnchorPoint(0.5, 0.5);
+        panel.setPosition(0, -9);
+        this.paint(panel, 'panel', 684, 962, true);
+        /** 标题与返回键 */
+        const title = bg.getChildByName('title');
+        this.paint(title, 'title', 420, 94);
+        title.getChildByName('titleTxt').getComponent(Label).color = Color.WHITE;
+        bg.getChildByPath('close/btn/img').getComponent(Sprite).enabled = false;
+        this.caption(bg.getChildByPath('close/btn'), '×', Color.WHITE, 54);
+        for (const tab of this._tabs) {
+            /** 页签名称 */
+            const text = tab.type === 'daily' ? '每日' : tab.type === 'weekly' ? '每周' : '成长';
+            this.paint(tab.normal, 'tab_off', 181, 66);
+            this.paint(tab.pressed, 'tab_on', 181, 66);
+            this.caption(tab.normal, text, Color.WHITE, 28);
+            this.caption(tab.pressed, text, new Color(24, 32, 44), 28);
+            this.paint(tab.red, 'dot', 28, 28);
+        }
+        /** 日期与刷新时间 */
+        const section = this.views['dailyAndWeekly'].getChildByName('title');
+        this.paint(section, 'bar', 584, 46, true);
+        for (const name of ['txt', 'txt_1']) {
+            /** 靠左右边界排版 */
+            const line = section.getChildByName(name);
+            line.setPosition(name === 'txt' ? -266 : 266, 0);
+            line.getComponent(Label).color = Color.WHITE;
+        }
+        this.paint(this._activityBar.node.parent.getChildByName('bg'), 'bar', 540, 16, true);
+        this.paint(this._activityBar.node, 'fill', 540, 16);
+        for (const point of this._activityPoints) {
+            /** 宝箱使用礼盒图素，亮框与勾选仍由原状态驱动。 */
+            const node = point.light.parent;
+            this.paint(node.getChildByName('box'), 'gift', 44, 44);
+            this.paint(point.light, 'slot_gold', 42, 42);
+            this.paint(point.check, 'quest', 48, 50);
+            point.label.color = Color.WHITE;
+            point.label.node.setSiblingIndex(node.children.length - 1);
+            point.label.node.setPosition(0, -27);
+            this.paint(point.desc, 'panel', 304, 150, true);
+            point.desc.setPosition(point === this._activityPoints[4] ? -134 : 0, 153);
+            point.desc.getChildByName('layout').setScale(1.28, 1.28, 1);
+            point.title.color = Color.WHITE;
+        }
+        this.emptyText = this.caption(this.node, '暂无任务', Color.WHITE, 28);
+        this.emptyText.active = this._taskDisplayDataList.length === 0;
+        this.skinReady = true;
+        for (const [node, row] of this._taskItemRuntimeMap) this.styleRow(node, row);
+    }
+
+    /** 设置复用行一次性装饰，不参与判定与排序。 */
+    private styleRow(node: Node, row: TaskItemRuntime) {
+        this.paint(node.getChildByName('bigBg'), 'bar', 556, 122, true);
+        this.paint(node.getChildByPath('icon/iconBg'), 'tile', 90, 90);
+        this.paint(row.getNode.getChildByName('img'), 'quest', 60, 66);
+        this.paint(node.getChildByName('barBg'), 'bar', 244, 20, true);
+        this.paint(row.progressSprite.node, 'fill', 240, 16);
+        this.paint(row.confirmNode.getChildByName('img'), 'btn_gold', 142, 54, true);
+        this.paint(row.disableNode, 'btn_gray', 142, 54, true);
+        for (const label of [row.titleLabel, row.rewardLabel, row.progressLabel, row.confirmLabel, row.disableLabel]) {
+            label.enableOutline = false;
+            label.color = Color.WHITE;
+        }
+        row.confirmLabel.color = new Color(26, 33, 45);
+        row.disableLabel.enableOutline = true;
+        row.disableLabel.outlineColor = new Color(20, 32, 48);
+        row.disableLabel.outlineWidth = 3;
+        row.rewardLabel.color = new Color(255, 211, 96);
+        row.titleNode.getComponent(UITransform).setContentSize(256, 32);
+        row.rewardLabel.node.getComponent(UITransform).setContentSize(256, 28);
+    }
+
     /** 缓存固定结构、绑定事件并默认展示每日任务 */
     private addListener() {
-        this.spawnWindowBg('任务', 'prefab/windowTaskBg').catch(error => {
+        this.spawnWindowBg('任务', 'prefab/windowTaskBg').then(bg => this.styleWindow(bg)).catch(error => {
             console.error('[TaskWindow] 任务背景加载失败', error);
         });
         this._achievementPanel = this.node.getChildByName('achievement');
@@ -177,6 +292,7 @@ export class TaskWindow extends CommonPopupWindow {
             tab.red.active = app.taskSystem.hasClaimableTaskReward(tab.type);
         }
         this._taskDisplayDataList = app.taskSystem.getTaskDisplayDataList(this._taskType);
+        if (this.skinReady) this.emptyText.active = this._taskDisplayDataList.length === 0;
         if (this._taskType === 'achievement') {
             this._achievementVirtualList.setDataList(this._taskDisplayDataList);
         } else {
@@ -289,7 +405,7 @@ export class TaskWindow extends CommonPopupWindow {
             for (let itemIndex = 0; itemIndex < point.items.length; itemIndex++) {
                 point.items[itemIndex].node.active = itemIndex < row.rewardIds.length;
                 if (itemIndex < row.rewardIds.length) {
-                    point.items[itemIndex].initUI({ itemId: row.rewardIds[itemIndex], count: row.rewardCounts[itemIndex], descriptionEnabled: false });
+                    point.items[itemIndex].initUI({ itemId: row.rewardIds[itemIndex], count: row.rewardCounts[itemIndex], descriptionEnabled: false, shop: true }, row.rewardIds[itemIndex] === 501);
                 }
             }
         }
@@ -365,6 +481,7 @@ export class TaskWindow extends CommonPopupWindow {
             iconLoadVersion: 0,
         };
         this._taskItemRuntimeMap.set(taskNode, taskItemRuntime);
+        if (this.skinReady) this.styleRow(taskNode, taskItemRuntime);
         this.bindClickEvent(taskItemRuntime.confirmNode, () => {
             this.onClickTaskItem();
         }, true);
@@ -390,7 +507,7 @@ export class TaskWindow extends CommonPopupWindow {
         taskItemRuntime.titleLabel.string = taskDisplayData.desc;
         taskItemRuntime.progressSprite.fillRange = Math.max(0, Math.min(1, progressRate));
         taskItemRuntime.progressLabel.string = `${taskDisplayData.progressValue}/${taskDisplayData.targetValue}`;
-        taskItemRuntime.rewardLabel.string = taskDisplayData.rewardText;
+        taskItemRuntime.rewardLabel.string = taskDisplayData.rewardText.replace('奖励：勾玉 +', '奖励：金币 +');
         taskItemRuntime.getNode.active = taskDisplayData.isFinished;
         taskItemRuntime.iconSprite.color = taskDisplayData.isFinished ? this._finishedIconColor : Color.WHITE;
         taskItemRuntime.confirmNode.active = taskDisplayData.isClaimable && !taskDisplayData.isFinished;
@@ -406,16 +523,17 @@ export class TaskWindow extends CommonPopupWindow {
         taskItemRuntime: TaskItemRuntime,
         taskDisplayData: TaskDisplayData,
     ) {
-        const iconKey = `${taskDisplayData.bundle}:${taskDisplayData.icon}`;
+        /** 同一旧图被不同目标共用，按任务选择类别标记，物品身份仍以奖励明细为准。 */
+        const iconKey = this.taskMarks[taskDisplayData.taskId] || 'radio';
         if (taskItemRuntime.iconKey === iconKey) {
             return;
         }
         taskItemRuntime.iconKey = iconKey;
         const iconLoadVersion = ++taskItemRuntime.iconLoadVersion;
         const iconSpriteFrame = await app.loadResMgr.loadAsset<SpriteFrame>(
-            `icon/${taskDisplayData.icon}/spriteFrame`,
+            `${iconKey}/spriteFrame`,
             SpriteFrame,
-            taskDisplayData.bundle,
+            'lobbyArt',
         );
         if (!isValid(taskNode, true)) {
             return;
@@ -425,6 +543,15 @@ export class TaskWindow extends CommonPopupWindow {
         }
         taskItemRuntime.iconSprite.spriteFrame = iconSpriteFrame;
     }
+
+    /** 任务类别图标，不参与物品或关卡映射。 */
+    private readonly taskMarks: Record<number, string> = {
+        4: 'clock', 13: 'attack', 14: 'heart', 15: 'attack', 17: 'coin', 19: 'crit', 21: 'heart',
+        101: 'calendar', 102: 'cart', 103: 'equip', 104: 'gift', 106: 'attack', 107: 'attack',
+        108: 'battle', 109: 'battle', 110: 'strike', 111: 'strike', 201: 'attack', 202: 'attack',
+        203: 'attack', 204: 'cart', 205: 'gift', 207: 'attack', 208: 'battle', 209: 'battle',
+        210: 'calendar', 211: 'strike', 212: 'strike', 9001: 'attack', 9002: 'battle',
+    };
 
     /** 批量领取当前页所有已达标且已解锁的任务或成就。 */
     private onClickTaskItem() {

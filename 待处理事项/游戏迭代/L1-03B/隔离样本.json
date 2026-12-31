@@ -1,0 +1,18 @@
+[
+  [
+    "fixture:user:__module__:user",
+    "[\"fixture:user:snapshot\"]"
+  ],
+  [
+    "fixture:saveControl:epoch",
+    "1"
+  ],
+  [
+    "fixture:saveControl:__module__:saveControl",
+    "[\"fixture:saveControl:epoch\"]"
+  ],
+  [
+    "fixture:user:snapshot",
+    "{\"saveEpoch\":1,\"version\":1,\"hasCompletedFirstGameEntry\":true,\"hasCompletedTutorial\":true,\"hasClosedTutorialHelp\":true,\"hasReportedTutorialStart\":false,\"hasReportedTutorialFinish\":false,\"homeTutorialCompletedMask\":0,\"setting\":{\"isMusic\":true,\"isSound\":true,\"isVibration\":true,\"isJoystickAuto\":false,\"isCastModeAuto\":true,\"isSkillLayoutOpen\":true},\"progress\":{\"highestEndlessWave\":0,\"talentLevel\":7,\"gold\":370,\"physical\":{\"physical\":120,\"time\":0},\"useHeroId\":1,\"displayHeroId\":1,\"unlockedExtraAttributeSlotCount\":0,\"unlockedExtraWeaponSlotCount\":0,\"heroList\":[{\"heroId\":1,\"unlocked\":true,\"outGameLevel\":0,\"fragmentCount\":0,\"attributeUpgradeList\":[]}],\"unlockedExtraEntryIdList\":[],\"unlockedExtraWeaponEntryIdList\":[],\"unlockedColorAffixIdList\":[],\"unlockedExtraShopUpgradeEntryKeyList\":[],\"taskProgressMap\":{},\"mapHighestUnlockedLevelRecord\":{},\"clearedMapIdList\":[1,2],\"level\":1,\"legacy\":[\"保留\"],\"equipment\":{\"version\":2,\"nextUid\":1,\"warehouse\":[],\"heroes\":{}},\"endlessFreeEntryDate\":0,\"pendingTreasureMapToken\":\"\",\"balanceV2Migrated\":false,\"pendingBattleBuffs\":[],\"consumableCounts\":{},\"dailyShop\":null,\"dailySign\":{\"claimedDays\":0,\"lastClaimDate\":0},\"taskCycleData\":{\"weeklyLoginDayList\":[],\"daily\":{\"period\":0,\"point\":0,\"claimedTierList\":[]},\"weekly\":{\"period\":0,\"point\":0,\"claimedTierList\":[]}},\"training\":{\"v\":1,\"catalog\":1,\"rev\":1,\"owned\":[\"fire.001\"]}},\"extra\":{\"old\":[1,2,3]}}"
+  ]
+]

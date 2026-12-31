@@ -164,6 +164,7 @@ export class BattleIconList extends BaseWindow {
 
     /** 构建武器图标显示顺序 */
     private buildWeaponSkillDisplayList(heroStats: HeroStats) {
+        if (app.combatData.useCityRifle) return [];
         const heroWeapon = app.combatData.heroData.weapon;
         const weaponSkillIdList: number[] = [];
         if (heroWeapon !== null) {

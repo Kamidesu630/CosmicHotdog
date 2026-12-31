@@ -64,6 +64,8 @@ function createBattle() {
         'assets/script/game/battle/systems/battleEffectSystem/battleEffectSystem.ts',
         'assets/script/game/battle/systems/battleEffectSystem/battleEffect.ts',
     ]);
+    /** 保留正式控制效果的实例判断，抗性由具体测试目标提供。 */
+    class UnitController {}
     /** 明确的引擎及表现替身，不替代任何属性公式。 */
     const stubs = {
         'assets/script/app.ts': { default: app },
@@ -74,7 +76,7 @@ function createBattle() {
         'assets/script/game/entity/hero/heroController.ts': {},
         'assets/script/game/entity/hero/heroWeapon.ts': {},
         'assets/script/game/entity/hero/colorAffixController.ts': {},
-        'assets/script/game/entity/unit/unitController.ts': {},
+        'assets/script/game/entity/unit/unitController.ts': { UnitController },
         'assets/script/game/battle/systems/unitRegistrySystem.ts': { BattleUnitType: { ENEMY: 'enemy' } },
         'assets/script/game/battle/common/dropItem.ts': {},
         'assets/script/game/battle/systems/battleSkillSystem/bossSkill/baseEnemySkill.ts': { BaseEnemySkill: class {} },
@@ -144,13 +146,28 @@ function createBattle() {
         entries.set(id, { levelMap: new Map(levels.map((effects, index) => [index + 1,
             { entryId: id, level: index + 1, effectList: effects, value: index + 1 }])) });
     }
-    return { hero, system, app, units, purchases, entries, healthEvents, apply, setEntry, BattleAttributeStats, UnitStats };
+    return { hero, system, app, units, purchases, entries, healthEvents, apply, setEntry, BattleAttributeStats, UnitStats, UnitController };
 }
 
 /** 与配置结构一致的测试效果。 */
 function effect(effectKey, value, duration = 0) { return { effectId: 0, name: '测试属性', effectKey, value, duration }; }
 /** 浮点误差容差断言。 */
 function close(actual, expected) { assert.ok(Math.abs(actual - expected) < 1e-8, `${actual} != ${expected}`); }
+
+test('首关空降兵移速只乘一次，陆战队和旧档不变', () => {
+    /** 正式英雄属性及局内状态。 */
+    const { hero, app } = createBattle();
+    hero.initHeroAttribute();
+    /** 未选择首关职业的原始移速。 */
+    const speed = hero.speed;
+    app.combatData.cityHeroId = 1;
+    close(hero.speed, speed * 1.15);
+    close(hero.speed, speed * 1.15);
+    app.combatData.cityHeroId = 2;
+    close(hero.speed, speed);
+    app.combatData.cityHeroId = 0;
+    close(hero.speed, speed);
+});
 
 test('四类套装常驻属性进入真实英雄与技能快照，重入及卸装不残留', () => {
     for (const setId of [1, 2, 3, 4]) {
@@ -402,7 +419,8 @@ test('主要getter统一读取结果，负减益受最终边界保护，不启�
     apply([effect('addArmor', -1000), effect('addMoveSpeedPct', -500), effect('addMaxHpPct', -500)]);
     assert.equal(hero.armor, 0);
     assert.equal(hero.speed, 0);
-    assert.equal(hero.maxHealth, 1);
+    // 生命值单位换算后，角色属性下限为 10。
+    assert.equal(hero.maxHealth, 10);
 });
 
 test('临时效果持续百分比跨层加算；无变更重复getter只读缓存', () => {
@@ -478,8 +496,8 @@ test('账号天赋进入局外层，重复入局不累计，回血与暴击使�
     battle.hero.initHeroAttribute();
     close(battle.hero.attack, 120 + values.attack);
     close(battle.hero.naturalHpRegen, Math.floor(10 + values.healthRegen));
-    assert.equal(battle.hero.getTalentDamageBonus(false), 2);
-    assert.equal(battle.hero.getTalentDamageBonus(true), 4);
+    assert.equal(battle.hero.getTalentDamageBonus(false), 6);
+    assert.equal(battle.hero.getTalentDamageBonus(true), 12);
 });
 
 test('怪物与首领天赋减伤分别生效，环境伤害正常结算且不会被减为负数', () => {
@@ -498,11 +516,13 @@ test('怪物与首领天赋减伤分别生效，环境伤害正常结算且不�
     battle.units.set(boss, { campId: 2, controller: { unitType: 'boss' } });
     /** 本次护甲的实际承伤倍率 */
     const multiplier = 1 - battle.hero.armor / (battle.hero.armor + battle.hero.armorConstant);
-    close(battle.hero.takeDamage(50, monster), 49 * multiplier);
-    close(battle.hero.takeDamage(50, boss), 48 * multiplier);
+    // 天赋 33 级对普通怪和首领分别固定减伤 10、20，护甲在减伤后计算。
+    close(battle.hero.takeDamage(50, monster), 40 * multiplier);
+    close(battle.hero.takeDamage(50, boss), 30 * multiplier);
     close(battle.hero.takeDamage(50), 50 * multiplier);
-    close(battle.hero.takeDamage(10, monster), 9 * multiplier);
-    close(battle.hero.takeDamage(0.5, monster), 1);
+    close(battle.hero.takeDamage(100, monster), 90 * multiplier);
+    close(battle.hero.takeDamage(10, monster), 10);
+    close(battle.hero.takeDamage(0.5, monster), 10);
 });
 
 test('局内穿脱同步技能暴击快照，保留生命、经验和已有词条，不累加旧套装', () => {
@@ -513,7 +533,12 @@ test('局内穿脱同步技能暴击快照，保留生命、经验和已有词�
     const { EquipmentData } = load('assets/script/model/equipmentData.ts');
     const gear = readConfig('equipmentData');
     const growth = readConfig('equipmentGrowthData');
-    const equipment = new EquipmentData(() => gear, () => {}, grade => growth[grade], () => ({ totalPower: 0 }));
+    /** 使用正式战力计算器，提供一键穿戴需要的属性贡献明细。 */
+    const { buildCombatPowerWeights, calculateCombatPower } = load('assets/script/model/combatPowerCalculator.ts');
+    /** 当前装备属性战力权重。 */
+    const weights = buildCombatPowerWeights(readConfig('combatPowerWeightData'));
+    const equipment = new EquipmentData(() => gear, () => {}, grade => growth[grade],
+        (attributes, extra = 0) => calculateCombatPower(attributes, weights, extra));
     for (const [id, row] of Object.entries(gear)) if (row.setKey === 'taoistWhite') {
         const item = equipment.addItem(Number(id))[0];
         equipment.equip(1, item.uid);

@@ -190,7 +190,7 @@ test('未装备进入普通模式先确认，取消不扣体力，确认后仅�
         isFirstMapClearFree: () => false, tryConsumePhysical(count) { spent += count; return true; } },
         dataConfig: { getTable: () => ({ '1': { physical: 2, recommendedPower: 200 } }) }, combatData: { isBattleFlowActive: false },
         heroDataSystem: { getHeroPower: () => ({ totalPower: 0 }) },
-        battleSaveSystem: { clearSave() { events.push('clear'); } },
+        battleSaveSystem: { getSaveText: () => '', clearSave() { events.push('clear'); } },
         uiMgr: { async showUniqueWindow(event, data) { confirmData = data; } },
         notification: { emit() { events.push('enter'); app.combatData.isBattleFlowActive = true; } } };
     /** 正式准备界面的进场方法 */
@@ -216,12 +216,12 @@ test('无尽新局同样确认未装备，取消保留状态，确认不重复�
     const events = [];
     let confirmData;
     const app = { userModel: { useHeroId: 1, equipment: createEquipment(), endlessFreeRemainCount: 1, dailySign: { today: 1 } }, combatData: { isBattleFlowActive: false },
-        battleSaveSystem: { clearSave() { events.push('clear'); } },
+        battleSaveSystem: { getSaveText: () => '', clearSave() { events.push('clear'); } },
         uiMgr: { async showUniqueWindow(event, data) { confirmData = data; } },
         notification: { emit() { events.push('enter'); app.combatData.isBattleFlowActive = true; } } };
     /** 正式无尽新局入口 */
-    const Window = extractClass('assets/script/game/window/startWindow.ts', ['startNewEndlessBattle', 'enterNewEndlessBattle', 'beginNewEndlessBattle'],
-        { app, BattleMode: { ENDLESS: 'endless' }, TipsPopUpConfirmType: { NORMAL: 0 }, AppEventType: {} });
+    const Window = extractClass('assets/script/game/window/startWindow.ts', ['startNewEndlessBattle', 'enterNewEndlessBattle', 'beginNewEndlessBattle', 'canChooseSave'],
+        { app, isValid: () => true, endlessModeRules: loadSource('assets/script/game/battle/systems/spawn/endlessModeRules.ts').endlessModeRules, BattleMode: { ENDLESS: 'endless' }, TipsPopUpConfirmType: { NORMAL: 0 }, AppEventType: {} });
     const window = new Window();
     await window.startNewEndlessBattle();
     await confirmData.onCancel();
@@ -243,10 +243,10 @@ test('续局保留原武器绑定并完全恢复保存列表，不额外加入�
     class HeroController {}
     app.heroRuntimeData = { getHeroLevelRuntimeList: () => [{ needExp: 100 }] };
     app.dataConfig = { getTable: readConfig };
-    app.combatData = { heroData: { weapon, stats: { heroData: { expGroupId: 1 }, weaponEntryTypeLimit: 5, restoreBattleExperience() {} },
+    app.combatData = { heroData: { weapon, stats: { heroData: { expGroupId: 1 }, weaponEntryTypeLimit: 5, restoreBattleExperience() {}, restoreBattleHealth(hp) { assert.equal(hp, 100); } },
         node: { getComponent: () => ({ refreshHeroSkillBySources() { refreshes++; } }) } } };
     /** 正式续局绑定与构筑恢复方法 */
-    const Save = extractClass('assets/script/game/globalSystem/battleSaveSystem.ts', ['pendingWeaponLoadout', 'restoreHeroBuild'], { app, HeroController });
+    const Save = extractClass('assets/script/game/globalSystem/battleSaveSystem.ts', ['pendingWeaponLoadout', 'restoreHeroBuild'], { app, HeroController, BattleMode: { ENDLESS: 'endless' } });
     const save = Object.assign(new Save(), { _pendingSnapshot: { initialWeaponLoadout: JSON.parse(JSON.stringify(saved)) } });
     assert.deepEqual(save.pendingWeaponLoadout, saved);
     save.restoreHeroBuild({ entryList: [], weaponList: [{ entryId: 10006, level: 1, slotIndex: 1 }],

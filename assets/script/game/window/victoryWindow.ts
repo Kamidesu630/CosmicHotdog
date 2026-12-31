@@ -1,7 +1,8 @@
-﻿import { _decorator, Button, instantiate, Label, Layout, Node, RichText } from 'cc';
+import { _decorator, Button, instantiate, Label, Layout, Node, RichText } from 'cc';
 import { BaseWindow } from '../../framework/base/baseWindow';
 import { Color } from 'cc';
 import app from '../../app';
+import { CitySettlement } from './citySettlement';
 import { AppEventType } from '../../appEventType';
 import { RewardedVideoAdPlacement } from '../../framework/manager/sdkMgr';
 import { BattleMode } from '../../model/combatData';
@@ -29,6 +30,9 @@ export class VictoryWindow extends BaseWindow {
     private _mapGoldRewardIcon: ItemIcon = null;
     /** 是否正在处理结算按钮操作 */
     private _isActionProcessing: boolean = false;
+    /** 本次结算是否仅有不可追加的无尽固定奖励。 */
+    private _emptyEndlessBonus = false;
+
     constructor() {
         super();
         this.views['btnLayout'] = null;
@@ -43,6 +47,7 @@ export class VictoryWindow extends BaseWindow {
     public initUI() {
         super.initUI();
         this.addListener();
+        if (CitySettlement.active || CitySettlement.otherMode) this.uiReady = new CitySettlement().show(this.node, false);
     }
 
     private addListener() {
@@ -56,6 +61,10 @@ export class VictoryWindow extends BaseWindow {
         this.refreshNextLevelButtonState();
         this.views['btnLayout'].getChildByName('btn_2').active = !app.directPlayMgr.isActive
             && (app.combatData.settledMapGoldReward > 0 || app.combatData.settledBattleGoldReward > 0);
+        this._emptyEndlessBonus = app.combatData.isEndlessMode && app.combatData.settledBattleGoldReward === 0;
+        if (this._emptyEndlessBonus) {
+            this.views['btnLayout'].getChildByName('btn_2').getChildByName('btn').getComponent(Button).interactable = false;
+        }
         this.updateTime(app.commonModel.battleElapsedSecond);
         this.refreshMapReward();
         if (this.views['btnLayout'].getChildByName('btn_2').active) {
@@ -169,7 +178,7 @@ export class VictoryWindow extends BaseWindow {
 
     /** 双倍奖励 */
     private async doubleReward() {
-        if (this._isActionProcessing) {
+        if (this._isActionProcessing || this._emptyEndlessBonus) {
             return;
         }
 
@@ -237,7 +246,7 @@ export class VictoryWindow extends BaseWindow {
     /** 设置结算操作按钮是否可点击 */
     private setActionButtonInteractable(interactable: boolean) {
         this.views['btnLayout'].getChildByName('btn_1').getChildByName('btn').getComponent(Button).interactable = interactable;
-        this.views['btnLayout'].getChildByName('btn_2').getChildByName('btn').getComponent(Button).interactable = interactable;
+        this.views['btnLayout'].getChildByName('btn_2').getChildByName('btn').getComponent(Button).interactable = interactable && !this._emptyEndlessBonus;
         this.views['home'].getChildByName('btn_1').getChildByName('btn').getComponent(Button).interactable = interactable;
         this.views['home_1'].getChildByName('btn_1').getChildByName('btn').getComponent(Button).interactable = interactable;
     }
@@ -299,7 +308,10 @@ export class VictoryWindow extends BaseWindow {
         item.active = true;
         /** 当前奖励通用展示组件 */
         const icon = item.getComponent(ItemIcon);
-        icon.initUI(data);
+        /** 仅本格复用商店的角色碎片与复活币映射，不改背包或物品表。 */
+        const themed = CitySettlement.active || CitySettlement.otherMode;
+        const display = themed && [20001, 20002, 20005].includes(data.itemId) ? { ...data, shop: true } : data;
+        icon.initUI(display, data.itemId === GOLD_ITEM_ID && themed);
         return icon;
     }
 
@@ -308,6 +320,12 @@ export class VictoryWindow extends BaseWindow {
         /** 通关耗时整秒数 */
         const clearSecond = Math.max(0, time | 0);
         const timeText = this.views['timeText'].getComponent(RichText);
+        if (CitySettlement.active || CitySettlement.otherMode) {
+            /** 无尽保留真实存活时间，避免退出时显示通关。 */
+            const caption = app.combatData.isEndlessMode ? '本局用时' : app.combatData.isEvacuated ? '撤离用时' : '通关用时';
+            timeText.string = `<b><color=#E5EFFF>${caption}　</color><color=#FFD758>${clearSecond} 秒</color></b>`;
+            return;
+        }
         timeText.string = `<b><color=#ffffff>${app.combatData.isEvacuated ? '撤离时间' : '通关时间'}：</color><color=#ff0000>${clearSecond}秒</color></b>`;
     }
 }

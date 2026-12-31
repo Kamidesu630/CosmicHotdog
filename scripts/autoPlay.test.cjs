@@ -7,7 +7,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const ts = require('typescript');
 /** 复用项目源码方法提取器，界面和掉落查询执行正式方法 */
-const { extractClass } = require('./phase0TestHelpers.cjs');
+const { extractClass, load: loadModule, readConfig } = require('./phase0TestHelpers.cjs');
 
 /** 仅替换引擎向量，决策、危险区和导航均执行正式源码 */
 class Vec3 {
@@ -20,6 +20,10 @@ class Vec3 {
     static squaredDistance(a, b) { return (a.x - b.x) ** 2 + (a.y - b.y) ** 2 + (a.z - b.z) ** 2; }
     static distance(a, b) { return Math.sqrt(this.squaredDistance(a, b)); }
     length() { return Math.hypot(this.x, this.y, this.z); }
+    lengthSqr() { return this.x ** 2 + this.y ** 2 + this.z ** 2; }
+    subtract(other) { return this.set(this.x - other.x, this.y - other.y, this.z - other.z); }
+    multiplyScalar(factor) { return this.set(this.x * factor, this.y * factor, this.z * factor); }
+    normalize() { return this.length() === 0 ? this : this.multiplyScalar(1 / this.length()); }
     clone() { return new Vec3(this.x, this.y, this.z); }
 }
 
@@ -68,7 +72,8 @@ function createWorld(enemies = []) {
         /** 模块导出容器 */
         const module = { exports: {} };
         new Function('require', 'exports', 'module', compiled)(dependency => {
-            if (dependency === 'cc') return { Vec3 };
+            if (dependency === 'cc') return { Vec3, Vec2: Vec3, _decorator: { ccclass: () => type => type } };
+            if (dependency === '../../../framework/base/baseWindow') return { BaseWindow: class {} };
             if (dependency === '../../../app') return { default: app };
             if (dependency === './unitRegistrySystem') return { BattleUnitType: { ENEMY: 'enemy' } };
             if (dependency.startsWith('./')) return load(dependency.slice(2));
@@ -92,6 +97,115 @@ function enemy(id, x, y = 0) {
         node: { worldPosition: position, activeInHierarchy: true,
             getWorldPosition(out = new Vec3()) { return out.set(this.worldPosition); } }, stats: { size: 10, isDead: false } };
 }
+
+/** 第一关两条平行街道中点之间的追击必须先绕行至路口。 */
+function cityPilot() {
+    /** 正式地图配置与路网生成器。 */
+    const { CityRoadLayout, CITY_MAP_BUNDLE, CITY_TILE_SIZE } = loadModule('assets/script/game/battle/systems/mapGeneration/cityRoadLayout.ts');
+    assert.equal(readConfig('mapData')[1].bundle, CITY_MAP_BUNDLE);
+    /** 固定种子，路口与两侧街道共享同一套坐标。 */
+    const roads = new CityRoadLayout(648);
+    /** 同街坊对面的两个目标点。 */
+    const junction = roads.junction(0, 0);
+    const start = new Vec3(junction.x, junction.y + CITY_TILE_SIZE);
+    const goal = new Vec3(start.x + 2 * CITY_TILE_SIZE, start.y);
+    /** 保留正式碰撞检测、切向滑动和路网读取。 */
+    const world = createWorld();
+    const collision = new (world.load('playerCollisionSystem').PlayerCollisionSystem)();
+    collision.setCityRoads(roads);
+    world.app.combatData.playerCollisionSystem = collision;
+    assert.equal(collision.isDirectPathClear(start, goal, 25), false);
+    return { start, goal, collision, world };
+}
+
+test('第一关托管跨街坊绕行，手动接管不穿墙，松手后重新追向同一目标', () => {
+    /** 从街道中段出发，直线方向被整片楼房遮挡。 */
+    const { start, goal, collision, world } = cityPilot();
+    const { app, position, stats, controller } = world;
+    const quest = { node: {}, radius: 90 };
+    app.combatData.commonBattleHUD.getAutoPlaySideQuestTarget = (_, out) => { out.set(goal); return quest; };
+    position.set(start);
+    stats.size = 25;
+    stats.speed = 200;
+    controller.setEnabled(true);
+    controller.getDirection(0.1, stats);
+    controller.setJoystickTouchActive(true);
+    assert.equal(controller.isRunning, false);
+    assert.equal(controller._navigation.active, false);
+    assert.equal(app.userModel.isCastModeAuto, true);
+    collision.resolveWorldMovement(start, goal, stats.size, position);
+    assert.ok(position.x > start.x && position.x < start.x + 360);
+    assert.ok(collision.isWorldPositionWalkable(position, stats.size));
+    controller.setJoystickTouchActive(false);
+    assert.equal(controller.isRunning, true);
+    /** 每帧仅推进一段正常步长，逐帧校验落点。 */
+    const desired = new Vec3();
+    const next = new Vec3();
+    for (let frame = 0; frame < 550 && Vec3.distance(position, goal) > quest.radius; frame++) {
+        /** 本轮真实托管方向。 */
+        const direction = controller.getDirection(0.1, stats);
+        desired.set(position.x + direction.x * 20, position.y + direction.y * 20, 0);
+        collision.resolveWorldMovement(position, desired, stats.size, next);
+        assert.ok(collision.isWorldPositionWalkable(next, stats.size));
+        position.set(next);
+    }
+    assert.ok(Vec3.distance(position, goal) <= quest.radius, JSON.stringify({ start, goal, position }));
+});
+
+test('第一关丧尸从平行街道绕过楼房，跨区后进入攻击距离', () => {
+    /** 单独追击时不受其他敌人避让和控制效果影响。 */
+    const { start, goal, collision, world } = cityPilot();
+    const { app, position } = world;
+    position.set(start);
+    app.combatData.battleEffectSystem = { isUnitHardControlled: () => false, isUnitKnockedBack: () => false };
+    app.combatData.unitRegistrySystem.updateUnitWorldPositionByRuntime = () => {};
+    app.combatData.sorting2DSystem = { markSiblingOrderDirty() {} };
+    /** 使用正式单位移动与路缘约束，只替换引擎和表现层。 */
+    const Move = extractClass('assets/script/game/entity/unit/unitMove.ts', ['processMovement', 'applyWorldPosition'],
+        { app, Vec3, MonsterNavigationMode: { DIRECT: 1, FLOW: 2 } });
+    const move = Object.assign(new Move(), {
+        node: { parent: null, worldPosition: position, getWorldPosition: out => out.set(position), setPosition: p => position.set(p) },
+        unitStats: { size: 45, speed: 180, unitController: { campId: 2, isVisualCulled: false } },
+        _attackRange: 55, _targetWorldPosition: goal, _worldPosition: new Vec3(), _cityWaypoint: new Vec3(),
+        _cityRouteTarget: new Vec3(), _cityMovePosition: new Vec3(), _flowDirection: new Vec3(), _moveDirection: new Vec3(),
+        _nextWorldPosition: new Vec3(), _currentVelocity: new Vec3(), changeNavigationMode(mode) { this._navigationMode = mode; },
+        updateFacingByX() {},
+    });
+    for (let frame = 0; frame < 550 && Vec3.distance(position, goal) > move._attackRange; frame++) {
+        move.processMovement(0.1);
+        assert.ok(collision.isWorldPositionWalkable(position, move.unitStats.size));
+    }
+    assert.ok(Vec3.distance(position, goal) <= move._attackRange, JSON.stringify({ start, goal, position }));
+});
+
+test('教程及第二关继续使用旧地图障碍，托管绕开阻塞后恢复直行', () => {
+    /** 旧关不应误绑定城市路网。 */
+    const maps = readConfig('mapData');
+    assert.equal(maps[0].bundle, 'map_1');
+    assert.equal(maps[2].bundle, 'map_1');
+    /** 旧地图中间的矩形障碍阻断直线，但上下均有绕行空间。 */
+    const { load, app, stats, position, controller } = createWorld();
+    const collision = new (load('playerCollisionSystem').PlayerCollisionSystem)();
+    assert.equal(collision.cityRoads, null);
+    app.combatData.playerCollisionSystem = collision;
+    const goal = new Vec3(500, 0);
+    const quest = { node: {}, radius: 50 };
+    app.combatData.commonBattleHUD.getAutoPlaySideQuestTarget = (_, out) => { out.set(goal); return quest; };
+    assert.ok(collision.isDirectPathClear(position, goal, stats.size));
+    collision.registerObstacle('tree', [new Vec3(120, -70), new Vec3(190, -70), new Vec3(190, 70), new Vec3(120, 70)]);
+    assert.equal(collision.isDirectPathClear(position, goal, stats.size), false);
+    controller.setEnabled(true);
+    /** 每步都使用原多边形碰撞结果。 */
+    const desired = new Vec3();
+    for (let frame = 0; frame < 100 && Vec3.distance(position, goal) > quest.radius; frame++) {
+        /** 旧地图的局部导航方向。 */
+        const direction = controller.getDirection(0.1, stats);
+        desired.set(position.x + direction.x * 10, position.y + direction.y * 10, 0);
+        collision.resolveWorldMovement(position, desired, stats.size, position);
+        assert.ok(collision.isWorldPositionWalkable(position, stats.size));
+    }
+    assert.ok(Vec3.distance(position, goal) <= quest.radius, JSON.stringify(position));
+});
 
 test('非精英支线优先于精英、经验与普通追敌，目标完成后恢复原目标', () => {
     /** 左侧近处精英与右侧待转化士兵 */
@@ -476,7 +590,7 @@ test('自动技能默认开启，两个按钮分别控制技能和移动并独�
     }
     /** 按钮实际执行方法与两套独立图标 */
     const Battle = extractClass('assets/script/game/battle/ui/battleCommon/battleCommon.ts',
-        ['toggleAutoAttack', 'toggleAutoSkill', 'refreshAutoAttackIcon'], { app, Label: 'cc.Label', Color }, true);
+        ['toggleAutoAttack', 'toggleAutoSkill', 'refreshAutoAttackIcon'], { app, Label: 'cc.Label', Color, AppEventType: { MSG_UPDATE_CAST_MODE: 'cast' } }, true);
     /** 静态底板、图标和高亮层均由预制体提供 */
     const views = prefabViews('battle/battleCommon/prefab/window/battleCommonWindow.prefab', ['autoAttack', 'autoSkill']);
     const battle = Object.assign(new Battle(), { views });
@@ -539,6 +653,21 @@ test('自动技能默认开启，两个按钮分别控制技能和移动并独�
     // 刷新技能栏也只读取自动技能开关，教程仍保留手动施法教学。
     panel.syncManualSkillCastMode();
     assert.deepEqual([...states.values()], [true, true]);
+    // 首关只通知主动技能栏，不改旧模式偏好。
+    app.combatData.useCityRifle = true;
+    app.combatData.cityAutoSupport = false;
+    app.notification = { emit() { panel.onCastModeChanged(); battle.refreshAutoAttackIcon(); } };
+    world.controller.setEnabled(true);
+    for (const [move, support] of [[true, false], [true, true], [false, true], [false, false]]) {
+        if (world.controller.enabled !== move) battle.toggleAutoAttack();
+        if (app.combatData.cityAutoSupport !== support) battle.toggleAutoSkill();
+        panel.syncManualSkillCastMode();
+        battle.refreshAutoAttackIcon();
+        checkButtons(move, support);
+        assert.deepEqual([...states.values()], [support, support]);
+        assert.equal(app.userModel.isCastModeAuto, true);
+    }
+    app.combatData.useCityRifle = false;
     app.combatData.mapId = 0;
     panel.syncManualSkillCastMode();
     assert.deepEqual([...states.values()], [false, false]);

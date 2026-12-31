@@ -1,4 +1,5 @@
 import { _decorator, Button, Label, Sprite, SpriteFrame } from 'cc';
+import { CITY_SUPPORT_ICONS, CitySupportKey } from '../../../citySupportIcons';
 import app from '../../../../app';
 import { readSkillIconBundle, readSkillIconPath } from '../../../../cfg/skillRuntimeData';
 import { BaseWindow } from '../../../../framework/base/baseWindow';
@@ -7,14 +8,17 @@ import { BattleSkillRuntimeConfig } from '../../systems/battleSkillSystem/skill/
 const { ccclass } = _decorator;
 
 /** 主动技能按钮初始化数据 */
-interface ActiveSkillButtonInitData {
+type ActiveSkillButtonInitData = {
     /** 技能编号 */
     skillId: number;
-    /** 技能运行时配置 */
-    skillRuntimeConfig: BattleSkillRuntimeConfig;
     /** 异步资源写入有效性判断 */
     isLoadValid: () => boolean;
-}
+} & (
+    /** 旧技能沿用运行时配置。 */
+    { skillRuntimeConfig: BattleSkillRuntimeConfig; supportKey?: never }
+    /** 城市支援只传独立显示键。 */
+    | { supportKey: CitySupportKey; skillRuntimeConfig?: never }
+);
 
 /** 主动技能按钮，负责图标、冷却与可点击状态 */
 @ccclass('ActiveSkillButton')
@@ -57,7 +61,7 @@ export class ActiveSkillButton extends BaseWindow {
         this._timeText = this.views['time'].getComponent(Label);
         this._timeText.node.active = false;
         this._timeText.string = '';
-        this.loadIcon(data.skillRuntimeConfig, data.isLoadValid);
+        this.loadIcon(data);
     }
 
 
@@ -91,12 +95,12 @@ export class ActiveSkillButton extends BaseWindow {
     }
 
     /** 加载主动技能图标 */
-    private async loadIcon(skillRuntimeConfig: BattleSkillRuntimeConfig, isLoadValid: () => boolean) {
+    private async loadIcon(data: ActiveSkillButtonInitData) {
         /** 技能图标资源包名 */
-        const bundleName = readSkillIconBundle(skillRuntimeConfig);
+        const bundleName = data.supportKey ? 'lobbyArt' : readSkillIconBundle(data.skillRuntimeConfig);
 
         /** 技能图标资源路径 */
-        const iconPath = readSkillIconPath(skillRuntimeConfig);
+        const iconPath = data.supportKey ? CITY_SUPPORT_ICONS[data.supportKey] : readSkillIconPath(data.skillRuntimeConfig);
 
         /** 技能图标资源 */
         const iconSpriteFrame = await app.loadResMgr.loadAsset<SpriteFrame>(
@@ -104,7 +108,7 @@ export class ActiveSkillButton extends BaseWindow {
             SpriteFrame,
             bundleName,
         );
-        if (!isLoadValid()) {
+        if (!data.isLoadValid()) {
             return;
         }
         this._iconSprite.spriteFrame = iconSpriteFrame;

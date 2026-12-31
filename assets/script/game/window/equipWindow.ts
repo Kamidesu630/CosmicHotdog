@@ -45,6 +45,8 @@ type WarehouseItem = EquipmentInstance | { itemId: number; count: number };
 export class EquipWindow extends BaseWindow {
     /** 局外大厅图层，局内沿用原对局背包 */
     private _page: LobbyPage;
+    /** 本局仓库的物品气泡底板，独立于大厅和共享预制体。 */
+    private _battlePanel: SpriteFrame;
     /** 与角色页共用的持枪立绘 */
     private _portrait: LobbyPortrait;
     /** 当前界面是否服务于局内装备 */
@@ -161,15 +163,13 @@ export class EquipWindow extends BaseWindow {
             if ((!data || data.heroId === undefined) && LobbyPage.heroId !== 0) this._heroId = LobbyPage.heroId;
             return this.initializeLobbyEquipment();
         }
+        await this.applyBattleSkin();
+        if (!isValid(this.node, true)) return;
         this.initializeWarehouseList();
         this.bindClickEvent(this.views['close'].getChildByName('btn'), this.onClickClose, true, 'close');
         this.initializeWarehouseControls();
         for (let i = 0; i < 6; i++) {
             this._slots.push(this.createView(this.views[`equip_${i + 1}`]));
-        }
-        await this.buildHeads();
-        if (!isValid(this.node, true)) {
-            return;
         }
         this.views['sceleHeroRoot'].getChildByName('left').active = false;
         this.views['sceleHeroRoot'].getChildByName('right').active = false;
@@ -201,11 +201,131 @@ export class EquipWindow extends BaseWindow {
         this._warehouseList.refreshVisibleItems();
     }
 
+    /** 局中专用皮肤。沿用原暂停流程、装备组件、品质和战斗角色预览。 */
+    private async applyBattleSkin() {
+        /** 当前窗口用到的大厅切图，与真实出战头像并行准备。 */
+        const frames = new Map<string, SpriteFrame>();
+        /** 军械库、控制台和标签图层 */
+        const keys = ['hangar', 'title', 'tag_bg', 'stage', 'star', 'star_off', 'attack', 'avatar', 'pulse',
+            'panel', 'slot_gray', 'tab_on', 'tab_off', 'btn_dark', 'btn_gold', 'back', 'bar'];
+        await Promise.all([this.buildHeads(), ...keys.map(async key => {
+            frames.set(key, await app.loadResMgr.loadAsset<SpriteFrame>(key + '/spriteFrame', SpriteFrame, 'lobbyArt'));
+        })]);
+        if (!isValid(this.node, true)) return;
+        this._battlePanel = frames.get('panel');
+        /** 只绘制本窗口实例，保留预制体原触摸节点。 */
+        const paint = (node: Node, key: string, width: number, height: number) => {
+            /** 九宫图按原切边延展，其余图片保持单图渲染。 */
+            const sprite = node.getComponent(Sprite);
+            sprite.sizeMode = Sprite.SizeMode.CUSTOM;
+            sprite.spriteFrame = frames.get(key);
+            sprite.type = sprite.spriteFrame.insetLeft > 0 ? Sprite.Type.SLICED : Sprite.Type.SIMPLE;
+            sprite.color = Color.WHITE;
+            node.getComponent(UITransform).setContentSize(width, height);
+        };
+        /** 原机库图等比例覆盖长屏。 */
+        const bg = this.node.getChildByName('bg');
+        paint(bg, 'hangar', 1200, 1800);
+        bg.getComponent(Sprite).color = new Color(168, 181, 198);
+        /** 原标题左侧锚点跟随屏幕安全区。 */
+        const title = this.node.getChildByName('title');
+        paint(title.getChildByName('bg'), 'title', 302, 72);
+        title.getChildByName('bg').setPosition(158, 12);
+        title.getChildByName('txt').setPosition(158, 12);
+        title.getChildByName('txt').getComponent(Label).color = new Color(255, 218, 89);
+        /** 出战名牌与星级，星星从模板展开。 */
+        const name = this.views['name'];
+        name.getChildByName('img').active = false;
+        for (const image of name.getChildByName('txt').children) image.active = false;
+        paint(name.getChildByName('bg'), 'tag_bg', 298, 56);
+        name.getChildByName('txt').getComponent(Label).color = Color.WHITE;
+        paint(name.getChildByPath('layout/star_1/img_1'), 'star_off', 28, 28);
+        paint(name.getChildByPath('layout/star_1/img_2'), 'star', 28, 28);
+        /** 地台对准角色足底，战力保留原动态数字。 */
+        const stage = this.views['heroSpine'].parent.getChildByName('light');
+        paint(stage, 'stage', 378, 95);
+        stage.setPosition(5, -43);
+        paint(this.views['combat'].getChildByName('bg'), 'tag_bg', 285, 52);
+        this.views['combat'].getChildByName('bg').setPosition(13, 0);
+        paint(this.views['combat'].getChildByPath('num/title/icon'), 'attack', 34, 34);
+        for (const head of this._heads.values()) {
+            paint(head.getChildByName('bg'), 'pulse', 132, 132);
+            paint(head.getChildByName('scele'), 'avatar', 104, 104);
+            head.getChildByName('scele').setPosition(0, 0);
+            paint(head.getChildByName('stats'), 'tag_bg', 105, 32);
+        }
+        /** 装备槽保留原部位轮廓。仓库行实例化前统一装饰模板。 */
+        for (const item of [this._itemTemplate, ...EQUIPMENT_PARTS.map((_, i) => this.views[`equip_${i + 1}`])]) {
+            for (const layer of item.children) {
+                if (layer.name === 'bg') paint(layer.getChildByName('bg'), 'slot_gray', 100, 100);
+            }
+            /** 右上角标避开左侧部位图和底部数量。 */
+            const tag = item.getChildByPath('tag/bg');
+            paint(tag, 'tag_bg', 56, 30);
+            tag.setPosition(16, 36);
+            tag.getChildByName('txt').getComponent(Label).color = new Color(255, 222, 100);
+        }
+        /** 列表、筛选和排序弹层，保留原网格和滚动范围。 */
+        const main = this.views['mainContent_2'];
+        main.getChildByName('bg').setScale(1, 1, 1);
+        paint(main.getChildByName('bg'), 'panel', 750, 434);
+        this.views['warehouse'].getComponent(Sprite).enabled = false;
+        main.getChildByPath('title/bg').active = false;
+        for (const tab of main.getChildByPath('title/layout').children) {
+            /** 原页签选中层由筛选刷新控制。 */
+            const sort = tab.name === 'type_5';
+            paint(tab.getChildByPath('btn/img_dis'), sort ? 'btn_dark' : 'tab_off', sort ? 155 : 126, 53);
+            paint(tab.getChildByPath('btn/img_nor'), 'tab_on', 126, 53);
+        }
+        /** 排序菜单保留原伸缩锚点和选项位置。 */
+        const sortRoot = main.getChildByPath('title/layout/type_5/btn');
+        /** 图标与文字使用独立渲染节点。 */
+        const arrowRoot = sortRoot.getChildByName('arrow');
+        arrowRoot.getComponent(Sprite).enabled = false;
+        /** 展开方向文字 */
+        const arrowNode = new Node('direction');
+        arrowNode.layer = arrowRoot.layer;
+        arrowRoot.addChild(arrowNode);
+        /** 原箭头翻转仍表示展开状态。 */
+        const arrow = arrowNode.addComponent(Label);
+        arrow.fontSize = 21;
+        arrow.string = '▼';
+        for (const option of sortRoot.getChildByName('list').children) {
+            paint(option.getChildByPath('btn/img_dis'), 'bar', 155, 53);
+        }
+        /** 返回图和穿脱按钮保持预制体原触区。 */
+        const back = this.views['close'].getChildByName('btn');
+        paint(back, 'btn_dark', 125, 98);
+        paint(back.getChildByName('img'), 'back', 48, 52);
+        back.getChildByName('img').setPosition(56, 0);
+        paint(this.views['unequipAllButton'].getChildByName('img'), 'btn_dark', 223, 79);
+        paint(this.views['equipAll'].getChildByPath('normal/img'), 'btn_gold', 223, 79);
+        /** 黄色主按钮使用深色文字。 */
+        const equip = this.views['equipAll'].getChildByPath('normal/img/txt').getComponent(Label);
+        equip.enableOutline = false;
+        equip.color = new Color(39, 26, 7);
+    }
+
     /** 将原背包滚动组件、物品组件接入交付图层，示例物品不参与游戏。 */
     private initializeLobbyEquipment() {
         /** 装备布局的固定图层顺序 */
         const page = this._page, layers = page.layers;
         this._portrait = new LobbyPortrait(page, 19);
+        /** 战力两旁说明装备和首关配装的不同用途。 */
+        for (const side of [-1, 1]) {
+            /** 固定提示不遮挡仓库和角色切换。 */
+            const hint = new Node('equipmentScope');
+            hint.layer = page.root.layer;
+            hint.setParent(page.root);
+            hint.setPosition(side * 250, 40);
+            /** 文字描边保证在仓库背景上可读。 */
+            const label = hint.addComponent(Label);
+            label.fontSize = 22;
+            label.lineHeight = 26;
+            label.enableOutline = true;
+            label.outlineWidth = 3;
+            label.string = side < 0 ? '装备提供属性' : '首关枪型\n备战时选择';
+        }
         this._heroIds = [1, 2];
         for (const id of this._heroIds) page.click(id === 1 ? 55 : 57, () => this.selectHero(id));
         page.click(60, () => this.cycleHero(-1));
@@ -371,7 +491,8 @@ export class EquipWindow extends BaseWindow {
                     } else {
                         view.uid = 0;
                         view.itemId = item.itemId;
-                        view.itemIcon.setData({ itemId: item.itemId, count: item.count,
+                        view.itemIcon.cityGold = item.itemId === 501;
+                        view.itemIcon.setData({ itemId: item.itemId, count: item.count, shop: true,
                             descriptionEnabled: ![20006, 20008, 20009, 20010, 20011, 20012].includes(item.itemId),
                             tagText: item.itemId === 501 ? '临时' : undefined });
                     }
@@ -502,9 +623,14 @@ export class EquipWindow extends BaseWindow {
                 this.selectHero(hero.heroId).catch((error) => console.error('[EquipWindow] 角色预览加载失败', error));
             });
             /** 当前角色头像图片 */
-            const frame = await app.loadResMgr.loadAsset<SpriteFrame>(`${hero.headPath}/spriteFrame`, SpriteFrame, hero.bundle);
+            const frame = await app.loadResMgr.loadAsset<SpriteFrame>(
+                (hero.heroId === 1 ? 'airborne_face' : 'marine_face') + '/spriteFrame', SpriteFrame, 'lobbyArt');
             if (isValid(head, true)) {
-                head.getChildByName('head').getComponent(Sprite).spriteFrame = frame;
+                /** 与出战环匹配的头像尺寸，避免原图超出单个头像的滚动遮罩。 */
+                const face = head.getChildByName('head');
+                face.getComponent(Sprite).sizeMode = Sprite.SizeMode.CUSTOM;
+                face.getComponent(UITransform).setContentSize(87, 87);
+                face.getComponent(Sprite).spriteFrame = frame;
             }
         }));
     }
@@ -559,6 +685,14 @@ export class EquipWindow extends BaseWindow {
             itemId: 0,
         };
         view.itemIcon.initUI({ itemId: 0 });
+        if (this._isBattle) {
+            /** 首末列向内收，避免共享气泡的正文超出屏幕。 */
+            const anchor = new Node('battleItemTip');
+            anchor.layer = node.layer;
+            node.addChild(anchor);
+            anchor.setPosition(Math.max(-230, Math.min(230, node.position.x)) - node.position.x, 55);
+            view.itemIcon.setCityGoldTip(anchor, this._battlePanel);
+        }
         this.bindClickEvent(node, () => this.onItemClick(view));
         return view;
     }

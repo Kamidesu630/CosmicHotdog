@@ -1,4 +1,4 @@
-import { _decorator, Label, Node, Sprite } from 'cc';
+import { _decorator, Label, Node, Sprite, UITransform, Widget } from 'cc';
 import { BaseWindow } from '../../framework/base/baseWindow';
 const { ccclass } = _decorator;
 
@@ -35,6 +35,23 @@ export class LoadingGameWindow extends BaseWindow {
         if (this.node.active) {
             this.initUI();
         }
+        // 背景与进度槽都含 bg，仅接管根下的城市底图，避免长屏拉伸。
+        this.node.getChildByName('bg').getComponent(Widget).enabled = false;
+        this.node.on(Node.EventType.SIZE_CHANGED, this.fitBackground, this);
+        this.fitBackground();
+    }
+
+    /** 等比铺满加载页，保留原背景上下各三像素余量。 */
+    private fitBackground() {
+        /** 加载页可视区域 */
+        const size = this.node.getComponent(UITransform).contentSize;
+        /** 独立的城市背景节点 */
+        const bg = this.node.getChildByName('bg');
+        /** 城市底图原始尺寸 */
+        const source = bg.getComponent(Sprite).spriteFrame.originalSize;
+        /** 以覆盖宽高所需的较大比例居中裁切 */
+        const scale = Math.max(size.width / source.width, (size.height + 6) / source.height);
+        bg.getComponent(UITransform).setContentSize(source.width * scale, source.height * scale);
     }
 
     protected onDisable() {

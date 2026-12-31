@@ -1,4 +1,4 @@
-﻿import { _decorator, Button, Color, instantiate, isValid, Label, Layout, Node, RichText, Sprite, SpriteFrame, UITransform } from 'cc';
+import { _decorator, Button, Color, instantiate, isValid, Label, Layout, Node, RichText, Sprite, SpriteFrame, Tween, UITransform } from 'cc';
 import app from '../../app';
 import { AppEventType } from '../../appEventType';
 import { CommonPopupWindow } from './commonPopupWindow';
@@ -29,6 +29,8 @@ interface BattleEquipPopWindowData {
 
 /** 商店装备详情，武器展示已锁定的陈列快照，确认前不创建库存实例 */
 export interface ShopEquipPopWindowData extends BattleEquipPopWindowData {
+    /** 仅来自补给商店的陈列快照 */
+    shop?: ShopPresentation;
     /** 确认后沿用商店购买流程 */
     onConfirm: () => void;
 }
@@ -108,6 +110,8 @@ export class EquipPopWindow extends CommonPopupWindow {
     private _consumeLabels: Label[] = [];
     /** 本窗口使用的金币及材料图标，只加载一次 */
     private _consumeFrames = new Map<number, SpriteFrame>();
+    /** 当前详情实例的展示资源，商店沿用调用页的资源。 */
+    private _skin: LobbyEquipmentSkin;
 
     constructor() {
         super();
@@ -124,6 +128,8 @@ export class EquipPopWindow extends CommonPopupWindow {
 
     public initUI(data: EquipPopWindowData) {
         super.initUI(data);
+        // 补齐背包、战斗和只读快照的展示来源，不改动原始参数与权限。
+        if ('uid' in data ? data.battle !== false : !('onConfirm' in data)) this._skin = new LobbyEquipmentSkin();
         this.addListener(data);
     }
 
@@ -145,6 +151,8 @@ export class EquipPopWindow extends CommonPopupWindow {
         /** 与详情资源并行准备的窗口背景，展示前必须完成 */
         const backgroundTask = this.spawnWindowBg(null, 'onConfirm' in data ? 'prefab/windowEquipBg_2' : 'prefab/windowEquipBg');
         this._data = data;
+        if ('uid' in data && data.battle === false) this._skin = new LobbyEquipmentSkin();
+        if ('onConfirm' in data && data.shop) this._skin = data.shop.skin;
         /** 当前装备实例 */
         const item = 'item' in data ? data.item : this.equipment.getInstance(data.uid);
         /** 当前实例及静态配置 */
@@ -231,19 +239,21 @@ export class EquipPopWindow extends CommonPopupWindow {
         const consumeItemIds = 'uid' in data && data.battle !== true ? [501, ...app.equipmentGrowthData
             .getEnhanceMaterialCosts(app.equipmentGrowthData.getGrowth(row.grade).maxLevel).map(cost => cost.itemId)] : [];
         /** 详情名称背景与属性图标，物品图片由通用组件加载 */
-        const [frames] = await Promise.all([Promise.all([
+        const [frames, background] = await Promise.all([Promise.all([
             app.loadResMgr.loadAsset<SpriteFrame>(`icon/img_item_grade_mini_${row.grade}/spriteFrame`, SpriteFrame, 'common'),
-            ...ATTRIBUTE_ICON_NAMES.map(name => app.loadResMgr.loadAsset<SpriteFrame>(`icon/icon_attr_${name}/spriteFrame`, SpriteFrame, 'common')),
+            ...(this._skin ? [] : ATTRIBUTE_ICON_NAMES.map(name => app.loadResMgr.loadAsset<SpriteFrame>(`icon/icon_attr_${name}/spriteFrame`, SpriteFrame, 'common'))),
             ...consumeItemIds.map(itemId => {
                 /** 金币和强化材料各自所属的配置表 */
-                const tableName = itemId === 501 ? 'dropItemData' : 'consumableData';
+                if (itemId === 501) return app.loadResMgr.loadAsset<SpriteFrame>('coin/spriteFrame', SpriteFrame, 'lobbyArt');
+                const tableName = 'consumableData';
                 /** 费用物品图标配置，固定从common分包加载 */
                 const itemRow = app.dataConfig.getTable<Record<string, { itemPath: string }>>(tableName)[itemId];
                 return app.loadResMgr.loadAsset<SpriteFrame>(`${itemRow.itemPath}/spriteFrame`, SpriteFrame, 'common');
             }),
             ...(isWeapon ? [app.loadResMgr.loadAsset<SpriteFrame>('img/img_equipEnhance_star/spriteFrame', SpriteFrame, 'equipWindow')] : []),
-        ]), backgroundTask]);
+        ]), backgroundTask, !('onConfirm' in data) && this._skin && this._skin.load()]);
         if (!isValid(this.node, true)) return;
+        if (this._skin) frames.splice(1, 0, ...Object.keys(ATTRIBUTE_VIEWS).map(key => this._skin.frame(this._skin.attributes[key])));
         this._nameFrame = frames[0];
         this._attributeFrames = frames.slice(1, 7);
         for (let index = 0; index < consumeItemIds.length; index++) {
@@ -261,11 +271,12 @@ export class EquipPopWindow extends CommonPopupWindow {
             if (data.battle !== true) app.notification.on(AppEventType.GAME_UPDATE_GOLD, this.refreshEnhanceCosts, this);
         }
         this.refresh();
+        if (this._skin) this.decorateLobby(background, isWeapon);
     }
 
     /** 商店装备先完成套装、属性和背景准备，再播放入场动画 */
     public async showPopUpAnimation() {
-        if ('onConfirm' in this._data) {
+        if ('onConfirm' in this._data || this._skin) {
             this.node.setScale(0, 0, 0);
             /** 本次装备详情的完整初始化结果 */
             const ready = await this.uiReady;
@@ -300,6 +311,93 @@ export class EquipPopWindow extends CommonPopupWindow {
             this.closeWindow();
             this._data.onConfirm();
         }
+    }
+
+    /** 沿用属性与特性行的实际高度，面板上方展示装备身份，下方分开说明首关规则和费用。 */
+    private decorateLobby(background: Node, weapon: boolean) {
+        /** 详情及结果共用的局部资源 */
+        const skin = this._skin;
+        /** 实际属性区域高度 */
+        const stats = this.views['main_2'];
+        /** 已排版的内容高度 */
+        const height = stats.getChildByName('bigBg').getComponent(UITransform).height;
+        /** 只读快照和战斗中都没有强化费用区。 */
+        const battle = 'uid' in this._data ? this._data.battle === true : !('onConfirm' in this._data);
+        /** 面板上缘与页面中心的距离 */
+        const top = (height + (battle ? 436 : 574)) / 2;
+        skin.background(background, top * 2);
+        /** 标题牌 */
+        const title = this.views['titleTxt'].parent;
+        title.setPosition(0, top - 18);
+        skin.image(title, 'title', 420, 100);
+        /** 独立标题文字 */
+        const caption = this.views['titleTxt'].getComponent(Label);
+        caption.fontSize = 34;
+        caption.color = new Color(255, 219, 101);
+        /** 深底采用浅蓝灰部位文字，物品描述保留原文。 */
+        const summary = this.views['main_1'];
+        summary.setPosition(0, top - 162);
+        summary.getChildByPath('name/txt_1').getComponent(Label).color = new Color(205, 224, 246);
+        /** 两行可容纳当前最长的装备描述。 */
+        const desc = summary.getChildByPath('stats/desc').getComponent(Label);
+        desc.node.getComponent(UITransform).width = 398;
+        desc.fontSize = 21;
+        desc.color = new Color(229, 237, 251);
+        stats.setPosition(0, top - 264);
+        skin.image(stats.getChildByName('bigBg'), 'tag_bg', 550, height);
+        for (const group of [this._attributeContainer, this._setContainer]) {
+            skin.image(group.getChildByName('title').getChildByName('icon'), 'star', 25, 25);
+            for (const line of group.children) {
+                if (line.name === 'stats_1' && line.active) {
+                    /** 不改变逐行测量出的高度与锚点 */
+                    const strip = line.getChildByName('bg');
+                    skin.image(strip, 'tag_bg', 504, strip.getComponent(UITransform).height);
+                    strip.getComponent(Sprite).color = new Color(162, 186, 213);
+                }
+            }
+        }
+        if (battle) {
+            /** 本局拾取装备保留临时标记与品质，替换详情实例内的角标底图。 */
+            const badge = this.views['item'].getChildByPath('tag/bg');
+            skin.image(badge, 'tag_bg', 72, 30);
+            badge.getChildByName('txt').getComponent(Label).color = new Color(255, 219, 101);
+            /** 穿脱原来挂在局内隐藏的强化区下，仅将允许操作的按钮移出。 */
+            const equip = this.views['equip'];
+            if (equip.active) {
+                equip.parent = this.node;
+                equip.setPosition(0, 82 - top);
+                for (const button of equip.children) skin.button(button, 'btn_gold');
+            } else {
+                skin.text(this.node, 'readOnly', '仅查看装备信息', 24).setPosition(0, 82 - top);
+            }
+            return;
+        }
+        /** 只给城市战斗明确禁用的四套触发效果加限定。 */
+        const disabled = !weapon && ['underworldSet', 'tianshiSet', 'zhongkuiSet', 'demonGuardSet'].includes(this._setRow.effectKey);
+        /** 配装与初始词条不是同一套机制。 */
+        const scope = weapon ? '首关使用装备属性，初始词条仅限旧模式'
+            : disabled ? '首关保留装备属性，本套装效果不触发' : '穿戴后提供装备属性，套装按同套同品质件数激活';
+        skin.text(this.node, 'equipmentScope', scope, 22).setPosition(0, 268 - top);
+        /** 备战入口提示 */
+        const note = skin.text(this.node, 'loadoutScope', '首关新局配装在备战时单独选择', 22);
+        note.setPosition(0, 235 - top);
+        note.getComponent(Label).color = new Color(193, 224, 255);
+        if ('onConfirm' in this._data && this._data.shop) {
+            /** 商店仅使用购买确认区，穿脱、强化与分解继续隐藏。 */
+            const purchase = this.views['main_4'];
+            purchase.setPosition(0, 118 - top);
+            skin.purchase(purchase, this._data.shop.price, 42,
+                purchase.getChildByPath('btnRoot/waive/btn_1'), purchase.getChildByPath('btnRoot/buy/btn_1'));
+            return;
+        }
+        /** 原费用与按钮区域 */
+        const actions = this.views['main_3'];
+        actions.setPosition(0, 118 - top);
+        /** 战术按钮图层保留原有按钮与事件 */
+        const root = actions.getChildByName('btnRoot');
+        for (const button of this.views['equip'].children) skin.button(button, 'btn_dark');
+        skin.button(root.getChildByName('intensify').getChildByName('btn_1'), 'btn_gold');
+        skin.button(this.views['decomposeButton'], 'btn_red');
     }
 
     /** 根据实际换行数同步特性行与背景高度，保留单行原始留白 */
@@ -443,6 +541,7 @@ export class EquipPopWindow extends CommonPopupWindow {
         /** 本次实际费用项数量 */
         const count = costs === null ? 0 : costs.length;
         this._consumeContainer.active = count > 0;
+        if (this._skin) this.views['main_3'].getChildByName('title').getComponent(Label).string = costs === null ? '已达满级' : '强化消耗';
         for (let index = this._consumeLabels.length; index < count; index++) {
             /** 新增费用行，仅在已有行不足时创建 */
             const consume = instantiate(this._consumeTemplate);
@@ -483,6 +582,7 @@ export class EquipPopWindow extends CommonPopupWindow {
                     title: '确认分解',
                     content: '',
                     salvageGold: app.userModel.getEquipmentSalvageGold(uid),
+                    ...(this._skin ? { lobbySalvage: this._skin } : {}),
                     confirmType: TipsPopUpConfirmType.NORMAL,
                     onConfirm: () => this.confirmDecompose(uid),
                     onCancel: () => {},
@@ -531,11 +631,21 @@ export class EquipPopWindow extends CommonPopupWindow {
                         beforeLevel: item.enhanceLevel,
                         ...(item.baseValues === undefined ? {} : { baseValues: item.baseValues }),
                         afterLevel: this.equipment.getInstance(this._data.uid).enhanceLevel,
+                        ...(this._skin ? { skin: this._skin } : {}),
                     };
                     await app.uiMgr.showUniqueWindow(AppEventType.GAME_EQUIP_ENHANCE_POP_WINDOW, data);
                 } else {
-                    await app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW,
-                        result === 'MAX_LEVEL' ? '装备已达到最高等级' : result === 'INSUFFICIENT_MATERIAL' ? '强化材料不足' : '勾玉不足');
+                    /** 只移动本次强化的提示实例，原 UIOpacity 补间仍负责淡出和销毁。 */
+                    const tip = await app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW,
+                        result === 'MAX_LEVEL' ? '装备已达到最高等级' : result === 'INSUFFICIENT_MATERIAL' ? '强化材料不足' : '金币不足') as { node: Node };
+                    if (this._skin) {
+                        Tween.stopAllByTarget(tip.node);
+                        /** 置于详情标题上方，避免提示在物品名称处起飘。 */
+                        const root = tip.node.getChildByName('root');
+                        root.setPosition(0, 573);
+                        this._skin.image(root.getChildByName('bg'), 'panel', 420, 96);
+                        root.getChildByName('txt').getComponent(Label).fontSize = 34;
+                    }
                 }
             } catch (error) {
                 console.error('[EquipPopWindow] 装备强化或结果弹窗打开失败', error);
@@ -543,6 +653,104 @@ export class EquipPopWindow extends CommonPopupWindow {
                 this._openingEnhance = false;
             }
         }
+    }
+}
+
+/** 确认时展示打开弹窗的商品总价，实际结算仍校验槽位和轮次。 */
+export interface ShopPresentation {
+    /** 已加载的局外图层 */
+    skin: LobbyEquipmentSkin;
+    /** 本组总价 */
+    price: number;
+    /** 商品数量 */
+    quantity: number;
+}
+
+/** 装备、背包、商店和局中共享窗口的实例皮肤。 */
+export class LobbyEquipmentSkin {
+    /** 独立 UI 零件 */
+    private readonly frames = new Map<string, SpriteFrame>();
+    /** 六类属性与详情展示顺序一致 */
+    readonly attributes = { attack: 'attack', armor: 'shield', maxHp: 'heart', moveSpeed: 'speed', critRate: 'crit', critDamage: 'damage' };
+
+    /** 读取本弹窗已预载的帧。 */
+    frame(key: string) {
+        return this.frames.get(key);
+    }
+
+    /** 回执只需三个图层，其他窗口沿用完整详情切图。 */
+    async load(keys: string[] = ['panel', 'title', 'tag_bg', 'btn_dark', 'btn_gold', 'btn_red', 'star', 'arrow', 'coin', ...Object.values(this.attributes)]) {
+        await Promise.all(keys.map(async key => {
+            this.frames.set(key, await app.loadResMgr.loadAsset<SpriteFrame>(key + '/spriteFrame', SpriteFrame, 'lobbyArt'));
+        }));
+    }
+
+    /** 保持预制体锚点和触区，只更新实例显示。 */
+    image(node: Node, key: string, width: number, height: number) {
+        /** 已有图层 */
+        const sprite = node.getComponent(Sprite);
+        sprite.sizeMode = Sprite.SizeMode.CUSTOM;
+        sprite.spriteFrame = this.frames.get(key);
+        sprite.type = sprite.spriteFrame.insetLeft > 0 ? Sprite.Type.SLICED : Sprite.Type.SIMPLE;
+        sprite.color = Color.WHITE;
+        node.getComponent(UITransform).setContentSize(width, height);
+    }
+
+    /** 只替换按钮子图，交互仍在原节点。 */
+    button(node: Node, key: string) {
+        /** 原文字与底图 */
+        const image = node.getChildByName('img');
+        this.image(image, key, 168, 70);
+        /** 金色主按钮使用深色文字。 */
+        const label = image.getChildByName('txt').getComponent(Label);
+        label.fontSize = 26;
+        if (key === 'btn_gold') {
+            label.enableOutline = false;
+            label.color = new Color(40, 26, 10);
+        }
+    }
+
+    /** 商店确认仅改展示，保留原按钮监听与取消路径。 */
+    purchase(parent: Node, price: number, y: number, cancel: Node, confirm: Node) {
+        this.text(parent, 'shopPrice', '合计 ' + price + ' 金币', 28).setPosition(0, y);
+        this.button(cancel, 'btn_dark');
+        this.button(confirm, 'btn_gold');
+        cancel.getComponentInChildren(Label).string = '取消';
+        confirm.getComponentInChildren(Label).string = '确认购买';
+    }
+
+    /** 独立标签与动态值分开。 */
+    text(parent: Node, name: string, value: string, size: number) {
+        /** 文字节点 */
+        const node = new Node(name);
+        node.layer = parent.layer;
+        parent.addChild(node);
+        /** 可读性优先的亮色标题 */
+        const label = node.addComponent(Label);
+        label.fontSize = size;
+        label.lineHeight = size + 6;
+        label.isBold = true;
+        label.color = new Color(255, 219, 101);
+        label.string = value;
+        return node;
+    }
+
+    /** 替换两片旧底图，保留原关闭和外围点击。 */
+    background(root: Node, height: number) {
+        root.getChildByName('bg_1').active = false;
+        /** 居中整块九宫格 */
+        const panel = root.getChildByName('bg');
+        panel.getComponent(UITransform).setAnchorPoint(0.5, 0.5);
+        panel.setPosition(0, 0);
+        this.image(panel, 'panel', 650, height);
+        /** 关闭键沿用原按钮 */
+        const close = root.getChildByName('close');
+        close.setPosition(272, height / 2 - 50);
+        /** 关闭热区 */
+        const button = close.getChildByName('btn');
+        button.getComponent(UITransform).setContentSize(84, 84);
+        button.getChildByName('img').active = false;
+        this.text(button, 'cross', '×', 48).getComponent(Label).color = Color.WHITE;
     }
 }
 

@@ -1,4 +1,5 @@
 import { TalentData, TalentRow } from "./talentData";
+import { TrainingCatalog, TrainingModel, TrainingProgress, TrainingQuote, TrainingResult, TrainingSource } from './trainingModel';
 import app from "../app";
 import { AppEventType } from "../appEventType";
 import { DataConfig } from "../cfg/dataConfig";
@@ -98,6 +99,10 @@ interface UserProgressCacheData {
     consumableCounts?: Record<string, number>;
     /** 账号共享天赋进度，旧版本存档允许缺失 */
     talentLevel?: number;
+    /** 首关城市新局偏好，不代表持有仓库物品。 */
+    cityLoadout?: 'rifle' | 'shotgun' | 'smg' | 'hmg';
+    /** 独立训练记录，缺省表示从未购买。 */
+    training?: TrainingProgress;
     /** 累计签到进度，旧版本存档允许缺失 */
     dailySign?: DailySignSnapshot;
     /** 每日商城商品及购买状态，旧存档允许缺失 */
@@ -190,6 +195,89 @@ export const REVIVE_COIN_ITEM_ID = 20005;
 export const TREASURE_MAP_ITEM_ID = 20006;
 
 export class UserModel{
+    /** 原始记录在配置加载后由正式模型校验。 */
+    private _training?: TrainingProgress;
+    /** 账号唯一入口，避免启动阶段提前加载配置。 */
+    private _trainingSource: TrainingSource;
+    /** 同步事务期间禁止重入，结果不明时仅允许重载。 */
+    private _trainingBusy = false;
+    /** 发布时允许查询新进度，禁止监听器递归购买。 */
+    private _trainingPublishing = false;
+    /** 未能确定落盘结果时持续阻止覆盖。 */
+    private _trainingFrozen = false;
+    /** 保留当前版本未识别的账号字段。 */
+    private _loadedSnapshot: UserCacheSnapshot;
+    /** 首次规则初始化的账号快照，只供启动登录取用一次。 */
+    private _initialAccount: UserCacheSnapshot;
+
+    public get trainingSource(): TrainingSource {
+        if (!this._trainingSource) {
+            /** 复用已经核对原表的目录。 */
+            const catalog = new TrainingCatalog(app.dataConfig.getTable<Record<string, TalentRow>>('talentData'));
+            this._trainingSource = Object.freeze({
+                catalog,
+                read: () => new TrainingModel(catalog, this.trainingBase().base.progress.training, this._gold).read(),
+                buy: async (quote: TrainingQuote) => this.buyTraining(quote),
+            });
+        }
+        return this._trainingSource;
+    }
+
+    /** 读取真实主键，拒绝禁用缓存、外部覆盖和未完成的交易。 */
+    private trainingBase() {
+        if (this._trainingFrozen || this._trainingBusy || !this._localCacheMgr) throw new Error('[训练] 账号不可写');
+        /** 正式账号原始快照。 */
+        const raw = this._localCacheMgr.getString(LocalCacheModule.USER, UserModel.CACHE_KEY);
+        if (!raw || this._localCacheMgr.has(LocalCacheModule.USER, 'trainingPending')) throw new Error('[训练] 缓存不可用或待恢复');
+        const base: UserCacheSnapshot = JSON.parse(raw);
+        if (base.version !== UserModel.CACHE_VERSION || base.saveEpoch !== GAME_SAVE_EPOCH || !this.isSnapshotStructValid(base)
+            || base.progress.gold !== this._gold || JSON.stringify(base.progress.training) !== JSON.stringify(this._training)) {
+            this._trainingFrozen = true;
+            throw new Error('[训练] 账号不一致，请重载');
+        }
+        return { base, raw };
+    }
+
+    /** 无等待点，同一事件循环内完成校验、持久化和发布。 */
+    private buyTraining(quote: TrainingQuote): TrainingResult {
+        /** 本次交易以同一份账号快照为准。 */
+        if (this._trainingPublishing) throw new Error('[训练] 禁止通知重入');
+        const { base, raw } = this.trainingBase();
+        this._trainingBusy = true;
+        try {
+            /** 不使用金币 setter，避免分两次写入。 */
+            const model = new TrainingModel(this.trainingSource.catalog, base.progress.training, base.progress.gold);
+            const result = model.candidate(quote);
+            if (result.status !== 'candidate') {
+                return { status: result.status === 'invalid' ? 'failed' : result.status === 'owned' ? 'stale' : result.status,
+                    snapshot: result.snapshot };
+            }
+            if (this.highestClearedMapId < 2 || !base.progress.clearedMapIdList
+                || !base.progress.clearedMapIdList.some(id => id >= 2)) return { status: 'locked', snapshot: model.read() };
+            /** 原档只更新训练与金币。 */
+            const snapshot = result.snapshot;
+            const next = { ...base, progress: { ...base.progress, training: snapshot.training, gold: snapshot.gold } };
+            this._trainingFrozen = true;
+            const persisted = this._localCacheMgr.commitTraining(raw, JSON.stringify(next));
+            this._trainingFrozen = false;
+            if (!persisted) return { status: 'failed', snapshot: model.read() };
+            this._training = snapshot.training;
+            this._gold = snapshot.gold;
+            this._trainingPublishing = true;
+            this._trainingBusy = false;
+            this.requestItemCloudSave();
+            try {
+                this.reportIaaItemChange(2, '金币', '战术训练', snapshot.gold);
+            } catch (error) { console.warn('[训练] 统计失败', error); }
+            try {
+                app.notification.emit(AppEventType.GAME_UPDATE_GOLD);
+            } catch (error) { console.warn('[训练] 金币通知失败', error); }
+            return { status: 'success', snapshot };
+        } finally {
+            this._trainingPublishing = false;
+            this._trainingBusy = false;
+        }
+    }
     /** 无尽历史最高完成波次 */
     private _highestEndlessWave = 0;
 
@@ -522,6 +610,7 @@ export class UserModel{
 
     /**设置玩家金币*/
     public set gold(val: number) {
+        if (this._trainingBusy || this._trainingFrozen) throw new Error('[训练] 金币写入冻结');
         this._gold = val;
         this.saveToLocalCache();
         app.notification.emit(AppEventType.GAME_UPDATE_GOLD);
@@ -718,6 +807,7 @@ export class UserModel{
     private _physical: {physical: number, maxPhysical: number,time:number} = {physical: 120, maxPhysical: 120,time:0};
     /**设置玩家体力*/
     public set physical(val: {physical: number, maxPhysical: number,time:number}) {
+        if (this.trainingWriteBlocked) throw new Error('[训练] 体力写入冻结');
         /** 修改前的体力数量 */
         const previousPhysical = this._physical.physical;
         this._physical = {
@@ -808,6 +898,7 @@ export class UserModel{
 
     /** 增加玩家体力 */
     public addPhysical(physical: number, getWay: string) {
+        if (this.trainingWriteBlocked) throw new Error('[训练] 体力写入冻结');
         if (!Number.isInteger(physical) || physical <= 0) {
             throw new Error(`[UserModel] 增加体力数量非法: physical=${physical}`);
         }
@@ -823,6 +914,7 @@ export class UserModel{
 
     /** GM 增加体力，不产生正式日志 */
     public addPhysicalByGm(physical: number) {
+        if (this.trainingWriteBlocked) throw new Error('[训练] 体力写入冻结');
         this._physical = {
             physical: Math.max(0, this._physical.physical + (physical | 0)),
             maxPhysical: this._physical.maxPhysical,
@@ -834,6 +926,7 @@ export class UserModel{
 
     /** 消耗玩家体力 */
     public tryConsumePhysical(physical: number, useWay: string = '关卡') {
+        if (this.trainingWriteBlocked) return false;
         if (this._physical.physical < physical) {
             return false;
         }
@@ -863,6 +956,32 @@ export class UserModel{
 
     /**当前使用的英雄*/
     private _useHeroId: number = 1;
+    /** 仅在首关城市续局期间覆盖运行角色，不写入账号快照。 */
+    public cityResumeHeroId = 0;
+    /** 两位出战角色共用同一个首关新局偏好。 */
+    private _cityLoadout: 'rifle' | 'shotgun' | 'smg' | 'hmg';
+
+    public get cityLoadout() {
+        return this._cityLoadout || 'rifle';
+    }
+
+    /** 只记录基础配装选择，不修改物品、金币或当前战斗档。 */
+    public selectCityLoadout(value: 'rifle' | 'shotgun' | 'smg' | 'hmg') {
+        if (!['rifle', 'shotgun', 'smg', 'hmg'].includes(value) || !this._localCacheMgr
+            || this.trainingWriteBlocked || !app.heroDataSystem.isHeroUnlocked(this.useHeroId)) return false;
+        if (this.cityLoadout === value) return true;
+        /** 保存失败时维持原选择。 */
+        const previous = this._cityLoadout;
+        this._cityLoadout = value;
+        try {
+            this.saveToLocalCache();
+            return true;
+        } catch (error) {
+            this._cityLoadout = previous;
+            console.warn('[UserModel] 首关配装保存失败', error);
+            return false;
+        }
+    }
     /**设置当前使用的英雄*/
     public set useHeroId(val: number) {
         this._useHeroId = val;
@@ -885,7 +1004,7 @@ export class UserModel{
     }
     /**获取当前使用的英雄*/
     public get useHeroId(): number {
-        return this._useHeroId;
+        return this.cityResumeHeroId || this._useHeroId;
     }
 
     /**当前启动页展示的英雄*/
@@ -1258,6 +1377,9 @@ export class UserModel{
 
     /** 从本地缓存恢复用户数据 */
     public loadFromLocalCache(localCacheMgr: LocalCacheMgr) {
+        if (this._trainingBusy) throw new Error('[训练] 事务中禁止重载');
+        this._initialAccount = null;
+        this._trainingFrozen = true;
         this._localCacheMgr = localCacheMgr;
         this._needInitializeNewUserByGameRules = !localCacheMgr.has(LocalCacheModule.USER, UserModel.CACHE_KEY);
         /** 默认缓存快照 */
@@ -1269,7 +1391,13 @@ export class UserModel{
             defaultSnapshot,
         );
 
+        if (cacheSnapshot.progress && cacheSnapshot.progress.training !== undefined
+            && (cacheSnapshot.version !== UserModel.CACHE_VERSION || !this.isSnapshotStructValid(cacheSnapshot)
+            || !Number.isSafeInteger(cacheSnapshot.progress.gold) || cacheSnapshot.progress.gold < 0)) {
+            throw new Error('[训练] 账号结构或金币异常，保留原档');
+        }
         if (cacheSnapshot.version !== UserModel.CACHE_VERSION) {
+            this._trainingFrozen = false;
             this._needInitializeNewUserByGameRules = true;
             console.warn(
                 `[UserModel] 本地缓存版本不匹配，已重置为默认值: version=${cacheSnapshot.version}, expected=${UserModel.CACHE_VERSION}`,
@@ -1278,18 +1406,21 @@ export class UserModel{
             return;
         }
         if (!this.isSnapshotStructValid(cacheSnapshot)) {
+            this._trainingFrozen = false;
             this._needInitializeNewUserByGameRules = true;
             console.warn('[UserModel] 本地缓存结构非法，已重置为默认值');
             this.saveSnapshotToLocalCache(defaultSnapshot);
             return;
         }
 
+        this._loadedSnapshot = cacheSnapshot;
         this.applySettingCacheData(cacheSnapshot.setting);
         /** 全部用户数据恢复完成后再保存零级装备清理结果 */
         const equipmentReset = this.applyProgressCacheData(cacheSnapshot.progress);
         this.applyIaaStatisticsCacheData(cacheSnapshot.iaaStatistics);
         /** 迁移历史教程标记，全部进度加载完成后统一保存 */
         const tutorialMigrated = this.applyTutorialCacheData(cacheSnapshot);
+        this._trainingFrozen = false;
         if (equipmentReset || tutorialMigrated) this.saveSnapshotToLocalCache(this.buildCacheSnapshot());
     }
 
@@ -1324,6 +1455,11 @@ export class UserModel{
         if (!this._needInitializeNewUserByGameRules) {
             return;
         }
+        /** 加载和应用规则之间若已出现主档，不能把它当成初始化产物。 */
+        const fresh = this._localCacheMgr.emptyAtStartup;
+        if (fresh && this._localCacheMgr.has(LocalCacheModule.USER, UserModel.CACHE_KEY)) {
+            throw new Error('[训练] 初始化期间已出现账号记录');
+        }
         this._gold = gameRules.defaultGold;
         this._physical = {
             physical: gameRules.maxStamina,
@@ -1334,6 +1470,74 @@ export class UserModel{
         this._unlockedExtraWeaponSlotCount = 0;
         this._needInitializeNewUserByGameRules = false;
         this.saveToLocalCache();
+        if (fresh) this._initialAccount = this.buildCacheSnapshot();
+    }
+
+    /** 游戏规则之后、登录之前只有任务初始化可补齐周期和任务行。 */
+    public takeInitialAccount() {
+        /** 一次性消费，登录失败、离线或稍后手动同步不能沿用旧证据。 */
+        const initial = this._initialAccount;
+        this._initialAccount = null;
+        if (!initial || !this._localCacheMgr.emptyAtStartup || this._localCacheMgr.hasBattleRecords()) return null;
+        /** 任务初始化已完成，后续等待期间连任务变化也不能覆盖。 */
+        const current = this.buildCacheSnapshot();
+        /** 首次周期仅允许自动登录进度，任何领取或其他任务积累都视为已有进度。 */
+        const cycle = this.taskCycleData;
+        if (cycle.weeklyLoginDayList.length > 1 || cycle.daily.point || cycle.weekly.point
+            || cycle.daily.claimedTierList.length || cycle.weekly.claimedTierList.length) return null;
+        for (const task of Object.values(current.progress.taskProgressMap)) {
+            if (task.claimedStageIdList.length || task.isFinished) return null;
+            if (task.progressValue === 0) continue;
+            /** 登录任务由配置确定，不依赖固定任务编号。 */
+            const row = app.dataConfig.getTable<Record<string, { eventKey: string }>>('taskData')[task.taskId];
+            if (!row || row.eventKey !== 'dailyLogin' || task.progressValue !== 1) return null;
+        }
+        initial.progress.taskProgressMap = current.progress.taskProgressMap;
+        initial.progress.taskCycleData = current.progress.taskCycleData;
+        const raw = JSON.stringify(current);
+        if (raw !== JSON.stringify(initial) || raw !== this._localCacheMgr.getString(LocalCacheModule.USER, UserModel.CACHE_KEY)) return null;
+        // 只有本次启动能拿到恢复方法，外部不能自行构造初始快照授权覆盖。
+        return (snapshot: UserCacheSnapshot, serialize: (value: unknown) => string) =>
+            this.restoreInitialTraining(snapshot, raw, serialize);
+    }
+
+    /** 首次同账号恢复。先在隔离模型中完整重放，原文落盘核实后再发布。 */
+    private restoreInitialTraining(snapshot: UserCacheSnapshot, initial: string, serialize: (value: unknown) => string) {
+        this.validateCloudCacheSnapshot(snapshot);
+        if (!initial || !snapshot.progress.training || !this._localCacheMgr.emptyAtStartup
+            || this._localCacheMgr.hasBattleRecords() || JSON.stringify(this.buildCacheSnapshot()) !== initial
+            || this._localCacheMgr.getString(LocalCacheModule.USER, UserModel.CACHE_KEY) !== initial) {
+            throw new Error('[训练] 初始账号证据已失效');
+        }
+        /** 隔离解析，装备或任务等子记录异常不能部分污染当前账号。 */
+        const staged = new UserModel();
+        staged.restoreAccountFields(snapshot);
+        if (serialize(staged.buildCacheSnapshot()) !== serialize(snapshot)) throw new Error('[训练] 云档不能完整重放');
+        this._trainingFrozen = true;
+        const committed = this._localCacheMgr.commitTraining(initial, JSON.stringify(snapshot));
+        if (!committed) {
+            this._trainingFrozen = false;
+            throw new Error('[训练] 首次恢复未写入，保留原档');
+        }
+        this.restoreAccountFields(snapshot);
+        this._trainingFrozen = false;
+        this._trainingPublishing = true;
+        try {
+            this.emitCloudCacheAppliedEvents();
+        } catch (error) {
+            console.warn('[训练] 首次恢复已落盘，刷新通知异常', error);
+        } finally {
+            this._trainingPublishing = false;
+        }
+    }
+
+    /** 单次恢复全部账号子模块，不执行扣费和奖励逻辑。 */
+    private restoreAccountFields(snapshot: UserCacheSnapshot) {
+        this._loadedSnapshot = snapshot;
+        this.applySettingCacheData(snapshot.setting);
+        this.applyProgressCacheData(snapshot.progress);
+        this.applyIaaStatisticsCacheData(snapshot.iaaStatistics);
+        this.applyTutorialCacheData(snapshot);
     }
 
     /** 是否需要直接进入首局战斗 */
@@ -1418,13 +1622,31 @@ export class UserModel{
         });
     }
 
+    /** 计时恢复必须在变更内存前识别跨实例的未决凭据。 */
+    public get trainingWriteBlocked(): boolean {
+        return this._trainingBusy || this._trainingFrozen
+            || !!this._localCacheMgr && this._localCacheMgr.has(LocalCacheModule.USER, 'trainingPending');
+    }
+
+    /** 尚无本地训练的旧实例也不能导出已被其他实例替换的余额。 */
+    private checkTrainingSync() {
+        if (this.trainingWriteBlocked) throw new Error('[训练] 禁止同步未确认快照');
+        if (this._training !== undefined) this.trainingSource.read();
+        else if (this._localCacheMgr) {
+            const raw = this._localCacheMgr.getString(LocalCacheModule.USER, UserModel.CACHE_KEY);
+            if (raw && JSON.parse(raw).progress.training !== undefined) throw new Error('[训练] 账号已更新，请重载');
+        }
+    }
+
     /** 导出完整用户存档快照 */
     public exportCacheSnapshot() {
+        this.checkTrainingSync();
         return this.buildCacheSnapshot();
     }
 
     /** 写入前校验云端存档，避免异常库存造成进度部分应用 */
     public validateCloudCacheSnapshot(cacheSnapshot: UserCacheSnapshot) {
+        this.checkTrainingSync();
         if (cacheSnapshot.saveEpoch !== GAME_SAVE_EPOCH) {
             throw new Error(`[UserModel] 云端存档清档批次不匹配: epoch=${cacheSnapshot.saveEpoch}`);
         }
@@ -1437,11 +1659,20 @@ export class UserModel{
             throw new Error('[UserModel] 云端存档结构非法');
         }
         this.cloneConsumableCounts(cacheSnapshot.progress.consumableCounts);
+        if (cacheSnapshot.progress.training !== undefined) {
+            new TrainingModel(this.trainingSource.catalog, cacheSnapshot.progress.training, cacheSnapshot.progress.gold);
+        }
     }
 
     /** 应用云端完整用户存档并统一刷新依赖界面 */
     public applyCloudCacheSnapshot(cacheSnapshot: UserCacheSnapshot) {
         this.validateCloudCacheSnapshot(cacheSnapshot);
+        if (this._training !== undefined || cacheSnapshot.progress.training !== undefined) {
+            this.trainingSource.read();
+            if (JSON.stringify(cacheSnapshot.progress.training) !== JSON.stringify(this._training)
+                || cacheSnapshot.progress.gold !== this._gold) throw new Error('[训练] 云端冲突，保留本地记录');
+        }
+        this._loadedSnapshot = cacheSnapshot;
         this.applySettingCacheData(cacheSnapshot.setting);
         this.applyProgressCacheData(cacheSnapshot.progress);
         this.applyIaaStatisticsCacheData(cacheSnapshot.iaaStatistics);
@@ -1554,6 +1785,7 @@ export class UserModel{
     /** 构建当前缓存快照 */
     private buildCacheSnapshot(): UserCacheSnapshot {
         return {
+            ...this._loadedSnapshot,
             saveEpoch: GAME_SAVE_EPOCH,
             version: UserModel.CACHE_VERSION,
             hasCompletedFirstGameEntry: !this._isFirstGameEntry,
@@ -1563,6 +1795,7 @@ export class UserModel{
             hasReportedTutorialFinish: this._hasReportedTutorialFinish,
             homeTutorialCompletedMask: this._homeTutorialShownMask,
             setting: {
+                ...(this._loadedSnapshot && this._loadedSnapshot.setting),
                 isMusic: this._isMusic,
                 isSound: this._isSound,
                 isVibration: this._isVibration,
@@ -1571,6 +1804,8 @@ export class UserModel{
                 isSkillLayoutOpen: this._isSkillLayoutOpen,
             },
             progress: {
+                ...(this._loadedSnapshot && this._loadedSnapshot.progress),
+                ...(this._training === undefined ? {} : { training: JSON.parse(JSON.stringify(this._training)) }),
                 equipment: this.equipment.snapshot(),
                 highestEndlessWave: this._highestEndlessWave,
                 endlessFreeEntryDate: this._endlessFreeEntryDate,
@@ -1581,6 +1816,7 @@ export class UserModel{
                 dailyShop: this.dailyShop.snapshot(),
                 dailySign: this.dailySign.snapshot(),
                 talentLevel: this.talent.level,
+                ...(this._cityLoadout ? { cityLoadout: this._cityLoadout } : {}),
                 gold: this._gold,
                 physical: {
                     physical: this._physical.physical,
@@ -1646,11 +1882,16 @@ export class UserModel{
         this._pendingTreasureMapToken = treasureMapToken === undefined ? '' : treasureMapToken;
         this._consumableCounts = this.cloneConsumableCounts(progressCacheData.consumableCounts);
         this.talent.restore(progressCacheData.talentLevel);
+        /** 无偏好或不支持的配装沿用基础步枪。 */
+        const loadout = progressCacheData.cityLoadout;
+        this._cityLoadout = ['rifle', 'shotgun', 'smg', 'hmg'].includes(loadout) ? loadout : undefined;
+        this._training = progressCacheData.training === undefined ? undefined : JSON.parse(JSON.stringify(progressCacheData.training));
         this.dailySign.restore(progressCacheData.dailySign);
         this.dailyShop.restore(progressCacheData.dailyShop);
         /** 本次恢复是否清理了旧版零级装备 */
         const equipmentReset = this.equipment.restore(progressCacheData.equipment);
-        this._gold = Math.max(0, progressCacheData.gold | 0);
+        this._gold = Number.isSafeInteger(progressCacheData.gold) && progressCacheData.gold >= 0
+            ? progressCacheData.gold : Math.max(0, progressCacheData.gold | 0);
         /** 固定最大体力值 */
         const maxPhysical = this._physical.maxPhysical;
         this._physical = {
@@ -1721,6 +1962,7 @@ export class UserModel{
 
     /** 保存缓存快照 */
     private saveSnapshotToLocalCache(cacheSnapshot: UserCacheSnapshot) {
+        if (this._trainingBusy || this._trainingFrozen) throw new Error('[训练] 禁止覆盖未确认快照');
         this._localCacheMgr.setObject(LocalCacheModule.USER, UserModel.CACHE_KEY, cacheSnapshot);
     }
 

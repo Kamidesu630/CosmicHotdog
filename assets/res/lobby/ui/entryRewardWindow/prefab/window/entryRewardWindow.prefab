@@ -550,10 +550,7 @@
       "b": 255,
       "a": 255
     },
-    "_spriteFrame": {
-      "__uuid__": "7b89e264-6654-4c3d-8756-2cc39c67d0ba@f9941",
-      "__expectedType__": "cc.SpriteFrame"
-    },
+    "_spriteFrame": null,
     "_type": 0,
     "_fillType": 0,
     "_sizeMode": 0,
@@ -686,10 +683,7 @@
       "b": 255,
       "a": 255
     },
-    "_spriteFrame": {
-      "__uuid__": "b0c78e12-8fe8-4bbe-994e-ca31a584fb90@f9941",
-      "__expectedType__": "cc.SpriteFrame"
-    },
+    "_spriteFrame": null,
     "_type": 0,
     "_fillType": 0,
     "_sizeMode": 2,
@@ -876,10 +870,7 @@
       "b": 255,
       "a": 255
     },
-    "_spriteFrame": {
-      "__uuid__": "5da5024e-75a2-4c39-9a7a-c278ec04d7a7@f9941",
-      "__expectedType__": "cc.SpriteFrame"
-    },
+    "_spriteFrame": null,
     "_type": 0,
     "_fillType": 0,
     "_sizeMode": 1,
@@ -1069,10 +1060,7 @@
       "b": 255,
       "a": 255
     },
-    "_spriteFrame": {
-      "__uuid__": "e4f10c1c-895f-4bf5-b381-30dcadf7b2e8@f9941",
-      "__expectedType__": "cc.SpriteFrame"
-    },
+    "_spriteFrame": null,
     "_type": 0,
     "_fillType": 0,
     "_sizeMode": 0,
@@ -1403,7 +1391,7 @@
       "b": 44,
       "a": 255
     },
-    "_string": "一.点击侧边栏",
+    "_string": "01   打开抖音侧边栏",
     "_horizontalAlign": 1,
     "_verticalAlign": 1,
     "_actualFontSize": 30,
@@ -1562,7 +1550,7 @@
       "b": 44,
       "a": 255
     },
-    "_string": "二.选择诡异入侵",
+    "_string": "02   在常用小程序中选择",
     "_horizontalAlign": 1,
     "_verticalAlign": 1,
     "_actualFontSize": 30,
@@ -1721,7 +1709,7 @@
       "b": 44,
       "a": 255
     },
-    "_string": "三.领取奖励",
+    "_string": "03   从侧边栏进入，每日领取一次",
     "_horizontalAlign": 1,
     "_verticalAlign": 1,
     "_actualFontSize": 30,

@@ -11,6 +11,8 @@ const EQUIPMENT_TYPES = ['head', 'clothing', 'legs', 'weapon', 'necklace', 'amul
 
 /** 通用物品图标展示数据 */
 export interface ItemIconData {
+    /** 商店商品、确认和获得窗口显式使用对应角色的军主题图。 */
+    shop?: boolean;
     /** 界面指定的展示品质，不传时使用物品配置 */
     grade?: number;
     /** 物品配置编号，零表示空槽 */
@@ -33,8 +35,10 @@ interface ItemIconRow {
     name: string;
     /** 物品描述 */
     desc: string;
-    /** 物品图片路径，固定来自 common 分包 */
+    /** 当前显示副本的图片路径 */
     itemPath: string;
+    /** 商店专用图的来源，未指定沿用 common。 */
+    bundle?: string;
     /** 品质，无品质的物品不显示品质底图 */
     grade?: number;
     /** 装备所属部位，其他物品不使用 */
@@ -44,6 +48,19 @@ interface ItemIconRow {
 /** 通用物品展示组件，非装备点击显示描述，装备点击由所属界面负责 */
 @ccclass('ItemIcon')
 export class ItemIcon extends BaseWindow {
+    /** 仅在城市结算创建金币实例时指定，数量刷新保留该外观。 */
+    public cityGold = false;
+    /** 同一物品在旧用途与商店间切换也要使图片请求失效。 */
+    private _shop = false;
+    /** 仅为本结算实例指定的说明底板。 */
+    private _coinPanel: SpriteFrame = null;
+
+    /** 金币说明挂点与独立金属底板。 */
+    public setCityGoldTip(anchor: Node, panel: SpriteFrame) {
+        this._descriptionAnchor = anchor;
+        this._coinPanel = panel;
+    }
+
     /** 当前允许展示说明的物品配置，空槽及禁用描述时为空 */
     private _descriptionRow: ItemIconRow = null;
     /** 图标固定尺寸组件 */
@@ -94,7 +111,13 @@ export class ItemIcon extends BaseWindow {
     }
 
     /** 初始化固定组件并显示传入的物品 */
-    public initUI(data: ItemIconData = { itemId: 0 }) {
+    public initUI(data: ItemIconData = { itemId: 0 }, cityGold = false) {
+        if (this._coinPanel) {
+            this._coinPanel = null;
+            this._descriptionAnchor = null;
+        }
+        if (this.cityGold !== cityGold) this._itemId = 0;
+        this.cityGold = cityGold && data.itemId === 501;
         super.initUI(data);
         this.addListener(data);
     }
@@ -120,6 +143,11 @@ export class ItemIcon extends BaseWindow {
 
     /** 更新物品展示；数量与等级变化不重新加载图片 */
     public setData(data: ItemIconData) {
+        if (this._shop !== (data.shop === true)) {
+            this.hideDescription();
+            this._shop = data.shop === true;
+            this._itemId = 0;
+        }
         if (data.descriptionAnchor !== undefined) this._descriptionAnchor = data.descriptionAnchor;
         if (!Number.isSafeInteger(data.itemId) || data.itemId < 0) {
             throw new Error(`[ItemIcon] 物品编号非法: itemId=${data.itemId}`);
@@ -131,6 +159,21 @@ export class ItemIcon extends BaseWindow {
             const config = this.getRow(data.itemId);
             /** 当前物品的静态展示配置 */
             const row = { ...config.row };
+            if (this._shop) {
+                if (data.itemId === 20001 || data.itemId === 20002) {
+                    row.itemPath = data.itemId === 20001 ? 'airborne_face' : 'marine_face';
+                    row.bundle = 'lobbyArt';
+                } else if (data.itemId === 20005) {
+                    row.itemPath = 'citySettlement/reviveCoin';
+                    row.bundle = 'battleCommon';
+                } else if (data.itemId === 20008) {
+                    row.desc = '使用后，本局获胜时基础通关金币翻倍。同种效果不叠加。';
+                }
+            }
+            if (this.cityGold && data.itemId === 501) {
+                row.name = '金币';
+                row.itemPath = 'coin';
+            }
             /** 当前装备对应的部位资源编号，零表示非装备 */
             const typeIndex = config.isEquipment ? EQUIPMENT_TYPES.indexOf(row.itemType) + 1 : 0;
             if (config.isEquipment && typeIndex === 0) throw new Error(`[ItemIcon] 装备部位配置非法: itemId=${data.itemId}, itemType=${row.itemType}`);
@@ -213,6 +256,7 @@ export class ItemIcon extends BaseWindow {
                 worldPosition: this._descriptionPosition,
                 name: this._descriptionRow.name,
                 desc: this._descriptionRow.desc,
+                coinPanel: this._coinPanel,
                 event,
             }).catch(error => {
                 console.error(`[ItemIcon] 物品描述展示失败: itemId=${this._itemId}`, error);
@@ -245,7 +289,8 @@ export class ItemIcon extends BaseWindow {
     private async refreshImages(row: ItemIconRow, version: number, typeIndex: number) {
         /** 图标与可选品质图片，资源管理器会合并并发请求 */
         const frames = await Promise.all([
-            app.loadResMgr.loadAsset<SpriteFrame>(`${row.itemPath}/spriteFrame`, SpriteFrame, 'common'),
+            app.loadResMgr.loadAsset<SpriteFrame>(`${row.itemPath}/spriteFrame`, SpriteFrame,
+                this.cityGold && this._itemId === 501 ? 'lobbyArt' : row.bundle === undefined ? 'common' : row.bundle),
             row.grade === undefined ? Promise.resolve(null) :
                 app.loadResMgr.loadAsset<SpriteFrame>(`icon/img_item_grade_${row.grade}/spriteFrame`, SpriteFrame, 'common'),
             typeIndex === 0 ? Promise.resolve(null) :

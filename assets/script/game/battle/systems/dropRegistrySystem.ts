@@ -1,4 +1,4 @@
-﻿import { _decorator, Camera, Layers, Node, Sprite, tween, Tween, UITransform, Vec3 } from 'cc';
+import { _decorator, Camera, Layers, Node, Sprite, SpriteFrame, tween, Tween, UITransform, Vec3 } from 'cc';
 import app from '../../../app';
 import { AppEventType } from '../../../appEventType';
 import { BaseWindow } from '../../../framework/base/baseWindow';
@@ -74,6 +74,19 @@ export interface DropRuntime {
 
 @ccclass('DropRegistrySystem')
 export class DropRegistrySystem extends BaseWindow {
+    /** 本局共用的城市经验帧，地面和飞行代理复用同一张图。 */
+    public cityExpFrame: SpriteFrame = null;
+    /** 城市世界层 501 的金币帧，物品表和其他模式仍保留原图。 */
+    public cityGoldFrame: SpriteFrame = null;
+
+    /** 与掉落池同时预载，避免拾取时异步改写已回收的节点。 */
+    public async preloadCityExp() {
+        [this.cityExpFrame, this.cityGoldFrame] = await Promise.all([
+            app.loadResMgr.loadAsset<SpriteFrame>('cityFeedback/xpToken/spriteFrame', SpriteFrame, 'battleCommon'),
+            app.loadResMgr.loadAsset<SpriteFrame>('coin/spriteFrame', SpriteFrame, 'lobbyArt'),
+        ]);
+    }
+
     /** 奖励从生成请求开始计账，不受对象池排队、满载和出生动画影响。 */
     private _logicalRewards = new Map<number, DropRewardPayload & { position: Vec3 }>();
     /** 本局自增逻辑编号，领取后即删除，重入不能重复发放。 */
@@ -977,7 +990,8 @@ export class DropRegistrySystem extends BaseWindow {
         hudProxyNode.setRotationFromEuler(0, 0, 0);
         this.convertWorldPositionToHudLocal(startWorldPosition, hudProxyNode.parent, this._hudPickupStartLocalPosition);
         hudProxyNode.setPosition(this._hudPickupStartLocalPosition);
-        hudProxyNode.getChildByName('img').getComponent(Sprite).spriteFrame = itemRuntime.spriteFrame;
+        hudProxyNode.getChildByName('img').getComponent(Sprite).spriteFrame =
+            itemRuntime.itemType === 'exp' && itemRuntime.key === 'exp' && app.combatData.useCityRifle ? this.cityExpFrame : itemRuntime.spriteFrame;
         hudProxyNode.active = true;
     }
 

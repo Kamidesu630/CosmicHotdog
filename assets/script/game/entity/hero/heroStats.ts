@@ -17,6 +17,7 @@ import { buildShopUpgradeConfigList, getShopUpgradeLevelConfigByLevel, ShopUpgra
 import { BATTLE_ENTRY_SLOT_CAPACITY, BATTLE_WEAPON_SLOT_CAPACITY } from '../../battle/config/gameRulesConfig';
 import { HeroController } from './heroController';
 import { BattlePauseReason } from '../../battle/systems/battlePauseSystem';
+import type { CityEntrySession } from '../../battle/ui/EntrySelect/cityEntrySession';
 import { HeroWeapon } from './heroWeapon';
 import type { BattleSkillRuntimeConfig } from '../../battle/systems/battleSkillSystem/skill/baseSkillConfig';
 import { ColorAffixRuntime } from '../../../cfg/colorAffixRuntimeData';
@@ -32,6 +33,11 @@ const LEVEL_UP_REWARD_WINDOW_DELAY_SECONDS = 0.5;
 
 /** 直玩模式最低生命百分比 */
 const DIRECT_PLAY_MIN_HEALTH_RATIO = 0.5;
+
+/** 城市通用词条每级成长暂定。生命、速度、拾取为比例，护甲为固定值，暴击与暴伤为百分点。 */
+const CITY_ATTRIBUTE_GROWTH = {
+    maxHp: 0.1, armor: 10, moveSpeed: 0.05, critRate: 3, critDamage: 10, pickupRange: 0.1,
+} as const;
 
 /** 无敌受伤拦截器键 */
 const INVINCIBLE_DAMAGE_BLOCKER_KEY = 'invincible';
@@ -89,7 +95,9 @@ export class HeroStats extends BattleAttributeStats {
     /** 每局初始化一次天赋来源，不在命中时遍历配置 */
     private applyTalentAttributes() {
         /** 当前账号已进化的累计天赋 */
-        const values = app.userModel.talent.totals;
+        const training = app.combatData.cityTraining;
+        // 新训练与旧天赋互斥，暴击已换算为百分点。
+        const values = app.combatData.useCityRifle && training ? training.totals : app.userModel.talent.totals;
         this._characterAttributes.begin('outGameUpgrade', -1000001);
         for (const key of ['attack', 'armor', 'maxHp', 'moveSpeed', 'critRate', 'critDamage'] as const) {
             this._characterAttributes.add(key, 'FLAT', values[key]);
@@ -152,6 +160,11 @@ export class HeroStats extends BattleAttributeStats {
     /** 英雄数据 */
     heroData: HeroRuntime;
 
+    /** 轻装上阵对结算后移速生效，读档和换装均不累乘。 */
+    public get speed() {
+        return app.combatData.cityHeroId === 1 ? super.speed * 1.15 : super.speed;
+    }
+
     /** 当前穿戴武器的定向技能增伤索引，局内换装原地更新 */
     private _weaponSkillDamageBonuses: ReadonlyMap<number, number> = new Map();
 
@@ -174,9 +187,18 @@ export class HeroStats extends BattleAttributeStats {
         const effect = super.buildSkillDamageEffect(skillRuntimeConfig, damagePercent);
         /** 当前技能专属的装备增伤 */
         const bonus = this._weaponSkillDamageBonuses.get(skillRuntimeConfig.skillId);
-        if (bonus === undefined || bonus === 0) return effect;
+        /** 旧技能暴击按来源单独计算，不经过角色属性读取入口，城市加成在发射时合入一次。 */
+        const entries = app.combatData.cityEntries;
+        /** 技能暴击使用独立基础池，和角色面板各读一次同一局的百分点。 */
+        const training = app.combatData.useCityRifle && app.combatData.cityTraining;
+        if (!training && !entries && (bonus === undefined || bonus === 0)) return effect;
         effect.skillDamageSnapshot = Object.freeze({ ...effect.skillDamageSnapshot,
-            bonusPercent: effect.skillDamageSnapshot.bonusPercent + bonus });
+            bonusPercent: effect.skillDamageSnapshot.bonusPercent + (bonus ?? 0),
+            critRate: effect.skillDamageSnapshot.critRate + (training ? training.totals.critRate : 0)
+                + (entries ? CITY_ATTRIBUTE_GROWTH.critRate * entries.level('common-04') : 0),
+            critDamage: effect.skillDamageSnapshot.critDamage + (training ? training.totals.critDamage : 0)
+                + (entries ? CITY_ATTRIBUTE_GROWTH.critDamage * entries.level('common-05') : 0),
+        });
         return effect;
     }
 
@@ -300,7 +322,48 @@ export class HeroStats extends BattleAttributeStats {
 
     /** 英雄必须完成属性初始化，缺失状态直接暴露结构错误。 */
     protected readCharacterAttribute(key: AttributeKey, legacyValue: number) {
-        return this.requireCharacterAttributes().get(key);
+        /** 每次从原角色结算值派生，换装与恢复不再逐级累加。 */
+        const value = this.requireCharacterAttributes().get(key);
+        /** 非城市局没有新词条池。 */
+        const entries = app.combatData.cityEntries;
+        if (!entries) return value;
+        switch (key) {
+            case 'maxHp': return value * (1 + CITY_ATTRIBUTE_GROWTH.maxHp * entries.level('common-01'));
+            case 'armor': return value + CITY_ATTRIBUTE_GROWTH.armor * entries.level('common-02');
+            case 'moveSpeed': return value * (1 + CITY_ATTRIBUTE_GROWTH.moveSpeed * entries.level('common-03'));
+            case 'critRate': return value + CITY_ATTRIBUTE_GROWTH.critRate * entries.level('common-04');
+            case 'critDamage': return value + CITY_ATTRIBUTE_GROWTH.critDamage * entries.level('common-05');
+            case 'pickupRange': return value * (1 + CITY_ATTRIBUTE_GROWTH.pickupRange * entries.level('common-06'));
+            default: return value;
+        }
+    }
+
+    /** 生命强化仅提高上限并刷新血条，不治疗或改变存档的当前生命。 */
+    public refreshCityEntry(id: string) {
+        if (id === 'common-01') this.onCurrentHealthChanged();
+        if (id === 'SG-02' || id === 'SMG-01' || id === 'MG-01') this.getHeroWeapon().magazine.refreshCityCapacity();
+    }
+
+    /** 返回独立的待选快照，读取时不重抽，也不暴露可修改的局内对象。 */
+    public get cityEntryState() {
+        /** 当前对局的成长记录。 */
+        const entries = app.combatData.cityEntries;
+        return entries ? entries.snapshot() : null;
+    }
+
+    /** 以已强化次数标识当前轮，防止连续升级时旧点击误选下一轮同名卡。 */
+    public selectCityEntry(id: string, expectedTotal: number, handSession?: CityEntrySession) {
+        /** 仅允许当前战斗的英雄提交已发出的选项。 */
+        const data = app.combatData;
+        // 界面必须持有本局手牌且仅有选牌暂停，原运行中入口不能越过暂停。
+        if (handSession ? handSession !== data.cityEntries || !data.battlePauseSystem.hasOnlyReason(BattlePauseReason.CITY_ENTRY)
+            : !app.commonModel.gameStatus) return false;
+        if (!data.useCityRifle || !data.cityEntries || data.heroData.stats !== this || !data.isBattleFlowActive
+            || this._isDead || this.currentHp <= 0 || data.gameOverReason !== GameOverReason.NONE
+            || data.isBattleTransitionPlaying || app.battleSaveSystem.hasPendingResume
+            || expectedTotal !== data.cityEntries.total || !data.cityEntries.choose(id)) return false;
+        this.refreshCityEntry(id);
+        return true;
     }
 
     /** 获取已初始化的英雄属性计算状态。 */
@@ -563,11 +626,13 @@ export class HeroStats extends BattleAttributeStats {
             this.nextLevelExp = expGroup.needExp;
         }
         app.notification.emit(AppEventType.UPDATE_EXP_EVENT, this.experience, this.nextLevelExp, this.level);
+        // 先保留待选机会，后续监听者读取时已与等级一致，不触发旧奖励暂停。
+        if (app.combatData.cityEntries) app.combatData.cityEntries.onLevelUp(this.level);
         app.notification.emit(AppEventType.HERO_LEVEL_UP_EVENT, this.level);
         app.audioMgr.playHeroLevelUpClip();
         app.taskSystem.recordTaskProgressByMax('heroLevel', this.heroData.key, this.level);
-        // 教程正常获得经验并升级，升级奖励暂停不打断经验吸收和胜利过场。
-        if (app.combatData.mapId !== 0) {
+        // 教程和城市试验局正常升级，不为旧奖励窗口暂停战斗。
+        if (app.combatData.mapId !== 0 && !app.combatData.useCityRifle) {
             this.scheduleOnce(() => {
                 app.combatData.battlePauseSystem.pause(BattlePauseReason.REWARD);
                 app.notification.emit(AppEventType.TRIGGER_REWARD_THREE_EVENT, '等级升级奖励');
@@ -591,6 +656,17 @@ export class HeroStats extends BattleAttributeStats {
         }
         app.notification.emit(AppEventType.UPDATE_EXP_EVENT, this.experience, this.nextLevelExp, this.level);
         this.checkLevelUp();
+        // 城市聚合拾取可能一次跨多级。逐级入队，避免存档恢复时截掉超出本级的经验。
+        while (this.nextLevelExp > 0 && this.experience >= this.nextLevelExp
+            && this.level < this.maxLevel && app.combatData.cityEntries) {
+            this.checkLevelUp();
+        }
+    }
+
+    /** 续局生命值已包含此前的自然回复，不能重算存档前的整秒。 */
+    public restoreBattleHealth(hp: number, elapsedSeconds: number) {
+        this.currentHp = hp;
+        this._lastNaturalHpRegenSecond = Math.floor(elapsedSeconds);
     }
 
     /** 恢复局内存档的等级与经验，不触发升级奖励 */

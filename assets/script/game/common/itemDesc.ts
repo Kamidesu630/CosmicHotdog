@@ -1,4 +1,4 @@
-import { _decorator, Label, RichText, UITransform } from 'cc';
+import { _decorator, Label, RichText, Sprite, SpriteFrame, UITransform } from 'cc';
 import { BaseWindow } from '../../framework/base/baseWindow';
 
 /** 组件注册装饰器 */
@@ -10,6 +10,8 @@ export interface ItemDescData {
     name: string;
     /** 物品描述 */
     desc: string;
+    /** 城市金币说明专用底板。 */
+    coinPanel?: SpriteFrame;
 }
 
 /** 公共物品描述框，直接复用已有节点并按内容增高 */
@@ -17,6 +19,8 @@ export interface ItemDescData {
 export class ItemDesc extends BaseWindow {
     /** 固定组件是否已经初始化 */
     private _initialized = false;
+    /** 共享节点切回普通物品时还原最初的背景帧。 */
+    private _originalFrame: SpriteFrame = null;
     /** 背景尺寸组件 */
     private _background: UITransform;
     /** 物品名称文本 */
@@ -55,8 +59,14 @@ export class ItemDesc extends BaseWindow {
             this._baseContentHeight = this._contentTransform.height;
             this._initialized = true;
         }
+        if (data.coinPanel || this._originalFrame) {
+            /** 仅城市结算请求临时换帧，不修改原图。 */
+            const bg = this.node.getComponent(Sprite);
+            if (!this._originalFrame) this._originalFrame = bg.spriteFrame;
+            bg.spriteFrame = data.coinPanel ? data.coinPanel : this._originalFrame;
+        }
         this._nameLabel.string = data.name;
-        this._content.string = `<color=#1D0D27><b>${data.desc.replace(/\d+(?:\.\d+)?%?/g, '<color=#CA5100>$&</color>')}</b></color>`;
+        this._content.string = `<color=${data.coinPanel ? "#DCECF8" : "#1D0D27"}><b>${data.desc.replace(/\d+(?:\.\d+)?%?/g, '<color=#CA5100>$&</color>')}</b></color>`;
         this.hide();
     }
 

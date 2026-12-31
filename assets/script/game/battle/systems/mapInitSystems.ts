@@ -246,7 +246,10 @@ export class MapInitSystems extends BaseWindow {
             if (set.effectKey === 'underworldSet') {
                 /** 召唤单位配置，缺配置直接暴露加载错误 */
                 const unit = app.dataConfig.getTable<Record<string, UnitInitData>>('unitData')[String(set.effectValue_1[2])];
-                registerTaskList.push(app.objectPoolManager.registerConfigByPath(unit.key, String(unit.prefab), 2, 8, String(unit.bundle), 'UnitController'));
+                /** 任务与套装共用本局 901 池，107 和旧模式仍用原预制体。 */
+                const prefab = app.combatData.useCityRifle && unit.key === 'enemy_melee_901'
+                    ? 'cityRecruit901/prefab/enemy' : String(unit.prefab);
+                registerTaskList.push(app.objectPoolManager.registerConfigByPath(unit.key, prefab, 2, 8, String(unit.bundle), 'UnitController'));
             }
         }
         //动态预加载血条
@@ -273,15 +276,20 @@ export class MapInitSystems extends BaseWindow {
         registerTaskList.push(app.objectPoolManager.registerConfigByPath('critRed','prefab/common/critRed',15,100,'battleCommon','ShowNumber', PoolCapacityPolicy.REUSE_OLDEST));
         //预加载通用命中特效
         registerTaskList.push(app.objectPoolManager.registerConfigByPath('commonHitEffect','commonSkill/prefab/commonHitEffect',10,100,app.skillRuntimeData.getSharedSkillBundle(), '', PoolCapacityPolicy.REUSE_OLDEST));
-        //预加载死亡文字特效
-        registerTaskList.push(app.objectPoolManager.registerConfigByPath('overDead','prefab/effect/overDead',1,100,'battleCommon','EffectPlayAnim'));
+        /** 正式战斗共用失利徽章，保留原死亡事件轨道与对象池。 */
+        const deathPath = app.combatData.mapId > 0 || app.combatData.isEndlessMode
+            ? 'citySettlement/overDead' : 'prefab/effect/overDead';
+        registerTaskList.push(app.objectPoolManager.registerConfigByPath('overDead', deathPath, 1, 100, 'battleCommon', 'EffectPlayAnim'));
         // 预加载 Boss 掉落金色光柱特效
         registerTaskList.push(app.objectPoolManager.registerConfigByPath('bossDropGoldLine','prefab/effect/goldLine',10,100,'battleCommon'));
         // 传送所需特效在入场时完成注册，使用时直接从对象池取出。
         registerTaskList.push(app.objectPoolManager.registerConfigByPath('transmitting','prefab/effect/transmitting',1,1,'battleCommon'));
         registerTaskList.push(app.objectPoolManager.registerConfigByPath('levelUpgrade','prefab/effect/levelUpgrade',1,100,'battleCommon','EffectPlayAnim'));
         //预加载单位死亡灰烬特效
-        registerTaskList.push(app.objectPoolManager.registerConfigByPath('ashes','commonEnemy/prefab/ashes',15,100,'battleCommon','EffectPlayAnim'));
+        if (app.combatData.useCityRifle) registerTaskList.push(app.combatData.dropRegistrySystem.preloadCityExp());
+        /** 每局重建灰烬池，城市只换独立尘雾预制体，沿用原回收时序。 */
+        const ashesPath = app.combatData.useCityRifle ? 'cityFeedback/cityDust' : 'commonEnemy/prefab/ashes';
+        registerTaskList.push(app.objectPoolManager.registerConfigByPath('ashes', ashesPath, 15, 100, 'battleCommon', 'EffectPlayAnim'));
         // 教程只有狼，不预热自爆和钟声特效，避免因此下载技能分包。
         if (app.combatData.mapId !== 0) {
             // 自爆死亡特效在入场时注册，播放时本体已回收，特效独立完成动画后回池。
@@ -294,7 +302,9 @@ export class MapInitSystems extends BaseWindow {
             ));
         }
         //预加载方尖碑
-        registerTaskList.push(app.objectPoolManager.registerConfigByPath('stele','prefab/common/stele',1,100,'battleCommon'));
+        /** 城市信标与原方尖碑沿用同一维修动画和对象池合同。 */
+        const stelePath = app.combatData.useCityRifle ? 'cityBeacon/stele' : 'prefab/common/stele';
+        registerTaskList.push(app.objectPoolManager.registerConfigByPath('stele',stelePath,1,100,'battleCommon'));
         //预加载属性词条卡牌
         registerTaskList.push(app.objectPoolManager.registerConfigByPath(
             'entryStats',
@@ -379,7 +389,7 @@ export class MapInitSystems extends BaseWindow {
         await Promise.all([
             ...registerTaskList,
             app.loadResMgr.loadAsset<SpriteFrame>(
-                OBELISK_INDICATOR_ICON_PATH,
+                app.combatData.useCityRifle ? 'cityBeacon/marker/spriteFrame' : OBELISK_INDICATOR_ICON_PATH,
                 SpriteFrame,
                 ENEMY_WAVE_INDICATOR_BUNDLE_NAME,
             ),
@@ -413,14 +423,17 @@ export class MapInitSystems extends BaseWindow {
         const useHeroId = app.userModel.useHeroId;
         const heroData = app.heroRuntimeData.getHeroRuntime(useHeroId);
 
-        // 等待资源加载完成
-        await this.loadRes(heroData.prefab, heroData.bundle, player);
+        /** 首关职业决定完整动画预制体，装备、旧技能和成长仍归局外英雄。 */
+        const appearance = app.combatData.cityHeroId === 0 ? heroData
+            : app.heroRuntimeData.getHeroRuntime(app.combatData.cityHeroId);
+        await this.loadRes(appearance.prefab, appearance.bundle, player);
 
         // 加载完成后再执行
         const playerScript = player.addComponent(HeroController);
         playerScript.heroData = heroData;
 
         playerScript.initUI();
+        if (app.combatData.useCityRifle) await playerScript.equipCityRifle();
 
         if (typeof this._mapData.daytime !== 'boolean') {
             throw new Error(`[MapInitSystems] 地图昼夜配置非法: mapId=${app.combatData.mapId}, daytime=${this._mapData.daytime}`);

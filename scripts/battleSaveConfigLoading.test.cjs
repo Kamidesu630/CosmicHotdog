@@ -12,6 +12,91 @@ const { endlessModeRules } = load('assets/script/game/battle/systems/spawn/endle
 const BattleMode = { NORMAL: 0, ENDLESS: 1 };
 const LocalCacheModule = { BATTLE: 'battle' };
 
+test('首关新局自动移动手动支援，旧档双自动，四组合读取互相独立', () => {
+    /** 真实读取逻辑及待恢复快照。 */
+    const Save = extractClass('assets/script/game/globalSystem/battleSaveSystem.ts', ['cityControls'], {});
+    const save = new Save();
+    save._pendingSnapshot = null;
+    assert.deepEqual(save.cityControls, {move:true, support:false});
+    save._pendingSnapshot = {};
+    assert.deepEqual(save.cityControls, {move:true, support:true});
+    for (const move of [false,true]) for (const support of [false,true]) {
+        save._pendingSnapshot = {cityControls:{move,support}};
+        assert.deepEqual(save.cityControls, {move,support});
+    }
+});
+
+test('首关预览选人不写大厅，存档优先，旧档和教程不追加被动', () => {
+    /** 账号仍持有原装备。 */
+    const app = { combatData: { mapId: 1, battleMode: BattleMode.NORMAL }, userModel: { useHeroId: 1 } };
+    /** 模拟预览入口并使用正式存档读取方法。 */
+    const window = { location: { search: '?cityHero=marine' } };
+    const Save = extractClass('assets/script/game/globalSystem/battleSaveSystem.ts', ['useCityRifle', 'cityHeroId'],
+        { app, BattleMode, window, PREVIEW: true, URLSearchParams });
+    const save = new Save();
+    for (const [name, id] of [['marine', 2], ['airborne', 1]]) {
+        save._pendingSnapshot = null;
+        window.location.search = '?cityHero=' + name;
+        assert.equal(save.cityHeroId, id);
+        save._pendingSnapshot = JSON.parse(JSON.stringify({useCityRifle: true, cityHeroId: save.cityHeroId}));
+        window.location.search = id === 1 ? '?cityHero=marine' : '?cityHero=airborne';
+        assert.equal(save.cityHeroId, id);
+    }
+    assert.equal(app.userModel.useHeroId, 1);
+    for (const snapshot of [{}, {useCityRifle:true}, {useCityRifle:true, cityHeroId:99}]) {
+        save._pendingSnapshot = snapshot;
+        assert.equal(save.cityHeroId, 0);
+    }
+    save._pendingSnapshot = null;
+    window.location.search = '';
+    app.userModel.useHeroId = 2;
+    assert.equal(save.cityHeroId, 2);
+    for (const mapId of [0, 2]) {
+        app.combatData.mapId = mapId;
+        assert.equal(save.cityHeroId, 0);
+    }
+});
+
+test('首关步枪仅用于普通新局及有标记的续局，旧存档和其他模式保持原武器', () => {
+    /** 只模拟进入关卡时已经确定的模式与关卡号。 */
+    const app = { combatData: { mapId: 1, battleMode: BattleMode.NORMAL } };
+    /** 使用正式续局判定，不依靠装备编号猜测存档类型。 */
+    /** 预览参数仅影响普通首关新局。 */
+    const window = { location: { search: '?cityWeapon=shotgun' } };
+    const Save = extractClass('assets/script/game/globalSystem/battleSaveSystem.ts', ['useCityRifle', 'cityWeapon'],
+        { app, BattleMode, window, PREVIEW: true, URLSearchParams });
+    const save = new Save();
+    save._pendingSnapshot = null;
+    assert.equal(save.useCityRifle, true);
+    assert.equal(save.cityWeapon, 'shotgun');
+    window.location.search = '?cityWeapon=smg';
+    assert.equal(save.cityWeapon, 'smg');
+    window.location.search = '?cityWeapon=hmg';
+    assert.equal(save.cityWeapon, 'hmg');
+    save._pendingSnapshot = { initialWeaponLoadout: { entryId: 1006, skillDamageBonusPercent: 20 } };
+    assert.equal(save.useCityRifle, false);
+    save._pendingSnapshot = { useCityRifle: true };
+    assert.equal(save.useCityRifle, true);
+    assert.equal(save.cityWeapon, 'rifle');
+    window.location.search = '';
+    save._pendingSnapshot.cityShotgun = true;
+    assert.equal(save.cityWeapon, 'shotgun');
+    save._pendingSnapshot = { useCityRifle: true, cityWeapon: 'smg' };
+    assert.equal(save.cityWeapon, 'smg');
+    window.location.search = '?cityWeapon=shotgun';
+    save._pendingSnapshot = { useCityRifle: true, cityWeapon: 'hmg' };
+    assert.equal(save.cityWeapon, 'hmg');
+    for (const mapId of [0, 2]) {
+        app.combatData.mapId = mapId;
+        assert.equal(save.useCityRifle, false);
+        assert.equal(save.cityWeapon, 'rifle');
+    }
+    app.combatData.mapId = 1;
+    app.combatData.battleMode = BattleMode.ENDLESS;
+    assert.equal(save.useCityRifle, false);
+    assert.equal(save.cityWeapon, 'rifle');
+});
+
 /** 执行真实DataConfig本地分包分支，仅替代引擎资源下载接口。 */
 function createLocalConfig() {
     /** 本次实际请求的本地表与可切换的第五关资源失败状态。 */
@@ -31,12 +116,12 @@ function createLocalConfig() {
             } });
         } },
     };
-    const source = fs.readFileSync(path.resolve(__dirname, '../assets/script/cfg/dataConfig.ts'), 'utf8')
-        .replace(/const USE_LOCAL_GAME_CONFIG = (?:true|false);/, 'const USE_LOCAL_GAME_CONFIG = true;');
+    const source = fs.readFileSync(path.resolve(__dirname, '../assets/script/cfg/dataConfig.ts'), 'utf8');
     const compiled = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 } }).outputText;
     const module = { exports: {} };
     new Function('require', 'module', 'exports', compiled)(name => {
         if (name === 'cc') return cocos;
+        if (name === 'cc/env') return { BUILD: false, HTML5: true, PREVIEW: true };
         throw new Error(`本地读档测试出现未声明依赖：${name}`);
     }, module, module.exports);
     return { config: new module.exports.DataConfig(), requested, state };

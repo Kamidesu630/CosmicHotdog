@@ -1,5 +1,6 @@
 import { validateWeaponFeatures } from '../../model/weaponEquipmentFeatures';
 import app from '../../app';
+import { PREVIEW } from 'cc/env';
 import { AppEventType } from '../../appEventType';
 import { ColorAffixRuntime } from '../../cfg/colorAffixRuntimeData';
 import { EntryLevelRuntime } from '../../cfg/entryRuntimeData';
@@ -7,7 +8,7 @@ import { WeaponEntryLevelRuntime } from '../../cfg/weaponEntryRuntimeData';
 import { LocalCacheMgr, LocalCacheModule } from '../../framework/manager/localCacheMgr';
 import { EnemySpawnData, SpawnWaveRuntime } from '../battle/systems/spawn/enemySpawnData';
 import { HeroController } from '../entity/hero/heroController';
-import { BattleMode, BattleBackpackItem } from '../../model/combatData';
+import { BattleMode, BattleBackpackItem, type CombatData } from '../../model/combatData';
 import type { SideQuestSaveData } from '../battle/systems/battleSideQuestSystem';
 import type { BattleBossSaveData, BattleEnemySaveState } from '../battle/systems/spawn/enemySpawnSystems';
 import type { TreasureBoxSaveEntry } from '../battle/systems/treasureBoxSystem';
@@ -16,6 +17,9 @@ import type { WeaponLoadout, EquipmentSnapshot } from '../../model/equipmentData
 import type { LogicalDropSave } from '../battle/systems/dropRegistrySystem';
 import { validateEnemySpawnScaling } from '../battle/systems/spawn/enemyStageBalance';
 import { endlessModeRules } from '../battle/systems/spawn/endlessModeRules';
+import { NAVAL, BARRAGE } from '../battle/systems/cityAirstrike';
+import { type CityTraining, freezeCityTraining, restoreCityTraining } from '../../model/trainingModel';
+import { CityEntrySession, CityEntrySave } from '../battle/ui/EntrySelect/cityEntrySession';
 
 /** 局内词条存档数据 */
 interface BattleSaveEntryData {
@@ -51,6 +55,34 @@ export interface BattleSaveSnapshot {
     treasureLocation?: TreasureLocationSaveData;
     /** 本局初始武器绑定及增伤，旧存档没有此字段 */
     initialWeaponLoadout?: WeaponLoadout;
+    /** 仅新版首关试验局写入，缺失时沿用原战斗。 */
+    useCityRifle?: boolean;
+    /** 首关职业独立保存，不覆盖局外英雄与装备归属。 */
+    cityHeroId?: number;
+    /** 旧进行局缺此字段，后续保存仍沿用原规则。 */
+    cityTraining?: CityTraining;
+    /** 首关成长独立于旧槽位，旧档缺失不追补。 */
+    cityEntries?: CityEntrySave;
+    /** 空降兵释放瞬间的完整冷却，用于还原进度条。 */
+    airstrikeCastCooldown?: number;
+    /** 扫射释放瞬间的完整冷却。 */
+    strafeCastCooldown?: number;
+    /** 仅首关存储移动和支援托管状态。 */
+    cityControls?: { move: boolean; support: boolean };
+    /** 空降兵已释放的空袭只保存剩余冷却，不重播已结算的爆炸。 */
+    airstrikeRemaining?: number;
+    /** 旧空降兵档没有扫射冷却，恢复时可直接使用。 */
+    strafeRemaining?: number;
+    /** 舰炮与存档战斗时钟一起恢复。 */
+    navalSupport?: CombatData['navalSupport'];
+    /** 单轮轰炸不与舰炮共用冷却或已命中标记。 */
+    barrageSupport?: BattleSaveSnapshot['navalSupport'];
+    /** 试验枪型缺失的旧档保持突击步枪。 */
+    cityShotgun?: boolean;
+    /** 新版试验局枪型，老档仍可从 cityShotgun 恢复。 */
+    cityWeapon?: 'rifle' | 'shotgun' | 'smg' | 'hmg';
+    /** 旧首关试验存档没有弹匣时，从满弹开始。 */
+    magazine?: import('../entity/hero/heroWeapon').MagazineSave;
     /** 存档结构版本 */
     version: number;
     /** 新无尽规则版本，旧无尽存档不能套入新波次。 */
@@ -138,6 +170,8 @@ export class BattleSaveSystem {
     private _isEnabled: boolean;
     /** 本次进入战斗待恢复的存档 */
     private _pendingSnapshot: BattleSaveSnapshot = null;
+    /** 仅当本次读取的成长字段损坏时允许恢复基础弹仓。 */
+    private cityEntryFallback = false;
     /** 本次恢复战斗需要继承的完整观看广告次数 */
     private _resumedRewardedAdCount: number = 0;
 
@@ -206,6 +240,22 @@ export class BattleSaveSystem {
             spawnChunk: { ...app.combatData.spawnChunk },
             heroId: app.userModel.useHeroId,
             initialWeaponLoadout: { ...app.combatData.heroData.weapon.initialWeaponLoadout },
+            useCityRifle: app.combatData.useCityRifle || undefined,
+            cityControls: app.combatData.useCityRifle
+                ? { move: app.combatData.autoPlay.enabled, support: app.combatData.cityAutoSupport } : undefined,
+            cityHeroId: app.combatData.useCityRifle ? app.combatData.cityHeroId : undefined,
+            cityTraining: app.combatData.useCityRifle && app.combatData.cityTraining || undefined,
+            cityEntries: app.combatData.useCityRifle && app.combatData.cityEntries ? app.combatData.cityEntries.snapshot() : undefined,
+            airstrikeCastCooldown: app.combatData.hasCityAirstrike ? app.combatData.airstrikeCastCooldown : undefined,
+            strafeCastCooldown: app.combatData.hasCityAirstrike ? app.combatData.strafeCastCooldown : undefined,
+            airstrikeRemaining: app.combatData.hasCityAirstrike ? app.combatData.airstrikeRemaining : undefined,
+            navalSupport: app.combatData.hasNavalSupport && app.combatData.navalSupport
+                ? { ...app.combatData.navalSupport } : undefined,
+            barrageSupport: app.combatData.hasNavalSupport && app.combatData.barrageSupport
+                ? { ...app.combatData.barrageSupport } : undefined,
+            strafeRemaining: app.combatData.hasCityAirstrike ? app.combatData.strafeRemaining : undefined,
+            cityWeapon: app.combatData.useCityRifle ? app.combatData.cityWeapon : undefined,
+            magazine: app.combatData.useCityRifle ? app.combatData.heroData.weapon.magazine.snapshot() : undefined,
             wave: waveProgress.wave,
             isBossWave: waveProgress.isBossWave,
             bosses: enemySpawnSystems.getBossSaveData(),
@@ -240,7 +290,7 @@ export class BattleSaveSystem {
     }
 
     /** 判断是否存在可继续的局内存档 */
-    public async hasUsableSave(battleMode: BattleMode = BattleMode.NORMAL) {
+    public async hasUsableSave(battleMode: BattleMode = BattleMode.NORMAL, stillCurrent?: () => boolean) {
         const snapshot = this.readSnapshot(battleMode);
         if (snapshot === null) {
             return false;
@@ -251,11 +301,13 @@ export class BattleSaveSystem {
         }
         // 配置加载异常向上暴露并保留存档，不能进入下方损坏存档删除分支。
         await this.ensureSnapshotConfig(snapshot, battleMode);
+        if (stillCurrent && !stillCurrent()) return false;
         try {
-            await this.validateSnapshot(snapshot, battleMode);
+            await this.validateSnapshot(snapshot, battleMode, stillCurrent);
             return true;
         }
         catch (error) {
+            if (stillCurrent && !stillCurrent()) return false;
             console.warn('[BattleSaveSystem] 局内存档不可用，已删除', error);
             this.clearSave(battleMode);
             return false;
@@ -270,31 +322,114 @@ export class BattleSaveSystem {
         return this._localCacheMgr.has(LocalCacheModule.BATTLE, this.getCacheKey(app.combatData.battleMode));
     }
 
-    /** 读取并设置本次战斗待恢复的存档 */
-    public async prepareResume(battleMode: BattleMode = BattleMode.NORMAL) {
+    /** 只在续局交互边界比较原文，避免旧弹窗操作后来替换的战斗档。 */
+    public getSaveText(battleMode: BattleMode) {
+        if (!this._isEnabled) return '';
+        return this._localCacheMgr.getString(LocalCacheModule.BATTLE, this.getCacheKey(battleMode));
+    }
+
+    /** 读取并设置本次战斗待恢复的存档，异步校验后由大厅核实请求仍有效。 */
+    public async prepareResume(battleMode: BattleMode = BattleMode.NORMAL, stillCurrent?: () => boolean) {
         const snapshot = this.readSnapshot(battleMode);
         if (snapshot === null) {
             throw new Error('[BattleSaveSystem] 不存在可继续的局内存档');
         }
         // 直接续局也必须等待目标波次，不能依赖此前是否检查过存档。
         await this.ensureSnapshotConfig(snapshot, battleMode);
+        if (stillCurrent && !stillCurrent()) return false;
         try {
-            await this.validateSnapshot(snapshot, battleMode);
+            await this.validateSnapshot(snapshot, battleMode, stillCurrent);
         }
         catch (error) {
+            if (stillCurrent && !stillCurrent()) return false;
             this.clearSave(battleMode);
             throw new Error(`[BattleSaveSystem] 局内存档校验失败: ${error}`);
+        }
+        if (stillCurrent && !stillCurrent()) return false;
+        // 异步校验期间若出现未决交易，禁止写角色或占用续局入口。
+        if (app.userModel.trainingWriteBlocked) throw new Error('[训练] 账号待核对，请重启');
+        // 城市续局只在实际进场时使用原角色，不覆盖大厅的新选择。
+        if (!(snapshot.useCityRifle && snapshot.mapId === 1 && battleMode === BattleMode.NORMAL)) {
+            app.userModel.useHeroId = snapshot.heroId;
         }
         this._pendingSnapshot = snapshot;
         this._resumedRewardedAdCount = snapshot.rewardedAdCount;
         app.combatData.mapId = snapshot.mapId;
         app.combatData.battleMode = snapshot.battleMode;
-        app.userModel.useHeroId = snapshot.heroId;
+        return true;
+    }
+
+    /** 续局角色取战斗档的实际编号，独立于职业预览和大厅选择。 */
+    public get pendingHeroId() {
+        return this._pendingSnapshot === null ? 0 : this._pendingSnapshot.heroId;
     }
 
     /** 是否存在待恢复存档 */
     public get hasPendingResume() {
         return this._pendingSnapshot !== null;
+    }
+
+    /** 普通首关的新局启用步枪，续局沿用创建时的规则。 */
+    public get useCityRifle() {
+        return app.combatData.mapId === 1 && app.combatData.battleMode === BattleMode.NORMAL
+            && (this._pendingSnapshot === null || this._pendingSnapshot.useCityRifle === true);
+    }
+
+    /** 新局默认自动移动、手动支援。旧试验档保持原先双自动。 */
+    public get cityControls() {
+        if (this._pendingSnapshot === null) return { move: true, support: false };
+        /** 两项分别恢复，旧档缺项沿用原开局行为。 */
+        const saved = this._pendingSnapshot.cityControls;
+        return { move: !saved || saved.move !== false, support: !saved || saved.support !== false };
+    }
+
+    /** 首关新局默认沿用大厅选择，旧试验档不追补被动。 */
+    public get cityHeroId() {
+        if (!this.useCityRifle) return 0;
+        if (this._pendingSnapshot !== null) {
+            /** 缺失或非法编号保持原角色。 */
+            const saved = this._pendingSnapshot.cityHeroId;
+            return saved === 1 || saved === 2 ? saved : 0;
+        }
+        /** 仅编辑器预览允许指定首关职业。 */
+        const choice = PREVIEW && new URLSearchParams(window.location.search).get('cityHero');
+        if (choice === 'marine') return 2;
+        if (choice === 'airborne') return 1;
+        return app.userModel.useHeroId === 2 ? 2 : 1;
+    }
+
+    /** 普通首关新局读取账号配装，读档严格沿用原枪型。 */
+    public get cityWeapon(): 'rifle' | 'shotgun' | 'smg' | 'hmg' {
+        if (!this.useCityRifle) return 'rifle';
+        if (this._pendingSnapshot !== null) {
+            /** 顶层枪型也来自外部，避免错误编号传入词条和枪械配置。 */
+            const saved = this._pendingSnapshot.cityWeapon;
+            if (saved === 'rifle' || saved === 'shotgun' || saved === 'smg' || saved === 'hmg') return saved;
+            if (saved !== undefined) console.warn('[BattleSaveSystem] 城市枪型非法，按旧版枪型标志恢复');
+            return this._pendingSnapshot.cityShotgun === true ? 'shotgun' : 'rifle';
+        }
+        /** 预览参数只在首关新局读取一次。 */
+        const choice = PREVIEW && new URLSearchParams(window.location.search).get('cityWeapon');
+        if (choice === 'shotgun' || choice === 'smg' || choice === 'hmg' || choice === 'rifle') return choice;
+        return app.userModel.cityLoadout || 'rifle';
+    }
+
+    /** 在英雄初始化前恢复成长。异常可选数据只隔离该字段，保留原有战斗进度。 */
+    public createCityEntries() {
+        this.cityEntryFallback = false;
+        /** 已由本局入口锁定的角色和武器。 */
+        const { useCityRifle, cityHeroId, cityWeapon } = app.combatData;
+        if (!useCityRifle || (cityHeroId !== 1 && cityHeroId !== 2)) return null;
+        /** 新局从一级起算，旧城市档从存档等级开始。 */
+        const saved = this._pendingSnapshot;
+        if (saved === null) return new CityEntrySession(cityHeroId, cityWeapon);
+        try {
+            return CityEntrySession.restore(cityHeroId, cityWeapon, saved.heroLevel, saved.cityEntries);
+        } catch (error) {
+            console.warn('[BattleSaveSystem] 城市词条快照无效，保留战斗并从当前等级重新累计', error);
+            this.cityEntryFallback = true;
+            return new CityEntrySession(cityHeroId, cityWeapon, saved.heroLevel);
+        }
     }
 
     /** 恢复本局增益，永不读取当前账号待生效道具。 */
@@ -386,6 +521,31 @@ export class BattleSaveSystem {
         try {
             this.restoreHeroBuild(snapshot);
             app.combatData.battleTimeSystem.restoreElapsedSeconds(snapshot.battleElapsedSeconds);
+            if (app.combatData.hasNavalSupport) {
+                app.combatData.navalSupport = this.readNavalSupport(snapshot);
+                app.combatData.barrageSupport = this.readNavalSupport(snapshot, true);
+            }
+            if (app.combatData.hasCityAirstrike) {
+                app.combatData.airstrikeRemaining = snapshot.airstrikeRemaining ?? 0;
+                app.combatData.strafeRemaining = snapshot.strafeRemaining === undefined ? 0 : snapshot.strafeRemaining;
+                /** 当前等级只限制可接受的最短历史冷却。 */
+                const data = app.combatData;
+                /** 各支援分别校验通用与专属倍率。 */
+                const entries = data.cityEntries;
+                /** 缺失字段沿用旧版完整冷却，异常值不影响已保存的剩余秒数。 */
+                const readCooldown = (saved: number, base: number, remaining: number, minimumScale: number) => {
+                    if (saved === undefined) return base;
+                    // 释放同帧存档时，战斗时钟先加再减可能使剩余秒数略大于原值。
+                    if (Number.isFinite(saved) && saved + 1e-8 >= remaining && saved >= base * minimumScale && saved <= base) return saved;
+                    console.warn('[BattleSaveSystem] 支援冷却快照异常，按基础时长显示进度');
+                    return base;
+                };
+                data.airstrikeCastCooldown = readCooldown(snapshot.airstrikeCastCooldown, data.airstrikeCooldown, data.airstrikeRemaining,
+                    entries ? entries.airstrikeCooldownScale : 1);
+                data.strafeCastCooldown = readCooldown(snapshot.strafeCastCooldown, data.strafeCooldown, data.strafeRemaining,
+                    entries ? entries.strafeCooldownScale : 1);
+            }
+            if (app.combatData.useCityRifle && snapshot.magazine !== undefined) this.restoreCityMagazine(snapshot);
             app.combatData.dropRegistrySystem.treasureLocation.rebaseRestoredTime(snapshot.battleElapsedSeconds);
             app.combatData.battleRemainTime = snapshot.battleRemainTime;
             // 旧存档的超时狂暴状态不再带入无时间限制的关卡。
@@ -434,7 +594,19 @@ export class BattleSaveSystem {
         this._localCacheMgr.remove(LocalCacheModule.BATTLE, this.getCacheKey(battleMode));
     }
 
-    /** 读取原始存档 */
+    /** 普通首关扣体力前取样。直玩不读取本地账号。 */
+    public get newCityTraining(): CityTraining | null {
+        return this._isEnabled ? freezeCityTraining(app.userModel.trainingSource) : null;
+    }
+
+    /** 直玩没有正式账号，旧进行局没有快照，两者均保留原路径。 */
+    public get cityTraining(): CityTraining | null {
+        if (!this.useCityRifle || !this._isEnabled) return null;
+        if (this._pendingSnapshot) return this._pendingSnapshot.cityTraining || null;
+        return this.newCityTraining;
+    }
+
+    /** 在自动清档分支外校验，异常保留原始档案。 */
     private readSnapshot(battleMode: BattleMode) {
         if (!this._isEnabled) {
             return null;
@@ -451,7 +623,87 @@ export class BattleSaveSystem {
         if (snapshot === null) {
             return null;
         }
+        if (snapshot.cityTraining !== undefined) {
+            if (battleMode !== BattleMode.NORMAL || snapshot.battleMode !== battleMode
+                || snapshot.mapId !== 1 || snapshot.useCityRifle !== true) throw new Error('[训练] 对局范围不符');
+            snapshot.cityTraining = restoreCityTraining(app.userModel.trainingSource.catalog, snapshot.cityTraining);
+        }
         return snapshot;
+    }
+
+    /** 枪型或职业损坏导致配置回退时，不能把原弹匣装入另一种容量的武器。 */
+    private restoreCityMagazine(snapshot: BattleSaveSnapshot) {
+        /** 缺少新版标记的旧档仍沿用原枪型与弹匣。 */
+        const data = app.combatData;
+        if ((snapshot.cityWeapon !== undefined && snapshot.cityWeapon !== data.cityWeapon)
+            || (snapshot.cityHeroId !== undefined && snapshot.cityHeroId !== data.cityHeroId)) {
+            console.warn('[BattleSaveSystem] 城市枪型或职业已回退，跳过不匹配的弹匣');
+            return;
+        }
+        /** 成长快照损坏且已回退时，保留基础容量内的合法余弹，不恢复失效扩容量。 */
+        const magazine = data.heroData.weapon.magazine;
+        /** 仅允许回退五级成长可解释的额外余弹。 */
+        const maxExtra = data.cityWeapon === 'hmg' ? 50 : data.cityWeapon === 'smg' ? 15 : data.cityWeapon === 'shotgun' ? 5 : 0;
+        if (maxExtra > 0 && this.cityEntryFallback
+            && snapshot.magazine && Number.isInteger(snapshot.magazine.rounds) && snapshot.magazine.rounds > magazine.capacity
+            && snapshot.magazine.rounds <= magazine.capacity + maxExtra && snapshot.magazine.reloadRemaining === 0) {
+            console.warn('[BattleSaveSystem] 武器成长已回退，余弹截至基础容量');
+            magazine.restore({ rounds: magazine.capacity, reloadRemaining: 0 });
+            return;
+        }
+        magazine.restore(snapshot.magazine);
+    }
+
+    /** 只舍弃异常的可选支援数据，旧档及其他战斗进度仍然可用。 */
+    private readNavalSupport(snapshot: BattleSaveSnapshot, barrage = false) {
+        /** 落区和序号来自持久化数据，必须在进入逐次结算前校验。 */
+        let state = barrage ? snapshot.barrageSupport : snapshot.navalSupport;
+        if (state === undefined) return null;
+        /** 只允许已有成长范围内、成对保存的舰炮参数。 */
+        const entries = app.combatData.cityEntries;
+        if (state && state.barrageCount !== undefined && (!barrage || !Number.isInteger(state.barrageCount)
+            || state.barrageCount < BARRAGE.count || state.barrageCount > (entries ? entries.barrageCount : BARRAGE.count))) {
+            console.warn('[BattleSaveSystem] 轰炸数量异常，已跳过该支援状态');
+            return null;
+        }
+        if (state && (state.focus !== undefined || state.count !== undefined)
+            && (barrage || !Number.isInteger(state.focus) || state.focus < 0 || state.focus > (entries ? entries.navalFocus : 0)
+                || !Number.isInteger(state.count) || state.count < NAVAL.duration || (state.count - NAVAL.duration) % 3 !== 0
+                || state.count > (entries ? entries.navalCount : NAVAL.duration))) {
+            console.warn('[BattleSaveSystem] 舰炮成长快照异常，已跳过该支援状态');
+            return null;
+        }
+        /** 旧档为十五次，单轮轰炸仍只允许一次。 */
+        const limit = barrage ? 1 : state && state.count !== undefined ? state.count : NAVAL.duration;
+        /** 与运行时采用同一分段，避免浮点尾差使临界时刻的快照被拒。 */
+        const elapsed = state ? snapshot.battleElapsedSeconds - state.start : 0;
+        const completed = Math.min(limit, Math.floor(NAVAL.progress(elapsed, limit)));
+        if (!state || !Number.isFinite(state.x) || !Number.isFinite(state.y)
+            || !Number.isFinite(state.start) || state.start < 0 || !Number.isFinite(elapsed) || elapsed < 0
+            || !Number.isFinite(state.damage) || state.damage < 0
+            || !Number.isInteger(state.next) || state.next < 0 || state.next > limit
+            || (barrage ? state.next === 1 && snapshot.battleElapsedSeconds < state.start + BARRAGE.delay : state.next > completed + 1)) {
+            console.warn('[BattleSaveSystem] 陆战队支援快照异常，已跳过该支援状态');
+            return null;
+        }
+        if (state.radius !== undefined || state.cooldown !== undefined) {
+            /** 旧档省略两个字段，已释放效果只允许使用当前等级以内的历史倍率。 */
+            const profile = barrage ? BARRAGE : NAVAL;
+            /** 分别按本技能当前等级校验，不把新成长补到旧施放。 */
+            const scale = !entries ? 1 : barrage ? entries.barrageCooldownScale : entries.navalCooldownScale;
+            const radiusScale = !entries ? 1 : barrage ? entries.barrageRadiusScale : entries.blastScale;
+            if (!Number.isFinite(state.radius) || state.radius < profile.radius || state.radius > profile.radius * radiusScale
+                || !Number.isFinite(state.cooldown) || state.cooldown > profile.cooldown || state.cooldown < profile.cooldown * scale) {
+                console.warn('[BattleSaveSystem] 陆战队落区或冷却异常，使用基础范围和冷却');
+                state = { ...state, radius: undefined, cooldown: undefined };
+            }
+        }
+        if (barrage) {
+            // 落地前保存的有效指令可继续，过期特效不重播伤害。
+            return { ...state, next: snapshot.battleElapsedSeconds >= state.start + BARRAGE.duration ? 1 : state.next };
+        }
+        // 保留当前分段尚未结算的一次，不重放之前的过期次数。
+        return { ...state, next: Math.max(completed, state.next) };
     }
 
     /** 校验存档前加载目标波次，加载失败不视为存档损坏。 */
@@ -467,7 +719,7 @@ export class BattleSaveSystem {
     }
 
     /** 校验局内存档与当前配置是否匹配 */
-    private async validateSnapshot(snapshot: BattleSaveSnapshot, expectedBattleMode: BattleMode) {
+    private async validateSnapshot(snapshot: BattleSaveSnapshot, expectedBattleMode: BattleMode, stillCurrent?: () => boolean) {
         if (snapshot.combatValueScale !== undefined && snapshot.combatValueScale !== 10) {
             throw new Error(`[BattleSaveSystem] 战斗数值尺度不兼容: scale=${snapshot.combatValueScale}`);
         }
@@ -766,6 +1018,7 @@ export class BattleSaveSystem {
         /** 完整校验后才换算旧战斗的剩余生命，并与背包清理共用一次保存 */
         const combatValuesMigrated = this.migrateCombatValues(snapshot);
         if (endlessRulesMigrated || combatValuesMigrated || snapshot.battleBackpack !== undefined && snapshot.battleBackpack.length !== backpackCount) {
+            if (stillCurrent && !stillCurrent()) return;
             this._localCacheMgr.setObject(LocalCacheModule.BATTLE, this.getCacheKey(snapshot.battleMode), snapshot);
         }
     }
@@ -1017,6 +1270,6 @@ export class BattleSaveSystem {
             Math.min(snapshot.heroExperience * experienceRatio, needExp - 1),
             snapshot.totalBattleExperience * experienceRatio,
         );
-        heroStats.currentHp = snapshot.heroHp;
+        heroStats.restoreBattleHealth(snapshot.heroHp, snapshot.battleElapsedSeconds);
     }
 }

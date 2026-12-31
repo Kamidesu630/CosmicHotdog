@@ -1,5 +1,6 @@
 import { Color, EventTouch, isValid, JsonAsset, Label, Mask, Node, Sprite, SpriteFrame, UITransform, view } from 'cc';
 import app from '../../app';
+import { LobbyHud } from './lobbyHud';
 import { AppEventType } from '../../appEventType';
 import { BaseWindow } from '../../framework/base/baseWindow';
 
@@ -27,6 +28,10 @@ interface Layer {
 const tabs = ['05_Shop', '02_Equipment', '01_Home', '03_Character', '04_Talent'];
 /** 仅保留会话内的浏览选择，不写入出战存档。 */
 export class LobbyPage {
+    /** 大厅引导和全部底栏共用的已通关门槛。 */
+    static readonly unlock = {hero:3,stats:2};
+    /** 顶栏展示与触控。 */
+    hud: LobbyHud;
     /** 当前浏览的角色，零表示尚未选择 */
     static heroId = 0;
     /** 居中的设计画布 */
@@ -37,6 +42,10 @@ export class LobbyPage {
     private readonly frames = new Map<string, SpriteFrame>();
     /** 横向跳转期间锁定底栏 */
     private switching = false;
+    /** 交易窗口在目标页加载完成前禁止接收新的购买手势。 */
+    get isSwitching() { return this.switching || this.opening || this.hud.opening; }
+    /** 大厅独立窗口加载中。 */
+    opening = false;
 
     static async load(name: string) {
         /** 当前页面实例 */
@@ -46,7 +55,7 @@ export class LobbyPage {
         const asset = await app.loadResMgr.loadAsset<JsonAsset>(name, JsonAsset, 'lobbyArt');
         /** 图层顺序与该页需要的图片名 */
         const layout = asset.json as { frames: string[], layers: Layer[] };
-        await Promise.all(layout.frames.map(async id => {
+        await Promise.all(Array.from(new Set([...layout.frames,...LobbyHud.frames])).map(async id => {
             page.frames.set(id, await app.loadResMgr.loadAsset<SpriteFrame>(id + '/spriteFrame', SpriteFrame, 'lobbyArt'));
         }));
         return { page, layout };
@@ -64,6 +73,53 @@ export class LobbyPage {
         layout.layers.forEach(layer => page.add(layer));
         /** 底栏起点取最后一个面板，避免误用列表内的图标 */
         const nav = layout.layers.map(layer => layer.id).lastIndexOf('panel');
+        // 五页共用底栏，第五项统一使用正式名称。
+        page.text(nav + 15, '训练');
+        /** 顶栏固定在屏幕上沿，保留各业务页面的原图层索引。 */
+        const home = name === '01_Home';
+        if (home) {
+            for (let index=2;index<=17;index++) page.layers[index].active = false;
+        }
+        page.hud = new LobbyHud(page,home);
+        // 在目标按钮执行前拦截跨页和未决账号写入，保留训练页退出。
+        page.root.on(Node.EventType.TOUCH_END, (event: EventTouch) => {
+            if (owner.isClosing || page.isSwitching) {
+                event.propagationStopped = true;
+                return;
+            }
+            if (!app.userModel.trainingWriteBlocked) return;
+            if (!home && event.target === page.layers[nav+7]) return;
+            if (name === '04_Talent' && (event.target === page.layers[5] || event.target.name === 'trainingContent')) return;
+            event.propagationStopped = true;
+            app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW,'账号待核对，请重启后再试');
+        }, owner, true);
+        /** 导航锁只控制显示，点击仍可查看具体解锁关卡。 */
+        const locks = [3,4].map(index=>{
+            /** 页签切图和右上锁标。 */
+            const icon = page.layers[nav+2+3*index].getComponent(Sprite);
+            const badge = new Node('navLock');
+            badge.layer = page.root.layer;
+            page.layers[nav+1+3*index].addChild(badge);
+            badge.setPosition(40,38);
+            badge.addComponent(UITransform).setContentSize(35,35);
+            const lock = badge.addComponent(Sprite);
+            lock.sizeMode = Sprite.SizeMode.CUSTOM;
+            lock.spriteFrame = page.frame('lock');
+            return {icon,badge,index};
+        });
+        /** 挂载时和关卡进度变化时同步，监听随窗口释放。 */
+        const refresh = () => {
+            page.hud.refresh();
+            for (const {icon,badge,index} of locks) {
+                badge.active = app.userModel.highestClearedMapId < LobbyPage.unlockMap(index);
+                icon.grayscale = badge.active;
+            }
+        };
+        refresh();
+        for (const event of [AppEventType.GAME_UPDATE_GOLD,AppEventType.UPDATE_LEVEL_RECORD_EVENT,
+            AppEventType.UPDATE_HERO_PROFILE_EVENT,AppEventType.UPDATE_HERO_DISPLAY_EVENT]) {
+            app.notification.on(event,refresh,owner);
+        }
         /** 屏幕尺寸改变时重新定位背景和底栏 */
         const fit = () => {
             /** 可视范围与等比缩放系数 */
@@ -73,7 +129,24 @@ export class LobbyPage {
             page.root.setScale(scale, scale, 1);
             /** 背景铺满长屏，底栏紧贴屏幕下边 */
             const extra = size.height / scale / 2 - 667;
+            page.hud.root.setPosition(0,667+extra);
+            if (!home && name !== '04_Talent') {
+                /** 仅在 1334 短屏附近压缩标题，避免碰到顶栏、角色名和商店柜台。 */
+                const title = name === '05_Shop' ? 3 : 5;
+                const center = Math.max(109,136-extra);
+                const factor = Math.min(1,0.72+extra/150);
+                page.layers[title].setPosition(0,667-center);
+                page.layers[title].setScale(factor,factor,1);
+                page.layers[title+1].setPosition(0,669-center);
+                page.layers[title+1].setScale(factor,factor,1);
+                if (name === '05_Shop') {
+                    page.layers[5].setPosition(-306,667-center);
+                    page.layers[5].setScale(0.87,0.87,1);
+                }
+            }
             page.layers[0].parent.getComponent(UITransform).setContentSize(size.width / scale, size.height / scale);
+            /** 五页第 1 层均为全屏渐变 shade，按背景裁切区拉伸，避免长屏露出渐变边缘。 */
+            page.layers[1].getComponent(UITransform).setContentSize(size.width / scale, size.height / scale);
             /** 背景按长边等比铺满 */
             const cover = Math.max(size.width / scale / 750, size.height / scale / 1334);
             page.layers[0].setScale(cover, cover, 1);
@@ -90,11 +163,15 @@ export class LobbyPage {
             /** 主页单独绑定入口以保留解锁引导 */
             const current = tabs.indexOf(name);
             tabs.forEach((_, index) => page.click(nav + 1 + index * 3, () => page.navigate(owner, current, index)));
-            /** 商店和天赋页的返回按钮 */
+            /** 商店和训练页的返回按钮 */
             const back = layout.layers.findIndex(layer => layer.id === 'back');
             if (back >= 0) page.click(back, () => page.navigate(owner, current, 2));
         }
         return page;
+    }
+
+    private static unlockMap(index: number) {
+        return index === 3 ? LobbyPage.unlock.hero : index === 4 ? LobbyPage.unlock.stats : 0;
     }
 
     private async navigate(owner: BaseWindow, current: number, index: number) {
@@ -103,8 +180,8 @@ export class LobbyPage {
             owner.closeSelf();
             return;
         }
-        /** 角色和天赋遵循大厅关卡解锁条件 */
-        const mapId = index === 3 ? 3 : index === 4 ? 2 : 0;
+        /** 角色和训练遵循大厅关卡解锁条件 */
+        const mapId = LobbyPage.unlockMap(index);
         if (app.userModel.highestClearedMapId < mapId) {
             /** 对应关卡的章节和小关编号 */
             const map = app.dataConfig.getTable<Record<string, { bigLevel: number; smallLevel: number }>>('mapData')[String(mapId)];

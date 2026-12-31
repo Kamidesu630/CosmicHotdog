@@ -1,5 +1,7 @@
 ﻿import { _decorator, assetManager, ImageAsset, isValid, Label, Node, ScrollView, Sprite, SpriteFrame, Texture2D, UITransform } from 'cc';
 import app from '../../app';
+import { Color } from 'cc';
+import { LobbyEquipmentSkin } from './equipPopWindow';
 import { VerticalVirtualList } from '../../framework/base/verticalVirtualList';
 import { HERO_AVATAR_PROFILE_PREFIX, IaaRankItem } from '../../framework/manager/iaaMgr';
 import { CommonPopupWindow } from './commonPopupWindow';
@@ -69,10 +71,12 @@ export class RankPopWindow extends CommonPopupWindow {
     private _modeImages: Node[] = [];
     /** 排行数值单位文本 */
     private _unitLabel: Label;
-    /** 前三名排名图标 */
-    private _rankIconFrames: SpriteFrame[] = [];
-    /** 前三名及普通排行背景 */
-    private _rankBackgroundFrames: SpriteFrame[] = [];
+    /** 大厅独立切图 */
+    private readonly _skin = new LobbyEquipmentSkin();
+    /** 无数据或等待中的列表说明 */
+    private _status: Label;
+    /** 前三名色章承托真实名次 */
+    private readonly _badges = ['slot_gold', 'slot_gray', 'slot_blue'];
     /** 排名样式加载任务，同一窗口只加载一次 */
     private _rankStyleTask: Promise<void>;
     /** 当前榜单请求序号，用于丢弃切榜或销毁后的异步结果 */
@@ -115,10 +119,19 @@ export class RankPopWindow extends CommonPopupWindow {
             title: '排行榜',
             closeCallback: this.closeWindow.bind(this),
         });
+        // 保留原两片拦截层与关闭按钮。
+        for (const sprite of background.getComponentsInChildren(Sprite)) sprite.spriteFrame = null;
+        this._skin.text(background.getChildByName('close').getChildByName('btn'), 'cross', '×', 52)
+            .getComponent(Label).color = Color.WHITE;
+        this._status = this._skin.text(this.node, 'rankStatus', '', 30).getComponent(Label);
+        this._status.node.setPosition(0, -76);
         this._unitLabel = this.views['txt_3'].getComponent(Label);
+        for (const heading of this._unitLabel.node.parent.children) {
+            heading.getComponent(Label).color = new Color(201, 222, 243);
+        }
         this.initializeModeTags();
         this.initializeRankVirtualList();
-        this.renderRankList([]);
+        this.renderRankList([], true);
         this._rankStyleTask = this.loadRankStyleFrames();
         this.loadRankView(data);
     }
@@ -139,7 +152,7 @@ export class RankPopWindow extends CommonPopupWindow {
                 if (this._modeIndex === index) return;
                 this._modeIndex = index;
                 this.refreshModeSelection();
-                this.renderRankList([]);
+                this.renderRankList([], true);
                 this.loadRankView();
             });
         }
@@ -154,6 +167,10 @@ export class RankPopWindow extends CommonPopupWindow {
             /** 标签显示缩放 */
             const scale = selected ? 1.2 : 1;
             this._modeImages[index].active = selected;
+            /** 金底页签配深色字 */
+            const caption = this._modeImages[index].parent.getChildByName('txt').getComponent(Label);
+            caption.enableOutline = false;
+            caption.color = selected && this._skin.frame('tab_on') ? new Color(40, 26, 10) : Color.WHITE;
             this._modeTags[index].setScale(scale, scale, this._modeTags[index].scale.z);
         }
         this._unitLabel.string = this._modeUnits[this._modeIndex];
@@ -166,21 +183,45 @@ export class RankPopWindow extends CommonPopupWindow {
 
     /** 并行加载排名图标和背景，复用资源管理器缓存 */
     private async loadRankStyleFrames() {
-        /** 本窗口使用的全部排名样式资源路径 */
-        const paths = [
-            'img/icon_leaderboard_rank_1/spriteFrame',
-            'img/icon_leaderboard_rank_2/spriteFrame',
-            'img/icon_leaderboard_rank_3/spriteFrame',
-            'img/bg_leaderboard_rank_1/spriteFrame',
-            'img/bg_leaderboard_rank_2/spriteFrame',
-            'img/bg_leaderboard_rank_3/spriteFrame',
-            'img/bg_leaderboard_rank_4/spriteFrame',
-        ];
-        /** 并行加载后的排名样式精灵帧 */
-        const frames = await Promise.all(paths.map(path =>
-            app.loadResMgr.loadAsset<SpriteFrame>(path, SpriteFrame, 'rankWindow')));
-        this._rankIconFrames = frames.slice(0, 3);
-        this._rankBackgroundFrames = frames.slice(3);
+        await this._skin.load(['panel', 'title', 'btn_dark', 'tab_on', 'tab_off', 'bar', 'avatar', 'helmet', 'rank', ...this._badges]);
+        if (!isValid(this.node, true) || this.isClosing) return;
+        /** 背景和铭牌 */
+        const background = this.views['windowBg'].getChildByName('windowBg');
+        this._skin.image(background.getChildByName('bg_2'), 'panel', 680, 924);
+        this._skin.image(background.getChildByName('close').getChildByName('btn').getChildByName('img'), 'btn_dark', 82, 82);
+        /** 标题 */
+        const title = background.getChildByName('title');
+        this._skin.image(title, 'title', 420, 100);
+        title.getChildByName('titleTxt').getComponent(Label).color = new Color(255, 219, 101);
+        /** 原灯笼节点改为空榜图标 */
+        const badge = background.getChildByName('bg_3');
+        badge.parent = this._status.node;
+        badge.setPosition(0, 112);
+        this._skin.image(badge, 'rank', 122, 122);
+        for (const selected of this._modeImages) {
+            this._skin.image(selected.parent.getChildByName('img_1'), 'tab_off', 178, 78);
+            this._skin.image(selected, 'tab_on', 178, 78);
+        }
+        this.refreshModeSelection();
+        this._defaultAvatarSpriteFrame = this._skin.frame('helmet');
+        for (const [row, runtime] of this._rankItemRuntimeMap) {
+            this._skin.image(runtime.backgroundSprite.node, 'bar', 530, 112);
+            this._skin.image(row.getChildByName('headBg'), 'avatar', 92, 92);
+            this._skin.image(runtime.avatarSprite.node, 'helmet', 72, 72);
+            runtime.rankIconSprite.node.setSiblingIndex(1);
+            this._skin.image(runtime.rankIconSprite.node, 'slot_gold', 68, 68);
+            runtime.rankLabel.node.getComponent(UITransform).setContentSize(84, 52);
+            runtime.nameLabel.fontSize = 25;
+            runtime.nameLabel.lineHeight = 31;
+            runtime.nameLabel.node.setPosition(-65, 0);
+            runtime.nameLabel.node.getComponent(UITransform).setContentSize(170, 94);
+            runtime.valueLabel.node.getComponent(UITransform).setContentSize(126, 50);
+            for (const label of [runtime.nameLabel, runtime.valueLabel, runtime.rankLabel]) {
+                label.enableOutline = false;
+                label.color = Color.WHITE;
+            }
+            runtime.valueLabel.color = new Color(255, 219, 101);
+        }
     }
 
     /** 加载榜单数据并刷新列表 */
@@ -219,7 +260,9 @@ export class RankPopWindow extends CommonPopupWindow {
     }
 
     /** 使用服务端排名刷新全部榜单 */
-    private renderRankList(sourceRankList: RankItemData[]) {
+    private renderRankList(sourceRankList: RankItemData[], pending = false) {
+        this._status.node.active = sourceRankList.length === 0;
+        this._status.string = pending ? '正在加载榜单…' : '暂无排行数据';
         this._rankScrollView.scrollToTop(0);
         this._rankVirtualList.setDataList(sourceRankList.slice(0, RANK_MAX_COUNT));
     }
@@ -272,11 +315,9 @@ export class RankPopWindow extends CommonPopupWindow {
         rankItemRuntime.valueLabel.string = String(rankItemData.value);
         /** 是否使用前三名图标和专属背景 */
         const isTopRank = rankItemData.rank >= 1 && rankItemData.rank <= 3;
-        rankItemRuntime.rankLabel.node.active = !isTopRank;
         rankItemRuntime.rankLabel.string = String(rankItemData.rank);
         rankItemRuntime.rankIconSprite.node.active = isTopRank;
-        if (isTopRank) rankItemRuntime.rankIconSprite.spriteFrame = this._rankIconFrames[rankItemData.rank - 1];
-        rankItemRuntime.backgroundSprite.spriteFrame = this._rankBackgroundFrames[isTopRank ? rankItemData.rank - 1 : 3];
+        if (isTopRank) rankItemRuntime.rankIconSprite.spriteFrame = this._skin.frame(this._badges[rankItemData.rank - 1]);
         this.loadRankItemAvatar(rankItemRuntime, rankItemData.profile);
     }
 
@@ -357,10 +398,12 @@ export class RankPopWindow extends CommonPopupWindow {
         }
         await app.heroRuntimeData.ensureInitialized();
         const heroRuntime = app.heroRuntimeData.getHeroRuntime(heroId);
+        /** 与大厅展示角色保持相同编号和头像 */
+        const localFace = heroId === 1 || heroId === 2;
         const heroAvatarSpriteFrame = await app.loadResMgr.loadAsset<SpriteFrame>(
-            `${heroRuntime.headPath}/spriteFrame`,
+            localFace ? (heroId === 1 ? 'airborne_face' : 'marine_face') + '/spriteFrame' : `${heroRuntime.headPath}/spriteFrame`,
             SpriteFrame,
-            heroRuntime.bundle,
+            localFace ? 'lobbyArt' : heroRuntime.bundle,
         );
         this._heroAvatarSpriteFrameMap.set(heroId, heroAvatarSpriteFrame);
         return heroAvatarSpriteFrame;

@@ -5,6 +5,7 @@ import { AppEventType } from '../appEventType';
 import { BaseView } from '../framework/base/baseView';
 import { MapInitSystems } from './battle/systems/mapInitSystems';
 import { BattlePauseReason } from './battle/systems/battlePauseSystem';
+import { CityEntryWindow } from './battle/ui/EntrySelect/cityEntryWindow';
 import { HomeWindowWarmupSystem } from './globalSystem/homeWindowWarmupSystem';
 import { BattleWindowWarmupSystem } from './globalSystem/battleWindowWarmupSystem';
 import { BattleMode, GameOverReason } from '../model/combatData';
@@ -287,7 +288,18 @@ export class GameView extends BaseView {
     private async startFirstGameBattle() {
         app.combatData.battleMode = BattleMode.NORMAL;
         /** 首次进入标记尚未写入时，也不能覆盖已经保存的正式对局 */
-        const hasUsableSave = await app.battleSaveSystem.hasUsableSave(BattleMode.NORMAL);
+        let hasUsableSave: boolean;
+        /** 首次进入也在体力扣除前校验，已有存档绝不读当前账号训练。 */
+        let cityTraining: import('../model/trainingModel').CityTraining | null = null;
+        try {
+            hasUsableSave = await app.battleSaveSystem.hasUsableSave(BattleMode.NORMAL);
+            if (!hasUsableSave) cityTraining = app.battleSaveSystem.newCityTraining;
+        } catch (error) {
+            console.warn('[首关] 记录无法核对', error);
+            await this.initHome(true);
+            app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW, '记录无法核对，已保留存档');
+            return;
+        }
         /** 新局入场体力，续局不重复扣除 */
         const physicalCost = hasUsableSave ? 0
             : app.dataConfig.getTable<Record<string, { physical: number }>>('mapData')['1'].physical;
@@ -302,7 +314,7 @@ export class GameView extends BaseView {
             }
         }
         try {
-            await this.startNormalGame();
+            await this.startNormalGame(cityTraining ? { cityTraining } : undefined);
         } catch (error) {
             if (physicalCost > 0) app.userModel.addPhysical(physicalCost, '首局加载失败退回');
             throw error;
@@ -380,9 +392,23 @@ export class GameView extends BaseView {
     }
 
     /** 创建并进入当前战斗 */
-    private async enterCurrentBattle() {
+    private async enterCurrentBattle(training?: import('../model/trainingModel').CityTraining) {
         /** 本次是否恢复已有局内存档 */
         const isResumingBattle = app.battleSaveSystem.hasPendingResume;
+        app.combatData.useCityRifle = app.battleSaveSystem.useCityRifle;
+        app.combatData.cityTraining = app.combatData.useCityRifle
+            ? (isResumingBattle || !training ? app.battleSaveSystem.cityTraining : training) : null;
+        if (app.combatData.useCityRifle) {
+            /** 在消费续局快照前恢复控制，不改局外设置。 */
+            const controls = app.battleSaveSystem.cityControls;
+            app.combatData.autoPlay.setEnabled(controls.move);
+            app.combatData.cityAutoSupport = controls.support;
+        }
+        app.userModel.cityResumeHeroId = app.combatData.useCityRifle && isResumingBattle
+            ? app.battleSaveSystem.pendingHeroId : 0;
+        app.combatData.cityHeroId = app.battleSaveSystem.cityHeroId;
+        app.combatData.cityWeapon = app.battleSaveSystem.cityWeapon;
+        app.combatData.cityEntries = app.combatData.useCityRifle ? app.battleSaveSystem.createCityEntries() : null;
         app.combatData.beginBattleEquipment(isResumingBattle ? app.battleSaveSystem.pendingEquipment : undefined);
         app.combatData.battleBuffs = isResumingBattle ? app.battleSaveSystem.pendingBattleBuffs : app.userModel.pendingBattleBuffs;
         app.combatData.initializeAffixRerollRemainCount(app.gameRulesConfig.defaultAffixRerollCount);
@@ -422,6 +448,18 @@ export class GameView extends BaseView {
         await app.uiMgr.showView(AppEventType.GAME_TOUCH_WINDOW, this.node);
         await app.uiMgr.showView(AppEventType.GAME_BATTLE_COMMON_UI_WINDOW, this.node);
         await mapInitScript.waitUntilReady();
+        if (app.combatData.cityEntries) {
+            /** HUD 随本局销毁，设置窗口仍由上层窗口管理器控制。 */
+            const hud = app.combatData.commonBattleHUD.node;
+            /** 在英雄、存档和 HUD 全部就绪后绑定当前手牌。 */
+            const layer = new Node('CityEntryLayer');
+            layer.layer = hud.layer;
+            hud.addChild(layer);
+            layer.addComponent(CityEntryWindow).initUI({
+                settingBusy: () => this._battleSettingOpeningRequestVersion === this._battleSettingRequestVersion
+                    || this._battleSettingWindow !== null,
+            });
+        }
         // 地图和HUD同时就绪才启动分帧任务，避免重开时地图先完成并访问未创建的界面。
         if (app.directPlayMgr.isActive && !app.directPlayMgr.hasPlayerEntered) {
             app.combatData.battlePauseSystem.resetToPaused(BattlePauseReason.DIRECT_AD);
@@ -459,7 +497,7 @@ export class GameView extends BaseView {
     }
 
     /** 启动正常游戏模式 */
-    public async startNormalGame(data?: { endlessFreeEntryDate: number }) {
+    public async startNormalGame(data?: { endlessFreeEntryDate: number } | { cityTraining: import('../model/trainingModel').CityTraining }) {
         app.uiMgr.invalidateWindowRequests(AppEventType.GAME_BATTLE_PREP_WINDOW);
         if (this._isBattleTransitionRunning) {
             return;
@@ -471,7 +509,7 @@ export class GameView extends BaseView {
         app.uiMgr.showLoadingGameWindow();
         app.uiMgr.setLoadingGameWindowDescription('正在准备战斗资源...');
         try {
-            await this.enterCurrentBattle();
+            await this.enterCurrentBattle(data && 'cityTraining' in data ? data.cityTraining : undefined);
             if (!app.directPlayMgr.isActive || app.directPlayMgr.hasPlayerEntered) {
                 app.audioMgr.playBattleAudio();
             }
@@ -481,7 +519,7 @@ export class GameView extends BaseView {
                 app.directPlayMgr.markBattleReady();
             }
             // 只有免费新局携带日期；地图、HUD和入场流程全部成功后才扣次。
-            if (data !== undefined) {
+            if (data !== undefined && 'endlessFreeEntryDate' in data) {
                 if (app.combatData.battleMode !== BattleMode.ENDLESS) throw new Error('[GameView] 无尽免费授权不能用于普通模式');
                 app.userModel.consumeEndlessFreeEntry(data.endlessFreeEntryDate);
             }
@@ -525,6 +563,15 @@ export class GameView extends BaseView {
         if (this._isBattleTransitionRunning) {
             return;
         }
+        /** 重开也是新局，旧局销毁前完成核对。 */
+        let training: import('../model/trainingModel').CityTraining | null = null;
+        try {
+            if (app.battleSaveSystem.useCityRifle) training = app.battleSaveSystem.newCityTraining;
+        } catch (error) {
+            console.warn('[训练] 无法重开', error);
+            app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW, '训练记录无法核对，未扣体力');
+            return;
+        }
         if (!this.tryConsumeCurrentMapPhysical()) {
             return;
         }
@@ -536,7 +583,7 @@ export class GameView extends BaseView {
         try {
             await this.exitCurrentBattleAndClearObjectPools();
             app.combatData.isBattleFlowActive = true;
-            await this.enterCurrentBattle();
+            await this.enterCurrentBattle(training);
             app.audioMgr.playBattleAudio();
             app.uiMgr.completeLoadingGameWindow();
         } catch (error) {
@@ -574,16 +621,20 @@ export class GameView extends BaseView {
         }
         this._battleSettingOpeningRequestVersion = requestVersion;
         initData.onClosed = this.onBattleSettingWindowClosed.bind(this);
-        const window = await app.uiMgr.showWindow(AppEventType.GAME_SETTING_WINDOW, initData);
-        if (this._battleSettingOpeningRequestVersion === requestVersion) {
-            this._battleSettingOpeningRequestVersion = -1;
+        /** 加载异常时也要释放本次请求，避免选牌遮罩一直等待设置。 */
+        let settingWindow: SettingWindow;
+        try {
+            settingWindow = await app.uiMgr.showWindow(AppEventType.GAME_SETTING_WINDOW, initData) as SettingWindow;
+        } finally {
+            if (this._battleSettingOpeningRequestVersion === requestVersion) {
+                this._battleSettingOpeningRequestVersion = -1;
+            }
         }
-        if (window === null) {
+        if (settingWindow === null) {
             return;
         }
 
         /** 本次创建完成时可能已进入死亡或失败结算流程 */
-        const settingWindow = window as SettingWindow;
         if (requestVersion !== this._battleSettingRequestVersion) {
             settingWindow.closeSelf();
             return;
@@ -986,6 +1037,7 @@ export class GameView extends BaseView {
         await this.waitForNodeDestroyFlush();
         app.objectPoolManager.clearAllPools(true);
         app.combatData.resetBattleRuntimeState();
+        app.userModel.cityResumeHeroId = 0;
     }
 
     /** 等待节点销毁在当前帧内完成 */

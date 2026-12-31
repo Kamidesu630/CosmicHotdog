@@ -1,7 +1,7 @@
 'use strict';
 /** 测试入口、断言与正式方法提取器。 */
 const test = require('node:test'), assert = require('node:assert/strict');
-const { extractClass } = require('./phase0TestHelpers.cjs');
+const { extractClass, load } = require('./phase0TestHelpers.cjs');
 
 test('死亡退出后连续重开，地图先就绪时保持暂停，HUD加载完成才恢复刷怪', async () => {
     /** 连续重开及直玩广告入场，共享应用入口模拟清理后的空HUD。 */
@@ -27,6 +27,7 @@ test('死亡退出后连续重开，地图先就绪时保持暂停，HUD加载�
     const MapInit = extractClass('assets/script/game/battle/systems/mapInitSystems.ts', ['initMap'], {
         app, BattlePauseSystem: Pause, BattlePauseReason: { DIRECT_AD: 'directAd' },
         BattleTimeSystem: class { reset() {} }, TreasureBoxSystem: class { restoreSaveData() {} async prepare() {} },
+        CITY_MAP_BUNDLE: load('assets/script/game/battle/systems/mapGeneration/cityRoadLayout.ts').CITY_MAP_BUNDLE,
         MAP_PREFAB_PATH: 'map', CHUNK_SIZE: 10, Prefab: class {}, console: { log() {} },
     });
     /** 正式入场流程，不以测试替身改变HUD和地图之间的依赖关系。 */

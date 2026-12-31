@@ -3,6 +3,100 @@ import type { WeaponLoadout } from '../../../model/equipmentData';
 import { WeaponFeatureKey, validateWeaponFeatures } from '../../../model/weaponEquipmentFeatures';
 import { WeaponEntryLevelRuntime } from '../../../cfg/weaponEntryRuntimeData';
 
+/** 弹匣只保存余弹与剩余战斗秒数，离线不推进。 */
+export interface MagazineSave {
+    /** 当前余弹 */
+    rounds: number;
+    /** 剩余换弹时间 */
+    reloadRemaining: number;
+}
+
+/** 按战斗时钟结算换弹，不依赖帧更新或施法组件的生命周期。 */
+export class WeaponMagazine {
+    /** 陆战队按原始弹匣容量加成一次，暂按最近整数取整。 */
+    public static forCity(rounds: number, reload: number) {
+        /** 先确定初始弹量，恢复存档前按已取得的等级设置容量。 */
+        const magazine = new WeaponMagazine(app.combatData.cityHeroId === 2 ? Math.round(rounds * 1.1) : rounds, reload);
+        magazine.refreshCityCapacity();
+        return magazine;
+    }
+
+    /** 尚未发射的弹数 */
+    private ammo: number;
+    /** 换弹完成时的战斗时间 */
+    private readyAt = 0;
+    /** 词条提供的额外容量，不参与角色初始加成。 */
+    private extraRounds = 0;
+
+    constructor(private readonly initialCapacity: number, public readonly reloadSeconds: number) {
+        this.ammo = initialCapacity;
+    }
+
+    public get capacity() {
+        return this.initialCapacity + this.extraRounds;
+    }
+
+    /** 保留原霰弹枪容量刷新入口。 */
+    public refreshShotgunCapacity() {
+        if (app.combatData.cityWeapon === 'shotgun') this.refreshCityCapacity();
+    }
+
+    /** SG-02、SMG-01、MG-01 暂定每级增加一、三、十发，不赠余弹，不重置在途换弹。 */
+    public refreshCityCapacity() {
+        /** 只按选定武器的本局等级重算。 */
+        const data = app.combatData;
+        if (!data.useCityRifle || !data.cityEntries
+            || (data.cityWeapon !== 'shotgun' && data.cityWeapon !== 'smg' && data.cityWeapon !== 'hmg')) return;
+        // 已完成的换弹按旧上限锁定余弹，即使尚未开火，也与此刻先保存再恢复的结果一致。
+        this.ammo = this.rounds;
+        this.extraRounds = data.cityWeapon === 'hmg' ? 10 * data.cityEntries.level('MG-01')
+            : data.cityWeapon === 'smg' ? 3 * data.cityEntries.level('SMG-01') : data.cityEntries.level('SG-02');
+    }
+
+    public get reloadRemaining() {
+        // 浮点减法可能在最后一发的同帧略超时长，保存与显示共用边界。
+        return this.ammo > 0 ? 0 : Math.min(this.reloadSeconds,
+            Math.max(0, this.readyAt - app.combatData.battleTimeSystem.elapsedSeconds));
+    }
+
+    public get rounds() {
+        return this.ammo === 0 && this.reloadRemaining === 0 ? this.capacity : this.ammo;
+    }
+
+    /** 出池并确认本发有效后扣弹，最后一发立即开始换弹。 */
+    public tryFire() {
+        /** 当前可用弹数，含刚完成换弹的整匣。 */
+        const available = this.rounds;
+        if (available === 0) return false;
+        this.ammo = available - 1;
+        if (this.ammo === 0) {
+            /** 仅在空仓时按当前等级确定本轮时长，暂定每级缩短基础时间的百分之八。 */
+            const data = app.combatData;
+            /** 仅读取当前枪型的换弹等级。 */
+            const id = data.cityWeapon === 'hmg' ? 'MG-02' : data.cityWeapon === 'rifle' ? 'AR-02'
+                : data.cityWeapon === 'smg' ? 'SMG-04' : null;
+            /** 在途换弹只读原定结束时刻，续局不再次缩短。 */
+            const scale = data.useCityRifle && id && data.cityEntries ? 1 - 0.08 * data.cityEntries.level(id) : 1;
+            this.readyAt = data.battleTimeSystem.elapsedSeconds + this.reloadSeconds * scale;
+        }
+        return true;
+    }
+
+    public snapshot(): MagazineSave {
+        return { rounds: this.rounds, reloadRemaining: this.reloadRemaining };
+    }
+
+    public restore(data: MagazineSave) {
+        if (!data || !Number.isInteger(data.rounds) || data.rounds < 0 || data.rounds > this.capacity ||
+            !Number.isFinite(data.reloadRemaining) || data.reloadRemaining < 0 || data.reloadRemaining > this.reloadSeconds ||
+            (data.rounds === 0) !== (data.reloadRemaining > 0)) {
+            throw new Error('[WeaponMagazine] 弹匣存档非法');
+        }
+        this.ammo = data.rounds;
+        this.readyAt = app.combatData.battleTimeSystem.elapsedSeconds + data.reloadRemaining;
+    }
+}
+
 /** 英雄持有武器数据 */
 export interface HeroOwnedWeaponData {
     /** 武器槽位序号 */
@@ -21,6 +115,8 @@ export interface HeroOwnedWeaponData {
 
 /** 英雄武器根源数据 */
 export class HeroWeapon {
+    /** 仅启用枪械的对局持有弹匣，装备刷新时保持原进度。 */
+    public readonly magazine: WeaponMagazine;
     /** 本局开局武器绑定，局外换装不改变已开始的战斗 */
     private readonly _initialWeaponLoadout: Readonly<WeaponLoadout>;
 
@@ -32,7 +128,8 @@ export class HeroWeapon {
     /** 当前持有武器列表 */
     private _ownedWeaponList: HeroOwnedWeaponData[] = [];
 
-    constructor(loadout: WeaponLoadout) {
+    constructor(loadout: WeaponLoadout, magazine?: WeaponMagazine) {
+        this.magazine = magazine;
         if (!Number.isSafeInteger(loadout.entryId) || loadout.entryId < 0 ||
             !Number.isFinite(loadout.skillDamageBonusPercent) || loadout.skillDamageBonusPercent < 0 ||
             (loadout.entryId === 0 && loadout.skillDamageBonusPercent !== 0)) {

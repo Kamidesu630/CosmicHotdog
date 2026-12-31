@@ -1,4 +1,5 @@
-import { Animation, AnimationClip, Label, Node, Sprite, UITransform } from 'cc';
+import { Animation, AnimationClip, isValid, Label, Node, Sprite, SpriteFrame, UITransform } from 'cc';
+import app from '../../../../app';
 
 /** 战斗经验面板 */
 export class ExpPanel {
@@ -16,6 +17,9 @@ export class ExpPanel {
 
     /** 常驻经验火焰节点 */
     private _effectNode: Node = null;
+
+    /** 城市进度亮点，保留父节点作为飞行目标与抵达缩放容器。 */
+    private _cityTip: Sprite = null;
 
     /** 火焰零进度横坐标 */
     private _effectStartPositionX: number = 0;
@@ -126,15 +130,35 @@ export class ExpPanel {
 
         /** 常驻火焰动画组件 */
         const effectAnimation = this._effectNode.getChildByName('blueFire').getComponent(Animation);
+        if (app.combatData.mapId !== 0 || app.combatData.isEndlessMode) {
+            /** 复用抵达时缩放的子树，正式关与无尽不播放旧序列帧。 */
+            const tip = effectAnimation.node.getChildByName('img').getComponent(Sprite);
+            this._cityTip = tip;
+            tip.spriteFrame = null;
+            /** 抵消原火焰基线下移的 3.109 设计点，保留飞行目标和抵达缩放。 */
+            tip.node.setPosition(0, 17.6, 0);
+            tip.node.setScale(1, 1, 1);
+            tip.node.getComponent(UITransform).setContentSize(108, 108);
+            this.loadCityTip(tip);
+            return;
+        }
         /** 常驻火焰动画状态 */
         effectAnimation.play();
         const effectAnimationState = effectAnimation.getState(effectAnimation.defaultClip.name);
         effectAnimationState.wrapMode = AnimationClip.WrapMode.Loop;
     }
 
-    /** 根据长条进度刷新火焰位置 */
+    /** HUD 与地图并发初始化，离场后不回填异步图帧。 */
+    private async loadCityTip(tip: Sprite) {
+        /** 城市经验进度端点图。 */
+        const frame = await app.loadResMgr.loadAsset<SpriteFrame>('cityFeedback/xpTip/spriteFrame', SpriteFrame, 'battleCommon');
+        if (isValid(tip, true)) tip.spriteFrame = frame;
+    }
+
+    /** 根据长条进度刷新游标位置 */
     private updateExpEffectPosition(fillRange: number) {
-        /** 火焰当前横坐标 */
+        if (this._cityTip) this._cityTip.enabled = fillRange > 0;
+        /** 游标当前横坐标 */
         const positionX = this._effectStartPositionX
             + (this._effectEndPositionX - this._effectStartPositionX) * fillRange;
         this._effectNode.setPosition(positionX, this._effectPositionY, 0);

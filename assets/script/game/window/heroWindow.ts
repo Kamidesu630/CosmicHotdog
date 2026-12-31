@@ -1,7 +1,8 @@
-import { _decorator, Animation, EventTouch, instantiate, isValid, Label, Node, RichText, Sprite, SpriteFrame, UITransform, Widget } from 'cc';
+import { _decorator, Animation, BlockInputEvents, Color, EventTouch, Graphics, instantiate, isValid, Label, Node, RichText, Sprite, SpriteFrame, tween, Tween, UITransform, Vec3, Widget } from 'cc';
 import { BaseWindow } from '../../framework/base/baseWindow';
 import app from '../../app';
 import { AppEventType } from '../../appEventType';
+import { CITY_SUPPORT_ICONS } from '../citySupportIcons';
 import { LobbyPage } from './lobbyPage';
 import { LobbyPortrait } from './lobbyPortrait';
 import { HERO_MAX_STAR } from '../../cfg/heroStarGrowthData';
@@ -16,6 +17,20 @@ export interface HeroEquipWindowData {
 
 /** 技能说明展开动画名称 */
 const SKILL_TIPS_IN_ANIMATION_NAME = 'descTipsIn';
+
+/** 首关初始能力，与局内词条叠加前的基础范围一致。 */
+const CITY_SKILLS = {
+    1: [
+        { name: '轻装上阵', icon: 'speed', desc: '被动：移动速度提高15%。' },
+        { name: '空袭支援', icon: CITY_SUPPORT_ICONS.airstrike, desc: '在300范围内选点，\n沿道路横向或纵向投下4枚航弹，\n每枚爆炸半径128。\n基础冷却150秒。' },
+        { name: '机炮扫射', icon: CITY_SUPPORT_ICONS.strafe, desc: '在300范围内选点，\n从落点沿瞄准方向向前扫射。\n长480，宽128。\n基础冷却20秒。' },
+    ],
+    2: [
+        { name: '扩容弹匣', icon: 'attack', desc: '被动：所有武器初始弹容量提高10%，\n四舍五入至整数。' },
+        { name: '舰炮支援', icon: CITY_SUPPORT_ICONS.naval, desc: '在300范围内选点，\n持续炮击半径210的区域，\n15秒内攻击15次。\n基础冷却75秒。' },
+        { name: '地毯式轰炸', icon: CITY_SUPPORT_ICONS.barrage, desc: '在300范围内选点，\n覆盖半径360的区域，\n对范围内敌人造成一次伤害。\n基础冷却180秒。' },
+    ],
+};
 
 /** 技能说明展示节点集合 */
 interface SkillTipsView {
@@ -59,6 +74,21 @@ export class HeroWindow extends BaseWindow {
     private _openedSkillTipsView: SkillTipsView = null;
     /** 快速切换角色时的图标请求版本 */
     private skillVersion = 0;
+    /** 只切换说明，不改变实际出战模式。 */
+    private citySkills = true;
+    /** 当前查看的技能范围 */
+    private skillScope: Label;
+    /** 切换查看另一套技能的按钮文案 */
+    private modeCaption: Label;
+
+    /** 首关共享说明板 */
+    private cityPanel: Node;
+    /** 当前技能标题 */
+    private cityTitle: Label;
+    /** 高亮数值的正文 */
+    private cityBody: RichText;
+    /** 选中槽上沿的尖角 */
+    private cityPointer: Node;
 
     constructor() {
         super();
@@ -97,6 +127,35 @@ export class HeroWindow extends BaseWindow {
     private bindPage(page: LobbyPage) {
         this.page = page;
         this.portrait = new LobbyPortrait(page, 21);
+        // 压缩两行属性间距，为通用预览说明和技能切换留出空间。
+        for (let i = 32; i <= 64; i++) {
+            /** 保持同一行的图标、底板与数值整体移动。 */
+            const layer = page.layers[i];
+            layer.setPosition(layer.position.x, layer.position.y + (i < 44 ? 6 : i < 56 ? 15 : 10));
+        }
+        page.layers[56].active = page.layers[65].active = false;
+        /** 复用技能标题样式。 */
+        const note = instantiate(page.layers[68]);
+        note.name = 'attributeScope';
+        note.setPosition(0, 667 - 851);
+        note.getComponent(Label).fontSize = 20;
+        note.getComponent(Label).string = '通用属性预览 · 不含首关专属加成和战术训练';
+        page.root.addChild(note);
+        this.skillScope = instantiate(note).getComponent(Label);
+        this.skillScope.node.name = 'skillScope';
+        this.skillScope.node.setPosition(-104, 667 - 978);
+        page.root.addChild(this.skillScope.node);
+        /** 技能说明切换与出战、进阶各自独立。 */
+        const mode = instantiate(page.layers[63]);
+        mode.name = 'skillMode';
+        mode.setPosition(215, 667 - 978);
+        mode.getComponent(UITransform).setContentSize(202, 52);
+        this.modeCaption = instantiate(page.layers[64]).getComponent(Label);
+        this.modeCaption.fontSize = 21;
+        this.modeCaption.node.setPosition(0, 1);
+        mode.addChild(this.modeCaption.node);
+        page.root.addChild(mode);
+        this.bindClickEvent(mode, this.onClickSkillMode);
         // 复用同页金色按钮制作交接稿的出战状态，解锁操作放在碎片行。
         this.deploy = instantiate(page.layers[63]);
         this.deploy.name = 'deploy';
@@ -117,7 +176,11 @@ export class HeroWindow extends BaseWindow {
         for (let i = 0; i < 3; i++) {
             /** 每组依次为底板、图标、名称 */
             const tile = 66 + i * 3;
-            /** 沿用原预制体的技能说明动画与富文本 */
+            for (const index of [tile, tile + 1]) {
+                page.layers[index].setScale(0.9, 0.9, 1);
+                page.layers[index].setPosition(page.layers[index].position.x, 667 - 1052);
+            }
+            /** 旧模式沿用原预制体的说明动画与富文本 */
             const view = this.createSkillTipsView(this.views[`skill_${i + 1}`]);
             view.skillNode = page.layers[tile];
             view.tipsNode.setParent(page.root);
@@ -125,6 +188,7 @@ export class HeroWindow extends BaseWindow {
             this._skillTipsViewList.push(view);
             page.click(tile, () => this.switchSkillTips(view));
         }
+        this.createCityPanel();
         this.node.on(Node.EventType.TOUCH_START, this.onSkillTipsTouchStart, this, true);
         app.notification.on(AppEventType.UPDATE_HERO_PROFILE_EVENT, this.refreshHeroProfileState, this);
         app.notification.on(AppEventType.UPDATE_TASK_PROGRESS_EVENT, this.refreshHeroProfileState, this);
@@ -157,7 +221,7 @@ export class HeroWindow extends BaseWindow {
         for (const index of [27, 28]) page.layers[index].setPosition(activeX, page.layers[index].position.y);
         this.deploy.active = profile.unlocked && this.heroId !== active;
         for (let i = 0; i < 3; i++) page.text(13 + i, hero.name.charAt(i));
-        /** 最终局外属性，含装备、天赋、升阶 */
+        /** 通用预览不计首关专属被动和训练。 */
         const stats = app.heroDataSystem.getHeroPreviewAttributes(this.heroId).displayAttributes;
         page.text(35, Math.floor(stats.attack));
         page.text(39, Math.floor(stats.armor));
@@ -195,11 +259,34 @@ export class HeroWindow extends BaseWindow {
             : growth === null ? '已满星' : ratio < 1 ? '碎片不足' : '升阶');
     }
 
-    /** 被动技能排首位，其余沿用配置顺序 */
+    /** 旧模式技能仍按当前星级加载，不改变战斗选择。 */
+    private onClickSkillMode() {
+        this.citySkills = !this.citySkills;
+        if (!this.citySkills) {
+            this.skillScope.string = '旧模式专用技能 · 首关不生效';
+            this.modeCaption.string = '查看首关';
+        }
+        this.refreshSkillList().catch(error => console.error('[HeroWindow] 技能切换失败', error));
+    }
+
+    /** 首关优先展示，旧模式保留原始技能顺序和等级。 */
     private async refreshSkillList() {
         this.hideAllSkillTipsImmediately();
         /** 技能图标异步版本 */
         const version = ++this.skillVersion;
+        if (this.citySkills) {
+            this.skillScope.string = (this.heroId === 1 ? '首关 · 空降兵' : '首关 · 海军陆战队') + '  |  被动与支援';
+            this.modeCaption.string = '查看旧模式';
+            /** 当前职业的被动与两项军事支援。 */
+            const skills = CITY_SKILLS[this.heroId];
+            for (let i = 0; i < skills.length; i++) {
+                /** 仅更新技能槽，首关浮层在点开时排版。 */
+                const skill = skills[i];
+                this.page.sprite(67 + i * 3, skill.icon);
+                this.page.text(68 + i * 3, skill.name);
+            }
+            return;
+        }
         /** 角色技能配置 */
         const hero = app.heroRuntimeData.getHeroRuntime(this.heroId);
         /** 当前星级技能等级 */
@@ -225,6 +312,97 @@ export class HeroWindow extends BaseWindow {
             const frame = await app.loadResMgr.loadAsset<SpriteFrame>(`${skill.iconPath}/spriteFrame`, SpriteFrame, 'common');
             if (version === this.skillVersion && isValid(icon, true)) icon.spriteFrame = frame;
         }));
+    }
+
+
+    /** 立绘内部独占阅读区。页面按 750×1334 等比适配，底边固定在出战键上方。 */
+    private createCityPanel() {
+        /** 同页节点沿用相机层。 */
+        const child = (parent: Node, name: string) => {
+            /** 动态视觉节点 */
+            const node = new Node(name);
+            node.layer = parent.layer;
+            parent.addChild(node);
+            return node;
+        };
+        /** 说明底板不使用旧气泡的动画与材质。 */
+        const panel = this.cityPanel = child(this.page.root, 'citySkillPanel');
+        /** 军事九宫格 */
+        const plate = panel.addComponent(Sprite);
+        plate.sizeMode = Sprite.SizeMode.CUSTOM;
+        plate.type = Sprite.Type.SLICED;
+        plate.spriteFrame = this.page.frame('panel');
+        panel.getComponent(UITransform).setAnchorPoint(0.5, 0);
+        panel.setPosition(0, 231);
+        panel.addComponent(BlockInputEvents);
+        this.cityTitle = child(panel, 'title').addComponent(Label);
+        this.cityTitle.fontSize = 30;
+        this.cityTitle.lineHeight = 36;
+        this.cityTitle.isBold = true;
+        this.cityTitle.color = new Color(255, 211, 77);
+        this.cityBody = child(panel, 'body').addComponent(RichText);
+        this.cityBody.fontSize = 26;
+        this.cityBody.lineHeight = 36;
+        this.cityBody.maxWidth = 446;
+        this.cityBody.horizontalAlign = Label.HorizontalAlign.CENTER;
+        /** 将关闭触区与字形尺寸分离。 */
+        const close = child(panel, 'close');
+        close.addComponent(UITransform).setContentSize(72, 72);
+        /** 关闭符号 */
+        const cross = child(close, 'cross').addComponent(Label);
+        cross.string = '×';
+        cross.fontSize = 44;
+        cross.lineHeight = 52;
+        cross.isBold = true;
+        close.on(Node.EventType.TOUCH_END, this.closeCityPanel, this);
+        /** 尖角贴在选中技能上沿，不压住查看旧模式按钮。 */
+        this.cityPointer = child(this.page.root, 'skillPointer');
+        /** 金色选中标记 */
+        const arrow = this.cityPointer.addComponent(Graphics);
+        arrow.fillColor = this.cityTitle.color;
+        arrow.moveTo(-13, 0);
+        arrow.lineTo(13, 0);
+        arrow.lineTo(0, -12);
+        arrow.close();
+        arrow.fill();
+        this.cityPointer.active = panel.active = false;
+    }
+
+    /** 三槽共享一张说明面板，按实际富文本高度向上展开。 */
+    private openCityPanel(view: SkillTipsView) {
+        /** 当前浏览角色的显示项 */
+        const skill = CITY_SKILLS[this.heroId][this._skillTipsViewList.indexOf(view)];
+        this.cityPanel.active = true;
+        this.cityTitle.string = skill.name;
+        this.cityBody.string = `<color=#F4F7FF>${skill.desc.replace(/\d+%?/g, '<color=#51F0DA><b>$&</b></color>')}</color>`;
+        /** 正文行高由 RichText 完成排版后读取 */
+        const height = this.cityBody.node.getComponent(UITransform).height;
+        this.cityPanel.getComponent(UITransform).setContentSize(510, height + 94);
+        this.cityTitle.node.setPosition(0, height + 51);
+        this.cityBody.node.setPosition(0, height / 2 + 25);
+        this.cityPanel.getChildByName('close').setPosition(210, height + 51);
+        view.skillNode.getComponent(Sprite).spriteFrame = this.page.frame('tile_on');
+        this.cityPointer.setPosition(view.skillNode.position.x, view.skillNode.position.y + 44);
+        this.cityPointer.active = true;
+        this.cityPanel.setScale(0.9, 0.9, 1);
+        tween(this.cityPanel).to(0.14, { scale: new Vec3(1, 1, 1) }, { easing: 'quadOut' }).start();
+    }
+
+    /** 恢复原槽位，不改技能图标。 */
+    private clearCitySelection() {
+        this._openedSkillTipsView.skillNode.getComponent(Sprite).spriteFrame = this.page.frame('tile');
+        this.cityPointer.active = false;
+        this._openedSkillTipsView = null;
+    }
+
+    /** 主动收起时保留短动画，切换其他内容时直接中止。 */
+    private closeCityPanel() {
+        // 收起动画期间仍可能收到第二次关闭触摸。
+        if (!this.cityPointer.active) return;
+        Tween.stopAllByTarget(this.cityPanel);
+        this.clearCitySelection();
+        tween(this.cityPanel).to(0.09, { scale: new Vec3(0.9, 0.9, 1) })
+            .call(() => { this.cityPanel.active = false; }).start();
     }
 
     /** 创建单个技能说明展示节点集合 */
@@ -260,12 +438,14 @@ export class HeroWindow extends BaseWindow {
         if (this._openedSkillTipsView !== null) {
             /** 本次触摸目标节点 */
             const target = event.target as Node;
+            if (this.citySkills && (target === this.cityPanel || target.isChildOf(this.cityPanel))) return;
             for (const view of this._skillTipsViewList) {
                 if (target === view.skillNode || target.isChildOf(view.skillNode)) {
                     return;
                 }
             }
-            this.hideAllSkillTipsImmediately();
+            if (this.citySkills) this.closeCityPanel();
+            else this.hideAllSkillTipsImmediately();
         }
     }
 
@@ -273,8 +453,17 @@ export class HeroWindow extends BaseWindow {
     private switchSkillTips(skillTipsView: SkillTipsView) {
         /** 重复点击当前技能时只收起 */
         const wasOpened = this._openedSkillTipsView === skillTipsView;
+        if (wasOpened && this.citySkills) {
+            this.closeCityPanel();
+            return;
+        }
         this.hideAllSkillTipsImmediately();
         if (wasOpened) return;
+        if (this.citySkills) {
+            this._openedSkillTipsView = skillTipsView;
+            this.openCityPanel(skillTipsView);
+            return;
+        }
         skillTipsView.tipsNode.active = true;
         skillTipsView.background.height = skillTipsView.baseHeight + Math.max(0, skillTipsView.contentTransform.height - skillTipsView.baseContentHeight);
         skillTipsView.titleWidget.updateAlignment();
@@ -284,6 +473,9 @@ export class HeroWindow extends BaseWindow {
 
     /** 立即收起全部技能说明 */
     private hideAllSkillTipsImmediately() {
+        Tween.stopAllByTarget(this.cityPanel);
+        if (this.cityPointer.active) this.clearCitySelection();
+        this.cityPanel.active = false;
         for (let i = 0; i < this._skillTipsViewList.length; i++) {
             this._skillTipsViewList[i].tipsAnimation.stop();
             this._skillTipsViewList[i].tipsNode.active = false;

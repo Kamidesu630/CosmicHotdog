@@ -145,12 +145,17 @@ export class BattleQuestPanel extends BaseWindow {
                 : data.enemyId === 901 ? this.spawnSkeletonQuest(data, isCurrent)
                 : app.combatData.enemySpawnSystems.spawnQuestElite(data.enemyId, data.instanceId, isCurrent, data.targetState),
             addItem: (data, row, isNewTask) => {
-                this._sideItemMap.set(data.instanceId, this.createItem(row, data.remainSeconds));
+                /** 首关仅替换任务牌文案，仍需转化整组傀儡骷髅兵。 */
+                const recruit = app.combatData.useCityRifle && row.objectiveType === 'recruitSkeleton';
+                /** 城市维修任务仅变更显示副本，保留原目标和进度。 */
+                const beacon = app.combatData.useCityRifle && row.objectiveType === 'repairObelisk';
+                this._sideItemMap.set(data.instanceId, this.createItem(
+                    recruit ? { ...row, description: '靠近全部骷髅兵' } : beacon ? { ...row, description: '修复应急信标' } : row, data.remainSeconds));
                 if (isNewTask) {
                     if (row.objectiveType === 'repairObelisk') {
-                        app.combatData.commonBattleHUD.showEventNotice('存在破损方尖碑');
+                        app.combatData.commonBattleHUD.showEventNotice(beacon ? '发现受损应急信标' : '存在破损方尖碑');
                     } else if (row.objectiveType === 'recruitSkeleton') {
-                        app.combatData.commonBattleHUD.showEventNotice('发现傀儡骷髅兵');
+                        app.combatData.commonBattleHUD.showEventNotice(recruit ? '靠近骷髅兵可转化' : '发现傀儡骷髅兵');
                     } else if (!app.combatData.isEndlessMode) {
                         app.combatData.commonBattleHUD.showEnemyWaveWarning(false, '精英怪物来袭');
                     }
@@ -274,7 +279,8 @@ export class BattleQuestPanel extends BaseWindow {
                 controller.unitStats.currentHp = state.hp;
                 if (!state.converted) {
                     await app.combatData.commonBattleHUD.showTargetIndicator({ targetNode: controller.node,
-                        inScreenTargetNode: controller.node.getChildByName('hpPos'), iconPath: SOLDIER_INDICATOR_ICON_PATH,
+                        inScreenTargetNode: controller.node.getChildByName('hpPos'),
+                        iconPath: app.combatData.mapId !== 0 || app.combatData.isEndlessMode ? 'img/hud/recruit/spriteFrame' : SOLDIER_INDICATOR_ICON_PATH,
                         isCurrent: () => isCurrent() && !state.converted && soldier.runtime !== null
                             && app.combatData.unitRegistrySystem.getUnit(soldier.runtime.unitId) === soldier.runtime });
                 }
@@ -427,7 +433,7 @@ export class BattleQuestPanel extends BaseWindow {
         this._obelisks.set(data.instanceId, controller);
         await app.combatData.commonBattleHUD.showTargetIndicator({
             targetNode: node,
-            iconPath: OBELISK_INDICATOR_ICON_PATH,
+            iconPath: app.combatData.useCityRifle ? 'cityBeacon/marker/spriteFrame' : OBELISK_INDICATOR_ICON_PATH,
             isCurrent: () => !this._disposed && !controller.capturePoint.isFinished,
         });
     }

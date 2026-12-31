@@ -22,3 +22,7 @@ node_modules/
 # WebStorm
 #//////////////////////////
 .idea/
+# Local numbered QA batches: keep captures, test logs and temporary builds out of Git.
+/待处理事项/游戏迭代/[A-Z][0-9]*/*
+!/待处理事项/游戏迭代/F1-FINAL/dot.cjs
+!/待处理事项/游戏迭代/L1-03B/隔离样本.json

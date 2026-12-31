@@ -1,4 +1,4 @@
-﻿import { _decorator, Animation, Color, Node, Sprite, SpriteFrame, Tween, tween, Vec3 } from 'cc';
+import { _decorator, Animation, Color, Node, Sprite, SpriteFrame, Tween, tween, Vec3 } from 'cc';
 import app from '../../../app';
 import { AppEventType } from '../../../appEventType';
 import { ItemRuntime } from '../../../cfg/itemRuntimeData';
@@ -389,7 +389,14 @@ export class DropItem extends BaseWindow {
                 this.ensureSpecialDropAnimation().play();
             }
         } else {
-            this.ensureItemSprite().spriteFrame = itemRuntime.spriteFrame;
+            /** 普通物品共池，每次出池按本局和物品重新绑定。 */
+            const sprite = this.ensureItemSprite();
+            if (this._itemId === 501 && app.combatData.useCityRifle) {
+                sprite.spriteFrame = app.combatData.dropRegistrySystem.cityGoldFrame;
+            } else {
+                sprite.spriteFrame = itemRuntime.itemType === 'exp' && itemRuntime.key === 'exp' && app.combatData.useCityRifle
+                    ? app.combatData.dropRegistrySystem.cityExpFrame : itemRuntime.spriteFrame;
+            }
             this.resetChildLocalPosition();
         }
 

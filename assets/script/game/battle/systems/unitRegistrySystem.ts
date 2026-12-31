@@ -707,6 +707,8 @@ export class UnitRegistrySystem extends BaseWindow {
         hitRadius: number,
         ignoredUnitId: number,
         hitResult: BulletSegmentHitResult,
+        /** 仅穿透中的城市弹丸排除本发已经命中的单位。 */
+        piercedIds?: ReadonlySet<number>,
     ) {
         const targetPosition = new Vec3();
         const targetScale = this._targetSpatialScale;
@@ -731,7 +733,7 @@ export class UnitRegistrySystem extends BaseWindow {
                 continue;
             }
 
-            if (targetRuntime.unitId === ignoredUnitId) {
+            if (targetRuntime.unitId === ignoredUnitId || (piercedIds && piercedIds.has(targetRuntime.unitId))) {
                 continue;
             }
 

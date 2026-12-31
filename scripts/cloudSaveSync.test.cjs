@@ -1,4 +1,4 @@
-﻿'use strict';
+'use strict';
 /** 测试入口、断言及正式源码隔离执行依赖 */
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
@@ -40,6 +40,7 @@ function createEnvironment() {
     Object.assign(manager, {
         _isBusinessDataEnabled: true, _cloudSaveLock: Promise.resolve(), _localCacheMgr: cache,
         _userModel: {
+            takeInitialAccount: () => null,
             updateIaaLoginStatistics: () => false, exportCacheSnapshot: () => snapshot,
             validateCloudCacheSnapshot: value => {
                 if (value.saveEpoch !== 1 || value.version !== 1) throw new Error('存档版本不匹配');
@@ -275,8 +276,10 @@ test('新版云端空数组只表示空库存，非空数组和空值仍报错�
 function createFullEnvironment(tables = {}) {
     /** 正式数据模型依赖，只隔离配置读取和界面通知 */
     const modules = {};
-    for (const name of ['talentData', 'equipmentData', 'dailyShopData', 'dailySignData']) {
-        modules['./' + name] = load('assets/script/model/' + name + '.ts', () => ({}));
+    /** 商城抽取与训练都依赖正式纯模块，不能注入空对象。 */
+    const { loadSource } = require('./combatPowerTestHelpers.cjs');
+    for (const name of ['talentData', 'equipmentData', 'dailyShopData', 'dailySignData', 'trainingModel']) {
+        modules['./' + name] = loadSource('assets/script/model/' + name + '.ts');
     }
     /** 内存设备与正式用户模型类型 */
     const env = createEnvironment();
@@ -290,7 +293,8 @@ function createFullEnvironment(tables = {}) {
         if (Object.hasOwn(modules, name)) return modules[name];
         if (name.endsWith('/localCacheMgr')) return createCache().module;
         if (name.endsWith('/app')) return { default: app };
-        if (name.endsWith('/appEventType')) return { AppEventType: {} };
+        if (name.endsWith('/appEventType')) return { AppEventType: { GAME_UPDATE_GOLD: 'gold' } };
+        if (name.endsWith('/shopUpgradeConfig')) return loadSource('assets/script/cfg/shopUpgradeConfig.ts');
         if (name.endsWith('/gameRulesConfig')) return { BATTLE_ENTRY_SLOT_CAPACITY: 6, BATTLE_WEAPON_SLOT_CAPACITY: 6 };
         return {};
     });
@@ -302,7 +306,8 @@ function createFullEnvironment(tables = {}) {
     model.updateIaaLoginStatistics = () => false;
     model.reportIaaItemChange = () => {};
     env.manager._userModel = model;
-    return { ...env, model, app };
+    // 保留云端读写访问器，替换模拟响应时仍能更新 post 读取的同一份数据。
+    return Object.assign(env, { model, app });
 }
 
 test('第一关引导开始和结束独立保存，跳过第0关后重启及云端恢复不能提前标记结束', () => {
@@ -487,7 +492,7 @@ function itemSyncTables() {
     /** 本轮业务所需的配置表 */
     const tables = {};
     for (const name of ['equipmentData', 'equipmentGrowthData', 'consumableData', 'dailySignData',
-        'shopGoodsPoolData', 'dailyShopSlotData', 'gameRules']) {
+        'shopGoodsPoolData', 'dailyShopSlotData', 'gameRules', 'talentData']) {
         tables[name] = JSON.parse(fs.readFileSync(path.join(__dirname, '../assets/res/gameConfig/' + name + '.json'), 'utf8'));
     }
     return tables;
@@ -497,6 +502,31 @@ function itemSyncTables() {
 async function finishItemCloudSave() {
     await new Promise(resolve => setImmediate(resolve));
 }
+
+test('训练沿用统一账号云序列化，重复请求不上传，延迟旧档不覆盖训练与战斗', async () => {
+    /** 正式同步锁与本地缓存，仅服务端响应使用内存。 */
+    const env = createFullEnvironment(itemSyncTables());
+    env.model.gold = 500;
+    env.model.recordMapClear(2);
+    await env.manager.reportCloudSave();
+    const previous = structuredClone(env.cloud);
+    const source = env.model.trainingSource;
+    const quote = { nodeId: 'guard.001', expectedRev: 0, quotedPrice: 130 };
+    assert.equal((await source.buy(quote)).status, 'success');
+    await finishItemCloudSave();
+    assert.equal(env.uploads.length, 2);
+    assert.equal(env.uploads[1].data.progress.gold, 370);
+    assert.deepEqual(env.uploads[1].data.progress.training.owned, ['guard.001']);
+    assert.equal((await source.buy(quote)).status, 'stale');
+    await finishItemCloudSave();
+    assert.equal(env.uploads.length, 2);
+    env.cache.setString('battle','mock','保留');
+    env.cloud = { ...previous, saveRevision: 99 };
+    await assert.rejects(env.manager.reportCloudSave(), /训练.*冲突/);
+    assert.equal(env.cache.getString('battle','mock'),'保留');
+    assert.equal(source.read().gold, 370);
+    assert.equal(env.uploads.length, 2);
+});
 
 test('消耗品连续入库只上传一次完整库存，失败发奖不触发同步', async () => {
     /** 使用正式入库、落盘和云端上传逻辑的用户 */
@@ -600,4 +630,221 @@ test('本地保存失败不安排上传，云端失败保留本地并明确记�
     env.model.addConsumableItem(20005, 1);
     await finishItemCloudSave();
     assert.equal(env.model._itemCloudSavePending, false);
+});
+
+/** 以正式首次登录和拉取链路运行，所有平台、网络和持久化均为隔离夹具。 */
+function startupDevice(useRuntime = false) {
+    const env = createFullEnvironment(itemSyncTables());
+    const mgr = env.manager;
+    const post = mgr.post;
+    const events = [], requests = [];
+    env.app.notification.emit = name => events.push(name);
+    delete mgr.ensureLogin;
+    mgr._loginPromise = null;
+    mgr._session = null;
+    mgr._userProfile = null;
+    mgr.getLoginPlatform = () => ({ gameId: 10, loginType: 2, platform: {} });
+    mgr.requestPlatformLoginCode = async () => ({ code: 'fixture' });
+    mgr.post = async (url, data) => {
+        requests.push(url);
+        if (url === '/client/login') return { code: 0, data: { uid: 1, game_id: 10, token: 'test', websocket: '', ext: null } };
+        assert.equal(data.uid, 1);
+        assert.equal(data.token, 'test');
+        assert.equal(data.game_id, 10);
+        if (url === '/client/userInfo' && env.onRequest) env.onRequest();
+        return post(url, data);
+    };
+    /** 模拟规则落盘、任务初始化、再进入登录的启动顺序。 */
+    if (!useRuntime) {
+        env.model.applyGameRules({ defaultGold: 99, maxStamina: 120 });
+        env.model.taskCycleData.weekly.period = 5;
+        env.model.taskCycleData.weeklyLoginDayList.push(42);
+        env.model.saveToLocalCache();
+    }
+    return Object.assign(env, { events, requests, raw: () => env.cache.getString('user','snapshot') });
+}
+
+/** 用正式训练购买和正式上传序列化生成当前版本云档。 */
+async function currentCloud() {
+    const source = createFullEnvironment(itemSyncTables());
+    source.model.gold = 500;
+    source.model.recordMapClear(2);
+    source.model.completeTutorial();
+    source.model.completeFirstGameEntry();
+    source.model.markTutorialHelpClosed();
+    source.model.talent.restore(7);
+    source.model.addConsumableItem(20005, 2);
+    await finishItemCloudSave();
+    const result = await source.model.trainingSource.buy({ nodeId: 'fire.001', expectedRev: 0, quotedPrice: 130 });
+    assert.equal(result.status, 'success');
+    await finishItemCloudSave();
+    assert.equal(JSON.parse(source.cloud.data).progress.training.rev, 1);
+    return structuredClone(source.cloud);
+}
+
+test('全新设备首次登录同账号，按完整云原文恢复，重开与重复同步不再发布', async () => {
+    const env = startupDevice();
+    env.cloud = await currentCloud();
+    const before = env.cloud.data;
+    let writes = 0;
+    const save = env.cache.setString.bind(env.cache);
+    env.cache.setString = (module,key,value) => {
+        if (key === 'snapshot') writes++;
+        return save(module,key,value);
+    };
+    await env.manager.synchronizeCloudSaveOnStartup();
+    assert.deepEqual(env.requests, ['/client/login','/client/userInfo']);
+    assert.equal(writes, 1);
+    assert.equal(env.raw(),before);
+    assert.equal(env.model.trainingSource.read().gold,370);
+    assert.equal(env.model.talent.level,7);
+    assert.equal(env.uploads.length,0);
+    assert.equal(env.events.length,12);
+    env.cache.prepareGameSave();
+    env.model.loadFromLocalCache(env.cache);
+    await env.manager.synchronizeCloudSaveOnStartup();
+    assert.equal(env.raw(),before);
+    assert.equal(env.events.length,12);
+    assert.equal(env.uploads.length,0);
+    assert.equal(env.model.trainingSource.read().rev,1);
+});
+
+test('同一训练云档不能覆盖已有无训练设备、基线、战斗、请求中变化或变更会话', async () => {
+    const cloud = await currentCloud();
+    for (const kind of ['old','gold','baseline','battle','during','session','manual','epoch','disabled','lateBattle','task']) {
+        const env = startupDevice();
+        env.cloud = cloud;
+        if (kind === 'old') { env.cache.prepareGameSave(); env.model.loadFromLocalCache(env.cache); }
+        if (kind === 'gold') env.model.gold = 0;
+        if (kind === 'task') {
+            env.model.taskCycleData.daily.point = 10;
+            env.model.saveToLocalCache();
+        }
+        if (kind === 'baseline') env.manager.saveCloudSaveState(1,1,'旧基线');
+        if (kind === 'battle') env.cache.setString('battle','battle_save','保护');
+        if (kind === 'during') env.onRequest = () => { env.model.gold = 123; };
+        if (kind === 'session') env.onRequest = () => { env.manager._session = null; };
+        if (kind === 'epoch') env.onRequest = () => env.cache.remove('saveControl','epoch');
+        if (kind === 'disabled') env.onRequest = () => env.cache.disableModule('battle');
+        if (kind === 'lateBattle') env.onRequest = () => env.cache.setString('battle','endless_battle_save','保护');
+        const before = env.raw();
+        const sync = kind === 'manual' ? 'loadCloudSaveManually' : 'synchronizeCloudSaveOnStartup';
+        await assert.rejects(env.manager[sync](), /训练/, kind);
+        if (kind === 'during') assert.equal(JSON.parse(env.raw()).progress.gold,123);
+        else assert.equal(env.raw(),before,kind);
+        if (kind === 'battle') assert.equal(env.cache.getString('battle','battle_save'),'保护');
+        if (kind === 'lateBattle') assert.equal(env.cache.getString('battle','endless_battle_save'),'保护');
+        assert.equal(env.uploads.length,0);
+        assert.equal(env.cloud,cloud);
+    }
+});
+
+test('首次恢复拒绝未知训练、错误摘要及损坏子模块，不发布部分状态', async () => {
+    const cloud = await currentCloud();
+    for (const kind of ['version','hash','equipment','migration']) {
+        const env = startupDevice(), data = JSON.parse(cloud.data);
+        if (kind === 'version') data.progress.training.v = 2;
+        if (kind === 'equipment') data.progress.equipment.nextUid = -1;
+        env.cloud = { ...cloud, data: JSON.stringify(data), migrationVersion: kind === 'migration' ? 3 : 4,
+            contentHash: kind === 'hash' ? 'bad' : env.manager.buildContentHash(data) };
+        const before = env.raw();
+        await assert.rejects(env.manager.synchronizeCloudSaveOnStartup());
+        assert.equal(env.raw(),before);
+        assert.equal(env.model.gold,99);
+        assert.equal(env.events.length,0);
+        assert.equal(env.uploads.length,0);
+    }
+});
+
+test('首次云恢复写前失败、写后抛错、中断及半写，重开只认完整旧新档', async () => {
+    const cloud = await currentCloud();
+    for (const kind of ['before','after','paused','partial']) {
+        const env = startupDevice(), before = env.raw();
+        env.cloud = cloud;
+        const write = env.cache.setString.bind(env.cache), read = env.cache.getString.bind(env.cache);
+        let blocked = false;
+        env.cache.setString = (module,key,value) => {
+            if (key !== 'snapshot') return write(module,key,value);
+            if (kind === 'before') throw Error('样机写前故障');
+            write(module,key,kind === 'partial' ? '{"progress":{} }' : value);
+            if (kind === 'after') throw Error('样机写后故障');
+            blocked = kind === 'paused';
+        };
+        env.cache.getString = (module,key,fallback) => {
+            if (blocked && key === 'snapshot') throw Error('样机不可读');
+            return read(module,key,fallback);
+        };
+        if (kind === 'after') await env.manager.synchronizeCloudSaveOnStartup();
+        else await assert.rejects(env.manager.synchronizeCloudSaveOnStartup());
+        assert.equal(env.uploads.length,0);
+        env.cache.setString = write;
+        env.cache.getString = read;
+        if (kind === 'partial') {
+            assert.throws(() => env.cache.prepareGameSave());
+            assert.throws(() => env.model.saveToLocalCache());
+            assert.equal(env.cache.has('user','trainingPending'),true);
+            continue;
+        }
+        env.cache.prepareGameSave();
+        env.model.loadFromLocalCache(env.cache);
+        assert.equal(env.raw(),kind === 'before' ? before : cloud.data);
+        assert.equal(env.model.trainingSource.read().rev,kind === 'before' ? 0 : 1);
+        assert.equal(env.events.length,kind === 'after' ? 12 : 0);
+    }
+});
+
+test('正式规则、任务配置和周期初始化后仍可首次恢复，登录统计更新保留训练与统一金币', async () => {
+    /** 保留当前游戏真实任务配置及初始化调用，替换平台和英雄显示边界。 */
+    const env = startupDevice(true);
+    const { loadSource, readConfig } = require('./combatPowerTestHelpers.cjs');
+    const { TaskRuntimeData } = loadSource('assets/script/cfg/taskRuntimeData.ts');
+    const { TimeMgr } = load('assets/script/framework/manager/timeMgr.ts', () => ({ LocalCacheModule: { USER:'user' } }));
+    const { TaskSystem } = load('assets/script/game/globalSystem/taskSystem.ts', name => {
+        if (name.endsWith('/app')) return { default: env.app };
+        if (name.endsWith('/appEventType')) return { AppEventType: {} };
+        return loadSource('assets/script/cfg/weaponEntryRuntimeData.ts');
+    });
+    const config = { getTable: readConfig, async ensureLoaded() {} };
+    Object.assign(env.app, { timeMgr: new TimeMgr(env.cache), userModel: env.model, dataConfig: config,
+        heroDataSystem: { syncClaimedTaskHeroUnlocks(ids) { assert.equal(ids.length,0); } } });
+    env.model.normalizeShopUpgradeLevelsByConfig(config);
+    env.model.applyGameRules(readConfig('gameRules')['1']);
+    env.app.taskSystem = new TaskSystem(new TaskRuntimeData(config),env.model);
+    await env.app.taskSystem.ensureInitialized();
+    assert.ok(Object.keys(env.model.taskProgressMap).length > 0);
+    assert.equal(env.model.gold, 0);
+    delete env.model.updateIaaLoginStatistics;
+    env.cloud = await currentCloud();
+    await env.manager.synchronizeCloudSaveOnStartup();
+    env.app.taskSystem.refreshAfterCloudSaveLoaded();
+    assert.equal(env.events.filter(name => name === 'gold').length,1);
+    assert.equal(env.uploads.length,1);
+    assert.equal(env.uploads[0].data.progress.gold,370);
+    assert.deepEqual(env.uploads[0].data.progress.training.owned,['fire.001']);
+    assert.equal(env.model.trainingSource.read().rev,1);
+    assert.equal(env.model.gold,370);
+});
+
+test('恢复通知不能重入训练，监听异常不阻断同步基线，已有同级分叉保留战斗', async () => {
+    /** 以已恢复设备再收到同级不同路线的较高云修订为例。 */
+    const env = startupDevice();
+    env.cloud = await currentCloud();
+    let nested;
+    env.app.notification.emit = name => {
+        if (name !== 'gold') return;
+        nested = env.model.trainingSource.buy({ nodeId:'guard.001', expectedRev:1, quotedPrice:150 });
+        throw Error('样机监听异常');
+    };
+    await env.manager.synchronizeCloudSaveOnStartup();
+    await assert.rejects(nested,/重入/);
+    assert.equal(env.model.gold,370);
+    assert.equal(env.cache.has('user',env.manager.buildCloudSaveStateCacheKey(1)),true);
+    env.cache.setString('battle','battle_save','保留');
+    const before = env.raw(), fork = JSON.parse(before);
+    fork.progress.training.owned = ['guard.001'];
+    env.cloud = { ...env.cloud, saveRevision:99, data:JSON.stringify(fork), contentHash:env.manager.buildContentHash(fork) };
+    await assert.rejects(env.manager.loadCloudSaveManually(),/冲突/);
+    assert.equal(env.raw(),before);
+    assert.equal(env.cache.getString('battle','battle_save'),'保留');
+    assert.equal(env.uploads.length,0);
 });

@@ -31,7 +31,7 @@ function inventory() {
     /** 记录保存和通知的边界 */
     const app = {notification: {emit() {}}, combatData: { isBattleFlowActive: false }};
     /** 玩家模型引用的模块清单 */
-    const dependencies = {'../appEventType': {AppEventType: {}}, './talentData': {}, '../cfg/dataConfig': {},
+    const dependencies = {'../appEventType': {AppEventType: {}}, './talentData': {}, './trainingModel': {}, '../cfg/dataConfig': {},
         '../cfg/shopUpgradeConfig': {}, '../framework/manager/localCacheMgr': {}, '../game/battle/config/gameRulesConfig': {},
         './equipmentData': {}, './dailyShopData': {}, './dailySignData': {}};
     /** 正式玩家模型原型 */

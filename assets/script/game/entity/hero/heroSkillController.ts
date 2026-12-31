@@ -30,7 +30,7 @@ export class HeroSkillController {
     public registerHeroSkill(needEmitEvent: boolean = true) {
         this._registeredSkillIdList.length = 0;
         this.syncCurrentSkillListFromSources();
-        const useSkillList = this.readCurrentSkillList();
+        const useSkillList = app.combatData.heroData.currentSkillList;
         for (let i = 0; i < useSkillList.length; i++) {
             const skillId = useSkillList[i];
             this.validateHeroSkillCastMode(skillId);
@@ -80,6 +80,7 @@ export class HeroSkillController {
 
     /** 新增一个英雄技能 */
     public addHeroSkill(skillId: number) {
+        if (app.combatData.useCityRifle) return;
         const currentSkillList = this.readCurrentSkillList();
         for (let i = 0; i < currentSkillList.length; i++) {
             if (currentSkillList[i] !== skillId) {
@@ -100,6 +101,7 @@ export class HeroSkillController {
 
     /** 新增或升级一个英雄技能 */
     public addOrUpgradeHeroSkill(skillId: number, skillLevel: number) {
+        if (app.combatData.useCityRifle) return;
         const safeSkillId = skillId | 0;
         const safeSkillLevel = skillLevel | 0;
         if (safeSkillLevel <= 0) {
@@ -127,6 +129,7 @@ export class HeroSkillController {
 
     /** 用新武器技能替换旧武器技能 */
     public replaceHeroSkill(sourceSkillId: number, targetSkillId: number, targetSkillLevel: number) {
+        if (app.combatData.useCityRifle) return;
         const safeSourceSkillId = sourceSkillId | 0;
         const safeTargetSkillId = targetSkillId | 0;
         const safeTargetSkillLevel = targetSkillLevel | 0;
@@ -205,6 +208,12 @@ export class HeroSkillController {
 
     /** 用当前技能来源同步技能列表 */
     private syncCurrentSkillListFromSources() {
+        /** 城市仅注册四枪共用的自动射击驱动，旧档魔法与角色技能不参与。 */
+        if (app.combatData.useCityRifle) {
+            app.combatData.heroData.currentSkillList = [1006];
+            app.combatData.heroData.currentSkillLevelMap = new Map([[1006, 1]]);
+            return;
+        }
         const currentSkillList = this.buildBaseSkillList();
         /** 已取得的进阶技能等级，换装及读档刷新时也从星级重新推导 */
         const currentSkillLevelMap = app.heroDataSystem.getHeroSkillLevels(this._heroData.heroId);

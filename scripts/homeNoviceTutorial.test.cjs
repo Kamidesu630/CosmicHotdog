@@ -17,8 +17,8 @@ async function enterHome(highestClearedMapId, shown = [], alive = true) {
         loadResMgr: { async loadAsset(...args) { calls.loads.push(args); return {}; } } };
     /** 正式显示入口，包含解锁条件及记录过滤 */
     const Start = extractClass('assets/script/game/window/startWindow.ts', ['showFeatureTutorials'], {
-        app, FEATURE_UNLOCK_MAP_IDS: new Function('return ' + fs.readFileSync(path.join(__dirname, '../assets/script/game/window/startWindow.ts'), 'utf8')
-            .match(/const FEATURE_UNLOCK_MAP_IDS = (.*);/)[1])(),
+        app, LobbyPage: { unlock: new Function('return ' + fs.readFileSync(path.join(__dirname, '../assets/script/game/window/lobbyPage.ts'), 'utf8')
+            .match(/static readonly unlock = (.*);/)[1])() },
         isValid: node => node.alive, Prefab: class {}, BlockInputEvents: class {}, HomeNoviceTutorial: class {},
         instantiate: () => ({ addComponent: () => ({ initUI: data => { calls.steps = data.steps; } }) }),
     });

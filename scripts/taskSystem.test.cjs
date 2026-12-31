@@ -974,8 +974,26 @@ test('五档达标播放动画，点击任意达标档位全部领取并合并�
 
 /** 奖励弹窗的轻量引擎环境，执行正式图标克隆及关闭生命周期 */
 function rewardWindow() {
+    /** 仅模拟 Cocos 视图，保留节点活跃性、回执文案和异步贴图顺序。 */
+    class Node {
+        constructor(name) { this.name = name; this.active = true; }
+        addChild() {}
+        getSiblingIndex() { return 0; }
+        setSiblingIndex() {}
+        setPosition() {}
+        addComponent() {}
+        getComponent() { return this; }
+    }
+    /** 捕获回执文字和图层 */
+    const labels = [], images = [];
+    /** 回执所需的局部贴图接口 */
+    class LobbyEquipmentSkin {
+        async load(keys) { assert.deepEqual(keys, ['panel', 'title', 'tag_bg']); }
+        image(node, key) { images.push(key); }
+        text(parent, key, value) { labels.push(value); return new Node(key); }
+    }
     /** 标准物品图标替身 */
-    class ItemIcon { initUI(data) { this.data = data; } }
+    class ItemIcon { initUI(data, cityGold) { this.data = data; this.cityGold = cityGold; } }
     /** 自动布局组件替身 */
     class Layout { updateLayout() { this.updated = true; } }
     /** 动画组件替身 */
@@ -986,7 +1004,10 @@ function rewardWindow() {
     const createItem = () => {
         /** 当前图标组件 */
         const icon = new ItemIcon();
-        return { name: 'item_1', active: true, getComponent(type) { assert.equal(type, ItemIcon); return icon; } };
+        /** 原物品底板 */
+        const slot = new Node('bg');
+        return { name: 'item_1', active: true, getChildByPath(key) { assert.equal(key, 'bg/bg'); return slot; },
+            getComponent(type) { assert.equal(type, ItemIcon); return icon; } };
     };
     /** 预制体唯一标准图标模板 */
     const template = createItem();
@@ -995,6 +1016,8 @@ function rewardWindow() {
     /** 物品容器及克隆节点列表 */
     const layout = {
         children: [template],
+        getSiblingIndex() { return 1; },
+        setPosition() {},
         getChildByName(name) { assert.equal(name, 'item_1'); return template; },
         addChild(node) { this.children.push(node); },
         getComponent(type) { assert.equal(type, Layout); return layoutComponent; },
@@ -1020,28 +1043,49 @@ function rewardWindow() {
     }
     /** 获得物品音效服务 */
     const audio = { plays: 0, playGetItemClip() { this.plays++; } };
+    /** 10001 为本用例携带品质和强化数值的模拟装备。 */
+    const dataConfig = { getTable(name) {
+        return name === 'equipmentData' ? { 10001: { name: '样本装备' } } : readConfig(name);
+    } };
     /** 正式获得物品窗口 */
     const { GetItemWindow } = sourceModule('assets/script/game/window/getItemWindow.ts', {
-        cc: { _decorator: { ccclass: () => Type => Type }, Animation, instantiate: createItem, Layout, ParticleSystem2D },
-        '../../app': { default: { audioMgr: audio } }, '../../framework/base/baseWindow': { BaseWindow }, '../common/itemIcon': { ItemIcon },
+        cc: { _decorator: { ccclass: () => Type => Type }, Animation, instantiate: createItem, Layout, ParticleSystem2D, Node, Color: { WHITE: 'white' }, isValid: () => true },
+        './equipPopWindow': { LobbyEquipmentSkin },
+        '../../app': { default: { audioMgr: audio, dataConfig } }, '../../framework/base/baseWindow': { BaseWindow }, '../common/itemIcon': { ItemIcon },
     });
     /** 当前奖励窗口实例 */
     const window = new GetItemWindow();
-    window.node = { getComponent(type) { assert.equal(type, Animation); return animation; } };
-    return { window, layout, layoutComponent, animation, particle, touch, audio, ItemIcon };
+    /** 被替换的旧特效与标题 */
+    const old = ['title', 'lgiht_1', 'lgiht_2', 'particle', 'tips'].map(key => new Node(key));
+    window.node = new Node('window');
+    window.node.getChildByName = name => old.find(n => n.name === name);
+    window.node.getComponent = type => { assert.equal(type, Animation); return animation; };
+    return { window, layout, layoutComponent, animation, particle, touch, audio, ItemIcon, old, labels, images };
 }
 
-test('多物品奖励弹窗按全部条目克隆，每项保留实际数量、品质及强化等级', () => {
+test('多物品奖励弹窗按全部条目克隆，每项保留实际数量、品质及强化等级', async () => {
     /** 多奖励窗口环境 */
     const environment = rewardWindow();
     /** 含金币、碎片及装备展示字段的奖励列表 */
     const items = [{ itemId: 501, count: 123 }, { itemId: 20001, count: 7 }, { itemId: 10001, count: 1, grade: 4, enhanceLevel: 8 }];
+    /** 原发放载荷不允许写入任何额外展示字段 */
+    const original = structuredClone(items);
     environment.window.initUI({ items });
     assert.equal(environment.layout.children.length, items.length);
-    assert.deepEqual(environment.layout.children.map(node => node.getComponent(environment.ItemIcon).data), items);
+    assert.deepEqual(items, original);
+    assert.deepEqual(environment.layout.children.map(node => node.getComponent(environment.ItemIcon).data),
+        [original[0], { ...original[1], shop: true }, original[2]]);
+    assert.deepEqual(environment.layout.children.map(node => node.getComponent(environment.ItemIcon).cityGold), [true, false, false]);
     assert.equal(environment.layoutComponent.updated, true);
-    assert.equal(environment.animation.played, true);
-    assert.equal(environment.particle.reset, true);
+    assert.equal(environment.animation.played, undefined);
+    assert.equal(environment.particle.reset, undefined);
+    assert.ok(environment.old.every(n => !n.active));
+    assert.equal(environment.window.views.startParticle.active, false);
+    assert.deepEqual(environment.labels, ['获得奖励', '金币', '姜世梅碎片', '样本装备', '点击空白处关闭']);
+    assert.ok(environment.layout.children.every(n => !n.getChildByPath('bg/bg').active));
+    assert.equal(await environment.window.uiReady, true);
+    assert.deepEqual(environment.images, ['tag_bg', 'tag_bg', 'tag_bg', 'panel', 'title']);
+    assert.ok(environment.layout.children.every(n => n.getChildByPath('bg/bg').active));
     assert.equal(environment.audio.plays, 1);
 });
 

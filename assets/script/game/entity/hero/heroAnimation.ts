@@ -173,15 +173,17 @@ export class HeroAnimation extends BaseWindow {
 
     /** 同步当前暂停状态到动画播放速度 */
     private _syncAnimationTimeScale() {
+        /** 已经选牌暂停时也要让死亡动画完成，保留原暂停标志供复活后的动作使用。 */
+        const paused = this._isPaused && !this._isPlayingDeadAnimation;
         if (this._useClipAnimation) {
-            if (this._isPaused) {
+            if (paused) {
                 this._clipAnimation.pause();
                 return;
             }
             this._clipAnimation.resume();
             return;
         }
-        if (this._isPaused) {
+        if (paused) {
             this._animationComponent.timeScale = 0;
             return;
         }

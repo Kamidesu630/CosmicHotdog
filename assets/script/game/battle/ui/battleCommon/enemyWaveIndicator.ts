@@ -54,6 +54,8 @@ export class EnemyWaveIndicator extends BaseWindow {
 
     /** 当前目标类型图标 */
     private _iconSprite: Sprite = null;
+    /** 首关招募标记，出池时重新判定 */
+    private _isRecruit = false;
 
     /** 根节点动画 */
     private _animation: Animation = null;
@@ -141,7 +143,9 @@ export class EnemyWaveIndicator extends BaseWindow {
         this._indicatorTransform = this.node.getComponent(UITransform);
         this.cacheIndicatorBoundary();
         this._animation.stop();
-        this._pointerSprite.color = Color.WHITE;
+        // 每次出池按目标重设箭头颜色，不带到其他关卡或首领标记。
+        this._isRecruit = data.iconSpriteFrame.name === 'recruit';
+        this._pointerSprite.color = this._isRecruit ? new Color(255, 198, 49) : Color.WHITE;
         this._frameSprite.color = Color.WHITE;
         this._iconSprite.spriteFrame = data.iconSpriteFrame;
         this.node.active = true;
@@ -241,6 +245,11 @@ export class EnemyWaveIndicator extends BaseWindow {
             if (this._inScreenTargetNode !== null) {
                 this._inScreenTargetNode.getWorldPosition(this._targetWorldPosition);
                 this._mainCamera.convertToUINode(this._targetWorldPosition, this.node.parent, this._targetHudPosition);
+                // 兵仍在屏内时，头顶锚点可能已越界。仅裁限图标，不改目标位置。
+                if (this._isRecruit) {
+                    this._targetHudPosition.x = Math.max(this._left, Math.min(this._right, this._targetHudPosition.x));
+                    this._targetHudPosition.y = Math.max(this._bottom, Math.min(this._top, this._targetHudPosition.y));
+                }
                 this.node.setPosition(this._targetHudPosition);
                 this._pointerNode.setRotationFromEuler(0, 0, -90);
             }

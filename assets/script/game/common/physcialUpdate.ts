@@ -1,9 +1,8 @@
-import type { LobbyPage } from "../window/lobbyPage";
+import type { LobbyHud } from '../window/lobbyHud';
 import { _decorator } from 'cc';
 import { BaseWindow } from '../../framework/base/baseWindow';
 import app from '../../app';
 import { AppEventType } from '../../appEventType';
-import { RewardAdType } from '../window/rewardAdPopUpWindow';
 const { ccclass } = _decorator;
 
 
@@ -11,19 +10,18 @@ const { ccclass } = _decorator;
 export class PhyscialUpdate extends BaseWindow {
 
     /** 大厅体力入口和倒计时 */
-    private page: LobbyPage;
+    private page: typeof LobbyHud;
 
     /** 体力秒级调度回调 */
     private readonly _physicalTickCallback = this.refreshPhysicalDisplay.bind(this);
 
-    public initUI(data: { page: LobbyPage }) {
+    public initUI(data: { page: typeof LobbyHud }) {
         super.initUI(data);
         this.addListener(data);
     }
 
-    private addListener(data: { page: LobbyPage }) {
+    private addListener(data: { page: typeof LobbyHud }) {
         this.page = data.page;
-        this.page.click(16, () => this.openPhysicalRewardWindow());
         app.notification.on(AppEventType.GAME_UPDATE_PHYSICAL, this.refreshPhysicalDisplay, this);
         app.timeMgr.registerSecondTick(this._physicalTickCallback);
     }
@@ -33,15 +31,10 @@ export class PhyscialUpdate extends BaseWindow {
         super.onDestroy();
     }
 
-    /** 打开体力奖励弹窗 */
-    private openPhysicalRewardWindow() {
-        app.uiMgr.showUniqueWindow(AppEventType.GAME_GET_PHYSICAL_WINDOW, {
-            rewardType: RewardAdType.PHYSICAL,
-        });
-    }
-
     /** 按当前时间刷新体力数据与展示 */
     private refreshPhysicalDisplay() {
+        // 未决期间保留恢复起点，重载确认后按原公式补算。
+        if (app.userModel.trainingWriteBlocked) return;
         /** 体力恢复间隔秒数 */
         const physicalRecoverIntervalSec = app.gameRulesConfig.staminaRecoveryInterval;
         /** 当前体力数据 */
@@ -91,20 +84,20 @@ export class PhyscialUpdate extends BaseWindow {
 
     /** 更新体力数量文本 */
     private updatePhysicalText(currentPhysical: number, maxPhysical: number) {
-        this.page.text(15, currentPhysical + '/' + maxPhysical);
+        this.page.text('physical', currentPhysical + '/' + maxPhysical);
     }
 
     /** 更新体力恢复时间文本 */
     private updatePhysicalTimeText(currentPhysical: number, maxPhysical: number, lastRecoverTime: number, nowSecond: number, physicalRecoverIntervalSec: number) {
         if (currentPhysical >= maxPhysical) {
-            this.page.text(17, '已满');
+            this.page.text('time', '已满');
             return;
         }
         /** 本轮恢复已经经过的秒数 */
         const passedSecond = Math.max(0, nowSecond - lastRecoverTime) % physicalRecoverIntervalSec;
         /** 距离下一点体力恢复的秒数 */
         const remainSecond = physicalRecoverIntervalSec - passedSecond;
-        this.page.text(17, this.formatPhysicalTime(remainSecond));
+        this.page.text('time', this.formatPhysicalTime(remainSecond));
     }
 
     /** 格式化体力恢复倒计时 */
