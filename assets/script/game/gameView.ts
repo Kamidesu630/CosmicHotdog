@@ -706,6 +706,11 @@ export class GameView extends BaseView {
     /** 局内设置窗口完成关闭后的引用清理 */
     private onBattleSettingWindowClosed() {
         this._battleSettingWindow = null;
+        // 保存退出或放弃时已交给切场流程，不能在大厅加载期间恢复战斗音乐。
+        if (app.combatData.battlePauseSystem.hasReason(BattlePauseReason.FLOW)) {
+            app.audioMgr.stopBgAudio();
+            return;
+        }
         if (!this.isBattleSettlementStarting()) {
             app.audioMgr.resumeBgAudio();
         }

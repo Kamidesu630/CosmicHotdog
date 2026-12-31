@@ -10,7 +10,7 @@ const path = require('node:path');
 const ts = require('typescript');
 
 /** 模拟引擎优先淘汰单次音效的声道策略，加载真实音频管理器 */
-function createAudioEnvironment() {
+function createAudioEnvironment(browser = {}) {
     /** 当前占用声道的播放器 */
     const voices = [];
     /** 等待底层加载的播放操作 */
@@ -27,6 +27,15 @@ function createAudioEnvironment() {
     /** 模拟编辑器绑定的音源节点 */
     class AudioNode {
         constructor(name) { this.name = name; }
+        /** 音源共用节点的结束事件，仅移除指定方法及接收对象。 */
+        listeners = [];
+        on(type, fn, target) { this.listeners.push({ type, fn, target }); }
+        off(type, fn, target) {
+            this.listeners = this.listeners.filter(e => e.type !== type || e.fn !== fn || e.target !== target);
+        }
+        ended(source) {
+            for (const e of this.listeners) if (e.type === 'ended') e.fn.call(e.target, source);
+        }
         addComponent() { throw new Error('必须使用编辑器绑定的音源'); }
     }
     /** 模拟普通播放器与单次音效的不同播放通道 */
@@ -51,7 +60,8 @@ function createAudioEnvironment() {
             const index = voices.indexOf(this);
             if (index >= 0) voices.splice(index, 1);
         }
-        finish() { this.stop(); }
+        pause() { this.stop(); }
+        finish() { this.stop(); if (this.node) this.node.ended(this); }
         playOneShot() { allocate({ oneShot: true, stop() {} }); }
     }
     /** 转译后的真实音频管理器 */
@@ -62,7 +72,7 @@ function createAudioEnvironment() {
     const container = { exports: {} };
     /** 当前测试应用状态 */
     const app = { userModel: { isMusic: true, isSound: true } };
-    new Function('require', 'exports', compiled)(name => {
+    new Function('require', 'exports', 'navigator', compiled)(name => {
         if (name === 'cc') return {
             _decorator: { ccclass: () => Type => Type, property: () => () => {} },
             AudioClip: class {}, AudioSource, Component: class {}, Node: AudioNode,
@@ -71,10 +81,12 @@ function createAudioEnvironment() {
         if (name === '../../app') return { default: app };
         if (name === '../../appEventType') return { AppEventType: {} };
         throw new Error(`音频测试未声明依赖: ${name}`);
-    }, container.exports);
+    }, container.exports, browser);
     /** 真实音频管理器实例 */
     const manager = new container.exports.AudioMgr();
     manager.node = new AudioNode('音频管理器');
+    manager.audioSource = new AudioSource();
+    manager.audioSource.node = manager.node;
     manager.audioSource2 = new AudioSource();
     manager.audioSource3 = new AudioSource();
     manager.reloadSource = new AudioSource();
@@ -126,25 +138,24 @@ test('普通伤害、暴击和弹丸命中只占一个短窗口，互不叠加',
     assert.equal(voices.length, 2);
 });
 
-test('恢复常规战斗循环取消Boss入场计时和暂停切换，静音时更新目标且恢复后不回Boss音乐', () => {
+test('恢复常规战斗循环取消Boss入场监听和暂停切换，静音时更新目标且恢复后不回Boss音乐', () => {
     for (const enabled of [true, false]) {
         /** 真实音频管理器和编辑器绑定音源的模拟实例。 */
         const env = createAudioEnvironment(), manager = env.manager;
-        manager.audioSource = new manager.audioSource3.constructor();
         manager.battleBgmClip = { name: '常规战斗循环' };
         manager.bossBattleBgmClip = { name: 'Boss战循环' };
         manager.bossBattleIntroClip = { name: 'Boss入场', getDuration: () => 5 };
         manager.playBossBattleAudio();
-        assert.notEqual(manager._bossBattleIntroBgmTimer, null);
-        /** 模拟中途暂停遗留的Boss音乐切换。 */
-        manager._pausedBgmTransitionType = 'boss';
-        manager._pausedBgmTransitionCallback = () => { throw new Error('不能再次切回Boss音乐'); };
-        manager._isBgAudioPausedByGame = true;
+        env.flush();
+        assert.equal(manager.node.listeners.length, 1);
+        manager.pauseBgAudio();
+        assert.equal(manager._isBgAudioPausedByGame, true);
         manager._isMusicEnabled = enabled;
         manager.playBattleLoopAudio();
         env.flush();
-        assert.equal(manager._bossBattleIntroBgmTimer, null);
-        assert.equal(manager._pausedBgmTransitionCallback, null);
+        assert.equal(manager.node.listeners.length, 0);
+        assert.equal(manager._introPending, false);
+        manager.node.ended(manager.audioSource);
         assert.equal(manager._isBgAudioPausedByGame, false);
         assert.equal(manager._targetBgmClip, manager.battleBgmClip);
         assert.equal(manager.audioSource.playing, enabled);
@@ -261,5 +272,124 @@ test('死亡后快速放弃时失败结算立即替换死亡音效，结束后�
         env.flush();
         assert.equal(env.manager.audioSource3.starts, 2);
         assert.equal(env.voices.length, 0);
+    }
+});
+
+test('三套前奏等实际开声结束，只衔接一次，忽略其他音源及暂停期间的时间流逝', () => {
+    for (const [play, intro, loop] of [
+        ['playStartAudioThenBgm', 'startAudioClip', 'startBgmClip'],
+        ['playBattleAudio', 'battleIntroClip', 'battleBgmClip'],
+        ['playBossBattleAudio', 'bossBattleIntroClip', 'bossBattleBgmClip'],
+    ]) {
+        /** 每组使用独立的音源和延迟播放队列。 */
+        const env = createAudioEnvironment(), m = env.manager, source = m.audioSource;
+        m[intro] = { name: intro };
+        m[loop] = { name: loop };
+        m[play]();
+        assert.equal(source.playing, false);
+        assert.equal(source.clip, m[intro]);
+        env.flush();
+        m.audioSource3.finish();
+        assert.equal(source.loop, false);
+        assert.equal(source.starts, 1);
+        m.pauseBgAudio();
+        assert.equal(source.playing, false);
+        m.resumeBgAudio();
+        env.flush();
+        assert.equal(source.clip, m[intro]);
+        source.finish();
+        env.flush();
+        assert.equal(source.clip, m[loop]);
+        assert.equal(source.playing, true);
+        assert.equal(source.loop, true);
+        m.node.ended(source);
+        assert.equal(source.starts, 3);
+        m[play]();
+        m.stopBgAudio();
+        env.flush();
+        assert.equal(source.playing, false);
+        assert.equal(m.node.listeners.length, 0);
+    }
+});
+
+test('浏览器首触前不积压短音，首触后照常播放，过期反馈不补播', () => {
+    /** 浏览器使用的持续激活标志。 */
+    const userActivation = { hasBeenActive: false };
+    /** 无法自动播放的首次进入场景。 */
+    const env = createAudioEnvironment({ userActivation }), m = env.manager;
+    m.cityRifleClip = { name: '击发' };
+    m.reloadStartClip = { name: '换弹' };
+    for (let i = 0; i < 54; i++) m.playCityShot('rifle');
+    m.playReloadStart();
+    m.playWaringClip();
+    env.flush();
+    assert.equal(env.voices.length, 0);
+    userActivation.hasBeenActive = true;
+    m.playCityShot('rifle');
+    m.playReloadStart();
+    env.flush();
+    assert.equal(env.voices.length, 2);
+    assert.equal(m.reloadSource.playing, true);
+});
+
+test('首次触摸打开设置时前奏仍在等播放，继续之前不出声', () => {
+    /** 首次触摸前播放器尚未完成启动。 */
+    const env = createAudioEnvironment(), m = env.manager;
+    m.battleIntroClip = { name: '开场' };
+    m.battleBgmClip = { name: '循环' };
+    m.playBattleAudio();
+    m.pauseBgAudio();
+    env.flush();
+    assert.equal(m.audioSource.playing, false);
+    m.resumeBgAudio();
+    env.flush();
+    assert.equal(m.audioSource.playing, true);
+    assert.equal(m.audioSource.clip, m.battleIntroClip);
+    m.audioSource.finish();
+    env.flush();
+    assert.equal(m.audioSource.clip, m.battleBgmClip);
+});
+
+test('静音进入设置后重新开启音乐，关闭设置才进入循环且不重播前奏', () => {
+    /** 使用真实开关回调模拟两次打开设置。 */
+    const env = createAudioEnvironment(), m = env.manager;
+    m.battleIntroClip = { name: '开场' };
+    m.battleBgmClip = { name: '循环' };
+    m.playBattleAudio();
+    env.flush();
+    m.pauseBgAudio();
+    env.app.userModel.isMusic = false;
+    m.onMusicSwitchChanged();
+    m.resumeBgAudio();
+    m.pauseBgAudio();
+    env.app.userModel.isMusic = true;
+    m.onMusicSwitchChanged();
+    env.flush();
+    assert.equal(m.audioSource.playing, false);
+    assert.equal(m.audioSource.starts, 1);
+    m.resumeBgAudio();
+    env.flush();
+    assert.equal(m.audioSource.clip, m.battleBgmClip);
+    assert.equal(m.audioSource.loop, true);
+    assert.equal(m.audioSource.starts, 2);
+});
+
+test('设置窗口关闭只在普通继续时恢复，切场停止，结算不恢复', () => {
+    /** 只抽取正式窗口回调，观察其对音频管理器的调用。 */
+    const { extractClass } = require('./phase0TestHelpers.cjs');
+    for (const state of ['继续', '切场', '结算']) {
+        /** 暂停来源与音乐操作记录。 */
+        const calls = [], app = {
+            combatData: { battlePauseSystem: { hasReason: reason => reason === state } },
+            audioMgr: { stopBgAudio: () => calls.push('停止'), resumeBgAudio: () => calls.push('恢复') },
+        };
+        /** 局内设置关闭时的正式处理函数。 */
+        const View = extractClass('assets/script/game/gameView.ts', ['onBattleSettingWindowClosed'],
+            { app, BattlePauseReason: { FLOW: '切场' } }, true);
+        /** 当前模拟场景。 */
+        const view = new View();
+        view.isBattleSettlementStarting = () => state === '结算';
+        view.onBattleSettingWindowClosed();
+        assert.deepEqual(calls, state === '继续' ? ['恢复'] : state === '切场' ? ['停止'] : []);
     }
 });

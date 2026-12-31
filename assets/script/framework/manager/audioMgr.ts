@@ -3,9 +3,6 @@ import app from '../../app';
 import type { CitySupportKey } from '../../game/citySupportIcons';
 import { AppEventType } from '../../appEventType';
 
-/** 背景音乐片段切换类型 */
-type BgmTransitionType = 'start' | 'battle' | 'boss' | '';
-
 const { ccclass, property } = _decorator;
 
 @ccclass('AudioMgr')
@@ -239,32 +236,12 @@ export class AudioMgr extends Component {
     private _hasBindSettingEvent = false;
     /** 当前期望播放的背景音乐。 */
     private _targetBgmClip: AudioClip | null = null;
-    /** 启动页开场音乐结束后的循环背景音乐定时器。 */
-    private _startAudioBgmTimer: ReturnType<typeof setTimeout> | null = null;
-    /** 启动页开场音乐切换定时器结束时间。 */
-    private _startAudioBgmTimerEndTime: number = 0;
-    /** 战斗开场音乐结束后的循环背景音乐定时器。 */
-    private _battleIntroBgmTimer: ReturnType<typeof setTimeout> | null = null;
-    /** 战斗开场音乐切换定时器结束时间。 */
-    private _battleIntroBgmTimerEndTime: number = 0;
-    /** Boss战入场音乐结束后的循环背景音乐定时器。 */
-    private _bossBattleIntroBgmTimer: ReturnType<typeof setTimeout> | null = null;
-    /** Boss战入场音乐切换定时器结束时间。 */
-    private _bossBattleIntroBgmTimerEndTime: number = 0;
+    /** 等待本次前奏结束，切场时取消。 */
+    private _introPending = false;
     /** 背景音乐是否因游戏暂停而暂停。 */
-    private _isBgAudioPausedByGame: boolean = false;
-    /** 暂停期间冻结的背景音乐切换回调。 */
-    private _pausedBgmTransitionCallback: (() => void) | null = null;
-    /** 暂停期间冻结的背景音乐切换类型。 */
-    private _pausedBgmTransitionType: BgmTransitionType = '';
-    /** 暂停期间冻结的背景音乐切换剩余时间。 */
-    private _pausedBgmTransitionRemainingMs: number = 0;
-    /** 战斗开场音乐完整播放次数。 */
-    private readonly _battleIntroPlayCount: number = 1;
-    /** 当前剩余的战斗开场音乐播放次数。 */
-    private _remainingBattleIntroPlayCount: number = 0;
-    /** 是否播放战斗开场片段。 */
-    private _isBattleIntroLoop: boolean = true;
+    private _isBgAudioPausedByGame = false;
+    /** 静音进入暂停时没有可续播的音源，重新开启后等继续游戏再进目标循环。 */
+    private _resumeLoopOnUnmute = false;
 
     onLoad() {
         this.audioSource3.playOnAwake = false;
@@ -428,7 +405,7 @@ export class AudioMgr extends Component {
     /** 播放倒计时警告音效。 */
     public playWaringClip() {
         this.playCriticalEffect(this.waringClip);
-        if (this._isEffectEnabled && this.userVolume01 > 0) {
+        if (this.canPlayCue && this.userVolume01 > 0) {
             this.warningUntilMs = Date.now() + this.waringClip.getDuration() * 1000;
         }
     }
@@ -542,142 +519,88 @@ export class AudioMgr extends Component {
     public playDefeatClip2() {
         this.playCriticalEffect(this.defeatClip2);
     }
-    /** 播放启动页背景音乐开场片段。 */
-    public playStartAudio() {
-        this.audioSource.clip = this.startAudioClip;
+    /** 浏览器可能等待首触才能开声。用音乐音源的结束事件衔接，不按请求时间倒计时。 */
+    private playIntro(intro: AudioClip, loop: AudioClip) {
+        this.stopBgAudio();
+        this._targetBgmClip = loop;
+        if (!this._isMusicEnabled) return;
+        this._introPending = true;
+        this.audioSource.clip = intro;
         this.audioSource.loop = false;
+        this.audioSource.node.on(AudioSource.EventType.ENDED, this.onIntroEnded, this);
         this.audioSource.play();
     }
 
-    /** 播放启动页开场音乐，结束后切换循环背景音乐。 */
-    public playStartAudioThenBgm() {
-        this.cancelStartAudioBgmTimer();
-        this._targetBgmClip = this.startBgmClip;
-        if (!this._isMusicEnabled) {
-            return;
-        }
-
-        this.stopBgAudio();
-        this.playStartAudio();
-        /** 启动页开场音乐时长，单位毫秒。 */
-        const startAudioDurationMs = Math.ceil(this.startAudioClip.getDuration() * 1000);
-        this._startAudioBgmTimerEndTime = Date.now() + startAudioDurationMs;
-        this._startAudioBgmTimer = setTimeout(() => {
-            this._startAudioBgmTimer = null;
-            this._startAudioBgmTimerEndTime = 0;
-            this.playStartAudio_2();
-        }, startAudioDurationMs);
+    /** 同一节点上的其他音源结束时不切歌。 */
+    private onIntroEnded(source: AudioSource) {
+        if (source !== this.audioSource) return;
+        this.cancelIntro();
+        this.applyTargetBgmClip(this._targetBgmClip);
     }
 
-    /** 取消启动页开场音乐后的背景音乐切换。 */
+    /** 切场或取消前奏时解除当前监听。 */
+    private cancelIntro() {
+        if (!this._introPending) return;
+        this.audioSource.node.off(AudioSource.EventType.ENDED, this.onIntroEnded, this);
+        this._introPending = false;
+    }
+
+    /** 播放大厅前奏和循环。 */
+    public playStartAudioThenBgm() {
+        this.playIntro(this.startAudioClip, this.startBgmClip);
+    }
+
+    /** 离开大厅时只取消大厅前奏的衔接。 */
     public cancelStartAudioThenBgm() {
-        this.cancelStartAudioBgmTimer();
+        if (this._targetBgmClip === this.startBgmClip) this.cancelIntro();
     }
 
     /** 播放背景音乐。 */
     public playBgAudio() {
-        this.cancelStartAudioBgmTimer();
-        this.cancelBattleIntroBgmTimer();
-        this.cancelBossBattleIntroBgmTimer();
         this.playTargetBgm(this.bgmClip);
     }
-    /** 播放启动页背景音乐*/
+
+    /** 扫荡返回大厅时直接恢复循环。 */
     public playStartAudio_2() {
         this.playTargetBgm(this.startBgmClip);
     }
 
-    /** 播放战斗界面背景音乐*/
+    /** 播放战斗前奏和循环。 */
     public playBattleAudio() {
-        this.cancelStartAudioBgmTimer();
-        this.cancelBattleIntroBgmTimer();
-        this.cancelBossBattleIntroBgmTimer();
-        this._targetBgmClip = this.battleBgmClip;
-        if (!this._isMusicEnabled) {
-            return;
-        }
-
-        if (!this._isBattleIntroLoop) {
-            this.playTargetBgm(this.battleBgmClip);
-            return;
-        }
-        this.stopBgAudio();
-        this._remainingBattleIntroPlayCount = this._battleIntroPlayCount;
-        this.playNextBattleIntroAudio();
+        this.playIntro(this.battleIntroClip, this.battleBgmClip);
     }
 
-    /** Boss阶段结束后直接恢复常规战斗循环，取消旧入场和暂停切换，不重播开场。 */
+    /** 首领阶段结束后直接恢复常规战斗循环。 */
     public playBattleLoopAudio() {
-        this.stopBgAudio();
         this.playTargetBgm(this.battleBgmClip);
     }
 
-    /** 播放下一次战斗开场音乐，全部完成后切换循环战斗背景音乐。 */
-    private playNextBattleIntroAudio() {
-        if (this._remainingBattleIntroPlayCount <= 0) {
-            this.playTargetBgm(this.battleBgmClip);
-            return;
-        }
-
-        this.audioSource.clip = this.battleIntroClip;
-        this.audioSource.loop = false;
-        this.audioSource.play();
-        this._remainingBattleIntroPlayCount -= 1;
-        /** 战斗开场音乐时长，单位毫秒。 */
-        const battleIntroDurationMs = Math.ceil(this.battleIntroClip.getDuration() * 1000);
-        this._battleIntroBgmTimerEndTime = Date.now() + battleIntroDurationMs;
-        this._battleIntroBgmTimer = setTimeout(() => {
-            this._battleIntroBgmTimer = null;
-            this._battleIntroBgmTimerEndTime = 0;
-            this.playNextBattleIntroAudio();
-        }, battleIntroDurationMs);
-    }
-
-    /** 播放Boss战入场音乐，结束后切换循环背景音乐。 */
+    /** 播放首领战前奏和循环。 */
     public playBossBattleAudio() {
-        this.cancelStartAudioBgmTimer();
-        this.cancelBattleIntroBgmTimer();
-        this.cancelBossBattleIntroBgmTimer();
-        this._targetBgmClip = this.bossBattleBgmClip;
-        if (!this._isMusicEnabled) {
-            return;
-        }
-
-        this.stopBgAudio();
-        this.audioSource.clip = this.bossBattleIntroClip;
-        this.audioSource.loop = false;
-        this.audioSource.play();
-        /** Boss战入场音乐时长，单位毫秒。 */
-        const bossBattleIntroDurationMs = Math.ceil(this.bossBattleIntroClip.getDuration() * 1000);
-        this._bossBattleIntroBgmTimerEndTime = Date.now() + bossBattleIntroDurationMs;
-        this._bossBattleIntroBgmTimer = setTimeout(() => {
-            this._bossBattleIntroBgmTimer = null;
-            this._bossBattleIntroBgmTimerEndTime = 0;
-            this.playTargetBgm(this.bossBattleBgmClip);
-        }, bossBattleIntroDurationMs);
+        this.playIntro(this.bossBattleIntroClip, this.bossBattleBgmClip);
     }
 
-
-    /** 停止背景音乐。 */
+    /** 停止背景音乐，同时取消尚在等待加载或首触的衔接。 */
     public stopBgAudio() {
-        this.clearPausedBgmTransition();
+        this.cancelIntro();
         this._isBgAudioPausedByGame = false;
-        this.cancelStartAudioThenBgm();
-        this.cancelBattleIntroBgmTimer();
-        this.cancelBossBattleIntroBgmTimer();
-        // 尚在加载的播放请求也要取消，避免快速结束Boss战后旧音乐延迟响起。
+        this._resumeLoopOnUnmute = false;
         this.audioSource.stop();
     }
 
     /** 暂停当前背景音乐。 */
     public pauseBgAudio() {
+        if (this._isBgAudioPausedByGame) return;
         if (!this._isMusicEnabled) {
+            this._isBgAudioPausedByGame = this._targetBgmClip !== null;
+            this._resumeLoopOnUnmute = this._isBgAudioPausedByGame;
             return;
         }
-        if (!this.audioSource.playing || this._isBgAudioPausedByGame) {
+        // 首次触摸直接打开设置时，播放请求仍可能在等待浏览器激活，暂停必须跟随该请求入队。
+        if (!this.audioSource.playing && !this._introPending) {
             return;
         }
         this._isBgAudioPausedByGame = true;
-        this.pauseBgmTransitionTimer();
         this.audioSource.pause();
     }
 
@@ -690,118 +613,12 @@ export class AudioMgr extends Component {
             this.stopBgAudio();
             return;
         }
+        if (this._resumeLoopOnUnmute) {
+            this.playTargetBgm(this._targetBgmClip);
+            return;
+        }
         this._isBgAudioPausedByGame = false;
         this.audioSource.play();
-        this.resumePausedBgmTransition();
-    }
-
-    /** 取消尚未执行的启动页背景音乐切换。 */
-    private cancelStartAudioBgmTimer() {
-        if (this._startAudioBgmTimer !== null) {
-            clearTimeout(this._startAudioBgmTimer);
-            this._startAudioBgmTimer = null;
-        }
-        this._startAudioBgmTimerEndTime = 0;
-    }
-
-    /** 取消尚未执行的战斗循环背景音乐切换。 */
-    private cancelBattleIntroBgmTimer() {
-        if (this._battleIntroBgmTimer !== null) {
-            clearTimeout(this._battleIntroBgmTimer);
-            this._battleIntroBgmTimer = null;
-        }
-        this._battleIntroBgmTimerEndTime = 0;
-        this._remainingBattleIntroPlayCount = 0;
-    }
-
-    /** 取消尚未执行的Boss战循环背景音乐切换。 */
-    private cancelBossBattleIntroBgmTimer() {
-        if (this._bossBattleIntroBgmTimer !== null) {
-            clearTimeout(this._bossBattleIntroBgmTimer);
-            this._bossBattleIntroBgmTimer = null;
-        }
-        this._bossBattleIntroBgmTimerEndTime = 0;
-    }
-
-    /** 暂停背景音乐切换定时器并保存剩余时间。 */
-    private pauseBgmTransitionTimer() {
-        if (this._startAudioBgmTimer !== null) {
-            this._pausedBgmTransitionRemainingMs = Math.max(0, this._startAudioBgmTimerEndTime - Date.now());
-            this._pausedBgmTransitionCallback = this.playStartAudio_2.bind(this);
-            this._pausedBgmTransitionType = 'start';
-            clearTimeout(this._startAudioBgmTimer);
-            this._startAudioBgmTimer = null;
-            this._startAudioBgmTimerEndTime = 0;
-            return;
-        }
-        if (this._battleIntroBgmTimer !== null) {
-            this._pausedBgmTransitionRemainingMs = Math.max(0, this._battleIntroBgmTimerEndTime - Date.now());
-            this._pausedBgmTransitionCallback = this.playNextBattleIntroAudio.bind(this);
-            this._pausedBgmTransitionType = 'battle';
-            clearTimeout(this._battleIntroBgmTimer);
-            this._battleIntroBgmTimer = null;
-            this._battleIntroBgmTimerEndTime = 0;
-            return;
-        }
-        if (this._bossBattleIntroBgmTimer !== null) {
-            this._pausedBgmTransitionRemainingMs = Math.max(0, this._bossBattleIntroBgmTimerEndTime - Date.now());
-            this._pausedBgmTransitionCallback = this.playBossBattleLoopAudio.bind(this);
-            this._pausedBgmTransitionType = 'boss';
-            clearTimeout(this._bossBattleIntroBgmTimer);
-            this._bossBattleIntroBgmTimer = null;
-            this._bossBattleIntroBgmTimerEndTime = 0;
-        }
-    }
-
-    /** 恢复暂停前冻结的背景音乐切换定时器。 */
-    private resumePausedBgmTransition() {
-        if (this._pausedBgmTransitionCallback === null) {
-            return;
-        }
-        /** 暂停前保存的背景音乐切换回调。 */
-        const transitionCallback = this._pausedBgmTransitionCallback;
-        /** 暂停前保存的背景音乐切换剩余时间。 */
-        const remainingMs = this._pausedBgmTransitionRemainingMs;
-        /** 暂停前保存的背景音乐切换类型。 */
-        const transitionType = this._pausedBgmTransitionType;
-        this.clearPausedBgmTransition();
-        const transitionEndTime = Date.now() + remainingMs;
-        if (transitionType === 'start') {
-            this._startAudioBgmTimerEndTime = transitionEndTime;
-            this._startAudioBgmTimer = setTimeout(() => {
-                this._startAudioBgmTimer = null;
-                this._startAudioBgmTimerEndTime = 0;
-                transitionCallback();
-            }, remainingMs);
-            return;
-        }
-        if (transitionType === 'battle') {
-            this._battleIntroBgmTimerEndTime = transitionEndTime;
-            this._battleIntroBgmTimer = setTimeout(() => {
-                this._battleIntroBgmTimer = null;
-                this._battleIntroBgmTimerEndTime = 0;
-                transitionCallback();
-            }, remainingMs);
-            return;
-        }
-        this._bossBattleIntroBgmTimerEndTime = transitionEndTime;
-        this._bossBattleIntroBgmTimer = setTimeout(() => {
-            this._bossBattleIntroBgmTimer = null;
-            this._bossBattleIntroBgmTimerEndTime = 0;
-            transitionCallback();
-        }, remainingMs);
-    }
-
-    /** 清理暂停期间冻结的背景音乐切换状态。 */
-    private clearPausedBgmTransition() {
-        this._pausedBgmTransitionCallback = null;
-        this._pausedBgmTransitionType = '';
-        this._pausedBgmTransitionRemainingMs = 0;
-    }
-
-    /** 切换至 Boss 战循环背景音乐。 */
-    private playBossBattleLoopAudio() {
-        this.playTargetBgm(this.bossBattleBgmClip);
     }
 
     /** 恢复当前目标背景音乐（用于广告/切前后台后兜底恢复）。 */
@@ -810,7 +627,7 @@ export class AudioMgr extends Component {
             return;
         }
         const clip = this._targetBgmClip || this.bgmClip;
-        this.applyTargetBgmClip(clip);
+        this.playTargetBgm(clip);
     }
 
     /** 项目层用户总音量调节。 */
@@ -828,6 +645,7 @@ export class AudioMgr extends Component {
     }
 
     onDestroy() {
+        this.cancelIntro();
         this.unbindSettingEvents();
     }
 
@@ -904,6 +722,7 @@ export class AudioMgr extends Component {
 
     /** 设置并尝试播放目标背景音乐。 */
     private playTargetBgm(clip: AudioClip | null) {
+        this.stopBgAudio();
         this._targetBgmClip = clip;
         if (!this._isMusicEnabled) {
             return;
@@ -925,9 +744,15 @@ export class AudioMgr extends Component {
         this.audioSource.play();
     }
 
+    /** Web 首触前丢弃已过时的瞬时反馈，避免挂起的音频上下文激活时一次性补播。 */
+    private get canPlayCue() {
+        return this._isEffectEnabled && (typeof navigator === 'undefined'
+            || typeof navigator.userActivation === 'undefined' || navigator.userActivation.hasBeenActive);
+    }
+
     /** 关键音效使用普通播放器，声道紧张时由引擎优先淘汰单次音效。 */
     private playCriticalEffect(clip: AudioClip, source = this.audioSource3) {
-        if (!this._isEffectEnabled || this.userVolume01 <= 0) {
+        if (!this.canPlayCue || this.userVolume01 <= 0) {
             return;
         }
         if (clip === null) {
@@ -941,7 +766,7 @@ export class AudioMgr extends Component {
 
     /** 单次音效播放。 */
     private playEffect(clip: AudioClip, volumeMultiplier: number = 1) {
-        if (!clip || !this._isEffectEnabled || !this.audioSource2) {
+        if (!clip || !this.canPlayCue || !this.audioSource2) {
             return;
         }
 
@@ -980,7 +805,7 @@ export class AudioMgr extends Component {
         maxCount: number = 6,
         baseVolume: number = 1
     ) {
-        if (!clip || !this._isEffectEnabled) {
+        if (!clip || !this.canPlayCue) {
             return;
         }
         if (!this.canPlayWithBurstLimit(clip, windowMs, maxCount)) {
