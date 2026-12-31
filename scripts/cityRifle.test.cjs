@@ -193,8 +193,14 @@ async function verifyCityFire(shotgun, smg = false, hmg = false, upgraded = fals
             },
         },
     };
+    /** 每组只记录一次实际击发，另记空仓与就绪边界。 */
+    const cues = [];
     /** 从已预热的池出弹，复制发射时的坐标和方向。 */
-    const app = { combatData, commonModel: { gameStatus: true }, audioMgr: { playHero1AttackCastClip() {} },
+    const app = { combatData, commonModel: { gameStatus: true }, audioMgr: {
+        playCityShot(kind) { cues.push(kind); },
+        playReloadStart() { cues.push('start'); },
+        playReloadReady() { cues.push('ready'); },
+    },
         objectPoolManager: {
             registerConfigByPath(...args) { pools.push(args); },
             spawnAndInit(key) {
@@ -275,6 +281,7 @@ async function verifyCityFire(shotgun, smg = false, hmg = false, upgraded = fals
     assert.equal(pools.length, 2);
     assert.equal(pools[0][5], 'PrimaryBullet');
     assert.equal(casts, 0);
+    assert.deepEqual(cues, []);
     assert.equal(shots.length, 0);
     assert.equal(magazine.rounds, hmg ? 100 : shotgun ? 8 : 30);
     targetX = 180;
@@ -294,6 +301,7 @@ async function verifyCityFire(shotgun, smg = false, hmg = false, upgraded = fals
         targetX=180;
         await tick(0.1);
         assert.equal(shots.length,26);
+        assert.deepEqual(cues, Array(14).fill('smg'));
         assert.equal(skill.chainSteps,0);
         await tick(0.1);
         assert.equal(skill.chainSteps,1);
@@ -323,6 +331,7 @@ async function verifyCityFire(shotgun, smg = false, hmg = false, upgraded = fals
         await tick(0.06);
         assert.equal(restored.rounds, capacity);
         assert.equal(shots.length, capacity + 1);
+        assert.deepEqual(cues, [...Array(capacity).fill(combatData.cityWeapon), 'start', 'ready', combatData.cityWeapon]);
         skill.onSkillSourceUnregistered(source);
         await tick(1);
         await loop;
@@ -333,6 +342,7 @@ async function verifyCityFire(shotgun, smg = false, hmg = false, upgraded = fals
             /** 增加数量不改变整组扇面，偶数颗时也保持对称。 */
             const width=32*(1+(sg.direction==='SG-06'?-1:1)*0.1*sg.level);
             assert.equal(shots.length,5+sg.level);
+            assert.deepEqual(cues, ['shotgun']);
             assert.ok(Math.abs(shots.at(-1)-shots[0]-width)<1e-8);
             assert.ok(Math.abs(shots.reduce((a,b)=>a+b,0))<1e-8);
             assert.ok(Math.abs(cooldowns[0]-0.85/(1+0.1*sg.level))<1e-8);
@@ -352,6 +362,7 @@ async function verifyCityFire(shotgun, smg = false, hmg = false, upgraded = fals
         assert.equal(shots.length, 40);
         await tick(0.11);
         assert.equal(shots.length, 45);
+        assert.deepEqual(cues, [...Array(8).fill('shotgun'), 'start', 'ready', 'shotgun']);
         assert.equal(magazine.rounds, 7);
         skill.onSkillSourceUnregistered(source);
         await tick(1);
@@ -395,6 +406,7 @@ async function verifyCityFire(shotgun, smg = false, hmg = false, upgraded = fals
     targetX = null;
     await tick(0.06);
     assert.equal(magazine.rounds, 30);
+    assert.deepEqual(cues, [...Array(4).fill('rifle'), 'start', 'ready']);
     assert.equal(shots.length, 4);
     targetX = 150;
     magazine.restore({ rounds: 2, reloadRemaining: 0 });
@@ -405,6 +417,7 @@ async function verifyCityFire(shotgun, smg = false, hmg = false, upgraded = fals
     assert.equal(magazine.rounds, 0);
     skill.onSkillSourceUnregistered(source);
     await tick(2);
+    assert.deepEqual(cues.slice(-3), ['rifle', 'rifle', 'start']);
     await loop;
     assert.equal(shots.length, 6);
 }

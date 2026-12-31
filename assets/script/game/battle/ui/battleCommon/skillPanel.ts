@@ -303,6 +303,7 @@ export class SkillPanel {
         this.strike.cast(x, y, axis);
         app.combatData.airstrikeCastCooldown = citySupportCooldown(app.combatData.airstrikeCooldown, 'airstrike');
         app.combatData.airstrikeRemaining = app.combatData.airstrikeCastCooldown;
+        app.audioMgr.playSupportCast('airstrike');
     }
 
     /** 无方向的松手不提交冷却。 */
@@ -310,6 +311,7 @@ export class SkillPanel {
         if (this.strikeReady(true) && this.strafe.cast(x, y)) {
             app.combatData.strafeCastCooldown = citySupportCooldown(app.combatData.strafeCooldown, 'strafe');
             app.combatData.strafeRemaining = app.combatData.strafeCastCooldown;
+            app.audioMgr.playSupportCast('strafe');
         }
     }
 

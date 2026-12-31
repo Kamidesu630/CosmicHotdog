@@ -464,6 +464,8 @@ export class CityNaval {
             data.navalSupport.focus = navalFocus();
             data.navalSupport.count = data.cityEntries ? data.cityEntries.navalCount : NAVAL.duration;
         }
+        // 一次提交对应一组提示，后续落点、持续伤害与续局恢复不重播。
+        app.audioMgr.playSupportCast(this.barrageView ? 'barrage' : 'naval');
     }
 
     /** 首次向右，随后向上、左、下轮换。序号足以恢复当前集中圈。 */

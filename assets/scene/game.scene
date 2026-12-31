@@ -105,6 +105,9 @@
       },
       {
         "__id__": 88
+      },
+      {
+        "__id__": 99
       }
     ],
     "_prefab": null,
@@ -3270,7 +3273,50 @@
       "__uuid__": "70274c6d-2a25-48a7-a359-b5479a3c0ce4",
       "__expectedType__": "cc.AudioClip"
     },
-    "_id": "aa/X+ZUU9OIYhLsp8z507a"
+    "_id": "aa/X+ZUU9OIYhLsp8z507a",
+    "reloadSource": {
+      "__id__": 99
+    },
+    "cityRifleClip": {
+      "__uuid__": "a7af15ac-788b-4928-b11d-eb1b0701ffab",
+      "__expectedType__": "cc.AudioClip"
+    },
+    "cityShotgunClip": {
+      "__uuid__": "a4840d5d-a9cf-4299-b1e9-90cecc8bc6fa",
+      "__expectedType__": "cc.AudioClip"
+    },
+    "citySmgClip": {
+      "__uuid__": "18c6030e-f2c4-4b95-b235-43e63db79983",
+      "__expectedType__": "cc.AudioClip"
+    },
+    "cityHmgClip": {
+      "__uuid__": "f8f2e8a0-b29a-4b56-bdb6-79cbb8ef40f4",
+      "__expectedType__": "cc.AudioClip"
+    },
+    "reloadStartClip": {
+      "__uuid__": "5ef79457-0555-4564-80b6-68ef4d6b6464",
+      "__expectedType__": "cc.AudioClip"
+    },
+    "reloadReadyClip": {
+      "__uuid__": "f850a218-e6df-4bfe-bb16-68e26be28ab9",
+      "__expectedType__": "cc.AudioClip"
+    },
+    "supportAirClip": {
+      "__uuid__": "7d9f7c34-b4c7-4dbc-b679-3fb72e90ac42",
+      "__expectedType__": "cc.AudioClip"
+    },
+    "supportStrafeClip": {
+      "__uuid__": "c90eca54-daec-4252-8858-13c94fb04624",
+      "__expectedType__": "cc.AudioClip"
+    },
+    "supportNavalClip": {
+      "__uuid__": "d802aad4-1759-4894-8c1c-a263eea9e60a",
+      "__expectedType__": "cc.AudioClip"
+    },
+    "supportBarrageClip": {
+      "__uuid__": "47b37cbc-b82e-4eee-96c6-de73a41021be",
+      "__expectedType__": "cc.AudioClip"
+    }
   },
   {
     "__type__": "cc.AudioSource",
@@ -3503,5 +3549,21 @@
   {
     "__type__": "cc.PostSettingsInfo",
     "_toneMappingType": 0
+  },
+  {
+    "__type__": "cc.AudioSource",
+    "_name": "",
+    "_objFlags": 0,
+    "__editorExtras__": {},
+    "node": {
+      "__id__": 2
+    },
+    "_enabled": true,
+    "__prefab": null,
+    "_clip": null,
+    "_loop": false,
+    "_playOnAwake": false,
+    "_volume": 1,
+    "_id": "6PZvIev0cKYa3MlPH5qahQ"
   }
 ]

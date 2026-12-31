@@ -97,7 +97,7 @@ function castOnce(app, hero) {
     /** 记录实际装入每颗弹丸的近远伤害。 */
     const bullets = [];
     app.combatData.worldRoot = { bulletRoot: {} };
-    app.audioMgr = { playHero1AttackCastClip() {} };
+    app.audioMgr = { playCityShot() {}, playReloadStart() {} };
     app.objectPoolManager = {
         spawnAndInit: () => ({ setWorldPosition() {}, getComponent: () => ({}) }),
         getCachedScript: () => ({ initBullet() { bullets.push(this); } }),

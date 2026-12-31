@@ -25,6 +25,8 @@ export class WeaponMagazine {
     private ammo: number;
     /** 换弹完成时的战斗时间 */
     private readyAt = 0;
+    /** 换弹完成音由自动施放循环消费，弹匣快照仍只保存余弹和剩余时间。 */
+    private reloadCuePending = false;
     /** 词条提供的额外容量，不参与角色初始加成。 */
     private extraRounds = 0;
 
@@ -78,7 +80,15 @@ export class WeaponMagazine {
             /** 在途换弹只读原定结束时刻，续局不再次缩短。 */
             const scale = data.useCityRifle && id && data.cityEntries ? 1 - 0.08 * data.cityEntries.level(id) : 1;
             this.readyAt = data.battleTimeSystem.elapsedSeconds + this.reloadSeconds * scale;
+            this.reloadCuePending = true;
         }
+        return true;
+    }
+
+    /** 在战斗时钟确认换弹结束后领取一次完成提示，无目标也能响。 */
+    public takeReloadReadyCue() {
+        if (!this.reloadCuePending || this.reloadRemaining > 0) return false;
+        this.reloadCuePending = false;
         return true;
     }
 
@@ -94,6 +104,7 @@ export class WeaponMagazine {
         }
         this.ammo = data.rounds;
         this.readyAt = app.combatData.battleTimeSystem.elapsedSeconds + data.reloadRemaining;
+        this.reloadCuePending = data.reloadRemaining > 0;
     }
 }
 

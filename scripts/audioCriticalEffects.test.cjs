@@ -77,13 +77,54 @@ function createAudioEnvironment() {
     manager.node = new AudioNode('音频管理器');
     manager.audioSource2 = new AudioSource();
     manager.audioSource3 = new AudioSource();
+    manager.reloadSource = new AudioSource();
     manager.audioSource3.node = manager.node;
     manager.onLoad();
     for (const name of ['waringClip', 'defeatClip', 'victoryClip', 'sunriseVictoryClip', 'enemyRampageClip', 'bossLaughClip', 'defeatClip2']) {
-        manager[name] = { name };
+        manager[name] = { name, getDuration: () => 0.4 };
     }
     return { manager, app, voices, flush() { pending.splice(0).forEach(start => start()); } };
 }
+
+test('警告和换弹分轨，受击与技能密集时不被首领覆盖，静音后不补播', () => {
+    /** 同时触发的两路提示。 */
+    const env = createAudioEnvironment(), manager = env.manager;
+    manager.reloadStartClip = { name: '开始' };
+    manager.reloadReadyClip = { name: '完成' };
+    manager.playWaringClip();
+    manager.playReloadStart();
+    manager.playBossLaughClip();
+    env.flush();
+    for (let i = 0; i < 100; i++) manager.playEffect({ name: '技能' });
+    assert.equal(manager.audioSource3.clip, manager.waringClip);
+    assert.ok(manager.audioSource3.playing && manager.reloadSource.playing);
+    manager.reduceVolume(0.3);
+    assert.equal(manager.reloadSource.volume, 0.09);
+    manager.stopReloadCue();
+    assert.equal(manager.reloadSource.playing, false);
+    manager.playReloadReady();
+    env.app.userModel.isSound = false;
+    manager.onEffectSwitchChanged();
+    env.flush();
+    assert.equal(manager.reloadSource.playing, false);
+    manager.playReloadStart();
+    assert.equal(manager.reloadSource.starts, 2);
+});
+
+test('普通伤害、暴击和弹丸命中只占一个短窗口，互不叠加', () => {
+    /** 同一弹丸关联的三条音频路径。 */
+    const { manager, voices } = createAudioEnvironment();
+    manager.enemyCriticalHitClip = {};
+    manager.enemyHurtClip = {};
+    manager.hero1AttackHitClip = {};
+    manager.playEnemyCriticalHitClip();
+    manager.playEnemyHurtClip();
+    manager.playHero1AttackHitClip();
+    assert.equal(voices.length, 1);
+    manager.nextImpactMs = 0;
+    manager.playHero1AttackHitClip();
+    assert.equal(voices.length, 2);
+});
 
 test('恢复常规战斗循环取消Boss入场计时和暂停切换，静音时更新目标且恢复后不回Boss音乐', () => {
     for (const enabled of [true, false]) {

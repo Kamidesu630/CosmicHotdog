@@ -191,10 +191,16 @@ export class RuneStrike extends BaseWeaponSkillConfig {
             }
             if (this._rifleController) {
                 /** 换弹与轮间冷却并行，恢复存档后只等待剩余时间。 */
-                const remaining = app.combatData.heroData.weapon.magazine.reloadRemaining;
+                /** 同一弹匣的续局和重新注册只消费一次换弹完成提示。 */
+                const magazine = app.combatData.heroData.weapon.magazine;
+                /** 等待剩余的战斗秒数。 */
+                const remaining = magazine.reloadRemaining;
                 if (remaining > 0) {
                     if (!await this.waitForSeconds(remaining)) return;
                     continue;
+                }
+                if (app.commonModel.gameStatus && loopVersion === this._autoCastLoopVersion && magazine.takeReloadReadyCue()) {
+                    app.audioMgr.playReloadReady();
                 }
             }
             // 没有敌人时不通知武器施放，也不消耗整轮冷却。
@@ -376,7 +382,9 @@ export class RuneStrike extends BaseWeaponSkillConfig {
                 bullet.playHero1AttackHitSound = true;
                 bullet.initBullet(this._lockedDirection, source.campId);
             }
-            app.audioMgr.playHero1AttackCastClip();
+            // 散射和追加弹共用一次扣弹，整组只播放一次。
+            app.audioMgr.playCityShot(app.combatData.cityWeapon);
+            if (magazine.rounds === 0) app.audioMgr.playReloadStart();
         }
     }
 

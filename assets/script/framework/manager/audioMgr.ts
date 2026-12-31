@@ -1,5 +1,6 @@
 ﻿import { _decorator, AudioClip, AudioSource, Component, Node, Vec3, math } from 'cc';
 import app from '../../app';
+import type { CitySupportKey } from '../../game/citySupportIcons';
 import { AppEventType } from '../../appEventType';
 
 /** 背景音乐片段切换类型 */
@@ -25,6 +26,45 @@ export class AudioMgr extends Component {
     /** 编辑器绑定的关键警告与结算专用音源。 */
     @property(AudioSource)
     private audioSource3: AudioSource = null!;
+
+    /** 独立换弹音源，避免与警报和结算互相打断。 */
+    @property(AudioSource)
+    private reloadSource: AudioSource = null!;
+    /** 城市步枪短音。 */
+    @property(AudioClip)
+    private cityRifleClip: AudioClip = null!;
+    /** 城市霰弹短音。 */
+    @property(AudioClip)
+    private cityShotgunClip: AudioClip = null!;
+    /** 城市冲锋枪短音。 */
+    @property(AudioClip)
+    private citySmgClip: AudioClip = null!;
+    /** 城市重机枪短音。 */
+    @property(AudioClip)
+    private cityHmgClip: AudioClip = null!;
+    /** 开始换弹。 */
+    @property(AudioClip)
+    private reloadStartClip: AudioClip = null!;
+    /** 换弹就绪。 */
+    @property(AudioClip)
+    private reloadReadyClip: AudioClip = null!;
+    /** 空袭回执。 */
+    @property(AudioClip)
+    private supportAirClip: AudioClip = null!;
+    /** 扫射回执。 */
+    @property(AudioClip)
+    private supportStrafeClip: AudioClip = null!;
+    /** 舰炮回执。 */
+    @property(AudioClip)
+    private supportNavalClip: AudioClip = null!;
+    /** 弹幕回执。 */
+    @property(AudioClip)
+    private supportBarrageClip: AudioClip = null!;
+
+    /** 弹丸命中和受击共用的下一次反馈时刻。 */
+    private nextImpactMs = 0;
+    /** 警报保护截止时间，阻止同时入场的首领覆盖提示。 */
+    private warningUntilMs = 0;
 
     /** 背景音乐资源。 */
     @property(AudioClip)
@@ -260,17 +300,55 @@ export class AudioMgr extends Component {
     public playUpgradeEffectClip() {
         this.playEffect(this.upgradeEffectClip);
     }
+    /** 成功击发才进入，直接跟随原射击节奏，不按弹丸数量播放。 */
+    public playCityShot(weapon: 'rifle' | 'shotgun' | 'smg' | 'hmg') {
+        /** 当前配装的短音。 */
+        const clip = weapon === 'rifle' ? this.cityRifleClip : weapon === 'shotgun' ? this.cityShotgunClip
+            : weapon === 'smg' ? this.citySmgClip : this.cityHmgClip;
+        this.playEffect(clip, 0.85);
+    }
+
+    public playReloadStart() {
+        this.playCriticalEffect(this.reloadStartClip, this.reloadSource);
+    }
+
+    public playReloadReady() {
+        this.playCriticalEffect(this.reloadReadyClip, this.reloadSource);
+    }
+
+    /** 暂停、死亡和退出都中止短音，不在恢复时重放。 */
+    private stopReloadCue() {
+        this.reloadSource.stop();
+    }
+
+    /** 每次成功提交只回执一次，分组节奏已包含在音效中。 */
+    public playSupportCast(kind: CitySupportKey) {
+        /** 当前支援类型的回执。 */
+        const clip = kind === 'airstrike' ? this.supportAirClip : kind === 'strafe' ? this.supportStrafeClip
+            : kind === 'naval' ? this.supportNavalClip : this.supportBarrageClip;
+        this.playEffect(clip);
+    }
+
+    /** 伤害回调先于弹丸碰撞声。共用窗口只保留一次反馈，不延后补播。 */
+    private playImpact(clip: AudioClip) {
+        /** 墙钟只限制播放，不影响战斗时钟。 */
+        const now = Date.now();
+        if (!this._isEffectEnabled || this.userVolume01 <= 0 || now < this.nextImpactMs) return;
+        this.nextImpactMs = now + 110;
+        this.playEffect(clip, 0.65);
+    }
+
     /** 播放敌人暴击音效。 */
     public playEnemyCriticalHitClip() {
-        this.playEffectBurst(this.enemyCriticalHitClip);
+        this.playImpact(this.enemyCriticalHitClip);
     }
     /** 播放敌人受击音效。 */
     public playEnemyHurtClip() {
-        this.playEffectBurst(this.enemyHurtClip);
+        this.playImpact(this.enemyHurtClip);
     }
     /** 播放主角1普攻命中音效。 */
     public playHero1AttackHitClip() {
-        this.playEffectBurst(this.hero1AttackHitClip);
+        this.playImpact(this.hero1AttackHitClip);
     }
     /** 播放主角1普攻释放音效。 */
     public playHero1AttackCastClip() {
@@ -350,6 +428,9 @@ export class AudioMgr extends Component {
     /** 播放倒计时警告音效。 */
     public playWaringClip() {
         this.playCriticalEffect(this.waringClip);
+        if (this._isEffectEnabled && this.userVolume01 > 0) {
+            this.warningUntilMs = Date.now() + this.waringClip.getDuration() * 1000;
+        }
     }
     /** 播放怪物攻击音效。 */
     public playEnemyAttackClip() {
@@ -418,6 +499,7 @@ export class AudioMgr extends Component {
 
     /** Boss 游荡传送、死亡传送施法及夜晚入场时播放笑声 */
     public playBossLaughClip() {
+        if (Date.now() < this.warningUntilMs) return;
         this.playCriticalEffect(this.bossLaughClip);
     }
     /** 播放轨道炮释放音效。 */
@@ -742,6 +824,11 @@ export class AudioMgr extends Component {
         }
         // 与现有单次音效的音源音量乘播放音量保持一致。
         this.audioSource3.volume = this.userVolume01 * this.userVolume01;
+        this.reloadSource.volume = this.audioSource3.volume;
+    }
+
+    onDestroy() {
+        this.unbindSettingEvents();
     }
 
     /** 绑定设置变更事件。 */
@@ -751,6 +838,7 @@ export class AudioMgr extends Component {
         }
         app.notification.on(AppEventType.MSG_UPDATE_ISMUSIC, this.onMusicSwitchChanged, this);
         app.notification.on(AppEventType.MSG_UPDATE_ISEFFECT, this.onEffectSwitchChanged, this);
+        app.notification.on(AppEventType.GAME_PAUSE, this.stopReloadCue, this);
         this._hasBindSettingEvent = true;
     }
 
@@ -761,6 +849,7 @@ export class AudioMgr extends Component {
         }
         app.notification.off(AppEventType.MSG_UPDATE_ISMUSIC, this.onMusicSwitchChanged, this);
         app.notification.off(AppEventType.MSG_UPDATE_ISEFFECT, this.onEffectSwitchChanged, this);
+        app.notification.off(AppEventType.GAME_PAUSE, this.stopReloadCue, this);
         this._hasBindSettingEvent = false;
     }
 
@@ -783,6 +872,8 @@ export class AudioMgr extends Component {
         if (!this._isEffectEnabled) {
             this.stopLowHealthClip();
             this.audioSource3.stop();
+            this.stopReloadCue();
+            this.warningUntilMs = 0;
         }
     }
 
@@ -835,7 +926,7 @@ export class AudioMgr extends Component {
     }
 
     /** 关键音效使用普通播放器，声道紧张时由引擎优先淘汰单次音效。 */
-    private playCriticalEffect(clip: AudioClip) {
+    private playCriticalEffect(clip: AudioClip, source = this.audioSource3) {
         if (!this._isEffectEnabled || this.userVolume01 <= 0) {
             return;
         }
@@ -843,9 +934,9 @@ export class AudioMgr extends Component {
             throw new Error('[AudioMgr] 关键音效资源未配置或尚未加载');
         }
         // 与现有单次音效的音源音量乘播放音量保持一致。
-        this.audioSource3.volume = this.userVolume01 * this.userVolume01;
-        this.audioSource3.clip = clip;
-        this.audioSource3.play();
+        source.volume = this.userVolume01 * this.userVolume01;
+        source.clip = clip;
+        source.play();
     }
 
     /** 单次音效播放。 */

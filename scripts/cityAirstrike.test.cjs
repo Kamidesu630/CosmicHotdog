@@ -40,7 +40,9 @@ function setup() {
     /** 单位、判定中心和实际进入效果系统的值。 */
     const enemies = [], impacts = [], hits = [];
     const hero = { node: { worldPosition: { x: 0, y: 0 } }, stats: { attack: 300 } };
-    const app = { combatData: {
+    /** 独立记录每次支援提交，不按命中单位计数。 */
+    const cues = [];
+    const app = { audioMgr: { playSupportCast(kind) { cues.push(kind); } }, combatData: {
         playerCollisionSystem: { cityRoads: roads }, heroData: hero,
         worldRoot: { effectRoot: { layer: 1, addChild() {} } },
         unitRegistrySystem: {
@@ -83,7 +85,7 @@ function setup() {
     const strafe = new exports.CityStrafe();
     strafe.draw = () => {};
     function add(x, y) { enemies.push({ unitId: enemies.length + 1, node: { worldPosition: { x, y } } }); }
-    return { strike, strafe, add, center, impacts, hits, hero, app, enemies, support:exports,
+    return { strike, strafe, add, center, impacts, hits, hero, app, enemies, cues, support:exports,
         CityNaval:exports.CityNaval, NAVAL:exports.NAVAL, BARRAGE:exports.BARRAGE };
 }
 
@@ -138,7 +140,10 @@ function supportModel() {
 test('职业隔离，战斗停表与读档不重置空袭，150 秒边界只允许一次释放', () => {
     /** 正式冷却、施放与模式分支。 */
     const data = Object.assign(supportModel(), { isBattleFlowActive: true, battleTimeSystem: { elapsedSeconds: 5 } });
-    const app = { combatData: data, commonModel: {gameStatus:true}, battleSaveSystem: {hasPendingResume:false} };
+    /** 空袭在暂停与冷却时均不发声。 */
+    const cues = [];
+    const app = { combatData: data, commonModel: {gameStatus:true}, battleSaveSystem: {hasPendingResume:false},
+        audioMgr: { playSupportCast(kind) { cues.push(kind); } } };
     const Panel = extractClass('assets/script/game/battle/ui/battleCommon/skillPanel.ts',
         ['strikeReady', 'launchAirstrike'], {app, citySupportCooldown:setup().support.citySupportCooldown}, true);
     /** 模拟技能效果接收端。 */
@@ -159,6 +164,7 @@ test('职业隔离，战斗停表与读档不重置空袭，150 秒边界只允�
     panel.launchAirstrike(0,0,'x');
     panel.launchAirstrike(0,0,'x');
     assert.equal(casts, 1);
+    assert.deepEqual(cues, ['airstrike']);
     assert.equal(data.airstrikeRemaining, 150);
     data.battleTimeSystem.elapsedSeconds += 35;
     /** 以新时钟恢复余量。 */
@@ -214,7 +220,10 @@ test('扫射冷却与空袭相互独立，零方向不扣冷却，续局按剩�
     /** 正式技能面板及模型。 */
     const {strafe} = setup();
     const data = Object.assign(supportModel(), {useCityRifle:true,cityHeroId:1,isBattleFlowActive:true,battleTimeSystem:{elapsedSeconds:8}});
-    const app = {combatData:data,commonModel:{gameStatus:true},battleSaveSystem:{hasPendingResume:false}};
+    /** 零方向不能播放扫射。 */
+    const cues = [];
+    const app = {combatData:data,commonModel:{gameStatus:true},battleSaveSystem:{hasPendingResume:false},
+        audioMgr: { playSupportCast(kind) { cues.push(kind); } } };
     const Panel = extractClass('assets/script/game/battle/ui/battleCommon/skillPanel.ts',['strikeReady','launchStrafe'],
         {app, citySupportCooldown:setup().support.citySupportCooldown},true);
     const panel = Object.assign(new Panel(),{strafe});
@@ -222,6 +231,7 @@ test('扫射冷却与空袭相互独立，零方向不扣冷却，续局按剩�
     panel.launchStrafe(0,0);
     assert.equal(data.strafeRemaining,0);
     panel.launchStrafe(0,200);
+    assert.deepEqual(cues, ['strafe']);
     assert.equal(data.strafeRemaining,20);
     assert.equal(data.airstrikeRemaining,150);
     data.battleTimeSystem.elapsedSeconds += 6;
@@ -336,7 +346,7 @@ test('舰炮中途存退及最后一秒恢复不重复落点，暂停、过场�
 
 test('舰炮仅首关陆战队启用，自动支援无目标待命，密集目标优先，切回手动不打断', () => {
     /** 正式自动选点与职业判断。 */
-    const {data,naval,add,hits,tick} = navalBattle();
+    const {data,naval,add,hits,tick,cues} = navalBattle();
     data.cityAutoSupport = true;
     for (const [useCityRifle,cityHeroId] of [[false,2],[true,0],[true,1]]) {
         Object.assign(data,{useCityRifle,cityHeroId});
@@ -359,6 +369,7 @@ test('舰炮仅首关陆战队启用，自动支援无目标待命，密集目�
     data.cityAutoSupport=true;
     tick(85.26);
     assert.equal(data.navalSupport.start,85.26);
+    assert.deepEqual(cues, ['naval','naval']);
 });
 
 test('舰炮兼容缺字段旧档，非法序号、时间、坐标及伤害仅丢弃该支援状态', () => {
@@ -402,7 +413,7 @@ test('地毯式轰炸以选点为圆心，落地时仅覆盖一次，光点不�
 
 test('陆战队两项支援同时可用，各自冷却，75秒与180秒分别解锁', () => {
     /** 只推进真实战斗时钟。 */
-    const {CityNaval,data,naval,tick,button} = navalBattle();
+    const {CityNaval,data,naval,tick,button,cues} = navalBattle();
     const barrage = new CityNaval(true);
     barrage.cast(0,0);
     assert.equal(naval.ready(),true);
@@ -419,11 +430,12 @@ test('陆战队两项支援同时可用，各自冷却，75秒与180秒分别解
     barrage.cast(1,0);
     assert.equal(data.barrageSupport.start,190);
     assert.equal(data.navalSupport.start,85);
+    assert.deepEqual(cues, ['barrage','naval','naval','barrage']);
 });
 
 test('轰炸落地前暂停及续局补足一次，结算后恢复与过期旧档不重放', () => {
     /** 以不同控制器和序列化快照模拟中途退出。 */
-    const {CityNaval,data,app,save,add,hits,tick} = navalBattle();
+    const {CityNaval,data,app,save,add,hits,tick,cues} = navalBattle();
     const first = new CityNaval(true);
     add(1,1);
     first.cast(1,1);
@@ -452,11 +464,12 @@ test('轰炸落地前暂停及续局补足一次，结算后恢复与过期旧�
     assert.equal(save.readNavalSupport({...snap,battleElapsedSeconds:14},true).next,1);
     assert.equal(save.readNavalSupport({...snap,barrageSupport:{...snap.barrageSupport,next:1}},true),null);
     assert.equal(save.readNavalSupport({navalSupport:snap.barrageSupport},true),null);
+    assert.deepEqual(cues, ['barrage']);
 });
 
 test('地毯式轰炸仅限首关陆战队，自动优先选密集区域，停表和过场不释放', () => {
     /** 缺目标、旧模式和释放时机隔离。 */
-    const {CityNaval,data,add,tick,hits} = navalBattle();
+    const {CityNaval,data,add,tick,hits,cues} = navalBattle();
     const barrage = new CityNaval(true);
     data.cityAutoSupport=true;
     tick(10,barrage);
@@ -476,6 +489,7 @@ test('地毯式轰炸仅限首关陆战队，自动优先选密集区域，停�
     assert.equal(data.barrageSupport.x,300);
     data.cityAutoSupport=false;
     tick(13,barrage);
+    assert.deepEqual(cues, ['barrage']);
     assert.equal(hits.length,2);
 });
 
