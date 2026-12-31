@@ -700,8 +700,10 @@ test('选牌窗口只持有自己的暂停，设置、死亡、胜利、切局�
     session.onLevelUp(3);
     /** 记录暂停系统对外发布的状态。 */
     const changes=[];
+    /** 只统计实际提交成功的选牌确认音。 */
+    let confirmations=0;
     /** 正式逻辑所需环境。 */
-    const app={commonModel:{gameStatus:true},battleSaveSystem:{hasPendingResume:false},
+    const app={audioMgr:{playUpgradeEffectClip(){confirmations++;}},commonModel:{gameStatus:true},battleSaveSystem:{hasPendingResume:false},
         combatData:{useCityRifle:true,isBattleFlowActive:true,cityEntries:session,gameOverReason:0,heroData:{}},
         notification:{emit(type,running){changes.push(running)}}};
     /** 共用依赖。 */
@@ -746,12 +748,15 @@ test('选牌窗口只持有自己的暂停，设置、死亡、胜利、切局�
     assert.equal(win.ready(),false);
     win.pick(first,0);
     assert.equal(session.total,0);
+    assert.equal(confirmations,0);
     data.isBattleFlowActive=true;
     win.pick(first,0);
     assert.equal(session.total,1);
+    assert.equal(confirmations,1);
     assert.equal(app.commonModel.gameStatus,false);
     win.pick(session.snapshot().choices[0],1);
     assert.equal(session.total,2);
+    assert.equal(confirmations,2);
     assert.equal(win.enabled,false);
     assert.deepEqual(changes,[false,true,false,true]);
 });

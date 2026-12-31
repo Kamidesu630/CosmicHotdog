@@ -163,6 +163,7 @@ export class CityEntryWindow extends BaseWindow {
         /** 提交至真实英雄入口，成功后才允许换牌。 */
         const data = app.combatData;
         if (!data.heroData.stats.selectCityEntry(id, round, this.session)) return;
+        app.audioMgr.playUpgradeEffectClip();
         this.hideHand();
         this.unlockAt = Date.now() + 320;
         this.queue();

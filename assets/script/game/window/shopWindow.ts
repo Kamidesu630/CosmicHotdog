@@ -396,6 +396,7 @@ export class ShopWindow extends BaseWindow {
         if (app.userModel.dailyShop.revision !== revision) return;
         this.refreshProducts();
         this._products.find(product => product.slotId === slotId).soldOut.getComponent(Animation).play();
+        app.audioMgr.playSoldOutClip();
     }
 
     /** 完整观看广告才刷新，关闭窗口后仍兑现已获得的刷新 */

@@ -536,10 +536,10 @@ test('点击未售罄商品只打开确认弹窗，确认后才扣费发奖；�
     flow.receivedItems[0].onClosed();
     assert.equal(flow.window._products[0].soldOut.active, true);
     assert.equal(flow.animations(), 1);
-    assert.equal(flow.sounds(), 0);
+    assert.equal(flow.sounds(), 1);
     flow.receivedItems[0].onClosed();
     assert.equal(flow.animations(), 1);
-    assert.equal(flow.sounds(), 0);
+    assert.equal(flow.sounds(), 1);
     flow.window.onClickProduct({ slotId: offer.slotId });
     assert.equal(flow.popups.length, 1);
     assert.equal(flow.tips.at(-1), '今日已售罄');
@@ -638,13 +638,14 @@ test('限购多次的商品未买完时，关闭奖励弹窗不播放售罄反�
     flow.receivedItems[0].onClosed();
     assert.equal(flow.window._products[0].soldOut.active, false);
     assert.equal(flow.animations(), 0);
+    assert.equal(flow.sounds(), 0);
     flow.window.onClickProduct({ slotId: 1 });
     flow.popups[1].onConfirm();
     assert.equal(flow.window._products[0].soldOut.active, false);
     flow.receivedItems[1].onClosed();
     assert.equal(flow.window._products[0].soldOut.active, true);
     assert.equal(flow.animations(), 1);
-    assert.equal(flow.sounds(), 0);
+    assert.equal(flow.sounds(), 1);
 });
 
 test('获得物品窗口在销毁阶段才通知关闭，未传回调的其他奖励保持兼容', () => {

@@ -55,7 +55,8 @@ export class EntrySelectCard extends BaseWindow {
         }
         this._isBaseComponentInitialized = true;
         this.node.on(Node.EventType.TOUCH_CANCEL, this.onTouchCancel, this);
-        this.bindClickEvent(this.node, this.trySelect, true);
+        // 只在选牌成功后播放强化确认音，避免触摸结束时重复播放。
+        this.bindClickEvent(this.node, this.trySelect, false);
 
         this._animation = this.node.getComponent(Animation);
         this._button = this.node.getComponent(Button);
@@ -327,7 +328,7 @@ export class EntrySelectCard extends BaseWindow {
         }
 
         this.playSelectAnimation();
-        app.audioMgr.playClickClip();
+        app.audioMgr.playUpgradeEffectClip();
     }
 
     /** 播放卡牌选中时的粒子特效 */
