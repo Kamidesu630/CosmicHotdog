@@ -21,13 +21,13 @@ function createEvacuation(chargeSeconds = 3) {
     /** 真实流程需要的运行时依赖 */
     const app = {
         commonModel: { gameStatus: true },
-        combatData: { battleMode: 'normal', mapId: 5, battleTimeSystem: clock,
+        combatData: { battleMode: 'normal', mapId: 1, isBattleFlowActive: true, useCityRifle: true, battleTimeSystem: clock,
             isEvacuationCharging: false, heroWorldVelocity: { set() {} },
             heroData: { bodyBack: { worldPosition: position, parent: { active: true } }, node: { active: true, getComponent: () => ({ playHeroBlinkAnimation: async () => events.push('heroDeparture') }) } }, worldRoot: { entityRoot: {} },
             consumeBattleTeleport() { events.push('consume'); return true; },
             settleBattleGoldGain: () => 20, settleBattleBackpack: () => events.push('backpack'),
             battlePauseSystem: { pause() { app.commonModel.gameStatus = false; events.push('pause'); } } },
-        userModel: { addGold: count => events.push(['gold', count]) },
+        directPlayMgr: { isActive: false }, userModel: { hasReportedTutorialFinish: true, addGold: count => events.push(['gold', count]) },
         uiMgr: { showTopWindow: (event, message) => events.push(message), showUniqueWindow: event => events.push(event) },
         audioMgr: { stopBgAudio() {}, stopLowHealthClip() {}, playVictoryClip() {}, playTransferClip: () => events.push('transferSound') },
         battleSaveSystem: { clearSave() {} }, sdkMgr: { trackLevelExit() {} },
@@ -49,7 +49,7 @@ function createEvacuation(chargeSeconds = 3) {
         },
     };
     /** 正式传送流程及结算状态判定 */
-    const View = extractClass('assets/script/game/gameView.ts', ['startEvacuation', 'cancelEvacuation', 'playEvacuationFinishEffect', 'trackFirstLevelTutorialFinish'], {
+    const View = extractClass('assets/script/game/gameView.ts', ['isCityBattleActive', 'startEvacuation', 'cancelEvacuation', 'playEvacuationFinishEffect', 'trackFirstLevelTutorialFinish'], {
         app, BattleMode: { NORMAL: 'normal' }, BattlePauseReason: { VICTORY: 'victory' }, ParticleSystem2D: class {}, HeroEffect: class {},
         AppEventType: { GAME_VICTORY_TRANSITION_WINDOW: 'transition', GAME_VICTORY_WINDOW: 'settlement' },
     });

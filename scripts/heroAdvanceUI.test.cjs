@@ -363,6 +363,7 @@ test('角色浏览与出战独立，锁定时禁止出战，确认后标签和�
     /** 使用项目实际角色配置 */
     const app = { heroRuntimeData: { getHeroRuntime: id => readConfig('heroData')[id] },
         heroDataSystem: { getHeroData: id => ({ unlocked: id === 1 || unlocked }), isHeroUnlocked: id => id === 1 || unlocked,
+            canDeployHero: id => id === 1 || unlocked,
             getHeroPreviewAttributes: () => ({ displayAttributes: {} }) },
         userModel: { useHeroId: 1, deployHero(id) { deployments.push(id); this.useHeroId = id; } } };
     /** 正式图层位置 */
@@ -401,7 +402,8 @@ test('同步出战保存失败回滚两项选择，保存成功后才广播变�
     /** 使用项目的同步存档方法 */
     const User = extractClass('assets/script/model/userModel.ts', ['deployHero'], {
         AppEventType: { UPDATE_HERO_DISPLAY_EVENT: '展示', UPDATE_HERO_PROFILE_EVENT: '出战' },
-        app: { notification: { emit(event) { calls.push(event); } } },
+        app: { heroDataSystem: { isHeroUnlocked: () => true, canDeployHero: () => true },
+            notification: { emit(event) { calls.push(event); } } },
     });
     /** 已有出战选择 */
     const user = Object.assign(new User(), { _useHeroId: 1, _displayHeroId: 1,

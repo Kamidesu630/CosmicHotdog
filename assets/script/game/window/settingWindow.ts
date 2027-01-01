@@ -1,7 +1,7 @@
 import { _decorator, Button, Label, Node } from 'cc';
 import { CommonPopupWindow } from './commonPopupWindow';
 import app from '../../app';
-import { BattleMode } from '../../model/combatData';
+import { CitySettlement } from './citySettlement';
 import { AppEventType } from '../../appEventType';
 import { BattlePauseReason } from '../battle/systems/battlePauseSystem';
 import { TipsPopUpConfirmType, TipsPopUpWindowData } from './tipsPopUpWindow';
@@ -185,18 +185,24 @@ export class SettingWindow extends CommonPopupWindow {
     /** 确认期间保留设置窗口的暂停来源 */
     private async confirmExit(save: boolean) {
         if (this.isClosing) return;
+        /** 确认只对发起时的战斗有效。 */
+        const clock = app.combatData.battleTimeSystem;
+        /** 取消与确认只能消费一次。 */
+        let finished = false;
         /** 确认之前不改变存档、战斗状态或设置窗口 */
         const data: TipsPopUpWindowData = {
             title: save ? '保存并退出' : '放弃战斗',
             content: save ? '确定保存当前战斗进度并退出吗？' : '确定放弃本次战斗吗？放弃后无法继续本局。',
             confirmType: TipsPopUpConfirmType.NORMAL,
             onConfirm: () => {
+                if (finished) return;
+                finished = true;
                 // 结算或切场景可能已经关闭了发起确认的设置窗口。
-                if (this.isClosing || !this.isValid) return;
+                if (this.isClosing || !this.isValid || clock !== app.combatData.battleTimeSystem) return;
                 if (save) this.saveAndExit();
                 else this.onClickHome();
             },
-            onCancel: () => {},
+            onCancel: () => { finished = true; },
         };
         try {
             /** 资源加载期间用户仍可能点叉返回战斗 */
@@ -296,14 +302,8 @@ export class SettingWindow extends CommonPopupWindow {
 
     /** 点击返回启动界面 */
     private onClickHome() {
-        if (app.combatData.isEndlessMode) {
-            this.closeWindow(true);
-            app.notification.emit(AppEventType.GAME_CONFIRM_FAILURE_EVENT);
-            return;
-        }
-        if (app.combatData.battleMode === BattleMode.NORMAL) {
-            app.sdkMgr.trackLevelExit(app.combatData.mapId, app.commonModel.battleElapsedSecond);
-        }
+        if (!this.isValid || this.isClosing || !CitySettlement.active) return;
+        app.sdkMgr.trackLevelExit(app.combatData.mapId, app.commonModel.battleElapsedSecond);
         app.battleSaveSystem.clearSave();
         this.reportCloudSaveAfterSettlement('主动放弃');
         this.closeWindow(true);
@@ -331,6 +331,7 @@ export class SettingWindow extends CommonPopupWindow {
 
     /** 保存游戏并退出 */
     public saveAndExit() {
+        if (!this.isValid || this.isClosing || !CitySettlement.active) return;
         try {
             app.battleSaveSystem.saveCurrentBattle();
         } catch (error) {

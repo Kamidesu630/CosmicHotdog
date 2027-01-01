@@ -460,20 +460,20 @@ test('关卡波次与世界资源并行加载，地图和计时界面必须等�
         addComponent: () => ({ initUI() { assert.equal(waveReady, true); calls.push('地图'); }, async waitUntilReady() {} }) };
     /** 正式入场方法所需的最小应用环境 */
     const app = {
-        battleSaveSystem: { hasPendingResume: false, consumeResumedRewardedAdCount: () => 0 },
+        battleSaveSystem: { canStartCityBattle: () => true, useCityRifle: true, cityControls: {}, createCityEntries: () => null, hasPendingResume: false, consumeResumedRewardedAdCount: () => 0 },
         userModel: { pendingBattleBuffs: [], consumePendingBattleBuffs() {} },
-        combatData: { mapId: 200, battleMode: '普通', battlePauseSystem: { resetToRunning() {} }, beginBattleEquipment() {}, initializeAffixRerollRemainCount() {}, initializeEntrySelectAdRemainCount() {} },
+        combatData: { mapId: 1, autoPlay: { setEnabled() {} }, battleMode: '普通', battlePauseSystem: { resetToRunning() {} }, beginBattleEquipment() {}, initializeAffixRerollRemainCount() {}, initializeEntrySelectAdRemainCount() {} },
         directPlayMgr: { isActive: false },
         gameRulesConfig: { defaultAffixRerollCount: 1, refreshCount: 1, rerollCount: 1 },
         skillRuntimeData: { async ensureInitialized() {} },
-        dataConfig: { getTable: () => ({ 200: { spawnWave: 'spawnWaveData200' } }), ensureSpawnWaveLoaded(name) {
-            assert.equal(name, 'spawnWaveData200');
+        dataConfig: { getTable: () => ({ 1: { spawnWave: 'spawnWaveData1' } }), ensureSpawnWaveLoaded(name) {
+            assert.equal(name, 'spawnWaveData1');
             calls.push('波次请求');
             return new Promise(resolve => { finishWave = () => { waveReady = true; resolve(); }; });
         } },
         loadResMgr: { loadAsset() { calls.push('世界请求'); return new Promise(resolve => { finishWorld = () => resolve(world); }); } },
         uiMgr: { setLoadingGameWindowDescription() {}, async showView() { assert.equal(waveReady, true); calls.push('界面'); } },
-        sdkMgr: { trackLevelEnter() {} },
+        sdkMgr: { trackLevelEnter() {}, trackTutorialStart() {} },
     };
     /** 提取正式入场实现，保留完整依赖等待顺序 */
     const View = extractClass('assets/script/game/gameView.ts', ['enterCurrentBattle', 'trackFirstLevelTutorialStart'], {

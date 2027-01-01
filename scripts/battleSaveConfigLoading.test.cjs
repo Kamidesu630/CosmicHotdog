@@ -51,6 +51,12 @@ test('首关预览选人不写大厅，存档优先，旧档和教程不追加�
     window.location.search = '';
     app.userModel.useHeroId = 2;
     assert.equal(save.cityHeroId, 2);
+    app.developmentAccess = true;
+    window.location.search = '?cityHero=airborne';
+    assert.equal(save.cityHeroId, 2);
+    save._pendingSnapshot = {useCityRifle:true, cityHeroId:1};
+    assert.equal(save.cityHeroId, 1);
+    save._pendingSnapshot = null;
     for (const mapId of [0, 2]) {
         app.combatData.mapId = mapId;
         assert.equal(save.cityHeroId, 0);
@@ -164,7 +170,7 @@ function createColdStart(options = {}) {
         'buildEndlessRuntime', 'prepareEndlessWave', 'buildLegacyEndlessWave', 'buildEndlessAssessment',
     ], { app, BattleMode, endlessModeRules, ENDLESS_SPAWN_WAVE_TABLE_NAME: 'endlessData', BATTLE_CLEAR_EXTEND_SECOND: 30, readEnemySpawnScaling, buildClusterWaveEntries, buildEcologyCounts });
     const Save = extractClass('assets/script/game/globalSystem/battleSaveSystem.ts', [
-        'hasUsableSave', 'prepareResume', 'readSnapshot', 'clearSave', 'getCacheKey', 'validateSnapshot', 'validateEnemyState', 'migrateCombatValues', 'ensureSnapshotConfig',
+        'hasUsableSave', 'prepareResume', 'checkCitySave', 'getSaveText', 'readSnapshot', 'clearSave', 'getCacheKey', 'validateSnapshot', 'validateEnemyState', 'migrateCombatValues', 'ensureSnapshotConfig',
         'validateEndlessWaveState', 'migrateEndlessWavePopulation', 'validateEndlessIndependentSchedule',
     ], { app, BattleMode, LocalCacheModule, EnemySpawnData: Stage, validateEnemySpawnScaling, endlessModeRules, console: { warn: (...args) => warnings.push(args) } });
     /** 使用当前正式表第一波的类型，避免重排波次后测试快照失效。 */
@@ -180,7 +186,7 @@ function createColdStart(options = {}) {
     }
     const key = snapshot.battleMode === BattleMode.NORMAL ? 'battle_save' : 'endless_battle_save';
     values.set(key, snapshot);
-    const cache = { has: (module, name) => values.has(name), getObject: (module, name) => structuredClone(values.get(name)),
+    const cache = { getString: (module, name) => values.has(name) ? JSON.stringify(values.get(name)) : '', has: (module, name) => values.has(name), getObject: (module, name) => structuredClone(values.get(name)),
         setObject: (module, name, value) => values.set(name, structuredClone(value)),
         remove(module, name) { events.push(`delete:${name}`); values.delete(name); } };
     const save = Object.assign(new Save(), { _localCacheMgr: cache, _isEnabled: true, _saveVersion: 8,

@@ -882,6 +882,7 @@ test('战斗保存和续局入口原样传递全领、刷新、待选，不占�
         userModel: {useHeroId: 1}, sdkMgr: {currentLevelRewardedAdCount: 0},
         dataConfig: {getTable: () => ({502: {effectValue: [1]}})},
         combatData: {
+            battleMode: 0, battlePauseSystem: {hasReason: () => false},
             mapId: 1, isBattleFlowActive: true, useCityRifle: true, cityHeroId: 1, cityWeapon: 'smg',
             heroData: {stats: {entryLevelMap: new Map(), currentLevel: 4}, node: {worldPosition: {}},
                 weapon: {ownedWeaponList: [], magazine: {snapshot: () => ({rounds: 10})}}},
@@ -894,10 +895,13 @@ test('战斗保存和续局入口原样传递全领、刷新、待选，不占�
     };
     /** 使用真实战斗存读方法，通过序列化隔离两局引用。 */
     const Save = extractClass('assets/script/game/globalSystem/battleSaveSystem.ts',
-        ['saveCurrentBattle', 'createCityEntries'], {app, CityEntrySession, LocalCacheModule: {BATTLE: 1}}, true);
+        ['saveCurrentBattle', 'canStartCityBattle', 'getSaveText', 'createCityEntries'],
+        {app, BattleMode: {NORMAL: 0}, BattlePauseReason: {VICTORY: 'victory'}, CityEntrySession, LocalCacheModule: {BATTLE: 1}}, true);
     /** 内存代替本地用户资料。 */
     const save = Object.assign(new Save(), {_isEnabled: true, _pendingSnapshot: null, getCacheKey: () => 'battle',
-        _localCacheMgr: {setObject(module, key, data) { save._pendingSnapshot = copy(data); }}});
+        _normalCacheKey: 'battle', _activeText: '',
+        _localCacheMgr: {getString: () => '', has: () => false,
+            setString(module, key, text) { save._pendingSnapshot = JSON.parse(text); }}});
     /** 当前局连升三级，第一手全领，第二手刷新。 */
     const session = app.combatData.cityEntries = save.createCityEntries();
     /** 模拟窗口已完成开发环境授权。 */

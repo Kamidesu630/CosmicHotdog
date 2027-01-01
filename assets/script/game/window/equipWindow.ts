@@ -80,8 +80,10 @@ export class EquipWindow extends BaseWindow {
     private _content: Node = null;
     /** 英雄头像节点索引 */
     private _heads: Map<number, Node> = new Map();
-    /** 按头像排列顺序缓存的已解锁角色编号，用于左右循环切换 */
+    /** 按头像排列顺序缓存的可出战角色编号，用于左右循环切换 */
     private _heroIds: number[] = [];
+    /** 大厅批量操作的按下目标，刷新或切换角色立即作废。 */
+    private _batchPress: { index: number; heroId: number } = null;
     /** 避免快速点击重复打开详情弹窗 */
     private _openingDetails = false;
     /** 角色名称文本 */
@@ -328,8 +330,34 @@ export class EquipWindow extends BaseWindow {
         for (const id of this._heroIds) page.click(id === 1 ? 55 : 57, () => this.selectHero(id));
         page.click(60, () => this.cycleHero(-1));
         page.click(61, () => this.cycleHero(1));
-        page.click(111, () => this.equipment.unequipAll(this._heroId));
-        page.click(113, () => this.equipment.equipAll(this._heroId));
+        /** 两个按钮共用提交锁，防止保存及刷新事件中再次操作。 */
+        let applying = false;
+        for (const index of [111, 113]) {
+            /** 沿用大厅抬手距离和点击音效，另在按下时绑定当前角色。 */
+            const button = layers[index];
+            button.on(Node.EventType.TOUCH_START, () => {
+                // 拖动抬手不会触发点击，新触摸即使被拦截也必须覆盖旧目标。
+                this._batchPress = applying || !button.active || this.isClosing || page.isSwitching || app.userModel.trainingWriteBlocked
+                    ? null : { index, heroId: this._heroId };
+            });
+            button.on(Node.EventType.TOUCH_CANCEL, () => { this._batchPress = null; });
+            page.click(index, () => {
+                /** 一次按下最多提交一次，切换角色后不能操作下一人。 */
+                const press = this._batchPress;
+                this._batchPress = null;
+                if (!press || press.index !== index || press.heroId !== this._heroId || !this._heroIds.includes(press.heroId)
+                    || applying || !button.active || this.isClosing || page.isSwitching || app.userModel.trainingWriteBlocked) return;
+                // 锁定角色只能交回已穿装备，不能继续穿戴。
+                if (index === 113 && !app.heroDataSystem.canDeployHero(press.heroId)) return;
+                applying = true;
+                try {
+                    if (index === 111) this.equipment.unequipAll(press.heroId);
+                    else this.equipment.equipAll(press.heroId);
+                } finally {
+                    applying = false;
+                }
+            });
+        }
         for (let slot = 0; slot < 6; slot++) {
             /** 每槽由底图、物品、等级、部位底图和部位图组成 */
             const base = 20 + slot * 5;
@@ -620,9 +648,9 @@ export class EquipWindow extends BaseWindow {
             return;
         }
         this.views['heroHead'].destroyAllChildren();
-        /** 按编号排序的已解锁角色列表 */
+        /** 按编号排序的可出战角色列表 */
         const heroes = Array.from(app.heroRuntimeData.heroRuntimeMap.values())
-            .filter(hero => app.heroDataSystem.isHeroUnlocked(hero.heroId) && (!this._isBattle || hero.heroId === this._heroId))
+            .filter(hero => app.heroDataSystem.canDeployHero(hero.heroId) && (!this._isBattle || hero.heroId === this._heroId))
             .sort((left, right) => left.heroId - right.heroId);
         this._heroIds = heroes.map(hero => hero.heroId);
         await Promise.all(heroes.map(async (hero) => {
@@ -720,16 +748,20 @@ export class EquipWindow extends BaseWindow {
         /** 直接评分最终角色属性，不重复汇总装备战力 */
         const combat = app.heroDataSystem.getHeroPower(this._heroId, this.equipment).totalPower;
         if (this._page) {
+            this._batchPress = null;
             /** 浏览光圈和出战标签分别跟随独立状态 */
             const page = this._page, layers = page.layers;
             this._portrait.refresh(this._heroId);
             page.text(8, app.heroRuntimeData.getHeroRuntime(this._heroId).name);
             page.text(52, `战力  ${combat}`);
-            for (const id of this._heroIds) layers[id === 1 ? 54 : 56].getComponent(Sprite).grayscale = !app.heroDataSystem.isHeroUnlocked(id);
+            for (const id of this._heroIds) layers[id === 1 ? 54 : 56].getComponent(Sprite).grayscale = !app.heroDataSystem.canDeployHero(id);
             for (let i = 0; i < HERO_MAX_STAR; i++) page.sprite(9 + i, i < heroData.outGameLevel ? 'star' : 'star_off');
             layers[53].setPosition(layers[this._heroId === 1 ? 55 : 57].position);
             for (const index of [58, 59]) layers[index].setPosition(layers[app.userModel.useHeroId === 1 ? 55 : 57].position.x, layers[index].position.y);
-            for (const index of [111, 112, 113, 114]) layers[index].active = heroData.unlocked;
+            /** 开发试用也可操作已有装备，不改变角色归属。 */
+            const canEquip = app.heroDataSystem.canDeployHero(this._heroId);
+            layers[111].active = layers[112].active = canEquip || slots.some(item => item !== null);
+            layers[113].active = layers[114].active = canEquip;
             return;
         }
         this._heroName.string = app.heroRuntimeData.getHeroRuntime(this._heroId).name;
@@ -809,12 +841,18 @@ export class EquipWindow extends BaseWindow {
             return;
         }
         if (view.uid !== 0 && !this._openingDetails) {
+            /** 锁定角色身上的实例不能经详情强化或分解，仓库物品仍可查看。 */
+            const hideEquip = !this._isBattle && !app.heroDataSystem.canDeployHero(this._heroId);
+            if (hideEquip && this.equipment.getSlotInstances(this._heroId).some(item => item !== null && item.uid === view.uid)) {
+                app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW, '请点击「全部卸下」取回装备');
+                return;
+            }
             this._openingDetails = true;
             app.uiMgr.showWindow(AppEventType.GAME_EQUIP_POP_WINDOW, {
                 heroId: this._heroId,
                 uid: view.uid,
                 battle: this._isBattle,
-                hideEquip: !this._isBattle && !app.heroDataSystem.isHeroUnlocked(this._heroId),
+                hideEquip,
             }).catch((error) => {
                 console.error('[EquipWindow] 打开装备详情失败', error);
             }).finally(() => {

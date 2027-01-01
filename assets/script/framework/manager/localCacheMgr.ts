@@ -46,7 +46,7 @@ export class LocalCacheMgr {
         this._storagePrefix = safeStoragePrefix;
     }
 
-    /** 读取业务数据前执行批次清档，离线启动同样生效，写入失败时下次继续清理 */
+    /** 读取业务数据前核对存档批次，仅空设备允许初始化 */
     public prepareGameSave() {
         this._emptyAtStartup = false;
         /** 写入 epoch 前核对，不能把旧档迁移、清理或未决事务当成首次安装。 */
@@ -59,8 +59,13 @@ export class LocalCacheMgr {
         const epoch = this.getNumber('saveControl', 'epoch', 0);
         /** 当前用户快照，仅检查批次，防止旧客户端重新写回历史进度 */
         const snapshot = JSON.parse(this.getString(LocalCacheModule.USER, 'snapshot', 'null'));
+        /** 删除最后一份对局后可能留下空索引。首次云恢复仍使用更严格的 empty 判据。 */
+        const battleIndex = this.getString(LocalCacheModule.BATTLE, this.buildModuleIndexKey(LocalCacheModule.BATTLE), '[]');
+        /** 缺失索引时也不能忽略实际记录。 */
+        const hasBattle = battleIndex !== '[]' || this.has(LocalCacheModule.BATTLE, 'battle_save')
+            || this.has(LocalCacheModule.BATTLE, 'endless_battle_save');
         if (epoch !== GAME_SAVE_EPOCH && (snapshot && snapshot.saveEpoch === GAME_SAVE_EPOCH
-            || !snapshot && (this.hasBattleRecords() || this.has(LocalCacheModule.USER, this.buildModuleIndexKey(LocalCacheModule.USER))))) {
+            || !snapshot && (hasBattle || this.has(LocalCacheModule.USER, this.buildModuleIndexKey(LocalCacheModule.USER))))) {
             throw new Error('[训练] 批次缺失且仍有账号或战斗记录，保留原档');
         }
         if (snapshot && snapshot.progress && snapshot.progress.training !== undefined
@@ -75,9 +80,10 @@ export class LocalCacheMgr {
             throw new Error(`[LocalCacheMgr] 用户存档批次不兼容: epoch=${snapshot.saveEpoch}`);
         }
         if (epoch === GAME_SAVE_EPOCH && (snapshot === null || snapshot.saveEpoch === GAME_SAVE_EPOCH)) return;
-        this.clearModule(LocalCacheModule.USER);
-        this.remove(LocalCacheModule.USER, 'snapshot');
-        this.clearModule(LocalCacheModule.BATTLE);
+        // 不迁移旧批次，保留用户资料和原对局，等待核对。
+        if (hasBattle || this.has(LocalCacheModule.USER, 'snapshot')) {
+            throw new Error('[战斗] 存档批次不符，保留原档');
+        }
         this.setNumber('saveControl', 'epoch', GAME_SAVE_EPOCH);
         this._emptyAtStartup = empty;
     }

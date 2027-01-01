@@ -23,11 +23,6 @@ const GM_ADD_PHYSICAL_AMOUNT = 9999;
 /** GM 单次增加技能伤害百分比 */
 const GM_ADD_SKILL_DAMAGE_PERCENT = 10000;
 
-interface MapDataRow {
-    /** 地图稳定键 */
-    mapKey: string;
-}
-
 /** GM 窗口初始化参数 */
 interface GmWindowInitData {
     /** 关闭 GM 时同步关闭的来源设置窗口 */
@@ -117,8 +112,9 @@ export class GmWindow extends BaseWindow {
         this.bindClickEvent(this.views['close'], this.closeWindow);
         this.bindClickEvent(this.views['btn'], this.onClickConfirm);
         this.bindClickEvent(this.views['layout_1'].getChildByName('btn_1'), this.onClickEnterBossBattle);
-        this.bindClickEvent(this.views['layout_1'].getChildByName('btn_2'), this.onClickEnterVictory);
-        this.bindClickEvent(this.views['btn_gameOver'], this.onClickEnterGameOver);
+        // 不再通过调试按钮伪造关卡结果。
+        this.views['layout_1'].getChildByName('btn_2').active = false;
+        this.views['btn_gameOver'].active = false;
         this.bindClickEvent(this.views['layout_1'].getChildByName('btn_4'), this.onClickReturnHome);
         this.bindClickEvent(this.views['layout_1'].getChildByName('btn_5'), this.onClickAddSkillDamage);
         this.bindClickEvent(this.views['layout_6'].getChildByName('btn_6'), this.onClickAddAllConsumables);
@@ -137,7 +133,7 @@ export class GmWindow extends BaseWindow {
         this.bindClickEvent(this.views['layout_4'].getChildByName('btn_4'), this.onClickPlayAllEnemyMoveAnimation);
         this.bindClickEvent(this.views['layout_4'].getChildByName('btn_5'), this.onClickShowFieldEnemyNum);
         this.bindClickEvent(this.views['layout_5'].getChildByName('btn_1'), this.onClickAddGold);
-        this.bindClickEvent(this.views['layout_5'].getChildByName('btn_2'), this.onClickUnlockAllMapLevels);
+        this.views['layout_5'].getChildByName('btn_2').active = false;
         this.bindClickEvent(this.views['btn_clearUserCache'], this.onClickClearUserCache);
         this.bindClickEvent(this.views['layout_5'].getChildByName('btn_4'), this.onClickCompleteAllTasks);
         this.bindClickEvent(this.views['layout_5'].getChildByName('btn_5'), this.onClickUnlockAllHeroes);
@@ -377,18 +373,6 @@ export class GmWindow extends BaseWindow {
         await this.enterBossBattleByGm();
     }
 
-    /** 点击进入胜利结算 */
-    private onClickEnterVictory() {
-        this.closeGmWindow();
-        app.notification.emit(AppEventType.GAME_VICTORY_EVENT);
-    }
-
-    /** 点击进入失败结算 */
-    private onClickEnterGameOver() {
-        this.closeGmWindow();
-        app.notification.emit(AppEventType.GAME_OVER_EVENT);
-    }
-
     /** 点击返回主页 */
     private onClickReturnHome() {
         this.closeGmWindow();
@@ -550,30 +534,12 @@ export class GmWindow extends BaseWindow {
         noAdModeLabel.string = '无广告已开启';
     }
 
-    /** 点击解锁全部地图关卡 */
-    private onClickUnlockAllMapLevels() {
-        /** 地图配置表 */
-        const mapDataTable = app.dataConfig.getTable<Record<string, MapDataRow>>('mapData');
-        /** 各地图最高关卡记录 */
-        const mapHighestUnlockedLevelRecord: { [mapKey: string]: number } = Object.create(null);
-        /** 地图编号列表 */
-        const mapIdList = Object.keys(mapDataTable);
-        for (let i = 0; i < mapIdList.length; i++) {
-            /** 当前地图编号 */
-            const mapId = Number(mapIdList[i]);
-            /** 当前地图配置 */
-            const mapData = mapDataTable[String(mapId)];
-            /** 当前记录的最高关卡 */
-            const highestUnlockedLevel = mapHighestUnlockedLevelRecord[mapData.mapKey];
-            if (highestUnlockedLevel === undefined || mapId > highestUnlockedLevel) {
-                mapHighestUnlockedLevelRecord[mapData.mapKey] = mapId;
-            }
-        }
-        app.userModel.unlockMapLevelList(mapHighestUnlockedLevelRecord);
-    }
-
     /** 点击清理用户缓存 */
     private onClickClearUserCache() {
+        // 不能把正在使用、待核对或已有对局的账号清成新档。
+        if (app.userModel.trainingWriteBlocked || app.combatData.isBattleFlowActive
+            || app.localCacheMgr.has(LocalCacheModule.BATTLE, 'battle_save')
+            || app.localCacheMgr.has(LocalCacheModule.BATTLE, 'endless_battle_save')) return;
         app.localCacheMgr.clearModule(LocalCacheModule.USER);
     }
 

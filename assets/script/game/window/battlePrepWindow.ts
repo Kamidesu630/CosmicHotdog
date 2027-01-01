@@ -1,14 +1,11 @@
-import { _decorator, Color, instantiate, Label, Layout, Node, ScrollView, Sprite, SpriteFrame, UITransform, Vec2 } from 'cc';
+import { _decorator, Color, instantiate, Label, Layout, Node, Sprite, SpriteFrame, UITransform } from 'cc';
 import { isValid, view } from 'cc';
 import { LobbyPage } from './lobbyPage';
 import { BaseWindow } from '../../framework/base/baseWindow';
 import app from '../../app';
 import { AppEventType } from '../../appEventType';
-import { TIPS_CONST_POOL_KEY } from '../common/tipsConst';
 import { BattleMode } from '../../model/combatData';
 import { TipsPopUpConfirmType, TipsPopUpWindowData } from './tipsPopUpWindow';
-import { RewardedVideoAdPlacement } from '../../framework/manager/sdkMgr';
-import { VerticalVirtualList } from '../../framework/base/verticalVirtualList';
 
 const { ccclass } = _decorator;
 
@@ -21,36 +18,9 @@ interface MapDataRow {
     bigLevel: number;
     /** 大关内的小关编号 */
     smallLevel: number;
-    /** 地图显示名称 */
-    name: string;
-    /** 地图稳定键 */
-    mapKey: string;
     /** 进入关卡消耗的体力 */
     physical: number;
 }
-
-/** 单个复用关卡格子的组件与当前绑定编号 */
-interface LevelView {
-    /** 当前地图编号，零表示末行空格 */
-    mapId: number;
-    /** 关卡编号文本 */
-    label: Label;
-    /** 格子底图 */
-    grid: Sprite;
-    /** 锁定标记 */
-    lock: Node;
-    /** 选中标记 */
-    selected: Node;
-}
-
-/** 常规关卡格子颜色 */
-const NORMAL_LEVEL_GRID_COLOR = new Color(46, 106, 120, 255);
-/** 体力物品编号 */
-const PHYSICAL_ITEM_ID = 505;
-/** 每日免费扫荡次数。 */
-const SWEEP_FREE_COUNT = 2;
-/** 每日扫荡次数计数键。 */
-const SWEEP_DAILY_KEY = 'battleSweep';
 
 @ccclass('battlePrepWindow')
 export class BattlePrepWindow extends BaseWindow {
@@ -61,18 +31,12 @@ export class BattlePrepWindow extends BaseWindow {
     private readonly _repeatClickIntervalMs: number = 300;
 
     /** 当前选中的地图编号 */
-    private _selectedMapId: number = 1;
+    private readonly _selectedMapId = 1;
 
-    /** 按可见行复用的关卡列表 */
-    private _levelList: VerticalVirtualList<number[]>;
-    /** 复用节点当前绑定的关卡与组件 */
-    private _levelViews = new Map<Node, LevelView>();
     /** 掉落品级节点按需扩容，切换关卡时复用。 */
     private readonly _dropGradeNodes: Node[] = [];
-    /** 广告及扫荡结算期间阻止重复启动其他操作。 */
-    private _isSweepProcessing = false;
-    /** 首关专属配装板和选择反馈，切换关卡时复用。 */
-    private _loadoutPanel: Node;
+    /** 已经提交开战，不重复扣费。 */
+    private entering = false;
     /** 只更新当前选项和说明。 */
     private _refreshLoadout: () => void;
 
@@ -96,7 +60,6 @@ export class BattlePrepWindow extends BaseWindow {
         this.views['change'] = null;
         this.views['role'] = null;
         this.views['physicalCost'] = null;
-        this.views['titleBg'] = null;
         this.views['combat'] = null;
 
     }
@@ -116,35 +79,23 @@ export class BattlePrepWindow extends BaseWindow {
         this._dropGradeNodes[0].active = false;
         this.bindClickEvent(this.views["btnBack"],this.onClickHome);
         this.bindClickEvent(this.views["btnReady"],this.startGame);
-        this.bindClickEvent(this.views['through'], this.startSweep);
+        this.views.through.active = false;
         this.bindClickEvent(this.views['change'], this.onClickChange);
         app.notification.on(AppEventType.UPDATE_HERO_PROFILE_EVENT, this.updateHeroHeadIcon, this);
-        this.initLevelList();
+        this.views.sceleLevel.getChildByName('levelList').active = false;
+        this.views.map.active = this.views.role.active = false;
         this.createLoadout();
-        for (const [node, item] of this._levelViews) this.styleLevel(node, item);
-        /** 共用出战卡和换将点击区。 */
         this.views.change.setPosition(192, 36);
-        /** 军主题底板共用三行遮罩，保留列表初始化时的选关偏移。 */
-        const drop = this.views.sceleLevel.getChildByName('drop');
-        drop.setPosition(drop.position.x, drop.position.y + 12);
-        /** 虚拟列表滚动位置。 */
-        const scroll = this.views.sceleLevel.getChildByName('levelList').getComponent(ScrollView);
-        /** 调整遮罩前的偏移。 */
-        const offset = scroll.getScrollOffset();
-        scroll.view.getComponent(UITransform).height = 222;
-        scroll.scrollToOffset(offset, 0);
-        this._levelList.refreshVisibleItems();
-        this.showCity(this._selectedMapId === 1);
+        this.views.sceleLevel.getChildByName('drop').setPosition(0, 22);
+        this.selectLevel(1);
+        this.updateHeroHeadIcon();
     }
 
     /** 首关图帧由大厅缓存复用，等待齐备后才播放窗口入场。 */
     private readonly cityFrames = new Map<string, SpriteFrame>();
-    /** 城市关专属标题。 */
-    private cityTitle: Label;
-
     private async prepareWindow() {
         /** 使用独立切图，避免把文字或交互烘进背景。 */
-        const keys = ['city', 'vignette', 'title', 'panel', 'btn_dark', 'btn_gold', 'slot_gold', 'slot_gray', 'lock',
+        const keys = ['city', 'vignette', 'title', 'panel', 'btn_dark', 'btn_gold',
             'rifle_icon', 'shotgun_icon', 'submachine_gun_icon', 'machine_gun_icon',
             'airborne', 'marine', 'shadow', 'energy', 'back', 'bar', 'tag_bg'];
         await Promise.all(keys.map(async key => {
@@ -191,26 +142,24 @@ export class BattlePrepWindow extends BaseWindow {
         return label;
     }
 
-    /** 首关替换地图展示，保留原有滚动容器和奖励数据。 */
+    /** 展示城市配装与首关掉落。 */
     private createLoadout() {
-        /** 背景始终在虚拟列表和操作按钮下方。 */
+        /** 背景始终在掉落列表和操作按钮下方。 */
         const root = this.box(this.node, 'cityPrep', 0, 0, 750, 1334);
         root.setSiblingIndex(0);
         this.views.bg.active = this.views.bg_1.active = this.views.sceleLevel.getChildByName('bg').active = false;
-        this.styleForest();
         /** 城市图长边铺满，长屏只裁两侧。 */
         const size = view.getVisibleSize();
         const scale = Math.max(size.width / 941, size.height / 1672);
         this.image(root, 'city', 0, 0, 941 * scale, 1672 * scale);
         this.image(root, 'vignette', 0, 0, size.width, size.height);
         this.image(root, 'title', 0, 565, 462, 110);
-        this.cityTitle = this.caption(root, 0, 565, 42, '城市路口', '#FFDA63');
-        this.image(root, 'bar', 0, 132, 362, 56);
-        this.image(root, 'panel', 0, -19, 540, 248);
+        this.caption(root, 0, 565, 42, '城市路口', '#FFDA63');
+        this.image(root, 'bar', 0, -6, 400, 72);
         this.createDeployment(root);
         this.createActions();
         /** 配装按账号保存，不授予装备。 */
-        const panel = this._loadoutPanel = this.image(root, 'panel', 0, 339, 636, 338).node;
+        const panel = this.image(root, 'panel', 0, 339, 636, 338).node;
         panel.name = 'cityLoadout';
         this.caption(panel, 0, 128, 28, '新局配装', '#FFDA63');
         /** 局内四种基础配装及其独立图标。 */
@@ -229,9 +178,13 @@ export class BattlePrepWindow extends BaseWindow {
             const title = this.caption(button, 45, 17, 26, name);
             const detail = this.caption(button, 45, -16, 21, hint);
             this.bindClickEvent(button, () => {
-                if (this._selectedMapId !== 1 || this._isSweepProcessing || app.combatData.isBattleFlowActive) return;
+                if (this._selectedMapId !== 1 || this.entering || app.combatData.isBattleFlowActive) return;
                 if (!app.userModel.selectCityLoadout(id)) {
-                    app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW, '配装未保存，请检查账号状态');
+                    /** 试用不改变账号配装权限，沿用现有选择即可出战。 */
+                    const trial = app.developmentAccess && !app.userModel.trainingWriteBlocked
+                        && !app.heroDataSystem.isHeroUnlocked(app.userModel.useHeroId);
+                    app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW,
+                        trial ? '试用角色沿用当前配装，可直接出战' : '配装未保存，请检查账号状态');
                     return;
                 }
                 this._refreshLoadout();
@@ -254,27 +207,6 @@ export class BattlePrepWindow extends BaseWindow {
         this._refreshLoadout();
     }
 
-    /** 保留森林原始缩略图与动态关名，移除旧装饰框。 */
-    private styleForest() {
-        /** 地图容器和同名的缩略图子节点。 */
-        const map = this.views.map;
-        const thumb = map.getChildByName('map');
-        map.getChildByName('kuang').active = false;
-        this.image(map, 'panel', 0, 339, 508, 338).node.setSiblingIndex(0);
-        thumb.setPosition(0, 339);
-        thumb.setScale(0.93, 0.93);
-        /** 关名跟随表配置，沿用城市铭牌底图。 */
-        const title = this.views.titleBg;
-        title.getComponent(Sprite).enabled = false;
-        title.setPosition(0, 565);
-        const label = title.getChildByName('txt').getComponent(Label);
-        label.fontSize = 42;
-        label.lineHeight = 48;
-        label.isBold = true;
-        label.color = new Color('#FFDA63');
-        this.views.role.active = false;
-    }
-
     /** 按实战模型展示两名角色，换将沿用原触控节点。 */
     private createDeployment(root: Node) {
         /** 旧框、旧立绘及烘字的更换按钮。 */
@@ -292,25 +224,22 @@ export class BattlePrepWindow extends BaseWindow {
         this.caption(card, 16, 66, 24, '当前出战', '#FFDA63');
         this.soldierName = this.caption(card, 16, 6, 36, '');
         this.soldierClass = this.caption(card, 16, -48, 25, '', '#C9DBF3');
-        /** 复用原有按钮事件，两种模式共用动态标签。 */
+        /** 更换角色复用原有按钮事件。 */
         const swap = this.image(change, 'btn_dark', 0, 0, 146, 74).node;
         this.caption(swap, 0, 0, 28, '更换');
     }
 
-    /** 底部操作仍由原布局控制是否显示扫荡。 */
+    /** 底部仅保留出战和返回操作。 */
     private createActions() {
         /** 仅切换显示层，原有战力与体力数值继续由业务更新。 */
         const ready = this.views.btnReady;
-        const sweep = this.views.through;
         const back = this.views.btnBack;
         const price = this.views.physicalCost;
-        for (const action of [ready, sweep, back]) action.getChildByName('btn').active = false;
+        for (const action of [ready, back]) action.getChildByName('btn').active = false;
         price.getChildByName('costIcon').active = this.views.combat.getChildByName('bg').active = false;
-        /** 金色主按钮和蓝色次按钮。 */
+        /** 金色出战按钮。 */
         const start = this.image(ready, 'btn_gold', 0, 0, 281, 100).node;
-        const secondary = this.image(sweep, 'btn_dark', 61, 0, 230, 100).node;
         this.caption(start, 0, 0, 35, '开始战斗', '#182332').enableOutline = false;
-        this.caption(secondary, 0, 0, 34, '扫荡');
         /** 体力与推荐值在街道明暗变化处保持对比。 */
         const power = this.image(this.views.combat, 'bar', 0, 0, 326, 58).node;
         power.setSiblingIndex(0);
@@ -318,188 +247,17 @@ export class BattlePrepWindow extends BaseWindow {
         this.image(price, 'energy', -51, 0, 53, 53);
     }
 
-    /** 关卡复用格保留原选中与锁定节点，状态仍由虚拟列表驱动。 */
-    private styleLevel(node: Node, view: LevelView) {
-        /** 首关底框压在原编号下方。 */
-        const tile = this.image(node, 'slot_gray', 0, 0, 64, 64).node;
-        tile.setSiblingIndex(0);
-        this.image(view.lock, 'lock', 0, 0, 48, 48);
-        this.image(view.selected, 'slot_gold', 0, 0, 68, 68);
-        view.selected.setSiblingIndex(1);
-        view.grid.node.active = view.lock.getChildByName('img').active = view.selected.getChildByName('img').active = false;
-    }
-
-    /** 切换时复用城市图层，不修改旧关地图配置。 */
-    private showCity(city: boolean) {
-        this.cityTitle.node.active = this._loadoutPanel.active = city;
-        this.views.map.active = !city;
-        this.updateHeroHeadIcon();
-    }
-
-    /** 初始化关卡列表 */
-    private initLevelList() {
-        // 第0关只由新手流程进入，教程返回后准备界面切回正式第一大关。
-        if (app.combatData.mapId === 0) app.combatData.mapId = 1;
-        /** 关卡列表内容节点 */
-        const contentNode = this.views['sceleLevel']
-            .getChildByName('levelList')
-            .getChildByName('view')
-            .getChildByName('content');
-        /** 关卡节点模板 */
-        const levelTemplateNode = contentNode.getChildByName('level');
-        /** 地图配置表 */
-        const mapDataTable = app.dataConfig.getTable<Record<string, MapDataRow>>('mapData');
-        /** 当前地图配置 */
-        const currentMapData = mapDataTable[String(app.combatData.mapId)];
-        /** 地图编号列表 */
-        const mapIdList = Object.keys(mapDataTable)
-            .map((mapIdKey) => Number(mapIdKey))
-            .filter((mapId) => mapId > 0 && mapDataTable[String(mapId)].bigLevel === currentMapData.bigLevel)
-            .sort((leftMapId, rightMapId) => mapDataTable[String(leftMapId)].smallLevel - mapDataTable[String(rightMapId)].smallLevel);
-
-        /** 已解锁地图编号列表 */
-        const unlockedMapIdList = mapIdList.filter((mapId) => {
-            /** 当前地图配置 */
-            const mapData = mapDataTable[String(mapId)];
-            /** 当前地图最高已解锁关卡 */
-            const highestUnlockedLevel = app.userModel.getMapHighestUnlockedLevel(mapData.mapKey);
-            return mapId <= highestUnlockedLevel;
-        });
-
-        if (unlockedMapIdList.length === 0) {
-            throw new Error('[BattlePrepWindow] 地图配置为空，无法初始化关卡列表');
-        }
-
-        /** 关卡滚动组件 */
-        const scrollView = this.views['sceleLevel'].getChildByName('levelList').getComponent(ScrollView);
-        /** 沿用原网格的间距与留白 */
-        const layout = contentNode.getComponent(Layout);
-        /** 内容容器尺寸 */
-        const contentTransform = contentNode.getComponent(UITransform);
-        /** 单个关卡格子尺寸 */
-        const itemSize = levelTemplateNode.getComponent(UITransform).contentSize;
-        /** 每行关卡数量 */
-        const columnCount = Math.floor((contentTransform.width - layout.paddingLeft - layout.paddingRight + layout.spacingX)
-            / (itemSize.width + layout.spacingX));
-        /** 相邻两行的纵向距离 */
-        const stepHeight = itemSize.height + layout.spacingY;
-        /** 复用关卡行模板 */
-        const rowNode = new Node('levelRow');
-        rowNode.layer = levelTemplateNode.layer;
-        rowNode.addComponent(UITransform).setContentSize(contentTransform.width, stepHeight);
-        rowNode.addChild(levelTemplateNode);
-        levelTemplateNode.active = true;
-        for (let column = 0; column < columnCount; column++) {
-            /** 当前列关卡格子 */
-            const levelNode = column === 0 ? levelTemplateNode : instantiate(levelTemplateNode);
-            if (column > 0) rowNode.addChild(levelNode);
-            levelNode.setPosition(-contentTransform.width / 2 + layout.paddingLeft + itemSize.width / 2
-                + column * (itemSize.width + layout.spacingX), layout.spacingY / 2);
-        }
-        layout.enabled = false;
-        contentTransform.setAnchorPoint(0.5, 1);
-        contentNode.setPosition(0, scrollView.view.getComponent(UITransform).height / 2);
-        contentNode.addChild(rowNode);
-        this._levelList = new VerticalVirtualList<number[]>(this, {
-            scrollView,
-            contentNode,
-            templateNode: rowNode,
-            itemStepHeight: stepHeight,
-            paddingTop: layout.paddingTop,
-            // 保留列表末尾一整行空白；行步进已包含最后一行后的间距。
-            paddingBottom: itemSize.height,
-            itemLocalX: 0,
-            bufferCount: 2,
-            initItemNode: row => {
-                for (const levelNode of row.children) {
-                    /** 事件只绑定一次，点击时读取节点当前关卡编号 */
-                    const view: LevelView = {
-                        mapId: 0,
-                        label: levelNode.getChildByName('txt').getComponent(Label),
-                        grid: levelNode.getChildByName('grid').getComponent(Sprite),
-                        lock: levelNode.getChildByName('lock'),
-                        selected: levelNode.getChildByName('scele'),
-                    };
-                    this._levelViews.set(levelNode, view);
-                    this.bindClickEvent(levelNode, () => {
-                        if (view.mapId > 0 && !view.lock.active) {
-                            this.selectLevel(view.mapId);
-                            app.audioMgr.playClickClip();
-                        }
-                    }, false);
-                }
-            },
-            renderItem: (row, mapIds) => {
-                for (let column = 0; column < columnCount; column++) {
-                    /** 本列关卡节点 */
-                    const levelNode = row.children[column];
-                    /** 当前节点的固定组件 */
-                    const view = this._levelViews.get(levelNode);
-                    /** 最后一行允许存在空格 */
-                    const mapId = mapIds[column];
-                    levelNode.active = mapId !== undefined;
-                    view.mapId = mapId === undefined ? 0 : mapId;
-                    view.selected.active = mapId === this._selectedMapId;
-                    if (mapId !== undefined) {
-                        /** 当前关卡配置 */
-                        const mapData = mapDataTable[String(mapId)];
-                        view.label.string = String(mapData.smallLevel);
-                        view.lock.active = mapId > app.userModel.getMapHighestUnlockedLevel(mapData.mapKey);
-                        view.grid.color = NORMAL_LEVEL_GRID_COLOR;
-                    }
-                }
-            },
-        });
-        this.selectLevel(unlockedMapIdList[unlockedMapIdList.length - 1]);
-        /** 地图编号按行分组，数据量不影响节点池容量 */
-        const rows: number[][] = [];
-        for (let index = 0; index < mapIdList.length; index += columnCount) {
-            rows.push(mapIdList.slice(index, index + columnCount));
-        }
-        this._levelList.setDataList(rows);
-        /** 默认选中关卡所在的虚拟行 */
-        const selectedRow = Math.floor(mapIdList.indexOf(this._selectedMapId) / columnCount);
-        this.scrollSelectedLevelToCenter(contentNode, layout.paddingTop + selectedRow * stepHeight + itemSize.height / 2);
-    }
-
-    /** 将默认选中关卡滚动至可视区域中心 */
-    private scrollSelectedLevelToCenter(contentNode: Node, selectedLevelTopOffset: number) {
-        /** 关卡滚动列表节点 */
-        const levelListNode = this.views['sceleLevel'].getChildByName('levelList');
-        /** 关卡滚动组件 */
-        const levelScrollView = levelListNode.getComponent(ScrollView);
-        /** 列表内容尺寸组件 */
-        const contentTransform = contentNode.getComponent(UITransform);
-        /** 滚动可视区域尺寸组件 */
-        const viewTransform = levelScrollView.view.getComponent(UITransform);
-        /** 选中关卡居中时的目标滚动距离 */
-        const targetScrollOffset = selectedLevelTopOffset - viewTransform.height / 2;
-        /** 列表允许的最大滚动距离 */
-        const maxScrollOffset = Math.max(0, contentTransform.height - viewTransform.height);
-        /** 收敛至列表边界后的滚动距离 */
-        const scrollOffset = Math.max(0, Math.min(targetScrollOffset, maxScrollOffset));
-
-        levelScrollView.scrollToOffset(new Vec2(0, scrollOffset), 0);
-        this._levelList.refreshVisibleItems();
-    }
-
-    /** 选择指定关卡 */
+    /** 只展示首关配置，忽略旧选关回调。 */
     private selectLevel(mapId: number) {
-        /** 仅跨模式切关时切换图层，初始化在虚拟行创建后统一应用。 */
-        const changed = (this._selectedMapId === 1) !== (mapId === 1);
-        this._selectedMapId = mapId;
-        if (changed && this._loadoutPanel) this.showCity(mapId === 1);
-        for (const view of this._levelViews.values()) view.selected.active = view.mapId === mapId;
-        /** 当前选中关卡的地图配置 */
-        const mapData = app.dataConfig.getTable<Record<string, MapDataRow>>('mapData')[String(mapId)];
-        this.views['titleBg'].getChildByName('txt').getComponent(Label).string = mapData.name;
+        if (mapId !== 1) return;
+        /** 城市路口配置。 */
+        const mapData = app.dataConfig.getTable<Record<string, MapDataRow>>('mapData')['1'];
         /** 本关推荐战力文本，达标为金色，不足为红色。 */
         const combatLabel = this.views['combat'].getChildByName('num').getComponent(Label);
         combatLabel.string = String(mapData.recommendedPower);
         combatLabel.color = app.heroDataSystem.getHeroPower(app.userModel.useHeroId).totalPower >= mapData.recommendedPower
             ? new Color(255, 204, 0, 255) : new Color(255, 0, 0, 255);
         this.updatePhysicalCost();
-        this.views['through'].active = app.userModel.hasClearedMap(mapId);
         this.updateDropGrades(mapId).catch(error => console.error('[BattlePrepWindow] 掉落品级图片加载失败', error));
     }
 
@@ -569,7 +327,7 @@ export class BattlePrepWindow extends BaseWindow {
         if (!this.consumeOpenActionClick('change')) {
             return;
         }
-        if (app.userModel.highestClearedMapId < LobbyPage.unlock.hero) {
+        if (LobbyPage.isLocked(LobbyPage.unlock.hero)) {
             /** 与大厅角色入口使用同一通关条件。 */
             const map = app.dataConfig.getTable<Record<string, MapDataRow>>('mapData')[String(LobbyPage.unlock.hero)];
             app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW, `需要通关${map.bigLevel}-${map.smallLevel}解锁`);
@@ -587,16 +345,8 @@ export class BattlePrepWindow extends BaseWindow {
         /** 当前使用英雄运行时数据 */
         const heroRuntime = app.heroRuntimeData.getHeroRuntime(currentHeroId);
         this.soldierName.string = heroRuntime.name;
-        /** 两种关卡使用相同的出战角色模型，武器仍按模式显示。 */
         this.soldier.spriteFrame = this.cityFrames.get(currentHeroId === 1 ? 'airborne' : 'marine');
-        if (this._selectedMapId === 1) {
-            this.soldierClass.string = currentHeroId === 1 ? '空降兵' : '海军陆战队';
-        } else {
-            /** 旧关展示当前武器槽原物品，与城市配装分离。 */
-            const equipment = app.userModel.equipment;
-            const weapon = equipment.getSlotInstances(currentHeroId)[3];
-            this.soldierClass.string = weapon === null ? '未装备武器' : equipment.getRow(weapon.itemId).name;
-        }
+        this.soldierClass.string = currentHeroId === 1 ? '空降兵' : '海军陆战队';
         /** 切换角色后按当前所选关卡重新判断战力颜色。 */
         const recommendedPower = app.dataConfig.getTable<Record<string, MapDataRow>>('mapData')[String(this._selectedMapId)].recommendedPower;
         this.views['combat'].getChildByName('num').getComponent(Label).color = app.heroDataSystem.getHeroPower(currentHeroId).totalPower >= recommendedPower
@@ -609,7 +359,8 @@ export class BattlePrepWindow extends BaseWindow {
             app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW, '账号待核对，请重启');
             return;
         }
-        if (this._isSweepProcessing) return;
+        if (this.entering || this.isClosing || this._selectedMapId !== 1 || app.combatData.mapId !== 1
+            || app.combatData.battleMode !== BattleMode.NORMAL || app.combatData.isSweep || app.combatData.isBattleFlowActive) return;
         if (!this.consumeOpenActionClick('btnReady')) {
             return;
         }
@@ -621,7 +372,9 @@ export class BattlePrepWindow extends BaseWindow {
         const isPowerInsufficient = app.heroDataSystem.getHeroPower(app.userModel.useHeroId).totalPower < recommendedPower;
         if (hasNoWeapon || isPowerInsufficient) {
             /** 确认前不消耗体力、不清理存档、不切换关卡。 */
-            const missing = this._selectedMapId === 1 ? '未装备武器，仅缺少装备加成，首关配装仍生效' : '当前角色未装备武器';
+            const missing = '未装备武器，缺少武器属性加成';
+            /** 取消或首次确认后作废本次入场请求。 */
+            let finished = false;
             const confirmData: TipsPopUpWindowData = {
                 title: '提示',
                 content: isPowerInsufficient
@@ -629,9 +382,13 @@ export class BattlePrepWindow extends BaseWindow {
                     : `${missing}，是否仍要进入游戏？`,
                 confirmType: TipsPopUpConfirmType.NORMAL,
                 showPowerTips: isPowerInsufficient,
-                cityWarning: this._selectedMapId === 1 ? { frames: this.cityFrames, missingWeapon: hasNoWeapon } : undefined,
-                onConfirm: () => this.enterSelectedBattle(),
-                onCancel: () => {},
+                cityWarning: { frames: this.cityFrames, missingWeapon: hasNoWeapon },
+                onConfirm: () => {
+                    if (finished) return;
+                    finished = true;
+                    this.enterSelectedBattle();
+                },
+                onCancel: () => { finished = true; },
             };
             await app.uiMgr.showUniqueWindow(AppEventType.GAME_TIPS_POP_UP_WINDOW, confirmData);
             return;
@@ -639,116 +396,23 @@ export class BattlePrepWindow extends BaseWindow {
         this.enterSelectedBattle();
     }
 
-    /** 打开扫荡确认并处理每日免费次数或激励广告。 */
-    private async startSweep() {
-        if (app.userModel.trainingWriteBlocked) {
-            app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW, '账号待核对，请重启');
-            return;
-        }
-        if (this._isSweepProcessing || !this.consumeOpenActionClick('through')) return;
-        /** 确认弹窗固定绑定本次所选关卡，广告期间切换不改变目标。 */
-        const mapId = this._selectedMapId;
-        if (app.combatData.isBattleFlowActive || !app.userModel.hasClearedMap(mapId)) return;
-        if (app.userModel.physical.physical < this.getMapPhysicalCost(mapId)) {
-            app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW, '体力不足');
-            return;
-        }
-        /** 本日已使用的免费次数。 */
-        const usedCount = app.timeMgr.getTodayCount(SWEEP_DAILY_KEY);
-        /** 当前剩余免费额度。 */
-        const freeRemain = Math.max(0, SWEEP_FREE_COUNT - usedCount);
-        /** 确认窗口文本与按钮类型。 */
-        const confirmData: TipsPopUpWindowData = {
-            title: '是否扫荡',
-            content: freeRemain > 0 ? `今日免费扫荡次数:${freeRemain}/${SWEEP_FREE_COUNT}` : '是否观看广告进行扫荡？',
-            confirmType: freeRemain > 0 ? TipsPopUpConfirmType.NORMAL : TipsPopUpConfirmType.REWARDED_AD,
-            onConfirm: async () => {
-                if (this._isSweepProcessing) return;
-                this._isSweepProcessing = true;
-                try {
-                    /** 波次表按关卡延迟加载，先完成依赖再看广告和扣除体力。 */
-                    const mapData = app.dataConfig.getTable<Record<string, { spawnWave: string }>>('mapData')[String(mapId)];
-                    await app.dataConfig.ensureSpawnWaveLoaded(mapData.spawnWave);
-                    if (app.userModel.trainingWriteBlocked) {
-                        app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW, '账号待核对，请重启');
-                        return;
-                    }
-                    // 配置加载期间可能关闭窗口或启动战斗，过期请求不再继续。
-                    if (!this.isValid || app.combatData.isBattleFlowActive) return;
-                    if (app.timeMgr.getTodayCount(SWEEP_DAILY_KEY) >= SWEEP_FREE_COUNT) {
-                        /** 只有完整观看广告才继续扣费结算。 */
-                        const isRewarded = await app.sdkMgr.playRewardedVideo(RewardedVideoAdPlacement.SWEEP);
-                        if (!isRewarded) return;
-                    }
-                    // 广告等待期间可能关闭窗口或已启动战斗，过期请求不得扣费。
-                    if (!this.isValid || app.combatData.isBattleFlowActive) return;
-                    this.confirmSweep(mapId);
-                } finally {
-                    this._isSweepProcessing = false;
-                }
-            },
-            onCancel: () => {},
-        };
-        await app.uiMgr.showUniqueWindow(AppEventType.GAME_TIPS_POP_UP_WINDOW, confirmData);
-    }
-
-    /** 扣除体力并发出扫荡结算请求。 */
-    private confirmSweep(mapId: number) {
-        if (app.userModel.trainingWriteBlocked) {
-            app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW, '账号待核对，请重启');
-            return;
-        }
-        /** 本次扫荡体力消耗。 */
-        const physicalCost = this.getMapPhysicalCost(mapId);
-        if (!app.userModel.tryConsumePhysical(physicalCost)) {
-            app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW, '体力不足');
-            return;
-        }
-        if (app.timeMgr.getTodayCount(SWEEP_DAILY_KEY) < SWEEP_FREE_COUNT) app.timeMgr.addTodayCount(SWEEP_DAILY_KEY);
-        // 准备窗口保留在结算下方，关闭结算后继续使用原选中关卡和滚动位置。
-        app.notification.emit(AppEventType.GAME_SWEEP_EVENT, mapId);
-    }
-
-    /** 确认装备状态后按当前关卡进入战斗，只在此处扣除体力 */
+    /** 延迟确认也要重新检查场次和存档，只有城市新局可以扣体力。 */
     private enterSelectedBattle() {
+        if (this.entering || this.isClosing || !isValid(this.node, true) || this._selectedMapId !== 1
+            || app.combatData.mapId !== 1 || app.combatData.battleMode !== BattleMode.NORMAL
+            || app.combatData.isSweep || app.combatData.isBattleFlowActive) return;
         if (app.userModel.trainingWriteBlocked) {
             app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW, '账号待核对，请重启');
             return;
         }
-        if (!app.combatData.isBattleFlowActive) {
-            // 备战期间若同步了另一份普通档，不扣体力、不覆盖新档。
-            if (app.battleSaveSystem.hasPendingResume || app.battleSaveSystem.getSaveText(BattleMode.NORMAL) !== '') {
-                app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW, '存档已变化，请返回大厅重新选择');
-                return;
-            }
-            /** 校验失败时留在备战，不扣体力、不关闭大厅。 */
-            let cityTraining: import('../../model/trainingModel').CityTraining | null = null;
-            if (this._selectedMapId === 1) {
-                try {
-                    cityTraining = app.battleSaveSystem.newCityTraining;
-                } catch (error) {
-                    console.warn('[训练] 无法开始城市战斗', error);
-                    app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW, '训练记录无法核对，未扣体力');
-                    return;
-                }
-            }
-            /** 本次进入关卡消耗的体力 */
-            const physicalCost = this.getMapPhysicalCost(this._selectedMapId);
-            if (!app.userModel.tryConsumePhysical(physicalCost)) {
-                app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW, '体力不足');
-                return;
-            }
-            // 暂时关闭进入战斗时的体力消耗提示。
-            // if (physicalCost > 0) {
-            //     await app.globalObjectPoolManager.spawnAndInit(TIPS_CONST_POOL_KEY, {
-            //         itemId: PHYSICAL_ITEM_ID,
-            //         count: physicalCost,
-            //     }, app.uiMgr.topWindowNode);
-            // }
-            app.combatData.battleMode = BattleMode.NORMAL;
-            app.battleSaveSystem.clearSave(BattleMode.NORMAL);
-            app.combatData.mapId = this._selectedMapId;
-            app.notification.emit(AppEventType.GAME_BATTLE_WINDOW, cityTraining ? { cityTraining } : undefined);
+        if (app.battleSaveSystem.hasPendingResume || !app.battleSaveSystem.canStartCityBattle()) {
+            app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW, '存档已变化，请返回大厅重新选择');
+            return;
+        }
+        this.entering = true;
+        if (!app.battleSaveSystem.requestCityEntry()) {
+            this.entering = false;
+            return;
         }
         this.closeSelf();
     }

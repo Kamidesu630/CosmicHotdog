@@ -74,13 +74,10 @@ export class HeroWindow extends BaseWindow {
     private _openedSkillTipsView: SkillTipsView = null;
     /** 快速切换角色时的图标请求版本 */
     private skillVersion = 0;
-    /** 只切换说明，不改变实际出战模式。 */
-    private citySkills = true;
+    /** 角色页只展示兵种被动与支援。 */
+    private readonly citySkills = true;
     /** 当前查看的技能范围 */
     private skillScope: Label;
-    /** 切换查看另一套技能的按钮文案 */
-    private modeCaption: Label;
-
     /** 首关共享说明板 */
     private cityPanel: Node;
     /** 当前技能标题 */
@@ -127,7 +124,7 @@ export class HeroWindow extends BaseWindow {
     private bindPage(page: LobbyPage) {
         this.page = page;
         this.portrait = new LobbyPortrait(page, 21);
-        // 压缩两行属性间距，为通用预览说明和技能切换留出空间。
+        // 压缩两行属性间距，为通用预览和支援说明留出空间。
         for (let i = 32; i <= 64; i++) {
             /** 保持同一行的图标、底板与数值整体移动。 */
             const layer = page.layers[i];
@@ -139,23 +136,12 @@ export class HeroWindow extends BaseWindow {
         note.name = 'attributeScope';
         note.setPosition(0, 667 - 851);
         note.getComponent(Label).fontSize = 20;
-        note.getComponent(Label).string = '通用属性预览 · 不含首关专属加成和战术训练';
+        note.getComponent(Label).string = '通用属性预览 · 不含兵种被动和战术训练';
         page.root.addChild(note);
         this.skillScope = instantiate(note).getComponent(Label);
         this.skillScope.node.name = 'skillScope';
-        this.skillScope.node.setPosition(-104, 667 - 978);
+        this.skillScope.node.setPosition(0, 667 - 978);
         page.root.addChild(this.skillScope.node);
-        /** 技能说明切换与出战、进阶各自独立。 */
-        const mode = instantiate(page.layers[63]);
-        mode.name = 'skillMode';
-        mode.setPosition(215, 667 - 978);
-        mode.getComponent(UITransform).setContentSize(202, 52);
-        this.modeCaption = instantiate(page.layers[64]).getComponent(Label);
-        this.modeCaption.fontSize = 21;
-        this.modeCaption.node.setPosition(0, 1);
-        mode.addChild(this.modeCaption.node);
-        page.root.addChild(mode);
-        this.bindClickEvent(mode, this.onClickSkillMode);
         // 复用同页金色按钮制作交接稿的出战状态，解锁操作放在碎片行。
         this.deploy = instantiate(page.layers[63]);
         this.deploy.name = 'deploy';
@@ -210,8 +196,6 @@ export class HeroWindow extends BaseWindow {
         const page = this.page;
         /** 角色配置 */
         const hero = app.heroRuntimeData.getHeroRuntime(this.heroId);
-        /** 角色存档 */
-        const profile = app.heroDataSystem.getHeroData(this.heroId);
         /** 出战角色编号 */
         const active = app.userModel.useHeroId;
         this.portrait.refresh(this.heroId);
@@ -219,7 +203,7 @@ export class HeroWindow extends BaseWindow {
         /** 出战标签始终跟随实际出战头像 */
         const activeX = page.layers[active === 1 ? 24 : 26].position.x;
         for (const index of [27, 28]) page.layers[index].setPosition(activeX, page.layers[index].position.y);
-        this.deploy.active = profile.unlocked && this.heroId !== active;
+        this.deploy.active = app.heroDataSystem.canDeployHero(this.heroId) && this.heroId !== active;
         for (let i = 0; i < 3; i++) page.text(13 + i, hero.name.charAt(i));
         /** 通用预览不计首关专属被动和训练。 */
         const stats = app.heroDataSystem.getHeroPreviewAttributes(this.heroId).displayAttributes;
@@ -252,21 +236,17 @@ export class HeroWindow extends BaseWindow {
         fill.setPosition(page.layers[62].position.x - fill.getComponent(UITransform).width / 2, fill.position.y);
         fill.setScale(ratio, 1, 1);
         page.text(62, growth === null ? '已满星' : `${profile.fragmentCount} / ${growth.fragmentCost}`);
+        // 试用只提供出战权限，不能通过进阶按钮领取解锁奖励。
+        if (!profile.unlocked && app.heroDataSystem.canDeployHero(this.heroId)) {
+            page.layers[63].getComponent(Sprite).grayscale = true;
+            page.text(64, '试用中');
+            return;
+        }
         /** 未解锁时通过任务系统查询可领取状态 */
         const claimable = !profile.unlocked && app.taskSystem.hasClaimableHeroUnlockReward(this.heroId);
         page.layers[63].getComponent(Sprite).grayscale = profile.unlocked ? growth === null || ratio < 1 : !claimable;
         page.text(64, !profile.unlocked ? (claimable ? '解锁' : '未解锁')
             : growth === null ? '已满星' : ratio < 1 ? '碎片不足' : '升阶');
-    }
-
-    /** 旧模式技能仍按当前星级加载，不改变战斗选择。 */
-    private onClickSkillMode() {
-        this.citySkills = !this.citySkills;
-        if (!this.citySkills) {
-            this.skillScope.string = '旧模式专用技能 · 首关不生效';
-            this.modeCaption.string = '查看首关';
-        }
-        this.refreshSkillList().catch(error => console.error('[HeroWindow] 技能切换失败', error));
     }
 
     /** 首关优先展示，旧模式保留原始技能顺序和等级。 */
@@ -275,8 +255,7 @@ export class HeroWindow extends BaseWindow {
         /** 技能图标异步版本 */
         const version = ++this.skillVersion;
         if (this.citySkills) {
-            this.skillScope.string = (this.heroId === 1 ? '首关 · 空降兵' : '首关 · 海军陆战队') + '  |  被动与支援';
-            this.modeCaption.string = '查看旧模式';
+            this.skillScope.string = (this.heroId === 1 ? '空降兵' : '海军陆战队') + '  |  被动与支援';
             /** 当前职业的被动与两项军事支援。 */
             const skills = CITY_SKILLS[this.heroId];
             for (let i = 0; i < skills.length; i++) {
@@ -355,7 +334,7 @@ export class HeroWindow extends BaseWindow {
         cross.lineHeight = 52;
         cross.isBold = true;
         close.on(Node.EventType.TOUCH_END, this.closeCityPanel, this);
-        /** 尖角贴在选中技能上沿，不压住查看旧模式按钮。 */
+        /** 尖角贴在选中技能上沿，不遮挡技能标题。 */
         this.cityPointer = child(this.page.root, 'skillPointer');
         /** 金色选中标记 */
         const arrow = this.cityPointer.addComponent(Graphics);
@@ -487,6 +466,7 @@ export class HeroWindow extends BaseWindow {
     private async onClickAdvanceHero() {
         if (this.advancing) return;
         if (!app.heroDataSystem.isHeroUnlocked(this.heroId)) {
+            if (app.heroDataSystem.canDeployHero(this.heroId)) return;
             if (!app.taskSystem.claimHeroUnlockReward(this.heroId)) {
                 app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW, app.taskSystem.getHeroUnlockRequirement(this.heroId));
             }
@@ -510,7 +490,7 @@ export class HeroWindow extends BaseWindow {
 
     /** 存档成功后由角色变更事件统一刷新各页 */
     private onClickUseHero() {
-        if (this.advancing || this.heroId === app.userModel.useHeroId || !app.heroDataSystem.isHeroUnlocked(this.heroId)) return;
+        if (this.advancing || this.heroId === app.userModel.useHeroId || !app.heroDataSystem.canDeployHero(this.heroId)) return;
         try {
             app.userModel.deployHero(this.heroId);
         } catch (error) {

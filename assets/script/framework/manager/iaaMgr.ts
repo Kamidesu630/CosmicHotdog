@@ -758,9 +758,12 @@ export class IaaMgr {
 
     /** 应用服务端完整存档 */
     private async applyCloudSave(session: IaaSession, cloudSave: IaaCloudSaveData) {
+        // 不能把未结束的本地对局转给另一份进度，也不能静默删除。卸空后的索引可能仍存在。
+        if (this._localCacheMgr.has(LocalCacheModule.BATTLE, 'battle_save')
+            || this._localCacheMgr.has(LocalCacheModule.BATTLE, 'endless_battle_save')) {
+            throw new Error('[战斗] 本地仍有对局，保留双方进度');
+        }
         this._userModel.applyCloudCacheSnapshot(cloudSave.data);
-        // 训练冲突会拒绝应用，不能在拒绝前删除本机战斗记录。
-        this._localCacheMgr.clearModule(LocalCacheModule.BATTLE);
         /** 应用兼容字段及默认值后的本地快照 */
         const snapshot = this._userModel.exportCacheSnapshot();
         /** 应用完成时的本地基线摘要 */

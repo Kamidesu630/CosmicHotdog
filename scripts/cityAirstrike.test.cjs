@@ -677,14 +677,14 @@ test('空袭专属冷却与通用相乘，同帧续局不误判，扫射仍按�
 /** 替换非支援步骤，保留真实时钟、职业判断和读档校验。 */
 function supportSave(data,app,warnings,snapshot) {
     data.battleTimeSystem.restoreElapsedSeconds=function(t){this.elapsedSeconds=t};
-    Object.assign(data,{dropRegistrySystem:{treasureLocation:{rebaseRestoredTime(){}}},setBattleGoldGain(){},
+    Object.assign(data,{mapId:1,battleMode:0,useCityRifle:true,dropRegistrySystem:{treasureLocation:{rebaseRestoredTime(){}}},setBattleGoldGain(){},
         initializeAffixRerollRemainCount(){},initializeEntrySelectAdRemainCount(){},
         enemySpawnSystems:{resumeFromSaveWave(){}},commonBattleHUD:{restoreSideQuests(){}}});
     app.notification={emit(){}};
     /** 只提取实际读档入口。 */
-    const Save=extractClass('assets/script/game/globalSystem/battleSaveSystem.ts',['restorePendingBattle'],
-        {app,AppEventType:{},console:{warn:m=>warnings.push(m)}},true);
-    return Object.assign(new Save(),{_pendingSnapshot:snapshot,restoreHeroBuild(){},clearSave(){}});
+    const Save=extractClass('assets/script/game/globalSystem/battleSaveSystem.ts',['restorePendingBattle','cancelResume'],
+        {app,BattleMode:{NORMAL:0},AppEventType:{},console:{warn:m=>warnings.push(m)}},true);
+    return Object.assign(new Save(),{_pendingSnapshot:snapshot,canStartCityBattle:()=>true,restoreHeroBuild(){},clearSave(){}});
 }
 
 test('扫射瞄准中升级立即重绘矩形和六段箭头，自动选点仍从三百处开始', () => {

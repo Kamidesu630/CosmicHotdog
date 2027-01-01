@@ -1,30 +1,32 @@
 import { Color, isValid, Label, Node, Sprite, SpriteFrame, tween, UITransform, Vec3, view } from 'cc';
 import app from '../../app';
+import { BattleMode, GameOverReason } from '../../model/combatData';
+import { BattlePauseReason } from '../battle/systems/battlePauseSystem';
 import { ItemIcon } from '../common/itemIcon';
 
 /** 正式关卡的过渡与结算共用独立图层。 */
 export class CitySettlement {
-    /** 仅首关城市战斗使用独立角色快照。 */
+    /** 本次可操作的普通城市对局。 */
     public static get active() {
-        return app.combatData.mapId === 1 && app.combatData.useCityRifle && !app.combatData.isSweep && !app.combatData.isEndlessMode;
+        return app.combatData.isBattleFlowActive && app.combatData.useCityRifle
+            && app.combatData.mapId === 1 && app.combatData.battleMode === BattleMode.NORMAL && !app.combatData.isSweep;
     }
 
-    /** 旧关、扫荡与无尽沿用原出战角色，教程不接入。 */
-    public static get otherMode() {
-        return !this.active && (app.combatData.mapId > 0 || app.combatData.isEndlessMode);
+    /** 仅胜利与成功撤离进入战利品展示，失败不可走此入口。 */
+    public static get ready() {
+        return this.active && app.combatData.gameOverReason === GameOverReason.NONE
+            && app.combatData.battlePauseSystem.hasReason(BattlePauseReason.VICTORY);
     }
 
     /** 当前窗口使用的独立帧。 */
     private readonly frames = new Map<string, SpriteFrame>();
     /** 采用本局角色快照，切关后不跟随账号选择。 */
-    private readonly hero = (CitySettlement.active ? app.combatData.cityHeroId : app.userModel.useHeroId) === 2 ? 'marine' : 'airborne';
-    /** 扫荡不展示计时，无尽结束不表示通关。 */
-    private readonly title = app.combatData.isSweep ? '扫荡完成' : app.combatData.isEndlessMode ? '无尽结算' :
-        app.combatData.isEvacuated ? '撤离成功' : '任务完成';
+    private readonly hero = app.combatData.cityHeroId === 2 ? 'marine' : 'airborne';
+    /** 撤离不表示通关。 */
+    private readonly title = app.combatData.isEvacuated ? '撤离成功' : '任务完成';
 
-    /** 无尽只追加拾取，招财猫已经加倍的关卡奖励只再补原始单份。 */
+    /** 招财猫已经加倍的关卡奖励只再补原始单份。 */
     private get bonusCaption() {
-        if (app.combatData.isEndlessMode) return app.combatData.settledBattleGoldReward > 0 ? '拾取翻倍' : '无额外金币';
         return app.combatData.settledMapGoldReward > 0 && app.combatData.battleBuffs.includes(20008) ? '追加金币' : '金币翻倍';
     }
 
@@ -46,7 +48,7 @@ export class CitySettlement {
         } catch (error) {
             /** 过渡仍按时结束，结算保留可用的原始操作区。 */
             console.error('[CitySettlement] 结算装饰读取失败', error);
-            if (!transition && isValid(root, true) && CitySettlement.otherMode) {
+            if (!transition && isValid(root, true)) {
                 root.getChildByName('title').active = false;
                 this.text(root, this.title, 485, 46);
                 this.buttonText(root.getChildByPath('btnLayout/btn_2/btn/bg'), 'btn_dark', this.bonusCaption);
@@ -133,8 +135,8 @@ export class CitySettlement {
             root.getChildByPath(name).active = false;
         }
         root.getChildByName('time').setPosition(0, -49);
-        if (!app.combatData.isSweep) this.image(layer, 'tag_bg', -49, 438, 57);
-        this.text(layer, app.combatData.isSweep ? '扫荡奖励' : '本局奖励', app.combatData.isSweep ? -87 : -119, 32);
+        this.image(layer, 'tag_bg', -49, 438, 57);
+        this.text(layer, app.combatData.isEvacuated ? '带出战利品' : '本局奖励', -119, 32);
         /** 奖励少时收窄可视区居中，多时保持原滚动宽度。 */
         const list = root.getChildByPath('reward/list');
         const viewport = list.getChildByName('view');
@@ -161,9 +163,7 @@ export class CitySettlement {
         }
         root.getChildByName('btnLayout').setPosition(0, -376);
         root.getChildByName('home').setPosition(0, -531);
-        this.button(root.getChildByPath('btnLayout/btn_1/btn/bg'), 'btn_gold', '下一关');
         this.button(root.getChildByPath('btnLayout/btn_2/btn/bg'), 'btn_dark', this.bonusCaption);
-        this.button(root.getChildByPath('btnLayout/home_1/btn_1/btn/bg'), 'btn_gold', '返回备战');
         this.button(root.getChildByPath('home/btn_1/btn/bg'), 'btn_dark', '返回大厅');
     }
 

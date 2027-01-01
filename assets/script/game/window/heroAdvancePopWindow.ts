@@ -177,8 +177,8 @@ export class HeroAdvancePopWindow extends CommonPopupWindow {
         skin.image(confirm, 'btn_gold', 200, 70);
         confirm.getChildByName('txt').getComponent(Label).enableOutline = false;
         confirm.getChildByName('txt').getComponent(Label).color = new Color(40, 26, 10);
-        // 与角色页的技能范围说明一致，不把旧技能升级当作首关支援。
-        skin.text(this.views.main_3, 'skillScope', '旧模式专用技能 · 首关不生效', 22).setPosition(0, -64);
+        // 区分升阶技能和局内支援。
+        skin.text(this.views.main_3, 'skillScope', '升阶技能不影响军事支援', 22).setPosition(0, -64);
     }
 
     /** 属性统一向下取整，百分比保留单位 */

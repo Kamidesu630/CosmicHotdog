@@ -30,6 +30,10 @@ const tabs = ['05_Shop', '02_Equipment', '01_Home', '03_Character', '04_Talent']
 export class LobbyPage {
     /** 大厅引导和全部底栏共用的已通关门槛。 */
     static readonly unlock = {hero:3,stats:2};
+    /** 开发试用只放行入口，不改变账号进度或引导门槛。 */
+    static isLocked(mapId: number) {
+        return app.developmentAccess !== true && app.userModel.highestClearedMapId < mapId;
+    }
     /** 顶栏展示与触控。 */
     hud: LobbyHud;
     /** 当前浏览的角色，零表示尚未选择 */
@@ -131,7 +135,7 @@ export class LobbyPage {
         const refresh = () => {
             page.hud.refresh();
             for (const {icon,badge,index} of locks) {
-                badge.active = app.userModel.highestClearedMapId < LobbyPage.unlockMap(index);
+                badge.active = LobbyPage.isLocked(LobbyPage.unlockMap(index));
                 icon.grayscale = badge.active;
             }
         };
@@ -245,7 +249,7 @@ export class LobbyPage {
         }
         /** 角色和训练遵循大厅关卡解锁条件 */
         const mapId = LobbyPage.unlockMap(index);
-        if (app.userModel.highestClearedMapId < mapId) {
+        if (LobbyPage.isLocked(mapId)) {
             ++this.version;
             this.select(-1);
             /** 对应关卡的章节和小关编号 */

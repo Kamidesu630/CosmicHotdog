@@ -307,3 +307,318 @@ test('校验报价时另一实例先完成同一购买，外层不得二次通�
     assert.equal(d.store.has(pending),false);
     assert.equal(device(d.store).open().read().gold,370);
 });
+
+test('开发空档从零金币开始，四线逐笔实扣，机动仍需32次，续局不重算属性', async () => {
+    /** 只使用内存样机和正式默认规则。 */
+    const d = device();
+    d.app.developmentAccess = true;
+    d.app.userModel = d.user;
+    d.open();
+    d.user.applyGameRules(readConfig('gameRules')[1]);
+    /** 按真实面板报价，复用窗口购买方法。 */
+    const { extractClass } = require('./phase0TestHelpers.cjs');
+    const { TrainingPanel, routes } = loadSource('assets/script/game/window/trainingPanel.ts');
+    const { freezeCityTraining } = loadSource('assets/script/model/trainingModel.ts');
+    const source = d.user.trainingSource;
+    const panel = new TrainingPanel(source);
+    assert.deepEqual(routes, ['fire', 'guard', 'vital', 'mobility']);
+    assert.equal(panel.done, 0);
+    assert.equal(panel.quote, null);
+    assert.equal((await source.buy(first)).status, 'insufficient');
+    assert.equal(d.user.highestClearedMapId, 0);
+    /** 为测试准备恰好能买前三十三点的金币，不更改关卡进度。 */
+    const points = Object.values(source.catalog.tracks).flat().sort((a, b) => a.sourceLevel - b.sourceLevel).slice(0, 33);
+    d.user.addGold(points.reduce((sum, point) => sum + point.sourcePrice, 0), '训练测试');
+    panel.refresh();
+    /** 记录窗口回执及短暂禁用。 */
+    let confirmations = 0, dismiss;
+    d.app.audioMgr = { playUpgradeEffectClip() { confirmations++; } };
+    const Window = extractClass('assets/script/game/window/trainingWindow.ts', ['purchase'],
+        { app: d.app, isValid: () => true }, true);
+    const win = Object.assign(new Window(), { panel, renderPanel() {}, refresh: () => panel.refresh(),
+        scheduleOnce(callback) { dismiss = callback; } });
+    /** 新局取账号快照，旧局只恢复已保存值。 */
+    const Save = extractClass('assets/script/game/globalSystem/battleSaveSystem.ts',
+        ['cityTraining', 'newCityTraining'], { app: d.app, freezeCityTraining }, true);
+    const save = Object.assign(new Save(), { _isEnabled: true, useCityRifle: true });
+    const before = save.newCityTraining;
+    for (const point of points) {
+        panel.route = 'mobility';
+        panel.locate();
+        if (panel.done < 32) {
+            assert.equal(panel.quote, null);
+            assert.equal((await source.buy({ nodeId: 'mobility.001', expectedRev: panel.done, quotedPrice: panel.price })).status, 'locked');
+        }
+        panel.route = point.route;
+        panel.locate();
+        /** 同一报价重复提交只允许一次成功。 */
+        const quote = panel.quote, gold = d.user.gold;
+        assert.equal(quote.nodeId, point.id);
+        await win.purchase(quote);
+        assert.equal(confirmations, point.sourceLevel);
+        assert.equal(panel.quote, null);
+        assert.equal((await source.buy(quote)).status, 'stale');
+        assert.equal(d.user.gold, gold - point.sourcePrice);
+        assert.equal(d.data().progress.gold, d.user.gold);
+        dismiss();
+    }
+    assert.equal(d.user.gold, 0);
+    assert.deepEqual(d.data().progress.clearedMapIdList, []);
+    assert.equal(d.data().hasCompletedFirstGameEntry, false);
+    assert.equal(d.data().homeTutorialCompletedMask, 0);
+    assert.deepEqual(device(d.store).open().read(), source.read());
+    /** 检查正式英雄初始化写入的属性。 */
+    d.app.combatData = { useCityRifle: true, cityTraining: save.newCityTraining };
+    const Stats = extractClass('assets/script/game/entity/hero/heroStats.ts', ['applyTalentAttributes'], { app: d.app }, true);
+    const applied = {};
+    const stats = Object.assign(new Stats(), { _characterAttributes: {
+        begin() {}, add(key, kind, value) { applied[key] = value; }, end() {},
+    } });
+    stats.applyTalentAttributes();
+    for (const key of ['attack', 'armor', 'maxHp', 'moveSpeed']) {
+        assert.ok(applied[key] > 0);
+        assert.equal(applied[key], source.read().totals[key]);
+    }
+    save._pendingSnapshot = { cityTraining: before };
+    d.app.combatData.cityTraining = save.cityTraining;
+    stats.applyTalentAttributes();
+    assert.equal(applied.attack, 0);
+    assert.equal(applied.moveSpeed, 0);
+});
+
+test('仅布尔开发开关允许零通关购买，异常主档仍冻结，首单不得绕过路线前置', async () => {
+    for (const access of [false, undefined, 1, 'true', true]) {
+        /** 独立账号保留原始主档用于拒绝路径比对。 */
+        const d = device();
+        d.app.developmentAccess = access;
+        const source = d.seed(500, { clearedMapIdList: [] }), raw = d.store.get(key);
+        assert.equal((await source.buy({ ...first, nodeId: 'fire.002' })).status, 'locked');
+        if (access !== true) {
+            assert.equal((await source.buy(first)).status, 'locked');
+            assert.equal(d.store.get(key), raw);
+            continue;
+        }
+        /** 制造内存余额与存储不一致，验证开发模式没有跳过账号保护。 */
+        const corrupt = d.data();
+        corrupt.progress.gold++;
+        d.store.set(key, JSON.stringify(corrupt));
+        await assert.rejects(source.buy(first));
+        assert.equal(d.user.trainingWriteBlocked, true);
+        assert.throws(() => d.user.saveToLocalCache());
+        assert.deepEqual(d.data(), corrupt);
+    }
+});
+
+test('零通关试用二号角色进入真实战斗初始化，续局只取原角色，试用不写入账号', async () => {
+    /** 使用账号正式模型和局内会话。 */
+    const { extractClass, load } = require('./phase0TestHelpers.cjs');
+    const { CityEntrySession } = load('assets/script/game/battle/ui/EntrySelect/cityEntrySession.ts');
+    const d = device(), { app, user } = d;
+    app.userModel = user;
+    app.developmentAccess = true;
+    d.open();
+    user.applyGameRules(readConfig('gameRules')[1]);
+    /** 只传入角色初始化所需的两行运行时字段。 */
+    const heroes = new Map([1, 2].map(heroId => [heroId, { heroId, defaultUnlocked: heroId === 1, prefab: '角色' + heroId }]));
+    app.heroRuntimeData = { heroRuntimeMap: heroes, getHeroRuntime: id => heroes.get(id), ensureInitialized() {} };
+    const Heroes = extractClass('assets/script/game/entity/hero/heroDataSystem.ts',
+        ['canDeployHero', 'isHeroUnlocked', 'initializeDefaultWeapons', 'getHeroData'], { app }, true);
+    app.heroDataSystem = Object.assign(new Heroes(), { _userModel: user, _heroRuntimeData: app.heroRuntimeData });
+    /** 记录启动默认武器补发请求，试用不得增加初始武器。 */
+    const grants = [];
+    user.equipment.ensureStarterWeapon = id => grants.push(id);
+    app.heroDataSystem.initializeDefaultWeapons();
+    assert.deepEqual(grants, [1]);
+    /** 使用真实角色点击入口。 */
+    const Hero = extractClass('assets/script/game/window/heroWindow.ts', ['onClickUseHero', 'onClickAdvanceHero'], { app }, true);
+    const hero = Object.assign(new Hero(), { heroId: 2 });
+    hero.onClickUseHero();
+    await hero.onClickAdvanceHero();
+    assert.equal(user.useHeroId, 2);
+    assert.equal(user.displayHeroId, 2);
+    assert.equal(app.heroDataSystem.getHeroData(2).unlocked, false);
+    assert.deepEqual(grants, [1]);
+    user.saveToLocalCache();
+    assert.equal(d.data().progress.useHeroId, 1);
+    assert.equal(d.data().progress.displayHeroId, 1);
+    assert.deepEqual(d.data().progress.clearedMapIdList, []);
+    /** 战斗入口在预制体加载前已经锁定角色、训练和本局强化池。 */
+    const Save = extractClass('assets/script/game/globalSystem/battleSaveSystem.ts',
+        ['useCityRifle', 'cityHeroId', 'cityWeapon', 'cityControls', 'hasPendingResume', 'pendingHeroId', 'createCityEntries'],
+        { app, PREVIEW: false, BattleMode: { NORMAL: 1 }, CityEntrySession }, true);
+    const save = app.battleSaveSystem = Object.assign(new Save(), { _pendingSnapshot: null, cityTraining: null, canStartCityBattle: () => true });
+    const stop = new Error('已到场景资源加载边界');
+    app.combatData = { mapId: 1, battleMode: 1, autoPlay: { setEnabled() {} }, beginBattleEquipment() { throw stop; } };
+    const Game = extractClass('assets/script/game/gameView.ts', ['enterCurrentBattle'], { app }, true);
+    const game = new Game();
+    /** 进一步校验地图加载的英雄和动画模型。 */
+    const controller = { initUI() {}, equipCityRifle() {} };
+    const player = { setWorldPosition() {}, addComponent: () => controller };
+    app.loadResMgr = { loadAsset() {} };
+    const Scene = extractClass('assets/script/game/battle/systems/mapInitSystems.ts', ['initHero'],
+        { app, instantiate: () => player, HeroController: {}, Prefab: {} }, true);
+    for (const id of [2, 1]) {
+        if (id === 1) save._pendingSnapshot = { useCityRifle: true, heroId: 1, cityHeroId: 1, heroLevel: 1, cityWeapon: 'rifle' };
+        await assert.rejects(game.enterCurrentBattle(), error => error === stop);
+        assert.equal(app.combatData.cityEntries.snapshot().hero, id);
+        assert.equal(user.useHeroId, id);
+        await Object.assign(new Scene(), { _mapData: { daytime: true }, views: { entityRoot: { addChild() {} } },
+            loadRes(prefab) { assert.equal(prefab, '角色' + id); } }).initHero();
+        assert.equal(controller.heroData.heroId, id);
+    }
+    assert.equal(user.deployHero(2), false);
+    user.cityResumeHeroId = 0;
+    assert.equal(user.useHeroId, 2);
+    hero.heroId = 1;
+    hero.onClickUseHero();
+    assert.equal(user.useHeroId, 1);
+    assert.equal(user.deployHero(3), false);
+    app.developmentAccess = false;
+    assert.equal(user.deployHero(2), false);
+    assert.equal(user.useHeroId, 1);
+    assert.deepEqual(grants, [1]);
+});
+
+test('同档开发试用切回正式：锁定角色只可取回原装备，训练有效且不再开放购买', async () => {
+    /** 使用同一隔离存储模拟三次启动，正式角色、装备和成长配置均从项目读取。 */
+    const { createContext } = require('./equipWindowInteraction.test.cjs');
+    const { extractClass } = require('./phase0TestHelpers.cjs');
+    const { calculatePower } = require('./combatPowerTestHelpers.cjs');
+    const store = new Map();
+    const rows = new Map(Object.entries(readConfig('heroData')).map(([id, row]) => [Number(id), { ...row, heroId: Number(id) }]));
+    const runtime = { heroRuntimeMap: rows, getHeroRuntime: id => rows.get(id) };
+    /** 使用实际五档品质成长及材料规则。 */
+    const { EquipmentGrowthData } = loadSource('assets/script/cfg/equipmentGrowthData.ts');
+    const growth = new EquipmentGrowthData({ ensureLoaded() {}, getTable: readConfig });
+    await growth.ensureInitialized();
+    function boot(developmentAccess, expectedWeapon) {
+        /** 样机使用实际账号模型和角色服务，不调用外部服务。 */
+        const d = device(store), { user, app } = d;
+        app.userModel = user;
+        app.developmentAccess = developmentAccess;
+        app.heroRuntimeData = runtime;
+        app.combatPowerWeightData = { calculate: calculatePower };
+        app.equipmentGrowthData = growth;
+        app.taskSystem = { recordTaskProgressByAdd() {} };
+        const { HeroDataSystem } = loadSource('assets/script/game/entity/hero/heroDataSystem.ts', app);
+        app.heroDataSystem = new HeroDataSystem(user, runtime);
+        d.open();
+        user.applyGameRules(readConfig('gameRules')[1]);
+        app.heroDataSystem.initializeDefaultWeapons();
+        app.heroDataSystem.initializeDefaultWeapons();
+        assert.equal(user.highestClearedMapId, 0);
+        assert.equal(app.heroDataSystem.isHeroUnlocked(2), false);
+        assert.equal(user.equipment.getSlots(1)[3], 30001);
+        assert.equal(user.equipment.getSlots(2)[3], 0);
+        assert.deepEqual(user.equipment.snapshot().starterWeaponHeroIds, [1]);
+        /** 所有角色及仓库合计只有一把初始枪，重开后必须仍是同一实例。 */
+        const all = user.equipment.getAllInstances();
+        const weapons = all.filter(item => user.equipment.getRow(item.itemId).itemType === 'weapon');
+        assert.equal(all.length, expectedWeapon ? 3 : 1);
+        assert.equal(new Set(all.map(item => item.uid)).size, all.length);
+        assert.equal(weapons.length, 1);
+        assert.equal(weapons[0].itemId, 30001);
+        assert.equal(weapons[0].uid, user.equipment.getSlotInstances(1)[3].uid);
+        if (expectedWeapon) assert.deepEqual(weapons[0], expectedWeapon);
+        return d;
+    }
+    /** 开发试用：购买一个训练点，强化一件真实装备后穿给二号角色。 */
+    const dev = boot(true);
+    /** 保存首次发放的武器编号和强化等级。 */
+    const starter = dev.user.equipment.getSlotInstances(1)[3];
+    dev.user.addGold(2000, '测试余额');
+    assert.equal((await dev.user.trainingSource.buy(first)).status, 'success');
+    assert.equal(dev.user.deployHero(2), true);
+    dev.user.equipment.addItem(601);
+    const uid = dev.user.equipment.getWarehouseInstances()[0].uid;
+    assert.equal(dev.user.enhanceEquipment(uid), 'SUCCESS');
+    dev.user.equipment.equip(2, uid);
+    const original = dev.user.equipment.getSlotInstances(2)[0];
+    assert.equal(original.enhanceLevel, 2);
+    assert.deepEqual(dev.user.equipment.warehouse, []);
+    /** 再放入一件仓库物品，证明正式锁定后无法穿入新的装备。 */
+    dev.user.equipment.addItem(602);
+    const spare = dev.user.equipment.getWarehouseInstances()[0];
+    const training = dev.user.trainingSource.read();
+    /** 正式启动不再允许试用或新增零通关训练。 */
+    const release = boot(false, starter), { user, app } = release;
+    assert.equal(user.useHeroId, 1);
+    assert.equal(user.deployHero(2), false);
+    assert.deepEqual(user.equipment.getSlotInstances(2)[0], original);
+    assert.deepEqual(user.trainingSource.read(), training);
+    assert.equal((await user.trainingSource.buy({ nodeId: 'guard.001', expectedRev: 1, quotedPrice: 150 })).status, 'locked');
+    /** 已购买训练仍按新局真实规则生效。 */
+    const { freezeCityTraining } = loadSource('assets/script/model/trainingModel.ts');
+    const Save = extractClass('assets/script/game/globalSystem/battleSaveSystem.ts', ['newCityTraining'], { app, freezeCityTraining }, true);
+    const save = Object.assign(new Save(), { _isEnabled: true });
+    assert.equal(save.newCityTraining.totals.attack, training.totals.attack);
+    app.combatData = { useCityRifle: true, cityTraining: save.newCityTraining };
+    /** 真实战斗初始化写入的固定攻击增量。 */
+    const Stats = extractClass('assets/script/game/entity/hero/heroStats.ts', ['applyTalentAttributes'], { app }, true);
+    const attack = [];
+    Object.assign(new Stats(), { _characterAttributes: {
+        begin() {}, add(key, kind, value) { if (key === 'attack') attack.push([kind, value]); }, end() {},
+    } }).applyTalentAttributes();
+    assert.deepEqual(attack, [['FLAT', 4]]);
+    /** 将同档正式账号传给装备大厅真实头像、动作和刷新逻辑。 */
+    const view = createContext(true), layers = view.window._page.layers;
+    Object.assign(view.app, { userModel: user, heroRuntimeData: runtime, heroDataSystem: app.heroDataSystem });
+    await layers[57].click();
+    assert.equal(view.window._heroId, 2);
+    assert.deepEqual([111, 112, 113, 114].map(i => layers[i].active), [true, true, false, false]);
+    assert.equal(user.useHeroId, 1);
+    assert.deepEqual(user.equipment.getWarehouseInstances(), [spare]);
+    /** 详情不得打开锁定角色的穿戴物，也不允许从仓库再穿新物品。 */
+    const tips = [], details = [];
+    view.app.uiMgr.showTopWindow = (event, text) => tips.push(text);
+    view.app.uiMgr.showWindow = async (event, data) => details.push(data);
+    view.window.onItemClick(original);
+    assert.equal(details.length, 0);
+    assert.match(tips[0], /全部卸下/);
+    view.window.onItemClick(spare);
+    assert.equal(details[0].hideEquip, true);
+    /** 绑到同一批量按钮的按下、取消及抬手，失效事件不能改动存档。 */
+    const event = view.Node.EventType;
+    const start = () => layers[111].emit(event.TOUCH_START);
+    const releaseButton = () => layers[111].click();
+    const before = store.get(key);
+    layers[113].emit(event.TOUCH_START);
+    layers[113].click();
+    start();
+    layers[111].emit(event.TOUCH_CANCEL);
+    releaseButton();
+    start();
+    await layers[55].click();
+    releaseButton();
+    await layers[57].click();
+    start();
+    store.set(pending, '待恢复');
+    releaseButton();
+    start();
+    store.delete(pending);
+    releaseButton();
+    assert.equal(store.get(key), before);
+    assert.deepEqual(user.equipment.getSlotInstances(2)[0], original);
+    /** 仅一次提交，装备更新事件立即刷新按键。 */
+    let writes = 0;
+    const write = release.io.setItem;
+    release.io.setItem = (k, value) => { if (k === key) writes++; write(k, value); };
+    app.notification.emit = () => view.window.refresh();
+    start();
+    releaseButton();
+    releaseButton();
+    start();
+    releaseButton();
+    assert.equal(writes, 1);
+    assert.deepEqual([111, 112, 113, 114].map(i => layers[i].active), [false, false, false, false]);
+    assert.deepEqual(user.equipment.getWarehouseInstances(), [spare, original]);
+    assert.ok(user.equipment.getSlotInstances(2).every(item => item === null));
+    /** 再次正式启动，不重复补发、不写任务或伪造通关。 */
+    const reopened = boot(false, starter);
+    assert.deepEqual(reopened.user.equipment.getWarehouseInstances(), [spare, original]);
+    assert.ok(reopened.user.equipment.getSlotInstances(2).every(item => item === null));
+    assert.deepEqual(reopened.user.trainingSource.read(), training);
+    assert.deepEqual(reopened.data().progress.taskProgressMap, {});
+    assert.deepEqual(reopened.data().progress.clearedMapIdList, []);
+    assert.equal(reopened.user.deployHero(2), false);
+});

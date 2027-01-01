@@ -78,17 +78,17 @@ test('广告补发分别刷新两项金币，招财猫通关累计三份，撤�
         /** 金币入账与两项图标的最新展示数量 */
         const counts = { gained: 0, battle: 30, map: mapGold };
         /** 广告与地图补发使用的结算数据 */
-        const app = { combatData: { settledBattleGoldReward: 30, settledMapGoldReward: mapGold },
+        const app = { directPlayMgr: { isActive: false }, combatData: { settledBattleGoldReward: 30, settledMapGoldReward: mapGold },
             sdkMgr: { playRewardedVideo: async () => true }, userModel: { addGold: count => counts.gained += count },
             notification: { emit() { if (mapGold > 0) app.combatData.settledMapGoldReward += 120; } } };
         /** 正式广告奖励处理方法 */
-        const Window = extractClass('assets/script/game/window/victoryWindow.ts', ['doubleReward'], {
+        const Window = extractClass('assets/script/game/window/victoryWindow.ts', ['canDoubleReward', 'doubleReward'], { CitySettlement: { ready: true },
             app, GOLD_ITEM_ID: 501, AppEventType: {}, RewardedVideoAdPlacement: { GOLD: 'gold' },
         });
         /** 广告奖励按钮节点 */
         const button = { active: true };
         /** 两项图标按实际生成条件提供，撤离不提供通关图标 */
-        const window = Object.assign(new Window(), { _isActionProcessing: false, views: { btnLayout: { getChildByName: () => button } },
+        const window = Object.assign(new Window(), { isValid: true, _isActionProcessing: false, views: { btnLayout: { getChildByName: () => button } },
             _battleGoldRewardIcon: { setData: data => counts.battle = data.count },
             _mapGoldRewardIcon: mapGold === 0 ? null : { setData(data) {
                 counts.map = data.count;

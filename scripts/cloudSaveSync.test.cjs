@@ -848,3 +848,62 @@ test('恢复通知不能重入训练，监听异常不阻断同步基线，已�
     assert.equal(env.cache.getString('battle','battle_save'),'保留');
     assert.equal(env.uploads.length,0);
 });
+
+test('V1 城市入口保护本地记录，跨批次或云端替换前中止，不动账号与旧档', async () => {
+    for (const key of ['battle_save', 'endless_battle_save']) {
+        /** 不依赖旧业务结构，损坏的原文也不能先删后验。 */
+        const original = '{"mapId":5';
+        /** 启动批次与账号同时落后。 */
+        const { cache } = createCache();
+        cache.setObject('user', 'snapshot', { saveEpoch: 0, gold: 7 });
+        cache.setString('battle', key, original);
+        assert.throws(() => cache.prepareGameSave(), /保留原档/);
+        assert.equal(cache.getString('battle', key), original);
+        assert.equal(cache.getObject('user', 'snapshot', null).gold, 7);
+        /** 仅用内存中的同步替身验证自动下载分支。 */
+        const env = createEnvironment();
+        env.baseline();
+        env.snapshot.progress.gold = 30;
+        env.setCloud(100, 20);
+        env.cache.setString('battle', key, original);
+        await assert.rejects(env.manager.synchronizeCloudSaveOnStartup(), /保留双方进度/);
+        assert.equal(env.cache.getString('battle', key), original);
+        assert.equal(env.snapshot.progress.gold, 30);
+        assert.equal(env.uploads.length, 0);
+    }
+});
+
+test('V1 城市入口保护不会把删除最后一份战斗档留下的空索引视为对局', () => {
+    /** 真实缓存键删除后仍有空索引，不能阻塞既有批次初始化。 */
+    const { cache } = createCache();
+    cache.setString('battle', 'battle_save', '{}');
+    cache.remove('battle', 'battle_save');
+    cache.prepareGameSave();
+    assert.equal(cache.getNumber('saveControl', 'epoch', 0), 1);
+    assert.equal(cache.has('battle', 'battle_save'), false);
+});
+
+test('V1 城市入口保护旧批次独立账号，即使没有战斗档也不得清除', () => {
+    /** 不兼容账号在任何初始化写入前停止。 */
+    const { cache } = createCache();
+    cache.setObject('user', 'snapshot', { saveEpoch: 0, gold: 7 });
+    assert.throws(() => cache.prepareGameSave(), /保留原档/);
+    assert.equal(cache.getObject('user', 'snapshot', null).gold, 7);
+    assert.equal(cache.has('saveControl', 'epoch'), false);
+});
+
+test('V1 城市入口保护进行中、冻结及仍有任一战斗档的账号，调试清理不能绕过', () => {
+    /** 只读取按钮业务方法，所有数据保存在内存。 */
+    const { extractClass } = require('./phase0TestHelpers.cjs');
+    for (const state of ['battle_save', 'endless_battle_save', '冻结', '进行中']) {
+        const { cache } = createCache();
+        cache.setString('user', 'snapshot', '原文');
+        if (state.endsWith('_save')) cache.setString('battle', state, '待核对');
+        const app = { localCacheMgr: cache, userModel: { trainingWriteBlocked: state === '冻结' },
+            combatData: { isBattleFlowActive: state === '进行中' } };
+        const Window = extractClass('assets/script/game/window/gmWindow.ts', ['onClickClearUserCache'],
+            { app, LocalCacheModule: { USER: 'user', BATTLE: 'battle' } });
+        new Window().onClickClearUserCache();
+        assert.equal(cache.getString('user', 'snapshot'), '原文');
+    }
+});

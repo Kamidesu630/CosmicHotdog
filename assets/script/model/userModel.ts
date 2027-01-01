@@ -252,8 +252,9 @@ export class UserModel{
                 return { status: result.status === 'invalid' ? 'failed' : result.status === 'owned' ? 'stale' : result.status,
                     snapshot: result.snapshot };
             }
-            if (this.highestClearedMapId < 2 || !base.progress.clearedMapIdList
-                || !base.progress.clearedMapIdList.some(id => id >= 2)) return { status: 'locked', snapshot: model.read() };
+            // 开发试用只免除关卡条件，仍按实际购买顺序、路线门槛及本次报价结算。
+            if (app.developmentAccess !== true && (this.highestClearedMapId < 2 || !base.progress.clearedMapIdList
+                || !base.progress.clearedMapIdList.some(id => id >= 2))) return { status: 'locked', snapshot: model.read() };
             /** 原档只更新训练与金币。 */
             const snapshot = result.snapshot;
             const next = { ...base, progress: { ...base.progress, training: snapshot.training, gold: snapshot.gold } };
@@ -956,6 +957,10 @@ export class UserModel{
 
     /**当前使用的英雄*/
     private _useHeroId: number = 1;
+    /** 开发试用只覆盖运行时选择，不写入账号的出战或展示字段。 */
+    private _trialHeroId = 0;
+    /** 主动试用后仍允许单独切换头像，恢复战斗不覆盖头像。 */
+    private _trialDisplayHeroId = 0;
     /** 仅在首关城市续局期间覆盖运行角色，不写入账号快照。 */
     public cityResumeHeroId = 0;
     /** 两位出战角色共用同一个首关新局偏好。 */
@@ -984,40 +989,54 @@ export class UserModel{
     }
     /**设置当前使用的英雄*/
     public set useHeroId(val: number) {
-        this._useHeroId = val;
-        this.saveToLocalCache();
+        // 旧续局可能在角色系统就绪前恢复战斗，只从账号记录判断二号是否已获得。
+        if (val === 2 && app.developmentAccess === true && !this._heroList.some(hero => hero.heroId === 2 && hero.unlocked)) {
+            this._trialHeroId = val;
+        } else {
+            this._trialHeroId = 0;
+            this._useHeroId = val;
+            this.saveToLocalCache();
+        }
         app.notification.emit(AppEventType.UPDATE_HERO_PROFILE_EVENT);
     }
     /** 主动出战时一次保存战斗与大厅选择，续局恢复仍只修改战斗角色。 */
     public deployHero(heroId: number) {
-        /** 保存失败时恢复原有选择 */
-        const previous = [this._useHeroId, this._displayHeroId];
-        this._useHeroId = this._displayHeroId = heroId;
-        try {
-            this.saveToLocalCache();
-        } catch (error) {
-            [this._useHeroId, this._displayHeroId] = previous;
-            throw error;
+        if (this.trainingWriteBlocked || this.cityResumeHeroId || !app.heroDataSystem.canDeployHero(heroId)) return false;
+        if (app.heroDataSystem.isHeroUnlocked(heroId)) {
+            /** 正式出战保存失败时，原有试用和账号选择都保持不变。 */
+            const previous = [this._useHeroId, this._displayHeroId];
+            this._useHeroId = this._displayHeroId = heroId;
+            try {
+                this.saveToLocalCache();
+            } catch (error) {
+                [this._useHeroId, this._displayHeroId] = previous;
+                throw error;
+            }
+            this._trialHeroId = this._trialDisplayHeroId = 0;
+        } else {
+            this._trialHeroId = this._trialDisplayHeroId = heroId;
         }
         app.notification.emit(AppEventType.UPDATE_HERO_DISPLAY_EVENT);
         app.notification.emit(AppEventType.UPDATE_HERO_PROFILE_EVENT);
+        return true;
     }
     /**获取当前使用的英雄*/
     public get useHeroId(): number {
-        return this.cityResumeHeroId || this._useHeroId;
+        return this.cityResumeHeroId || (this._trialHeroId && app.developmentAccess === true ? this._trialHeroId : this._useHeroId);
     }
 
     /**当前启动页展示的英雄*/
     private _displayHeroId: number = 1;
     /**设置当前启动页展示的英雄*/
     public set displayHeroId(val: number) {
+        this._trialDisplayHeroId = 0;
         this._displayHeroId = val;
         this.saveToLocalCache();
         app.notification.emit(AppEventType.UPDATE_HERO_DISPLAY_EVENT);
     }
     /**获取当前启动页展示的英雄*/
     public get displayHeroId(): number {
-        return this._displayHeroId;
+        return this._trialDisplayHeroId && app.developmentAccess === true ? this._trialDisplayHeroId : this._displayHeroId;
     }
 
     /**当前玩家额外解锁的属性槽位数*/
@@ -1899,6 +1918,7 @@ export class UserModel{
             maxPhysical,
             time: Math.max(0, progressCacheData.physical.time | 0),
         };
+        this._trialHeroId = this._trialDisplayHeroId = 0;
         this._useHeroId = Math.max(1, progressCacheData.useHeroId | 0);
         this._displayHeroId = progressCacheData.displayHeroId === undefined
             ? this._useHeroId

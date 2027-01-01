@@ -131,6 +131,7 @@ function createContext(lobby = false) {
         app.notification = { on() {} };
         app.heroDataSystem.getHeroData = () => ({ unlocked: true, outGameLevel: starLevel });
         app.heroDataSystem.isHeroUnlocked = () => true;
+        app.heroDataSystem.canDeployHero = () => true;
         app.userModel.equipment.getSlotInstances = () => Array(6).fill(null);
         window._heroId = 1;
         window.initializeLobbyEquipment();
@@ -142,6 +143,10 @@ function createContext(lobby = false) {
     const filters = window.views.mainContent_2.getChildByName('title').getChildByName('layout');
     return { window, app, warehouse, visible, filters, canvas, Node, LobbyPage, setStars: value => { starLevel = value; } };
 }
+
+/** 账号联测复用同一套装备大厅节点，导入时不重复注册本文件用例。 */
+module.exports = { createContext };
+if (require.main !== module) return;
 
 test('大厅装备六列两行，切换浏览不出战，批量穿脱只传浏览编号', () => {
     /** 新大厅及正式虚拟列表 */
@@ -161,7 +166,9 @@ test('大厅装备六列两行，切换浏览不出战，批量穿脱只传浏�
     const calls = [];
     app.userModel.equipment.unequipAll = id => calls.push(['卸', id]);
     app.userModel.equipment.equipAll = id => calls.push(['穿', id]);
+    layers[111].emit(cc.Node.EventType.TOUCH_START);
     layers[111].click();
+    layers[113].emit(cc.Node.EventType.TOUCH_START);
     layers[113].click();
     assert.deepEqual(calls, [['卸', 2], ['穿', 2]]);
     layers[60].click();

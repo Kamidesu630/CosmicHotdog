@@ -41,17 +41,17 @@ function createEntry({ saved = false, fail = false, physical = 120 } = {}) {
     const app = { userModel: model, directPlayMgr: { isActive: false }, combatData: {},
         dataConfig: { getTable: () => readConfig('mapData') },
         battleSaveSystem: {
-            hasUsableSave: async () => saved,
-            async prepareResume() { app.combatData.mapId = 1; calls.push('恢复存档'); },
+            hasPendingResume: saved, hasUsableSave: async () => saved, canStartCityBattle: () => true, cancelResume() {},
+            async prepareResume() { app.combatData.mapId = 1; calls.push('恢复存档'); return true; },
             clearSave() { throw new Error('首局入口不能清除续局存档'); },
         },
         uiMgr: { invalidateWindowRequests() {}, showLoadingGameWindow() {}, setLoadingGameWindowDescription() {},
-            completeLoadingGameWindow() {}, hideLoadingGameWindow() {}, showTopWindow: () => calls.push('体力不足') },
+            completeLoadingGameWindow() {}, hideLoadingGameWindow() {}, showTopWindow: (_, message) => calls.push(message) },
         audioMgr: { stopBgAudio() {}, playBattleAudio() {} },
     };
     /** 执行真实首局路由、入场流程和体力检查 */
     const View = extractClass('assets/script/game/gameView.ts', [
-        'initUI', 'startFirstGameBattle', 'startNormalGame', 'tryConsumeCurrentMapPhysical',
+        'initUI', 'startFirstGameBattle', 'startNormalGame', 'launchCityBattle',
     ], { app, BattleMode: { NORMAL: 'normal', ENDLESS: 'endless' }, AppEventType: {} });
     const view = Object.assign(new View(), {
         addListener() {}, reportHeroPowerChange() {}, reportSavedRankData() {},
@@ -89,13 +89,15 @@ test('新用户直接进入第1关，默认自动技能开启，只扣一次配�
 test('首局加载失败退还体力，不保存首次完成标记，下次可以重新进入', async () => {
     /** 资源加载失败的新用户 */
     const env = createEntry({ fail: true });
-    await assert.rejects(env.view.initUI(), /模拟地图加载失败/);
+    // 首版在退款后抛出；恢复入口必须自行处理异步失败。
+    await env.view.initUI();
     assert.equal(env.model._physical.physical, 120);
     assert.equal(env.model.hasCompletedTutorial, false);
     assert.equal(env.model.isFirstGameEntry, true);
     assert.equal(env.app.combatData.isBattleFlowActive, false);
     assert.equal(env.calls.includes('保存标记'), false);
-    assert.deepEqual(env.calls.at(-1), ['退体力', 15]);
+    assert.deepEqual(env.calls.slice(-3, -1), [['退体力', 15], '进入主页']);
+    assert.match(env.calls.at(-1), /重试/);
 });
 
 test('首次进入状态未写入但已有正式续局时恢复对局，不重复扣体力', async () => {
@@ -132,4 +134,19 @@ test('新用户自动技能默认值直接作用于第1关，老用户手动关�
     env.model.applySettingCacheData({ ...env.snapshot.setting, isCastModeAuto: false });
     panel.syncManualSkillCastMode();
     assert.deepEqual(enabled, [[102, true], [102, false]]);
+});
+
+test('开发试玩首次进入大厅不写进度或消耗体力，已有续局由大厅选择', async () => {
+    for (const saved of [false, true]) {
+        /** 有无续局都由大厅决定，不在首登时强制切角或开局。 */
+        const env = createEntry({ saved });
+        env.app.developmentAccess = true;
+        env.model.useHeroId = 2;
+        await env.view.initUI();
+        assert.deepEqual(env.calls, ['进入主页']);
+        assert.equal(env.model.useHeroId, 2);
+        assert.equal(env.model._physical.physical, 120);
+        assert.equal(env.model.hasCompletedTutorial, false);
+        assert.equal(env.model.isFirstGameEntry, true);
+    }
 });

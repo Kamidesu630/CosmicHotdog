@@ -217,6 +217,11 @@ export class HeroDataSystem {
         return this.getHeroData(this._userModel.useHeroId);
     }
 
+    /** 仅出战和装备操作允许开发试用，领取奖励和补发武器仍查真实解锁。 */
+    public canDeployHero(heroId: number) {
+        return (heroId === 1 || heroId === 2) && (app.developmentAccess === true || this.isHeroUnlocked(heroId));
+    }
+
     /** 判断指定英雄是否已解锁 */
     public isHeroUnlocked(heroId: number) {
         /** 目标英雄编号 */

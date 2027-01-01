@@ -26,10 +26,11 @@ function createTracking() {
     });
     /** 引擎、表现和网络边界，结算及去重判断使用正式源码 */
     const app = { userModel: model, directPlayMgr: { isActive: false }, commonModel: { gameStatus: true, battleElapsedSecond: 20 },
-        combatData: { mapId: 1, battleMode: 'normal',
+        combatData: { isBattleFlowActive: true, useCityRifle: true, mapId: 1, battleMode: 'normal',
             battlePauseSystem: { pause() { app.commonModel.gameStatus = false; } },
             settleBattleGoldGain: () => 0, trySettleMapReward: () => false, settleBattleBackpack() {} },
-        sdkMgr: { trackTutorialStart: () => events.push('start'), trackTutorialFinish: () => events.push('finish'),
+        sdkMgr: { trackTutorialStart() { model.markTutorialStartReported(); events.push('start'); },
+            trackTutorialFinish() { model.markTutorialFinishReported(); events.push('finish'); },
             trackLevelPass() {}, trackLevelLose() {} },
         audioMgr: { stopBgAudio() {}, stopLowHealthClip() {}, playVictoryClip() {}, playDefeatClip() {} },
         battleSaveSystem: { clearSave() {} }, taskSystem: { recordClearStageByCurrentMap() {} },
@@ -37,10 +38,10 @@ function createTracking() {
     };
     /** 正式战斗开始、胜利及确认失败入口 */
     const View = extractClass('assets/script/game/gameView.ts', [
-        'trackFirstLevelTutorialStart', 'trackFirstLevelTutorialFinish', 'onGameVictory', 'onGameOver', 'onGameFailureConfirmed',
-    ], { app, BattleMode: { NORMAL: 'normal', ENDLESS: 'endless' }, BattlePauseReason: {}, AppEventType: {} });
+        'trackFirstLevelTutorialStart', 'trackFirstLevelTutorialFinish', 'isCityBattleActive', 'onGameVictory', 'onGameOver', 'onGameFailureConfirmed',
+    ], { app, GameOverReason: { NONE: '' }, BattleMode: { NORMAL: 'normal', ENDLESS: 'endless' }, BattlePauseReason: {}, AppEventType: {} });
     const view = Object.assign(new View(), { cancelEvacuation() {}, reportLevelLog() {}, reportLevelFinishLog() {},
-        unlockNextMapLevel() {}, invalidateBattleSettingRequest() {}, closeBattleSettingWindow() {},
+        isBattleSettlementStarting: () => false, invalidateBattleSettingRequest() {}, closeBattleSettingWindow() {},
         reportCloudSaveAfterSettlement() { cloud.push({ ...snapshot }); } });
     return { app, model, view, events, cloud, get snapshot() { return snapshot; } };
 }
@@ -74,6 +75,7 @@ test('死亡后等待复活选择不结束，确认放弃复活的失败结算�
     /** 第一次失败、尚未选择是否复活的用户 */
     const env = createTracking();
     env.view.trackFirstLevelTutorialStart();
+    env.app.combatData.gameOverReason = 'hero_dead';
     env.view.onGameOver();
     assert.deepEqual(env.events, ['start', '结算界面']);
     assert.equal(env.model.hasReportedTutorialFinish, false);

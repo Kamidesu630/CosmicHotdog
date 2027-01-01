@@ -112,14 +112,13 @@ export class TipsPopUpWindow extends BaseWindow {
         };
         /** 每项独立成行，提示不改变局外评价或战斗数据。 */
         const lines: string[] = [];
-        if (missingWeapon) lines.push('未装备武器，缺少武器属性加成。', '首关配装仍生效。');
+        if (missingWeapon) lines.push('未装备武器，缺少武器属性加成。');
         if (data.showPowerTips) lines.push('<color=#FF9B85>当前战力低于关卡推荐值。</color>');
         /** 战力提示只在评价不足时显示。 */
         const advice: string[] = [];
         if (data.showPowerTips) {
             advice.push('强化装备可提升战力。');
-            if (app.userModel.highestClearedMapId < LobbyPage.unlock.stats) advice.push('通关 1-2 解锁训练。');
-            advice.push('训练加成仅在首关新局生效。');
+            if (LobbyPage.isLocked(LobbyPage.unlock.stats)) advice.push('通关 1-2 解锁训练。');
         }
         /** 面板高度由可见行数决定，上下各为标题和操作区留白。 */
         const bodyHeight = lines.length * 46;

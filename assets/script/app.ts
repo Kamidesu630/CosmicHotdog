@@ -1,4 +1,5 @@
 import { _decorator, Component, Node, Constructor, director, EventTarget } from 'cc';
+import { DEV } from 'cc/env';
 import { LogMgr } from './framework/manager/logMgr';
 import { SceneMgr } from './framework/manager/sceneMgr';
 import { UIMgr } from './framework/manager/uiMgr';
@@ -40,7 +41,14 @@ export type RuntimeDataLoadProgressHandler = (description: string) => void;
 
 const { ccclass, property } = _decorator;
 
+/** 开发试玩入口开关，关闭后按正式解锁条件运行。 */
+const ENABLE_DEVELOPMENT_ACCESS = true;
+
 class App{
+    /** 仅限开发构建的普通大厅，正式包和直玩不开放试用。 */
+    public get developmentAccess() {
+        return DEV === true && ENABLE_DEVELOPMENT_ACCESS && !this._directPlayMgr.isActive;
+    }
 
     private _hasInit = false;
     private _logMgr!:LogMgr;

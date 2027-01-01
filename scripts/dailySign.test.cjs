@@ -409,7 +409,7 @@ test('每次启动首次进入主页有奖励才自动弹出，返回主页不�
         if (claimedDays > 0) sign.restore({ claimedDays, lastClaimDate: sign.today });
         /** 启动流程依赖，仍执行正式主页初始化方法 */
         const app = {
-            userModel: { dailySign: sign }, combatData: {},
+            userModel: { dailySign: sign }, combatData: {}, battleSaveSystem: { cancelResume() {} },
             uiMgr: {
                 showLoadingGameWindow() {}, completeLoadingGameWindow() {},
                 showResidenWindow: async event => { calls.push(event); },

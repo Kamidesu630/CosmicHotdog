@@ -1,4 +1,4 @@
-import { _decorator, Animation, instantiate, isValid, Prefab } from 'cc';
+import { _decorator } from 'cc';
 import { BaseWindow, BOTTOM_WINDOW_SHOW_DURATION } from '../../framework/base/baseWindow';
 import app from '../../app';
 import { CitySettlement } from './citySettlement';
@@ -12,59 +12,31 @@ export class VictoryAnimWindow extends BaseWindow {
     private _victoryAnimDuration: number = 3.33;
     /** 是否已经触发过胜利结算 */
     private _hasTriggeredVictoryWindow: boolean = false;
-    /** 角色大立绘加载序号 */
-    private _heroBigSpineLoadVersion: number = 0;
+    /** 窗口创建时所属对局，重开后不响应旧定时器。 */
+    private clock: typeof app.combatData.battleTimeSystem;
 
-    constructor() {
-        super();
-        this.views['hero'] = null;
-    }
-
-    public initUI(data?: any) {
+    public initUI() {
         super.initUI();
-        if (CitySettlement.active || CitySettlement.otherMode) {
-            this.uiReady = new CitySettlement().show(this.node, true);
-            this.scheduleOnce(this.showVictoryWindow, this._victoryAnimDuration * 0.5);
-            return;
-        }
         this.addListener();
-        this.loadHeroBigSpine();
     }
 
-    public addListener() {
-        this.playInAnimation();
-    }
-
-    /** 加载当前出战英雄的大立绘 */
-    private async loadHeroBigSpine() {
-        /** 本次大立绘加载序号 */
-        const loadVersion = ++this._heroBigSpineLoadVersion;
-        await app.heroRuntimeData.ensureInitialized();
-        /** 当前出战英雄运行时数据 */
-        const heroRuntime = app.heroRuntimeData.getHeroRuntime(app.userModel.useHeroId);
-        /** 角色大立绘预制体 */
-        const heroBigSpinePrefab = await app.loadResMgr.loadAsset<Prefab>(
-            heroRuntime.bigSpinePath,
-            Prefab,
-            heroRuntime.bundle,
-        );
-        if (loadVersion !== this._heroBigSpineLoadVersion || !isValid(this.node, true)) {
+    private addListener() {
+        if (!CitySettlement.ready) {
+            this.closeSelf();
             return;
         }
-        this.views['hero'].destroyAllChildren();
-        this.views['hero'].addChild(instantiate(heroBigSpinePrefab));
-    }
-
-    /**播放入场动画*/
-    public playInAnimation() {
-        const anim = this.node.getComponent(Animation);
-        anim.play();
+        this.clock = app.combatData.battleTimeSystem;
+        this.uiReady = new CitySettlement().show(this.node, true);
         this.scheduleOnce(this.showVictoryWindow, this._victoryAnimDuration * 0.5);
     }
 
     /** 触发胜利结算窗口 */
     private showVictoryWindow = async () => {
         if (this._hasTriggeredVictoryWindow) {
+            return;
+        }
+        if (!CitySettlement.ready || this.clock !== app.combatData.battleTimeSystem) {
+            this.closeSelf();
             return;
         }
         this._hasTriggeredVictoryWindow = true;

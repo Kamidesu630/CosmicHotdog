@@ -38,7 +38,7 @@ class Node {
         }
     }
 }
-async function setup() {
+async function setup(highestClearedMapId = 10, developmentAccess = false) {
     /** 覆盖大厅常驻层及普通弹窗层级。 */
     const windows = new Node('windows'), resident = new Node('resident');
     windows.addChild(resident);
@@ -48,7 +48,8 @@ async function setup() {
     const cc = {Node, UITransform:class {setContentSize(){}}, UIOpacity:class {}, Sprite:class {static SizeMode={CUSTOM:1}}, Label:class {},
         Mask:class {}, Color:class {}, isValid:n=>!!n && !n.dead, view:{getVisibleSize:()=>({width:750,height:1600}),on(){}},
         Tween:{stopAllByTarget(){}},tween:c=>({to:(duration,props)=>({start(){animations.push(duration);Object.assign(c,props);}})})};
-    const app = {audioMgr:{playClickClip(){}},notification:{on(){}},userModel:{highestClearedMapId:10},
+    const app = {audioMgr:{playClickClip(){}},notification:{on(){}},userModel:{highestClearedMapId}, developmentAccess,
+        dataConfig:{getTable:()=>require('../assets/res/gameConfig/mapData.json')},
         uiMgr:{residentWindowNode:resident,showTopWindow:(_,msg)=>tips.push(msg),showWindow:async(index,_,animated)=>{
             assert.equal(animated,false);
             const target = await make(index);
@@ -177,4 +178,23 @@ test('引导直达页尚未播完旧入场动画就返回大厅：实际引导�
     feature.notifyWindowShowFinished(); // 迟到的旧动画回调
     assert.equal(show,1);
     assert.equal(next,1);
+});
+
+test('零通关大厅实际点击装备、角色、训练，开发可进入，正式仍检查关卡',async()=>{
+    for(const dev of [false,true]) for(const index of [1,3,4]) {
+        /** 从零通关主页点击指定底栏。 */
+        const {home,pending,tips}=await setup(0,dev);
+        home.tap(index);
+        await tick();
+        if(!dev && index!==1) {
+            assert.equal(pending.length,0);
+            assert.match(tips[0],/通关/);
+            continue;
+        }
+        assert.equal(tips.length,0);
+        assert.equal(pending.length,1);
+        pending[0].resolve(true);
+        await tick();
+        assert.ok(pending[0].shown && pending[0].holder.active);
+    }
 });

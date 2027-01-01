@@ -218,19 +218,20 @@ export class MapInitSystems extends BaseWindow {
         await this.initMapDropSystems();
         console.log(`[地图耗时] 怪物与地图事件准备：${Date.now() - stageStartMs}ms`);
         stageStartMs = Date.now();
-        if (app.battleSaveSystem.hasPendingResume) {
-            await app.battleSaveSystem.restorePendingBattle();
-        }
-        // 等待全部池预热完成；地图与HUD均就绪后由入场流程统一放行战斗。
+        // 续局会访问任务和首领界面，由入场流程在地图与战斗界面均就绪后执行。
         await app.objectPoolManager.waitForAllRegisteredPoolWarmup((completedCount, totalCount) => {
             app.uiMgr.setLoadingGameWindowDescription(`正在预热战斗资源 (${completedCount}/${totalCount})...`);
         });
-        console.log(`[地图耗时] 存档恢复与剩余对象池实例化：${Date.now() - stageStartMs}ms`);
-        if (location.mapToken !== '') {
-            // 先写本局快照，再确认局外批次；断点恢复时可安全补做同批次确认。
-            app.battleSaveSystem.saveCurrentBattle();
-            app.userModel.acknowledgeTreasureMap(location.mapToken);
-        }
+        console.log(`[地图耗时] 剩余对象池实例化：${Date.now() - stageStartMs}ms`);
+    }
+
+    /** 地图与战斗界面均完成入场后，先保存本局快照，再确认相同批次的宝图。 */
+    public finishCityEntry() {
+        if (this._isBattleSystemsShutdown) return;
+        /** 当前地图的宝图批次，不能用另一局的存档确认。 */
+        const token = this._treasureLocationSystem.mapToken;
+        if (!token || token !== app.userModel.pendingTreasureMapToken) return;
+        if (app.battleSaveSystem.saveCurrentBattle()) app.userModel.acknowledgeTreasureMap(token);
     }
 
     /**对象池预热*/

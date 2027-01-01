@@ -18,7 +18,7 @@ function createSettings() {
     };
     /** 战斗暂停、存档及退出通知 */
     const app = {
-        uiMgr,
+        uiMgr, sdkMgr: { trackLevelExit() {} }, commonModel: { battleElapsedSecond: 0 },
         combatData: { battlePauseSystem: {
             pause: reason => events.push('暂停' + reason),
             resume: reason => events.push('释放' + reason),
@@ -32,7 +32,7 @@ function createSettings() {
     /** 取用设置窗口的实际确认回调与退出分支 */
     const Setting = extractClass('assets/script/game/window/settingWindow.ts',
         ['confirmExit', 'closeWindow', 'onClickHome', 'saveAndExit'], {
-            app, TipsPopUpConfirmType: { NORMAL: 0 }, BattleMode: { NORMAL: 1 },
+            app, CitySettlement: { active: true }, TipsPopUpConfirmType: { NORMAL: 0 }, BattleMode: { NORMAL: 1 },
             AppEventType: { GAME_INIT_GAME: '返回大厅', GAME_CONFIRM_FAILURE_EVENT: '无尽结算' },
             BattlePauseReason: { FLOW: '切场景', SETTING: '设置' },
             console: { warn: () => events.push('记录异常') },

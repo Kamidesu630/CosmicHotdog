@@ -313,7 +313,7 @@ export class EquipPopWindow extends CommonPopupWindow {
         }
     }
 
-    /** 沿用属性与特性行的实际高度，面板上方展示装备身份，下方分开说明首关规则和费用。 */
+    /** 沿用属性与特性行的实际高度，面板上方展示装备身份，下方分开说明装备属性和费用。 */
     private decorateLobby(background: Node, weapon: boolean) {
         /** 详情及结果共用的局部资源 */
         const skin = this._skin;
@@ -374,14 +374,10 @@ export class EquipPopWindow extends CommonPopupWindow {
         }
         /** 只给城市战斗明确禁用的四套触发效果加限定。 */
         const disabled = !weapon && ['underworldSet', 'tianshiSet', 'zhongkuiSet', 'demonGuardSet'].includes(this._setRow.effectKey);
-        /** 配装与初始词条不是同一套机制。 */
-        const scope = weapon ? '首关使用装备属性，初始词条仅限旧模式'
-            : disabled ? '首关保留装备属性，本套装效果不触发' : '穿戴后提供装备属性，套装按同套同品质件数激活';
+        /** 仅说明实际的装备加成。 */
+        const scope = weapon ? '穿戴后提供武器属性加成'
+            : disabled ? '穿戴后提供装备属性，本套装效果不触发' : '穿戴后提供装备属性，套装按同套同品质件数激活';
         skin.text(this.node, 'equipmentScope', scope, 22).setPosition(0, 268 - top);
-        /** 备战入口提示 */
-        const note = skin.text(this.node, 'loadoutScope', '首关新局配装在备战时单独选择', 22);
-        note.setPosition(0, 235 - top);
-        note.getComponent(Label).color = new Color(193, 224, 255);
         if ('onConfirm' in this._data && this._data.shop) {
             /** 商店仅使用购买确认区，穿脱、强化与分解继续隐藏。 */
             const purchase = this.views['main_4'];

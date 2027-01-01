@@ -257,6 +257,8 @@ export class EnemySpawnSystems extends BaseWindow {
 
     /** 是否已完成初始化 */
     private isReady: boolean = false;
+    /** 入场等待同一份初始化任务，资源加载失败时将异常传回地图。 */
+    private _initTask: Promise<void> = null;
 
     /** 是否已刷完全部波次 */
     private isFinished: boolean = false;
@@ -381,7 +383,7 @@ export class EnemySpawnSystems extends BaseWindow {
         this._registerPauseListener();
         this._battleFrameScheduler = app.combatData.battleFrameScheduler;
         this._battleFrameScheduler.registerTask(BattleFrameTaskCategory.SPAWN, this);
-        this.initSpawnSystems(data);
+        this._initTask = this.initSpawnSystems(data);
     }
 
     /** 注册暂停事件 */
@@ -487,9 +489,8 @@ export class EnemySpawnSystems extends BaseWindow {
 
     /** 等待生成系统准备完成 */
     public async waitUntilReady() {
-        while (!this.isReady) {
-            await this.waitNextFrame();
-        }
+        if (!this._initTask) throw new Error('生成系统尚未开始初始化');
+        await this._initTask;
     }
 
     /** 获取用于局内存档的当前波次进度 */

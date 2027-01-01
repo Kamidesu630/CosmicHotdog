@@ -3,14 +3,12 @@ import { LobbyPortrait } from './lobbyPortrait';
 import { _decorator, BlockInputEvents, Canvas, director, instantiate, isValid, Node, Prefab, screen, UITransform, Vec3 } from 'cc';
 import { BaseWindow } from '../../framework/base/baseWindow';
 import app from '../../app';
-import { endlessModeRules } from '../battle/systems/spawn/endlessModeRules';
 import { AppEventType } from '../../appEventType';
 import { TipsPopUpConfirmType, TipsPopUpWindowData } from './tipsPopUpWindow';
 import { PhyscialUpdate } from '../common/physcialUpdate';
 import { LobbyHud } from './lobbyHud';
 import { BattleMode } from '../../model/combatData';
 import { HomeNoviceTutorial, HomeTutorialStep } from './homeNoviceTutorial';
-import { RewardedVideoAdPlacement } from '../../framework/manager/sdkMgr';
 const { ccclass } = _decorator;
 
 
@@ -35,13 +33,10 @@ export class StartWindow extends BaseWindow {
     private _dailySignRed: Node = null;
     /** 签到红点最近刷新日期 */
     private _dailySignDate = 0;
-    /** 最近展示的无尽免费次数，共用秒级调度时只在变化后改文本。 */
-    private _endlessFreeRemainCount = -1;
     /** 共用秒级调度，仅跨日时更新签到红点 */
     private readonly _dailySignTick = () => {
         if (app.userModel.trainingWriteBlocked) return;
         if (this._dailySignDate !== app.userModel.dailySign.today) this.refreshDailySignRedPoint();
-        if (this._endlessFreeRemainCount !== app.userModel.endlessFreeRemainCount) this.refreshEndlessEntryCount();
     };
 
     /** 按钮防重复点击时间戳 */
@@ -99,7 +94,8 @@ export class StartWindow extends BaseWindow {
         page.click(27, () => this.openBackpackWindow());
         page.click(29, () => this.openDailyCheckInWindow());
         page.click(34, () => this.openSceleMap());
-        page.click(36, () => this.openEndlessMode());
+        // 停用次入口及其标题、次数说明和计数，不绑定点击。
+        for (const index of [36, 37, 38, 39]) layers[index].active = false;
         this.views['gameCircle'] = layers[32];
         this.initGameCircle();
         if (typeof tt !== 'undefined') {
@@ -110,7 +106,6 @@ export class StartWindow extends BaseWindow {
         // 项目没有账号经验条与商店红点状态。
         layers[56].active = false;
         this.refreshNickname();
-        this.refreshEndlessEntryCount();
         app.notification.on(AppEventType.GAME_BATTLE_WINDOW, this.closeStartWindow, this);
         app.notification.on(AppEventType.UPDATE_HERO_DISPLAY_EVENT, this.refreshPortrait, this);
         app.notification.on(AppEventType.UPDATE_HERO_PROFILE_EVENT, this.refreshPortrait, this);
@@ -276,9 +271,11 @@ export class StartWindow extends BaseWindow {
 
     /** 每次进入启动界面检查存档，包含重启后首次进入及战斗结束后的进入 */
     private async showFeatureTutorials() {
+        // 试用不弹出解锁引导，也不写入已展示标记。
+        if (app.developmentAccess === true) return;
         /** 按训练、角色依次检查，装备初始开放不再展示解锁引导 */
         const candidates: HomeTutorialStep[] = [
-            { flag: 1, target: this.views['stats'], text: '战术训练已解锁。使用金币训练，重玩首关城市时新开局生效，继续局保留原值。',
+            { flag: 1, target: this.views['stats'], text: '战术训练已解锁。使用金币训练，提升战斗能力。',
                 open: () => app.uiMgr.showWindow(AppEventType.GAME_TALENT_WINDOW) },
             { flag: 2, target: this.views['hero'], text: '解锁新角色了，快去切换角色体验下新角色的技能效果吧',
                 open: () => app.uiMgr.showWindow(AppEventType.GAME_HERO_WINDOW) },
@@ -327,7 +324,7 @@ export class StartWindow extends BaseWindow {
         try {
             try {
                 const userProfile = await app.iaaMgr.authorizeWechatProfile();
-                if (userProfile === null) {
+                if (userProfile === null && app.heroDataSystem.isHeroUnlocked(app.userModel.displayHeroId)) {
                     await app.iaaMgr.reportCurrentHeroProfile(app.userModel.displayHeroId);
                 }
             } catch (error) {
@@ -357,13 +354,9 @@ export class StartWindow extends BaseWindow {
         if (this.consumeOpenActionClick('startBtn')) await this.openBattleEntry(BattleMode.NORMAL);
     }
 
-    /** 点击进入无尽模式 */
-    public async openEndlessMode() {
-        if (this.consumeOpenActionClick('startBtn')) await this.openBattleEntry(BattleMode.ENDLESS);
-    }
-
-    /** 两个入口共用互斥锁，取消选择前不切换战斗模式。 */
+    /** 仅接受普通城市入口，取消选择前不改变战斗状态。 */
     private async openBattleEntry(mode: BattleMode) {
+        if (mode !== BattleMode.NORMAL) return;
         if (app.userModel.trainingWriteBlocked) {
             app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW, '账号待核对，请重启后再试');
             return;
@@ -385,25 +378,29 @@ export class StartWindow extends BaseWindow {
                 await this.openNewBattle(mode);
                 return;
             }
-            /** 仅允许操作已经校验的同一份档案。 */
-            const normal = mode === BattleMode.NORMAL;
-            /** 两种模式分开显示清除范围。 */
+            /** 取消、继续、放弃互斥，迟到的回调不可再次处理同一档案。 */
+            let finished = false;
+            const choose = async (restart: boolean) => {
+                if (finished) return;
+                finished = true;
+                await this.resolveSaveChoice(mode, original, restart);
+            };
+            /** 仅允许操作已校验的同一份城市存档。 */
             const data: TipsPopUpWindowData = {
-                title: normal ? '继续战斗' : '继续无尽',
-                content: normal ? '上局进度已保存，是否继续游戏？' : '无尽进度已保存，是否继续游戏？',
+                title: '继续战斗',
+                content: '上局进度已保存，是否继续游戏？',
                 confirmType: TipsPopUpConfirmType.NORMAL,
-                onConfirm: () => this.resolveSaveChoice(mode, original, false),
-                onCancel: () => {},
+                onConfirm: () => choose(false),
+                onCancel: () => { finished = true; },
                 restart: {
-                    warning: normal ? '将清除本局进度和待选卡牌，返回备战。此操作无法撤销。'
-                        : '将清除本次无尽进度，返回出战确认。此操作无法撤销。',
-                    onConfirm: () => this.resolveSaveChoice(mode, original, true),
+                    warning: '将清除本局进度和待选卡牌，返回备战。此操作无法撤销。',
+                    onConfirm: () => choose(true),
                 },
             };
             this._savePrompt = await app.uiMgr.showUniqueWindow(AppEventType.GAME_TIPS_POP_UP_WINDOW, data);
         } catch (error) {
             console.warn('[大厅] 战斗入口异常', error);
-            if (this.canChooseSave()) app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW, '战斗入口暂不可用，请核对存档');
+            if (this.canChooseSave()) app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW, '暂时无法进入战斗，已有存档已保留，请核对存档');
         } finally {
             this._isStartButtonOpening = false;
         }
@@ -411,7 +408,7 @@ export class StartWindow extends BaseWindow {
 
     /** 大厅退出或已有战斗接管时，丢弃迟到的异步结果。 */
     private canChooseSave() {
-        return isValid(this.node, true) && !this.isClosing && !app.combatData.isBattleFlowActive
+        return isValid(this.node, true) && !this.isClosing && !app.userModel.trainingWriteBlocked && !app.combatData.isBattleFlowActive
             && !app.battleSaveSystem.hasPendingResume;
     }
 
@@ -420,15 +417,21 @@ export class StartWindow extends BaseWindow {
         app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW, '存档已变化，请重新选择');
     }
 
-    /** 普通与无尽各自回到原有新局入口，不在此扣除入场资源。 */
+    /** 新局仅能回到城市备战，存档异常时不得覆盖原进度。 */
     private async openNewBattle(mode: BattleMode) {
-        app.combatData.battleMode = mode;
-        if (mode === BattleMode.NORMAL) await this.openIndependentWindow(AppEventType.GAME_BATTLE_PREP_WINDOW);
-        else await this.startNewEndlessBattle();
+        if (mode !== BattleMode.NORMAL || !this.canChooseSave()) return;
+        if (!app.battleSaveSystem.canStartCityBattle()) {
+            this.notifySaveChanged();
+            return;
+        }
+        app.combatData.battleMode = BattleMode.NORMAL;
+        app.combatData.mapId = 1;
+        await this.openIndependentWindow(AppEventType.GAME_BATTLE_PREP_WINDOW);
     }
 
     /** 仅二次确认可以放弃。校验期间其他入口不能抢占当前请求。 */
     private async resolveSaveChoice(mode: BattleMode, original: string, restart: boolean) {
+        if (mode !== BattleMode.NORMAL) return;
         if (app.userModel.trainingWriteBlocked) {
             app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW, '账号待核对，请重启后再试');
             return;
@@ -445,97 +448,35 @@ export class StartWindow extends BaseWindow {
             }
             if (restart) {
                 app.battleSaveSystem.abandonSave(mode);
-                if (mode === BattleMode.NORMAL) {
-                    ++this._startButtonRefreshVersion;
-                    this.page.text(35, '开始战斗');
-                }
+                ++this._startButtonRefreshVersion;
+                this.page.text(35, '开始战斗');
                 await this.openNewBattle(mode);
             } else if (await app.battleSaveSystem.prepareResume(mode, current)) {
-                app.notification.emit(AppEventType.GAME_BATTLE_WINDOW);
+                if (!app.battleSaveSystem.requestCityEntry()) {
+                    app.battleSaveSystem.cancelResume();
+                    this.notifySaveChanged();
+                }
             } else if (this.canChooseSave()) {
                 this.notifySaveChanged();
             }
         } catch (error) {
             console.warn('[大厅] 战斗入口异常', error);
-            if (this.canChooseSave()) app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW, '战斗入口暂不可用，请核对存档');
+            if (this.canChooseSave()) {
+                /** 放弃完成后也可能因备战资源加载失败停留在大厅。 */
+                const retained = app.battleSaveSystem.getSaveText(mode) === original;
+                app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW, retained
+                    ? '暂时无法进入战斗，已有存档已保留，请核对存档' : '未能进入战斗，请返回大厅重新选择');
+            }
         } finally {
             this._isStartButtonOpening = false;
         }
-    }
-
-    /** 使用当前出战角色开始新的无尽模式战斗 */
-    private async startNewEndlessBattle() {
-        /** 先确认当前角色与装备，确认后才检查免费次数或询问广告。 */
-        const confirmData: TipsPopUpWindowData = {
-            title: '出战确认',
-            content: app.userModel.equipment.getWeaponLoadout(app.userModel.useHeroId).entryId === 0
-                ? '当前角色未装备武器，是否使用当前装备、角色出战？无尽模式中无法更换装备。'
-                : '是否使用当前装备、角色出战？无尽模式中无法更换装备。',
-            confirmType: TipsPopUpConfirmType.NORMAL,
-            onConfirm: () => this.enterNewEndlessBattle(),
-            onCancel: () => {},
-        };
-        await app.uiMgr.showUniqueWindow(AppEventType.GAME_TIPS_POP_UP_WINDOW, confirmData);
-    }
-
-    /** 新局统一检查次数，续局不会经过此入口。 */
-    private async enterNewEndlessBattle() {
-        if (app.combatData.isBattleFlowActive) return;
-        if (app.userModel.endlessFreeRemainCount > 0) {
-            this.beginNewEndlessBattle(app.userModel.dailySign.today);
-            return;
-        }
-        /** 免费次数用尽时明确询问广告，不自动播放。 */
-        const data: TipsPopUpWindowData = {
-            title: '提示', content: '是否观看广告进入？', confirmType: TipsPopUpConfirmType.REWARDED_AD,
-            onConfirm: () => this.enterEndlessBattleByAd(), onCancel: () => {},
-        };
-        app.sdkMgr.trackRewardedVideoAdPlacementShow(RewardedVideoAdPlacement.ENDLESS_ENTRY);
-        await app.uiMgr.showUniqueWindow(AppEventType.GAME_TIPS_POP_UP_WINDOW, data);
-    }
-
-    /** 完整观看后只授权本次新局，取消或失败均保留在启动页。 */
-    private async enterEndlessBattleByAd() {
-        if (this._isStartButtonOpening || app.combatData.isBattleFlowActive) return;
-        this._isStartButtonOpening = true;
-        try {
-            /** 广告属于外部异步输入，返回时确认仍是当前有效页面。 */
-            const rewarded = await app.sdkMgr.playRewardedVideo(RewardedVideoAdPlacement.ENDLESS_ENTRY);
-            if (!rewarded || !this.isValid || app.combatData.isBattleFlowActive) return;
-            this.beginNewEndlessBattle();
-        } finally {
-            this._isStartButtonOpening = false;
-        }
-    }
-
-    /** 已获免费或广告授权后才清理旧局，并把扣次日期交给战斗加载流程。 */
-    private beginNewEndlessBattle(freeEntryDate?: number) {
-        if (app.userModel.trainingWriteBlocked) {
-            app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW, '账号待核对，请重启后再试');
-            return;
-        }
-        if (!this.canChooseSave()) return;
-        if (app.battleSaveSystem.getSaveText(BattleMode.ENDLESS) !== '') {
-            this.notifySaveChanged();
-            return;
-        }
-        app.combatData.battleMode = BattleMode.ENDLESS;
-        app.combatData.mapId = endlessModeRules.getDailyMapId(app.userModel.dailySign.today);
-        app.battleSaveSystem.clearSave(BattleMode.ENDLESS);
-        app.notification.emit(AppEventType.GAME_BATTLE_WINDOW, freeEntryDate === undefined ? undefined : { endlessFreeEntryDate: freeEntryDate });
-    }
-
-    /** 免费次数与无尽入口分开显示 */
-    private refreshEndlessEntryCount() {
-        this._endlessFreeRemainCount = app.userModel.endlessFreeRemainCount;
-        this.page.text(39, this._endlessFreeRemainCount + '/1');
     }
 
     /** 刷新开始按钮的存档状态 */
     private async refreshStartButton() {
         /** 本次开始按钮图片刷新序号 */
         const refreshVersion = ++this._startButtonRefreshVersion;
-        /** 普通模式与无尽模式使用独立入口 */
+        /** 仅检查本次城市战斗档 */
         const original = app.battleSaveSystem.getSaveText(BattleMode.NORMAL);
         /** 过期的按钮刷新请求不能清除另一局存档。 */
         const saved = await app.battleSaveSystem.hasUsableSave(BattleMode.NORMAL, () =>
@@ -579,7 +520,7 @@ export class StartWindow extends BaseWindow {
 
     /** 开启账号战术训练窗口 */
     public openShopAttributeWindow() {
-        if (app.userModel.highestClearedMapId < LobbyPage.unlock.stats) {
+        if (LobbyPage.isLocked(LobbyPage.unlock.stats)) {
             this.showFeatureUnlockTip(LobbyPage.unlock.stats);
             return;
         }
@@ -599,7 +540,8 @@ export class StartWindow extends BaseWindow {
     }
 
     /**游戏启动销毁窗口*/
-    public closeStartWindow() {
+    public closeStartWindow(request: unknown) {
+        if (this.isClosing || !app.battleSaveSystem.isAcceptedEntry(request)) return;
         this.hideGameCircle();
         app.audioMgr.cancelStartAudioThenBgm();
         this.closeSelf();
@@ -640,7 +582,7 @@ export class StartWindow extends BaseWindow {
 
     /**开启英雄系统窗口*/
     public openHeroWindow() {
-        if (app.userModel.highestClearedMapId < LobbyPage.unlock.hero) {
+        if (LobbyPage.isLocked(LobbyPage.unlock.hero)) {
             this.showFeatureUnlockTip(LobbyPage.unlock.hero);
             return;
         }

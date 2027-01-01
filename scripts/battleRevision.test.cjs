@@ -62,6 +62,7 @@ function reviveWindow(coins, count, rewarded = true, endless = false, coinUses =
         audioMgr: {resumeTargetBgm() {}}, battleSaveSystem: {saveCurrentBattle() {calls.saves++;}}};
     /** 正式界面脚本与明确的依赖 */
     const {OverWindow} = load('assets/script/game/window/overWindow.ts', app, {'cc': cc,
+        './citySettlement': {CitySettlement: {get active() { return !app.combatData.isEndlessMode; }} },
         '../../framework/base/baseWindow': {BaseWindow}, '../../appEventType': {AppEventType: {}},
         '../../model/combatData': {GameOverReason: {HERO_DEAD: 'dead', NONE: 'none'}},
         '../battle/systems/unitRegistrySystem': {BattleUnitType: {}}, '../entity/hero/heroController': {HeroController},
@@ -69,6 +70,7 @@ function reviveWindow(coins, count, rewarded = true, endless = false, coinUses =
         '../../framework/manager/sdkMgr': {RewardedVideoAdPlacement: {}}, '../../model/userModel': {REVIVE_COIN_ITEM_ID: 20005}});
     /** 真实窗口，替换与复活规则无关的场景表现 */
     const window = new OverWindow();
+    window.isValid = true;
     window.setActionButtonInteractable = () => {};
     window.executeReviveCleanup = () => {};
     window.closeSelf = () => {calls.closed++;};

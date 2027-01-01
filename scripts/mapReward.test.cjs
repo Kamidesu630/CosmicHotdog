@@ -16,7 +16,8 @@ function createSettlement(mapId) {
     /** 真实方法所需应用依赖 */
     const app = {
         dataConfig: { getTable: name => tables[name] },
-        combatData: { mapId, battleBuffs: [], settledMapGoldReward: 0, battleMode: 'normal', tryDoubleMapReward() {
+        directPlayMgr: { isActive: false },
+        combatData: { isBattleFlowActive: true, useCityRifle: true, mapId, battleBuffs: [], settledMapGoldReward: 0, battleMode: 'normal', tryDoubleMapReward() {
             if (doubled) return false;
             doubled = true;
             return true;
@@ -35,7 +36,7 @@ function createSettlement(mapId) {
     app.userModel.addGold = count => rewards.push({ id: 501, count });
     app.userModel.addPhysical = count => rewards.push({ id: 504, count });
     /** 正式关卡基础及双倍发奖方法 */
-    const View = extractClass('assets/script/game/gameView.ts', ['grantMapReward', 'doubleMapReward'], { app, BattleMode: { ENDLESS: 'endless' } });
+    const View = extractClass('assets/script/game/gameView.ts', ['isCityBattleActive', 'grantMapReward', 'doubleMapReward'], { app, BattleMode: { NORMAL: 'normal', ENDLESS: 'endless' } });
     return { app, view: new View(), rewards, map: tables.mapData[mapId] };
 }
 
@@ -87,7 +88,7 @@ test('第0关结算展示下一关和双倍入口，完整观看广告后金币�
     /** 执行正式结算窗口显示与广告领奖方法 */
     const Window = extractClass('assets/script/game/window/victoryWindow.ts', [
         'addListener', 'refreshNextLevelButtonState', 'getPlayableNextMapId', 'doubleReward',
-    ], { app: settlement.app, BattleMode: { ENDLESS: 'endless' }, RewardedVideoAdPlacement: { GOLD: 4 },
+    ], { app: settlement.app, BattleMode: { NORMAL: 'normal', ENDLESS: 'endless' }, RewardedVideoAdPlacement: { GOLD: 4 },
         Label: class {}, Color: class { constructor(r, g, b, a) { Object.assign(this, { r, g, b, a }); } },
         AppEventType: { GAME_DOUBLE_MAP_REWARD_EVENT: 'double' }, GOLD_ITEM_ID: 501 });
     const window = Object.assign(new Window(), { views: { btnLayout: { getChildByName: name => buttons[name] },
@@ -118,7 +119,7 @@ test('第0关下一关选择第1关，体力不足不切换，战力不足确认
         notification: { emit: event => events.push(event) } };
     /** 正式下一关按钮方法 */
     const Window = extractClass('assets/script/game/window/victoryWindow.ts', ['getPlayableNextMapId', 'nextLevel', 'enterNextLevel'], {
-        app, BattleMode: { ENDLESS: 'endless' }, AppEventType: { GAME_RESTART_EVENT: 'restart' }, TipsPopUpConfirmType: { NORMAL: 0 },
+        app, BattleMode: { NORMAL: 'normal', ENDLESS: 'endless' }, AppEventType: { GAME_RESTART_EVENT: 'restart' }, TipsPopUpConfirmType: { NORMAL: 0 },
     });
     const window = Object.assign(new Window(), { setActionButtonInteractable() {}, closeSelf: () => events.push('关闭结算') });
     assert.equal(window.getPlayableNextMapId(), 1);
@@ -140,8 +141,8 @@ test('第0关下一关选择第1关，体力不足不切换，战力不足确认
 });
 
 test('招财猫仅翻倍基础通关奖励，与广告叠加为三份且不能重复领取', () => {
-    /** 末关结算对象及真实基础奖励。 */
-    const settlement = createSettlement(200);
+    /** 城市第一关结算对象及真实基础奖励。 */
+    const settlement = createSettlement(1);
     const gold = settlement.map.rewardNum[0];
     settlement.app.combatData.battleBuffs.push(20008);
     settlement.view.grantMapReward();

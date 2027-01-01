@@ -279,25 +279,28 @@ test('正式续关保存包含当前穿戴和临时装备，复活次数跨续�
     Object.assign(state.combat.heroData.stats, { entryLevelMap: new Map(), entryStatusSlotMap: new Map(),
         currentHp: 50, currentLevel: 2, currentExperience: 0, currentTotalBattleExperience: 100 });
     Object.assign(state.combat.heroData, { node: { worldPosition: { x: 1, y: 2, z: 0 } },
-        weapon: { ownedWeaponList: [], initialWeaponLoadout: { entryId: 0, skillDamageBonusPercent: 0 } } });
-    Object.assign(state.combat, { battleMode: 'normal', worldSeed: 1, spawnChunk: { x: 0, y: 0 },
+        weapon: { ownedWeaponList: [], magazine: { snapshot: () => undefined }, initialWeaponLoadout: { entryId: 0, skillDamageBonusPercent: 0 } } });
+    Object.assign(state.combat, { battleMode: 'normal', mapId: 1, useCityRifle: true, autoPlay: {},
+        battlePauseSystem: { hasReason: () => false }, worldSeed: 1, spawnChunk: { x: 0, y: 0 },
         enemySpawnSystems: { getSaveWaveProgress: () => ({ wave: 1, isBossWave: false }), getBossSaveData: () => undefined },
         commonBattleHUD: { getSideQuestSaveData: () => undefined } });
     Object.assign(state.combat.dropRegistrySystem, { getLogicalRewardSaveData: () => [], getTreasureBoxSaveData: () => [] });
     state.combat.dropRegistrySystem.treasureLocation.getSaveData = () => ({ mapToken: '', sources: [] });
     state.app.sdkMgr = { currentLevelRewardedAdCount: 0 };
     /** 执行正式存档写入，只隔离本地缓存介质。 */
-    const Save = extractClass('assets/script/game/globalSystem/battleSaveSystem.ts', ['saveCurrentBattle', 'getCacheKey', 'pendingEquipment', 'restorePendingBattle'],
-        { app: state.app, AppEventType, LocalCacheModule: { BATTLE: 'battle' }, BattleMode: { NORMAL: 'normal', ENDLESS: 'endless' } }, true);
+    const Save = extractClass('assets/script/game/globalSystem/battleSaveSystem.ts', ['saveCurrentBattle', 'canStartCityBattle', 'getSaveText', 'cancelResume', 'getCacheKey', 'pendingEquipment', 'restorePendingBattle'],
+        { app: state.app, AppEventType, BattlePauseReason: { VICTORY: 'victory' }, LocalCacheModule: { BATTLE: 'battle' }, BattleMode: { NORMAL: 'normal', ENDLESS: 'endless' } }, true);
     const save = new Save();
     let stored;
     Object.assign(save, { _isEnabled: true, _saveVersion: 8, _normalCacheKey: 'battle', _endlessCacheKey: 'endless',
-        _localCacheMgr: { setObject(module, key, value) { stored = value; } } });
+        _activeText: '', _localCacheMgr: { getString: () => stored ? JSON.stringify(stored) : '', has: () => !!stored,
+            setString(module, key, text) { stored = JSON.parse(text); } } });
     state.combat.restoreReviveCounts(2, 1);
     save.saveCurrentBattle();
     assert.deepEqual(stored.equipment, state.combat.battleEquipment.snapshot());
     assert.equal(stored.reviveCount, 2);
     assert.equal(stored.reviveCoinUseCount, 1);
+    save._pendingText = JSON.stringify(stored);
     save._pendingSnapshot = stored;
     const resumed = createBattle(state.account.snapshot());
     resumed.combat.beginBattleEquipment(save.pendingEquipment);
