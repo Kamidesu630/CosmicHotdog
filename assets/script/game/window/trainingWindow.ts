@@ -239,7 +239,6 @@ export class TrainingWindow extends BaseWindow {
             return;
         }
         if (!id || this.targetAt(x,y)!==id) return;
-        if (id==='back') return this.closeSelf();
         if (id==='buy') {
             if (start.quote) this.purchase(start.quote);
             return;

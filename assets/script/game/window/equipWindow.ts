@@ -290,9 +290,7 @@ export class EquipWindow extends BaseWindow {
         const arrow = arrowNode.addComponent(Label);
         arrow.fontSize = 21;
         arrow.string = '▼';
-        for (const option of sortRoot.getChildByName('list').children) {
-            paint(option.getChildByPath('btn/img_dis'), 'bar', 155, 53);
-        }
+        this.paintSortingOptions(sortRoot.getChildByName('list'), frames.get('bar'));
         /** 返回图和穿脱按钮保持预制体原触区。 */
         const back = this.views['close'].getChildByName('btn');
         paint(back, 'btn_dark', 125, 98);
@@ -311,7 +309,7 @@ export class EquipWindow extends BaseWindow {
         /** 装备布局的固定图层顺序 */
         const page = this._page, layers = page.layers;
         this._portrait = new LobbyPortrait(page, 19);
-        /** 战力两旁说明装备和首关配装的不同用途。 */
+        /** 战力两旁说明装备用途与查看方式。 */
         for (const side of [-1, 1]) {
             /** 固定提示不遮挡仓库和角色切换。 */
             const hint = new Node('equipmentScope');
@@ -324,7 +322,7 @@ export class EquipWindow extends BaseWindow {
             label.lineHeight = 26;
             label.enableOutline = true;
             label.outlineWidth = 3;
-            label.string = side < 0 ? '装备提供属性' : '首关枪型\n备战时选择';
+            label.string = side < 0 ? '装备提供属性' : '点击装备\n查看详情';
         }
         this._heroIds = [1, 2];
         for (const id of this._heroIds) page.click(id === 1 ? 55 : 57, () => this.selectHero(id));
@@ -379,6 +377,7 @@ export class EquipWindow extends BaseWindow {
         layers[72].setSiblingIndex(page.root.children.length - 1);
         this._sortList = sort.getChildByName('btn').getChildByName('list');
         this._sortList.setParent(this._sortButton);
+        this.paintSortingOptions(this._sortList, page.frame('bar'));
         this._sortLabel = layers[72].getComponent(Label);
         this.initializeSorting();
         app.notification.on(AppEventType.UPDATE_HERO_PROFILE_EVENT, this.refresh, this);
@@ -548,6 +547,18 @@ export class EquipWindow extends BaseWindow {
         sortContent.getChildByName('img_dis').active = true;
         sortContent.getChildByName('img_nor').active = false;
         this.initializeSorting();
+    }
+
+    /** 大厅和战斗背包复用同一战术底板，保留预制体中的选项尺寸与触区。 */
+    private paintSortingOptions(list: Node, frame: SpriteFrame) {
+        for (const option of list.children) {
+            /** 只替换底图，文字与按钮仍使用原节点。 */
+            const sprite = option.getChildByName('btn').getChildByName('img_dis').getComponent(Sprite);
+            sprite.sizeMode = Sprite.SizeMode.CUSTOM;
+            sprite.spriteFrame = frame;
+            sprite.type = frame.insetLeft > 0 ? Sprite.Type.SLICED : Sprite.Type.SIMPLE;
+            sprite.color = Color.WHITE;
+        }
     }
 
     /** 局内外共用排序选项 */

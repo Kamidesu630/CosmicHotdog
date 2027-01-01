@@ -13,6 +13,11 @@ const root = path.resolve(__dirname, '..');
 function createContext(lobby = false) {
     /** 节点统一使用共享引擎替身。 */
     const { Node } = cc;
+    /** 动态说明节点与预制体使用相同重挂方式。 */
+    Node.prototype.setParent = function (parent) { parent.addChild(this); };
+    /** 仅在本测试模拟自定义尺寸与九宫底板。 */
+    cc.Sprite.SizeMode = { CUSTOM: 0 };
+    cc.Sprite.Type = { SIMPLE: 0, SLICED: 1 };
     /** 界面基类，保存实际绑定的点击回调 */
     class BaseWindow extends cc.Component {
         /** 预注册节点表 */
@@ -114,18 +119,12 @@ function createContext(lobby = false) {
             click(index, callback) { this.layers[index].click = callback; },
             text(index, value) { this.layers[index].getComponent(cc.Label).string = value; },
             sprite(index, id) { this.layers[index].getComponent(cc.Sprite).spriteFrame = id; },
-            frame: id => id,
+            frame: id => id === 'bar' ? { id, insetLeft: 8 } : id,
         };
         for (const node of page.layers) page.root.addChild(node);
-        /** 模拟 Cocos 节点重挂 */
-        function setParent(parent) { parent.addChild(this); }
-        window.views.warehouse.setParent = setParent;
-        window.views.mainContent_2.getChildByName('title').getChildByName('layout').getChildByName('type_5')
-            .getChildByName('btn').getChildByName('list').setParent = setParent;
         for (let index = 1; index <= 6; index++) {
             /** 真实装备预制体 */
             const slot = window.views[`equip_${index}`] = cc.instantiate(window._itemTemplate);
-            slot.setParent = setParent;
         }
         window.views.warehouse.getComponent(cc.ScrollView).getMaxScrollOffset = () =>
             new cc.Vec2(0, window._content.getComponent(cc.UITransform).height - 186);
@@ -176,6 +175,39 @@ test('大厅装备六列两行，切换浏览不出战，批量穿脱只传浏�
     assert.equal(scroll.getScrollOffset().y, 0);
     assert.deepEqual(visible(), [1, 8]);
     assert.equal(layers[110].active, false);
+});
+
+test('大厅下拉三项使用战术底板，原触区、排序方向与外部收起不变', () => {
+    /** 正式大厅菜单与触摸捕获画布。 */
+    const { window, canvas, Node, visible } = createContext(true);
+    /** 开启菜单的真实按钮。 */
+    const touch = { target: window._sortButton };
+    assert.equal(window._sortList.parent, touch.target);
+    window.onSortButtonTouch(touch);
+    assert.equal(window._sortList.active, true);
+    assert.equal(window._sortList.children.length, 3);
+    for (const option of window._sortList.children) {
+        /** 预制体中紧贴触区的排序底板。 */
+        const bg = option.getChildByName('btn').getChildByName('img_dis');
+        assert.equal(bg.getComponent(cc.Sprite).spriteFrame.id, 'bar');
+        assert.equal(bg.getComponent(cc.Sprite).type, cc.Sprite.Type.SLICED);
+        assert.equal(bg.getComponent(cc.Sprite).sizeMode, cc.Sprite.SizeMode.CUSTOM);
+        assert.deepEqual(bg.getComponent(cc.UITransform).contentSize, option.getComponent(cc.UITransform).contentSize);
+    }
+    /** 两次选择等级应切换方向。 */
+    const level = window._sortList.getChildByName('type_1');
+    level.click();
+    assert.equal(window._sortLabel.string, '等级 ▾');
+    assert.equal(window._sortList.active, false);
+    assert.deepEqual(visible(), [4, 2, 3, 1, 5, 6, 7]);
+    window.onSortButtonTouch(touch);
+    level.click();
+    assert.equal(window._sortLabel.string, '等级 ▴');
+    assert.deepEqual(visible(), [7, 6, 5, 1, 3, 2, 4]);
+    window.onSortButtonTouch(touch);
+    canvas.events.get(Node.EventType.TOUCH_START)({ target: window.views.warehouse });
+    assert.equal(window._sortList.active, false);
+    assert.equal(canvas.events.size, 0);
 });
 
 test('全部、武器、防具、饰品筛选互斥，保留节点并正确隐藏多余条目', () => {

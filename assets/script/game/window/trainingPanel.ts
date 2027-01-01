@@ -163,10 +163,7 @@ export class TrainingPanel {
         this.image('frame',10,170,730,h-338);
         this.image('title',208,136,334,77);
         this.text('战术训练',375,175,40,this.gold);
-        this.image('back',40,147,56);
-        this.hit('back',22,133,96,76);
-        this.text(this.frozen?'总进度待核对':'总训练  '+this.done+' / 100',606,227,23,this.gold,212);
-        this.text('首关城市新开局生效 · 继续局保留原值',52,227,22,this.muted,440,'left');
+        this.text(this.frozen?'总进度待核对':'总训练  '+this.done+' / 100',375,227,23,this.gold,650);
         this.rect('#091424',50,249,650,7);
         this.rect('#ffca4f',50,249,6.5*this.done,7);
         /** 四线始终可查看。 */

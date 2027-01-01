@@ -100,10 +100,6 @@ export class StartWindow extends BaseWindow {
         page.click(29, () => this.openDailyCheckInWindow());
         page.click(34, () => this.openSceleMap());
         page.click(36, () => this.openEndlessMode());
-        page.click(41, () => this.openShopWindow());
-        page.click(44, () => this.openEquipWindow());
-        page.click(50, () => this.openHeroWindow());
-        page.click(53, () => this.openShopAttributeWindow());
         this.views['gameCircle'] = layers[32];
         this.initGameCircle();
         if (typeof tt !== 'undefined') {

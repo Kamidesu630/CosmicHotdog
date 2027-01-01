@@ -1,4 +1,4 @@
-import { Color, EventTouch, isValid, JsonAsset, Label, Mask, Node, Sprite, SpriteFrame, UITransform, view } from 'cc';
+import { Color, EventTouch, isValid, JsonAsset, Label, Mask, Node, Sprite, SpriteFrame, UITransform, view, tween, Tween, UIOpacity } from 'cc';
 import app from '../../app';
 import { LobbyHud } from './lobbyHud';
 import { AppEventType } from '../../appEventType';
@@ -40,10 +40,22 @@ export class LobbyPage {
     readonly layers: Node[] = [];
     /** 本页包含的静态和动态切图 */
     private readonly frames = new Map<string, SpriteFrame>();
-    /** 横向跳转期间锁定底栏 */
-    private switching = false;
+    /** 切页仅替换内容，常驻大厅由原窗口生命周期管理。 */
+    private static home: LobbyPage;
+    /** 在目标首屏就绪后，按窗口取回已挂载的页面。 */
+    private static readonly pages = new WeakMap<BaseWindow, LobbyPage>();
+    /** 保持在原捕获链内，不越过引导层和真正的弹窗。 */
+    private navigation: Node;
+    /** 正在加载的页签；负数表示空闲。 */
+    private pending = -1;
+    /** 仅最新一次点击有权提交页面。 */
+    private version = 0;
+    /** 底栏面板索引。 */
+    private nav: number;
+    /** 内容淡入层，不包含背景、顶栏和底栏。 */
+    private fade: UIOpacity;
     /** 交易窗口在目标页加载完成前禁止接收新的购买手势。 */
-    get isSwitching() { return this.switching || this.opening || this.hud.opening; }
+    get isSwitching() { return this.pending >= 0 || this.opening || this.hud.opening; }
     /** 大厅独立窗口加载中。 */
     opening = false;
 
@@ -73,6 +85,13 @@ export class LobbyPage {
         layout.layers.forEach(layer => page.add(layer));
         /** 底栏起点取最后一个面板，避免误用列表内的图标 */
         const nav = layout.layers.map(layer => layer.id).lastIndexOf('panel');
+        page.nav = nav;
+        page.navigation = new Node('lobbyNavigation');
+        page.navigation.layer = page.root.layer;
+        page.navigation.addComponent(UITransform).setContentSize(750,1334);
+        page.root.addChild(page.navigation);
+        for (const layer of page.layers.slice(nav)) layer.setParent(page.navigation);
+        LobbyPage.pages.set(owner,page);
         // 五页共用底栏，第五项统一使用正式名称。
         page.text(nav + 15, '训练');
         /** 顶栏固定在屏幕上沿，保留各业务页面的原图层索引。 */
@@ -83,7 +102,8 @@ export class LobbyPage {
         page.hud = new LobbyHud(page,home);
         // 在目标按钮执行前拦截跨页和未决账号写入，保留训练页退出。
         page.root.on(Node.EventType.TOUCH_END, (event: EventTouch) => {
-            if (owner.isClosing || page.isSwitching) {
+            if (owner.isClosing || page.opening || page.hud.opening
+                || (page.pending >= 0 && event.target.parent !== page.navigation)) {
                 event.propagationStopped = true;
                 return;
             }
@@ -159,10 +179,15 @@ export class LobbyPage {
         fit();
         view.on('canvas-resize', fit);
         page.root.once(Node.EventType.NODE_DESTROYED, () => view.off('canvas-resize', fit));
-        if (name !== '01_Home') {
-            /** 主页单独绑定入口以保留解锁引导 */
-            const current = tabs.indexOf(name);
-            tabs.forEach((_, index) => page.click(nav + 1 + index * 3, () => page.navigate(owner, current, index)));
+        /** 仅底栏走无整页位移的切换路径，引导仍使用原窗口流程。 */
+        const current = tabs.indexOf(name);
+        tabs.forEach((_, index) => page.click(nav + 1 + index * 3, () => page.navigate(owner, current, index)));
+        if (home) {
+            LobbyPage.home = page;
+            page.root.once(Node.EventType.NODE_DESTROYED, () => {
+                if (LobbyPage.home === page) LobbyPage.home = null;
+            });
+        } else {
             /** 商店和训练页的返回按钮 */
             const back = layout.layers.findIndex(layer => layer.id === 'back');
             if (back >= 0) page.click(back, () => page.navigate(owner, current, 2));
@@ -174,35 +199,103 @@ export class LobbyPage {
         return index === 3 ? LobbyPage.unlock.hero : index === 4 ? LobbyPage.unlock.stats : 0;
     }
 
+    /** 首屏业务节点全部挂载后一次分层，坐标原点不变。 */
+    private enter() {
+        if (!this.fade) {
+            /** 业务节点保持原绘制次序，整组淡入，不移动触控坐标。 */
+            const content = new Node('lobbyContent');
+            content.layer = this.root.layer;
+            content.addComponent(UITransform).setContentSize(750,1334);
+            /** 首屏已完成的节点快照。 */
+            const children = this.root.children.slice();
+            this.root.addChild(content);
+            for (const child of children) {
+                if (child !== this.layers[0].parent && child !== this.layers[1]
+                    && child !== this.navigation && child !== this.hud.root) child.setParent(content);
+            }
+            this.navigation.setSiblingIndex(this.root.children.length - 1);
+            this.fade = content.addComponent(UIOpacity);
+        }
+        Tween.stopAllByTarget(this.fade);
+        this.fade.opacity = 155;
+        tween(this.fade).to(0.16, { opacity:255 }, { easing:'quadOut' }).start();
+    }
+
+    /** 载入时立即突出目标图标；取消、失败、返回大厅都还原。 */
+    private select(index: number) {
+        if (this.pending >= 0) this.layers[this.nav+2+3*this.pending].setScale(1,1,1);
+        this.pending = index;
+        if (index >= 0) this.layers[this.nav+2+3*index].setScale(1.12,1.12,1);
+    }
+
     private async navigate(owner: BaseWindow, current: number, index: number) {
-        if (this.switching || owner.isClosing || current === index) return;
-        if (index === 2) {
-            owner.closeSelf();
+        if (owner.isClosing || this.pending === index) return;
+        if (current === index || index === 2) {
+            ++this.version;
+            this.select(-1);
+            if (current !== index) {
+                // 引导直达页可能还在旧入场动画中；先补齐展示回调，再关闭。
+                // 常驻立绘必须经历隐藏与恢复，才能唤醒下一条引导。
+                owner.notifyWindowShowFinished();
+                owner.node.parent.active = false;
+                owner.closeImmediately();
+                if (LobbyPage.home && isValid(LobbyPage.home.root,true)) LobbyPage.home.enter();
+            }
             return;
         }
         /** 角色和训练遵循大厅关卡解锁条件 */
         const mapId = LobbyPage.unlockMap(index);
         if (app.userModel.highestClearedMapId < mapId) {
+            ++this.version;
+            this.select(-1);
             /** 对应关卡的章节和小关编号 */
             const map = app.dataConfig.getTable<Record<string, { bigLevel: number; smallLevel: number }>>('mapData')[String(mapId)];
             app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW, `需要通关${map.bigLevel}-${map.smallLevel}解锁`);
             return;
         }
-        this.switching = true;
+        /** 旧请求无权覆盖新页，失败只提示仍在等待的那一次。 */
+        const request = ++this.version;
+        this.select(index);
+        /** 隐藏初始化的窗口在切换成功前仍归本次请求所有。 */
+        let target: BaseWindow = null;
         try {
-            /** 目标页完全准备好后再替换原窗口 */
+            /** 五个页签对应的窗口，战斗页使用常驻大厅。 */
             const events = [AppEventType.GAME_SHOP_WINDOW, AppEventType.GAME_EQUIP_WINDOW, null,
                 AppEventType.GAME_HERO_WINDOW, AppEventType.GAME_TALENT_WINDOW];
-            /** 初始化失败时保留原页并允许再次切换 */
-            const target = await app.uiMgr.slideWindow(owner, events[index], index > current ? -1 : 1);
-            if (target === null && isValid(owner.node, true)) {
-                app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW, '加载失败，请重试');
+            target = await app.uiMgr.showWindow(events[index], undefined, false);
+            if (target === null || !await target.uiReady || !isValid(target.node,true) || target.isClosing) {
+                throw new Error('首屏初始化失败');
+            }
+            if (request !== this.version || !isValid(owner.node,true) || owner.isClosing) return;
+            if (app.userModel.trainingWriteBlocked) {
+                app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW,'账号待核对，请重启后再试');
+                return;
+            }
+            /** 新页面紧跟来源层，等待期间出现的确认窗口仍在其上。 */
+            const source = current === 2 ? app.uiMgr.residentWindowNode : owner.node.parent;
+            target.node.parent.setSiblingIndex(source.getSiblingIndex()+1);
+            LobbyPage.pages.get(target).enter();
+            target.node.parent.active = true;
+            target.notifyWindowShowFinished();
+            target = null;
+            if (current !== 2) {
+                // 新页先注册遮挡，旧页补齐生命周期并释放，避免中途恢复大厅引导。
+                owner.notifyWindowShowFinished();
+                source.active = false;
+                owner.closeImmediately();
             }
         } catch (error) {
+            if (request !== this.version || !isValid(owner.node,true) || owner.isClosing) return;
             console.error('[LobbyPage] 页面切换失败', error);
             app.uiMgr.showTopWindow(AppEventType.GAME_TIPS_WINDOW, '加载失败，请重试');
         } finally {
-            this.switching = false;
+            if (target !== null && isValid(target.node,true) && !target.isClosing) {
+                // Cocos 未激活的组件不会触发 onDestroy；同帧激活后立即隐藏，释放捕获监听。
+                target.node.parent.active = true;
+                target.node.parent.active = false;
+                target.closeImmediately();
+            }
+            if (request === this.version && isValid(owner.node,true)) this.select(-1);
         }
     }
 
