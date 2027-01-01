@@ -348,20 +348,24 @@ export class HeroStats extends BattleAttributeStats {
     public get cityEntryState() {
         /** 当前对局的成长记录。 */
         const entries = app.combatData.cityEntries;
-        return entries ? entries.snapshot() : null;
+        return entries ? { ...entries.snapshot(), revision: entries.revision, rerollsLeft: entries.rerollsLeft } : null;
     }
 
-    /** 以已强化次数标识当前轮，防止连续升级时旧点击误选下一轮同名卡。 */
-    public selectCityEntry(id: string, expectedTotal: number, handSession?: CityEntrySession) {
+    /** 运行中单选和选牌窗口共用本局身份、手牌及暂停校验。 */
+    public canSelectCityEntry(revision: number, handSession?: CityEntrySession) {
         /** 仅允许当前战斗的英雄提交已发出的选项。 */
         const data = app.combatData;
-        // 界面必须持有本局手牌且仅有选牌暂停，原运行中入口不能越过暂停。
         if (handSession ? handSession !== data.cityEntries || !data.battlePauseSystem.hasOnlyReason(BattlePauseReason.CITY_ENTRY)
             : !app.commonModel.gameStatus) return false;
-        if (!data.useCityRifle || !data.cityEntries || data.heroData.stats !== this || !data.isBattleFlowActive
-            || this._isDead || this.currentHp <= 0 || data.gameOverReason !== GameOverReason.NONE
-            || data.isBattleTransitionPlaying || app.battleSaveSystem.hasPendingResume
-            || expectedTotal !== data.cityEntries.total || !data.cityEntries.choose(id)) return false;
+        return data.useCityRifle && !!data.cityEntries && data.heroData.stats === this && data.isBattleFlowActive
+            && !this._isDead && this.currentHp > 0 && data.gameOverReason === GameOverReason.NONE
+            && !data.isBattleTransitionPlaying && !app.battleSaveSystem.hasPendingResume
+            && revision === data.cityEntries.revision;
+    }
+
+    /** 刷新和提交都令旧牌失效，不能用已得等级总数标识轮次。 */
+    public selectCityEntry(id: string, revision: number, handSession?: CityEntrySession) {
+        if (!this.canSelectCityEntry(revision, handSession) || !app.combatData.cityEntries.choose(id, revision)) return false;
         this.refreshCityEntry(id);
         return true;
     }

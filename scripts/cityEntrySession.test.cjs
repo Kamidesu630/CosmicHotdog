@@ -7,6 +7,11 @@ const { CityEntrySession } = load('assets/script/game/battle/ui/EntrySelect/city
 /** 按真实存档边界复制。 */
 function copy(value) { return JSON.parse(JSON.stringify(value)); }
 
+/** 旧版全是单选，迁移后消耗的轮次等于已获得等级数。 */
+function migrated(data) {
+    return {...data,version:10,rounds:data.total,rerollsUsed:0};
+}
+
 /** 第五版已开放武器，尚无支援成长。 */
 function weaponPool(weapon) {
     return new CityEntrySession(2,weapon).candidates().filter(id=>!id.startsWith('naval-') && !id.startsWith('barrage-'));
@@ -129,19 +134,56 @@ test('霰弹枪首版和第二版九组档均不补发，短牌和已用等级�
     }
 });
 
-test('霰弹两个方向只允许本轮选中一项，恢复时拒绝冲突、越版和伪造对向卡',()=>{
+test('霰弹两个方向不可同手，恢复时拒绝冲突、越版和伪造对向卡',()=>{
     for (const [id,other] of [['SG-06','SG-07'],['SG-07','SG-06']]){
-        /** 两方向同时可供本轮选择。 */
+        /** 旧档中两方向同手也不能带入新局。 */
         const hand={hero:2,weapon:'shotgun',startLevel:1,total:0,levels:[],pending:2,version:3,
             choices:[id,other,'common-01']};
         /** 按生产路径真实选择、存读。 */
-        const session=CityEntrySession.restore(2,'shotgun',3,hand);
+        assert.throws(()=>CityEntrySession.restore(2,'shotgun',3,hand));
+        const session=CityEntrySession.restore(2,'shotgun',3,{...hand,choices:[id,'common-02','common-01']});
         assert.ok(session.choose(id));
         const saved=copy(session.snapshot());
         assert.ok(!CityEntrySession.restore(2,'shotgun',3,saved).candidates().includes(other));
         assert.throws(()=>CityEntrySession.restore(2,'shotgun',3,{...saved,version:2}));
         assert.throws(()=>CityEntrySession.restore(2,'shotgun',3,{...saved,choices:[other,'common-01','common-02']}));
         assert.throws(()=>CityEntrySession.restore(2,'shotgun',3,{...saved,total:2,pending:0,choices:[],levels:[[id,1],[other,1]]}));
+    }
+});
+
+test('第九版同手互斥和末两次按原顺序迁移，重读不换牌、不增加机会', t => {
+    t.mock.method(Math, 'random', () => assert.fail('续局不可随机发牌'));
+    /** 第九版可同时展示霰弹两个方向，保留先出现的一张。 */
+    const hand = { version:9, hero:2, weapon:'shotgun', startLevel:1, total:0, pending:2,
+        levels:[], choices:['SG-07','SG-06','common-02'] };
+    /** 原档与复存档分别读取，比较完整计数、等级和手牌。 */
+    function check(data, choices) {
+        /** 输入不得被原地修改。 */
+        const before = copy(data);
+        /** 原档当前等级。 */
+        const level = data.startLevel + data.total + data.pending;
+        /** 首次迁移结果。 */
+        const saved = CityEntrySession.restore(2, data.weapon, level, data).snapshot();
+        assert.deepEqual(data, before);
+        assert.deepEqual(saved, { ...migrated(before), choices });
+        assert.deepEqual(CityEntrySession.restore(2, data.weapon, level, copy(saved)).snapshot(), saved);
+        assert.throws(() => CityEntrySession.restore(2, data.weapon, level, migrated(before)));
+    }
+    check(hand, ['SG-07','common-02','common-01']);
+    assert.throws(() => CityEntrySession.restore(2, 'shotgun', 3, { ...hand, legacyHand:15 }));
+    assert.throws(() => CityEntrySession.restore(2, 'rifle', 3,
+        { ...hand, weapon:'rifle', choices:['common-01','common-02','AR-04'] }));
+    /** 满十八组，前三组共八或九级，已取得集束方向。 */
+    const ids = new CityEntrySession(2, 'shotgun').candidates().filter(id => id !== 'SG-07');
+    for (const total of [98, 99]) {
+        /** 第九版剩余额度不足三次时仍展示三项。 */
+        const tail = { ...hand, total, pending:100-total, choices:['common-03','common-01','common-02'],
+            levels:ids.map((id, i) => [id, i < 2 ? 3 : i === 2 ? total - 96 : 5]) };
+        check(tail, tail.choices.slice(0, 100-total));
+        for (const end of [[], ['非法'], ['common-03'], ['common-04'], ['airstrike-01'], ['SG-07'], ['AR-04']]) {
+            assert.throws(() => CityEntrySession.restore(2, 'shotgun', 101,
+                { ...tail, choices:tail.choices.slice(0, 2).concat(end) }));
+        }
     }
 });
 
@@ -217,10 +259,10 @@ test('正式升级事件前准备选项，暂停、过场、读档、重复提�
         audioMgr:{playHeroLevelUpClip(){}},taskSystem:{recordTaskProgressByMax(){}}};
     /** 生产升级和选择方法。 */
     const Stats = extractClass('assets/script/game/entity/hero/heroStats.ts',
-        ['checkLevelUp','selectCityEntry','cityEntryState'], {app,GameOverReason:{NONE:0},
+        ['checkLevelUp','canSelectCityEntry','selectCityEntry','cityEntryState'], {app,GameOverReason:{NONE:0},
             BattlePauseReason:{CITY_ENTRY:'cityEntry'},AppEventType:{HERO_LEVEL_UP_EVENT:1}}, true);
     /** 触发连续两级。 */
-    const stats = app.combatData.heroData.stats = Object.assign(new Stats(), {heroData:{},level:1,maxLevel:5,
+    const stats = app.combatData.heroData.stats = Object.assign(new Stats(), {currentHp:100,heroData:{},level:1,maxLevel:5,
         experience:20,nextLevelExp:10,expGroupList:[{}, {needExp:10},{needExp:10}],refreshCityEntry(){}});
     stats.checkLevelUp();
     stats.checkLevelUp();
@@ -316,7 +358,7 @@ test('十五组档按枪型首次开放至空降兵第五版、陆战队第七�
                 levels:ids.map((id,i)=>[id,i<left?4:5]),choices:ids.slice(0,left).reverse()};
             /** 迁移与再次进入均不发放额外机会。 */
             let session = CityEntrySession.restore(hero,weapon,100,copy(data));
-            assert.equal(session.snapshot().version,9);
+            assert.equal(session.snapshot().version,10);
             assert.equal(session.snapshot().startLevel,25);
             assert.equal(session.snapshot().legacyHand,left===1 || left===2 ? 15 : undefined);
             assert.deepEqual(session.snapshot().levels,data.levels);
@@ -359,7 +401,7 @@ test('空袭三项自第六版起仅空降兵合法，每次只升一级且角�
         assert.equal(restored.airstrikeRadiusScale,id === 'airstrike-02' ? 1.2*1.1 : 1.2);
         assert.equal(restored.airstrikeCooldownScale,id === 'airstrike-03' ? 0.9*0.95 : 0.9);
         for (const state of [data,saved]) {
-            for (const version of [undefined,2,3,4,5,10]) {
+            for (const version of [undefined,2,3,4,5,11]) {
                 assert.throws(()=>CityEntrySession.restore(1,'rifle',6,{...state,version}));
             }
             assert.throws(()=>CityEntrySession.restore(2,'rifle',6,{...state,hero:2}));
@@ -379,7 +421,7 @@ test('第五版携带九组短牌和多次排队机会，扩池仍按第五版�
         levels:shared.map((id,i)=>[id,i===0?4:5]),choices:[shared[0]]};
     /** 角色已到一百一十级，原有三十一次待选不变。 */
     const session = CityEntrySession.restore(1,'hmg',110,copy(data));
-    assert.deepEqual(session.snapshot(),{...data,startLevel:35,version:9});
+    assert.deepEqual(session.snapshot(),migrated({...data,startLevel:35}));
     session.onLevelUp(111);
     /** 再次读档仍只有原来的短牌。 */
     const restored = CityEntrySession.restore(1,'hmg',111,copy(session.snapshot()));
@@ -411,7 +453,7 @@ test('第六版空降兵与第八版陆战队四枪按九十次迁移，保留�
             /** 按旧版保留九十次，不因读档补发。 */
             let session = CityEntrySession.restore(hero,weapon,106,copy(data));
             session.onLevelUp(106);
-            assert.equal(session.snapshot().version,9);
+            assert.equal(session.snapshot().version,10);
             assert.equal(session.snapshot().startLevel,16);
             assert.equal(session.snapshot().legacyHand,left===1 || left===2 ? 18 : undefined);
             assert.equal(session.snapshot().pending,left);
@@ -461,7 +503,7 @@ test('第六版仍带九组或十五组短牌，发放上限与验牌范围分�
             levels:pool.map((id,i)=>[id,i<2?4:5]),choices:[pool[1],pool[0]]};
         /** 首次迁移。 */
         const session = CityEntrySession.restore(1,'hmg',111,data);
-        assert.deepEqual(session.snapshot(),{...data,startLevel:21,version:9});
+        assert.deepEqual(session.snapshot(),migrated({...data,startLevel:21}));
         session.onLevelUp(112);
         /** 新增机会后复存。 */
         const restored = CityEntrySession.restore(1,'hmg',112,copy(session.snapshot()));
@@ -477,7 +519,7 @@ test('第六版仍带九组或十五组短牌，发放上限与验牌范围分�
         levels:ids.map(id=>[id,5]),choices:[]};
     /** 陆战队不补历史机会，下一次升级才出现新支援。 */
     const session=CityEntrySession.restore(2,'hmg',111,marine);
-    assert.deepEqual(session.snapshot(),{...marine,startLevel:36,version:9});
+    assert.deepEqual(session.snapshot(),migrated({...marine,startLevel:36}));
     assert.deepEqual(session.draw(),[]);
     session.onLevelUp(112);
     assert.equal(session.snapshot().pending,1);
@@ -507,7 +549,7 @@ test('扫射三项每次只升一级，通用冷却相乘，隔离空袭、旧�
         assert.equal(restored.strafeCooldownScale,id === 'strafe-03' ? 0.9*0.95 : 0.9);
         assert.equal(restored.airstrikeCooldownScale,0.9*0.9);
         for (const state of [data,saved]) {
-            for (const version of [undefined,2,3,4,5,6,10]) {
+            for (const version of [undefined,2,3,4,5,6,11]) {
                 assert.throws(()=>CityEntrySession.restore(1,'rifle',6,{...state,version}));
             }
             assert.throws(()=>CityEntrySession.restore(1,'rifle',6,{...state,legacyHand:18}));
@@ -544,7 +586,7 @@ test('累计一百次后仍有未满组，拒绝继续选牌、补发、伪造�
     session.onLevelUp(121);
     assert.deepEqual(session.draw(),[]);
     assert.equal(session.choose('strafe-03'),false);
-    assert.deepEqual(session.snapshot(),{...data,version:9});
+    assert.deepEqual(session.snapshot(),migrated(data));
     assert.throws(()=>CityEntrySession.restore(1,'hmg',121,{...data,pending:1,choices:['strafe-03']}));
     assert.throws(()=>CityEntrySession.restore(1,'hmg',121,{...data,total:101,levels:[...data.levels,['strafe-03',1]]}));
 });
@@ -565,7 +607,7 @@ test('第七、八版历史短牌按职业分别保留，满队列不补发，�
             levels:ids.map((id,i)=>[id,i<ids.length-2?5:4]),choices:ids.slice(-2).reverse()};
         /** 空降兵池未扩容，陆战队增长但只计迁移后的新升级。 */
         const session=CityEntrySession.restore(hero,'hmg',121,copy(data));
-        assert.deepEqual(session.snapshot(),{...data,version:9,startLevel:hero===1?1:121-cap});
+        assert.deepEqual(session.snapshot(),migrated({...data,startLevel:hero===1?1:121-cap}));
         session.onLevelUp(122);
         /** 复存不改变旧牌可选范围。 */
         const restored=CityEntrySession.restore(hero,'hmg',122,copy(session.snapshot()));
@@ -587,7 +629,7 @@ test('舰炮每次只升所选一项，叠加通用冷却，旧版、跨角色�
         /** 真实选择与重复提交。 */
         const session=CityEntrySession.restore(2,'rifle',5,copy(data));
         assert.equal(session.choose('barrage-01'),false);
-        assert.deepEqual(session.snapshot(),{...data,version:9});
+        assert.deepEqual(session.snapshot(),migrated(data));
         assert.ok(session.choose(id));
         assert.equal(session.choose(id),false);
         /** 选后存档和恢复倍率。 */
@@ -605,7 +647,7 @@ test('舰炮每次只升所选一项，叠加通用冷却，旧版、跨角色�
         assert.equal(restored.airstrikeCooldownScale,0.9);
         assert.equal(restored.strafeCooldownScale,0.9);
         for (const state of [data,saved]) {
-            for (const version of [undefined,2,3,4,5,6,7,10]) {
+            for (const version of [undefined,2,3,4,5,6,7,11]) {
                 assert.throws(()=>CityEntrySession.restore(2,'rifle',5,{...state,version}));
             }
             assert.throws(()=>CityEntrySession.restore(1,'rifle',5,{...state,hero:1}));
@@ -627,7 +669,7 @@ test('地毯式轰炸三项仅在第九版陆战队开放，每次只升一级�
         /** 本轮未发出的选项不能提交。 */
         const session=CityEntrySession.restore(2,'rifle',7,copy(data));
         assert.equal(session.choose('naval-01'),false);
-        assert.deepEqual(session.snapshot(),data);
+        assert.deepEqual(session.snapshot(),migrated(data));
         assert.ok(session.choose(id));
         assert.equal(session.choose(id),false);
         /** 保存和读回后的独立倍率。 */
@@ -644,7 +686,7 @@ test('地毯式轰炸三项仅在第九版陆战队开放，每次只升一级�
         assert.equal(restored.blastScale,1.1);
         assert.equal(restored.navalCooldownScale,0.9*0.9);
         for (const state of [data,saved]) {
-            for (const version of [undefined,2,3,4,5,6,7,8,10]) {
+            for (const version of [undefined,2,3,4,5,6,7,8,11]) {
                 assert.throws(()=>CityEntrySession.restore(2,'rifle',7,{...state,version}));
             }
             /** 排除舰炮对跨角色校验的影响。 */
@@ -672,7 +714,7 @@ test('陆战队通用和两项支援同时满级，百次后不补发、不再�
     session.onLevelUp(131);
     assert.deepEqual(session.draw(),[]);
     assert.equal(session.choose('MG-01'),false);
-    assert.deepEqual(session.snapshot(),data);
+    assert.deepEqual(session.snapshot(),migrated(data));
     assert.throws(()=>CityEntrySession.restore(2,'hmg',131,{...data,pending:1,choices:['MG-01']}));
 });
 
@@ -712,10 +754,10 @@ test('选牌窗口只持有自己的暂停，设置、死亡、胜利、切局�
     const Pause=extractClass('assets/script/game/battle/systems/battlePauseSystem.ts',
         ['pause','resume','isPaused','hasOnlyReason','_emitPauseState'],deps);
     /** 英雄提交。 */
-    const Stats=extractClass('assets/script/game/entity/hero/heroStats.ts',['selectCityEntry'],deps,true);
+    const Stats=extractClass('assets/script/game/entity/hero/heroStats.ts',['canSelectCityEntry','selectCityEntry'],deps,true);
     /** 窗口流程。 */
     const Window=extractClass('assets/script/game/battle/ui/EntrySelect/cityEntryWindow.ts',
-        ['ready','queue','lateUpdate','pick','hideHand'],deps);
+        ['ready','queue','lateUpdate','pick','hideHand','finishHand'],deps);
     /** 本局数据。 */
     const data=app.combatData;
     /** 实际暂停集合。 */
@@ -832,4 +874,48 @@ test('选牌暂停中死亡动画可走完，复活动作仍服从暂停',()=>{
         anim._syncAnimationTimeScale();
         assert.equal(clip?playing:anim._animationComponent.timeScale>0,false);
     }
+});
+
+test('战斗保存和续局入口原样传递全领、刷新、待选，不占旧词条槽位', () => {
+    /** 仅模拟选牌之外的战场和存储边界。 */
+    const app = {
+        userModel: {useHeroId: 1}, sdkMgr: {currentLevelRewardedAdCount: 0},
+        dataConfig: {getTable: () => ({502: {effectValue: [1]}})},
+        combatData: {
+            mapId: 1, isBattleFlowActive: true, useCityRifle: true, cityHeroId: 1, cityWeapon: 'smg',
+            heroData: {stats: {entryLevelMap: new Map(), currentLevel: 4}, node: {worldPosition: {}},
+                weapon: {ownedWeaponList: [], magazine: {snapshot: () => ({rounds: 10})}}},
+            enemySpawnSystems: {getSaveWaveProgress: () => ({wave: 1}), getBossSaveData: () => []},
+            battleEquipment: {snapshot: () => []}, battleBuffs: [], autoPlay: {}, battleTimeSystem: {},
+            dropRegistrySystem: {getLogicalRewardSaveData: () => [], getTreasureBoxSaveData: () => [],
+                treasureLocation: {getSaveData: () => []}},
+            commonBattleHUD: {getSideQuestSaveData: () => []}, getBattleBackpackSaveData: () => [],
+        },
+    };
+    /** 使用真实战斗存读方法，通过序列化隔离两局引用。 */
+    const Save = extractClass('assets/script/game/globalSystem/battleSaveSystem.ts',
+        ['saveCurrentBattle', 'createCityEntries'], {app, CityEntrySession, LocalCacheModule: {BATTLE: 1}}, true);
+    /** 内存代替本地用户资料。 */
+    const save = Object.assign(new Save(), {_isEnabled: true, _pendingSnapshot: null, getCacheKey: () => 'battle',
+        _localCacheMgr: {setObject(module, key, data) { save._pendingSnapshot = copy(data); }}});
+    /** 当前局连升三级，第一手全领，第二手刷新。 */
+    const session = app.combatData.cityEntries = save.createCityEntries();
+    /** 模拟窗口已完成开发环境授权。 */
+    const commit = session.bindTakeAll();
+    session.onLevelUp(4);
+    assert.equal(commit(0).length, 3);
+    assert.ok(session.reroll(1));
+    save.saveCurrentBattle();
+    assert.deepEqual(save._pendingSnapshot.entryList, []);
+    /** 续局保留顺序和次数，原窗口无法提交新局手牌。 */
+    const restored = app.combatData.cityEntries = save.createCityEntries();
+    assert.notEqual(restored, session);
+    assert.deepEqual(restored.snapshot(), session.snapshot());
+    assert.equal(restored.rerollsLeft, 0);
+    assert.equal(restored.snapshot().pending, 2);
+    assert.equal(restored.bindTakeAll()(2).length, 3);
+    assert.equal(restored.snapshot().pending, 1);
+    assert.equal(session.total, 3);
+    save._pendingSnapshot = null;
+    assert.equal(save.createCityEntries().rerollsLeft, 1);
 });

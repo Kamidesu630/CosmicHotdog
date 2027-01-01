@@ -163,7 +163,7 @@ test('每组五级，满级不重现，剩两项按实抽取，累计100次后�
     for (let i = 0; i < 100; i++) {
         /** 每次优先选第一项。 */
         const cards = pool.draw(() => 0);
-        assert.equal(cards.length, i < 95 ? 3 : 2);
+        assert.equal(cards.length, Math.min(100 - i, i < 95 ? 3 : 2));
         assert.equal(pool.choose(cards[0]), true);
         assert.equal(pool.level(cards[0]), i % 5 + 1);
         assert.equal(pool.total, i + 1);
@@ -193,7 +193,10 @@ test('固定种子99复验双角色四枪400局共40000次强化', () => {
                     const eligible = pool.candidates();
                     /** 本轮抽选结果。 */
                     const cards = pool.draw(random);
-                    assert.equal(new Set(cards).size, Math.min(3, eligible.length));
+                    /** 霰弹分支只占一个可同时取得的位置，末手不超过剩余额度。 */
+                    const conflict = eligible.includes('SG-06') && eligible.includes('SG-07');
+                    assert.equal(new Set(cards).size, Math.min(3, 101 - step, eligible.length - Number(conflict)));
+                    assert.ok(!cards.includes('SG-06') || !cards.includes('SG-07'));
                     assert.equal(cards.length, new Set(cards).size);
                     assert.ok(cards.every(id => eligible.includes(id) && pool.level(id) < 5));
                     /** 随机选择一张并立即尝试重复提交。 */
